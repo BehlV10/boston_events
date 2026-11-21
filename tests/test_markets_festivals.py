@@ -129,7 +129,7 @@ class MarketsHubTest(unittest.TestCase):
 
 class HubSeriesTest(unittest.TestCase):
     def test_a_repeating_market_is_one_card_with_its_other_dates(self):
-        base = _dt.datetime(2026, 11, 28, 11, 0, tzinfo=_EST)
+        base = (_dt.datetime.now(_EST) + _dt.timedelta(days=3)).replace(hour=11, minute=0, second=0, microsecond=0)
         evs = [{"name": "Holiday Pop-Up Market", "venue": "Boston Public Market", "_time": base + _dt.timedelta(days=d)}
                for d in (0, 1, 7, 8, 14)]
         evs.insert(1, {"name": "Somerville Flea", "venue": "Arts at the Armory", "_time": base})
@@ -138,7 +138,9 @@ class HubSeriesTest(unittest.TestCase):
         self.assertEqual([(e["name"], e["venue"]) for e in out], [
             ("Holiday Pop-Up Market", "Boston Public Market"), ("Somerville Flea", "Arts at the Armory"),
             ("Holiday Pop-Up Market", "Bow Market")])
-        self.assertEqual(out[0]["description"], "Also Sun, Nov 29 · Sat, Dec 5 · Sun, Dec 6 and 1 more dates.")
+        d_labels = [(base + _dt.timedelta(days=d)).strftime("%a, %b ") + str((base + _dt.timedelta(days=d)).day)
+                    for d in (1, 7, 8)]
+        self.assertEqual(out[0]["description"], f"Also {' · '.join(d_labels)} and 1 more dates.")
         self.assertNotIn("description", out[1])
 
     def test_listings_of_one_series_from_different_sources_collapse(self):

@@ -55,10 +55,13 @@ class Bijou(unittest.TestCase):
             '<a href="https://posh.vip/e/replay?t=bijou">REPLAY</a><a href="https://posh.vip/f/e440f">Jamback</a>'
             '<a href="https://posh.vip/f/e440f">again</a><a href="https://posh.vip/f/old">old</a>'
             '<a href="/private-events">Private events</a>', "html.parser")
+        t_15 = datetime(d.year, d.month, d.day, 15, 0, tzinfo=EASTERN).isoformat()
+        t_22 = datetime(d.year, d.month, d.day, 22, 0, tzinfo=EASTERN).isoformat()
+        t_old = datetime(past.year, past.month, past.day, 22, 0, tzinfo=EASTERN).isoformat()
         pages = {
-            "https://posh.vip/e/replay?t=bijou": ("https://posh.vip/e/replay", _posh_page("CNRY PRESENTS: REPLAY", f"{d}T15:00:00-05:00", 30, "https://posh.vip/e/replay")),
-            "https://posh.vip/f/e440f": ("https://posh.vip/e/jamback-1", _posh_page("Jamback", f"{d}T22:00:00-05:00", 22.12, "https://posh.vip/e/jamback-1")),
-            "https://posh.vip/f/old": ("https://posh.vip/e/old", _posh_page("Last Week", f"{past}T22:00:00-05:00", 20, "https://posh.vip/e/old")),
+            "https://posh.vip/e/replay?t=bijou": ("https://posh.vip/e/replay", _posh_page("CNRY PRESENTS: REPLAY", t_15, 30, "https://posh.vip/e/replay")),
+            "https://posh.vip/f/e440f": ("https://posh.vip/e/jamback-1", _posh_page("Jamback", t_22, 22.12, "https://posh.vip/e/jamback-1")),
+            "https://posh.vip/f/old": ("https://posh.vip/e/old", _posh_page("Last Week", t_old, 20, "https://posh.vip/e/old")),
         }
         requested = []
 
