@@ -1,5 +1,6 @@
 """Boston Events — venue scrapers and data definitions."""
 
+import collections
 import hashlib
 import html
 import json
@@ -13585,6 +13586,97 @@ def scrape_bsmnt(url, ua):
     return scrape_posh_group(url, ua, venue="bsmnt")
 
 
+
+# Posh's area-wide party listings. Posh answers GitHub's runners with 403 (nyc_events, Nov 2026), so
+# scripts/snapshot_posh.py keeps posh_snapshot.json fresh from the Mac (daily, only rescraping the
+# next week except for a full-month sweep every few days) and the build only reads that file.
+POSH_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "posh_snapshot.json")
+POSH_SNAPSHOT_MAX_AGE_DAYS = 7
+POSH_HORIZON_DAYS = 35
+POSH_PER_GROUP_DAY = 2
+_POSH_NO_PLACE_RE = re.compile(
+    r"^\s*$|^(?:virtual|online|zoom|tba|tbd|no location|location (?:given|sent|revealed|tba)|secret location|"
+    r"private location|address (?:sent|given|after)|dm for|\d{1,2}:\d{2})\b|"
+    r"\b(?:location given day of|sent (?:after|upon) (?:purchase|rsvp)|premier venues?|various venues?|multiple venues?)\b|"
+    r"^(?:boston|cambridge|somerville|massachusetts|ma|boston,? ma)$", re.I)
+# Posh's "near Boston" reaches Providence, Worcester and New Hampshire
+_POSH_NOT_BOSTON_RE = re.compile(
+    r"\b(?:providence|pawtucket|warwick|newport|worcester|springfield|manchester|nashua|portsmouth|"
+    r"hartford|new haven|portland|new york|brooklyn|ri|nh|ct|r\.i\.|n\.h\.)\b", re.I)
+# Read directly from their own Posh pages already (scrape_bsmnt, Bijou)
+_POSH_DIRECT_VENUES_RE = re.compile(r"^(?:bsmnt|bijou)\b", re.I)
+_POSH_VENDOR_GROUP_RE = re.compile(r"\b(?:cruises?|boat tours?|yacht|party bus|bar crawls?|pub crawls?)\b", re.I)
+
+
+def scrape_posh_snapshot(url, ua, path=None):
+    """Posh parties near Boston from the committed snapshot. A snapshot older than a week is an error,
+    so source health shows when the Mac job has stopped."""
+    with open(path or POSH_SNAPSHOT_FILE, encoding="utf-8") as fh:
+        snap = json.load(fh)
+    taken = datetime.fromisoformat(str(snap.get("fetched_at")).replace("Z", "+00:00"))
+    age = datetime.now(timezone.utc) - taken
+    if age > timedelta(days=POSH_SNAPSHOT_MAX_AGE_DAYS):
+        raise RuntimeError(f"Posh snapshot is {age.days} days old (scripts/snapshot_posh.py hasn't run)")
+    return _posh_events_from_raw(snap.get("events") or [])
+
+
+def _posh_events_from_raw(raw, now=None):
+    """Posh explore listings -> events. Skips listings with no real venue, out-of-area ones, venues we
+    read directly, boat-cruise/bar-crawl sellers, and keeps at most two a day per organizer.
+    Posh's $0 usually means a free RSVP before a door cover (as at bsmnt), so it's left unpriced."""
+    now = now or datetime.now(timezone.utc)
+    horizon = now + timedelta(days=POSH_HORIZON_DAYS)
+    by_group = collections.defaultdict(list)
+    seen = set()
+    for e in raw:
+        slug = (e.get("url") or "").strip()
+        venue = " ".join((e.get("venueName") or "").split())
+        name = " ".join((e.get("title") or "").split())
+        try:
+            start = datetime.fromisoformat(str(e.get("startDate")).replace("Z", "+00:00"))
+        except ValueError:
+            continue
+        if not slug or not name or slug in seen or not (now - timedelta(hours=3) <= start <= horizon):
+            continue
+        if (e.get("timezone") or "America/New_York") != "America/New_York":
+            continue
+        if (_POSH_NO_PLACE_RE.search(venue) or _POSH_NOT_BOSTON_RE.search(venue)
+                or _POSH_DIRECT_VENUES_RE.search(venue) or is_placeholder_or_closed_event(name)):
+            continue
+        group = (e.get("groupName") or "").strip()
+        if _POSH_VENDOR_GROUP_RE.search(group):
+            continue
+        seen.add(slug)
+        by_group[group].append((start, slug, venue, name, e))
+    events = []
+    for group, items in by_group.items():
+        per_day = collections.Counter()
+        for start, slug, venue, name, e in sorted(items, key=lambda it: it[0]):
+            day = start.astimezone(EASTERN).date()
+            per_day[day] += 1
+            if per_day[day] > POSH_PER_GROUP_DAY:
+                continue
+            try:
+                p = None if e.get("minTicketPrice") is None else float(e["minTicketPrice"])
+            except (TypeError, ValueError):
+                p = None
+            end = None
+            try:
+                end = datetime.fromisoformat(str(e.get("endDate")).replace("Z", "+00:00")).isoformat()
+            except ValueError:
+                pass
+            events.append({
+                "name": name,
+                "date": start.isoformat(),
+                "end": end,
+                "url": f"https://posh.vip/e/{slug}",
+                "venue": venue,
+                "price": f"${p:g}+" if p else None,
+                "category": "clubbing",
+            })
+    events.sort(key=lambda ev: ev["date"])
+    return events
+
 def scrape_spy_bar(url, ua):
     """Spy Bar (Revolution Hotel, 40 Berkeley St): hi-fi listening bar with DJ nights. Its own
     Wix Events calendar at spybar.com. (spybarboston.com is a parked domain; the Revolution
@@ -15341,6 +15433,7 @@ _ALL_VENUES = [
     {"name": "Bijou Nightclub", "url": "https://www.bijouboston.com", "ua": UA_CHROME, "scraper": scrape_bijou, "default_category": "clubbing"},
     {"name": "Sissy K's", "url": "https://www.sissykevents.com/", "ua": UA_CHROME, "scraper": scrape_sissy_ks, "default_category": "clubbing"},
     {"name": "bsmnt", "url": "https://posh.vip/api/web/v2/util/group_url/bsmntboston", "ua": UA_CHROME, "scraper": scrape_bsmnt, "default_category": "clubbing"},
+    {"name": "Posh Boston", "url": "https://posh.vip/explore", "ua": UA_CHROME, "scraper": scrape_posh_snapshot, "default_category": "clubbing"},
     {"name": "Spy Bar", "url": "https://www.spybar.com/event-list", "ua": UA_CHROME, "scraper": scrape_spy_bar, "default_category": "clubbing"},
     {"name": "6one7 Productions (Venu & Icon)", "url": "https://www.eventbrite.com/o/6one7-productions-1459894222", "ua": UA_CHROME, "scraper": scrape_eventbrite_org, "default_category": "clubbing"},
     {"name": "Dope Entertainment (Venu, Icon, Clerys)", "url": "https://www.eventbrite.com/o/dope-entertainment-18760244852", "ua": UA_CHROME, "scraper": scrape_eventbrite_org, "default_category": "clubbing"},
