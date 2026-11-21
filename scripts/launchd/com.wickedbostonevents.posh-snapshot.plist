@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Daily Posh snapshot from this Mac (Posh blocks GitHub Actions). Runs scripts/snapshot_posh.py in a
+  dedicated clone outside ~/Documents (macOS blocks background jobs from Documents). Most days it pages
+  only "This Week"; every 3 days the whole month. It commits posh_snapshot.json to main with [skip ci]
+  only when a listing was added, changed or removed.
+  Install:   scripts/launchd/install_posh_snapshot.sh
+  Run now:   launchctl kickstart gui/$(id -u)/com.wickedbostonevents.posh-snapshot
+  Log:       /tmp/wickedbostonevents-posh-snapshot.out and .err
+  Remove:    launchctl bootout gui/$(id -u)/com.wickedbostonevents.posh-snapshot && rm ~/Library/LaunchAgents/com.wickedbostonevents.posh-snapshot.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.wickedbostonevents.posh-snapshot</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string>
+    <string>-c</string>
+    <string>cd "$HOME/Library/Application Support/wickedbostonevents/posh-repo" &amp;&amp; git pull -q --rebase origin main &amp;&amp; /usr/bin/python3 -I scripts/snapshot_posh.py --commit</string>
+  </array>
+  <!-- Daily at 12:45 local (NYC's job is 12:30 Mon/Thu, so the two don't overlap). A missed run (Mac asleep) runs on wake. -->
+  <key>StartCalendarInterval</key>
+  <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>45</integer></dict>
+  <key>StandardOutPath</key><string>/tmp/wickedbostonevents-posh-snapshot.out</string>
+  <key>StandardErrorPath</key><string>/tmp/wickedbostonevents-posh-snapshot.err</string>
+  <key>LowPriorityIO</key><true/>
+  <key>Nice</key><integer>10</integer>
+</dict>
+</plist>

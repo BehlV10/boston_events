@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Keep posh_snapshot.json (Posh's Boston-area party listings) up to date from a home connection.
+
+Posh answers GitHub Actions with 403 (seen on nyc_events, Nov 2026), so the scrape reads this committed
+snapshot (scrapers.scrape_posh_snapshot) and never calls Posh itself. Run daily on the Mac by launchd
+(scripts/launchd/com.wickedbostonevents.posh-snapshot.plist):
+
+    python3 scripts/snapshot_posh.py            # update posh_snapshot.json
+    python3 scripts/snapshot_posh.py --commit   # ...and commit + push it to main with [skip ci]
+    python3 scripts/snapshot_posh.py --full     # page the whole month now
+
+Only rescrapes what can have changed. Posh's explore API has no "updated since" filter, so:
+  * most runs page only "This Week" (a handful of pages): times, prices and cancellations for the
+    next few days, which is where changes happen. Listings further out are kept from the last run.
+  * every FULL_EVERY_DAYS the run pages "This Month" to pick up newly posted listings.
+Listings are merged by Posh id; one missing from a sweep is dropped only if it falls inside the range
+that sweep covered. The file is rewritten (and committed) only when a listing was added, changed or
+removed, or the last commit is older than HEARTBEAT_DAYS (so the scrape's stale alarm stays quiet).
+
+Politeness: one request at a time, GAP seconds apart; it stops at the first error or non-200 answer
+without touching the existing snapshot. Standard library only.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+API = "https://posh.vip/api/bff/v1/explore/events"
+PARAMS = {"lat": "42.3601", "lng": "-71.0589", "timezone": "America/New_York"}
+FIELDS = ("id", "url", "title", "venueName", "startDate", "endDate", "timezone", "groupName", "minTicketPrice")
+UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+GAP = 5.0
+MAX_PAGES = 150
+FULL_EVERY_DAYS = 3
+HEARTBEAT_DAYS = 3
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(REPO, "posh_snapshot.json")
+
+
+def _when(e):
+    try:
+        return datetime.fromisoformat(str(e.get("startDate")).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def _key(e):
+    return e.get("id") or e.get("url")
+
+
+def fetch_all(when, gap=GAP, max_pages=MAX_PAGES, get_json=None):
+    """All pages of one explore window, or raise on the first failure (nothing partial is kept)."""
+    def _get(params):
+        req = urllib.request.Request(f"{API}?{urllib.parse.urlencode(params)}",
+                                     headers={"User-Agent": UA, "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=30) as resp:  # HTTPError (403/429/5xx) propagates
+            return json.load(resp)
+
+    get_json = get_json or _get
+    events, cursor = [], None
+    for page in range(max_pages):
+        if page and gap:
+            time.sleep(gap)
+        params = dict(PARAMS, when=when, **({"cursor": str(cursor)} if cursor is not None else {}))
+        data = get_json(params)
+        events.extend({k: e.get(k) for k in FIELDS} for e in data.get("events") or [])
+        cursor = data.get("nextCursor")
+        if cursor is None:
+            return events, page + 1
+    raise RuntimeError(f"still paging after {max_pages} pages; not saving a cut-off list")
+
+
+def merge(old_events, fresh, now):
+    """New listing list plus (added, changed, removed) counts.
+
+    Old listings that started before the latest start in `fresh` but weren't returned are gone
+    (cancelled, unlisted, sold through); later ones are outside this sweep's range and are kept.
+    Finished listings are dropped either way."""
+    fresh_by_key = {}
+    for e in fresh:
+        if _key(e) and _when(e):
+            fresh_by_key.setdefault(_key(e), e)
+    covered_until = max((_when(e) for e in fresh_by_key.values()), default=None)
+    old_by_key = {_key(e): e for e in old_events if _key(e)}
+
+    def finished(e):
+        end = None
+        try:
+            end = datetime.fromisoformat(str(e.get("endDate")).replace("Z", "+00:00"))
+        except ValueError:
+            pass
+        return (end or (_when(e) or now) + timedelta(hours=6)) < now
+
+    out, removed = [], 0
+    for k, e in old_by_key.items():
+        if k in fresh_by_key or finished(e):
+            continue
+        start = _when(e)
+        if start is None or (covered_until is not None and start <= covered_until):
+            removed += 1
+            continue
+        out.append(e)
+    added = changed = 0
+    for k, e in fresh_by_key.items():
+        if finished(e):
+            continue
+        if k not in old_by_key:
+            added += 1
+        elif old_by_key[k] != e:
+            changed += 1
+        out.append(e)
+    out.sort(key=lambda e: (str(e.get("startDate")), str(_key(e))))
+    return out, (added, changed, removed)
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", REPO, *args], check=True, capture_output=True, text=True).stdout
+
+
+def commit_and_push(message):
+    git("add", "posh_snapshot.json")
+    if not git("status", "--porcelain", "--", "posh_snapshot.json").strip():
+        print("snapshot unchanged; nothing to commit")
+        return
+    git("commit", "-q", "-m", f"{message} [skip ci]", "--", "posh_snapshot.json")
+    for attempt in range(3):
+        try:
+            git("push", "-q", "origin", "HEAD:main")
+            print("pushed")
+            return
+        except subprocess.CalledProcessError:
+            if attempt == 2:
+                raise
+            time.sleep(10)
+            git("pull", "--rebase", "-q", "origin", "main")
+
+
+def load(path=OUT):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def _age(snap, field, now):
+    try:
+        return now - datetime.fromisoformat(str(snap.get(field)).replace("Z", "+00:00"))
+    except ValueError:
+        return timedelta(days=999)
+
+
+def run(snap, now, full=False, gap=GAP, get_json=None):
+    """One update. Returns (new snapshot or None if nothing worth writing, summary line)."""
+    full = full or not snap.get("events") or _age(snap, "full_at", now) >= timedelta(days=FULL_EVERY_DAYS)
+    when = "This Month" if full else "This Week"
+    fresh, pages = fetch_all(when, gap=gap, get_json=get_json)
+    if not fresh:
+        raise RuntimeError(f"Posh returned no listings for {when!r}")
+    events, (added, changed, removed) = merge(snap.get("events") or [], fresh, now)
+    stamp = now.isoformat(timespec="seconds")
+    summary = (f"Posh {when.lower()}: {pages} pages, {added} new, {changed} changed, {removed} gone; "
+               f"{len(events)} listings")
+    heartbeat_due = _age(snap, "fetched_at", now) >= timedelta(days=HEARTBEAT_DAYS)
+    if not (added or changed or removed or heartbeat_due or full and not snap.get("full_at")):
+        return None, summary + " (no changes, not writing)"
+    new = {"fetched_at": stamp, "full_at": stamp if full else snap.get("full_at"), "events": events}
+    return new, summary
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--commit", action="store_true", help="commit and push posh_snapshot.json to main")
+    ap.add_argument("--full", action="store_true", help="page the whole month even if a full sweep is recent")
+    ap.add_argument("--gap", type=float, default=GAP, help="seconds between requests (default %(default)s)")
+    args = ap.parse_args()
+    if args.commit:
+        git("pull", "--rebase", "--autostash", "-q", "origin", "main")
+    now = datetime.now(timezone.utc)
+    started = time.time()
+    try:
+        new, summary = run(load(), now, full=args.full, gap=max(args.gap, 3.0))
+    except (urllib.error.URLError, OSError, ValueError, RuntimeError) as exc:
+        print(f"Posh snapshot failed, keeping the old one: {exc}", file=sys.stderr)
+        return 1
+    print(f"{summary} in {time.time() - started:.0f}s")
+    if new is None:
+        return 0
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump(new, fh, ensure_ascii=False, separators=(",", ":"))
+        fh.write("\n")
+    if args.commit:
+        commit_and_push(f"Update {summary}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
