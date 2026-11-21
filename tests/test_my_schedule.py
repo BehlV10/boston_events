@@ -73,6 +73,7 @@ class ShortLinks(unittest.TestCase):
         self.assertIn("function dropPastScheduleEvents()", src)
         self.assertIn("Prune orphaned starred IDs", src)
         self.assertIn("Math.floor(Date.now() / 1000) - 10800", src)
+        self.assertIn('id="schedule-clear"', src)
 
 
 if __name__ == "__main__":
