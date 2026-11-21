@@ -69,7 +69,10 @@ class ShortLinks(unittest.TestCase):
 
     def test_events_drop_off_a_day_after_they_start(self):
         self.assertIn("var KEEP_SECONDS = 86400;", read("schedule", "index.html"))
-        self.assertIn("function dropPastScheduleEvents()", read("template.py"))
+        src = read("template.py")
+        self.assertIn("function dropPastScheduleEvents()", src)
+        self.assertIn("Prune orphaned starred IDs", src)
+        self.assertIn("Math.floor(Date.now() / 1000) - 10800", src)
 
 
 if __name__ == "__main__":

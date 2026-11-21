@@ -16314,14 +16314,38 @@ def render_page(results, weather=None, luckyseat_shows=None):
       }});
     }}
 
-    // My Schedule keeps an event for 24 hours after it starts
+    // Drop past events (started >3h ago) and orphaned legacy starred IDs with no saved details
     function dropPastScheduleEvents() {{
       try {{
         const details = JSON.parse(localStorage.getItem('boston_schedule_events') || '{{}}');
-        const cutoff = Math.floor(Date.now() / 1000) - 86400;
-        const past = Object.keys(details).filter(id => Array.isArray(details[id]) && details[id][1] < cutoff);
-        if (!past.length) return;
-        past.forEach(id => {{ delete details[id]; starredEvents.delete(id); }});
+        const cutoff = Math.floor(Date.now() / 1000) - 10800;
+        let changed = false;
+
+        // 1. Remove any details entries whose event has already passed
+        Object.keys(details).forEach(id => {{
+          const row = details[id];
+          if (!Array.isArray(row) || typeof row[1] !== 'number' || row[1] < cutoff) {{
+            delete details[id];
+            if (starredEvents.delete(id)) changed = true;
+            changed = true;
+          }}
+        }});
+
+        // 2. Prune orphaned starred IDs (no details entry and not an upcoming card in the DOM)
+        Array.from(starredEvents).forEach(id => {{
+          if (details[id]) return;
+          const li = document.querySelector(`.event[data-id="${{id}}"]`);
+          const ep = li ? parseInt(li.dataset.epoch || '0', 10) : 0;
+          if (li && (!ep || ep >= cutoff)) {{
+            const row = scheduleRow(li);
+            if (row) {{ details[id] = row; changed = true; }}
+          }} else {{
+            starredEvents.delete(id);
+            changed = true;
+          }}
+        }});
+
+        if (!changed) return;
         localStorage.setItem('boston_schedule_events', JSON.stringify(details));
         localStorage.setItem('boston_starred_events', JSON.stringify(Array.from(starredEvents)));
       }} catch (_) {{}}
