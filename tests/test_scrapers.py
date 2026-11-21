@@ -722,7 +722,7 @@ class TestBostonEvents(unittest.TestCase):
                 {
                     "document": {
                         "title": "Andris Nelsons conducts Mahler 5",
-                        "performance_date": 1792625400,
+                        "performance_date": int((datetime.now(timezone.utc) + timedelta(days=5)).timestamp()),
                         "performance_link": "https://www.bso.org/events/mahler-5",
                         "performance_venue": [{"name": "Symphony Hall"}],
                         "subhead": "BSO Masterworks Series",
@@ -783,7 +783,7 @@ class TestBostonEvents(unittest.TestCase):
                         "url": "https://www.ticketmaster.com/event/01006095AABBCCDD",
                         "dates": {
                             "start": {
-                                "localDate": "2026-11-15",
+                                "localDate": (datetime.now() + timedelta(days=5)).strftime("%Y-%m-%d"),
                                 "localTime": "19:00:00",
                             }
                         },
@@ -810,17 +810,18 @@ class TestBostonEvents(unittest.TestCase):
             self.assertEqual(tm_events[0]["price"], "$45-$75")
 
         # 4. Test TicketWeb LD+JSON scraper
-        mock_tw_html = """
+        tw_day = (datetime.now() + timedelta(days=5)).strftime("%Y-%m-%d")
+        mock_tw_html = f"""
         <html><head>
         <script type="application/ld+json">
         [
-          {
+          {{
             "@type": "MusicEvent",
             "name": "The Lemonheads Live at Sonia",
-            "startDate": "2026-11-20T20:00",
+            "startDate": "{tw_day}T20:00",
             "url": "https://www.ticketweb.com/event/lemonheads-sonia-tickets/123456",
-            "location": {"name": "Sonia"}
-          }
+            "location": {{"name": "Sonia"}}
+          }}
         ]
         </script>
         </head><body></body></html>
@@ -840,7 +841,7 @@ class TestBostonEvents(unittest.TestCase):
         mock_trumba_json = [
             {
                 "title": "Tufts Wind Ensemble Fall Concert",
-                "startDateTime": "2026-11-18T20:00:00",
+                "startDateTime": f"{tw_day}T20:00:00",
                 "permaLinkUrl": "https://as.tufts.edu/music/events/fall-concert",
                 "location": "Granoff Music Center"
             }
@@ -1175,13 +1176,15 @@ class TestBostonEvents(unittest.TestCase):
         from unittest.mock import patch, MagicMock
 
         # 1. Lizard Lounge test with HTML calendar mock
-        lizard_html = """
+        from scrapers import EASTERN
+        d_fut = (datetime.now(EASTERN) + timedelta(days=5)).date()
+        lizard_html = f"""
         <html><body>
         <article class="tribe-events-calendar-month__calendar-event">
             <h3 class="tribe-events-calendar-month__calendar-event-title">
                 <a href="https://lizardloungeclub.com/event/test-band/">Test Band at Lizard Lounge</a>
             </h3>
-            <time datetime="2026-11-15">November 15</time>
+            <time datetime="{d_fut.isoformat()}">{d_fut.strftime('%B')} {d_fut.day}</time>
             <time datetime="21:00">9:00 pm</time>
             <div>Admission: $15.00</div>
         </article>
@@ -1201,21 +1204,22 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(lz_events[0]["category"], "music")
 
         # 2. Improv Asylum test with JSON-LD schema mock
-        ia_html = """
+        ia_start = datetime(d_fut.year, d_fut.month, d_fut.day, 19, 30, tzinfo=EASTERN).isoformat()
+        ia_html = f"""
         <html><head>
         <script type="application/ld+json">
-        {
+        {{
           "@context": "https://schema.org",
           "@graph": [
-            {
+            {{
               "@type": "Event",
               "@id": "https://www.tixr.com/groups/improvasylum/events/main-stage-123",
               "name": "Main Stage Show: Nightmare on Hanover Street",
-              "startDate": "2026-11-20T19:30:00-05:00",
-              "offers": {"lowPrice": "35"}
-            }
+              "startDate": "{ia_start}",
+              "offers": {{"lowPrice": "35"}}
+            }}
           ]
-        }
+        }}
         </script>
         </head><body></body></html>
         """
@@ -1325,7 +1329,7 @@ class TestBostonEvents(unittest.TestCase):
         _last_known_good["Test Resilient Venue"] = [
             {
                 "name": "Cached Showcase",
-                "date": "2026-11-20T20:00:00Z",
+                "date": (datetime.now(timezone.utc) + timedelta(days=5)).strftime("%Y-%m-%dT20:00:00Z"),
                 "url": "https://testresilient.com/event/1",
                 "venue": "Test Resilient Venue",
             }
@@ -1344,11 +1348,12 @@ class TestBostonEvents(unittest.TestCase):
         from scrapers import scrape_dorchester_brewing
         from unittest.mock import patch, MagicMock
 
-        mock_html = """
+        d_fut = (datetime.now() + timedelta(days=5)).date()
+        mock_html = f"""
         <div class="tribe-events-pro-photo__event">
             <article>
                 <h3><a href="https://www.dorchesterbrewing.com/events/event/trivia-night/">General Trivia Night</a></h3>
-                <div class="tribe-event-time">November 10, 2026 7:00 pm - 9:00 pm</div>
+                <div class="tribe-event-time">{d_fut.strftime('%B')} {d_fut.day}, {d_fut.year} 7:00 pm - 9:00 pm</div>
             </article>
         </div>
         """
@@ -1361,17 +1366,19 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(events[0]["category"], "trivia")
         self.assertEqual(events[0]["price"], "Free")
         self.assertEqual(events[0]["venue"], "Dorchester Brewing Company")
-        self.assertIn("2026-11-1", events[0]["date"])
+        self.assertIn(d_fut.strftime("%Y-%m-"), events[0]["date"])
 
     def test_scrape_huntington_theatre(self):
         """Verify Huntington Theatre scraper parses season productions and run dates."""
         from scrapers import scrape_huntington_theatre
         from unittest.mock import patch, MagicMock
 
-        mock_html = """
+        d_start = (datetime.now() + timedelta(days=5)).date()
+        d_end = (datetime.now() + timedelta(days=25)).date()
+        mock_html = f"""
         <div class="c-event-card">
             <h3>The Lehman Trilogy</h3>
-            <div class="dates">Nov 15 – Dec 20, 2026</div>
+            <div class="dates">{d_start.strftime('%b')} {d_start.day} – {d_end.strftime('%b')} {d_end.day}, {d_end.year}</div>
             <a href="/season/the-lehman-trilogy">Buy Tickets</a>
         </div>
         """
@@ -1384,17 +1391,18 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(events[0]["category"], "theater")
         self.assertEqual(events[0]["venue"], "The Huntington Theatre")
         self.assertEqual(events[0]["url"], "https://www.huntingtontheatre.org/season/the-lehman-trilogy")
-        self.assertIn("2026-12-2", events[0]["date"])
+        self.assertIn(d_end.strftime("%Y-%m-"), events[0]["date"])
 
     def test_scrape_ccae(self):
         """Verify CCAE scraper extracts community workshops and classes."""
         from scrapers import scrape_ccae
         from unittest.mock import patch, MagicMock
 
-        mock_html = """
+        d_fut = (datetime.now() + timedelta(days=5)).date()
+        mock_html = f"""
         <a class="card-image" href="https://ccae.org/happenings/events/watercolor-workshop">
             <h3>Intro to Watercolor Painting</h3>
-            <div class="date-time">Nov 12 | 6:00 pm</div>
+            <div class="date-time">{d_fut.strftime('%b')} {d_fut.day} | 6:00 pm</div>
         </a>
         """
         mock_resp = MagicMock()
@@ -1405,7 +1413,7 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(events[0]["name"], "CCAE: Intro to Watercolor Painting")
         self.assertEqual(events[0]["category"], "art")
         self.assertEqual(events[0]["venue"], "Cambridge Center for Adult Education (CCAE)")
-        self.assertIn("2026-11-12", events[0]["date"])
+        self.assertIn(d_fut.isoformat(), events[0]["date"])
 
 
     def test_88_club_resolution_and_geocoding(self):
@@ -1949,21 +1957,26 @@ class TestBostonEvents(unittest.TestCase):
     def test_meetup_placeholder_venue_takes_real_venue_and_not_weekly(self):
         """A Meetup group hides its venue (venue = group name); a listing elsewhere supplies the real one,
         and the same title at a different bar each week isn't flagged as weekly-recurring."""
+        from scrapers import EASTERN
         from template import group_by_date, compute_recurring
+        d1 = (datetime.now(EASTERN) + timedelta(days=4)).date()
+        d2 = d1 + timedelta(days=7)
+        t1 = datetime(d1.year, d1.month, d1.day, 19, 0, tzinfo=EASTERN).isoformat()
+        t2 = datetime(d2.year, d2.month, d2.day, 19, 0, tzinfo=EASTERN).isoformat()
         grp = "Hey Siri: Make Friends After College"
         venues = [
             {"venue": grp, "url": "https://www.meetup.com/hey-siri/events/", "events": [
-                {"name": "Skip the Small Talk", "date": "2026-11-04T19:00:00-05:00", "url": "https://www.meetup.com/hey-siri/events/1/", "venue": grp, "venue_unknown": True},
-                {"name": "Skip the Small Talk", "date": "2026-11-11T19:00:00-05:00", "url": "https://www.meetup.com/hey-siri/events/2/", "venue": grp, "venue_unknown": True},
+                {"name": "Skip the Small Talk", "date": t1, "url": "https://www.meetup.com/hey-siri/events/1/", "venue": grp, "venue_unknown": True},
+                {"name": "Skip the Small Talk", "date": t2, "url": "https://www.meetup.com/hey-siri/events/2/", "venue": grp, "venue_unknown": True},
             ]},
             {"venue": "Trident Booksellers & Cafe", "url": "https://tridentbookscafe.com/events", "events": [
-                {"name": "Skip the Small Talk", "date": "2026-11-04T19:00:00-05:00", "url": "https://tridentbookscafe.com/events/stst", "venue": "Trident Booksellers & Cafe"},
+                {"name": "Skip the Small Talk", "date": t1, "url": "https://tridentbookscafe.com/events/stst", "venue": "Trident Booksellers & Cafe"},
             ]},
         ]
         dated, _, _ = group_by_date(venues)
-        nov4 = [e for d, es in dated if str(d) == "2026-11-04" for e in es]
-        self.assertEqual(len(nov4), 1)
-        self.assertEqual(nov4[0]["venue"], "Trident Booksellers & Cafe")
+        day1_evs = [e for d, es in dated if str(d) == d1.isoformat() for e in es]
+        self.assertEqual(len(day1_evs), 1)
+        self.assertEqual(day1_evs[0]["venue"], "Trident Booksellers & Cafe")
         self.assertNotIn(("skip the small talk", grp, grp.lower()), compute_recurring(dated))
 
     def test_rsvp_link_replaces_organizer_homepage(self):
@@ -1976,8 +1989,10 @@ class TestBostonEvents(unittest.TestCase):
 
     def test_boston_conversations_copies_merge(self):
         """Aeronaut, The Boston Calendar and Luma title the same night differently; one card, Luma link."""
+        from scrapers import EASTERN
         from template import group_by_date
-        when = "2026-11-04T18:30:00-05:00"
+        d1 = (datetime.now(EASTERN) + timedelta(days=4)).date()
+        when = datetime(d1.year, d1.month, d1.day, 18, 30, tzinfo=EASTERN).isoformat()
         venues = [
             {"venue": "Aeronaut Brewing", "url": "https://d3izki9aezxlkr.cloudfront.net/public_events.json", "events": [
                 {"name": "Boston Social Conversations", "date": when, "venue": "Aeronaut Brewing (Somerville)",
