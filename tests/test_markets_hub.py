@@ -348,7 +348,20 @@ class NearMeAndGeocoding(unittest.TestCase):
         self.assertEqual(hub_cfg["window_days"], 90)
 
     def test_all_holiday_markets_have_direct_official_urls(self):
+        import scrapers as _S
         from scrapers import _ALL_VENUES
+
+        class _Nov13DT(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                base = datetime(2026, 11, 13, 12, 0, tzinfo=EASTERN)
+                return base.astimezone(tz) if tz else base.replace(tzinfo=None)
+
+        class _Nov13Date(date):
+            @classmethod
+            def today(cls):
+                return date(2026, 11, 13)
+
         market_venues = [
             "The Arsenal Holiday Bazaar", "11th Annual SoWa Christmas Market",
             "Boston Thanksgiving Market & Harbor Festival", "Stocking Stuffer Holiday Market",
@@ -365,14 +378,15 @@ class NearMeAndGeocoding(unittest.TestCase):
             "Snowport Holiday Market"
         ]
         by_name = {v["name"]: v for v in _ALL_VENUES}
-        for name in market_venues:
-            self.assertIn(name, by_name, f"Venue {name} must be registered in _ALL_VENUES")
-            url = by_name[name]["url"]
-            self.assertNotIn("thebostoncalendar.com", url, f"Venue {name} must not point to thebostoncalendar.com: {url}")
-            events = by_name[name]["scraper"](url, "Mozilla/5.0")
-            self.assertGreater(len(events), 0, f"Scraper for {name} must produce events")
-            for ev in events:
-                self.assertNotIn("thebostoncalendar.com", ev.get("url", ""), f"Event url for {name} must not be thebostoncalendar: {ev.get('url')}")
+        with mock.patch.object(_S, "datetime", _Nov13DT), mock.patch.object(_S, "date", _Nov13Date):
+            for name in market_venues:
+                self.assertIn(name, by_name, f"Venue {name} must be registered in _ALL_VENUES")
+                url = by_name[name]["url"]
+                self.assertNotIn("thebostoncalendar.com", url, f"Venue {name} must not point to thebostoncalendar.com: {url}")
+                events = by_name[name]["scraper"](url, "Mozilla/5.0")
+                self.assertGreater(len(events), 0, f"Scraper for {name} must produce events")
+                for ev in events:
+                    self.assertNotIn("thebostoncalendar.com", ev.get("url", ""), f"Event url for {name} must not be thebostoncalendar: {ev.get('url')}")
 
 
 if __name__ == "__main__":

@@ -102,13 +102,14 @@ class ResilientPassAndIfpaTest(unittest.TestCase):
 
 class SavedCatsAndFreeBadgesTest(unittest.TestCase):
     def test_saved_cats_and_honest_free_badges_rendered(self):
+        future_day = (datetime.now() + timedelta(days=3)).strftime("%Y-%m-%d")
         results = [
             {
                 "venue": "Test Bar",
                 "url": "https://example.com/bar",
                 "events": [
-                    {"name": "DJ Night", "date": "2026-11-20T21:00:00-05:00", "venue": "Test Bar", "url": "https://example.com/1", "category": "clubbing", "price": "Free before 11pm"},
-                    {"name": "Jazz Trio", "date": "2026-11-20T20:00:00-05:00", "venue": "Test Bar", "url": "https://example.com/2", "category": "music", "price": "No cover"},
+                    {"name": "DJ Night", "date": f"{future_day}T21:00:00-05:00", "venue": "Test Bar", "url": "https://example.com/1", "category": "clubbing", "price": "Free before 11pm"},
+                    {"name": "Jazz Trio", "date": f"{future_day}T20:00:00-05:00", "venue": "Test Bar", "url": "https://example.com/2", "category": "music", "price": "No cover"},
                 ],
             }
         ]

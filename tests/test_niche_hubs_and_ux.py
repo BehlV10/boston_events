@@ -2,6 +2,7 @@
 Simple View toggle, top timeframe window placement, and Map/Drop Pin proximity."""
 import re
 import unittest
+from datetime import datetime, timedelta
 
 import template as T
 from venues_geo import resolve_event_geo
@@ -19,23 +20,25 @@ class NicheHubsTest(unittest.TestCase):
             self.assertEqual(T.HUBS[slug].get("niche_filter"), slug)
 
     def test_niche_matching_and_exclusions(self):
+        d1 = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
+        d2 = (datetime.now() + timedelta(days=3)).strftime("%Y-%m-%d")
         sample_events = [
-            {"name": "Crypt - ManRay's Weekly Goth/Industrial Night", "venue": "ManRay", "date": "2026-11-26T21:00:00-05:00", "category": "clubbing"},
-            {"name": "Table Saw: Using the SawStop Industrial Cabinet Saw", "venue": "Artisans Asylum", "date": "2026-12-02T18:00:00-05:00", "category": "art"},
-            {"name": "Queer Drag Brunch", "venue": "Club Café", "date": "2026-11-22T12:00:00-05:00", "category": "community"},
-            {"name": "Sunday Jazz Quartet", "venue": "Wally's", "date": "2026-11-22T20:00:00-05:00", "category": "music", "music_genre": "jazz_blues"},
-            {"name": "Vertigo in 35mm", "venue": "Brattle Theatre", "date": "2026-11-22T19:00:00-05:00", "category": "film"},
-            {"name": "Hadestown", "venue": "Emerson Colonial Theatre", "date": "2026-11-22T19:30:00-05:00", "category": "theater"},
-            {"name": "Bachata Mondays", "venue": "Havana Club", "date": "2026-11-23T20:15:00-05:00", "category": "dance"},
-            {"name": "Author Talk: New Novel Launch", "venue": "Harvard Book Store", "date": "2026-11-23T19:00:00-05:00", "category": "books"},
-            {"name": "NEC Chamber Music Recital", "venue": "Jordan Hall", "date": "2026-11-23T19:30:00-05:00", "category": "music", "music_genre": "classical"},
-            {"name": "Hardcore Punk Showcase", "venue": "O'Brien's Pub", "date": "2026-11-23T20:00:00-05:00", "category": "music"},
-            {"name": "Intro to Sheet Metal Welding", "venue": "Artisans Asylum", "date": "2026-11-23T18:00:00-05:00", "category": "art"},
-            {"name": "Beginner Pottery Wheel Workshop", "venue": "The Clay Table", "date": "2026-11-23T18:30:00-05:00", "category": "art"},
-            {"name": "Lizard Lounge Poetry Jam & Open Mic", "venue": "Lizard Lounge", "date": "2026-11-22T19:00:00-05:00", "category": "music"},
-            {"name": "Oil Painting Portraiture Bootcamp", "venue": "Boston Figure Art Center", "date": "2026-11-22T10:00:00-05:00", "category": "art"},
-            {"name": "Morning 5K Run Club", "venue": "Night Shift Brewing", "date": "2026-11-22T09:00:00-05:00", "category": "outdoors"},
-            {"name": "Noche Latina: Reggaeton & Perreo", "venue": "La Fabrica Central", "date": "2026-11-22T22:00:00-05:00", "category": "clubbing"},
+            {"name": "Crypt - ManRay's Weekly Goth/Industrial Night", "venue": "ManRay", "date": f"{d1}T21:00:00-05:00", "category": "clubbing"},
+            {"name": "Table Saw: Using the SawStop Industrial Cabinet Saw", "venue": "Artisans Asylum", "date": f"{d2}T18:00:00-05:00", "category": "art"},
+            {"name": "Queer Drag Brunch", "venue": "Club Café", "date": f"{d1}T12:00:00-05:00", "category": "community"},
+            {"name": "Sunday Jazz Quartet", "venue": "Wally's", "date": f"{d1}T20:00:00-05:00", "category": "music", "music_genre": "jazz_blues"},
+            {"name": "Vertigo in 35mm", "venue": "Brattle Theatre", "date": f"{d1}T19:00:00-05:00", "category": "film"},
+            {"name": "Hadestown", "venue": "Emerson Colonial Theatre", "date": f"{d1}T19:30:00-05:00", "category": "theater"},
+            {"name": "Bachata Mondays", "venue": "Havana Club", "date": f"{d2}T20:15:00-05:00", "category": "dance"},
+            {"name": "Author Talk: New Novel Launch", "venue": "Harvard Book Store", "date": f"{d2}T19:00:00-05:00", "category": "books"},
+            {"name": "NEC Chamber Music Recital", "venue": "Jordan Hall", "date": f"{d2}T19:30:00-05:00", "category": "music", "music_genre": "classical"},
+            {"name": "Hardcore Punk Showcase", "venue": "O'Brien's Pub", "date": f"{d2}T20:00:00-05:00", "category": "music"},
+            {"name": "Intro to Sheet Metal Welding", "venue": "Artisans Asylum", "date": f"{d2}T18:00:00-05:00", "category": "art"},
+            {"name": "Beginner Pottery Wheel Workshop", "venue": "The Clay Table", "date": f"{d2}T18:30:00-05:00", "category": "art"},
+            {"name": "Lizard Lounge Poetry Jam & Open Mic", "venue": "Lizard Lounge", "date": f"{d1}T19:00:00-05:00", "category": "music"},
+            {"name": "Oil Painting Portraiture Bootcamp", "venue": "Boston Figure Art Center", "date": f"{d1}T10:00:00-05:00", "category": "art"},
+            {"name": "Morning 5K Run Club", "venue": "Night Shift Brewing", "date": f"{d1}T09:00:00-05:00", "category": "outdoors"},
+            {"name": "Noche Latina: Reggaeton & Perreo", "venue": "La Fabrica Central", "date": f"{d1}T22:00:00-05:00", "category": "clubbing"},
         ]
 
         goth_names = [e["name"] for e in T.filter_events_for_hub(T.HUBS["goth"], sample_events)]
@@ -84,10 +87,11 @@ class SuburbTownResolutionTest(unittest.TestCase):
 class MainPageUXTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        d = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
         results = [
-            {"venue": "Zuzu", "url": "https://example.com/zuzu", "events": [{"name": "Late Show", "date": "2026-11-20T21:00:00-05:00", "venue": "Zuzu", "url": "https://example.com/1", "category": "music"}]},
-            {"venue": "Aeronaut Brewing", "url": "https://example.com/aeronaut", "events": [{"name": "Beer Night", "date": "2026-11-20T18:00:00-05:00", "venue": "Aeronaut Brewing", "url": "https://example.com/2", "category": "food"}]},
-            {"venue": "Middle East", "url": "https://example.com/mideast", "events": [{"name": "Rock Gig", "date": "2026-11-20T20:00:00-05:00", "venue": "Middle East", "url": "https://example.com/3", "category": "music"}]},
+            {"venue": "Zuzu", "url": "https://example.com/zuzu", "events": [{"name": "Late Show", "date": f"{d}T21:00:00-05:00", "venue": "Zuzu", "url": "https://example.com/1", "category": "music"}]},
+            {"venue": "Aeronaut Brewing", "url": "https://example.com/aeronaut", "events": [{"name": "Beer Night", "date": f"{d}T18:00:00-05:00", "venue": "Aeronaut Brewing", "url": "https://example.com/2", "category": "food"}]},
+            {"venue": "Middle East", "url": "https://example.com/mideast", "events": [{"name": "Rock Gig", "date": f"{d}T20:00:00-05:00", "venue": "Middle East", "url": "https://example.com/3", "category": "music"}]},
         ]
         cls.html = T.render_page(results)
 

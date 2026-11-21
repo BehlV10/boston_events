@@ -1,6 +1,7 @@
 """Tests for newly added scrapers: Clay Table in Central Square, Idle Hands Craft Ales in Malden,
 Tuck's Arcadium in Harvard Square, and Downtown Boston BID."""
 import unittest
+from datetime import datetime, timedelta
 from unittest import mock
 from datetime import datetime, timezone
 
@@ -85,12 +86,13 @@ class DowntownBostonBidTest(unittest.TestCase):
         self.assertIn("Downtown", geo["neighborhood"])
 
     def test_scrape_downtown_boston_bid(self):
+        future_day = (datetime.now() + timedelta(days=5)).strftime("%Y-%m-%d")
         fake_api_data = {
             "events": [
                 {
                     "title": "Summer St Lunchtime Concert",
-                    "start_date": "2026-11-20 12:00:00",
-                    "end_date": "2026-11-20 14:00:00",
+                    "start_date": f"{future_day} 12:00:00",
+                    "end_date": f"{future_day} 14:00:00",
                     "cost": "Free",
                     "website": "https://example.com/artist",
                     "venue": {
