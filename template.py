@@ -1328,7 +1328,11 @@ _LATIN_RE = re.compile(
 
 
 _JAZZ_VENUES = ("wally's", "wallys", "scullers", "regattabar", "mad monkfish", "beehive", "lilypad")
-_FILM_VENUES = ("brattle", "coolidge corner theatre", "harvard film archive", "somerville theatre", "kendall square cinema")
+_FILM_VENUES = (
+    "brattle", "coolidge corner theatre", "harvard film archive", "somerville theatre",
+    "kendall square cinema", "capitol theatre", "west newton cinema", "alamo drafthouse",
+    "cinema salem", "museum of fine arts", "ica boston",
+)
 _BOOKSTORES = ("harvard book store", "porter square books", "brookline booksmith", "trident booksellers",
                "lovestruck books", "all she wrote books")
 
@@ -1360,8 +1364,15 @@ def _matches_niche(niche, e):
     if niche == "film":
         if kids:
             return False
-        return (cat == "film" and any(v in venue for v in _FILM_VENUES + ("cinema", "film", "theatre", "theater"))) \
-            or bool(_FILM_RE.search(title))
+        desc = (e.get("desc") or e.get("description") or "")
+        # Include all non-kids film-category events (repertory, festivals, MFA/ICA/library series,
+        # indie cinemas), plus daily movie showtimes at cinema venues (e.g. Coolidge Corner Theatre)
+        # even if an older scrape filed them under theater.
+        if cat == "film":
+            return True
+        if any(v in venue for v in _FILM_VENUES) and desc.startswith("Showtimes on ") and not re.search(r"(?i)\bmagic show\b", title):
+            return True
+        return bool(_FILM_RE.search(title))
     if niche == "theater":
         return cat in ("theater", "stage")
     if niche == "dance":
@@ -1396,6 +1407,10 @@ def _matches_niche(niche, e):
 
 
 def filter_events_for_hub(hub, events):
+    # Normal daily movie showtimes (film_only=True) belong on /film/ only, not on other hubs.
+    if hub.get("niche_filter") != "film":
+        events = [e for e in events if not e.get("film_only")]
+
     if hub.get("style") == "edm":
         filtered = [e for e in events if _is_edm_event(e)]
         if hub.get("limit"):
@@ -1405,6 +1420,8 @@ def filter_events_for_hub(hub, events):
     if hub.get("niche_filter"):
         niche = hub["niche_filter"]
         filtered = [e for e in events if _matches_niche(niche, e)]
+        if niche == "film":
+            filtered = _collapse_hub_series(filtered, show_dates=3)
         if hub.get("window_days"):
             last_day = datetime.now(EASTERN).date() + timedelta(days=hub["window_days"])
             filtered = [e for e in filtered if (_parse_event_eastern_date(e) or last_day) <= last_day]
@@ -1776,13 +1793,13 @@ HUBS = {
         "query": "#cat=Music+%26+nightlife&genre=jazz_blues"
     },
     "film": {
-        "title": "Indie, Repertory & 35mm Film Screenings in Boston",
-        "h1": "Indie, Repertory & 35mm Film",
+        "title": "Boston Film, Indie Movies & 35mm Screenings",
+        "h1": "Boston Film, Indie Movies & 35mm",
         "niche_filter": "film",
-        "limit": 150,
+        "limit": 250,
         "show_details": True,
-        "subtitle": "35mm & 70mm screenings, cult classics, director Q&As, and film festivals at Brattle Theatre, Coolidge Corner, Harvard Film Archive, Somerville Theatre, and MFA.",
-        "og_badge": "INDIE & REP FILM",
+        "subtitle": "Now-playing movies, 35mm & 70mm screenings, cult classics, director Q&As, and film festivals across Coolidge Corner, Brattle Theatre, Alamo Drafthouse Seaport, Somerville Theatre, Capitol Theatre, Harvard Film Archive, MFA, and ICA.",
+        "og_badge": "FILM & CINEMA",
         "og_image": "og-film.jpg",
         "query": "#cat=Arts+%26+culture"
     },
@@ -9102,6 +9119,11 @@ def render_page(results, weather=None, luckyseat_shows=None):
     today = datetime.now(EASTERN).date()
     today_iso = today.isoformat()
     dated, tba, ongoing = group_by_date(results)
+    # Normal daily movie showtimes (film_only=True) live on /film/ only, not the main calendar.
+    dated = [(d, [e for e in evs if not e.get("film_only")]) for d, evs in dated]
+    dated = [(d, evs) for d, evs in dated if evs]
+    tba = [e for e in tba if not e.get("film_only")]
+    ongoing = [e for e in ongoing if not e.get("film_only")]
     recurring_keys = compute_recurring(dated)
     total = sum(len(v) for _, v in dated) + len(tba)
     failed = [r for r in results if r.get("error")]

@@ -540,14 +540,105 @@ def scrape_coolidge(url, ua):
             start = next((m for m in minutes if m >= 17 * 60), minutes[-1])
             dt = datetime(day.year, day.month, day.day, start // 60, start % 60, tzinfo=EASTERN)
             labels = [f"{(m // 60 - 1) % 12 + 1}:{m % 60:02d}{'am' if m < 12 * 60 else 'pm'}" for m in minutes]
-            events.append({
+            ev = {
                 "name": a.get_text(strip=True),
                 "date": dt.astimezone(timezone.utc).isoformat(),
                 "url": urljoin(url, a.get("href") or ""),
                 "description": f"Showtimes on {day.strftime('%b %-d')}: {', '.join(labels)}",
-            })
+                "category": "film",
+            }
+            events.append(ev)
     if failed == 14:
         raise RuntimeError("no showtimes page could be read")
+    _mark_coolidge_regular_runs(events)
+    return events
+
+
+_COOLIDGE_REGULAR_RUN_DAYS = 4
+
+
+def _mark_coolidge_regular_runs(events):
+    """A film playing on 4+ days of the two-week window is a regular run (first-run or holdover)
+    and goes to /film/ only (film_only) on every one of its days, including the days it plays just
+    once. Repertory, 35mm, Q&A and midnight screenings play a day or two and stay on the main page
+    too, however many times they show on that day."""
+    days = {}
+    for ev in events:
+        local_day = datetime.fromisoformat(ev["date"]).astimezone(EASTERN).date()
+        days.setdefault(ev["name"].strip().lower(), set()).add(local_day)
+    for ev in events:
+        if len(days[ev["name"].strip().lower()]) >= _COOLIDGE_REGULAR_RUN_DAYS:
+            ev["film_only"] = True
+
+
+def scrape_alamo_drafthouse(url, ua):
+    """Alamo Drafthouse Cinema Boston Seaport via its public Mother schedule JSON API.
+    Normal first-run movies are grouped per day and marked film_only=True (so they show
+    on /film/ without cluttering the main page); Movie Parties, A24 Cinema Club, and
+    Special Events stay on both the main page and /film/."""
+    r = requests.get(url, headers={"User-Agent": ua}, timeout=15)
+    r.raise_for_status()
+    data = (r.json() or {}).get("data") or {}
+    pres_by_slug = {p["slug"]: p for p in data.get("presentations") or [] if p.get("slug")}
+
+    today = datetime.now(EASTERN).date()
+    horizon = today + timedelta(days=21)
+    # Group sessions by (presentation_slug, local_date)
+    grouped = {}
+    for s in data.get("sessions") or []:
+        slug = s.get("presentationSlug")
+        st_str = s.get("showTimeClt")
+        if not slug or not st_str or slug not in pres_by_slug:
+            continue
+        if (s.get("status") or "").upper() in ("PAST", "CANCELLED"):
+            continue
+        try:
+            dt = datetime.fromisoformat(st_str).replace(tzinfo=EASTERN)
+        except ValueError:
+            continue
+        day = dt.date()
+        if day < today or day > horizon:
+            continue
+        grouped.setdefault((slug, day), []).append(dt)
+
+    events = []
+    for (slug, day), dts in sorted(grouped.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+        p = pres_by_slug[slug]
+        title = ((p.get("show") or {}).get("title") or slug).strip()
+        ev_type = p.get("eventType") or {}
+        ev_type_title = (ev_type.get("title") or "").strip() if isinstance(ev_type, dict) else ""
+        super_obj = p.get("superTitle") or {}
+        super_title = (super_obj.get("superTitle") or "").strip() if isinstance(super_obj, dict) else ""
+        attrs = set(p.get("presentationAttributeSlugs") or [])
+
+        is_special = bool(ev_type_title) or ("alamo-exclusive" in attrs and "first-run" not in attrs)
+        display_name = title
+        if ev_type_title and ev_type_title.lower() not in title.lower():
+            if "movie party" in ev_type_title.lower():
+                display_name = f"{title} (Movie Party)"
+            elif super_title and super_title.lower() not in title.lower():
+                display_name = f"{title} — {super_title}"
+            else:
+                display_name = f"{title} ({ev_type_title})"
+
+        dts = sorted(dts)
+        minutes = sorted({d.hour * 60 + d.minute for d in dts})
+        start_m = next((m for m in minutes if m >= 17 * 60), minutes[-1])
+        start_dt = datetime(day.year, day.month, day.day, start_m // 60, start_m % 60, tzinfo=EASTERN)
+        labels = [f"{(m // 60 - 1) % 12 + 1}:{m % 60:02d}{'am' if m < 12 * 60 else 'pm'}" for m in minutes]
+
+        ev = {
+            "name": display_name,
+            "date": start_dt.astimezone(timezone.utc).isoformat(),
+            "url": f"https://drafthouse.com/boston/show/{slug}",
+            "venue": "Alamo Drafthouse Seaport",
+            "address": "60 Seaport Blvd, Boston, MA 02210",
+            "description": f"Showtimes on {day.strftime('%b %-d')}: {', '.join(labels)}",
+            "category": "film",
+        }
+        if not is_special:
+            ev["film_only"] = True
+        events.append(ev)
     return events
 
 
@@ -5065,7 +5156,115 @@ def scrape_somerville_theatre(url, ua):
                 "price": None,
                 "category": "film",
             })
+    # Also fetch Somerville Theatre's regular now-playing movies (/movies/) as film_only=True
+    try:
+        events.extend(_scrape_wp_cinema_movies(
+            "https://www.somervilletheatre.com/movies/",
+            ua,
+            venue_name="Somerville Theatre",
+            address="55 Davis Sq, Somerville, MA 02144",
+        ))
+    except Exception as err:
+        # /events/ and /calendar/ still count; just don't lose the now-playing movies silently.
+        print(f"Warning: Somerville Theatre /movies/ failed: {err}")
     return events
+
+
+def _scrape_wp_cinema_movies(movies_url, ua, venue_name, address):
+    """Shared scraper for FEI/WP-Theatre cinema /movies/ pages (Capitol Theatre Arlington,
+    Somerville Theatre). The /movies/ page lists the now-playing titles but not their times, so
+    each movie's page is fetched (4 at a time) for its showtimes, grouped per day, and marked
+    film_only=True so regular daily movies show on /film/ without cluttering the main calendar."""
+    soup = fetch_soup(movies_url, ua)
+    movies, seen_urls = [], set()
+    for prod in soup.select(".wp_theatre_prod"):
+        title_el = prod.select_one(".wp_theatre_prod_title")
+        link_el = prod.select_one("a[href]")
+        if not title_el or not link_el:
+            continue
+        title = re.sub(r"\s+", " ", title_el.get_text(" ", strip=True))
+        if not title or title.lower() == "member screening":
+            continue
+        movie_url = urljoin(movies_url, link_el.get("href") or "")
+        if movie_url in seen_urls:
+            continue
+        seen_urls.add(movie_url)
+        movies.append((title, movie_url))
+
+    def _fetch(movie_url):
+        try:
+            return fetch_soup(movie_url, ua)
+        except Exception as err:
+            print(f"Warning: {venue_name}: could not read {movie_url}: {err}")
+            return None
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        soups = list(ex.map(_fetch, [u for _, u in movies]))
+
+    today = datetime.now(EASTERN).date()
+    events = []
+    for (title, movie_url), msoup in zip(movies, soups):
+        if msoup is not None:
+            events.extend(_wp_cinema_movie_events(msoup, title, movie_url, venue_name, address, today))
+    return events
+
+
+def _wp_cinema_movie_events(msoup, title, movie_url, venue_name, address, today):
+    """One film_only listing per day from a WP-Theatre movie page's .wp_theatre_event blocks,
+    for the next two weeks: at the first showing from 5pm on, all the day's times in the description."""
+    horizon = today + timedelta(days=14)
+    by_day = {}
+    for block in msoup.select(".wp_theatre_event"):
+        txt = block.get_text(" | ", strip=True)
+        dm = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:,\s*(\d{4}))?", txt, re.I)
+        tm = re.search(r"(\d{1,2}):(\d{2})\s*(am|pm)", txt, re.I)
+        if not dm or not tm:
+            continue
+        month = _ST_MONTHS.get(dm.group(1).lower())
+        day_num = int(dm.group(2))
+        year = int(dm.group(3)) if dm.group(3) else today.year
+        try:
+            d = datetime(year, month, day_num).date()
+        except ValueError:
+            continue
+        if not dm.group(3) and (today - d).days > 180:
+            try:
+                d = datetime(year + 1, month, day_num).date()
+            except ValueError:
+                continue
+        if d < today or d > horizon:
+            continue
+        h, mn, ap = int(tm.group(1)), int(tm.group(2)), tm.group(3).lower()
+        h = (h % 12) + (12 if ap == "pm" else 0)
+        by_day.setdefault(d, set()).add(h * 60 + mn)
+
+    events = []
+    for d, mins in sorted(by_day.items()):
+        minutes = sorted(mins)
+        start_m = next((m for m in minutes if m >= 17 * 60), minutes[-1])
+        dt = datetime(d.year, d.month, d.day, start_m // 60, start_m % 60, tzinfo=EASTERN)
+        labels = [f"{(m // 60 - 1) % 12 + 1}:{m % 60:02d}{'am' if m < 12 * 60 else 'pm'}" for m in minutes]
+        events.append({
+            "name": title,
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "url": movie_url,
+            "venue": venue_name,
+            "address": address,
+            "description": f"Showtimes on {d.strftime('%b %-d')}: {', '.join(labels)}",
+            "category": "film",
+            "film_only": True,
+        })
+    return events
+
+
+def scrape_capitol_theatre(url, ua):
+    """Capitol Theatre (Arlington) now-playing movies -> /film/ subpage only."""
+    return _scrape_wp_cinema_movies(
+        url,
+        ua,
+        venue_name="Capitol Theatre (Arlington)",
+        address="204 Massachusetts Ave, Arlington, MA 02474",
+    )
 
 
 _SINCLAIR_DAY_MONTHS = {m: i for i, m in enumerate(
@@ -15323,6 +15522,8 @@ _ALL_VENUES = [
     {"name": "Fever (Candlelight, The Jazz Room)", "url": "https://feverup.com/en/boston/candlelight", "ua": UA_CHROME, "scraper": scrape_fever, "default_category": "music"},
     {"name": "Museum Exhibitions", "url": "https://www.mfa.org/exhibitions", "ua": UA_CHROME, "scraper": scrape_museum_exhibitions, "default_category": "art"},
     {"name": "Coolidge Corner Theatre", "url": "https://coolidge.org/", "ua": UA_CHROME, "scraper": scrape_coolidge, "default_category": "film"},
+    {"name": "Alamo Drafthouse Seaport", "url": "https://drafthouse.com/s/mother/v2/schedule/market/boston", "ua": UA_CHROME, "scraper": scrape_alamo_drafthouse, "default_category": "film"},
+    {"name": "Capitol Theatre (Arlington)", "url": "https://www.capitoltheatreusa.com/movies/", "ua": UA_CHROME, "scraper": scrape_capitol_theatre, "default_category": "film"},
     {"name": "Trident Booksellers & Cafe", "url": "https://tridentbookscafe.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
     {"name": "Harvard Book Store", "url": "https://www.harvard.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
     {"name": "Porter Square Books", "url": "https://portersquarebooks.com/events/calendar", "ua": UA_SAFARI, "scraper": scrape_porter_square_books, "default_category": "books"},
@@ -15976,6 +16177,11 @@ def is_kid_family_event(name, venue=None):
 
 _WEAK_CLUBBING_KEYWORDS = {"party", "parties", "bash"}
 _EXTRA_MUSIC_VENUES = ("shalin liu", "performance center", "jordan hall", "symphony hall", "scullers", "regattabar")
+_CINEMA_VENUES = (
+    "coolidge corner theatre", "brattle theatre", "brattle theater",
+    "harvard film archive", "kendall square cinema", "capitol theatre",
+    "west newton cinema", "alamo drafthouse", "cinema salem",
+)
 
 
 def infer_category(name, venue, default=None):
@@ -15985,6 +16191,7 @@ def infer_category(name, venue, default=None):
         return "family"
     text = f"{name or ''} {venue or ''}".lower()
     name_text = (name or "").lower()
+    is_cinema_venue = any(cv in (venue or "").lower() for cv in _CINEMA_VENUES)
 
     def _match(k, t):
         if k in _NAME_ONLY_KEYWORDS:
@@ -16006,6 +16213,10 @@ def infer_category(name, venue, default=None):
                     return cat
                 continue
             if _match(k, text):
+                # Don't let "theatre"/"theater" inside a movie cinema's own name (e.g.
+                # Coolidge Corner Theatre, Brattle Theatre) hijack films into stage theater.
+                if cat == "theater" and k in ("theatre", "theater") and is_cinema_venue and not _match(k, name_text):
+                    continue
                 if cat == "clubbing" and k in _WEAK_CLUBBING_KEYWORDS:
                     if any(_match(k2, text) for k2 in kws if k2 not in _WEAK_CLUBBING_KEYWORDS):
                         return cat
