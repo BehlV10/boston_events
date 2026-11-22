@@ -1407,6 +1407,10 @@ def _matches_niche(niche, e):
 
 
 def filter_events_for_hub(hub, events):
+    # Normal daily movie showtimes (film_only=True) belong on /film/ only, not on other hubs.
+    if hub.get("niche_filter") != "film":
+        events = [e for e in events if not e.get("film_only")]
+
     if hub.get("style") == "edm":
         filtered = [e for e in events if _is_edm_event(e)]
         if hub.get("limit"):
@@ -1794,7 +1798,7 @@ HUBS = {
         "niche_filter": "film",
         "limit": 250,
         "show_details": True,
-        "subtitle": "Now-playing indie & recurring movies, 35mm & 70mm screenings, cult classics, director Q&As, and film festivals across Coolidge Corner, Brattle Theatre, Somerville Theatre, Harvard Film Archive, MFA, and ICA.",
+        "subtitle": "Now-playing movies, 35mm & 70mm screenings, cult classics, director Q&As, and film festivals across Coolidge Corner, Brattle Theatre, Alamo Drafthouse Seaport, Somerville Theatre, Capitol Theatre, Harvard Film Archive, MFA, and ICA.",
         "og_badge": "FILM & CINEMA",
         "og_image": "og-film.jpg",
         "query": "#cat=Arts+%26+culture"
@@ -9115,6 +9119,11 @@ def render_page(results, weather=None, luckyseat_shows=None):
     today = datetime.now(EASTERN).date()
     today_iso = today.isoformat()
     dated, tba, ongoing = group_by_date(results)
+    # Normal daily movie showtimes (film_only=True) live on /film/ only, not the main calendar.
+    dated = [(d, [e for e in evs if not e.get("film_only")]) for d, evs in dated]
+    dated = [(d, evs) for d, evs in dated if evs]
+    tba = [e for e in tba if not e.get("film_only")]
+    ongoing = [e for e in ongoing if not e.get("film_only")]
     recurring_keys = compute_recurring(dated)
     total = sum(len(v) for _, v in dated) + len(tba)
     failed = [r for r in results if r.get("error")]
