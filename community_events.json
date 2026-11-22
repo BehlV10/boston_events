@@ -82,5 +82,19 @@
     "_is_community": true,
     "_source_venue": "Community Submission",
     "submitted_at": "2026-11-22T15:38:50.045470+00:00"
+  },
+  {
+    "name": "Learn to Curl with the North End Curling Club!",
+    "venue": "Steriti Memorial Rink, North End",
+    "date": "2027-01-02T13:15:00-05:00",
+    "url": "https://northendcurling.club/index.php/events/learn-to-curls/383-ltc-public-2027-01-02",
+    "category": "other",
+    "price": "$70",
+    "city": "boston",
+    "address": "561 Commercial Street Boston, MA 02109",
+    "description": "Come learn how to curl with the North End Curling Club! You\u2019ll learn the basics of the sport, and practice with a real game. No experience or membership is required.\n\nWe will provide all the necessary equipment. Just wear layers of warm, comfortable clothing. Gloves and hat are optional but recommended.\n\n18 and over only. Refunds allowed only if the event is cancelled.",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-11-22T15:39:57.890645+00:00"
   }
 ]
