@@ -4815,11 +4815,10 @@
   {
     "id": "2026-11-23-boulez-at-100",
     "match": {
-      "name_contains": "Boulez at 100",
-      "venue_contains": "Tull"
+      "name_contains": "Boulez at 100"
     },
     "badge": "🎼 New Music",
-    "note": "Harvard marks Pierre Boulez's centenary with his thorny, thrilling music.",
+    "note": "MIT marks Pierre Boulez's centenary at Thomas Tull Concert Hall with acclaimed pianists Gloria Cheng and Ralph van Raat pairing Boulez's modernist landmarks with Cage, Feldman, Zappa, and Messiaen.",
     "start_date": "2026-11-23",
     "expires": "2026-11-23"
   },
