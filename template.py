@@ -12102,6 +12102,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
   .schedule-bar-view {{ background: transparent; color: var(--fg); }}
   .schedule-bar-view[aria-pressed="true"] {{ background: rgba(127, 127, 127, 0.18); }}
   .schedule-bar-share {{ background: var(--accent); color: #0c0e14; }}
+  .schedule-bar-clear {{ background: transparent; color: var(--muted); border: 1px solid var(--border); }}
+  .schedule-bar-clear:hover {{ color: #ff7b72; border-color: rgba(224, 90, 107, 0.5); }}
   .schedule-bar button:focus-visible {{ outline: 2px solid var(--accent); outline-offset: 2px; }}
   .schedule-share-card {{ max-width: 460px; display: grid; gap: 8px; }}
   .schedule-share-label {{ font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 6px; }}
@@ -13585,6 +13587,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
   <div id="schedule-bar" class="schedule-bar" style="display:none;">
     <button type="button" class="schedule-bar-view" id="schedule-view" aria-pressed="false">★ My Schedule <span id="schedule-count"></span></button>
     <button type="button" class="schedule-bar-share" id="schedule-share">Share</button>
+    <button type="button" class="schedule-bar-clear" id="schedule-clear" title="Remove all saved events from My Schedule">Clear</button>
   </div>
   <div id="schedule-share-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="schedule-share-title" style="display:none;">
     <div class="modal-card schedule-share-card">
@@ -16314,14 +16317,38 @@ def render_page(results, weather=None, luckyseat_shows=None):
       }});
     }}
 
-    // My Schedule keeps an event for 24 hours after it starts
+    // Drop past events (started >3h ago) and orphaned legacy starred IDs with no saved details
     function dropPastScheduleEvents() {{
       try {{
         const details = JSON.parse(localStorage.getItem('boston_schedule_events') || '{{}}');
-        const cutoff = Math.floor(Date.now() / 1000) - 86400;
-        const past = Object.keys(details).filter(id => Array.isArray(details[id]) && details[id][1] < cutoff);
-        if (!past.length) return;
-        past.forEach(id => {{ delete details[id]; starredEvents.delete(id); }});
+        const cutoff = Math.floor(Date.now() / 1000) - 10800;
+        let changed = false;
+
+        // 1. Remove any details entries whose event has already passed
+        Object.keys(details).forEach(id => {{
+          const row = details[id];
+          if (!Array.isArray(row) || typeof row[1] !== 'number' || row[1] < cutoff) {{
+            delete details[id];
+            if (starredEvents.delete(id)) changed = true;
+            changed = true;
+          }}
+        }});
+
+        // 2. Prune orphaned starred IDs (no details entry and not an upcoming card in the DOM)
+        Array.from(starredEvents).forEach(id => {{
+          if (details[id]) return;
+          const li = document.querySelector(`.event[data-id="${{id}}"]`);
+          const ep = li ? parseInt(li.dataset.epoch || '0', 10) : 0;
+          if (li && (!ep || ep >= cutoff)) {{
+            const row = scheduleRow(li);
+            if (row) {{ details[id] = row; changed = true; }}
+          }} else {{
+            starredEvents.delete(id);
+            changed = true;
+          }}
+        }});
+
+        if (!changed) return;
         localStorage.setItem('boston_schedule_events', JSON.stringify(details));
         localStorage.setItem('boston_starred_events', JSON.stringify(Array.from(starredEvents)));
       }} catch (_) {{}}
@@ -16395,6 +16422,26 @@ def render_page(results, weather=None, luckyseat_shows=None):
       scheduleBar.style.display = n > 0 ? 'flex' : 'none';
       scheduleCount.textContent = n > 0 ? `(${{n}})` : '';
       scheduleView.setAttribute('aria-pressed', starredOnly ? 'true' : 'false');
+    }}
+
+    const scheduleClear = document.getElementById('schedule-clear');
+    if (scheduleClear) {{
+      scheduleClear.addEventListener('click', () => {{
+        starredEvents.clear();
+        try {{
+          localStorage.removeItem('boston_starred_events');
+          localStorage.removeItem(SCHEDULE_DETAILS_KEY);
+        }} catch (_) {{}}
+        document.querySelectorAll('.star-btn.starred').forEach(b => {{
+          b.classList.remove('starred');
+          b.textContent = '☆';
+          b.setAttribute('aria-pressed', 'false');
+        }});
+        starredOnly = false;
+        if (savedOnlyChk) savedOnlyChk.checked = false;
+        updateQuickChipsUI();
+        apply();
+      }});
     }}
 
     function scheduleDetails() {{
