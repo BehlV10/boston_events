@@ -52,5 +52,44 @@ class EmmanuelMusicAndManualRecurringTests(unittest.TestCase):
         self.assertFalse(scrapers._is_manual_holiday_blackout(date(2026, 12, 24)))
 
 
+class ManualRecurringAuditTests(unittest.TestCase):
+    def test_redbones_and_inactive_fun_run_removed_from_manual_recurring(self):
+        manual_venues = [v for v, *_ in scrapers.MANUAL_RECURRING_EVENTS]
+        # Underbones scraper covers redbones.com/happenings; the Meetup group has no events since Nov 2025
+        self.assertNotIn("Redbones", manual_venues)
+        self.assertNotIn("Boston Fun Run", manual_venues)
+        self.assertTrue(any(v["scraper"] is scrapers.scrape_underbones for v in scrapers.VENUES))
+
+    def test_manray_crypt_matches_scraped_9pm_start(self):
+        (items,) = [items for v, _, _, items in scrapers.MANUAL_RECURRING_EVENTS if v == "ManRay"]
+        (crypt,) = [i for i in items if i[0].startswith("Crypt")]
+        self.assertEqual((crypt[2], crypt[3], crypt[4]), (2, 21, 0))  # Wednesdays, 9:00 PM
+
+    def test_scrape_lorettas_events_uses_jsonld_and_ticket_links(self):
+        html = """<html><head><script type="application/ld+json">[
+          {"@type": "Event", "name": "Movie Night: Elf", "startDate": "2026-12-15T19:00:00-05:00",
+           "url": "https://www.lorettaslastcall.com/events/#event-movie-night-elf",
+           "offers": {"@type": "Offer", "url": "https://www.eventbrite.com/e/movie-night-elf-tickets-1"},
+           "location": {"@id": "https://www.lorettaslastcall.com/#business"},
+           "description": "Movie Night &  Ugly Sweater Contest (Elf) at Loretta's Last Call."},
+          {"@type": "Event", "name": "Movie Night: Elf", "startDate": "2026-12-15T19:00:00-05:00"},
+          {"@type": "Event", "name": "Nashville Night", "startDate": "2026-12-19T21:00:00-05:00",
+           "url": "https://www.lorettaslastcall.com/events/#event-nashville-night"},
+          {"@type": "Event", "name": "No Date Event"}
+        ]</script></head><body></body></html>"""
+        with patch("scrapers.fetch_soup", return_value=BeautifulSoup(html, "html.parser")):
+            evs = scrapers.scrape_lorettas_events("https://www.lorettaslastcall.com/events/", "UA")
+        by_name = {e["name"]: e for e in evs}
+        self.assertEqual(sorted(by_name), ["Movie Night: Elf", "Nashville Night"])  # deduped, dateless dropped
+        elf, nash = by_name["Movie Night: Elf"], by_name["Nashville Night"]
+        self.assertEqual(elf["url"], "https://www.eventbrite.com/e/movie-night-elf-tickets-1")
+        self.assertEqual(elf["date"], "2026-12-16T00:00:00+00:00")
+        self.assertEqual(elf["venue"], "Loretta's Last Call")
+        self.assertEqual(elf["category"], "film")
+        self.assertEqual(elf["description"], "Movie Night & Ugly Sweater Contest (Elf) at Loretta's Last Call.")
+        self.assertEqual(nash["url"], "https://www.lorettaslastcall.com/events/#event-nashville-night")
+        self.assertNotIn("category", nash)
+
+
 if __name__ == "__main__":
     unittest.main()

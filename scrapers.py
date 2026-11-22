@@ -2778,6 +2778,41 @@ def scrape_jsonld(url, ua):
     return events
 
 
+def scrape_lorettas_events(url, ua):
+    """Loretta's Last Call's dated one-off events (Tuesday movie nights and the like) from the
+    JSON-LD on /events/, linked to their Eventbrite ticket pages. The weekly dance nights are only
+    described in prose there, so they stay in MANUAL_RECURRING_EVENTS."""
+    soup = fetch_soup(url, ua)
+    by_key = {}  # (name, date) -> entry; a repeat listing only wins if it brings the ticket link
+    for ev in _extract_jsonld_events(soup, url):
+        entry = _jsonld_event_to_entry(ev, url)
+        name = (entry.get("name") or "").strip()
+        if not name or not entry.get("date"):
+            continue
+        offers = ev.get("offers") or {}
+        if isinstance(offers, list):
+            offers = offers[0] if offers else {}
+        ticket_url = offers.get("url") if isinstance(offers, dict) else None
+        key = (name.lower(), entry["date"])
+        if key in by_key and (by_key[key]["_ticketed"] or not ticket_url):
+            continue
+        entry.update({
+            "name": name,
+            "url": ticket_url or entry.get("url") or url,
+            "venue": "Loretta's Last Call",
+            "address": "1 Lansdowne St, Boston, MA 02215",
+            "description": re.sub(r"\s+", " ", ev.get("description") or "").strip()[:260] or None,
+        })
+        if re.match(r"(?i)movie night\b", name):
+            entry["category"] = "film"
+        entry["_ticketed"] = bool(ticket_url)
+        by_key[key] = entry
+    events = list(by_key.values())
+    for e in events:
+        del e["_ticketed"]
+    return events
+
+
 def scrape_event_list(url, ua):
     """Shared scraper for Drupal sites that use `article.event-list` markup
     (Brookline Booksmith, Harvard Book Store, Trident Booksellers).
@@ -15664,6 +15699,7 @@ _ALL_VENUES = [
     {"name": "MIT Open Space", "url": "https://openspace.mit.edu/calendar", "ua": UA_CHROME, "scraper": scrape_mit_open_space, "default_category": "community"},
     {"name": "Somerville Public Library", "url": "https://somervillepubliclibrary.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_somerville_library, "default_category": "community"},
     {"name": "Underbones", "url": "https://redbones.com/happenings/", "ua": UA_CHROME, "scraper": scrape_underbones, "default_category": "music"},
+    {"name": "Loretta's Last Call (events)", "url": "https://www.lorettaslastcall.com/events/", "ua": UA_CHROME, "scraper": scrape_lorettas_events, "default_category": "community"},
     {"name": "Cambridge Public Library", "url": "https://cambridgepl.libcal.com/rss.php?m=month&cid=7052", "ua": UA_CHROME, "scraper": scrape_cpl, "default_category": "community"},
     {"name": "Somerville Community Growing Center", "url": "https://www.thegrowingcenter.org/2026", "ua": UA_CHROME, "scraper": scrape_growing_center, "default_category": "outdoors"},
     {"name": "The Cantab Lounge", "url": "https://thecantablounge.com/", "ua": UA_CHROME, "scraper": scrape_tunehatch, "default_category": "music"},
@@ -15780,7 +15816,7 @@ MANUAL_RECURRING_EVENTS = [
     # ManRay's calendar only shows the current month; Crypt runs every Wednesday. Same title and
     # venue as the scraped listing so the two merge once ManRay posts the month.
     ("ManRay", "https://manrayclub.com/crypt-9/", "clubbing", [
-        ("Crypt - ManRay's Weekly Goth/Industrial Night", "https://manrayclub.com/crypt-9/", 2, 22, 0, "$7 before 10 PM, $10 after"),
+        ("Crypt - ManRay's Weekly Goth/Industrial Night", "https://manrayclub.com/crypt-9/", 2, 21, 0, "$7 before 10 PM, $10 after"),
     ]),
     ("Balance Patch", "https://www.balancepatch.com/events", "gaming", [
         ("Smash Bros Melee Weekly (Allston Melee)", "https://www.balancepatch.com/events", 1, 18, 30),
@@ -15809,9 +15845,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
     ("SoWa Vintage Market", "https://sowavintagemkt.com/", "community", [
         ("SoWa Vintage Market", "https://sowavintagemkt.com/", 6, 11, 0, "Free"),
-    ]),
-    ("Boston Fun Run", "https://www.meetup.com/boston-fun-run/", "sports", [
-        ("Wednesday Run + Bar", "https://www.meetup.com/boston-fun-run/", 2, 19, 0),
     ]),
     ("MIT Strategic Games Society", "https://calendar.mit.edu/group/mit_strategic_games_society", "gaming", [
         ("Board Games @ Walker Memorial", "https://calendar.mit.edu/group/mit_strategic_games_society", 4, 18, 5),
@@ -15862,12 +15895,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
     ("The Brendan Behan Pub", "https://brendanbehanjp.com", "music", [
         ("Live Traditional Irish Session", "https://brendanbehanjp.com", 5, 17, 0, "Free"),
-    ]),
-    ("Redbones", "https://redbones.com/", "music", [
-        ("Phrenology Trivia Night @ Underbones", "https://redbones.com/", 4, 20, 0, "Free"),
-        ("Live Music & Showcase @ Underbones", "https://redbones.com/", 5, 21, 0, "Free"),
-        ("ONCE Upon A Time: Indie Music Series @ Underbones", "https://redbones.com/", 6, 16, 0, "$15"),
-        ("Bluegrass & Roots Night @ Underbones", "https://redbones.com/", 3, 20, 0, "Free"),
     ]),
 ]
 
