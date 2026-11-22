@@ -188,6 +188,8 @@ def _is_major(e):
 def build(week_start):
     with open(os.path.join(ROOT, "events.json"), encoding="utf-8") as f:
         venues = json.load(f)["venues"]
+    # Regular daily movie showtimes (film_only) live on /film/ only; never pick them.
+    venues = [dict(v, events=[e for e in v.get("events", []) if not e.get("film_only")]) for v in venues]
     dated, _, _ = group_by_date(copy.deepcopy(venues))
     recurring = compute_recurring(dated)
     highlights = _load_highlights()

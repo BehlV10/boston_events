@@ -322,8 +322,10 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         # Export RSS 2.0 and iCalendar feeds for automated syndication
         try:
             from export_feeds import export_rss_feed, export_ics_calendar
-            export_rss_feed(flat_events, os.path.join(base_dir, "feed.xml"), site_url=site_url)
-            export_ics_calendar(flat_events, os.path.join(base_dir, "events.ics"), site_url=site_url)
+            # Regular daily movie showtimes (film_only) live on /film/ only, not in the feeds.
+            feed_events = [e for e in flat_events if not e.get("film_only")]
+            export_rss_feed(feed_events, os.path.join(base_dir, "feed.xml"), site_url=site_url)
+            export_ics_calendar(feed_events, os.path.join(base_dir, "events.ics"), site_url=site_url)
         except Exception as e:
             print(f"Warning: failed to export RSS / ICS feeds: {e}")
     except Exception as e:

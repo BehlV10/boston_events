@@ -193,6 +193,8 @@ def load_week_events(
     all_events = []
     for v in data.get("venues", []):
         for e in v.get("events", []):
+            if e.get("film_only"):  # regular daily movie showtimes live on /film/ only
+                continue
             all_events.append(e)
 
     day_buckets: Dict[int, List[Tuple[int, datetime, Dict[str, Any]]]] = {i: [] for i in range(7)}

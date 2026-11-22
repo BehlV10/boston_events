@@ -547,14 +547,28 @@ def scrape_coolidge(url, ua):
                 "description": f"Showtimes on {day.strftime('%b %-d')}: {', '.join(labels)}",
                 "category": "film",
             }
-            # Multi-showing daily runs are normal movies -> /film/ subpage only;
-            # single-showing repertory, 35mm, Q&A, and midnight screenings stay on main page too.
-            if len(minutes) >= 2:
-                ev["film_only"] = True
             events.append(ev)
     if failed == 14:
         raise RuntimeError("no showtimes page could be read")
+    _mark_coolidge_regular_runs(events)
     return events
+
+
+_COOLIDGE_REGULAR_RUN_DAYS = 4
+
+
+def _mark_coolidge_regular_runs(events):
+    """A film playing on 4+ days of the two-week window is a regular run (first-run or holdover)
+    and goes to /film/ only (film_only) on every one of its days, including the days it plays just
+    once. Repertory, 35mm, Q&A and midnight screenings play a day or two and stay on the main page
+    too, however many times they show on that day."""
+    days = {}
+    for ev in events:
+        local_day = datetime.fromisoformat(ev["date"]).astimezone(EASTERN).date()
+        days.setdefault(ev["name"].strip().lower(), set()).add(local_day)
+    for ev in events:
+        if len(days[ev["name"].strip().lower()]) >= _COOLIDGE_REGULAR_RUN_DAYS:
+            ev["film_only"] = True
 
 
 def scrape_alamo_drafthouse(url, ua):
@@ -5150,22 +5164,19 @@ def scrape_somerville_theatre(url, ua):
             venue_name="Somerville Theatre",
             address="55 Davis Sq, Somerville, MA 02144",
         ))
-    except Exception:
-        pass
+    except Exception as err:
+        # /events/ and /calendar/ still count; just don't lose the now-playing movies silently.
+        print(f"Warning: Somerville Theatre /movies/ failed: {err}")
     return events
 
 
 def _scrape_wp_cinema_movies(movies_url, ua, venue_name, address):
     """Shared scraper for FEI/WP-Theatre cinema /movies/ pages (Capitol Theatre Arlington,
-    Somerville Theatre). Fetches each now-playing movie's showtimes, groups them per day,
-    and marks them film_only=True so regular daily movies show on /film/ without cluttering
-    the main calendar."""
+    Somerville Theatre). The /movies/ page lists the now-playing titles but not their times, so
+    each movie's page is fetched (4 at a time) for its showtimes, grouped per day, and marked
+    film_only=True so regular daily movies show on /film/ without cluttering the main calendar."""
     soup = fetch_soup(movies_url, ua)
-    today = datetime.now(EASTERN).date()
-    horizon = today + timedelta(days=14)
-    events = []
-    seen_urls = set()
-
+    movies, seen_urls = [], set()
     for prod in soup.select(".wp_theatre_prod"):
         title_el = prod.select_one(".wp_theatre_prod_title")
         link_el = prod.select_one("a[href]")
@@ -5178,51 +5189,71 @@ def _scrape_wp_cinema_movies(movies_url, ua, venue_name, address):
         if movie_url in seen_urls:
             continue
         seen_urls.add(movie_url)
-        try:
-            msoup = fetch_soup(movie_url, ua)
-        except Exception:
-            continue
+        movies.append((title, movie_url))
 
-        by_day = {}
-        for block in msoup.select(".wp_theatre_event"):
-            txt = block.get_text(" | ", strip=True)
-            dm = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:,\s*(\d{4}))?", txt, re.I)
-            tm = re.search(r"(\d{1,2}):(\d{2})\s*(am|pm)", txt, re.I)
-            if not dm or not tm:
-                continue
-            month = _ST_MONTHS.get(dm.group(1).lower())
-            day_num = int(dm.group(2))
-            year = int(dm.group(3)) if dm.group(3) else today.year
+    def _fetch(movie_url):
+        try:
+            return fetch_soup(movie_url, ua)
+        except Exception as err:
+            print(f"Warning: {venue_name}: could not read {movie_url}: {err}")
+            return None
+
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        soups = list(ex.map(_fetch, [u for _, u in movies]))
+
+    today = datetime.now(EASTERN).date()
+    events = []
+    for (title, movie_url), msoup in zip(movies, soups):
+        if msoup is not None:
+            events.extend(_wp_cinema_movie_events(msoup, title, movie_url, venue_name, address, today))
+    return events
+
+
+def _wp_cinema_movie_events(msoup, title, movie_url, venue_name, address, today):
+    """One film_only listing per day from a WP-Theatre movie page's .wp_theatre_event blocks,
+    for the next two weeks: at the first showing from 5pm on, all the day's times in the description."""
+    horizon = today + timedelta(days=14)
+    by_day = {}
+    for block in msoup.select(".wp_theatre_event"):
+        txt = block.get_text(" | ", strip=True)
+        dm = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:,\s*(\d{4}))?", txt, re.I)
+        tm = re.search(r"(\d{1,2}):(\d{2})\s*(am|pm)", txt, re.I)
+        if not dm or not tm:
+            continue
+        month = _ST_MONTHS.get(dm.group(1).lower())
+        day_num = int(dm.group(2))
+        year = int(dm.group(3)) if dm.group(3) else today.year
+        try:
+            d = datetime(year, month, day_num).date()
+        except ValueError:
+            continue
+        if not dm.group(3) and (today - d).days > 180:
             try:
-                d = datetime(year, month, day_num).date()
+                d = datetime(year + 1, month, day_num).date()
             except ValueError:
                 continue
-            if not dm.group(3) and (today - d).days > 180:
-                try:
-                    d = datetime(year + 1, month, day_num).date()
-                except ValueError:
-                    continue
-            if d < today or d > horizon:
-                continue
-            h, mn, ap = int(tm.group(1)), int(tm.group(2)), tm.group(3).lower()
-            h = (h % 12) + (12 if ap == "pm" else 0)
-            by_day.setdefault(d, set()).add(h * 60 + mn)
+        if d < today or d > horizon:
+            continue
+        h, mn, ap = int(tm.group(1)), int(tm.group(2)), tm.group(3).lower()
+        h = (h % 12) + (12 if ap == "pm" else 0)
+        by_day.setdefault(d, set()).add(h * 60 + mn)
 
-        for d, mins in sorted(by_day.items()):
-            minutes = sorted(mins)
-            start_m = next((m for m in minutes if m >= 17 * 60), minutes[-1])
-            dt = datetime(d.year, d.month, d.day, start_m // 60, start_m % 60, tzinfo=EASTERN)
-            labels = [f"{(m // 60 - 1) % 12 + 1}:{m % 60:02d}{'am' if m < 12 * 60 else 'pm'}" for m in minutes]
-            events.append({
-                "name": title,
-                "date": dt.astimezone(timezone.utc).isoformat(),
-                "url": movie_url,
-                "venue": venue_name,
-                "address": address,
-                "description": f"Showtimes on {d.strftime('%b %-d')}: {', '.join(labels)}",
-                "category": "film",
-                "film_only": True,
-            })
+    events = []
+    for d, mins in sorted(by_day.items()):
+        minutes = sorted(mins)
+        start_m = next((m for m in minutes if m >= 17 * 60), minutes[-1])
+        dt = datetime(d.year, d.month, d.day, start_m // 60, start_m % 60, tzinfo=EASTERN)
+        labels = [f"{(m // 60 - 1) % 12 + 1}:{m % 60:02d}{'am' if m < 12 * 60 else 'pm'}" for m in minutes]
+        events.append({
+            "name": title,
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "url": movie_url,
+            "venue": venue_name,
+            "address": address,
+            "description": f"Showtimes on {d.strftime('%b %-d')}: {', '.join(labels)}",
+            "category": "film",
+            "film_only": True,
+        })
     return events
 
 

@@ -337,6 +337,8 @@ def build_roundup(mode="weekday", start=None, city=None, days=None, picks_only=F
     with open(os.path.join(ROOT, "events.json"), encoding="utf-8") as f:
         data = json.load(f)
         venues = data["venues"] if isinstance(data, dict) and "venues" in data else data
+    # Regular daily movie showtimes (film_only) live on /film/ only; never pick them.
+    venues = [dict(v, events=[e for e in v.get("events", []) if not e.get("film_only")]) for v in venues]
 
     # Filter events to Mon-Fri and target cities
     city_keys = (city,) if city else ("boston", "cambridge", "somerville")
