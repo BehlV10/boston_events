@@ -51,6 +51,54 @@ class EmmanuelMusicAndManualRecurringTests(unittest.TestCase):
         self.assertTrue(scrapers._is_manual_holiday_blackout(date(2026, 12, 25)))  # Christmas Day
         self.assertFalse(scrapers._is_manual_holiday_blackout(date(2026, 12, 24)))
 
+    def test_emmanuel_season_urls_follow_the_date(self):
+        base = "https://www.emmanuelmusic.org/"
+        page = "https://www.emmanuelmusic.org/performance-info/{}-cantata-schedule"
+        self.assertEqual(scrapers._emmanuel_season_urls(base, date(2026, 11, 22)),
+                         [page.format("2026-2027"), page.format("2027-2028")])
+        self.assertEqual(scrapers._emmanuel_season_urls(base, date(2027, 3, 7)),   # spring: same season
+                         [page.format("2026-2027"), page.format("2027-2028")])
+        self.assertEqual(scrapers._emmanuel_season_urls(base, date(2027, 7, 1)),   # July: next season begins
+                         [page.format("2027-2028"), page.format("2028-2029")])
+
+    def _cantata(self, d, work):
+        return (f'<section class="cantata-section"><div class="lp-left-dark-raleway-spaced">{d.strftime("%B %-d, %Y")}</div>'
+                f'<div class="lp-left-dark-small-heading">{work}</div></section>')
+
+    def test_scrape_emmanuel_music_reads_both_seasons_and_tolerates_unposted_next_season(self):
+        today = datetime.now(scrapers.EASTERN).date()
+        this_url, next_url = scrapers._emmanuel_season_urls("https://www.emmanuelmusic.org/", today)
+        pages = {
+            this_url: self._cantata(today + timedelta(days=7), "Bach BWV 30"),
+            next_url: self._cantata(today + timedelta(days=300), "Bach BWV 140")
+                      + self._cantata(today + timedelta(days=7), "Bach BWV 30"),  # repeated: deduped
+        }
+        fetched = []
+
+        def fake_fetch(url, ua):
+            fetched.append(url)
+            return BeautifulSoup(pages[url], "html.parser")
+
+        with patch("scrapers.fetch_soup", side_effect=fake_fetch):
+            evs = scrapers.scrape_emmanuel_music("https://www.emmanuelmusic.org/", "UA")
+        self.assertEqual(fetched, [this_url, next_url])
+        self.assertEqual(sorted(e["name"] for e in evs),
+                         ["Emmanuel Music Cantata: Bach BWV 140", "Emmanuel Music Cantata: Bach BWV 30"])
+
+        def next_season_404(url, ua):
+            if url == next_url:
+                raise RuntimeError("404 Client Error")
+            return BeautifulSoup(pages[this_url], "html.parser")
+
+        with patch("scrapers.fetch_soup", side_effect=next_season_404):
+            evs = scrapers.scrape_emmanuel_music("https://www.emmanuelmusic.org/", "UA")
+        self.assertEqual([e["name"] for e in evs], ["Emmanuel Music Cantata: Bach BWV 30"])
+        self.assertEqual(evs[0]["url"], this_url)  # no notes link -> the season page
+
+        with patch("scrapers.fetch_soup", side_effect=RuntimeError("404 Client Error")):
+            with self.assertRaises(RuntimeError):  # neither page: a real failure for source health
+                scrapers.scrape_emmanuel_music("https://www.emmanuelmusic.org/", "UA")
+
 
 class ManualRecurringAuditTests(unittest.TestCase):
     def test_redbones_and_inactive_fun_run_removed_from_manual_recurring(self):

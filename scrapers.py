@@ -5302,14 +5302,37 @@ def scrape_capitol_theatre(url, ua):
     )
 
 
+def _emmanuel_season_urls(url, today):
+    """This season's and next season's cantata schedule pages. Emmanuel Music posts one page
+    per Sept–May season (/performance-info/2026-2027-cantata-schedule) and takes old ones down,
+    so the season is worked out from the date: July onward belongs to the season starting that
+    year. Next season's page is tried too, so its dates show up as soon as it's posted."""
+    start = today.year if today.month >= 7 else today.year - 1
+    return [urljoin(url, f"/performance-info/{y}-{y + 1}-cantata-schedule") for y in (start, start + 1)]
+
+
 def scrape_emmanuel_music(url, ua):
     """Emmanuel Music's dated Sunday Bach Cantata schedule at Emmanuel Church (Back Bay).
     Parses section.cantata-section blocks so each Sunday shows the actual composer/work
     and non-cantata Sundays are automatically omitted."""
-    soup = fetch_soup(url, ua)
     today = datetime.now(EASTERN).date()
     events = []
     seen = set()
+    pages, errors = [], []
+    for page_url in _emmanuel_season_urls(url, today):
+        try:
+            pages.append((page_url, fetch_soup(page_url, ua)))
+        except Exception as err:  # next season's page 404s until it's posted
+            errors.append(f"{page_url}: {err}")
+    if not pages:
+        raise RuntimeError("no cantata schedule page could be read: " + "; ".join(errors))
+    for page_url, soup in pages:
+        events.extend(_parse_emmanuel_cantatas(soup, page_url, today, seen))
+    return events
+
+
+def _parse_emmanuel_cantatas(soup, url, today, seen):
+    events = []
     for sec in soup.select("section.cantata-section"):
         date_el = sec.select_one(".lp-left-dark-raleway-spaced")
         title_el = sec.select_one(".lp-left-dark-small-heading")
@@ -15610,7 +15633,7 @@ _ALL_VENUES = [
     {"name": "Coolidge Corner Theatre", "url": "https://coolidge.org/", "ua": UA_CHROME, "scraper": scrape_coolidge, "default_category": "film"},
     {"name": "Alamo Drafthouse Seaport", "url": "https://drafthouse.com/s/mother/v2/schedule/market/boston", "ua": UA_CHROME, "scraper": scrape_alamo_drafthouse, "default_category": "film"},
     {"name": "Capitol Theatre (Arlington)", "url": "https://www.capitoltheatreusa.com/movies/", "ua": UA_CHROME, "scraper": scrape_capitol_theatre, "default_category": "film"},
-    {"name": "Emmanuel Church (Emmanuel Music)", "url": "https://www.emmanuelmusic.org/performance-info/2026-2027-cantata-schedule", "ua": UA_CHROME, "scraper": scrape_emmanuel_music, "default_category": "music"},
+    {"name": "Emmanuel Church (Emmanuel Music)", "url": "https://www.emmanuelmusic.org/", "ua": UA_CHROME, "scraper": scrape_emmanuel_music, "default_category": "music"},
     {"name": "Trident Booksellers & Cafe", "url": "https://tridentbookscafe.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
     {"name": "Harvard Book Store", "url": "https://www.harvard.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
     {"name": "Porter Square Books", "url": "https://portersquarebooks.com/events/calendar", "ua": UA_SAFARI, "scraper": scrape_porter_square_books, "default_category": "books"},
