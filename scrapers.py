@@ -545,6 +545,7 @@ def scrape_coolidge(url, ua):
                 "date": dt.astimezone(timezone.utc).isoformat(),
                 "url": urljoin(url, a.get("href") or ""),
                 "description": f"Showtimes on {day.strftime('%b %-d')}: {', '.join(labels)}",
+                "category": "film",
             })
     if failed == 14:
         raise RuntimeError("no showtimes page could be read")
@@ -15976,6 +15977,11 @@ def is_kid_family_event(name, venue=None):
 
 _WEAK_CLUBBING_KEYWORDS = {"party", "parties", "bash"}
 _EXTRA_MUSIC_VENUES = ("shalin liu", "performance center", "jordan hall", "symphony hall", "scullers", "regattabar")
+_CINEMA_VENUES = (
+    "coolidge corner theatre", "brattle theatre", "brattle theater",
+    "harvard film archive", "kendall square cinema", "capitol theatre",
+    "west newton cinema", "alamo drafthouse", "cinema salem",
+)
 
 
 def infer_category(name, venue, default=None):
@@ -15985,6 +15991,7 @@ def infer_category(name, venue, default=None):
         return "family"
     text = f"{name or ''} {venue or ''}".lower()
     name_text = (name or "").lower()
+    is_cinema_venue = any(cv in (venue or "").lower() for cv in _CINEMA_VENUES)
 
     def _match(k, t):
         if k in _NAME_ONLY_KEYWORDS:
@@ -16006,6 +16013,10 @@ def infer_category(name, venue, default=None):
                     return cat
                 continue
             if _match(k, text):
+                # Don't let "theatre"/"theater" inside a movie cinema's own name (e.g.
+                # Coolidge Corner Theatre, Brattle Theatre) hijack films into stage theater.
+                if cat == "theater" and k in ("theatre", "theater") and is_cinema_venue and not _match(k, name_text):
+                    continue
                 if cat == "clubbing" and k in _WEAK_CLUBBING_KEYWORDS:
                     if any(_match(k2, text) for k2 in kws if k2 not in _WEAK_CLUBBING_KEYWORDS):
                         return cat
