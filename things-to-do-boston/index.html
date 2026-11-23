@@ -36,7 +36,14 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script>try{if(localStorage.getItem('boston_events_theme')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('boston_events_theme'); } catch (e) {}
+  var light = t ? t === 'light' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
+  document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
+})();
+</script>
 <style>
   :root {
     --bg: #0c0e14; --card: #151822; --card-2: #1c202e; --fg: #eef1f8; --muted: #8e96a8;
@@ -55,7 +62,7 @@
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .logo { font-size: 16px; font-weight: 800; color: var(--fg); text-decoration: none; }
   .logo span { color: var(--accent); }
-  .hub-nav { display: flex; gap: 12px; font-size: 13px; flex-wrap: wrap; }
+  .hub-nav { display: flex; gap: 12px; font-size: 13px; flex-wrap: wrap; align-items: center; }
   .hub-nav a { color: var(--muted); text-decoration: none; }
   .hub-nav a:hover, .hub-nav a.active { color: var(--accent); font-weight: 600; }
   main { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
@@ -123,6 +130,16 @@
   .faq dt { font-weight: 650; margin-top: 14px; }
   .faq dd { margin: 4px 0 0; color: var(--muted); }
 
+  .hub-theme-toggle { margin-left:4px; width:34px; height:34px; border-radius:999px; border:1px solid var(--border);
+    background:var(--card); cursor:pointer; font-size:16px; line-height:1; display:inline-flex; align-items:center;
+    justify-content:center; padding:0; flex:none; vertical-align:middle; }
+  .hub-theme-toggle:hover { border-color:var(--accent); }
+  .hub-theme-toggle .sun { display:none; }
+  [data-theme="dark"] .hub-theme-toggle .sun { display:inline; }
+  [data-theme="dark"] .hub-theme-toggle .moon { display:none; }
+  /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
+  [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
+
 </style>
 </head>
 <body>
@@ -137,6 +154,7 @@
     <a href="../kids-family-events-boston/">Kids &amp; Family</a>
     <a href="../summer-camps/">Summer Camps</a>
     <a href="../boston-edm/">Boston EDM</a>
+      <button type="button" class="hub-theme-toggle" id="hub-theme-toggle" aria-label="Switch between light and dark mode" title="Light / dark mode"><span class="sun">☀️</span><span class="moon">🌙</span></button>
   </nav>
 </header>
 <main>
@@ -160,6 +178,22 @@
   <p>The best of Boston in your inbox every week: shows, markets, free stuff and hidden gems.</p>
   <a class="nl-signup-btn" href="../newsletter/">Get the weekly email ✨</a>
 </section>
-<footer>Updated Nov 23, 12:56 PM from 300+ local calendars. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
+<footer>Updated Nov 23, 3:47 PM from 300+ local calendars. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
+<script>
+(function () {
+  var b = document.getElementById('hub-theme-toggle');
+  if (!b) return;
+  b.addEventListener('click', function () {
+    var next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', next);
+    try {
+      var d = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; };
+      localStorage.setItem('boston_events_theme', next === 'light' ? 'light' : 'classic');
+      localStorage.setItem('boston_events_theme_manual', d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()));
+    } catch (e) {}
+    document.dispatchEvent(new CustomEvent('hub-theme-change', { detail: next }));
+  });
+})();
+</script>
 </body>
 </html>
