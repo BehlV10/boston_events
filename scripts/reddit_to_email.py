@@ -109,8 +109,8 @@ def _plain(md_line):
 
 
 def subject_and_preview(title, body):
-    """Subject = the post title without the ' · ...' / ': ...' tail; preview = the intro's first sentence."""
-    subject = re.split(r"\s+·\s+|:\s+", title, maxsplit=1)[0] if title else NEWSLETTER
+    """Subject = the post title minus a trailing list (': concerts, comedy & more'); preview = the intro's first sentence."""
+    subject = re.sub(r":\s+[^:·]*,[^:·]*$", "", re.sub(r"\s+·\s+[^·]*$", "", title)) if title else NEWSLETTER
     intro = next((_plain(l) for l in body.split("\n") if l.strip() and not l.startswith(("*", "#", "-"))), "")
     intro = re.sub(r"^Hi [^!]+!\s*", "", intro)
     preview = re.split(r"(?<=[.!?])\s", intro, maxsplit=1)[0]

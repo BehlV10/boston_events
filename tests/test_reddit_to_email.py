@@ -61,6 +61,8 @@ class RedditToEmail(unittest.TestCase):
     def test_heading_title_posts(self):
         title, body = r2e.split_post("# 🎟️ Weekend Guide (Nov 6 – 8)\n\nHey everyone!\n")
         self.assertEqual(title, "🎟️ Weekend Guide (Nov 6 – 8)")
+        self.assertEqual(r2e.subject_and_preview("NYC weekend roundup: Nov 27–29", "")[0],
+                         "NYC weekend roundup: Nov 27–29")
         self.assertNotIn("Weekend Guide", r2e.body_to_html(body))
 
     def test_write_email_files(self):
