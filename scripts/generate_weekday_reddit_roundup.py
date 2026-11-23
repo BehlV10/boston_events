@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the weekday (Mon–Fri) or weekend (Fri–Sun) Reddit roundup.
+"""Generate the weekday (Mon–Thu) or weekend (Fri–Sun) Reddit roundup.
 
 Curates ~5 top events per day for Boston, Cambridge, and Somerville, formatted in Reddit
 Markdown with venue, time, price, neighborhood, and 1-line descriptions (highlights.json notes).
@@ -7,7 +7,7 @@ The daily build also publishes both as hidden pages (roundup/weekday/, roundup/w
 copy buttons; see render_roundup_page.
 
 Usage:
-    python3 scripts/generate_weekday_reddit_roundup.py                      # this/next Monday–Friday
+    python3 scripts/generate_weekday_reddit_roundup.py                      # this/next Monday–Thursday
     python3 scripts/generate_weekday_reddit_roundup.py 2026-11-09           # week starting that Monday
     python3 scripts/generate_weekday_reddit_roundup.py --weekend            # this/next Friday–Sunday
     python3 scripts/generate_weekday_reddit_roundup.py --weekend 2026-11-13
@@ -142,8 +142,8 @@ def _week_start(arg=None):
         d = date.fromisoformat(arg)
         return d - timedelta(days=d.weekday())
     today = datetime.now(EASTERN).date()
-    # If today is Monday-Friday, use this week's Monday; if weekend (Sat/Sun), use upcoming Monday
-    if today.weekday() < 5:
+    # Monday-Thursday: this week's Monday; Friday-Sunday (the weekend post's turn): next Monday
+    if today.weekday() < 4:
         return today - timedelta(days=today.weekday())
     return today + timedelta(days=(7 - today.weekday()))
 
@@ -319,11 +319,11 @@ def roundup_days(mode, start=None):
         fri = _weekend_start(start)
         return [fri + timedelta(days=i) for i in range(3)]  # Fri, Sat, Sun
     mon = _week_start(start)
-    return [mon + timedelta(days=i) for i in range(5)]  # Mon, Tue, Wed, Thu, Fri
+    return [mon + timedelta(days=i) for i in range(4)]  # Mon, Tue, Wed, Thu (Friday is the weekend post's)
 
 
 def build_roundup(mode="weekday", start=None, city=None, days=None, picks_only=False, with_unnoted=False):
-    """(title, markdown body) for the weekday (Mon–Fri) or weekend (Fri–Sun) post; with `city`
+    """(title, markdown body) for the weekday (Mon–Thu) or weekend (Fri–Sun) post; with `city`
     ("cambridge"/"somerville"), a post of that city's events only.
 
     mode="range" with `days` (a list of dates) and picks_only=True is the highlights page: each
@@ -340,7 +340,7 @@ def build_roundup(mode="weekday", start=None, city=None, days=None, picks_only=F
     # Regular daily movie showtimes (film_only) live on /film/ only; never pick them.
     venues = [dict(v, events=[e for e in v.get("events", []) if not e.get("film_only")]) for v in venues]
 
-    # Filter events to Mon-Fri and target cities
+    # Filter events to the post's days and target cities
     city_keys = (city,) if city else ("boston", "cambridge", "somerville")
     raw_events_by_day = {d: [] for d in weekdays}
     runs = defaultdict(list)  # highlight id -> listings of a multi-night theater run
@@ -663,7 +663,7 @@ def build_roundup(mode="weekday", start=None, city=None, days=None, picks_only=F
         else:
             out = [
                 f"Hi Boston! Here are 5–9 curated things to do each day for **Monday {mon.strftime('%b %-d')} through "
-                f"Friday {fri.strftime('%b %-d')}**, broken down by city (**Boston**, **Cambridge**, and **Somerville**).",
+                f"{fri.strftime('%A %b %-d')}**, broken down by city (**Boston**, **Cambridge**, and **Somerville**).",
                 "",
                 "Whether you're looking for live music, comedy, 35mm films, pub trivia, or free museum nights after work, "
                 "here are the top picks for the week! Add anything else happening below.",
