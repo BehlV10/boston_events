@@ -12,8 +12,13 @@ import json
 import os
 from html import escape
 
+import hub_theme
+
 HUBSPOT_PORTAL_ID = "21877722"
-HUBSPOT_FORM_ID = "88413e06-d83c-4dbb-b091-992a827d6304"
+HUBSPOT_FORM_ID = "88413e06-d83c-4dbb-b091-992a827d6304"       # light-styled (the original)
+# Dark-styled clone for dark mode, with the same fields, Weekday/Weekend subscription checkboxes and automation.
+# Keep the two identical apart from styling: edit the light one, then re-clone it and restyle it dark.
+HUBSPOT_FORM_ID_DARK = "dd771508-d96e-4d7e-bdd9-b678566483d7"
 HUBSPOT_REGION = "na1"
 HOSTED_FORM_URL = "https://d0wyi.share.hsforms.com/2iEE-Btg8TbuwkZkqgn1jBA"
 EMBED_SCRIPT_URL = f"https://js.hsforms.net/forms/embed/{HUBSPOT_PORTAL_ID}.js"
@@ -66,11 +71,12 @@ _PAGE_CSS = """
                  font-size:14px; transition:transform .15s ease, border-color .15s ease; }
   .nl-perks li:hover { transform:translateY(-2px) rotate(-1deg); border-color:var(--accent); }
   .nl-perks .ic { display:block; font-size:26px; margin-bottom:6px; }
-  .nl-card { background:#fff; color:#0c0e14; border-radius:20px; padding:22px 20px 10px; text-align:left;
+  .nl-card { background:var(--card); color:var(--fg); border-radius:20px; padding:22px 20px 10px; text-align:left;
              box-shadow:0 18px 50px rgba(0,0,0,.35); border:3px solid var(--accent); }
   .nl-card h2 { margin:0 0 4px; font-size:20px; text-align:center; }
   .nl-fallback { text-align:center; font-size:14px; padding:10px 0 14px; }
-  .nl-fallback a { color:#2563eb; font-weight:700; }
+  .nl-fallback a { color:var(--accent); font-weight:700; }
+  [data-theme="light"] .nl-card { box-shadow:0 18px 50px rgba(15,23,42,.12); }
   .nl-fine { color:var(--muted); font-size:12px; margin-top:16px; }
   footer { text-align:center; }
 """
@@ -98,14 +104,14 @@ def render_newsletter_page(site_url=None):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script>try{{if(localStorage.getItem('boston_events_theme')==='light')document.documentElement.setAttribute('data-theme','light')}}catch(e){{}}</script>
+{hub_theme.THEME_HEAD_JS}
 <style>
-{PAGE_CSS}{_PAGE_CSS}</style>
+{PAGE_CSS}{_PAGE_CSS}{hub_theme.TOGGLE_CSS}</style>
 </head>
 <body>
 <header>
   <a class="logo" href="../">Wicked <span>Boston</span> Events</a>
-{_main_hub_nav(SLUG)}
+{hub_theme.with_toggle(_main_hub_nav(SLUG))}
 </header>
 <main>
   <div class="nl-stamp" aria-hidden="true">🦞</div>
@@ -122,6 +128,13 @@ def render_newsletter_page(site_url=None):
     <h2>Join the list 💌</h2>
     <div class="hs-form-frame" data-region="{HUBSPOT_REGION}" data-form-id="{HUBSPOT_FORM_ID}"
          data-portal-id="{HUBSPOT_PORTAL_ID}"></div>
+    <script>
+      // HubSpot styles each form in HubSpot itself, so dark mode embeds the dark-styled copy.
+      if (document.documentElement.getAttribute('data-theme') !== 'light')
+        document.querySelector('.hs-form-frame').setAttribute('data-form-id', '{HUBSPOT_FORM_ID_DARK}');
+      // The form is drawn once; after a light/dark switch, reload to draw the matching one.
+      document.addEventListener('hub-theme-change', function () {{ location.reload(); }});
+    </script>
     <p class="nl-fallback" id="nl-fallback" hidden>The form didn't load.
       <a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here instead →</a></p>
     <noscript><p class="nl-fallback"><a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here →</a></p></noscript>
@@ -137,6 +150,7 @@ def render_newsletter_page(site_url=None):
     if (f && !f.querySelector('iframe')) document.getElementById('nl-fallback').hidden = false;
   }}, 8000);
 </script>
+{hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>
 """
