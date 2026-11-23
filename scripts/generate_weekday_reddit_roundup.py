@@ -776,6 +776,10 @@ def main():
     print(f"Title: {title}")
     print(f"Saved: {out_file} ({len(body):,} characters)")
 
+    # The same post, as the body of the weekly email (email/<name>.html)
+    from reddit_to_email import report as write_email_version
+    write_email_version(out_file)
+
 
 if __name__ == "__main__":
     main()

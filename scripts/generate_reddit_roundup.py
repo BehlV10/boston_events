@@ -376,6 +376,10 @@ def main():
         f.write(f"<!-- Title: {title} -->\n\n{body}")
     print(f"Title: {title}")
     print(f"Body:  {path} ({len(body):,} characters; Reddit allows 40,000)")
+
+    # The same post, as the body of the weekly email (email/<name>.html)
+    from reddit_to_email import report as write_email_version
+    write_email_version(path)
     if needs_blurb:
         print(f"\n{len(needs_blurb)} headliners have no blurb yet (add to highlights.json and rerun):")
         for e in needs_blurb:
