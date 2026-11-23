@@ -15,6 +15,7 @@ from datetime import date, datetime, timedelta
 from html import escape
 
 from highlights_page import PAGE_CSS, _pick_html, _run_html, build_highlight_days
+from newsletter import newsletter_signup_html
 from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 
 SLUG = "things-to-do-boston"
@@ -166,6 +167,7 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
   <p class="lede">{lede}</p>
   {body}
 </main>
+{newsletter_signup_html(up)}
 <footer>Updated {escape(built)} from 300+ local calendars. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
 </body>
 </html>

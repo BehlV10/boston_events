@@ -11,6 +11,7 @@ import os
 from datetime import datetime, timedelta
 from html import escape
 
+from newsletter import newsletter_signup_html
 from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -256,6 +257,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
   <p class="empty-range" id="empty" hidden>Nothing matches these filters. Try more dates or all cities.</p>
   {runs_html}
 </main>
+{newsletter_signup_html("../")}
 <footer>Updated {escape(built)}. Ranges up to {MAX_DAYS} days. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
 <script>
 (function () {{

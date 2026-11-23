@@ -52,6 +52,7 @@ from college import (
     COLLEGE_AREAS,
 )
 from light_theme import LIGHT_THEME_CSS
+from newsletter import newsletter_signup_html
 
 
 DEFAULT_UNCHECKED_BUCKETS = {"Classes & Services", "Kids & Family", "Deals & Specials", "Tech & Startups"}
@@ -7540,6 +7541,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
   {hub_js}
   {hub_guides_html}
 </main>
+{newsletter_signup_html("../")}
 <footer>
   <p><a href="../">Wicked Boston Events</a> · Independent Greater Boston Events Calendar · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
 </footer>
@@ -13602,6 +13604,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     {useful_sidebar}
   </div>
   <footer>
+    {newsletter_signup_html()}
     <p>Boston Events · Live local music, comedy, arts, outdoors &amp; community events across Greater Boston.</p>
     <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker. · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="footer-social-link">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
   </footer>
