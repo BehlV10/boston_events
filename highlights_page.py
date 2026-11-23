@@ -12,6 +12,7 @@ from datetime import datetime, timedelta
 from html import escape
 
 from newsletter import newsletter_signup_html
+import hub_theme
 from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -42,7 +43,7 @@ PAGE_CSS = """  :root {
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
   .logo { font-size: 16px; font-weight: 800; color: var(--fg); text-decoration: none; }
   .logo span { color: var(--accent); }
-  .hub-nav { display: flex; gap: 12px; font-size: 13px; flex-wrap: wrap; }
+  .hub-nav { display: flex; gap: 12px; font-size: 13px; flex-wrap: wrap; align-items: center; }
   .hub-nav a { color: var(--muted); text-decoration: none; }
   .hub-nav a:hover, .hub-nav a.active { color: var(--accent); font-weight: 600; }
   main { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
@@ -202,7 +203,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
         "isPartOf": {"@type": "WebSite", "name": "Wicked Boston Events", "url": f"{site_url}/"},
     }
     ld_json = json.dumps(ld).replace("</", "<\\/")
-    nav = _main_hub_nav(SLUG)
+    nav = hub_theme.with_toggle(_main_hub_nav(SLUG))
     built = datetime.now(EASTERN).strftime("%b %-d, %-I:%M %p")
 
     return f"""<!DOCTYPE html>
@@ -216,9 +217,9 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script>try{{if(localStorage.getItem('boston_events_theme')==='light')document.documentElement.setAttribute('data-theme','light')}}catch(e){{}}</script>
+{hub_theme.THEME_HEAD_JS}
 <style>
-{PAGE_CSS}</style>
+{PAGE_CSS}{hub_theme.TOGGLE_CSS}</style>
 </head>
 <body>
 <header>
@@ -330,6 +331,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
   else setRange(lo, add(lo, {DEFAULT_DAYS - 1}));
 }})();
 </script>
+{hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>
 """

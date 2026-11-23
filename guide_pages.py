@@ -16,6 +16,7 @@ from html import escape
 
 from highlights_page import PAGE_CSS, _pick_html, _run_html, build_highlight_days
 from newsletter import newsletter_signup_html
+import hub_theme
 from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 
 SLUG = "things-to-do-boston"
@@ -136,7 +137,7 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
     meta = build_seo_meta_tags(site_url=site_url, title=f"{title} · Wicked Boston Events", description=description,
                                path=path, image_url=f"{site_url}/og-image.jpg?v=2")
     up = "../" * depth
-    nav = _main_hub_nav(SLUG)
+    nav = hub_theme.with_toggle(_main_hub_nav(SLUG))
     if depth != 1:
         nav = nav.replace('href="../', f'href="{up}')
     ld_json = json.dumps(ld).replace("</", "<\\/")
@@ -152,9 +153,9 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<script>try{{if(localStorage.getItem('boston_events_theme')==='light')document.documentElement.setAttribute('data-theme','light')}}catch(e){{}}</script>
+{hub_theme.THEME_HEAD_JS}
 <style>
-{PAGE_CSS}{EXTRA_CSS}
+{PAGE_CSS}{EXTRA_CSS}{hub_theme.TOGGLE_CSS}
 </style>
 </head>
 <body>
@@ -169,6 +170,7 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
 </main>
 {newsletter_signup_html(up)}
 <footer>Updated {escape(built)} from 300+ local calendars. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
+{hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>
 """

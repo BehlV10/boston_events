@@ -52,6 +52,7 @@ from college import (
     COLLEGE_AREAS,
 )
 from light_theme import LIGHT_THEME_CSS
+import hub_theme
 from newsletter import newsletter_signup_html
 
 
@@ -7196,6 +7197,11 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hub_nav_html = _edm_nav(hub_slug)
     else:
         hub_nav_html = _main_hub_nav(hub_slug)
+    # Light/dark: the toggle sits at the end of the nav; each style gets overrides for its other mode.
+    hub_nav_html = hub_theme.with_toggle(hub_nav_html)
+    theme_style = ("kids" if is_kids else "camps" if is_camps else "edm" if is_edm else "college" if is_college
+                   else "markets" if is_markets else "list")
+    kids_css = kids_css + hub_theme.BASE_CSS + hub_theme.STYLE_CSS[theme_style]
 
     is_special_hub = is_markets or is_college or is_kids or is_camps
     hub_guides_html = ""
@@ -7246,6 +7252,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
 <link rel="icon" href="/logo-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+{hub_theme.THEME_HEAD_JS}
 {kids_head}
 <style>
   :root {{
@@ -7545,6 +7552,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
 <footer>
   <p><a href="../">Wicked Boston Events</a> · Independent Greater Boston Events Calendar · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
 </footer>
+{hub_theme.THEME_TOGGLE_JS}
 <script>
   window.addEventListener('beforeinstallprompt', function (e) {{
     e.preventDefault();
