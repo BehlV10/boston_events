@@ -9,7 +9,8 @@ short forward/sign-up line is added at the end. Nothing is written or summarized
     python3 scripts/reddit_to_email.py reddit/week-of-2026-11-30.md          # write email/week-of-2026-11-30.html
     python3 scripts/reddit_to_email.py reddit/week-of-2026-11-30.md --copy   # ...and copy the HTML to the clipboard
 
-The roundup scripts call write_email() themselves, so each new post gets an email version too.
+Long posts are cut down to fit under Gmail's clipping size (see trim_for_email); the picks that
+stay are unchanged. The roundup scripts call write_email() themselves, so each new post gets an email version too.
 Paste the HTML into the email's rich text module (Advanced > Source code) in HubSpot, set the
 subject and preview text it prints, and send yourself a test before sending to the list.
 """
@@ -28,7 +29,10 @@ ACCENT = "#2563eb"
 # ---
 
 GMAIL_CLIP_BYTES = 102 * 1024   # Gmail hides everything after ~102KB ("[Message clipped]")
-SIZE_WARN_BYTES = 75 * 1024     # leave room for HubSpot's own template and footer
+# HubSpot's size check counts ~2.9x this HTML (it rewrites every link for click tracking and adds
+# its template); its "not at risk" zone ends at 80KB, so the body itself has to stay near 20KB.
+EMAIL_BUDGET_BYTES = 20 * 1024
+SIZE_WARN_BYTES = EMAIL_BUDGET_BYTES
 
 _REPLY_LINE = "Know something we missed? Just hit reply and tell us."
 # Sentences that only make sense on Reddit ("add anything I missed below", "drop it in the comments")
@@ -38,7 +42,7 @@ _REDDIT_ASK = re.compile(r"[^.!?]*\b(?:below|in the comments|comment|upvote)\b[^
 def _inline(text):
     t = escape(text, quote=False)
     t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
-               lambda m: f'<a href="{m.group(2).replace(chr(34), "%22")}" style="color:{ACCENT};">{m.group(1)}</a>', t)
+               lambda m: f'<a href="{m.group(2).replace(chr(34), "%22")}">{m.group(1)}</a>', t)
     t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", t)
     return t
@@ -61,8 +65,7 @@ def split_post(md):
 
 H2 = 'style="font-size:18px;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid #eee;"'
 H3 = 'style="font-size:16px;margin:20px 0 6px;"'
-UL = 'style="margin:0 0 12px;padding-left:20px;"'
-LI = 'style="margin:0 0 9px;line-height:1.45;"'
+UL = 'style="margin:0 0 12px;padding-left:20px;line-height:1.45;"'
 NOTE = 'style="color:#555;"'
 
 
@@ -84,7 +87,7 @@ def body_to_html(body):
             if not in_list:
                 out.append(f"<ul {UL}>")
                 in_list = True
-            out.append(f"<li {LI}>{_inline(line[2:].strip())}</li>")
+            out.append(f"<li>{_inline(line[2:].strip())}</li>")
         elif re.fullmatch(r"\*\*[^*]+\*\*", stripped) or line.startswith("## "):
             text = stripped.strip("*") if stripped.startswith("**") else line[3:]
             out.append(f"<h2 {H2}>{_inline(text)}</h2>")
@@ -103,6 +106,68 @@ def body_to_html(body):
     return "\n".join(out)
 
 
+def _is_heading(line):
+    s = line.strip()
+    return bool(re.fullmatch(r"\*\*[^*]+\*\*", s)) or line.startswith("#")
+
+
+def _items(lines):
+    """[(first_line, last_line_exclusive, section_no, has_note)] for each bullet in the post."""
+    items, section, i = [], 0, 0
+    while i < len(lines):
+        if _is_heading(lines[i]):
+            section += 1
+        if lines[i].startswith(("* ", "- ")):
+            j = i + 1
+            while j < len(lines) and lines[j].startswith("  ") and lines[j].strip():
+                j += 1
+            items.append((i, j, section, j > i + 1))
+            i = j
+            continue
+        i += 1
+    return items
+
+
+def _without(lines, items, dropped):
+    """The post minus the dropped items, and minus any heading left with nothing under it."""
+    gone = set()
+    for k in dropped:
+        gone.update(range(items[k][0], items[k][1]))
+    kept = [l for n, l in enumerate(lines) if n not in gone]
+    out = []
+    for n, l in enumerate(kept):
+        if _is_heading(l):
+            rest = next((x for x in kept[n + 1:] if x.strip()), "")
+            if not rest or _is_heading(rest) or rest.strip() == "---":
+                continue
+        out.append(l)
+    return "\n".join(out)
+
+
+def trim_for_email(body, budget=EMAIL_BUDGET_BYTES):
+    """Drop picks until the email fits under Gmail's clipping size. Nothing is reworded: picks
+    come off the end of the biggest section first, ones without a hand-written note before ones
+    with, and the closing "That's N of ..." count is updated. Returns (body, kept, total)."""
+    lines = body.split("\n")
+    items = _items(lines)
+    dropped = set()
+    trimmed = body
+    while len(body_to_html(trimmed).encode("utf-8")) > budget and len(dropped) < len(items):
+        sizes = {}
+        for k, it in enumerate(items):
+            if k not in dropped:
+                sizes[it[2]] = sizes.get(it[2], 0) + 1
+        biggest = max(sizes, key=lambda sec: (sizes[sec], sec))
+        left = [k for k, it in enumerate(items) if k not in dropped and it[2] == biggest]
+        plain = [k for k in left if not items[k][3]]
+        dropped.add((plain or left)[-1])
+        trimmed = _without(lines, items, dropped)
+    kept = len(items) - len(dropped)
+    if dropped:
+        trimmed = re.sub(r"\bThat's [\d,]+ of\b", f"That's {kept} of", trimmed, count=1)
+    return trimmed, kept, len(items)
+
+
 def _plain(md_line):
     t = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", md_line)
     return re.sub(r"[*_]", "", t).strip()
@@ -118,11 +183,12 @@ def subject_and_preview(title, body):
 
 
 def write_email(md_path, out_dir=None):
-    """Write email/<name>.html next to the reddit/ folder; returns (html_path, subject, preview, size)."""
+    """Write email/<name>.html next to the reddit/ folder; returns (html_path, subject, preview, size, kept, total)."""
     with open(md_path, encoding="utf-8") as f:
         title, body = split_post(f.read())
-    html = body_to_html(body)
     subject, preview = subject_and_preview(title, body)
+    body, kept, total = trim_for_email(body)
+    html = body_to_html(body)
     out_dir = out_dir or os.path.join(ROOT, "email")
     os.makedirs(out_dir, exist_ok=True)
     name = os.path.splitext(os.path.basename(md_path))[0]
@@ -132,17 +198,19 @@ def write_email(md_path, out_dir=None):
     with open(os.path.join(out_dir, f"{name}.txt"), "w", encoding="utf-8") as f:
         f.write(f"Subject: {subject}\nPreview text: {preview}\n")
     size = len(html.encode("utf-8"))
-    return html_path, subject, preview, size
+    return html_path, subject, preview, size, kept, total
 
 
 def report(md_path):
-    html_path, subject, preview, size = write_email(md_path)
+    html_path, subject, preview, size, kept, total = write_email(md_path)
     print(f"Email:   {html_path} ({size / 1024:.0f}KB)")
+    if kept < total:
+        print(f"Picks:   {kept} of the post's {total} (the rest would push the email past Gmail's clipping size)")
     print(f"Subject: {subject}")
     print(f"Preview: {preview}")
     if size > SIZE_WARN_BYTES:
-        print(f"WARNING: over {SIZE_WARN_BYTES // 1024}KB; with HubSpot's template Gmail may clip it at "
-              f"{GMAIL_CLIP_BYTES // 1024}KB. Trim some picks from the post before sending.")
+        print(f"WARNING: over {SIZE_WARN_BYTES // 1024}KB even with every pick dropped; check HubSpot's size "
+              f"estimate (Gmail clips at {GMAIL_CLIP_BYTES // 1024}KB) before sending.")
     return html_path
 
 
