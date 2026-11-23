@@ -2778,6 +2778,41 @@ def scrape_jsonld(url, ua):
     return events
 
 
+def scrape_lorettas_events(url, ua):
+    """Loretta's Last Call's dated one-off events (Tuesday movie nights and the like) from the
+    JSON-LD on /events/, linked to their Eventbrite ticket pages. The weekly dance nights are only
+    described in prose there, so they stay in MANUAL_RECURRING_EVENTS."""
+    soup = fetch_soup(url, ua)
+    by_key = {}  # (name, date) -> entry; a repeat listing only wins if it brings the ticket link
+    for ev in _extract_jsonld_events(soup, url):
+        entry = _jsonld_event_to_entry(ev, url)
+        name = (entry.get("name") or "").strip()
+        if not name or not entry.get("date"):
+            continue
+        offers = ev.get("offers") or {}
+        if isinstance(offers, list):
+            offers = offers[0] if offers else {}
+        ticket_url = offers.get("url") if isinstance(offers, dict) else None
+        key = (name.lower(), entry["date"])
+        if key in by_key and (by_key[key]["_ticketed"] or not ticket_url):
+            continue
+        entry.update({
+            "name": name,
+            "url": ticket_url or entry.get("url") or url,
+            "venue": "Loretta's Last Call",
+            "address": "1 Lansdowne St, Boston, MA 02215",
+            "description": re.sub(r"\s+", " ", ev.get("description") or "").strip()[:260] or None,
+        })
+        if re.match(r"(?i)movie night\b", name):
+            entry["category"] = "film"
+        entry["_ticketed"] = bool(ticket_url)
+        by_key[key] = entry
+    events = list(by_key.values())
+    for e in events:
+        del e["_ticketed"]
+    return events
+
+
 def scrape_event_list(url, ua):
     """Shared scraper for Drupal sites that use `article.event-list` markup
     (Brookline Booksmith, Harvard Book Store, Trident Booksellers).
@@ -5265,6 +5300,80 @@ def scrape_capitol_theatre(url, ua):
         venue_name="Capitol Theatre (Arlington)",
         address="204 Massachusetts Ave, Arlington, MA 02474",
     )
+
+
+def _emmanuel_season_urls(url, today):
+    """This season's and next season's cantata schedule pages. Emmanuel Music posts one page
+    per Sept–May season (/performance-info/2026-2027-cantata-schedule) and takes old ones down,
+    so the season is worked out from the date: July onward belongs to the season starting that
+    year. Next season's page is tried too, so its dates show up as soon as it's posted."""
+    start = today.year if today.month >= 7 else today.year - 1
+    return [urljoin(url, f"/performance-info/{y}-{y + 1}-cantata-schedule") for y in (start, start + 1)]
+
+
+def scrape_emmanuel_music(url, ua):
+    """Emmanuel Music's dated Sunday Bach Cantata schedule at Emmanuel Church (Back Bay).
+    Parses section.cantata-section blocks so each Sunday shows the actual composer/work
+    and non-cantata Sundays are automatically omitted."""
+    today = datetime.now(EASTERN).date()
+    events = []
+    seen = set()
+    pages, errors = [], []
+    for page_url in _emmanuel_season_urls(url, today):
+        try:
+            pages.append((page_url, fetch_soup(page_url, ua)))
+        except Exception as err:  # next season's page 404s until it's posted
+            errors.append(f"{page_url}: {err}")
+    if not pages:
+        raise RuntimeError("no cantata schedule page could be read: " + "; ".join(errors))
+    for page_url, soup in pages:
+        events.extend(_parse_emmanuel_cantatas(soup, page_url, today, seen))
+    return events
+
+
+def _parse_emmanuel_cantatas(soup, url, today, seen):
+    events = []
+    for sec in soup.select("section.cantata-section"):
+        date_el = sec.select_one(".lp-left-dark-raleway-spaced")
+        title_el = sec.select_one(".lp-left-dark-small-heading")
+        if not date_el or not title_el:
+            continue
+        date_txt = re.sub(r"\s+", " ", date_el.get_text(" ", strip=True))
+        m = re.search(
+            r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s*(\d{4})",
+            date_txt,
+            re.I,
+        )
+        if not m:
+            continue
+        month = _ST_MONTHS.get(m.group(1).lower())
+        try:
+            d = datetime(int(m.group(3)), month, int(m.group(2))).date()
+        except ValueError:
+            continue
+        if d < today:
+            continue
+        work = re.sub(r"\s+", " ", title_el.get_text(" ", strip=True)).replace(" ,", ",").strip()
+        if not work or (d, work.lower()) in seen:
+            continue
+        seen.add((d, work.lower()))
+        body_el = sec.select_one(".lp-left-dark-body")
+        desc = re.sub(r"\s+", " ", body_el.get_text(" ", strip=True)) if body_el else ""
+        notes_a = sec.select_one("a.lp-button[href]")
+        ev_url = urljoin(url, notes_a["href"]) if notes_a and notes_a.get("href") else url
+        dt = datetime(d.year, d.month, d.day, 11, 0, tzinfo=EASTERN)
+        events.append({
+            "name": f"Emmanuel Music Cantata: {work}",
+            "date": dt.astimezone(timezone.utc).isoformat(),
+            "url": ev_url,
+            "venue": "Emmanuel Church",
+            "address": "15 Newbury St, Boston, MA 02116",
+            "price": "Free",
+            "description": desc[:260] if desc else "Weekly Sunday cantata during the 10 AM service (cantata ~11 AM).",
+            "category": "music",
+            "genre": "classical",
+        })
+    return events
 
 
 _SINCLAIR_DAY_MONTHS = {m: i for i, m in enumerate(
@@ -15524,6 +15633,7 @@ _ALL_VENUES = [
     {"name": "Coolidge Corner Theatre", "url": "https://coolidge.org/", "ua": UA_CHROME, "scraper": scrape_coolidge, "default_category": "film"},
     {"name": "Alamo Drafthouse Seaport", "url": "https://drafthouse.com/s/mother/v2/schedule/market/boston", "ua": UA_CHROME, "scraper": scrape_alamo_drafthouse, "default_category": "film"},
     {"name": "Capitol Theatre (Arlington)", "url": "https://www.capitoltheatreusa.com/movies/", "ua": UA_CHROME, "scraper": scrape_capitol_theatre, "default_category": "film"},
+    {"name": "Emmanuel Church (Emmanuel Music)", "url": "https://www.emmanuelmusic.org/", "ua": UA_CHROME, "scraper": scrape_emmanuel_music, "default_category": "music"},
     {"name": "Trident Booksellers & Cafe", "url": "https://tridentbookscafe.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
     {"name": "Harvard Book Store", "url": "https://www.harvard.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
     {"name": "Porter Square Books", "url": "https://portersquarebooks.com/events/calendar", "ua": UA_SAFARI, "scraper": scrape_porter_square_books, "default_category": "books"},
@@ -15612,6 +15722,7 @@ _ALL_VENUES = [
     {"name": "MIT Open Space", "url": "https://openspace.mit.edu/calendar", "ua": UA_CHROME, "scraper": scrape_mit_open_space, "default_category": "community"},
     {"name": "Somerville Public Library", "url": "https://somervillepubliclibrary.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_somerville_library, "default_category": "community"},
     {"name": "Underbones", "url": "https://redbones.com/happenings/", "ua": UA_CHROME, "scraper": scrape_underbones, "default_category": "music"},
+    {"name": "Loretta's Last Call (events)", "url": "https://www.lorettaslastcall.com/events/", "ua": UA_CHROME, "scraper": scrape_lorettas_events, "default_category": "community"},
     {"name": "Cambridge Public Library", "url": "https://cambridgepl.libcal.com/rss.php?m=month&cid=7052", "ua": UA_CHROME, "scraper": scrape_cpl, "default_category": "community"},
     {"name": "Somerville Community Growing Center", "url": "https://www.thegrowingcenter.org/2026", "ua": UA_CHROME, "scraper": scrape_growing_center, "default_category": "outdoors"},
     {"name": "The Cantab Lounge", "url": "https://thecantablounge.com/", "ua": UA_CHROME, "scraper": scrape_tunehatch, "default_category": "music"},
@@ -15720,17 +15831,6 @@ DEAL_LINKS = [
 # structured calendar. Expanded into concrete dated entries at request time.
 # Tuple: (venue_name, venue_url, default_category, [(title, event_url, weekday 0=Mon..6=Sun, hour, minute), ...])
 MANUAL_RECURRING_EVENTS = [
-    ("The Beehive", "https://www.beehiveboston.com/musiccalendar", "music", [
-        ("Live Jazz & Soul @ The Beehive", "https://www.beehiveboston.com/musiccalendar", 0, 19, 30),
-        ("Live Jazz & Soul @ The Beehive", "https://www.beehiveboston.com/musiccalendar", 1, 19, 30),
-        ("Live Jazz & Soul @ The Beehive", "https://www.beehiveboston.com/musiccalendar", 2, 19, 30),
-        ("Live Music Night @ The Beehive", "https://www.beehiveboston.com/musiccalendar", 3, 18, 30),
-        ("Live Music Night @ The Beehive", "https://www.beehiveboston.com/musiccalendar", 4, 18, 30),
-        ("Live Music Night @ The Beehive", "https://www.beehiveboston.com/musiccalendar", 5, 18, 30),
-        ("Live Music Weekend Brunch", "https://www.beehiveboston.com/musiccalendar", 5, 10, 0),
-        ("Live Music Weekend Brunch", "https://www.beehiveboston.com/musiccalendar", 6, 10, 0),
-        ("Blues on Sunday with Bruce Bears & Friends", "https://www.beehiveboston.com/musiccalendar", 6, 19, 30),
-    ]),
     ("Loretta's Last Call", "https://www.lorettaslastcall.com/events/", "dance", [
         ("Partner Swing Dancing", "https://www.lorettaslastcall.com/events/", 0, 20, 0),
         ("Live Band Line Dancing", "https://www.lorettaslastcall.com/events/", 2, 20, 0),
@@ -15739,10 +15839,7 @@ MANUAL_RECURRING_EVENTS = [
     # ManRay's calendar only shows the current month; Crypt runs every Wednesday. Same title and
     # venue as the scraped listing so the two merge once ManRay posts the month.
     ("ManRay", "https://manrayclub.com/crypt-9/", "clubbing", [
-        ("Crypt - ManRay's Weekly Goth/Industrial Night", "https://manrayclub.com/crypt-9/", 2, 22, 0, "$7 before 10 PM, $10 after"),
-    ]),
-    ("Sabina Mezcalería", "https://www.instagram.com/sabinamezcaleria/", "dance", [
-        ("Sunday Live Salsa & Latin Jazz Brunch", "https://www.instagram.com/sabinamezcaleria/", 6, 13, 0),
+        ("Crypt - ManRay's Weekly Goth/Industrial Night", "https://manrayclub.com/crypt-9/", 2, 21, 0, "$7 before 10 PM, $10 after"),
     ]),
     ("Balance Patch", "https://www.balancepatch.com/events", "gaming", [
         ("Smash Bros Melee Weekly (Allston Melee)", "https://www.balancepatch.com/events", 1, 18, 30),
@@ -15771,9 +15868,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
     ("SoWa Vintage Market", "https://sowavintagemkt.com/", "community", [
         ("SoWa Vintage Market", "https://sowavintagemkt.com/", 6, 11, 0, "Free"),
-    ]),
-    ("Boston Fun Run", "https://www.meetup.com/boston-fun-run/", "sports", [
-        ("Wednesday Run + Bar", "https://www.meetup.com/boston-fun-run/", 2, 19, 0),
     ]),
     ("MIT Strategic Games Society", "https://calendar.mit.edu/group/mit_strategic_games_society", "gaming", [
         ("Board Games @ Walker Memorial", "https://calendar.mit.edu/group/mit_strategic_games_society", 4, 18, 5),
@@ -15817,18 +15911,6 @@ MANUAL_RECURRING_EVENTS = [
         ("Haymarket Open-Air Produce Market", "https://www.haymarketboston.org/", 4, 8, 0),
         ("Haymarket Open-Air Produce Market", "https://www.haymarketboston.org/", 5, 8, 0),
     ]),
-    ("The Black Rose", "https://www.blackroseboston.com/live-music1/", "music", [
-        ("Live Irish & Acoustic Music", "https://www.blackroseboston.com/live-music1/", 0, 20, 0, "Free"),
-        ("Live Irish & Acoustic Music", "https://www.blackroseboston.com/live-music1/", 1, 20, 0, "Free"),
-        ("Live Irish & Acoustic Music", "https://www.blackroseboston.com/live-music1/", 2, 20, 0, "Free"),
-        ("Live Irish & Acoustic Music", "https://www.blackroseboston.com/live-music1/", 3, 20, 0, "Free"),
-        ("Afternoon Acoustic Session", "https://www.blackroseboston.com/live-music1/", 4, 16, 0, "Free"),
-        ("Friday Night Live Band", "https://www.blackroseboston.com/live-music1/", 4, 21, 0, "Free"),
-        ("Saturday Afternoon Acoustic", "https://www.blackroseboston.com/live-music1/", 5, 16, 0, "Free"),
-        ("Saturday Night Live Band", "https://www.blackroseboston.com/live-music1/", 5, 21, 0, "Free"),
-        ("Sunday Traditional Irish Session", "https://www.blackroseboston.com/live-music1/", 6, 17, 0, "Free"),
-        ("Sunday Night Live Band", "https://www.blackroseboston.com/live-music1/", 6, 20, 0, "Free"),
-    ]),
     ("Emmets Irish Pub", "https://www.emmetsirishpubandrestaurant.com", "music", [
         ("Saturday Afternoon Irish Session", "https://www.emmetsirishpubandrestaurant.com", 5, 15, 0, "Free"),
         ("Saturday Night Live Music", "https://www.emmetsirishpubandrestaurant.com", 5, 21, 0, "Free"),
@@ -15836,15 +15918,6 @@ MANUAL_RECURRING_EVENTS = [
     ]),
     ("The Brendan Behan Pub", "https://brendanbehanjp.com", "music", [
         ("Live Traditional Irish Session", "https://brendanbehanjp.com", 5, 17, 0, "Free"),
-    ]),
-    ("Emmanuel Church", "https://www.emmanuelmusic.org/performance-info/2026-2027-cantata-schedule", "classical", [
-        ("Emmanuel Music Weekly Bach Cantata Series", "https://www.emmanuelmusic.org/performance-info/2026-2027-cantata-schedule", 6, 11, 0, "Free"),
-    ]),
-    ("Redbones", "https://redbones.com/", "music", [
-        ("Phrenology Trivia Night @ Underbones", "https://redbones.com/", 4, 20, 0, "Free"),
-        ("Live Music & Showcase @ Underbones", "https://redbones.com/", 5, 21, 0, "Free"),
-        ("ONCE Upon A Time: Indie Music Series @ Underbones", "https://redbones.com/", 6, 16, 0, "$15"),
-        ("Bluegrass & Roots Night @ Underbones", "https://redbones.com/", 3, 20, 0, "Free"),
     ]),
 ]
 
@@ -15875,6 +15948,17 @@ def _in_season(venue, d):
     return (m1, d1) <= (d.month, d.day) <= (m2, d2)
 
 
+def _is_manual_holiday_blackout(d):
+    """Skip major US closure holidays (Thanksgiving Day, Christmas Day) for hardcoded
+    weekly schedules so closed pubs, markets, and weekly nights don't emit ghost events."""
+    if d.month == 12 and d.day == 25:
+        return True
+    if d.month == 11 and d.weekday() == 3:
+        # 4th Thursday of November (day 22..28)
+        return 22 <= d.day <= 28
+    return False
+
+
 def _expand_manual_recurring(weeks=8):
     """Expand MANUAL_RECURRING_EVENTS into synthetic venue results with concrete dates."""
     today = datetime.now(EASTERN).date()
@@ -15888,7 +15972,7 @@ def _expand_manual_recurring(weeks=8):
             first = today + timedelta(days=ahead)
             for i in range(weeks):
                 d = first + timedelta(weeks=i)
-                if not _in_season(venue, d):
+                if not _in_season(venue, d) or _is_manual_holiday_blackout(d):
                     continue
                 dt = datetime(d.year, d.month, d.day, hour, minute, tzinfo=EASTERN)
                 genre = infer_music_genre(name, venue, category=default_cat) if default_cat in ("music", "clubbing") else None
