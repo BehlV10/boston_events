@@ -34,7 +34,7 @@ class RedditToEmail(unittest.TestCase):
         self.html = r2e.body_to_html(self.body)
 
     def test_keeps_every_pick_link_and_note_word_for_word(self):
-        self.assertEqual(self.html.count("<li "), 3)
+        self.assertEqual(self.html.count("<li>"), 3)
         self.assertIn('href="https://example.com/jazz?a=1&amp;b=2"', self.html)
         self.assertIn("Jazz &lt;Night&gt;", self.html)
         self.assertIn("A hand-written note about the show.", self.html)
@@ -70,11 +70,71 @@ class RedditToEmail(unittest.TestCase):
             md = os.path.join(d, "week-of-2026-11-30.md")
             with open(md, "w", encoding="utf-8") as f:
                 f.write(POST)
-            html_path, subject, _, size = r2e.write_email(md, out_dir=os.path.join(d, "email"))
+            html_path, subject, _, size, kept, total = r2e.write_email(md, out_dir=os.path.join(d, "email"))
             self.assertTrue(html_path.endswith("email/week-of-2026-11-30.html"))
             self.assertLess(size, r2e.SIZE_WARN_BYTES)
+            self.assertEqual((kept, total), (3, 3))
             with open(os.path.join(d, "email", "week-of-2026-11-30.txt"), encoding="utf-8") as f:
                 self.assertIn(f"Subject: {subject}", f.read())
+
+
+class TrimForEmail(unittest.TestCase):
+    def _post(self, n_mon, n_free):
+        mon = [f"* **[Mon {i}](https://example.com/m{i})** @ Hall @ 7PM" + ("\n  Note." if i == 0 else "")
+               for i in range(n_mon)]
+        free = [f"* Tue · **[Free {i}](https://example.com/f{i})** @ Library" for i in range(n_free)]
+        return "\n".join(["Intro.", "", "**MONDAY**", ""] + mon + ["", "**FREE**", ""] + free +
+                          ["", "---", "", f"That's {n_mon + n_free} of the 900 events on this week."])
+
+    def test_short_post_is_untouched(self):
+        body = self._post(3, 2)
+        self.assertEqual(r2e.trim_for_email(body), (body, 5, 5))
+
+    def test_trims_biggest_section_and_keeps_noted_picks(self):
+        body = self._post(10, 4)
+        budget = len(r2e.body_to_html(self._post(5, 4)).encode("utf-8")) + 5
+        trimmed, kept, total = r2e.trim_for_email(body, budget)
+        self.assertEqual((kept, total), (9, 14))
+        self.assertIn("[Mon 0]", trimmed)          # the pick with a note stays
+        self.assertIn("  Note.", trimmed)
+        self.assertNotIn("[Mon 9]", trimmed)       # the biggest section's last picks go first
+        self.assertIn("[Free 3]", trimmed)
+        self.assertIn("That's 9 of the 900 events", trimmed)
+        self.assertLessEqual(len(r2e.body_to_html(trimmed).encode("utf-8")), budget)
+
+    def test_week_long_section_keeps_later_days(self):
+        days = ["Mon"] * 4 + ["Tue"] * 3 + ["Wed", "Thu", "Fri"]
+        free = [f"* {d} · **[Free {i}](https://example.com/f{i})** @ Library" for i, d in enumerate(days)]
+        body = "\n".join(["**🆓 FREE**", ""] + free)
+        keep5 = "\n".join(["**🆓 FREE**", ""] + free[:5])
+        trimmed, kept, _ = r2e.trim_for_email(body, len(r2e.body_to_html(keep5).encode("utf-8")) + 5)
+        self.assertEqual(kept, 5)
+        for d in ("Mon", "Tue", "Wed", "Thu", "Fri"):
+            self.assertIn(f"* {d} · ", trimmed)
+
+    def test_day_headings_with_city_subheadings_survive(self):
+        def city(day, name, n):
+            return [f"### {name}", ""] + [f"* **[{day} {name} {i}](https://example.com/{day}{name}{i})** @ Hall"
+                                         for i in range(n)] + [""]
+        body = "\n".join(["Intro.", "", "## FRIDAY", ""] + city("Fri", "BOSTON", 4) + city("Fri", "CAMBRIDGE", 1)
+                         + ["## SATURDAY", ""] + city("Sat", "BOSTON", 4) + city("Sat", "SOMERVILLE", 1))
+        trimmed, kept, _ = r2e.trim_for_email(body, len(r2e.body_to_html(body).encode("utf-8")) - 200)
+        self.assertLess(kept, 10)
+        for h in ("## FRIDAY", "## SATURDAY", "### CAMBRIDGE", "### SOMERVILLE"):
+            self.assertIn(h, trimmed)
+
+    def test_parent_heading_goes_when_all_its_subsections_do(self):
+        body = "## FRIDAY\n\n### BOSTON\n\n* [a](https://e.com/a)\n\n## SATURDAY\n\n### BOSTON\n\n* [b](https://e.com/b)"
+        items = r2e._items(body.split("\n"))
+        out = r2e._without(body.split("\n"), items, {0})
+        self.assertNotIn("FRIDAY", out)
+        self.assertIn("## SATURDAY", out)
+
+    def test_empty_section_loses_its_heading(self):
+        body = self._post(1, 6)
+        trimmed, _, _ = r2e.trim_for_email(body, budget=len(r2e.body_to_html(self._post(1, 0)).encode("utf-8")) + 5)
+        self.assertNotIn("**FREE**", trimmed)
+        self.assertIn("**MONDAY**", trimmed)
 
 
 if __name__ == "__main__":
