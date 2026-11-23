@@ -115,6 +115,12 @@ def _is_heading(line):
 _DAY_PREFIX = re.compile(r"[*-] (Mon|Tue|Wed|Thu|Fri|Sat|Sun) · ")
 
 
+def _level(heading):
+    """# = 1, ## or a bold-only line = 2, ### = 3."""
+    m = re.match(r"(#+)\s", heading)
+    return len(m.group(1)) if m else 2
+
+
 def _items(lines):
     """[(first_line, last_line_exclusive, section_no, has_note)] for each bullet in the post."""
     items, section, i = [], 0, 0
@@ -137,15 +143,18 @@ def _without(lines, items, dropped):
     gone = set()
     for k in dropped:
         gone.update(range(items[k][0], items[k][1]))
-    kept = [l for n, l in enumerate(lines) if n not in gone]
-    out = []
-    for n, l in enumerate(kept):
-        if _is_heading(l):
-            rest = next((x for x in kept[n + 1:] if x.strip()), "")
-            if not rest or _is_heading(rest) or rest.strip() == "---":
-                continue
-        out.append(l)
-    return "\n".join(out)
+    out = [l for n, l in enumerate(lines) if n not in gone]
+    while True:  # a sub-heading can empty out its parent, so repeat until nothing changes
+        kept = []
+        for n, l in enumerate(out):
+            if _is_heading(l):
+                rest = next((x for x in out[n + 1:] if x.strip()), "")
+                if not rest or rest.strip() == "---" or (_is_heading(rest) and _level(rest) <= _level(l)):
+                    continue
+            kept.append(l)
+        if len(kept) == len(out):
+            return "\n".join(out)
+        out = kept
 
 
 def trim_for_email(body, budget=EMAIL_BUDGET_BYTES):

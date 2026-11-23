@@ -112,6 +112,24 @@ class TrimForEmail(unittest.TestCase):
         for d in ("Mon", "Tue", "Wed", "Thu", "Fri"):
             self.assertIn(f"* {d} · ", trimmed)
 
+    def test_day_headings_with_city_subheadings_survive(self):
+        def city(day, name, n):
+            return [f"### {name}", ""] + [f"* **[{day} {name} {i}](https://example.com/{day}{name}{i})** @ Hall"
+                                         for i in range(n)] + [""]
+        body = "\n".join(["Intro.", "", "## FRIDAY", ""] + city("Fri", "BOSTON", 4) + city("Fri", "CAMBRIDGE", 1)
+                         + ["## SATURDAY", ""] + city("Sat", "BOSTON", 4) + city("Sat", "SOMERVILLE", 1))
+        trimmed, kept, _ = r2e.trim_for_email(body, len(r2e.body_to_html(body).encode("utf-8")) - 200)
+        self.assertLess(kept, 10)
+        for h in ("## FRIDAY", "## SATURDAY", "### CAMBRIDGE", "### SOMERVILLE"):
+            self.assertIn(h, trimmed)
+
+    def test_parent_heading_goes_when_all_its_subsections_do(self):
+        body = "## FRIDAY\n\n### BOSTON\n\n* [a](https://e.com/a)\n\n## SATURDAY\n\n### BOSTON\n\n* [b](https://e.com/b)"
+        items = r2e._items(body.split("\n"))
+        out = r2e._without(body.split("\n"), items, {0})
+        self.assertNotIn("FRIDAY", out)
+        self.assertIn("## SATURDAY", out)
+
     def test_empty_section_loses_its_heading(self):
         body = self._post(1, 6)
         trimmed, _, _ = r2e.trim_for_email(body, budget=len(r2e.body_to_html(self._post(1, 0)).encode("utf-8")) + 5)
