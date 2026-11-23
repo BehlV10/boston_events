@@ -35,7 +35,16 @@ class RoundupDatesTest(unittest.TestCase):
     def test_days(self):
         self.assertEqual([d.isoformat() for d in R.roundup_days("weekend", "2026-11-13")],
                          ["2026-11-13", "2026-11-14", "2026-11-15"])
-        self.assertEqual(len(R.roundup_days("weekday", "2026-11-09")), 5)
+        self.assertEqual([d.isoformat() for d in R.roundup_days("weekday", "2026-11-09")],
+                         ["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12"])  # Mon-Thu
+
+    def test_weekday_post_moves_to_next_week_on_friday(self):
+        for today, mon in ((date(2026, 11, 26), date(2026, 11, 23)),   # Thursday: this week
+                           (date(2026, 11, 27), date(2026, 11, 30)),   # Friday: next week
+                           (date(2026, 11, 29), date(2026, 11, 30))):  # Sunday: next week
+            with patch.object(R, "datetime") as dt:
+                dt.now.return_value.date.return_value = today
+                self.assertEqual(R._week_start(), mon, today)
 
 
 class RoundupPageTest(unittest.TestCase):
