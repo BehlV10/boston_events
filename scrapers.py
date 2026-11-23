@@ -15767,19 +15767,60 @@ GENERIC_SCRAPERS = {
     "squarespace": scrape_squarespace_events,
     "tribe": scrape_tribe_rest,
     "eventbrite_org": scrape_eventbrite_org,
+    "ticketweb_venue": scrape_ticketweb,
+    "wix": scrape_wix_events,
+    "elfsight": scrape_elfsight_calendar,
 }
+_DISCOVERED_KWARGS = {"default_venue", "widget_id"}
+
+
+def _discovered_scraper(scraper, venue_name=None, drop_re=None, kwargs=None):
+    """Wrap a generic engine for the scrape loop, which calls scraper(url, ua): bake in its extra
+    arguments (an Elfsight widget id), name the venue for engines that can't be told it, and drop
+    entries that aren't events (a 'Thanksgiving' closure notice)."""
+    drop = re.compile(drop_re) if drop_re else None
+    kwargs = dict(kwargs or {})
+    if not (venue_name or drop or kwargs):
+        return scraper
+
+    def run(url, ua):
+        out = []
+        for e in scraper(url, ua, **kwargs) or []:
+            if drop and drop.search(e.get("name") or ""):
+                continue
+            if venue_name:
+                e["venue"] = venue_name
+            out.append(e)
+        return out
+    run.__name__ = getattr(scraper, "__name__", "discovered")
+    return run
+
+
+def _discovered_rows(data):
+    """The scraped rows: a plain list (flyer probes) or the "sources" of {sources, pending, excluded}
+    (scripts/discover_venues.py)."""
+    if isinstance(data, list):
+        return data
+    return (data.get("sources") or []) if isinstance(data, dict) else []
 
 
 def load_discovered_sources(path=None):
     try:
         with open(path or DISCOVERED_SOURCES_FILE, encoding="utf-8") as f:
-            rows = json.load(f)
+            rows = _discovered_rows(json.load(f))
     except (OSError, ValueError):
         return []
     out = []
-    for r in rows if isinstance(rows, list) else []:
+    for r in rows:
         scraper = GENERIC_SCRAPERS.get(r.get("scraper"))
         if not (scraper and r.get("name") and str(r.get("url", "")).startswith(("http://", "https://"))):
+            continue
+        kwargs = {k: v for k, v in (r.get("kwargs") or {}).items() if k in _DISCOVERED_KWARGS}
+        if r.get("scraper") == "elfsight" and not kwargs.get("widget_id"):
+            continue
+        try:
+            scraper = _discovered_scraper(scraper, r.get("venue_name"), r.get("drop_re"), kwargs)
+        except re.error:
             continue
         out.append({"name": r["name"], "url": r["url"], "ua": UA_CHROME, "scraper": scraper,
                     "default_category": r.get("default_category") or "community", "_discovered": True})

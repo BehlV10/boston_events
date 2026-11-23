@@ -149,16 +149,19 @@ def apply(result, path=None):
     path = path or scrapers.DISCOVERED_SOURCES_FILE
     try:
         with open(path, encoding="utf-8") as f:
-            rows = json.load(f)
+            data = json.load(f)
     except (OSError, ValueError):
-        rows = []
-    if any(r.get("url") == result["url"] for r in rows):
+        data = []
+    # A plain list, or {sources, pending, excluded} once scripts/discover_venues.py has run
+    rows = data if isinstance(data, list) else data.setdefault("sources", [])
+    known = rows if isinstance(data, list) else [r for k in ("sources", "pending", "excluded") for r in data.get(k) or []]
+    if any(r.get("url") == result["url"] for r in known):
         return False
     rows.append({"name": result["name"], "url": result["url"], "scraper": result["scraper"],
                  "default_category": result["default_category"],
                  "added": datetime.now(timezone.utc).date().isoformat(), "from_website": result["website"]})
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(rows, f, indent=2)
+        json.dump(data, f, indent=2)
         f.write("\n")
     return True
 
