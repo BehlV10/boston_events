@@ -102,6 +102,16 @@ class TrimForEmail(unittest.TestCase):
         self.assertIn("That's 9 of the 900 events", trimmed)
         self.assertLessEqual(len(r2e.body_to_html(trimmed).encode("utf-8")), budget)
 
+    def test_week_long_section_keeps_later_days(self):
+        days = ["Mon"] * 4 + ["Tue"] * 3 + ["Wed", "Thu", "Fri"]
+        free = [f"* {d} · **[Free {i}](https://example.com/f{i})** @ Library" for i, d in enumerate(days)]
+        body = "\n".join(["**🆓 FREE**", ""] + free)
+        keep5 = "\n".join(["**🆓 FREE**", ""] + free[:5])
+        trimmed, kept, _ = r2e.trim_for_email(body, len(r2e.body_to_html(keep5).encode("utf-8")) + 5)
+        self.assertEqual(kept, 5)
+        for d in ("Mon", "Tue", "Wed", "Thu", "Fri"):
+            self.assertIn(f"* {d} · ", trimmed)
+
     def test_empty_section_loses_its_heading(self):
         body = self._post(1, 6)
         trimmed, _, _ = r2e.trim_for_email(body, budget=len(r2e.body_to_html(self._post(1, 0)).encode("utf-8")) + 5)

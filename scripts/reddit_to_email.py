@@ -17,6 +17,7 @@ subject and preview text it prints, and send yourself a test before sending to t
 import os
 import re
 import subprocess
+from collections import Counter
 import sys
 from html import escape
 
@@ -111,6 +112,9 @@ def _is_heading(line):
     return bool(re.fullmatch(r"\*\*[^*]+\*\*", s)) or line.startswith("#")
 
 
+_DAY_PREFIX = re.compile(r"[*-] (Mon|Tue|Wed|Thu|Fri|Sat|Sun) · ")
+
+
 def _items(lines):
     """[(first_line, last_line_exclusive, section_no, has_note)] for each bullet in the post."""
     items, section, i = [], 0, 0
@@ -146,8 +150,9 @@ def _without(lines, items, dropped):
 
 def trim_for_email(body, budget=EMAIL_BUDGET_BYTES):
     """Drop picks until the email fits under Gmail's clipping size. Nothing is reworded: picks
-    come off the end of the biggest section first, ones without a hand-written note before ones
-    with, and the closing "That's N of ..." count is updated. Returns (body, kept, total)."""
+    come off the biggest section first (in week-long sections, from the busiest day), ones without
+    a hand-written note before ones with, and the closing "That's N of ..." count is updated.
+    Returns (body, kept, total)."""
     lines = body.split("\n")
     items = _items(lines)
     dropped = set()
@@ -159,6 +164,13 @@ def trim_for_email(body, budget=EMAIL_BUDGET_BYTES):
                 sizes[it[2]] = sizes.get(it[2], 0) + 1
         biggest = max(sizes, key=lambda sec: (sizes[sec], sec))
         left = [k for k, it in enumerate(items) if k not in dropped and it[2] == biggest]
+        # In a week-long section ("Tue · ..." lines), take from the day with the most left, so
+        # what stays still covers the week; within that, picks without a note go first.
+        day = {k: _DAY_PREFIX.match(lines[items[k][0]]) for k in left}
+        per_day = Counter(m.group(1) for m in day.values() if m)
+        if per_day:
+            busiest = max(per_day.values())
+            left = [k for k in left if day[k] and per_day[day[k].group(1)] == busiest]
         plain = [k for k in left if not items[k][3]]
         dropped.add((plain or left)[-1])
         trimmed = _without(lines, items, dropped)

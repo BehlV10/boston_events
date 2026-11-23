@@ -175,6 +175,29 @@ def _is_library(e):
     return "library" in f"{e.get('venue')} {e.get('_source_venue')}".lower()
 
 
+def _spread_by_day(cands, n, ok, take):
+    """Up to n of cands (best first), taking turns across the days so a week-long section isn't
+    all Monday and Tuesday. ok(e) says whether e can go in; take(e) records it."""
+    by_day = {}
+    for e in cands:
+        by_day.setdefault(e["_time"].date(), []).append(e)
+    picks, days = [], sorted(by_day)
+    while len(picks) < n:
+        added = False
+        for d in days:
+            if len(picks) >= n:
+                break
+            queue = by_day[d]
+            while queue:
+                e = queue.pop(0)
+                if ok(e):
+                    picks.append(e); take(e); added = True
+                    break
+        if not added:
+            break
+    return picks
+
+
 def _is_social(e):
     src = (e.get("_source_venue") or "").lower()
     return any(k in src for k in SOCIAL_SOURCES)
@@ -281,18 +304,18 @@ def build(week_start):
         if len(runs_pick) < RUN_PICKS and ok_venue(e):
             runs_pick.append(e); take(e)
 
+    # The week-long sections take turns across the days (best first within each day)
     kids = sorted((e for e in pool if e["_kids"]), key=lambda e: (_is_library(e), -score(e), e["_time"]))
-    kids_pick, n_lib = [], 0
-    for e in kids:
-        if len(kids_pick) < KIDS_PICKS and ok_venue(e) and not (_is_library(e) and n_lib >= 3):
-            kids_pick.append(e); take(e); n_lib += _is_library(e)
+    n_lib = [0]
 
-    social_pick = []
-    for e in pool:
-        if len(social_pick) >= SOCIAL_PICKS:
-            break
-        if id(e) not in used and _is_social(e) and not e["_kids"] and ok_venue(e, 1):
-            social_pick.append(e); take(e)
+    def take_kid(e):
+        take(e)
+        n_lib[0] += _is_library(e)
+    kids_pick = _spread_by_day(kids, KIDS_PICKS, lambda e: ok_venue(e) and not (_is_library(e) and n_lib[0] >= 3),
+                               take_kid)
+
+    social_pick = _spread_by_day([e for e in pool if _is_social(e) and not e["_kids"]], SOCIAL_PICKS,
+                                 lambda e: id(e) not in used and ok_venue(e, 1), take)
 
     days = {}
     for d in week:
@@ -308,15 +331,20 @@ def build(week_start):
             picks.append(e); take(e); per_bucket[e["_bucket"]] += 1
         days[d] = sorted(picks, key=lambda e: e["_time"])
 
-    free_pick, free_kind = [], Counter()
-    for e in pool:
-        if len(free_pick) >= FREE_PICKS:
-            break
-        if id(e) in used or not _is_event_free(e) or _is_library(e) or e["_kids"] or is_recurring(e):
-            continue
-        kind = "trivia" if re.search(r"(?i)trivia|bingo", e["name"]) else e["_bucket"]
-        if ok_venue(e) and free_kind[kind] < (1 if kind == "trivia" else 4):
-            free_pick.append(e); take(e); free_kind[kind] += 1
+    free_kind = Counter()
+
+    def free_kind_of(e):
+        return "trivia" if re.search(r"(?i)trivia|bingo", e["name"]) else e["_bucket"]
+
+    def take_free(e):
+        take(e)
+        free_kind[free_kind_of(e)] += 1
+    free_pick = _spread_by_day(
+        [e for e in pool if _is_event_free(e) and not _is_library(e) and not e["_kids"] and not is_recurring(e)],
+        FREE_PICKS,
+        lambda e: id(e) not in used and ok_venue(e)
+        and free_kind[free_kind_of(e)] < (1 if free_kind_of(e) == "trivia" else 4),
+        take_free)
 
     end = week[-1]
     span = f"{week_start.strftime('%b %-d')}–{end.strftime('%-d') if end.month == week_start.month else end.strftime('%b %-d')}"
