@@ -163,7 +163,8 @@ class DiscoveredFile(unittest.TestCase):
                        {"name": "Old", "website": "https://old.test/", "website_how": "x",
                         "probe": {**hit, "url": "https://old.test/events"}},
                        {"name": "Far", "website": "https://far.test/", "website_how": "x",
-                        "probe": {**hit, "url": "https://far.test/e", "outside": True}}]
+                        "probe": {**hit, "url": "https://far.test/e", "outside": True}},
+                       {"name": "Nowhere", "probe": {"found": False, "tried": []}}]  # no website: no url
             self.assertEqual(dv.add_pending(results, path), 1)
             with open(path) as f:
                 pending = json.load(f)["pending"]

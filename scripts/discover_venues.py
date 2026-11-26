@@ -794,8 +794,10 @@ def add_pending(results, path=DISCOVERED_FILE, today=None):
     added = 0
     for c in results:
         p = c.get("probe") or {}
+        if not p.get("found") or p.get("outside"):
+            continue  # misses (including venues with no website, whose probe has no url) aren't pending
         site = c.get("website") or p["url"]
-        if not p.get("found") or p["url"] in known or (c.get("website") and _domain(site) in known) or p.get("outside"):
+        if p["url"] in known or (c.get("website") and _domain(site) in known):
             continue
         kw = p.get("kwargs") or {}
         row = {
