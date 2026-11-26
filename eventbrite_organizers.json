@@ -1,0 +1,6 @@
+{
+ "_doc": "Eventbrite organizers read through their organizer pages (eventbrite.com/o/{id}, scrapers.scrape_eventbrite_org; loaded by scrapers.load_eventbrite_organizers). Maintained by scripts/discover_eventbrite.py, run now and then from a home connection; edit freely. 'excluded' entries are never re-added by discovery. 'pending' holds finds that look like vendors (tour operators, cruises, daily promos; see discover_eventbrite.vendor_signals): they are not scraped until moved to 'sources', or to 'excluded' with a reason.",
+ "sources": [],
+ "excluded": [],
+ "pending": []
+}

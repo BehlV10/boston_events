@@ -15829,6 +15829,41 @@ def load_discovered_sources(path=None):
 
 _ALL_VENUES += load_discovered_sources()
 
+
+# Eventbrite organizers found by scripts/discover_eventbrite.py (run from a home connection), each
+# read through its organizer page like the hand-written ones above. Organizers a hand-written or
+# discovered source already reads are skipped, so a source never runs twice.
+EVENTBRITE_ORGANIZERS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "eventbrite_organizers.json")
+_EB_ORG_URL_ID = re.compile(r"eventbrite\.com/o/(?:[^/?#]*-)?(\d{6,14})(?:[/?#]|$)")
+
+
+def load_eventbrite_organizers(path=None, existing=None):
+    try:
+        with open(path or EVENTBRITE_ORGANIZERS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    existing = _ALL_VENUES if existing is None else existing
+    have = {m.group(1) for v in existing for m in [_EB_ORG_URL_ID.search(v.get("url") or "")] if m}
+    names = {v["name"].lower() for v in existing}
+    out = []
+    for src in (data.get("sources") or []) if isinstance(data, dict) else []:
+        oid, name = str(src.get("id") or ""), (src.get("name") or "").strip()
+        if not (oid.isdigit() and name) or oid in have:
+            continue
+        have.add(oid)
+        label = f"{name} (via Eventbrite)"
+        if label.lower() in names:
+            label = f"{name} (Eventbrite {oid})"
+        names.add(label.lower())
+        out.append({"name": label, "url": f"https://www.eventbrite.com/o/{oid}", "ua": UA_CHROME,
+                    "scraper": scrape_eventbrite_org, "default_category": src.get("category") or "community",
+                    "_discovered": True})
+    return out
+
+
+_ALL_VENUES += load_eventbrite_organizers()
+
 # Drop venues that require env vars we don't have set — keeps the fail banner clean.
 VENUES = [v for v in _ALL_VENUES if not v.get("requires_env") or os.environ.get(v["requires_env"])]
 
