@@ -65,6 +65,8 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
         refusal = next((r for h, r in refused.items() if host == h or host.endswith("." + h) or h.endswith("." + host)), None)
         if v.get("error"):
             status = "error"
+        elif v.get("fallback_error"):
+            status = "stale"  # this run's fetch failed; showing the last good list
         elif refusal:
             status = "refused"
         elif near == 0:
@@ -77,8 +79,9 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
             "next_event": times[0].date().isoformat() if times else None,
             "error": (v.get("error") or refusal or "")[:200] or None,
             "from_cache": bool(v.get("cached")), "kept_last_good": bool(v.get("fallback")),
+            "fallback_error": v.get("fallback_error"),
         })
-    order = {"error": 0, "refused": 1, "empty": 2, "ok": 3}
+    order = {"error": 0, "stale": 1, "refused": 2, "empty": 3, "ok": 4}
     rows.sort(key=lambda r: (order[r["status"]], (r["source"] or "").lower()))
     return rows
 
@@ -111,13 +114,15 @@ def detect_shrunk_sources(rows, prev_sources, min_prev=10, drop_ratio=0.5):
 def _markdown(rows, overnight=(), shrunk=()):
     count = lambda s: sum(1 for r in rows if r["status"] == s)
     out = ["## Source health", "",
-           f"{len(rows)} sources: **{count('ok')} OK**, {count('error')} errored, {count('refused')} refused us, "
+           f"{len(rows)} sources: **{count('ok')} OK**, {count('error')} errored, "
+           f"{count('stale')} on their last good data, {count('refused')} refused us, "
            f"{count('empty')} with nothing in the next {WINDOW_DAYS} days.", ""]
     problems = [r for r in rows if r["status"] != "ok"]
     if problems:
         out += ["| Source | Status | Events | Next event | Note |", "|---|---|---|---|---|"]
         for r in problems:
-            note = r["error"] or ("kept last good data" if r["kept_last_good"] else "")
+            note = r["error"] or (("kept last good data" + (f": {r['fallback_error']}" if r.get("fallback_error") else ""))
+                                  if r["kept_last_good"] else "")
             out.append(f"| [{r['source']}]({r['url']}) | {r['status']} | {r['events']} | {r['next_event'] or '—'} | {note} |")
         out.append("")
     if shrunk:

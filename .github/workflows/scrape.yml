@@ -13,6 +13,7 @@ permissions:
   contents: write
   pages: write
   id-token: write
+  issues: write   # scripts/source_alerts.py: one issue per watched source while it's failing
 
 concurrency:
   group: pages
@@ -57,6 +58,16 @@ jobs:
           else
             python server.py export events.json
           fi
+
+      # Resident Advisor and the Posh snapshot fail quietly (the site keeps their last good list),
+      # so open an issue, which emails the repo owner, while one is failing; close it once it works.
+      - name: Alert on failing watched sources
+        if: github.event_name != 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: python scripts/source_alerts.py events.json
       - run: python server.py export html index.html
       - run: cp index.html events.html
 
