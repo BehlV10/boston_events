@@ -174,6 +174,13 @@ def run(snap, now, full=False, gap=GAP, get_json=None):
     return new, summary
 
 
+def _site_lock(site):
+    """The shared one-run-per-site lock (scripts/home_lock.py), so two home crawls of one site never overlap."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from home_lock import site_lock
+    return site_lock(site)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--commit", action="store_true", help="commit and push posh_snapshot.json to main")
@@ -182,10 +189,11 @@ def main():
     args = ap.parse_args()
     if args.commit:
         git("pull", "--rebase", "--autostash", "-q", "origin", "main")
-    now = datetime.now(timezone.utc)
-    started = time.time()
     try:
-        new, summary = run(load(), now, full=args.full, gap=max(args.gap, 3.0))
+        with _site_lock("posh"):  # NYC's and Boston's jobs share one home IP
+            now = datetime.now(timezone.utc)
+            started = time.time()
+            new, summary = run(load(), now, full=args.full, gap=max(args.gap, 3.0))
     except (urllib.error.URLError, OSError, ValueError, RuntimeError) as exc:
         print(f"Posh snapshot failed, keeping the old one: {exc}", file=sys.stderr)
         return 1

@@ -289,10 +289,23 @@ def rank(sources, now=None, days=WINDOW_DAYS, known_domains=()):
     return out
 
 
+def _site_lock(site):
+    """The shared one-run-per-site lock (scripts/home_lock.py), so two home crawls of one site never overlap."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from home_lock import site_lock
+    return site_lock(site)
+
+
 # --- 2. website ------------------------------------------------------------------------------
 
 def _overpass(query):
-    """The Overpass answer as text, or None. Falls back to curl: some Pythons' SSL can't reach it."""
+    """The Overpass answer as text, or None (one Overpass query from this Mac at a time)."""
+    with _site_lock("overpass"):
+        return _overpass_unlocked(query)
+
+
+def _overpass_unlocked(query):
+    """Falls back to curl: some Pythons' SSL can't reach Overpass."""
     import subprocess
     try:
         import requests
