@@ -374,9 +374,29 @@ def roundup_guide_paths(reddit_dir=REDDIT_DIR):
     return [f"{slug}/" for slug in GUIDES if find_latest_post(slug, reddit_dir)]
 
 
+def write_highlights_redirect(base_dir, site_url=None):
+    """Write /highlights/index.html redirecting to the main calendar autofiltered to all highlights."""
+    url = (site_url or get_site_url()).rstrip("/") + "/#picks=1&t=all"
+    html = (
+        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+        '<title>Boston Event Highlights · Wicked Boston Events</title>'
+        f'<link rel="canonical" href="{escape(url)}">'
+        '<meta http-equiv="refresh" content="0; url=../#picks=1&amp;t=all">'
+        '<script>location.replace("../#picks=1&t=all")</script>'
+        '</head><body><a href="../#picks=1&amp;t=all">View all Boston highlights →</a></body></html>\n'
+    )
+    d = os.path.join(base_dir, "highlights")
+    os.makedirs(d, exist_ok=True)
+    out_path = os.path.join(d, "index.html")
+    with open(out_path, "w", encoding="utf-8") as f:
+        f.write(html)
+    print(f"wrote highlights/index.html: {len(html):,} bytes")
+    return out_path
+
+
 def write_roundup_guides(base_dir, site_url=None, reddit_dir=None):
     rdir = reddit_dir or os.path.join(base_dir, "reddit")
-    written = []
+    written = [write_highlights_redirect(base_dir, site_url)]
     for slug in GUIDES:
         md_path = find_latest_post(slug, rdir)
         if not md_path:

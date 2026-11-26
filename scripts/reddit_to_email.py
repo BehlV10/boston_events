@@ -178,13 +178,23 @@ FOOTER_BOX = (
 )
 
 
-def body_to_html(body, weather_html="", is_weekend=False, is_weekdays=False):
+def _format_item(text):
+    """Render a bullet line; if it carries an inline ' — ' description after the last ' · ', style it as a note."""
+    last_dot = text.rfind(" · ")
+    if last_dot != -1:
+        dash = text.find(" — ", last_dot + 3)
+        if dash != -1:
+            return f'{_inline(text[:dash].strip())}<br><span {NOTE}>{_inline(text[dash + 3:].strip())}</span>'
+    return _inline(text)
+
+
+def body_to_html(body, weather_html="", is_weekend=False, is_weekdays=False, kept=None, total=None):
     """The Markdown the roundup scripts write: bold-only lines and ##/### as headings, * and -
-    bullets with an indented note line, ---, paragraphs, links, bold and italics."""
+    bullets with an indented note line (or inline ' — ' note), ---, paragraphs, links, bold and italics."""
     if is_weekend:
-        cta_url, cta_label = WEEKEND_URL, "See full weekend calendar &rarr;"
+        cta_url, cta_label = WEEKEND_URL, "Read full Weekend Guide &rarr;"
     elif is_weekdays:
-        cta_url, cta_label = WEEKDAYS_URL, "See full weekday calendar &rarr;"
+        cta_url, cta_label = WEEKDAYS_URL, "Read full Weekday Guide &rarr;"
     else:
         cta_url, cta_label = SITE_URL, "Browse full live calendar &rarr;"
     out, in_list = [_header_html(cta_url, cta_label)], False
@@ -215,9 +225,19 @@ def body_to_html(body, weather_html="", is_weekend=False, is_weekdays=False):
         elif stripped == "---":
             out.append('<hr style="border:0;border-top:1px solid #e2e8f0;margin:22px 0;">')
         elif stripped:
+            if re.search(r"setup a newsletter|get the free weekly email", stripped, re.I):
+                continue
             out.append(f'<p style="margin:0 0 12px;line-height:1.5;color:#1e293b;">{_inline(_emailify(stripped))}</p>')
     if in_list:
         out.append("</ul>")
+    if kept is not None and total is not None and kept < total:
+        kind = "Weekend Guide" if is_weekend else ("Weekday Guide" if is_weekdays else "full calendar")
+        out.append(
+            '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 15px;margin:18px 0 0;font-size:14px;color:#1e3a8a;">'
+            f'Showing {kept} of {total} picks so this email stays crisp in Gmail &mdash; '
+            f'<a href="{cta_url}" style="color:{ACCENT};font-weight:700;text-decoration:none;">see all {total} picks on the {kind} &rarr;</a>'
+            '</div>'
+        )
     out.append(FOOTER_BOX)
     return "\n".join(out)
 
@@ -326,7 +346,7 @@ def write_email(md_path, out_dir=None, include_weather=True):
     is_weekdays = not is_weekend and ("weekday" in slug_and_title or "week-of" in slug_and_title)
     weather_html = fetch_weather_strip(body) if include_weather else ""
     body, kept, total = trim_for_email(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays)
-    html = body_to_html(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays)
+    html = body_to_html(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays, kept=kept, total=total)
     out_dir = out_dir or os.path.join(ROOT, "email")
     os.makedirs(out_dir, exist_ok=True)
     name = os.path.splitext(os.path.basename(md_path))[0]
