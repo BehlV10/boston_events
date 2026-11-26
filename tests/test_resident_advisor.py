@@ -95,9 +95,19 @@ class Scrape(unittest.TestCase):
         self.assertEqual(len(events), 101)
         self.assertNotIn("Old", [e["name"] for e in events])
 
-    def test_blocked_returns_nothing(self):
-        events, _ = _scrape(_reply([], status=403))
-        self.assertEqual(events, [])
+    def test_failures_raise_so_the_build_keeps_last_weeks_list_and_alerts(self):
+        """A quiet [] used to replace the RA list with nothing and no one heard about it."""
+        errors = mock.Mock(status_code=200)
+        errors.json.return_value = {"errors": [{"message": "Cannot query field \"eventListings\""}]}
+        errors.raise_for_status = lambda: None
+        for reply, says in ((_reply([], status=403), "HTTP 403"), (_reply([], status=429), "HTTP 429"),
+                            (errors, "GraphQL error"), (_reply([]), "no Boston listings")):
+            with self.assertRaisesRegex(RuntimeError, says):
+                _scrape(reply)
+
+    def test_fetched_once_a_week(self):
+        self.assertEqual(S._get_venue_ttl("Resident Advisor Boston"), 7 * 86400)
+        self.assertEqual(S._get_venue_ttl("Royale Boston"), S.DEFAULT_VENUE_TTL)
 
     def test_registered_below_venue_feeds(self):
         v = next(x for x in S._ALL_VENUES if x["name"] == "Resident Advisor Boston")

@@ -34,6 +34,7 @@ os.makedirs(CACHE_DIR, exist_ok=True)
 DEFAULT_VENUE_TTL = 3 * 3600    # 3 hours for standard venue feeds
 FAST_VENUE_TTL = 1 * 3600       # 1 hour for high-turnover feeds (Ticketmaster, SeatGeek, Eventbrite, Do617, Boston Calendar, Boston Shows)
 SLOW_VENUE_TTL = 12 * 3600      # 12 hours for evergreen/institutional feeds (Libraries, Museums, Bookstores, Parks)
+WEEKLY_VENUE_TTL = 7 * 86400    # once a week: Resident Advisor (an internal API we ask gently; a failed weekly fetch retries each run)
 
 # Every source should reach at least this many days ahead, so the two-week highlights page and the
 # Reddit posts aren't missing events from feeds that cut off after a page or a few days.
@@ -70,6 +71,8 @@ def _pages_until_horizon(fetch_page, max_pages, days=MIN_LOOKAHEAD_DAYS):
 
 def _get_venue_ttl(vname):
     low = (vname or "").lower()
+    if "resident advisor" in low:
+        return WEEKLY_VENUE_TTL
     if any(k in low for k in ["ticketmaster", "seatgeek", "eventbrite", "do617", "boston calendar", "boston shows", "luma"]):
         return FAST_VENUE_TTL
     if any(k in low for k in ["library", "museum", "harvard", "mit", "books", "growing center", "esplanade", "arts council", "have to dance", "bida"]):
@@ -13718,8 +13721,10 @@ def scrape_bijou(url, ua, max_events=20):
 # ra.co's web pages sit behind DataDome, but the GraphQL endpoint its own pages call answers
 # plain requests. Boston is area 530. It's the only listing for underground and promoter-run
 # nights with no site of their own (Infra, Sojourn, Arcane, NAICOB, Descent). It's an internal
-# API, so it may close without notice: on any failure this returns [] and the run keeps the
-# last good list. Venues' own feeds outrank it on duplicates (template._source_priority).
+# API, so it may close without notice. It's fetched once a week (WEEKLY_VENUE_TTL). A refusal, a
+# GraphQL error or an empty Boston list raises, so the run keeps last week's list, the failure is
+# recorded (fallback_error) and scripts/source_alerts.py opens an issue. Venues' own feeds outrank
+# it on duplicates (template._source_priority).
 
 _RA_GRAPHQL = "https://ra.co/graphql"
 _RA_QUERY = """query BostonListings($filters: FilterInputDtoInput, $page: Int) {
@@ -13804,13 +13809,18 @@ def scrape_resident_advisor(url, ua):
         resp = _SESSION.post(_RA_GRAPHQL, json={"query": _RA_QUERY, "variables": {"filters": filters, "page": page}},
                              headers=headers, timeout=15)
         if resp.status_code in (403, 429):
-            return []  # blocked: the run keeps the last good list
+            raise RuntimeError(f"RA refused us (HTTP {resp.status_code}); kept last week's list")
         resp.raise_for_status()
-        block = ((resp.json().get("data") or {}).get("eventListings") or {})
+        body = resp.json()
+        if body.get("errors"):
+            raise RuntimeError(f"RA GraphQL error: {str(body['errors'])[:150]}")
+        block = ((body.get("data") or {}).get("eventListings") or {})
         rows = block.get("data") or []
         listings += rows
         if not rows or len(listings) >= (block.get("totalResults") or 0):
             break
+    if not listings:  # Boston always has dozens: an empty answer means the API changed or hid them
+        raise RuntimeError("RA returned no Boston listings")
 
     now = datetime.now(timezone.utc)
     events, seen = [], set()
@@ -17142,6 +17152,8 @@ def _scrape_one(v, force=False):
             "events": prev,
             "error": str(e) if not prev else None,
             "fallback": bool(prev),
+            # What went wrong even when the last good list covers for it (source health, alerts)
+            "fallback_error": str(e)[:200] if prev else None,
             "duration": round(time.time() - t0, 2),
             "cached": bool(prev),
         }
