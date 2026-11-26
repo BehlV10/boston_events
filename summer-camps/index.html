@@ -1542,6 +1542,9 @@
       border-radius: 10px;
       margin-bottom: 12px;
     }
+    /* Every choice must fit once picked; "Cambridge & Somerville" needs the full row. */
+    .camp-area-group { grid-column: 1 / -1; }
+    .camps-sidebar .camp-select { padding: 6px 22px 6px 8px; background-position: right 7px center; }
     .camp-card {
       padding: 10px 2px;
       border-radius: 0;
@@ -1651,8 +1654,7 @@
     <a href="../markets-festivals-boston/">Markets &amp; Festivals</a>
     <a href="../college/">College</a>
     <a href="../kids-family-events-boston/">Kids &amp; Family</a>
-    <a href="../summer-camps/" class="active">Summer Camps</a>
-    <a href="../boston-edm/">Boston EDM</a>
+    <a href="../summer-camps/" class="active" aria-current="page">Summer Camps</a>
       <button type="button" class="hub-theme-toggle" id="hub-theme-toggle" aria-label="Switch between light and dark mode" title="Light / dark mode"><span class="sun">☀️</span><span class="moon">🌙</span></button>
   </nav>
 </header>
@@ -1740,12 +1742,12 @@
       <div class="camp-filter-group">
         <label class="camp-filter-label" for="camp-type">Camp Format</label>
         <select id="camp-type" class="camp-select" data-group="camp_type" aria-label="Day or Overnight camp">
-          <option class="camp-chip" data-group="camp_type" data-val="all" value="all">☀️ &amp; ⛺ All Formats</option>
-          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">☀️ Day Camps Only</option>
-          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">⛺ Overnight Camps Only</option>
+          <option class="camp-chip" data-group="camp_type" data-val="all" value="all">Any format</option>
+          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">☀️ Day camps</option>
+          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">⛺ Overnight</option>
         </select>
       </div>
-      <div class="camp-filter-group">
+      <div class="camp-filter-group camp-area-group">
         <label class="camp-filter-label" for="camp-area">Area</label>
         <select id="camp-area" class="camp-select" data-group="area" aria-label="Camp Area"><option class="camp-chip" data-group="area" data-val="all" value="all">Anywhere</option><option class="camp-chip" data-group="area" data-val="boston" value="boston">Boston</option><option class="camp-chip" data-group="area" data-val="cam_som" value="cam_som">Cambridge &amp; Somerville</option><option class="camp-chip" data-group="area" data-val="north" value="north">North</option><option class="camp-chip" data-group="area" data-val="west" value="west">West</option><option class="camp-chip" data-group="area" data-val="south" value="south">South</option><option class="camp-chip" data-group="area" data-val="north_shore" value="north_shore">North Shore</option><option class="camp-chip" data-group="area" data-val="away" value="away">Farther away</option></select>
       </div>
@@ -1755,15 +1757,15 @@
       </div>
       <div class="camp-filter-group">
         <label class="camp-filter-label" for="camp-kind">Type of Camp</label>
-        <select id="camp-kind" class="camp-select" data-group="kind" aria-label="Camp Type"><option class="camp-chip" data-group="kind" data-val="all" value="all">All types</option><option class="camp-chip" data-group="kind" data-val="city" value="city">City &amp; town</option><option class="camp-chip" data-group="kind" data-val="ymca" value="ymca">YMCA</option><option class="camp-chip" data-group="kind" data-val="nature" value="nature">Nature</option><option class="camp-chip" data-group="kind" data-val="nonprofit" value="nonprofit">Nonprofit</option><option class="camp-chip" data-group="kind" data-val="museum" value="museum">Museum &amp; zoo</option><option class="camp-chip" data-group="kind" data-val="private" value="private">Private day camp</option><option class="camp-chip" data-group="kind" data-val="overnight" value="overnight">Overnight</option></select>
+        <select id="camp-kind" class="camp-select" data-group="kind" aria-label="Camp Type"><option class="camp-chip" data-group="kind" data-val="all" value="all">All types</option><option class="camp-chip" data-group="kind" data-val="city" value="city">City &amp; town</option><option class="camp-chip" data-group="kind" data-val="ymca" value="ymca">YMCA</option><option class="camp-chip" data-group="kind" data-val="nature" value="nature">Nature</option><option class="camp-chip" data-group="kind" data-val="nonprofit" value="nonprofit">Nonprofit</option><option class="camp-chip" data-group="kind" data-val="museum" value="museum">Museum &amp; zoo</option><option class="camp-chip" data-group="kind" data-val="private" value="private">Private</option><option class="camp-chip" data-group="kind" data-val="overnight" value="overnight">Overnight</option></select>
       </div>
       <div class="camp-filter-group">
         <label class="camp-filter-label" for="camp-cost">Cost</label>
-        <select id="camp-cost" class="camp-select" data-group="cost" aria-label="Camp Cost"><option class="camp-chip" data-group="cost" data-val="all" value="all">Any cost</option><option class="camp-chip" data-group="cost" data-val="free" value="free">Free</option><option class="camp-chip" data-group="cost" data-val="u300" value="u300">Under $300/wk</option><option class="camp-chip" data-group="cost" data-val="u500" value="u500">Under $500/wk</option><option class="camp-chip" data-group="cost" data-val="help" value="help">Sliding scale / aid</option></select>
+        <select id="camp-cost" class="camp-select" data-group="cost" aria-label="Camp Cost"><option class="camp-chip" data-group="cost" data-val="all" value="all">Any cost</option><option class="camp-chip" data-group="cost" data-val="free" value="free">Free</option><option class="camp-chip" data-group="cost" data-val="u300" value="u300">Under $300/wk</option><option class="camp-chip" data-group="cost" data-val="u500" value="u500">Under $500/wk</option><option class="camp-chip" data-group="cost" data-val="help" value="help">Aid available</option></select>
       </div>
       <div class="camp-filter-group">
         <label class="camp-filter-label" for="camp-info">Status</label>
-        <select id="camp-info" class="camp-select" data-group="info" aria-label="Camp Info"><option class="camp-chip" data-group="info" data-val="all" value="all">All camps</option><option class="camp-chip" data-group="info" data-val="y2027" value="y2027">2027 info posted</option><option class="camp-chip" data-group="info" data-val="saved" value="saved">Saved</option></select>
+        <select id="camp-info" class="camp-select" data-group="info" aria-label="Camp Info"><option class="camp-chip" data-group="info" data-val="all" value="all">All camps</option><option class="camp-chip" data-group="info" data-val="y2027" value="y2027">Has 2027 info</option><option class="camp-chip" data-group="info" data-val="saved" value="saved">Saved</option></select>
       </div>
     </div>
     <div id="camp-saved-bar" class="camp-saved-bar" hidden>
