@@ -191,7 +191,7 @@ class CollegeHub(unittest.TestCase):
 
     def test_top_nav_is_student_focused(self):
         # The bar links the finished pages only (see tests/test_hub_nav.py)
-        self.assertIn('<a href="../college/" class="active">College</a>', self.html)
+        self.assertIn('<a href="../college/" class="active" aria-current="page">College</a>', self.html)
         self.assertIn('<a href="../boston-edm/"', self.html)
         self.assertNotIn('<a href="../cambridge-events-tonight/"', self.html)
         self.assertIn("markets-festivals-boston", self.html)

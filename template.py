@@ -3351,6 +3351,7 @@ _KIDS_CSS = """
   }
   @media (max-width: 640px) {
     .kids-hub header {
+      position: static;
       padding: 10px 14px;
       gap: 8px 10px;
     }
@@ -5573,6 +5574,9 @@ _CAMPS_CSS = """
       border-radius: 10px;
       margin-bottom: 12px;
     }
+    /* Every choice must fit once picked; "Cambridge & Somerville" needs the full row. */
+    .camp-area-group { grid-column: 1 / -1; }
+    .camps-sidebar .camp-select { padding: 6px 22px 6px 8px; background-position: right 7px center; }
     .camp-card {
       padding: 10px 2px;
       border-radius: 0;
@@ -6154,9 +6158,10 @@ def _camps_sections(camps):
     present = {c["area"] for c in camps}
     kinds = {c["kind"] for c in camps}
     areas = chip("area", "all", "Anywhere") + "".join(chip("area", k, v) for k, v in AREAS if k in present)
-    types = chip("kind", "all", "All types") + "".join(chip("kind", k, v) for k, v in KINDS if k in kinds) + chip("kind", "overnight", "Overnight")
-    costs = chip("cost", "all", "Any cost") + chip("cost", "free", "Free") + chip("cost", "u300", "Under $300/wk") + chip("cost", "u500", "Under $500/wk") + chip("cost", "help", "Sliding scale / aid")
-    info = chip("info", "all", "All camps") + chip("info", "y2027", "2027 info posted") + chip("info", "saved", "Saved")
+    SHORT = {"private": "Private"}  # the dropdown is labelled "Type of camp"; longer names get cut off on phones
+    types = chip("kind", "all", "All types") + "".join(chip("kind", k, SHORT.get(k, v)) for k, v in KINDS if k in kinds) + chip("kind", "overnight", "Overnight")
+    costs = chip("cost", "all", "Any cost") + chip("cost", "free", "Free") + chip("cost", "u300", "Under $300/wk") + chip("cost", "u500", "Under $500/wk") + chip("cost", "help", "Aid available")
+    info = chip("info", "all", "All camps") + chip("info", "y2027", "Has 2027 info") + chip("info", "saved", "Saved")
     ages = '<option value="all">Any age</option>' + "".join(f'<option value="{a}">{a} years old</option>' for a in range(3, 18))
     hero = f"""<div class="hero">
     {_CAMPS_HERO_ART}
@@ -6200,12 +6205,12 @@ def _camps_sections(camps):
       <div class="camp-filter-group">
         <label class="camp-filter-label" for="camp-type">Camp Format</label>
         <select id="camp-type" class="camp-select" data-group="camp_type" aria-label="Day or Overnight camp">
-          <option class="camp-chip" data-group="camp_type" data-val="all" value="all">☀️ &amp; ⛺ All Formats</option>
-          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">☀️ Day Camps Only</option>
-          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">⛺ Overnight Camps Only</option>
+          <option class="camp-chip" data-group="camp_type" data-val="all" value="all">Any format</option>
+          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">☀️ Day camps</option>
+          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">⛺ Overnight</option>
         </select>
       </div>
-      <div class="camp-filter-group">
+      <div class="camp-filter-group camp-area-group">
         <label class="camp-filter-label" for="camp-area">Area</label>
         <select id="camp-area" class="camp-select" data-group="area" aria-label="Camp Area">{areas}</select>
       </div>
@@ -6283,40 +6288,15 @@ _MAIN_NAV = (("../", "All Events", None),
              ("../kids-family-events-boston/", "Kids &amp; Family", "kids-family-events-boston"),
              ("../summer-camps/", "Summer Camps", "summer-camps"),
              ("../boston-edm/", "Boston EDM", "boston-edm"))
-_FAMILY_NAV = _COLLEGE_NAV = _EDM_NAV = _MAIN_NAV
 
 
-def _main_hub_nav(hub_slug):
-    ACTIVE = ' class="active"'
-    links = "\n".join(f'    <a href="{href}"{ACTIVE if slug == hub_slug else ""}>{label}</a>'
+def _main_hub_nav(hub_slug, nav_class=""):
+    """The header bar every guide page shares; the current page is highlighted and marked for screen readers."""
+    current = ' class="active" aria-current="page"'
+    links = "\n".join(f'    <a href="{href}"{current if slug == hub_slug else ""}>{label}</a>'
                       for href, label, slug in _MAIN_NAV)
-    return f'  <nav class="hub-nav">\n{links}\n  </nav>'
-
-
-def _family_nav(hub_slug, nav_class):
-    """The header nav on the parent-facing pages (Kids & Family, Summer Camps)."""
-    ACTIVE = ' class="active"'
-    links = "\n".join(f'    <a href="{href}"{ACTIVE if slug == hub_slug else ""}>{label}</a>'
-                      for href, label, slug in _FAMILY_NAV)
-    return f'  <nav class="hub-nav {nav_class}">\n{links}\n  </nav>'
-
-
-
-def _college_nav(hub_slug):
-    """The short student-focused nav for the college hub."""
-    ACTIVE = ' class="active"'
-    links = "\n".join(f'    <a href="{href}"{ACTIVE if slug == hub_slug else ""}>{label}</a>'
-                      for href, label, slug in _COLLEGE_NAV)
-    return f'  <nav class="hub-nav col-nav">\n{links}\n  </nav>'
-
-
-
-def _edm_nav(hub_slug):
-    """The nightlife/music-focused nav for the EDM hub."""
-    ACTIVE = ' class="active"'
-    links = "\n".join(f'    <a href="{href}"{ACTIVE if slug == hub_slug else ""}>{label}</a>'
-                      for href, label, slug in _EDM_NAV)
-    return f'  <nav class="hub-nav edm-nav">\n{links}\n  </nav>'
+    cls = f"hub-nav {nav_class}".strip()
+    return f'  <nav class="{cls}">\n{links}\n  </nav>'
 
 
 KIDS_INLINE_DAYS = 14  # the Kids page carries two weeks; later days load from later.html
@@ -7189,14 +7169,9 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
 
     if not (is_kids or is_edm or is_camps or is_college or is_markets):
         kids_css, body_class = _LIST_HUB_CSS, ' class="list-hub"'
-    if is_camps or is_kids:
-        hub_nav_html = _family_nav(hub_slug, "camps-nav" if is_camps else "kids-nav")
-    elif is_college:
-        hub_nav_html = _college_nav(hub_slug)
-    elif is_edm:
-        hub_nav_html = _edm_nav(hub_slug)
-    else:
-        hub_nav_html = _main_hub_nav(hub_slug)
+    nav_class = ("camps-nav" if is_camps else "kids-nav" if is_kids else "col-nav" if is_college
+                 else "edm-nav" if is_edm else "")
+    hub_nav_html = _main_hub_nav(hub_slug, nav_class)
     # Light/dark: the toggle sits at the end of the nav; each style gets overrides for its other mode.
     hub_nav_html = hub_theme.with_toggle(hub_nav_html)
     theme_style = ("kids" if is_kids else "camps" if is_camps else "edm" if is_edm else "college" if is_college

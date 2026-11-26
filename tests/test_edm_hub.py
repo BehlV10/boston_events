@@ -80,7 +80,7 @@ class EdmHubTests(unittest.TestCase):
         self.assertIn('data-free="1"', html)
         # Verify streamlined nightlife nav
         self.assertIn('class="hub-nav edm-nav"', html)
-        self.assertIn('href="../boston-edm/" class="active">Boston EDM</a>', html)
+        self.assertIn('href="../boston-edm/" class="active" aria-current="page">Boston EDM</a>', html)
         for page in ("college", "kids-family-events-boston", "summer-camps", "markets-festivals-boston"):
             self.assertIn(f'href="../{page}/"', html)
         # Verify sleek hero art badge

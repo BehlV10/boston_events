@@ -188,7 +188,7 @@ class HeaderBar(unittest.TestCase):
         for href in ("../", "../things-to-do-boston/", "../boston-event-highlights/", "../kids-family-events-boston/", "../summer-camps/", "../markets-festivals-boston/", "../college/", "../boston-edm/"):
             self.assertIn(f'href="{href}"', nav)
         html = template.render_hub_page("markets-festivals-boston", [], site_url="https://example.com")
-        self.assertIn('<a href="../markets-festivals-boston/" class="active">Markets &amp; Festivals</a>', html)
+        self.assertIn('<a href="../markets-festivals-boston/" class="active" aria-current="page">Markets &amp; Festivals</a>', html)
         self.assertNotIn('href="../comedy/"', html)
 
 
