@@ -183,6 +183,7 @@ HOLIDAYS = [
                  "accent": "#d4af37", "accent2": "#b91c1c"}},
     {"key": "thanksgiving", "label": "Thanksgiving", "emoji": "🦃", "css": "custom", "motif": "leaves",
      "greeting": "Happy Thanksgiving, Boston!", "dates": lambda y: [_thanksgiving(y) - timedelta(days=1), _thanksgiving(y)],
+     "banner_pos": "center 68%", "banner_pos_mobile": "center 72%",
      "palette": {"sky": ["#2a1408", "#8a3a14", "#f0a040"], "skyline": "#170b05", "water": "#3a1c0c",
                  "accent": "#ea580c", "accent2": "#be123c"}},
     {"key": "blackfriday", "label": "Black Friday", "emoji": "🏷️", "css": "custom", "motif": "confetti",
@@ -277,11 +278,13 @@ def holiday_theme_css():
             full_b = os.path.join(_ROOT, b_url)
             if os.path.exists(full_b):
                 b_url = f"{b_url}?v={int(os.path.getmtime(full_b))}"
+            pos = h.get("banner_pos", "center 40%")
+            pos_mobile = h.get("banner_pos_mobile", "center 45%")
             rules.append(
                 f"{sel} .banner {{ min-height: 360px; background-image: linear-gradient(180deg, rgba(0,0,0,0.10) 0%, "
                 f"rgba(0,0,0,0) 30%, rgba(0,0,0,0.25) 62%, rgba(8,8,16,0.88) 100%), url('{b_url}'); "
-                f"background-position: center 40%; background-size: cover; }}")
-            rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: center 45%; }} }}")
+                f"background-position: {pos}; background-size: cover; }}")
+            rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: {pos_mobile}; }} }}")
             # Gradient title text can vanish over bright daytime art; a soft shadow keeps it legible.
             rules.append(f"{sel} .banner-title {{ filter: drop-shadow(0 2px 2px rgba(0,0,0,0.9)) drop-shadow(0 0 10px rgba(0,0,0,0.45)); }}")
         if h.get("css") == "custom":
