@@ -52,7 +52,13 @@ def parse_post(text, year):
         m = PICK_RE.match(line)
         if m and day:
             title = re.sub(r"^[☆★✨*\s]+", "", m.group(1)).strip()
-            last = [day, title, m.group(2), m.group(3).strip(), ""]
+            inline_note = ""
+            last_dot = line.rfind(" · ")
+            if last_dot != -1:
+                dash = line.find(" — ", last_dot + 3)
+                if dash != -1:
+                    inline_note = line[dash + 3:].strip()
+            last = [day, title, m.group(2), m.group(3).strip(), inline_note]
             picks.append(last)
             continue
         if last and line.startswith((" ", "\t")) and line.strip() and not last[4]:

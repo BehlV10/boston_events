@@ -321,6 +321,13 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write things-to-do pages: {e}")
 
+        # Curated /weekend-guide/ and /weekday-guide/ pages from latest reddit/*.md posts
+        try:
+            from roundup_guide import write_roundup_guides
+            write_roundup_guides(base_dir, site_url)
+        except Exception as e:
+            print(f"Warning: failed to write weekend/weekday guide pages: {e}")
+
         write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url)
 
         # Generate dynamic OpenGraph cards for programmatic landing pages
@@ -356,7 +363,9 @@ def write_sitemap(path, site_url=None):
     base = (site_url or "https://www.wickedbostonevents.com").rstrip("/")
     today = datetime.now(timezone.utc).date().isoformat()
     from guide_pages import guide_paths
+    from roundup_guide import roundup_guide_paths
     rows = [(f"{base}/", today), (f"{base}/boston-event-highlights/", today), (f"{base}/newsletter/", today)]
+    rows += [(f"{base}/{p}", today) for p in roundup_guide_paths()]
     rows += [(f"{base}/{p}", today) for p in guide_paths()]
     for slug in HUBS:
         # Event pages are rebuilt from fresh events daily; the camps guide changes when camps.json is rechecked

@@ -204,7 +204,7 @@ def body_to_html(body, weather_html="", is_weekend=False, is_weekdays=False):
             if not in_list:
                 out.append(f"<ul {UL}>")
                 in_list = True
-            out.append(f"<li>{_inline(line[2:].strip())}</li>")
+            out.append(f"<li>{_format_item(line[2:].strip())}</li>")
         elif re.fullmatch(r"\*\*[^*]+\*\*", stripped) or line.startswith("## "):
             text = stripped.strip("*") if stripped.startswith("**") else line[3:]
             out.append(f"<h2 {H2}>{_inline(text)}</h2>")
@@ -288,8 +288,6 @@ def trim_for_email(body, budget=EMAIL_BUDGET_BYTES, weather_html="", is_weekend=
                 sizes[it[2]] = sizes.get(it[2], 0) + 1
         biggest = max(sizes, key=lambda sec: (sizes[sec], sec))
         left = [k for k, it in enumerate(items) if k not in dropped and it[2] == biggest]
-        # In a week-long section ("Tue · ..." lines), take from the day with the most left, so
-        # what stays still covers the week; within that, picks without a note go first.
         day = {k: _DAY_PREFIX.match(lines[items[k][0]]) for k in left}
         per_day = Counter(m.group(1) for m in day.values() if m)
         if per_day:
