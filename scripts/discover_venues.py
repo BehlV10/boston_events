@@ -25,6 +25,7 @@ usage:
   python3 scripts/discover_venues.py --top 300             # rank, find sites, probe, write report + pending
   python3 scripts/discover_venues.py --top 300 --dry-run   # same, but don't touch discovered_sources.json
   python3 scripts/discover_venues.py --rank-only --top 50  # just print the ranked venues
+  python3 scripts/discover_venues.py --top 300 --render 60  # also render the 60 busiest misses (needs playwright)
 
 The OpenStreetMap download (one Overpass query) is cached in .cache/ (OSM_CACHE_NAME) for a month.
 """
@@ -46,7 +47,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 # --- Per-site settings (the NYC copy of this file differs only here) -----------------------
-REGION_BBOX = "42.05,-71.45,42.70,-70.80"          # south,west,north,east: Greater Boston
+REGION_BBOX = "42.05,-71.45,42.70,-70.55"          # south,west,north,east: Greater Boston to Cape Ann
 OSM_CACHE_NAME = "osm_boston_websites.json"
 HOME_STATES = {"MA", "Massachusetts"}
 _REGION_ZIP = re.compile(r"^0(?:1[789]\d\d|2[0-4]\d\d)$")   # eastern Massachusetts
@@ -60,6 +61,7 @@ GUESS_SUFFIXES = ("", "boston", "bos", "cambridge", "ma")
 GUESS_TLDS = (".com",)
 LOCAL_LISTING_SITES = set()
 DICE_BROWSE_ATTR = None   # no DICE reader in this repo
+EVENTBRITE_ORG_URL = "https://www.eventbrite.com/o/{id}"   # scrape_eventbrite_org reads organizer pages
 
 
 def _in_region(p):
@@ -480,7 +482,7 @@ def platforms(resp):
     for m in dict.fromkeys(_DICE_VENUE.findall(t)):
         out.append(("dice_venue", m, {}))
     for org in dict.fromkeys(_EB_ORG.findall(t)):
-        out.append(("eventbrite_org", f"https://www.eventbrite.com/api/v3/organizers/{org}/events/", {}))
+        out.append(("eventbrite_org", EVENTBRITE_ORG_URL.format(id=org), {}))
     if "venuepilot" in t.lower() and re.search(r"accountIds\s*:\s*\[\s*\d+", t):
         out.append(("venuepilot", resp.url, {}))
     if re.search(r'\{\s*"events"\s*:\s*\{\s*"events"\s*:\s*\[', t):
@@ -676,7 +678,7 @@ def render_findings(page_url, html, requests_seen):
                 if key == "tribe":
                     u = u.split("/wp-json/")[0] + "/wp-json/tribe/events/v1/events"
                 elif key == "eventbrite_org":
-                    u = "https://www.eventbrite.com/api/v3/organizers/" + re.search(r"organizers/(\d+)", u).group(1) + "/events/"
+                    u = EVENTBRITE_ORG_URL.format(id=re.search(r"organizers/(\d+)", u).group(1))
                 found.append((key, u, {}))
         m = _ELFSIGHT_BOOT.search(u)
         if m:
@@ -692,7 +694,7 @@ def render_findings(page_url, html, requests_seen):
 
 
 _TRACKING = re.compile(r"(?i)analytics|pixel|collect|ingest|eventbus|telemetry|beacon|track|_serverless|cee=no|"
-                       r"private-events|/formperma/")
+                       r"private-events|/formperma/|//capig\.")
 _FEED_PATH = re.compile(r"(?i)/(?:api/[^?]*)?(?:events?|calendar(?:-events)?|shows|schedule|performances|lineup)(?:/|\.json|$)")
 
 
@@ -721,7 +723,8 @@ class Renderer:
         reqs, feeds = [], []
         page.on("request", lambda r: reqs.append(r.url))
         page.on("response", lambda r: feeds.append(r.url)
-                if _looks_like_event_api(r.url, r.headers.get("content-type", ""), url) else None)
+                if any(_looks_like_event_api(r.url, r.headers.get("content-type", ""), p) for p in {url, page.url})
+                else None)
         try:
             page.goto(url, wait_until="domcontentloaded", timeout=self.timeout_ms)
             try:
@@ -794,14 +797,18 @@ def add_pending(results, path=DISCOVERED_FILE, today=None):
         site = c.get("website") or p["url"]
         if not p.get("found") or p["url"] in known or (c.get("website") and _domain(site) in known) or p.get("outside"):
             continue
-        d["pending"].append({
+        kw = p.get("kwargs") or {}
+        row = {
             "name": f"{c['name']} (own calendar)", "venue": c["name"], "url": p["url"], "scraper": p["scraper"],
-            "kwargs": p.get("kwargs") or {},
+            "kwargs": kw,
             "default_category": None, "from_website": c.get("website"), "website_from": c.get("website_how"),
             "added": (today or datetime.now(timezone.utc).date()).isoformat(),
             "check": f"{p['own_events']} upcoming, {p['matched']} match aggregator listings, "
                      f"{p['extra']} not on aggregators, {p['with_description']} with descriptions, "
-                     f"{p['with_price']} with prices"})
+                     f"{p['with_price']} with prices"}
+        if not {"venue", "default_venue"} & set(kw):
+            row["venue_name"] = c["name"]  # the scrape loop stamps it on each event
+        d["pending"].append(row)
         added += 1
     with open(path, "w", encoding="utf-8") as f:
         json.dump(d, f, indent=2, ensure_ascii=False)
@@ -855,7 +862,7 @@ def main(argv=None):
     ap.add_argument("--rank-only", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--workers", type=int, default=12)
-    ap.add_argument("--render", type=int, default=60, metavar="N",
+    ap.add_argument("--render", type=int, default=0, metavar="N",
                     help="render the N busiest sites no reader could handle in headless Chromium (0 = off; needs playwright)")
     ap.add_argument("--report", default=os.path.join(ROOT, ".cache", "venue_discovery.md"))
     ap.add_argument("--json-out", default=os.path.join(ROOT, ".cache", "venue_discovery.json"))

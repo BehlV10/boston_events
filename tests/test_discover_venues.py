@@ -46,6 +46,7 @@ class BostonSettings(unittest.TestCase):
         self.assertTrue(dv._in_region((42.3601, -71.0589)))    # downtown
         self.assertTrue(dv._in_region((42.3736, -71.1097)))    # Cambridge
         self.assertTrue(dv._in_region((42.5195, -70.8967)))    # Salem
+        self.assertTrue(dv._in_region((42.6159, -70.6620)))    # Gloucester (Cape Ann)
         self.assertFalse(dv._in_region((41.8240, -71.4128)))   # Providence
         self.assertFalse(dv._in_region((42.2626, -71.8023)))   # Worcester
 
@@ -164,6 +165,10 @@ class DiscoveredFile(unittest.TestCase):
                        {"name": "Far", "website": "https://far.test/", "website_how": "x",
                         "probe": {**hit, "url": "https://far.test/e", "outside": True}}]
             self.assertEqual(dv.add_pending(results, path), 1)
+            with open(path) as f:
+                pending = json.load(f)["pending"]
+        # squarespace can't be told the venue here, so the row names it for the scrape loop
+        self.assertEqual([(p["venue"], p.get("venue_name")) for p in pending], [("New", "New")])
 
     def test_committed_file_loads(self):
         with open(scrapers.DISCOVERED_SOURCES_FILE, encoding="utf-8") as f:
@@ -185,7 +190,7 @@ class Render(unittest.TestCase):
         self.assertIn(("tribe", "https://club.test/wp-json/tribe/events/v1/events"), got)
         self.assertIn(("ical", reqs[1]), got)
         self.assertIn(("elfsight", "https://club.test/calendar"), got)
-        self.assertIn(("eventbrite_org", "https://www.eventbrite.com/api/v3/organizers/12345678901/events/"), got)
+        self.assertIn(("eventbrite_org", "https://www.eventbrite.com/o/12345678901"), got)  # the page scrape_eventbrite_org reads
         self.assertEqual(len(f["candidates"]), 4)
 
     def test_rendered_html_links_and_structured_data(self):
@@ -206,6 +211,8 @@ class Render(unittest.TestCase):
         self.assertFalse(dv._looks_like_event_api("https://honeys.nyc/_serverless/analytics-reporter/facebook/event",
                                                   "application/json", page))
         self.assertFalse(dv._looks_like_event_api("https://spothero.com/v1/events/?destination_id=1", "application/json", page))
+        self.assertFalse(dv._looks_like_event_api("https://capig.acehotel.com/events/abc", "application/json",
+                                                  "https://acehotel.com/"))
 
     def test_report_says_what_a_person_should_do(self):
         self.assertEqual(dv._tickets_via({"links_to": ["DICE"], "event_api": ["https://x.test/api/events/"],
