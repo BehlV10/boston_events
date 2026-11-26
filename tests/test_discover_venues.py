@@ -221,5 +221,15 @@ class Render(unittest.TestCase):
         self.assertEqual(dv._tickets_via({}), "-")
 
 
+
+class Covered(unittest.TestCase):
+    def test_name_variants_of_scraped_venues_count_as_covered(self):
+        c = dv._Covered()
+        c.update(dv.norm(n) for n in ["S.O.B.'s (Sounds of Brazil)", "Fiction Bar/Cafe", "Dizzy's Club", "Berlin Under A"])
+        for n in ["SOB's", "Fiction", "Dizzy's Club At Jazz At Lincoln Center", "Berlin"]:
+            self.assertIn(dv.norm(n), c, n)
+        for n in ["Good Room", "The Bell House", "Club"]:
+            self.assertNotIn(dv.norm(n), c, n)
+
 if __name__ == "__main__":
     unittest.main()

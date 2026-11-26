@@ -150,6 +150,48 @@ def _address_outside_region(address):
     return (not _REGION_ZIP.match(zips[-1])) if zips else None
 
 
+class _Covered:
+    """Venue names we already scrape, matched loosely: 'S.O.B.'s' = "SOB's", 'Warsaw (Brooklyn, NY)' =
+    'Warsaw Brooklyn' (place words dropped), and one name a word-prefix of the other ('Fiction' /
+    'Fiction Bar/Cafe', "Dizzy's Club" / "Dizzy's Club at Jazz at Lincoln Center") when the shared
+    words include one of 4+ letters."""
+
+    def __init__(self):
+        self.squashed, self.full, self.prefixes = set(), set(), set()
+
+    @staticmethod
+    def _words(key):
+        return tuple(w for w in (key or "").split() if w not in _PLACE_WORDS) or tuple((key or "").split())
+
+    @staticmethod
+    def _distinctive(words):
+        return any(len(w) >= 4 for w in words)
+
+    def add(self, key):
+        words = self._words(key)
+        if not words:
+            return
+        self.squashed.add("".join(words))
+        self.full.add(words)
+        for i in range(1, len(words)):
+            if self._distinctive(words[:i]):
+                self.prefixes.add(words[:i])
+
+    def update(self, keys):
+        for k in keys:
+            self.add(k)
+
+    def __contains__(self, key):
+        words = self._words(key)
+        if not words:
+            return False
+        if "".join(words) in self.squashed or words in self.full:
+            return True
+        if self._distinctive(words) and words in self.prefixes:
+            return True  # we scrape a longer name that starts with this one
+        return any(words[:i] in self.full for i in range(1, len(words)) if self._distinctive(words[:i]))
+
+
 def _when(e):
     try:
         dt = datetime.fromisoformat(str(e.get("date") or "").replace("Z", "+00:00"))
@@ -168,7 +210,7 @@ def rank(sources, now=None, days=WINDOW_DAYS, known_domains=()):
     aggregators = {k for k, v in venues_per_source.items() if len(v) >= AGGREGATOR_MIN_VENUES}
 
     known_domains = set(known_domains)
-    covered = set()
+    covered = _Covered()
     for s in sources:
         for e in s.get("events") or []:
             # An event that links to a calendar we already scrape came from the venue's own system
