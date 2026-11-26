@@ -371,7 +371,11 @@ def render_guide_page(slug, md_path, site_url=None):
 
 
 def roundup_guide_paths(reddit_dir=REDDIT_DIR):
-    return [f"{slug}/" for slug in GUIDES if find_latest_post(slug, reddit_dir)]
+    paths = ["highlights/"]
+    for slug in GUIDES:
+        if find_latest_post(slug, reddit_dir) or os.path.exists(os.path.join(ROOT, slug, "index.html")):
+            paths.append(f"{slug}/")
+    return paths
 
 
 def write_highlights_redirect(base_dir, site_url=None):

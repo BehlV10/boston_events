@@ -1772,6 +1772,7 @@ HUBS = {
     "comedy": {
         "title": "Boston Stand-Up Comedy & Shows",
         "h1": "Boston Comedy Guide",
+        "style": "comedy",
         "city_filter": None,
         "cat_filter": "Comedy",
         "free_only": False,
@@ -1781,6 +1782,20 @@ HUBS = {
         "og_badge": "COMEDY & IMPROV",
         "og_image": "og-comedy.jpg",
         "query": "#cat=Stage"
+    },
+    "tech": {
+        "title": "Boston Tech, AI & Startup Events",
+        "h1": "Boston Tech & Startup Guide",
+        "style": "tech",
+        "city_filter": None,
+        "cat_filter": "Tech & Startups",
+        "free_only": False,
+        "time_filter": None,
+        "keyword_filter": None,
+        "subtitle": "AI meetups, biotech talks, hackathons, founder socials, and tech conferences across Boston, Cambridge & Somerville.",
+        "og_badge": "TECH & AI",
+        "og_image": "og-image.jpg",
+        "query": "#cat=Tech+%26+Startups"
     },
     "free": {
         "title": "Free Events in Boston & Cambridge",
@@ -6882,7 +6897,8 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             city = _event_city(e.get("venue"), e.get("_source_venue"), e)
             city_name = escape(_hub_place_label(city, e))
             day_attr = t_obj.date().isoformat() if isinstance(t_obj, datetime) else ""
-            return f"""<article class="hub-card hub-row" data-city="{escape(city)}" data-day="{day_attr}">
+            venue_attr = escape((e.get("venue") or e.get("_source_venue") or "Venue").strip())
+            return f"""<article class="hub-card hub-row" data-city="{escape(city)}" data-day="{day_attr}" data-venue="{venue_attr}">
   <time class="hub-date">{' · '.join(x for x in (d_str, t_str) if x)}</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -6993,6 +7009,144 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
   </div>
 </div>"""
             hub_js = _HUB_MARKET_JS
+        elif hub.get("niche_filter") == "film":
+            # Group unique theaters by city for the multi-select dropdown (persisted in localStorage).
+            _th_by_city = {}
+            for _ev in filtered[:card_limit]:
+                _v = (_ev.get("venue") or _ev.get("_source_venue") or "Venue").strip()
+                _c = _event_city(_ev.get("venue"), _ev.get("_source_venue"), _ev)
+                _th_by_city.setdefault(_v, _c)
+            if len(_th_by_city) > 1:
+                _city_order = ("boston", "cambridge", "somerville", "other")
+                _city_lbls = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Somerville", "other": "Greater Boston"}
+                _groups_html = []
+                for _ck in _city_order:
+                    _ths = sorted(v for v, c in _th_by_city.items() if c == _ck)
+                    if not _ths:
+                        continue
+                    _opts = "".join(
+                        f'<label class="film-th-opt"><input type="checkbox" class="film-th-chk" value="{escape(v)}" checked><span>{escape(v)}</span></label>'
+                        for v in _ths
+                    )
+                    _groups_html.append(f'<div class="film-th-group"><div class="film-th-ghead">{_city_lbls[_ck]}</div>{_opts}</div>')
+                _th_picker = (
+                    '<div class="film-th-wrap">'
+                    '<button type="button" id="film-th-btn" class="film-th-btn" aria-expanded="false" aria-controls="film-th-panel">'
+                    f'🎬 Theaters <span id="film-th-badge" class="film-th-badge">All ({len(_th_by_city)})</span> ▾</button>'
+                    '<div id="film-th-panel" class="film-th-panel" hidden>'
+                    '<div class="film-th-actions">'
+                    '<button type="button" id="film-th-all">Select all</button>'
+                    '<button type="button" id="film-th-none">Clear</button>'
+                    '<button type="button" id="film-th-done" class="film-th-done">Done</button>'
+                    '</div>'
+                    f'<div class="film-th-list">{"".join(_groups_html)}</div>'
+                    '</div></div>'
+                )
+                _th_css = """<style>
+.film-filter-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:14px; }
+.film-filter-bar .hub-city-chips { margin:0; }
+.film-th-wrap { position:relative; }
+.film-th-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--fg); font:600 13px/1.2 inherit; cursor:pointer; }
+.film-th-btn:hover, .film-th-btn.filtered { border-color:var(--accent); color:var(--accent); }
+.film-th-badge { font-size:11px; font-weight:700; opacity:.85; }
+.film-th-panel { position:absolute; left:0; top:calc(100% + 6px); z-index:40; width:min(320px, 90vw); max-height:380px; display:flex; flex-direction:column; background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.35); overflow:hidden; }
+.film-th-panel[hidden] { display:none; }
+.film-th-actions { display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid var(--border); }
+.film-th-actions button { padding:4px 8px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--fg); font:600 12px/1 inherit; cursor:pointer; }
+.film-th-actions .film-th-done { margin-left:auto; background:var(--accent); border-color:var(--accent); color:#fff; }
+.film-th-list { overflow-y:auto; padding:6px 10px 10px; }
+.film-th-ghead { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:8px 0 4px; }
+.film-th-opt { display:flex; align-items:center; gap:8px; padding:4px 2px; font-size:13px; cursor:pointer; }
+.film-th-opt input { accent-color:var(--accent); }
+</style>"""
+                city_chips_html = f'{_th_css}<div class="film-filter-bar">{city_chips_html}{_th_picker}</div>'
+                hub_js = """<script>
+(function () {
+  var STORE_KEY = 'wickedboston_film_theaters_v1';
+  var chips = [].slice.call(document.querySelectorAll('.hub-city-chip'));
+  var cards = [].slice.call(document.querySelectorAll('.hub-card'));
+  var heads = [].slice.call(document.querySelectorAll('.hub-day'));
+  var secs = [].slice.call(document.querySelectorAll('.hub-city-section'));
+  var thBtn = document.getElementById('film-th-btn');
+  var thPanel = document.getElementById('film-th-panel');
+  var thBadge = document.getElementById('film-th-badge');
+  var thChks = [].slice.call(document.querySelectorAll('.film-th-chk'));
+  var activeCity = 'all';
+  var selectedTheaters = null;
+
+  function syncTheaters(save) {
+    if (!thChks.length) return;
+    var checked = thChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+    var allOn = checked.length === thChks.length;
+    selectedTheaters = allOn ? null : new Set(checked);
+    if (thBadge) thBadge.textContent = allOn ? ('All (' + thChks.length + ')') : (checked.length + ' of ' + thChks.length);
+    if (thBtn) thBtn.classList.toggle('filtered', !allOn);
+    if (save) {
+      try {
+        if (allOn) localStorage.removeItem(STORE_KEY);
+        else localStorage.setItem(STORE_KEY, JSON.stringify(checked));
+      } catch (e) {}
+    }
+  }
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if (Array.isArray(saved) && thChks.length) {
+      var sset = new Set(saved);
+      thChks.forEach(function (c) { c.checked = sset.has(c.value); });
+      syncTheaters(false);
+    }
+  } catch (e) {}
+
+  function apply() {
+    var days = {};
+    cards.forEach(function (c) {
+      var cityOk = activeCity === 'all' || c.dataset.city === activeCity;
+      var thOk = !selectedTheaters || selectedTheaters.has(c.dataset.venue);
+      var on = cityOk && thOk;
+      c.hidden = !on;
+      if (on) days[c.dataset.day] = 1;
+    });
+    secs.forEach(function (sec) {
+      var anyVis = [].some.call(sec.querySelectorAll('.hub-card'), function (c) { return !c.hidden; });
+      sec.hidden = !anyVis;
+    });
+    heads.forEach(function (h) { h.hidden = !days[h.dataset.day]; });
+    chips.forEach(function (b) { b.classList.toggle('active', b.dataset.city === activeCity); });
+    var none = document.getElementById('hub-none');
+    if (none) none.hidden = Object.keys(days).length > 0;
+  }
+
+  chips.forEach(function (b) {
+    b.addEventListener('click', function () {
+      activeCity = b.dataset.city;
+      apply();
+      history.replaceState(null, '', activeCity === 'all' ? location.pathname : '#city=' + activeCity);
+    });
+  });
+  if (thBtn && thPanel) {
+    thBtn.addEventListener('click', function () {
+      var open = thPanel.hidden;
+      thPanel.hidden = !open;
+      thBtn.setAttribute('aria-expanded', String(open));
+    });
+    document.addEventListener('click', function (ev) {
+      if (!thPanel.hidden && !ev.target.closest('.film-th-wrap')) {
+        thPanel.hidden = true; thBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+    thChks.forEach(function (c) { c.addEventListener('change', function () { syncTheaters(true); apply(); }); });
+    var bAll = document.getElementById('film-th-all');
+    var bNone = document.getElementById('film-th-none');
+    var bDone = document.getElementById('film-th-done');
+    if (bAll) bAll.addEventListener('click', function () { thChks.forEach(function (c) { c.checked = true; }); syncTheaters(true); apply(); });
+    if (bNone) bNone.addEventListener('click', function () { thChks.forEach(function (c) { c.checked = false; }); syncTheaters(true); apply(); });
+    if (bDone) bDone.addEventListener('click', function () { thPanel.hidden = true; thBtn.setAttribute('aria-expanded', 'false'); });
+  }
+  var m = location.hash.match(/city=(\w+)/);
+  activeCity = m && document.querySelector('.hub-city-chip[data-city="' + m[1] + '"]') ? m[1] : 'all';
+  apply();
+})();
+</script>"""
 
     kids_head, kids_css, body_class = "", "", ""
     hero_html = f"""<div class="hero">
@@ -7207,9 +7361,21 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         kids_head, kids_css, body_class = "", _CAMPS_CSS, ' class="camps-hub"'
         hero_html, city_chips_html, camps_tail = _camps_sections(filtered)
         hub_js = camps_tail + _CAMPS_FILTER_JS
+    elif hub.get("style") == "comedy":
+        import comedy_hub as _ch
+        kids_head, kids_css, body_class = _ch.COMEDY_HEAD, _ch.COMEDY_CSS, ' class="comedy-hub"'
+        hero_html, city_chips_html, cards_body = _ch.render_body(filtered)
+        cards_html = [cards_body]
+        hub_js = _ch.COMEDY_JS
+    elif hub.get("style") == "tech":
+        import tech_hub as _th
+        kids_head, kids_css, body_class = _th.TECH_HEAD, _th.TECH_CSS, ' class="tech-hub"'
+        hero_html, city_chips_html, cards_body = _th.render_body(filtered)
+        cards_html = [cards_body]
+        hub_js = _th.TECH_JS
     cards_joined = "\n".join(cards_html) if cards_html else "<p class='no-hub-events'>No scheduled events matching this directory right now. Check the interactive calendar for all upcoming dates.</p>"
 
-    if not (is_kids or is_edm or is_camps or is_college or is_markets):
+    if not (is_kids or is_edm or is_camps or is_college or is_markets or hub.get("style") in ("comedy", "tech")):
         kids_css, body_class = _LIST_HUB_CSS, ' class="list-hub"'
     nav_class = ("camps-nav" if is_camps else "kids-nav" if is_kids else "col-nav" if is_college
                  else "edm-nav" if is_edm else "")
