@@ -183,7 +183,7 @@ HOLIDAYS = [
                  "accent": "#d4af37", "accent2": "#b91c1c"}},
     {"key": "thanksgiving", "label": "Thanksgiving", "emoji": "🦃", "css": "custom", "motif": "leaves",
      "greeting": "Happy Thanksgiving, Boston!", "dates": lambda y: [_thanksgiving(y) - timedelta(days=1), _thanksgiving(y)],
-     "banner_pos": "center 68%", "banner_pos_mobile": "center 72%",
+     "banner_pos": "center 92%", "banner_pos_mobile": "center 95%",
      "palette": {"sky": ["#2a1408", "#8a3a14", "#f0a040"], "skyline": "#170b05", "water": "#3a1c0c",
                  "accent": "#ea580c", "accent2": "#be123c"}},
     {"key": "blackfriday", "label": "Black Friday", "emoji": "🏷️", "css": "custom", "motif": "confetti",
