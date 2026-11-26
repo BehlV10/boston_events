@@ -15111,6 +15111,14 @@ def render_page(results, weather=None, luckyseat_shows=None):
       const getParam = (k) => (hParams && hParams.get(k)) || (sParams && sParams.get(k));
       const hasParam = (k) => (hParams && hParams.has(k)) || (sParams && sParams.has(k));
 
+      if (window.__DEFAULT_HIGHLIGHTS__ && !hasParam('picks')) {{
+        featuredOnly = true;
+        if (!hasParam('t')) {{
+          timeFilter = 'all';
+          showAll = true;
+        }}
+      }}
+
       if (hParams || sParams) {{
         if (hasParam('q')) searchInput.value = getParam('q');
         if (getParam('free') === '1' && freeOnlyChk) freeOnlyChk.checked = true;

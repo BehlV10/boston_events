@@ -283,11 +283,20 @@ def holiday_theme_css():
                 b_url = f"{b_url}?v={int(os.path.getmtime(full_b))}"
             pos = h.get("banner_pos", "center 40%")
             pos_mobile = h.get("banner_pos_mobile", "center 45%")
+            grad = ("linear-gradient(180deg, rgba(0,0,0,0.10) 0%, "
+                    "rgba(0,0,0,0) 30%, rgba(0,0,0,0.25) 62%, rgba(8,8,16,0.88) 100%)")
             rules.append(
-                f"{sel} .banner {{ min-height: 360px; background-image: linear-gradient(180deg, rgba(0,0,0,0.10) 0%, "
-                f"rgba(0,0,0,0) 30%, rgba(0,0,0,0.25) 62%, rgba(8,8,16,0.88) 100%), url('{b_url}'); "
+                f"{sel} .banner {{ min-height: 360px; background-image: {grad}, url('{b_url}'); "
                 f"background-position: {pos}; background-size: cover; }}")
-            rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: {pos_mobile}; }} }}")
+            mob_rel = f"static/holidays/{k}_mobile.jpg"
+            mob_full = os.path.join(_ROOT, mob_rel)
+            if os.path.exists(mob_full):
+                mob_url = f"{mob_rel}?v={int(os.path.getmtime(mob_full))}"
+                rules.append(
+                    f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 340px; "
+                    f"background-image: {grad}, url('{mob_url}'); background-position: center top; }} }}")
+            else:
+                rules.append(f"@media (max-width: 860px) {{ {sel} .banner {{ min-height: 300px; background-position: {pos_mobile}; }} }}")
             # Gradient title text can vanish over bright daytime art; a soft shadow keeps it legible.
             rules.append(f"{sel} .banner-title {{ filter: drop-shadow(0 2px 2px rgba(0,0,0,0.9)) drop-shadow(0 0 10px rgba(0,0,0,0.45)); }}")
         if h.get("css") == "custom":
