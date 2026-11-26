@@ -1,4 +1,4 @@
-"""Every guide page's header bar links the same finished pages, and only those."""
+"""Every guide page's header bar links the same finished pages, and only those (parents' pages skip Boston EDM)."""
 import re
 import unittest
 
@@ -6,6 +6,7 @@ import template
 
 FINISHED = ["../", "../things-to-do-boston/", "../boston-event-highlights/", "../markets-festivals-boston/", "../college/", "../kids-family-events-boston/",
             "../summer-camps/", "../boston-edm/"]
+PARENT_PAGES = ["kids-family-events-boston", "summer-camps"]
 PAGES = ["markets-festivals-boston", "college", "kids-family-events-boston", "summer-camps", "boston-edm"]
 
 
@@ -18,7 +19,17 @@ class HubNav(unittest.TestCase):
     def test_same_bar_on_every_finished_page(self):
         for slug in PAGES:
             html = template.render_hub_page(slug, [], site_url="https://example.com")
-            self.assertEqual(nav_links(html), FINISHED, slug)
+            expected = [l for l in FINISHED if l != "../boston-edm/"] if slug in PARENT_PAGES else FINISHED
+            self.assertEqual(nav_links(html), expected, slug)
+
+    def test_parents_pages_leave_out_nightlife(self):
+        for slug in PARENT_PAGES:
+            html = template.render_hub_page(slug, [], site_url="https://example.com")
+            self.assertNotIn("../boston-edm/", nav_links(html), slug)
+        # ...but the EDM page itself still links both parents' pages.
+        edm = nav_links(template.render_hub_page("boston-edm", [], site_url="https://example.com"))
+        self.assertIn("../kids-family-events-boston/", edm)
+        self.assertIn("../summer-camps/", edm)
 
     def test_current_page_is_highlighted(self):
         html = template.render_hub_page("boston-edm", [], site_url="https://example.com")

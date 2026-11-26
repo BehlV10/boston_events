@@ -6290,11 +6290,17 @@ _MAIN_NAV = (("../", "All Events", None),
              ("../boston-edm/", "Boston EDM", "boston-edm"))
 
 
+# Parents don't need the nightlife page in the bar on Kids & Family and Summer Camps.
+_PARENT_PAGES = ("kids-family-events-boston", "summer-camps")
+_NOT_FOR_PARENTS = ("boston-edm",)
+
+
 def _main_hub_nav(hub_slug, nav_class=""):
     """The header bar every guide page shares; the current page is highlighted and marked for screen readers."""
     current = ' class="active" aria-current="page"'
+    hide = _NOT_FOR_PARENTS if hub_slug in _PARENT_PAGES else ()
     links = "\n".join(f'    <a href="{href}"{current if slug == hub_slug else ""}>{label}</a>'
-                      for href, label, slug in _MAIN_NAV)
+                      for href, label, slug in _MAIN_NAV if slug not in hide)
     cls = f"hub-nav {nav_class}".strip()
     return f'  <nav class="{cls}">\n{links}\n  </nav>'
 
