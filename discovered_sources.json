@@ -1,1 +1,48 @@
-[]
+{
+  "_doc": "Sources the scrape reads: 'sources' (venue calendars found by scripts/discover_venues.py and moved here after a look, plus flyer probes). 'pending' are discovery finds not scraped yet; 'excluded' are never suggested again.",
+  "sources": [],
+  "pending": [
+    {
+      "name": "Uptown Social (own calendar)",
+      "venue": "Uptown Social",
+      "url": "https://uptownsocialboston.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {
+        "default_venue": "Uptown Social"
+      },
+      "default_category": null,
+      "from_website": "https://uptownsocialboston.com/",
+      "website_from": "guessed from the name, checked against its home page",
+      "added": "2026-11-23",
+      "check": "6 upcoming, 2 match aggregator listings, 4 not on aggregators, 0 with descriptions, 0 with prices",
+      "note": "bar promos (ladies night, after dark)"
+    },
+    {
+      "name": "Cape Ann Museum (own calendar)",
+      "venue": "Cape Ann Museum",
+      "url": "https://capeannmuseum.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {
+        "default_venue": "Cape Ann Museum"
+      },
+      "default_category": null,
+      "from_website": "https://capeannmuseum.org/",
+      "website_from": "linked from its listings",
+      "added": "2026-11-23",
+      "check": "9 upcoming, 3 match aggregator listings, 6 not on aggregators, 0 with descriptions, 0 with prices",
+      "note": "gallery and house tours; Gloucester, at the edge of the area"
+    }
+  ],
+  "excluded": [
+    {
+      "url": "https://playpkl.com/wp-json/tribe/events/v1/events",
+      "from_website": "https://playpkl.com/",
+      "reason": "food and drink specials"
+    },
+    {
+      "url": "https://arlboston.org/wp-json/tribe/events/v1/events",
+      "from_website": "https://arlboston.org/",
+      "reason": "mostly fundraisers and promotions"
+    }
+  ]
+}

@@ -95,7 +95,14 @@ class DiscoveredSourcesTest(unittest.TestCase):
 
     def test_repo_file_is_valid(self):
         with open(scrapers.DISCOVERED_SOURCES_FILE) as f:
-            self.assertIsInstance(json.load(f), list)
+            data = json.load(f)
+        # A plain list (flyer probes only) or {sources, pending, excluded} (scripts/discover_venues.py)
+        self.assertIsInstance(data, (list, dict))
+        if isinstance(data, dict):
+            for key in ("sources", "pending", "excluded"):
+                self.assertIsInstance(data.get(key, []), list, key)
+        for row in scrapers._discovered_rows(data):
+            self.assertIn(row.get("scraper"), scrapers.GENERIC_SCRAPERS, row)
 
 
 class PageTest(unittest.TestCase):
