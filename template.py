@@ -1151,6 +1151,14 @@ def _event_date_matches_time_filter(e, time_filter):
             days_to_fri = 4 - cur_weekday
             weekend_dates = {today + timedelta(days=days_to_fri + i) for i in (0, 1, 2)}
         return ed in weekend_dates
+    if time_filter == "weekdays":
+        cur_weekday = today.weekday()
+        if cur_weekday <= 3:
+            mon = today - timedelta(days=cur_weekday)
+        else:
+            mon = today + timedelta(days=7 - cur_weekday)
+        weekday_dates = {mon + timedelta(days=i) for i in range(4)}
+        return ed in weekday_dates
     return True
 
 
@@ -1664,6 +1672,34 @@ HUBS = {
         "og_badge": "BOSTON TODAY",
         "og_image": "og-boston-today.jpg",
         "query": "#city=boston"
+    },
+    "weekend": {
+        "limit": 250,
+        "title": "Things to Do in Boston, Cambridge & Somerville This Weekend",
+        "h1": "This Weekend in Greater Boston",
+        "city_filter": None,
+        "cat_filter": None,
+        "free_only": False,
+        "time_filter": "weekend",
+        "keyword_filter": None,
+        "subtitle": "Friday through Sunday concerts, comedy, markets, theater, and free things to do across Boston, Cambridge, and Somerville.",
+        "og_badge": "THIS WEEKEND",
+        "og_image": "og-boston-weekend.jpg",
+        "query": ""
+    },
+    "weekdays": {
+        "limit": 250,
+        "title": "Weekday Events in Boston, Cambridge & Somerville (Mon–Thu)",
+        "h1": "Weekdays in Greater Boston",
+        "city_filter": None,
+        "cat_filter": None,
+        "free_only": False,
+        "time_filter": "weekdays",
+        "keyword_filter": None,
+        "subtitle": "Monday through Thursday concerts, comedy, trivia, run clubs, talks, and free things to do across Boston, Cambridge, and Somerville.",
+        "og_badge": "WEEKDAYS (MON–THU)",
+        "og_image": "og-boston.jpg",
+        "query": ""
     },
     "boston-events-this-weekend": {
         "limit": 200,  # three days of events; 60 ran out on Friday

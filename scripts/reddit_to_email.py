@@ -14,10 +14,13 @@ stay are unchanged. The roundup scripts call write_email() themselves, so each n
 Paste the HTML into the email's rich text module (Advanced > Source code) in HubSpot, set the
 subject and preview text it prints, and send yourself a test before sending to the list.
 """
+import json
 import os
 import re
 import subprocess
+import urllib.request
 from collections import Counter
+from datetime import date
 import sys
 from html import escape
 
@@ -26,6 +29,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # --- Per-site settings (the NYC copy of this file differs only here) ---
 NEWSLETTER = "Wicked Boston Events Weekly"
 SITE_URL = "https://www.wickedbostonevents.com/"
+WEEKEND_URL = "https://www.wickedbostonevents.com/weekend/"
+WEEKDAYS_URL = "https://www.wickedbostonevents.com/weekdays/"
+WEATHER_COORDS = (42.3601, -71.0589)  # Boston, MA
 ACCENT = "#2563eb"
 # ---
 
@@ -37,13 +43,15 @@ SIZE_WARN_BYTES = EMAIL_BUDGET_BYTES
 
 _REPLY_LINE = "Know something we missed? Just hit reply and tell us."
 # Sentences that only make sense on Reddit ("add anything I missed below", "drop it in the comments")
-_REDDIT_ASK = re.compile(r"[^.!?]*\b(?:below|in the comments|comment|upvote)\b[^.!?]*[.!?]", re.I)
+_REDDIT_ASK = re.compile(r"[^.!?]*\b(?:add anything|drop it|in the comments|comment|upvote)\b[^.!?]*[.!?]", re.I)
+_REDDIT_BELOW_ASK = re.compile(r"[^.!?]*\bbelow\b[^.!?]*[.!?]", re.I)
+_COMMENTS_PAREN = re.compile(r"\s*\([^)]*\bcomments?\b[^)]*\)", re.I)
 
 
 def _inline(text):
     t = escape(text, quote=False)
     t = re.sub(r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
-               lambda m: f'<a href="{m.group(2).replace(chr(34), "%22")}">{m.group(1)}</a>', t)
+               lambda m: f'<a href="{m.group(2).replace(chr(34), "%22")}" style="color:{ACCENT};text-decoration:none;">{m.group(1)}</a>', t)
     t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
     t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", t)
     return t
@@ -51,9 +59,14 @@ def _inline(text):
 
 def _emailify(line):
     """Swap Reddit-only asks for an email one; everything else is kept word for word."""
-    if not _REDDIT_ASK.search(line):
-        return line
-    return _REDDIT_ASK.sub("", line).rstrip() + " " + _REPLY_LINE
+    cleaned = _COMMENTS_PAREN.sub("", line)
+    if _REDDIT_ASK.search(cleaned):
+        cleaned = _REDDIT_ASK.sub("", cleaned).rstrip()
+        cleaned = re.sub(r"\bbelow\b", "here", cleaned, flags=re.I)
+        return (cleaned + " " + _REPLY_LINE).strip()
+    if _REDDIT_BELOW_ASK.search(cleaned):
+        return (_REDDIT_BELOW_ASK.sub("", cleaned).rstrip() + " " + _REPLY_LINE).strip()
+    return cleaned
 
 
 def split_post(md):
@@ -64,16 +77,119 @@ def split_post(md):
     return "", md
 
 
-H2 = 'style="font-size:18px;margin:26px 0 8px;padding-bottom:4px;border-bottom:2px solid #eee;"'
-H3 = 'style="font-size:16px;margin:20px 0 6px;"'
-UL = 'style="margin:0 0 12px;padding-left:20px;line-height:1.45;"'
-NOTE = 'style="color:#555;"'
+_WMO = {
+    0: ("☀️", "Clear"), 1: ("🌤️", "Mostly clear"), 2: ("⛅", "Partly cloudy"), 3: ("☁️", "Overcast"),
+    45: ("🌫️", "Fog"), 48: ("🌫️", "Fog"),
+    51: ("🌦️", "Light drizzle"), 53: ("🌦️", "Drizzle"), 55: ("🌧️", "Drizzle"),
+    61: ("🌦️", "Light rain"), 63: ("🌧️", "Rain"), 65: ("🌧️", "Heavy rain"),
+    71: ("🌨️", "Light snow"), 73: ("🌨️", "Snow"), 75: ("❄️", "Heavy snow"),
+    80: ("🌦️", "Showers"), 81: ("🌧️", "Showers"), 82: ("🌧️", "Heavy showers"),
+    95: ("⛈️", "Thunderstorms"),
+}
+_MONTHS = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6,
+           "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
+_HEADING_DATE_RE = re.compile(
+    r"(?:MONDAY|TUESDAY|WEDNESDAY|THURSDAY|FRIDAY|SATURDAY|SUNDAY),?\s+([A-Z]{3})[A-Z]*\.?\s+(\d{1,2})\b"
+)
 
 
-def body_to_html(body):
+def _extract_dates(body, ref_year=None):
+    """Return sorted unique ISO dates found in day headings (e.g. 'FRIDAY, NOV 27')."""
+    today = date.today()
+    year = ref_year or today.year
+    found = []
+    for mon_s, day_s in _HEADING_DATE_RE.findall(body.upper()):
+        m = _MONTHS.get(mon_s.lower())
+        if not m:
+            continue
+        y = year + 1 if (m == 1 and today.month == 12) else year
+        try:
+            d = date(y, m, int(day_s)).isoformat()
+            if d not in found:
+                found.append(d)
+        except ValueError:
+            continue
+    return sorted(found)[:5]
+
+
+def fetch_weather_strip(body, ref_year=None):
+    """Fetch Boston daily forecast from Open-Meteo for the days in `body` and render a compact email table."""
+    dates = _extract_dates(body, ref_year=ref_year)
+    if not dates:
+        return ""
+    lat, lon = WEATHER_COORDS
+    url = (f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+           f"&daily=weather_code,temperature_2m_max,temperature_2m_min&temperature_unit=fahrenheit"
+           f"&timezone=America/New_York&start_date={dates[0]}&end_date={dates[-1]}")
+    try:
+        with urllib.request.urlopen(url, timeout=6) as resp:
+            daily = json.loads(resp.read().decode("utf-8")).get("daily", {})
+        times = daily.get("time") or []
+        codes = daily.get("weather_code") or []
+        highs = daily.get("temperature_2m_max") or []
+        lows = daily.get("temperature_2m_min") or []
+    except Exception:
+        return ""
+    cells = []
+    want = set(dates)
+    for t, code, hi, lo in zip(times, codes, highs, lows):
+        if t not in want:
+            continue
+        d = date.fromisoformat(t)
+        icon, label = _WMO.get(int(code), ("🌡️", ""))
+        day_lbl = d.strftime("%a %b %-d")
+        cells.append(
+            '<td style="padding:10px 8px;text-align:center;border-right:1px solid #e2e8f0;">'
+            f'<div style="font-size:12px;font-weight:700;color:#475569;">{day_lbl}</div>'
+            f'<div style="font-size:16px;font-weight:700;color:#0f172a;margin:2px 0;">{icon} {round(hi)}&deg; / {round(lo)}&deg;</div>'
+            f'<div style="font-size:12px;color:#64748b;">{label}</div>'
+            '</td>'
+        )
+    if not cells:
+        return ""
+    cells[-1] = cells[-1].replace("border-right:1px solid #e2e8f0;", "")
+    return (
+        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
+        'style="border-collapse:collapse;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin:0 0 18px;">'
+        f'<tr>{"".join(cells)}</tr></table>'
+    )
+
+
+def _header_html(cta_url=SITE_URL, cta_label="Browse full live calendar &rarr;"):
+    return (
+        '<div style="background:#0f172a;color:#fff;padding:18px 20px;border-radius:10px;margin:0 0 14px;">'
+        f'<div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#93c5fd;font-weight:700;">{escape(NEWSLETTER)}</div>'
+        '<div style="font-size:22px;font-weight:800;margin:4px 0 10px;line-height:1.2;">Boston, Cambridge &amp; Somerville Picks</div>'
+        f'<a href="{cta_url}" style="display:inline-block;background:{ACCENT};color:#fff;text-decoration:none;'
+        f'font-size:13px;font-weight:700;padding:8px 14px;border-radius:6px;">{cta_label}</a>'
+        '</div>'
+    )
+
+
+H2 = f'style="font-size:17px;margin:24px 0 8px;padding:7px 11px;background:#f1f5f9;border-left:4px solid {ACCENT};border-radius:4px;color:#0f172a;"'
+H3 = 'style="font-size:14px;letter-spacing:0.6px;margin:16px 0 6px;color:#1e3a8a;text-transform:uppercase;"'
+UL = 'style="margin:0 0 12px;padding-left:18px;line-height:1.5;color:#1e293b;"'
+NOTE = 'style="color:#475569;font-size:14px;"'
+FOOTER_BOX = (
+    '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin-top:20px;font-size:14px;color:#475569;">'
+    f'Enjoying <strong>{escape(NEWSLETTER)}</strong>? Forward it to a friend &mdash; they can sign up free at '
+    f'<a href="{SITE_URL}newsletter/" style="color:{ACCENT};font-weight:600;text-decoration:none;">{SITE_URL.split("//")[1]}newsletter</a>.'
+    '</div>'
+)
+
+
+def body_to_html(body, weather_html="", is_weekend=False, is_weekdays=False):
     """The Markdown the roundup scripts write: bold-only lines and ##/### as headings, * and -
     bullets with an indented note line, ---, paragraphs, links, bold and italics."""
-    out, in_list = [], False
+    if is_weekend:
+        cta_url, cta_label = WEEKEND_URL, "See full weekend calendar &rarr;"
+    elif is_weekdays:
+        cta_url, cta_label = WEEKDAYS_URL, "See full weekday calendar &rarr;"
+    else:
+        cta_url, cta_label = SITE_URL, "Browse full live calendar &rarr;"
+    out, in_list = [_header_html(cta_url, cta_label)], False
+    if weather_html:
+        out.append(weather_html)
     for raw in body.split("\n"):
         line = raw.rstrip()
         if raw.startswith("  ") and in_list and line.strip():
@@ -97,13 +213,12 @@ def body_to_html(body):
         elif line.startswith("# "):
             continue  # the post title; the email has its own subject line
         elif stripped == "---":
-            out.append('<hr style="border:0;border-top:1px solid #ddd;margin:24px 0;">')
+            out.append('<hr style="border:0;border-top:1px solid #e2e8f0;margin:22px 0;">')
         elif stripped:
-            out.append(f"<p>{_inline(_emailify(stripped))}</p>")
+            out.append(f'<p style="margin:0 0 12px;line-height:1.5;color:#1e293b;">{_inline(_emailify(stripped))}</p>')
     if in_list:
         out.append("</ul>")
-    out.append(f'<p style="color:#555;">Enjoying {escape(NEWSLETTER)}? Forward it to a friend; they can sign up at '
-               f'<a href="{SITE_URL}newsletter/" style="color:{ACCENT};">{SITE_URL.split("//")[1]}newsletter</a>.</p>')
+    out.append(FOOTER_BOX)
     return "\n".join(out)
 
 
@@ -157,7 +272,7 @@ def _without(lines, items, dropped):
         out = kept
 
 
-def trim_for_email(body, budget=EMAIL_BUDGET_BYTES):
+def trim_for_email(body, budget=EMAIL_BUDGET_BYTES, weather_html="", is_weekend=False, is_weekdays=False):
     """Drop picks until the email fits under Gmail's clipping size. Nothing is reworded: picks
     come off the biggest section first (in week-long sections, from the busiest day), ones without
     a hand-written note before ones with, and the closing "That's N of ..." count is updated.
@@ -166,7 +281,7 @@ def trim_for_email(body, budget=EMAIL_BUDGET_BYTES):
     items = _items(lines)
     dropped = set()
     trimmed = body
-    while len(body_to_html(trimmed).encode("utf-8")) > budget and len(dropped) < len(items):
+    while len(body_to_html(trimmed, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays).encode("utf-8")) > budget and len(dropped) < len(items):
         sizes = {}
         for k, it in enumerate(items):
             if k not in dropped:
@@ -203,13 +318,17 @@ def subject_and_preview(title, body):
     return subject, preview
 
 
-def write_email(md_path, out_dir=None):
+def write_email(md_path, out_dir=None, include_weather=True):
     """Write email/<name>.html next to the reddit/ folder; returns (html_path, subject, preview, size, kept, total)."""
     with open(md_path, encoding="utf-8") as f:
         title, body = split_post(f.read())
     subject, preview = subject_and_preview(title, body)
-    body, kept, total = trim_for_email(body)
-    html = body_to_html(body)
+    slug_and_title = (os.path.basename(md_path) + " " + title).lower()
+    is_weekend = "weekend" in slug_and_title
+    is_weekdays = not is_weekend and ("weekday" in slug_and_title or "week-of" in slug_and_title)
+    weather_html = fetch_weather_strip(body) if include_weather else ""
+    body, kept, total = trim_for_email(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays)
+    html = body_to_html(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays)
     out_dir = out_dir or os.path.join(ROOT, "email")
     os.makedirs(out_dir, exist_ok=True)
     name = os.path.splitext(os.path.basename(md_path))[0]
@@ -242,7 +361,8 @@ def main():
     html_path = report(args[0])
     if "--copy" in sys.argv:
         with open(html_path, encoding="utf-8") as f:
-            subprocess.run(["pbcopy"], input=f.read().encode("utf-8"), check=True)
+            subprocess.run(["pbcopy"], input=f.read().encode("utf-8"),
+                           env={**os.environ, "LC_ALL": "en_US.UTF-8"}, check=True)
         print("Copied the HTML to the clipboard.")
 
 
