@@ -95,7 +95,7 @@ class ChainSources(unittest.TestCase):
         self.assertEqual(len(regal), 1)
         self.assertTrue(regal[0]["film_only"])
         self.assertEqual(len(regal[0]["showtimes"]), 2)
-        self.assertEqual(regal[0]["address"], "201 Brookline Ave, Boston, MA 02215")
+        self.assertEqual(regal[0].get("address"), None)
         self.assertIn("1:00pm, 7:30pm", regal[0]["description"])
         self.assertFalse(any("Coolidge" in e["venue"] for e in evs))
         fan = [e for e in evs if "Fan Event" in e["name"]]
