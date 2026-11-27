@@ -50,7 +50,10 @@ _NYE_RE = re.compile(r"(?i)\b(?:new\s+year'?s?|nye|first\s+night|countdown|ball\
 _SHOW_CATS = ("music", "classical", "theater", "stage", "dance", "comedy", "film")
 _PARTY_RE = re.compile(
     r"(?i)\b(?:bars?|pub\s+crawl|crawl|miracle|sips?|cocktails?|happy\s+hour|party|parties|soir[eé]e|"
-    r"ugly\s+sweater|santacon|mingle|social|gala|ball)\b")
+    r"ugly\s+sweater|santacon|mingle|socials?|gala|ball|mixer|networking|gathering|reception|"
+    r"dinner|brunch|wine|cheese|pairing|potluck|feast|supper|cake|bakehouse|cocoa\s+(?:bar|party))\b")
+_TOURS_RE = re.compile(
+    r"(?i)\b(?:cruises?|tours?|walks?|walking|strolls?|rides?|parades?|caravan|trolley|hop|crawl|sail|scavenger\s+hunt)\b")
 _TRADITIONS_RE = re.compile(
     r"(?i)\b(?:hanukk?ah|chanukk?ah|menorah|latkes?|sufganiy\w*|kwanzaa|solstice|yule|krampus|posadas|"
     r"navidad|three\s+kings|epiphany|revels|(?:christmas|midnight|holiday)\s+mass|christmas\s+eve\s+\w*\s*service|"
@@ -66,7 +69,7 @@ _WORKSHOP_RE = re.compile(
     r"(?i)\b(?:workshops?|class(?:es)?|making|make\s+(?:your|a|an|two|three|\d)|paint(?:ing)?|diy|"
     r"crafts?|ornaments?|wreaths?|knit\w*|crochet|pottery|candle)\b")
 _SHOWS_RE = re.compile(
-    r"(?i)\b(?:nutcracker|christmas\s+carol|scrooge|messiah|pops|concert|choir|chorale|chorus|symphony|"
+    r"(?i)\b(?:nutcracker|christmas\s+carol|scrooge|messiah|pops|concerts?|unplugged|choir|chorale|chorus|symphony|"
     r"orchestra|sing[- ]?along|carol\s+sing|caroling|ballet|musical|theat(?:er|re)|show|cabaret|"
     r"burlesque|drag|recital|movies?|films?|screenings?|spectacular|cirque|shows)\b")
 
@@ -77,7 +80,8 @@ HOLIDAY_KINDS = (
     ("family", "🎅 Santa & family"),
     ("workshops", "🎨 Holiday workshops"),
     ("traditions", "🕎 Hanukkah, Kwanzaa & traditions"),
-    ("parties", "🍸 Parties & pop-up bars"),
+    ("parties", "🍸 Parties, pop-up bars & dinners"),
+    ("tours", "🚶 Tours, walks & parades"),
     ("nye", "🥂 New Year's Eve"),
     ("hother", "🎄 More holiday fun"),
 )
@@ -101,6 +105,8 @@ def holiday_kind(e, is_market_like):
         return "parties"
     if is_market_like(e):
         return "hmarket"
+    if _TOURS_RE.search(name):
+        return "tours"
     if _PARTY_RE.search(name):
         return "parties"
     if _SHOWS_RE.search(name):
@@ -165,6 +171,7 @@ HOLIDAY_CSS = """
   .mk-k-nye { background:#f3f0e6; color:#6b5a1f; }
   .mk-k-workshops { background:#fdeef6; color:#9a2f6a; }
   .mk-k-parties { background:#e6f6f6; color:#1f6b6b; }
+  .mk-k-tours { background:#eef3e0; color:#4d6319; }
   .mk-k-hother { background:#f1f1f1; color:#555; }
   [data-theme="dark"] .mk-k-hmarket { background:#3d1c16; color:#ffb4a3; }
   [data-theme="dark"] .mk-k-lights { background:#3a2e10; color:#ffd98a; }
@@ -174,5 +181,6 @@ HOLIDAY_CSS = """
   [data-theme="dark"] .mk-k-nye { background:#332d18; color:#eedc9a; }
   [data-theme="dark"] .mk-k-workshops { background:#3a1a2c; color:#ffb3da; }
   [data-theme="dark"] .mk-k-parties { background:#143434; color:#9fe0e0; }
+  [data-theme="dark"] .mk-k-tours { background:#26301a; color:#cfe39a; }
   [data-theme="dark"] .mk-k-hother { background:#2a2a2a; color:#ccc; }
 """
