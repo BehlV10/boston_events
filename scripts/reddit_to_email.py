@@ -32,6 +32,13 @@ SITE_URL = "https://www.wickedbostonevents.com/"
 HIGHLIGHTS_URL = "https://www.wickedbostonevents.com/highlights/"
 WEATHER_COORDS = (42.3601, -71.0589)  # Boston, MA
 ACCENT = "#2563eb"
+
+# Who each email goes to in HubSpot (portal 21877722). A cloned email keeps the old email's
+# subscription type and list, so the newsletter-email skill sets these on every copy and checks them.
+AUDIENCES = {
+    "weekday": {"name": "Boston Weekday Picks", "subscription_type_id": 4222755005, "list_id": 11},
+    "weekend": {"name": "Boston Weekend Picks", "subscription_type_id": 4222755227, "list_id": 12},
+}
 # ---
 
 GMAIL_CLIP_BYTES = 102 * 1024   # Gmail hides everything after ~102KB ("[Message clipped]")
@@ -175,7 +182,7 @@ def fetch_weather_strip(body, ref_year=None, title=""):
 
 def _header_html(cta_url=SITE_URL, cta_label="Browse full live calendar &rarr;"):
     return (
-        '<div style="background:#0f172a;color:#fff;padding:18px 20px;border-radius:10px;margin:0 0 14px;">'
+        '<div style="background:#0f172a;color:#fff;padding:18px 20px;border-radius:10px;margin:0 0 14px;text-align:center;">'
         f'<div style="font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#93c5fd;font-weight:700;">{escape(NEWSLETTER)}</div>'
         '<div style="font-size:22px;font-weight:800;margin:4px 0 10px;line-height:1.2;">Boston, Cambridge &amp; Somerville Picks</div>'
         f'<a href="{cta_url}" style="display:inline-block;background:{ACCENT};color:#fff;text-decoration:none;'
@@ -340,14 +347,31 @@ def subject_and_preview(title, body):
     return subject, preview
 
 
+def email_mode(md_path, title=""):
+    """'weekend', 'weekday' or None, from the post's file name and title."""
+    slug_and_title = (os.path.basename(md_path) + " " + title).lower()
+    if "weekend" in slug_and_title:
+        return "weekend"
+    if "weekday" in slug_and_title or "week-of" in slug_and_title:
+        return "weekday"
+    return None
+
+
+def audience_line(mode):
+    aud = AUDIENCES.get(mode)
+    if not aud:
+        return "HubSpot audience: UNKNOWN (not a weekday or weekend post; pick the subscription and list by hand)"
+    return (f"HubSpot audience: {aud['name']} (subscription type {aud['subscription_type_id']}, "
+            f"list {aud['list_id']})")
+
+
 def write_email(md_path, out_dir=None, include_weather=True):
     """Write email/<name>.html next to the reddit/ folder; returns (html_path, subject, preview, size, kept, total)."""
     with open(md_path, encoding="utf-8") as f:
         title, body = split_post(f.read())
     subject, preview = subject_and_preview(title, body)
-    slug_and_title = (os.path.basename(md_path) + " " + title).lower()
-    is_weekend = "weekend" in slug_and_title
-    is_weekdays = not is_weekend and ("weekday" in slug_and_title or "week-of" in slug_and_title)
+    mode = email_mode(md_path, title)
+    is_weekend, is_weekdays = mode == "weekend", mode == "weekday"
     weather_html = fetch_weather_strip(body, title=title) if include_weather else ""
     body, kept, total = trim_for_email(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays)
     html = body_to_html(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays, kept=kept, total=total)
@@ -358,7 +382,7 @@ def write_email(md_path, out_dir=None, include_weather=True):
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(html)
     with open(os.path.join(out_dir, f"{name}.txt"), "w", encoding="utf-8") as f:
-        f.write(f"Subject: {subject}\nPreview text: {preview}\n")
+        f.write(f"Subject: {subject}\nPreview text: {preview}\n{audience_line(mode)}\n")
     size = len(html.encode("utf-8"))
     return html_path, subject, preview, size, kept, total
 
@@ -370,6 +394,8 @@ def report(md_path):
         print(f"Picks:   {kept} of the post's {total} (the rest would push the email past Gmail's clipping size)")
     print(f"Subject: {subject}")
     print(f"Preview: {preview}")
+    with open(md_path, encoding="utf-8") as f:
+        print(audience_line(email_mode(md_path, split_post(f.read())[0])))
     if size > SIZE_WARN_BYTES:
         print(f"WARNING: over {SIZE_WARN_BYTES // 1024}KB even with every pick dropped; check HubSpot's size "
               f"estimate (Gmail clips at {GMAIL_CLIP_BYTES // 1024}KB) before sending.")
