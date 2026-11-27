@@ -141,6 +141,47 @@ UA_CHROME = (
 UA_CURL = "curl/8.4.0"
 UA_SITE = "Mozilla/5.0 (compatible; WickedBostonEvents/1.0)"
 
+
+def _extract_image_url(val):
+    """Return a clean http(s) image URL from a string, JSON-LD list, or dict."""
+    if not val:
+        return None
+    if isinstance(val, str):
+        u = val.strip()
+        return u if u.startswith(("http://", "https://")) else None
+    if isinstance(val, list):
+        for item in val:
+            u = _extract_image_url(item)
+            if u:
+                return u
+        return None
+    if isinstance(val, dict):
+        for k in ("url", "contentUrl", "src"):
+            u = _extract_image_url(val.get(k))
+            if u:
+                return u
+        orig = val.get("original")
+        if isinstance(orig, dict):
+            return _extract_image_url(orig.get("url"))
+    return None
+
+
+def _pick_tm_image(images):
+    """Pick a clean medium-res landscape photo from a Ticketmaster Discovery `images` array."""
+    if not isinstance(images, list):
+        return None
+    valid = [im for im in images if isinstance(im, dict) and isinstance(im.get("url"), str) and im["url"].startswith("http")]
+    if not valid:
+        return None
+    non_fb = [im for im in valid if not im.get("fallback")] or valid
+    landscape = [im for im in non_fb if im.get("ratio") in ("16_9", "3_2", "4_3")] or non_fb
+    sized = [im for im in landscape if 300 <= (im.get("width") or 0) <= 1200]
+    if sized:
+        sized.sort(key=lambda im: (0 if im.get("ratio") == "16_9" else 1, abs((im.get("width") or 640) - 640)))
+        return sized[0]["url"]
+    landscape.sort(key=lambda im: abs((im.get("width") or 640) - 640))
+    return landscape[0]["url"]
+
 _HS_CERTIFI = "/opt/homebrew/var/hs-certifi/cacert.pem"
 
 
@@ -736,14 +777,19 @@ def _eventbrite_org_json_events(html, base_url):
                 val = float(p.group(1))
                 price = "Free" if val == 0 else f"${val:g}"
         venue = re.search(r'"primary_venue":\{[^{}]*?"name":"((?:[^"\\]|\\.)*)"', chunk)
-        events.append({
+        img_m = re.search(r'"image":\{[^{}]*?"url":"((?:[^"\\]|\\.)*)"', chunk)
+        img_url = _extract_image_url(json.loads(f'"{img_m.group(1)}"')) if img_m else None
+        ev_dict = {
             "name": name,
             "date": iso,
             "end": _eventbrite_end(field("end_date"), field("end_time"), field("timezone"), iso),
             "url": href,
             "venue": json.loads(f'"{venue.group(1)}"') if venue else None,
             "price": price,
-        })
+        }
+        if img_url:
+            ev_dict["image"] = img_url
+        events.append(ev_dict)
     return events
 
 
@@ -861,7 +907,7 @@ def _parse_eventbrite_server_data(html):
             except Exception:
                 pass
 
-        events.append({
+        ev_dict = {
             "name": name,
             "date": iso,
             "end": _eventbrite_end(ev.get("end_date"), ev.get("end_time"), tz_str, iso),
@@ -871,7 +917,11 @@ def _parse_eventbrite_server_data(html):
             "description": (ev.get("summary") or "")[:200],
             "lat": lat,
             "lng": lng,
-        })
+        }
+        img_url = _extract_image_url(ev.get("image"))
+        if img_url:
+            ev_dict["image"] = img_url
+        events.append(ev_dict)
     return events
 
 
@@ -911,7 +961,7 @@ def _parse_eventbrite_json_ld(soup):
             geo = loc.get("geo") or {} if isinstance(loc, dict) else {}
             lat = geo.get("latitude")
             lng = geo.get("longitude")
-            events.append({
+            ev_dict = {
                 "name": ev.get("name"),
                 "date": iso,
                 "end": _event_end(ev.get("endDate"), datetime.fromisoformat(iso)) if iso else None,
@@ -921,7 +971,11 @@ def _parse_eventbrite_json_ld(soup):
                 "description": (ev.get("description") or "")[:200],
                 "lat": lat,
                 "lng": lng,
-            })
+            }
+            img_url = _extract_image_url(ev.get("image"))
+            if img_url:
+                ev_dict["image"] = img_url
+            events.append(ev_dict)
     return events
 
 
@@ -5099,14 +5153,18 @@ def scrape_wilbur(url, ua):
                     except Exception:
                         pass
 
-            events.append({
+            ev_dict = {
                 "name": name[:160],
                 "date": date_iso,
                 "url": href,
                 "venue": "Wilbur Theatre",
                 "price": None,
                 "category": "comedy",
-            })
+            }
+            img_url = _extract_image_url(img.get("src") or img.get("data-src")) if img else None
+            if img_url:
+                ev_dict["image"] = img_url
+            events.append(ev_dict)
     else:
         for a in soup.select('a[href*="/event/"]'):
             href = a.get("href", "").split("?")[0]
@@ -5118,14 +5176,18 @@ def scrape_wilbur(url, ua):
             if not name or name.lower() in ("buy tickets", "tickets", "info", "more"):
                 slug = href.rstrip("/").split("/")[-1]
                 name = slug.replace("-", " ").title()
-            events.append({
+            ev_dict = {
                 "name": name[:160],
                 "date": None,
                 "url": href,
                 "venue": "Wilbur Theatre",
                 "price": None,
                 "category": "comedy",
-            })
+            }
+            img_url = _extract_image_url(img.get("src") or img.get("data-src")) if img else None
+            if img_url:
+                ev_dict["image"] = img_url
+            events.append(ev_dict)
     return events
 
 
@@ -5621,7 +5683,7 @@ def scrape_laugh_boston(url, ua):
                                 key = (name.lower(), (iso or "")[:10])
                                 if key not in seen and name:
                                     seen.add(key)
-                                    events.append({
+                                    ev_dict = {
                                         "name": f"Laugh Boston: {name}",
                                         "date": iso,
                                         "url": ticket_url,
@@ -5629,7 +5691,11 @@ def scrape_laugh_boston(url, ua):
                                         "price": "$25 - $45",
                                         "category": "comedy",
                                         "description": desc[:250] if desc else None,
-                                    })
+                                    }
+                                    img_url = _extract_image_url(item.get("image"))
+                                    if img_url:
+                                        ev_dict["image"] = img_url
+                                    events.append(ev_dict)
                     except Exception:
                         pass
     except Exception:
@@ -5706,14 +5772,18 @@ def scrape_boch_center(url, ua):
                         iso = datetime.fromisoformat(iso.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat()
                     except ValueError:
                         pass
-                events.append({
+                ev_dict = {
                     "name": item.get("name"),
                     "date": iso,
                     "url": item.get("url") or url,
                     "venue": venue or "Boch Center",
                     "price": None,
                     "category": "theater",
-                })
+                }
+                img_url = _extract_image_url(item.get("image"))
+                if img_url:
+                    ev_dict["image"] = img_url
+                events.append(ev_dict)
     return events
 
 
@@ -7235,7 +7305,7 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         if cents == 0:
             price = "Free"
         elif cents is not None:
-            price = f"${cents / 100:.2f}".removesuffix(".00")  # "$20.80", not "$20.8"
+            price = f"${cents / 100:.2f}".rstrip("0").rstrip(".")
 
     hosts = [h.get("name") for h in (entry.get("hosts") or []) if h.get("name")]
     cal_desc = cal.get("description_short")
@@ -7961,14 +8031,18 @@ def scrape_ticketmaster_venue(url, ua):
                     pass
         loc = item.get("location") or {}
         vname = loc.get("name") if isinstance(loc, dict) else "Mémoire Boston"
-        events.append({
+        ev_dict = {
             "name": name,
             "date": iso,
             "url": ticket_url,
             "venue": vname or "Mémoire Boston",
             "price": price,
             "category": "clubbing",
-        })
+        }
+        img_url = _extract_image_url(item.get("image"))
+        if img_url:
+            ev_dict["image"] = img_url
+        events.append(ev_dict)
     return events
 
 
@@ -8236,7 +8310,7 @@ def scrape_ticketmaster(_url, _ua):
             elif "art" in seg:
                 cat = "arts"
 
-        events.append({
+        ev_dict = {
             "name": ev.get("name"),
             "date": iso,
             "url": ev.get("url"),
@@ -8245,7 +8319,11 @@ def scrape_ticketmaster(_url, _ua):
             "category": cat,
             "lat": lat,
             "lng": lng,
-        })
+        }
+        img_url = _pick_tm_image(ev.get("images"))
+        if img_url:
+            ev_dict["image"] = img_url
+        events.append(ev_dict)
     return events
 
 
@@ -8313,7 +8391,12 @@ def scrape_seatgeek(_url, _ua):
                             break
                     genre = infer_music_genre(ev.get("title") or ev.get("short_title"), venue, native_genre=native_g)
 
-                events.append({
+                img_url = None
+                for p in ev.get("performers") or []:
+                    img_url = _extract_image_url(p.get("image") or (p.get("images") or {}).get("huge"))
+                    if img_url:
+                        break
+                ev_dict = {
                     "name": ev.get("title") or ev.get("short_title"),
                     "date": iso,
                     "url": ev.get("url"),
@@ -8323,7 +8406,10 @@ def scrape_seatgeek(_url, _ua):
                     "genre": genre,
                     "lat": lat,
                     "lng": lng,
-                })
+                }
+                if img_url:
+                    ev_dict["image"] = img_url
+                events.append(ev_dict)
             if len(batch) < 100:
                 break
         except Exception:
@@ -11519,6 +11605,7 @@ def scrape_comedy_studio(url, ua):
         events {
           uuid
           name
+          imageUrl
           page { path }
           shows {
             uuid
@@ -11563,6 +11650,7 @@ def scrape_comedy_studio(url, ua):
     now_utc = datetime.now(timezone.utc)
     for ev in events_raw:
         ev_name = (ev.get("name") or "").strip()
+        ev_img = _extract_image_url(ev.get("imageUrl"))
         path = (ev.get("page") or {}).get("path")
         for show in ev.get("shows", []):
             if show.get("status") == "CANCELLED" or show.get("cancelledAt"):
@@ -11591,14 +11679,17 @@ def scrape_comedy_studio(url, ua):
             elif mentions_free(ev_name):
                 price = "Free"
 
-            out.append({
+            ev_dict = {
                 "name": ev_name,
                 "date": dt_utc.isoformat(),
                 "url": show_url,
                 "venue": "The Comedy Studio",
                 "price": price,
                 "category": "comedy",
-            })
+            }
+            if ev_img:
+                ev_dict["image"] = ev_img
+            out.append(ev_dict)
     return out
 
 
@@ -12659,7 +12750,7 @@ def scrape_ticketmaster_discovery(url, ua):
             continue
         seen.add(key)
 
-        events.append({
+        ev_dict = {
             "name": name,
             "date": start_date if time_unknown else dt.astimezone(timezone.utc).isoformat(),
             "url": link,
@@ -12667,7 +12758,11 @@ def scrape_ticketmaster_discovery(url, ua):
             "price": price,
             "category": category,
             "genre": genre,
-        })
+        }
+        img_url = _pick_tm_image(ev.get("images"))
+        if img_url:
+            ev_dict["image"] = img_url
+        events.append(ev_dict)
 
     return events
 
@@ -12913,14 +13008,18 @@ def scrape_improv_asylum(url, ua):
                     if low:
                         price = f"${low}"
 
-                events.append({
+                ev_dict = {
                     "name": name,
                     "date": dt.astimezone(timezone.utc).isoformat(),
                     "url": ev_url,
                     "venue": "Improv Asylum",
                     "price": price,
                     "category": "comedy",
-                })
+                }
+                img_url = _extract_image_url(item.get("image"))
+                if img_url:
+                    ev_dict["image"] = img_url
+                events.append(ev_dict)
     return events
 
 
