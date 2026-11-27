@@ -2703,6 +2703,8 @@ def _render_market_card(e, day_attr, today=None, kind_of=None, label_of=None):
     if e.get("description"):
         d_txt = re.sub(r"\s+", " ", str(e["description"])).strip()
         desc_html = f'<p class="hub-desc">{escape(d_txt[:160] + ("…" if len(d_txt) > 160 else ""))}</p>'
+    if e.get("_also"):
+        desc_html += f'<p class="hub-desc mk-also">{escape(e["_also"])}</p>'
     return f"""<article class="hub-card mk-card mk-k-{kind}" data-city="{escape(city)}" data-day="{day_attr}" data-mtype="{kind}" data-lat="{lat}" data-lng="{lng}" data-title="{escape(title)}" data-venue="{escape(venue)}" data-url="{escape(url)}" data-when="{escape(raw_when)}">
   <div class="mk-time-col">
     <div class="mk-when">{time_html}</div>
@@ -6918,6 +6920,8 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                     cards_html.append(_camp_card(c))
     elif is_markets:
         mk_daily, mk_dated = _markets_split(filtered)
+        if is_holiday:  # a nightly Christmas Carol is one card with its other dates, not 20
+            mk_dated = _hh.collapse_runs(mk_dated, _series_key)
         cards_html = _render_market_sections(mk_daily, mk_dated, card_limit, kind_of=mk_kind_of, label_of=mk_label_of,
                                              daily_head="✨ On all season" if is_holiday else "✨ Open every day")
     elif is_college:

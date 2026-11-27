@@ -28,7 +28,7 @@ _HOLIDAY_RE = re.compile(
 _NOT_HOLIDAY_RE = re.compile(
     r"(?i)\b(?:billie\s+holiday|holiday\s+inn|lady\s+day|closed|closure|closing\s+early|no\s+(?:class|classes|events?)|"
     r"holiday\s+(?:hours|schedule|break)|thanksgiving|friendsgiving|black\s+friday|cyber\s+monday|"
-    r"volunteer\s+(?:sign|orientation)|toy\s+drive\s+drop|donation\s+drop|registration|application)\b"
+    r"volunteer\s+(?:sign|orientation)|toy\s+drive\s+drop|donation\s+drop|registration|application|rental)\b"
 )
 
 # The season this page covers: everything up to and including New Year's Day weekend.
@@ -110,6 +110,31 @@ def holiday_kind(e, is_market_like):
     if _WORKSHOP_RE.search(name):
         return "workshops"
     return "hother"
+
+
+def collapse_runs(dated, series_key, show_dates=3):
+    """One card per run (a nightly Christmas Carol, a weekend-only holiday market) at its first date,
+    later dates in "_also": "Also Fri, Dec 4 · Sat, Dec 5 and 9 more dates." Keeps the page short;
+    `dated` must be date-sorted. Series open (nearly) every day are the markets split's, not this."""
+    groups = {}
+    for e in dated:
+        groups.setdefault(series_key(e), []).append(e)
+    out = []
+    for first, *rest in groups.values():
+        t0 = first.get("_time")
+        days = []
+        for r in rest:
+            t = r.get("_time")
+            if not isinstance(t, datetime) or (isinstance(t0, datetime) and t.date() == t0.date()):
+                continue
+            label = t.strftime("%a, %b %-d")
+            if label not in days:
+                days.append(label)
+        if days:
+            more = f" and {len(days) - show_dates} more dates" if len(days) > show_dates else ""
+            first = {**first, "_also": f"Also {' · '.join(days[:show_dates])}{more}."}
+        out.append(first)
+    return out
 
 
 def holiday_kind_label(kind):
