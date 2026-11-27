@@ -81,5 +81,12 @@ class LumaCents(unittest.TestCase):
         self.assertEqual(self._price(2000), "$20")
 
 
+class UpvoteFetch(unittest.TestCase):
+    def test_counts_only_fetched_when_buttons_exist(self):
+        src = _src("template.py")
+        self.assertIn("if (document.querySelector('.btn-upvote')) fetchLiveUpvotes();", src)
+        self.assertNotRegex(src, r"\n    fetchLiveUpvotes\(\);")
+
+
 if __name__ == "__main__":
     unittest.main()

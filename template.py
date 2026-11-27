@@ -17790,7 +17790,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
     loadUpvoteState();
     loadLocalCommunityEvents();
     syncInitialUpvotes();
-    fetchLiveUpvotes();
+    // Upvote buttons are hidden on the live site and /api/upvotes isn't routed there, so only ask the
+    // server for counts when the page actually shows a button (was a 404 on every homepage load).
+    if (document.querySelector('.btn-upvote')) fetchLiveUpvotes();
     loadStarredState();
     initTimeDropdowns();
     hashToState();
