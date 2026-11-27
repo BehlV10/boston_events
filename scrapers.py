@@ -561,6 +561,25 @@ def _coolidge_minutes(text):
     return (int(m.group(1)) % 12 + (12 if m.group(3).lower() == "p" else 0)) * 60 + int(m.group(2))
 
 
+def _card_image(node, base, min_width=480):
+    """A film card's picture as an absolute URL: the smallest srcset entry at least min_width wide
+    (cinema sites ship 2000px+ originals), else src. Skips data: placeholders."""
+    img = node.select_one("img") if node is not None else None
+    if img is None:
+        return ""
+    best = None
+    for part in (img.get("srcset") or "").split(","):
+        bits = part.strip().split()
+        if len(bits) == 2 and bits[1].endswith("w") and bits[1][:-1].isdigit():
+            w = int(bits[1][:-1])
+            if w >= min_width and (best is None or w < best[0]):
+                best = (w, bits[0])
+    src = best[1] if best else (img.get("data-src") or img.get("src") or "")
+    if not src or src.startswith("data:"):
+        return ""
+    return urljoin(base, src)
+
+
 def scrape_coolidge(url, ua):
     """Coolidge's /showtimes page, one day at a time. A new release plays four or five times a
     day across several screens, so each film gets one listing per day: at its first showing from
@@ -591,6 +610,9 @@ def scrape_coolidge(url, ua):
                 "description": f"Showtimes on {day.strftime('%b %-d')}: {', '.join(labels)}",
                 "category": "film",
             }
+            image = _card_image(card, url)
+            if image:
+                ev["image"] = image
             events.append(ev)
     if failed == 14:
         raise RuntimeError("no showtimes page could be read")
@@ -680,6 +702,11 @@ def scrape_alamo_drafthouse(url, ua):
             "description": f"Showtimes on {day.strftime('%b %-d')}: {', '.join(labels)}",
             "category": "film",
         }
+        show = p.get("show") or {}
+        image = ((show.get("landscapeHeroImage") or {}).get("uri")
+                 or (show.get("portraitHeroImage") or {}).get("uri") or "")
+        if image.startswith("http"):
+            ev["image"] = image
         if not is_special:
             ev["film_only"] = True
         events.append(ev)
@@ -3468,6 +3495,7 @@ def scrape_brattle(url, ua):
             continue
         title = h.get_text(" ", strip=True)
         page = film.select_one("a[href*='/movies/']")
+        image = _card_image(film, "https://brattlefilm.org/")
         for li in film.select("li[data-date]"):
             try:
                 day = datetime.fromtimestamp(int(li["data-date"]), tz=timezone.utc).date()
@@ -3490,6 +3518,7 @@ def scrape_brattle(url, ua):
                     "venue": "Brattle Theatre",
                     "price": None,
                     "category": "film",
+                    **({"image": image} if image else {}),
                 })
     return events
 
@@ -6429,6 +6458,7 @@ def scrape_harvard_film_archive(url, ua):
                 "venue": "Harvard Film Archive",
                 "price": "$5 or free with CPL card" if any("CPL" in l for l in labels) else None,
                 "category": "film",
+                **({"image": image} if (image := _card_image(card, "https://harvardfilmarchive.org/")) else {}),
                 **({"description": desc} if desc else {}),
             })
     return events
