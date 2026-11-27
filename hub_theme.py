@@ -59,6 +59,24 @@ TOGGLE_CSS = """
   [data-theme="dark"] .hub-theme-toggle .moon { display:none; }
   /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
   [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
+""" + """
+  /* Phones: the logo and toggle share the top row and the nav is one sideways-scrolling row of chips
+     under them. Without this the logo was squeezed into three lines and the nav wrapped 3-6 rows deep. */
+  @media (max-width: 760px) {
+    body > header { position:relative !important; flex-wrap:wrap !important; justify-content:flex-start !important;
+      align-items:center !important; gap:8px 12px !important; padding:10px 14px !important; }
+    body > header .logo { white-space:nowrap; flex-shrink:0; min-height:34px; padding-right:48px; }
+    body > header .hub-nav { flex:1 0 100% !important; max-width:100%; flex-wrap:nowrap !important;
+      overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:6px !important;
+      padding:2px 0 !important; margin:0 !important; font-size:13px; justify-content:flex-start !important; }
+    body > header .hub-nav::-webkit-scrollbar { display:none; }
+    body > header .hub-nav a { flex-shrink:0; white-space:nowrap; padding:6px 11px; border:1px solid var(--border);
+      border-radius:999px; line-height:1.3; }
+    body > header .hub-nav a.active { border-color:var(--accent); }
+    /* Styled hubs (Kids, EDM, College, Camps) draw borderless links; on phones they read as chips too. */
+    body > header .hub-nav a:not(.active):not(:hover) { border-color:var(--border) !important; }
+    body > header .hub-nav .hub-theme-toggle { position:absolute; top:10px; right:14px; margin:0; }
+  }
 """
 
 # Hub page shell in light mode (the dark palette is the default in the hub page's :root).

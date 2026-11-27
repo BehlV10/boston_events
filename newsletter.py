@@ -110,7 +110,7 @@ def render_newsletter_page(site_url=None):
 </head>
 <body>
 <header>
-  <a class="logo" href="../">Wicked <span>Boston</span> Events</a>
+  <a class="logo" href="../"><span>Wicked</span> Boston Events</a>
 {hub_theme.with_toggle(_main_hub_nav(SLUG))}
 </header>
 <main>

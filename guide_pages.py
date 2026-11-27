@@ -160,7 +160,7 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
 </head>
 <body>
 <header>
-  <a class="logo" href="{up}">Wicked <span>Boston</span> Events</a>
+  <a class="logo" href="{up}"><span>Wicked</span> Boston Events</a>
 {nav}
 </header>
 <main>
