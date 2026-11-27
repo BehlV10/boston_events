@@ -2789,6 +2789,10 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 .ch-card-lead { display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
 .ch-thumb { flex: 0 0 88px; width: 88px; height: 64px; border-radius: 8px; overflow: hidden; background: var(--c-surface-2); border: 1px solid var(--c-border); display: block; }
 .ch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ch-thumb-ph { display: flex; align-items: center; justify-content: center; text-decoration: none;
+  background: radial-gradient(circle at 50% 18%, rgba(255,210,140,0.42), rgba(255,210,140,0) 62%), linear-gradient(160deg, #4a1f1b 0%, #24120f 100%);
+  border-color: rgba(231,44,33,0.28); }
+.ch-thumb-ph::after { content: attr(data-ph); font-size: 26px; line-height: 1; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.55)); }
 .ch-card-main { min-width: 0; flex: 1; }
 .ch-card-title { font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }
 .ch-card-title a { color: var(--c-fg); text-decoration: none; }
@@ -2832,6 +2836,23 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
   [data-theme="dark"] .hub-theme-toggle .moon { display:none; }
   /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
   [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
+
+  /* Header links: readable pills, the current page filled in the page's accent. Every link gets the same
+     padding and line box so the filled pill sits centred on the row (Markets' pill used to sit high and
+     lopsided because only the active link had padding). Kids, Camps, College and EDM draw their own bars. */
+  body > header .logo { white-space:nowrap; flex-shrink:0; }
+  body > header .hub-nav:not(.kids-nav):not(.camps-nav):not(.col-nav):not(.edm-nav) { align-items:center; gap:2px 0;
+    justify-content:flex-end; }
+  body > header .hub-nav:not(.kids-nav):not(.camps-nav):not(.col-nav):not(.edm-nav) > a {
+    display:inline-flex; align-items:center; padding:6px 10px; border-radius:999px; line-height:1.25;
+    font-size:13.5px; font-weight:550; letter-spacing:.005em; color:var(--muted); text-decoration:none;
+    transition:background-color .15s ease, color .15s ease; }
+  body > header .hub-nav:not(.kids-nav):not(.camps-nav):not(.col-nav):not(.edm-nav) > a:hover {
+    color:var(--fg); background:color-mix(in srgb, var(--nav-accent, var(--accent)) 12%, transparent); }
+  body > header .hub-nav:not(.kids-nav):not(.camps-nav):not(.col-nav):not(.edm-nav) > a.active {
+    color:var(--nav-on-accent, #fff); background:var(--nav-accent, var(--accent)); font-weight:650; }
+  .comedy-hub { --nav-accent:#d9281e; }
+  [data-theme="dark"] .markets-hub { --nav-on-accent:#1a0f0b; }
 
   /* Phones: the logo and toggle share the top row and the nav is one sideways-scrolling row of chips
      under them. Without this the logo was squeezed into three lines and the nav wrapped 3-6 rows deep. */
@@ -2877,6 +2898,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
     <a href="../kids-family-events-boston/">Kids &amp; Family</a>
     <a href="../summer-camps/">Summer Camps</a>
     <a href="../boston-edm/">Boston EDM</a>
+    <a href="../comedy/" class="active" aria-current="page">Comedy</a>
       <button type="button" class="hub-theme-toggle" id="hub-theme-toggle" aria-label="Switch between light and dark mode" title="Light / dark mode"><span class="sun">☀️</span><span class="moon">🌙</span></button>
   </nav>
 </header>
@@ -2952,9 +2974,14 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
   function cardHtml(s) {
     var st = s.style === 'improv' ? 'Improv' : (s.style === 'openmic' ? 'Open Mic' : 'Stand-Up');
     var tags = (s.pick ? '<span class="ch-tag pick">✨ Editor\'s Pick</span>' : '') + (s.free ? '<span class="ch-tag free">Free</span>' : '') + '<span class="ch-tag">' + st + '</span>';
+    var ph = s.style === 'improv' ? '🎭' : (s.style === 'openmic' ? '🎙️' : '🎤');
+    var phErr = ' onerror="this.parentNode.classList.add(\'ch-thumb-ph\');this.remove()"';
     var thumb = s.image ? (s.url
-      ? '<a class="ch-thumb" href="' + esc(s.url) + '" target="_blank" rel="noopener"><img src="' + esc(s.image) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>'
-      : '<span class="ch-thumb"><img src="' + esc(s.image) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>') : '';
+      ? '<a class="ch-thumb" data-ph="' + ph + '" href="' + esc(s.url) + '" target="_blank" rel="noopener"><img src="' + esc(s.image) + '" alt="" loading="lazy"' + phErr + '></a>'
+      : '<span class="ch-thumb" data-ph="' + ph + '"><img src="' + esc(s.image) + '" alt="" loading="lazy"' + phErr + '></span>')
+      : (s.url
+        ? '<a class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" href="' + esc(s.url) + '" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a>'
+        : '<span class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" aria-hidden="true"></span>');
     return (
       '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead">' + thumb + '<div class="ch-card-main">' +
       '<h3 class="ch-card-title">' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' : esc(s.title)) + '</h3>' +
