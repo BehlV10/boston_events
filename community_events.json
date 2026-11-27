@@ -1,33 +1,5 @@
 [
   {
-    "name": "Ireland vs South Africa: Rugby & Charity Raffle for FamilyAid",
-    "venue": "An Sibin",
-    "date": "2026-11-21T11:30:00-05:00",
-    "url": "https://www.givengain.com/project/jack-raising-funds-for-familyaid-boston-136213",
-    "category": "community",
-    "price": "Free",
-    "city": "cambridge",
-    "address": "1193 Cambridge Street, Cambridge, MA 02139",
-    "description": "Watch Ireland vs South Africa at An Sibin in Inman Square and support FamilyAid Boston. Free entry, full Irish breakfast available, $1 per pint donated, and a raffle with 18+ local prizes. Kickoff 11:40 AM. Doors 11:30 AM to 2:00 PM. Organizer: Jack Rowland.",
-    "_is_community": true,
-    "_source_venue": "Community Submission",
-    "submitted_at": "2026-11-18T02:59:14.298175+00:00"
-  },
-  {
-    "name": "Brave Rave",
-    "venue": "HAN",
-    "date": "2026-11-21T21:00:00-05:00",
-    "url": "https://posh.vip/e/brave-rave-nov-21st-sat",
-    "category": "clubbing",
-    "price": "$25+",
-    "city": "boston",
-    "address": "186 Harvard Ave, Allston, MA 02134",
-    "description": "Hard rave music all night, 9 PM\u20132 AM, with 88 MPH, Junk and No Ash.",
-    "_is_community": true,
-    "_source_venue": "Community Submission",
-    "submitted_at": "2026-11-16T19:03:39.646133+00:00"
-  },
-  {
     "name": "Kulture Lounge Presents Friendsgiving: The Reunion (Thanksgiving Eve)",
     "venue": "La Fabrica",
     "date": "2026-11-25T21:00:00-05:00",
@@ -40,6 +12,20 @@
     "_is_community": true,
     "_source_venue": "Community Submission",
     "submitted_at": "2026-11-16T19:03:39.646430+00:00"
+  },
+  {
+    "name": "Blixxy Home Services Information Session",
+    "venue": "Goodwill Boston Career Center",
+    "date": "2026-12-01T10:00:00-05:00",
+    "url": "https://careercenter.goodwillmass.org/event/blixxy-home-services-information-session/",
+    "category": "books",
+    "price": null,
+    "city": "boston",
+    "address": "1010 Harrison Avenue, Boston, MA 02119",
+    "description": "Meet Blixxy and bring your questions. Join Blixxy Home Services for an in-person information session about requesting home services, coordinating property maintenance, and getting started as an independent service provider or affiliate. Homeowners, landlords, property managers, service providers, affiliates and others connected to home services are welcome. Tuesday, December 1, 2026, 10 a.m.\u2013noon Eastern at Goodwill Boston Career Center, 1010 Harrison Avenue, Boston, MA 02119. Registration is re",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-11-27T20:21:13.154281+00:00"
   },
   {
     "name": "Contact High Album Release Celebration!",
