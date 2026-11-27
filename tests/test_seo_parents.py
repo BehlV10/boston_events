@@ -86,9 +86,14 @@ class HomeAndCampsTest(unittest.TestCase):
     def test_home_links_parent_pages_in_useful_links(self):
         with patch("template._load_community_events", return_value=[]):
             html = T.render_page([])
-        box = re.search(r'<div class="useful-cat useful-parents"[^>]*>.*?</ul></div>', html, re.S).group(0)
+        box = re.search(r'<div class="useful-inner useful-featured-guides">.*?</div>\s*</div>', html, re.S).group(0)
         self.assertIn('href="kids-family-events-boston/"', box)
         self.assertIn('href="summer-camps/"', box)
+        # Featured Guides sit at the top of the sidebar, above the lotteries and useful links.
+        aside = html[html.index('<aside class="useful">'):]
+        self.assertLess(aside.index("Featured Guides"), aside.index("Useful links"))
+        if "Deals &amp; lotteries" in aside:
+            self.assertLess(aside.index("Featured Guides"), aside.index("Deals &amp; lotteries"))
         self.assertNotIn("banner-parents-pill", html)  # not in the hero
 
     def test_camps_heading_names_the_summer(self):

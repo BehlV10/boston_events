@@ -9273,6 +9273,41 @@ def get_seasonal_theme(dt: datetime):
     return (h["key"], h["emoji"], h["label"]) if h else (None, None, None)
 
 
+# Sidebar "Featured Guides": only full guide pages whose listings run one per row under
+# date and city headings. Generic keyword listings (jazz/, book/, ...) aren't listed here.
+FEATURED_GUIDES = [
+    ("✨", "Curated picks", "#f5c35b", [
+        ("boston-event-highlights/", "Highlights: the best picks each day"),
+        ("weekend-guide/", "This weekend, city by city"),
+        ("weekday-guide/", "Weeknights, city by city"),
+    ]),
+    ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals-boston/", "Farmers markets, fleas & craft fairs")]),
+    ("⚡", "DJ & Electronic", "#00b8d4", [("boston-edm/", "Techno, house & club nights")]),
+    ("🎤", "Comedy", "#e0483e", [("comedy/", "Stand-up, improv & open mics")]),
+    ("💻", "Tech & Startups", "#f07b2a", [("tech/", "AI meetups, biotech talks & founder events")]),
+    ("🎓", "College Events", "#5d9bff", [("college/", "Campus games, concerts & talks")]),
+    ("👪", "For parents", "#f27e9a", [
+        ("kids-family-events-boston/", "Kids & family events"),
+        ("summer-camps/", "Summer camps near Boston"),
+    ]),
+]
+
+
+def _featured_guides_html():
+    cats = "".join(
+        f'<div class="useful-cat useful-featured" style="margin-bottom:12px"><div class="useful-cat-head" style="color:{color}">'
+        f'<span class="chip-icon">{icon} </span>{escape(label)}</div><ul>'
+        + "".join(f'<li><a href="{href}">{escape(text)}</a></li>' for href, text in links)
+        + "</ul></div>"
+        for icon, label, color, links in FEATURED_GUIDES
+    )
+    return f'''
+        <div class="useful-inner useful-featured-guides">
+          <h3>Featured Guides</h3>
+          {cats}
+        </div>'''
+
+
 def render_page(results, weather=None, luckyseat_shows=None):
     highlights = _load_highlights()
     if not any(r.get("venue") == "Community Submissions" for r in results):
@@ -9683,18 +9718,13 @@ def render_page(results, weather=None, luckyseat_shows=None):
                 )
             useful_block = f'''
         <div class="useful-inner">
-          <h3>Featured Guides</h3>
-          <div class="useful-cat useful-highlights" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#f5c35b"><span class="chip-icon">✨ </span>Highlights</div><ul><li><a href="boston-event-highlights/">The best picks each day, up to 3 weeks out</a></li></ul></div>
-          <div class="useful-cat useful-markets" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#b23a26"><span class="chip-icon">🛍️ </span>Markets &amp; Festivals</div><ul><li><a href="markets-festivals-boston/">Farmers markets, fleas &amp; craft fairs</a></li></ul></div>
-          <div class="useful-cat useful-students" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#5d9bff"><span class="chip-icon">🎓 </span>College Events</div><ul><li><a href="college/">Campus games, concerts &amp; talks</a></li></ul></div>
-          <div class="useful-cat useful-parents" style="margin-bottom:12px"><div class="useful-cat-head" style="color:#f27e9a"><span class="chip-icon">👪 </span>For parents</div><ul><li><a href="kids-family-events-boston/">Kids &amp; family events</a></li><li><a href="summer-camps/">Summer camps near Boston</a></li></ul></div>
-          <h3 style="margin-top:16px;">Useful links</h3>
+          <h3>Useful links</h3>
           <p class="hint">Venues without a scrapable calendar.</p>
           {"".join(parts)}
         </div>'''
 
         useful_sidebar = f'''
-      <aside class="useful">{deals_block}{useful_block}
+      <aside class="useful">{_featured_guides_html()}{deals_block}{useful_block}
       </aside>'''
 
     ongoing_section = ""
