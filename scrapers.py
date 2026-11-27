@@ -7305,7 +7305,7 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         if cents == 0:
             price = "Free"
         elif cents is not None:
-            price = f"${cents / 100:.2f}".rstrip("0").rstrip(".")
+            price = f"${cents / 100:.2f}".removesuffix(".00")  # "$20.80", not "$20.8"
 
     hosts = [h.get("name") for h in (entry.get("hosts") or []) if h.get("name")]
     cal_desc = cal.get("description_short")

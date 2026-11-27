@@ -307,7 +307,7 @@ def render_guide_page(slug, md_path, site_url=None):
 </head>
 <body>
 <header>
-  <a class="logo" href="../">Wicked <span>Boston</span> Events</a>
+  <a class="logo" href="../"><span>Wicked</span> Boston Events</a>
 {nav}
 </header>
 <main>
