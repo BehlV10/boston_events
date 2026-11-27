@@ -1,294 +1,398 @@
-"""Public curated guide pages rendered directly from the latest Reddit roundup .md files:
+"""The curated weekend and weeknight guides:
 
-    /weekend-guide/   latest curated weekend roundup with full AI/hand-written descriptions
-    /weekday-guide/   latest curated weekday roundup with full AI/hand-written descriptions
+    /weekend-guide/   this (or the coming) Friday to Sunday
+    /weekday-guide/   this (or the coming) Monday to Thursday
 
-Supports both indented description lines (`* **[Title](url)** ...\\n  Description`) and inline
-descriptions separated by ` — ` after the last ` · ` metadata separator.
+Picks come from the Highlights ranking (highlights_page.build_highlight_days), the same one the
+Reddit/email roundups use: every hand-written highlights.json pick with its note first, then the
+strongest other listings. Each card carries the time, kind, price, a note on why it's worth going,
+a map link for the venue and an add-to-calendar link. The pages rebuild on every site build, so they
+never go stale (they used to be rendered from local Reddit .md drafts that CI never sees).
 """
-import glob
 import json
 import os
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from html import escape
+from urllib.parse import quote, urlencode
 
 import hub_theme
-from highlights_page import PAGE_CSS
+from highlights_page import PAGE_CSS, build_highlight_days
 from newsletter import newsletter_signup_html
 from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-REDDIT_DIR = os.path.join(ROOT, "reddit")
 
 GUIDES = {
     "weekend-guide": {
-        "patterns": ("weekend-roundup-*.md", "weekend_post_*.md"),
-        "exclude": ("sold-out", "cambridge", "somerville", "prompt"),
-        "default_title": "Boston Weekend Events Guide",
-        "eyebrow": "Curated Weekend Guide",
+        "eyebrow": "Weekend Guide",
+        "per_day": 24,
         "other_slug": "weekday-guide",
-        "other_label": "Weekday Guide",
-        "description": "Curated weekend guide to the best concerts, comedy, markets, film, sports and free events in Boston, Cambridge & Somerville — with notes on why each pick is worth going to.",
+        "other_label": "Weeknight guide",
+        "theme": "weekend",
+        "description": "Hand-picked things to do in Boston, Cambridge & Somerville this weekend: concerts, comedy, "
+                       "markets, film, sports and free events, with times, prices, a map link and a note on why each is worth going to.",
     },
     "weekday-guide": {
-        "patterns": ("weekday_post_*.md", "weekday-roundup-*.md"),
-        "exclude": ("prompt", "sold-out"),
-        "default_title": "Boston Weekday Events Guide",
-        "eyebrow": "Curated Weekday Guide",
+        "eyebrow": "Weeknight Guide",
+        "per_day": 16,
         "other_slug": "weekend-guide",
-        "other_label": "Weekend Guide",
-        "description": "Curated Monday–Friday guide to the best concerts, comedy, film, jazz, talks and free things to do in Boston, Cambridge & Somerville.",
+        "other_label": "Weekend guide",
+        "theme": "weekday",
+        "description": "Hand-picked things to do in Boston, Cambridge & Somerville Monday to Thursday: concerts, comedy, "
+                       "film, jazz, talks and free events, with times, prices, a map link and a note on why each is worth going to.",
     },
 }
 
-CITY_KEYS = [
-    ("boston", "Boston"),
-    ("cambridge", "Cambridge"),
-    ("somerville", "Somerville"),
-]
+CITY_KEYS = [("boston", "Boston", "🏙️"), ("cambridge", "Cambridge", "🎓"), ("somerville", "Somerville", "🎨")]
 
-_REDDIT_ASK = re.compile(r"[^.!?]*\b(?:add anything|drop it|in the comments|comment|upvote)\b[^.!?]*[.!?]", re.I)
-_REDDIT_BELOW = re.compile(r"[^.!?]*\bbelow\b[^.!?]*[.!?]", re.I)
-_COMMENTS_PAREN = re.compile(r"\s*\([^)]*\bcomments?\b[^)]*\)", re.I)
-_ITEM_RE = re.compile(
-    r"^(?:\*\(([^)]+)\)\*\s+)?\*\*\[([^\]]+)\]\((https?://[^)\s]+)\)\*\*\s*(?:@\s*)?(.*)$"
-)
+# kind -> (label, emoji, colour) for the tag and the photo placeholder
+KINDS = {
+    "music": ("Music", "🎸", "#7c3aed"), "comedy": ("Comedy", "🎤", "#e0483e"), "theater": ("Theater", "🎭", "#db2777"),
+    "stage": ("Stage", "🎭", "#db2777"), "dance": ("Dance", "💃", "#ec4899"), "film": ("Film", "🎬", "#0284c7"),
+    "art": ("Art", "🎨", "#d97706"), "markets": ("Market", "🛍️", "#b23a26"), "markets & festivals": ("Market", "🛍️", "#b23a26"),
+    "family": ("Family", "🧸", "#f0628a"), "kids": ("Family", "🧸", "#f0628a"), "sports": ("Sports", "🏟️", "#16a34a"),
+    "books": ("Books & talks", "📚", "#8b5cf6"), "talks": ("Talk", "🎙️", "#8b5cf6"), "learning": ("Talk", "🎙️", "#8b5cf6"),
+    "community": ("Community", "🤝", "#0d9488"), "gaming": ("Games", "🎲", "#4f46e5"), "food": ("Food & drink", "🍽️", "#ea580c"),
+    "clubbing": ("Nightlife", "🪩", "#0891b2"), "fitness": ("Active", "🏃", "#059669"), "tech": ("Tech", "💻", "#f07b2a"),
+}
+OTHER_KIND = ("Event", "✨", "#64748b")
+
+
+def guide_days(slug, today):
+    """The dates a guide covers: the weekend guide runs Fri-Sun (from today if it's already the weekend),
+    the weeknight guide Mon-Thu (from today on a weeknight, else the coming week)."""
+    wd = today.weekday()
+    if slug == "weekend-guide":
+        start = today if wd >= 4 else today + timedelta(days=4 - wd)
+        end = start + timedelta(days=6 - start.weekday())
+    else:
+        start = today if wd <= 3 else today + timedelta(days=7 - wd)
+        end = start + timedelta(days=3 - start.weekday())
+    return [start + timedelta(days=i) for i in range((end - start).days + 1)]
+
+
+def _span(days):
+    a, b = days[0], days[-1]
+    if a == b:
+        return a.strftime("%a %b %-d")
+    return f"{a.strftime('%b %-d')}–{b.strftime('%-d') if a.month == b.month else b.strftime('%b %-d')}"
+
+
+def _trim(picks, n):
+    keep = sorted(picks, key=lambda p: not p["curated"])[:n]
+    return sorted(keep, key=lambda p: (p["sort"], not p["curated"], p["title"]))
+
+
+def _is_free(p):
+    return bool(re.search(r"\bfree\b", p.get("price") or "", re.I))
+
+
+def _maps_url(p):
+    where = ", ".join(x for x in (p.get("venue"), p.get("address") or p.get("area") or p.get("locality")) if x)
+    if not where:
+        return ""
+    if not re.search(r"\bMA\b|,\s*Massachusetts\b", where):
+        where += ", MA"
+    return "https://www.google.com/maps/search/?" + urlencode({"api": "1", "query": where}, quote_via=quote)
+
+
+def _calendar_url(p, day):
+    start = p.get("start")
+    if isinstance(start, datetime) and p.get("time"):
+        s = start.astimezone(EASTERN) if start.tzinfo else start
+        dates = f"{s.strftime('%Y%m%dT%H%M%S')}/{(s + timedelta(hours=2)).strftime('%Y%m%dT%H%M%S')}"
+    else:
+        dates = f"{day.strftime('%Y%m%d')}/{(day + timedelta(days=1)).strftime('%Y%m%d')}"
+    q = {"action": "TEMPLATE", "text": p["title"], "dates": dates, "ctz": "America/New_York"}
+    loc = ", ".join(x for x in (p.get("venue"), p.get("address")) if x)
+    if loc:
+        q["location"] = loc
+    if p.get("url"):
+        q["details"] = p["url"]
+    return "https://calendar.google.com/calendar/render?" + urlencode(q, quote_via=quote)
+
+
+def _card(p, day):
+    label, emoji, color = KINDS.get(p.get("category") or "", OTHER_KIND)
+    title = escape(p["title"])
+    url = escape(p["url"]) if p.get("url") else ""
+    when = escape(p["time"]) if p.get("time") else "All day"
+    ext = ' target="_blank" rel="noopener"'
+    if p.get("image"):
+        media_inner = (f'<img src="{escape(p["image"])}" alt="" loading="lazy" '
+                       f'onerror="this.parentNode.classList.add(\'g-ph\');this.remove()">')
+        media_cls = "g-media"
+    else:
+        media_inner, media_cls = "", "g-media g-ph"
+    media_tag = "a" if url else "div"
+    media_href = f' href="{url}"{ext} tabindex="-1" aria-hidden="true"' if url else ' aria-hidden="true"'
+    media = (f'<{media_tag} class="{media_cls}" style="--k:{color}" data-ph="{emoji}"{media_href}>'
+             f'{media_inner}<span class="g-when">{when}</span></{media_tag}>')
+
+    pick = '<span class="g-pick" title="Hand-chosen, with a note on why it\'s worth going">✨ Editor\'s pick</span>' if p["curated"] else ""
+    free = _is_free(p)
+    kicker = f'<div class="g-kicker"><span class="g-kind" style="--k:{color}">{emoji} {escape(label)}</span>{pick}</div>'
+    head = f'<a href="{url}"{ext}>{title}</a>' if url else title
+    note = f'<p class="g-note">{escape(p["note"])}</p>' if p.get("note") else ""
+
+    maps = _maps_url(p)
+    place = " · ".join(escape(x) for x in (p.get("venue"), p.get("area")) if x)
+    if place and maps:
+        place_html = f'<a class="g-fact g-loc" href="{escape(maps)}"{ext} title="Open in Google Maps">📍 {place}</a>'
+    elif place:
+        place_html = f'<span class="g-fact g-loc">📍 {place}</span>'
+    else:
+        place_html = ""
+    price = p.get("price") or ""
+    price_html = (f'<span class="g-fact g-free">Free</span>' if free
+                  else f'<span class="g-fact">🎟️ {escape(price)}</span>' if price else "")
+
+    actions = []
+    if url:
+        actions.append(f'<a class="g-btn g-btn-main" href="{url}"{ext}>{"Details" if free else "Details &amp; tickets"} →</a>')
+    if maps:
+        actions.append(f'<a class="g-btn" href="{escape(maps)}"{ext}>Directions</a>')
+    actions.append(f'<a class="g-btn" href="{escape(_calendar_url(p, day))}"{ext}>+ Calendar</a>')
+
+    return (f'<article class="g-card" data-city="{escape(p["city"])}" data-curated="{int(p["curated"])}" data-free="{int(free)}">'
+            f'{media}<div class="g-body">{kicker}<h4 class="g-title">{head}</h4>{note}'
+            f'<div class="g-facts">{place_html}{price_html}</div>'
+            f'<div class="g-actions">{"".join(actions)}</div></div></article>')
+
+
+def _run_card(x):
+    label, emoji, color = KINDS.get(x.get("category") or "", OTHER_KIND)
+    url = escape(x["url"]) if x.get("url") else ""
+    head = f'<a href="{url}" target="_blank" rel="noopener">{escape(x["title"])}</a>' if url else escape(x["title"])
+    a, b = x["from"], x["to"]
+    span = a.strftime("%a %b %-d") if a == b else f"{a.strftime('%b %-d')} – {b.strftime('%b %-d')}"
+    maps = _maps_url(x)
+    place = escape(x.get("venue") or "")
+    place_html = (f'<a class="g-loc" href="{escape(maps)}" target="_blank" rel="noopener">📍 {place}</a>' if place and maps
+                  else f'<span>📍 {place}</span>' if place else "")
+    price = f'<span>🎟️ {escape(x["price"])}</span>' if x.get("price") else ""
+    note = f'<p class="g-note">{escape(x["note"])}</p>' if x.get("note") else ""
+    return (f'<li class="g-run" data-city="{escape(x["city"])}" data-curated="{int(x["curated"])}" data-free="{int(_is_free(x))}">'
+            f'<span class="g-run-ico" style="--k:{color}">{emoji}</span><div><div class="g-title">{head}</div>'
+            f'<div class="g-run-meta"><span>🗓️ {escape(span)}</span>{place_html}{price}</div>{note}</div></li>')
+
 
 GUIDE_CSS = """
-  .guide-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--accent); margin: 0 0 6px; }
-  .guide-intro { color: var(--muted); margin: 0 0 12px; max-width: 720px; font-size: 15px; }
-  .guide-intro strong { color: var(--fg); }
-  .guide-links { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 18px; }
-  .guide-links a { display: inline-block; background: var(--card); border: 1px solid var(--border);
-    border-radius: 999px; padding: 6px 13px; font-size: 13px; font-weight: 600; color: var(--fg); text-decoration: none; }
-  .guide-links a:hover { border-color: var(--accent); color: var(--accent); }
-  .jump-bar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .jump-bar a { background: var(--card-2); color: var(--fg); border: 1px solid var(--border);
-    border-radius: 999px; padding: 4px 11px; font-size: 12px; font-weight: 600; text-decoration: none; }
-  .jump-bar a:hover { border-color: var(--accent); color: var(--accent); }
-  .guide-pick { padding: 12px 15px; border-top: 1px solid var(--border); }
-  .guide-pick:first-child { border-top: 0; }
-  .guide-pick-head { font-weight: 650; font-size: 15px; overflow-wrap: anywhere; }
-  .guide-pick-head a { color: var(--fg); text-decoration: none; }
-  .guide-pick-head a:hover { color: var(--accent); text-decoration: underline; }
-  .guide-tag { display: inline-block; margin-right: 6px; font-size: 11px; font-weight: 700; color: var(--gold);
-    background: var(--gold-bg); border: 1px solid currentColor; border-radius: 999px; padding: 0 7px; vertical-align: 1px; }
-  .guide-meta { font-size: 13px; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-  .guide-desc { margin: 5px 0 0; font-size: 14px; color: var(--fg); opacity: .92; }
+  main { max-width: 1080px; }
+  .g-hero { position: relative; overflow: hidden; border-radius: 22px; padding: 30px 28px 26px; margin: 0 0 18px;
+    color: #fff; background: var(--hero-bg); box-shadow: 0 14px 40px rgba(15, 23, 42, .22); }
+  .g-hero::after { content: ""; position: absolute; inset: auto -60px -90px auto; width: 320px; height: 320px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.18), rgba(255,255,255,0) 70%); pointer-events: none; }
+  .g-hero.weekend { --hero-bg: linear-gradient(130deg, #1e1b4b 0%, #4338ca 48%, #db2777 100%); }
+  .g-hero.weekday { --hero-bg: linear-gradient(130deg, #0f172a 0%, #0f766e 55%, #0891b2 100%); }
+  .g-eyebrow { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28); border-radius: 999px; padding: 4px 11px; margin: 0 0 12px; }
+  .g-hero h1 { color: #fff; margin: 0 0 8px; font-size: clamp(28px, 5vw, 42px); }
+  .g-hero h1 small { display: block; font-size: .5em; font-weight: 600; opacity: .85; margin-top: 4px; letter-spacing: 0; }
+  .g-lede { margin: 0 0 16px; max-width: 680px; font-size: 15.5px; color: rgba(255,255,255,.88); }
+  .g-stats { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .g-stats li { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); border-radius: 12px; padding: 7px 12px;
+    font-size: 13px; line-height: 1.2; }
+  .g-stats b { display: block; font-size: 19px; }
+  .g-links { display: flex; flex-wrap: wrap; gap: 8px; position: relative; z-index: 1; }
+  .g-links a { border-radius: 999px; padding: 8px 15px; font-size: 13.5px; font-weight: 700; text-decoration: none;
+    background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.3); }
+  .g-links a.primary { background: #fff; color: #1e1b4b; border-color: #fff; }
+  .g-links a:hover { background: rgba(255,255,255,.26); }
+  .g-links a.primary:hover { background: #eef2ff; }
+
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .controls .chips { margin-top: 0; }
+  .g-jump { display: flex; gap: 6px; flex-wrap: wrap; }
+  .g-jump a { font-size: 12.5px; font-weight: 700; text-decoration: none; color: var(--fg); background: var(--card-2);
+    border: 1px solid var(--border); border-radius: 8px; padding: 5px 10px; }
+  .g-jump a:hover { border-color: var(--accent); color: var(--accent); }
+  .controls .status { margin: 0 0 0 auto; }
+
+  .g-day { margin-top: 30px; scroll-margin-top: 90px; }
+  .g-day-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; padding-bottom: 8px; border-bottom: 2px solid var(--border); }
+  .g-day-h h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+  .g-day-h h2 span { color: var(--accent); }
+  .g-day-h .day-count { margin-left: auto; }
+  .g-city h3 { font-size: 12px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 18px 0 10px; }
+  .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 470px), 1fr)); gap: 12px; }
+
+  .g-card { display: grid; grid-template-columns: 112px 1fr; gap: 0; background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+  .g-card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); box-shadow: 0 8px 22px rgba(15,23,42,.12); transform: translateY(-1px); }
+  .g-card[data-curated="1"] { border-color: color-mix(in srgb, var(--gold) 45%, var(--border)); }
+  .g-media { position: relative; display: block; text-decoration: none; min-height: 100%; background: var(--card-2); }
+  .g-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .g-ph { display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at 30% 20%, rgba(255,255,255,.35), rgba(255,255,255,0) 55%),
+                linear-gradient(150deg, color-mix(in srgb, var(--k) 78%, #fff) 0%, var(--k) 55%, color-mix(in srgb, var(--k) 70%, #000) 100%); }
+  .g-ph::before { content: attr(data-ph); font-size: 38px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,.3)); margin-bottom: 18px; }
+  .g-when { position: absolute; left: 8px; right: 8px; bottom: 8px; text-align: center; font-size: 12px; font-weight: 800;
+    color: #0f172a; background: rgba(255,255,255,.92); border-radius: 999px; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .g-body { padding: 13px 15px 13px; min-width: 0; display: flex; flex-direction: column; }
+  .g-kicker { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 5px; }
+  .g-kind { font-size: 11px; font-weight: 800; letter-spacing: .02em; color: var(--k); background: color-mix(in srgb, var(--k) 13%, transparent);
+    border-radius: 999px; padding: 2px 8px; }
+  [data-theme="dark"] .g-kind { color: color-mix(in srgb, var(--k) 55%, #fff); }
+  .g-pick { font-size: 11px; font-weight: 800; color: var(--gold); background: var(--gold-bg); border-radius: 999px; padding: 2px 8px; }
+  .g-title { margin: 0 0 4px; font-size: 16.5px; line-height: 1.3; font-weight: 750; overflow-wrap: anywhere; }
+  .g-title a { color: var(--fg); text-decoration: none; }
+  .g-title a:hover { color: var(--accent); text-decoration: underline; }
+  .g-note { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--fg); opacity: .86; }
+  .g-facts { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--muted); margin: auto 0 10px; padding-top: 2px; }
+  .g-fact { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  a.g-loc { color: var(--muted); text-decoration: underline dotted; text-underline-offset: 3px; }
+  a.g-loc:hover { color: var(--accent); }
+  .g-free { color: #059669; font-weight: 800; }
+  [data-theme="dark"] .g-free { color: #4ade80; }
+  .g-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .g-btn { font-size: 12.5px; font-weight: 700; text-decoration: none; color: var(--fg); background: var(--card-2);
+    border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; }
+  .g-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .g-btn-main { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .g-btn-main:hover { color: #fff; filter: brightness(1.08); }
+
+  .g-runs { margin-top: 8px; }
+  .g-runs h2 { font-size: 20px; margin: 18px 0 10px; }
+  .g-run-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 470px), 1fr)); gap: 10px; }
+  .g-run { display: flex; gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; }
+  .g-run-ico { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 20px;
+    background: color-mix(in srgb, var(--k) 16%, transparent); }
+  .g-run-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 13px; color: var(--muted); margin: 2px 0 4px; }
+  .g-run .g-note { margin: 0; font-size: 13.5px; }
+  .g-empty { margin-top: 26px; color: var(--muted); background: var(--card); border: 1px dashed var(--border); border-radius: 14px; padding: 22px; text-align: center; }
+
+  @media (max-width: 560px) {
+    .g-hero { padding: 22px 18px 20px; border-radius: 18px; }
+    .g-card { grid-template-columns: 82px 1fr; }
+    .g-ph::before { font-size: 30px; }
+    .g-when { left: 5px; right: 5px; bottom: 6px; font-size: 11px; padding: 2px 4px; }
+    .g-body { padding: 11px 12px; }
+    .g-title { font-size: 15.5px; }
+    .g-note { font-size: 13.5px; }
+    .controls .chips, .g-jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+    .controls .chips::-webkit-scrollbar, .g-jump::-webkit-scrollbar { display: none; }
+    .controls .chip, .g-jump a { flex: none; }
+    .controls .status { margin-left: 0; }
+  }
 """
 
-
-def _inline_html(text):
-    t = escape(text, quote=False)
-    t = re.sub(
-        r"\[([^\]]+)\]\((https?://[^)\s]+)\)",
-        lambda m: f'<a href="{m.group(2).replace(chr(34), "%22")}" target="_blank" rel="noopener">{m.group(1)}</a>',
-        t,
-    )
-    t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
-    t = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"<em>\1</em>", t)
-    return t
-
-
-def _clean_intro(line):
-    s = line.strip()
-    if not s:
-        return ""
-    if re.search(r"setup a newsletter|view the full calendar|curated from \d+\+ local", s, re.I):
-        return ""
-    s = _COMMENTS_PAREN.sub("", s)
-    s = _REDDIT_ASK.sub("", s)
-    s = _REDDIT_BELOW.sub("", s)
-    s = re.sub(r"\s{2,}", " ", s).strip()
-    return s
-
-
-def _split_meta_and_desc(rest):
-    """Split 'Venue · Time · Price · Area — Description' without breaking 'The Burren — Back Room'."""
-    last_dot = rest.rfind(" · ")
-    search_from = last_dot + 3 if last_dot != -1 else 0
-    dash = rest.find(" — ", search_from)
-    if dash != -1:
-        return rest[:dash].strip(), rest[dash + 3:].strip()
-    return rest.strip(), ""
-
-
-def _city_slug(heading_text):
-    low = heading_text.lower()
-    for slug, _ in CITY_KEYS:
-        if slug in low:
-            return slug
-    return "all"
-
-
-def _slugify(text):
-    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
-    return s or "section"
+FILTER_JS = """<script>
+(function () {
+  var city = 'all', picksOnly = false, freeOnly = false;
+  var status = document.getElementById('status'), empty = document.getElementById('empty');
+  function ok(el) {
+    var c = el.dataset.city;
+    return (city === 'all' || c === city) && (!picksOnly || el.dataset.curated === '1') && (!freeOnly || el.dataset.free === '1');
+  }
+  function apply() {
+    var shown = 0;
+    document.querySelectorAll('.g-day').forEach(function (day) {
+      var n = 0;
+      day.querySelectorAll('.g-card').forEach(function (c) { var v = ok(c); c.hidden = !v; if (v) n++; });
+      day.querySelectorAll('.g-city').forEach(function (g) { g.hidden = !g.querySelector('.g-card:not([hidden])'); });
+      var dc = day.querySelector('.day-count'); if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's');
+      day.hidden = n === 0; shown += n;
+    });
+    var runs = document.querySelector('.g-runs');
+    if (runs) {
+      var r = 0; runs.querySelectorAll('.g-run').forEach(function (x) { var v = ok(x); x.hidden = !v; if (v) r++; });
+      runs.hidden = r === 0;
+    }
+    document.querySelectorAll('.g-jump a').forEach(function (a) {
+      var d = document.getElementById(a.getAttribute('href').slice(1)); a.hidden = !d || d.hidden;
+    });
+    empty.hidden = shown > 0;
+    status.textContent = shown + ' pick' + (shown === 1 ? '' : 's');
+  }
+  document.getElementById('city-chips').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    if (b.dataset.city) {
+      city = b.dataset.city;
+      document.querySelectorAll('#city-chips button[data-city]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+    } else if (b.dataset.toggle) {
+      var on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (b.dataset.toggle === 'picks') picksOnly = on; else freeOnly = on;
+    }
+    apply();
+  });
+})();
+</script>"""
 
 
-def find_latest_post(slug, reddit_dir=REDDIT_DIR):
-    cfg = GUIDES[slug]
-    candidates = []
-    for pat in cfg["patterns"]:
-        for path in glob.glob(os.path.join(reddit_dir, pat)):
-            name = os.path.basename(path).lower()
-            if any(ex in name for ex in cfg["exclude"]):
-                continue
-            candidates.append(path)
-    if not candidates:
-        return None
-    candidates.sort(key=lambda p: (os.path.getmtime(p), os.path.basename(p)), reverse=True)
-    return candidates[0]
+def _title(slug, days):
+    span = _span(days)
+    if slug == "weekend-guide":
+        return f"Things to Do in Boston This Weekend ({span})", "Boston, Cambridge & Somerville this weekend"
+    return f"Things to Do in Boston on Weeknights ({span})", "Boston, Cambridge & Somerville, Monday to Thursday"
 
 
-def parse_roundup_md(md_text):
-    """Return {'title': str, 'intro': [str], 'sections': [{'id', 'title', 'groups': [{'city', 'label', 'items'}]}]}."""
-    m = re.match(r"\s*<!--\s*Title:\s*(.*?)\s*-->\s*", md_text, re.S)
-    title = m.group(1).strip() if m else ""
-    body = md_text[m.end():] if m else md_text
-
-    intro = []
-    sections = []
-    cur_sec = None
-    cur_grp = None
-    last_item = None
-
-    for raw in body.splitlines():
-        line = raw.rstrip()
-        if raw.startswith("  ") and last_item is not None and line.strip():
-            last_item["desc"] = (last_item["desc"] + " " + line.strip()).strip()
-            continue
-        stripped = line.strip()
-        if not stripped or stripped == "---":
-            last_item = None
-            continue
-        if stripped.startswith("## "):
-            sec_title = stripped[3:].strip()
-            cur_sec = {"id": _slugify(sec_title), "title": sec_title, "groups": []}
-            sections.append(cur_sec)
-            cur_grp = None
-            last_item = None
-            continue
-        if stripped.startswith("### "):
-            grp_title = stripped[4:].strip()
-            if cur_sec is None:
-                continue
-            if "more on " in grp_title.lower():
-                cur_grp = None
-                last_item = None
-                continue
-            cur_grp = {"city": _city_slug(grp_title), "label": grp_title, "items": []}
-            cur_sec["groups"].append(cur_grp)
-            last_item = None
-            continue
-        if stripped.startswith(("* ", "- ")) and cur_sec is not None:
-            content = stripped[2:].strip()
-            im = _ITEM_RE.match(content)
-            if im:
-                tag, ev_title, url, rest = im.groups()
-                meta, desc = _split_meta_and_desc(rest)
-                item = {
-                    "tag": (tag or "").strip(),
-                    "title": ev_title.strip(),
-                    "url": url.strip(),
-                    "meta": meta,
-                    "desc": desc,
-                }
-            else:
-                item = {"tag": "", "title": content, "url": "", "meta": "", "desc": ""}
-            if cur_grp is None:
-                cur_grp = {"city": "all", "label": "", "items": []}
-                cur_sec["groups"].append(cur_grp)
-            cur_grp["items"].append(item)
-            last_item = item
-            continue
-        if cur_sec is None:
-            cleaned = _clean_intro(stripped)
-            if cleaned:
-                intro.append(cleaned)
-        last_item = None
-
-    sections = [s for s in sections if any(g["items"] for g in s["groups"])]
-    return {"title": title, "intro": intro, "sections": sections}
-
-
-def _render_item(item, city):
-    tag = f'<span class="guide-tag">{escape(item["tag"])}</span>' if item["tag"] else ""
-    title_html = _inline_html(item["title"])
-    head = (
-        f'<a href="{escape(item["url"])}" target="_blank" rel="noopener">{title_html}</a>'
-        if item["url"] else title_html
-    )
-    meta = f'<div class="guide-meta">{_inline_html(item["meta"])}</div>' if item["meta"] else ""
-    desc = f'<p class="guide-desc">{_inline_html(item["desc"])}</p>' if item["desc"] else ""
-    return (
-        f'<li class="guide-pick" data-city="{escape(city)}">'
-        f'<div class="guide-pick-head">{tag}{head}</div>{meta}{desc}</li>'
-    )
-
-
-def render_guide_page(slug, md_path, site_url=None):
+def render_guide_page(slug, site_url=None, today=None, days_data=None, runs=None):
+    """The guide page HTML. days_data/runs default to the Highlights ranking for the guide's dates."""
     cfg = GUIDES[slug]
     site_url = (site_url or get_site_url()).rstrip("/")
-    with open(md_path, encoding="utf-8") as f:
-        parsed = parse_roundup_md(f.read())
+    today = today or datetime.now(EASTERN).date()
+    dates = guide_days(slug, today)
+    if days_data is None:
+        days_data, runs = build_highlight_days(today, days=dates)
+    runs = [x for x in (runs or []) if x["to"] >= dates[0] and x["from"] <= dates[-1]]
 
-    page_title = parsed["title"] or cfg["default_title"]
-    h1_title = re.sub(r"\s+·\s+[^·]*$", "", page_title)
+    title, sub = _title(slug, dates)
     meta = build_seo_meta_tags(
-        site_url=site_url,
-        title=f"{page_title} · Wicked Boston Events",
-        description=cfg["description"],
-        path=f"{slug}/",
-        image_url=f"{site_url}/og-boston-weekend.jpg?v=2" if slug == "weekend-guide" else f"{site_url}/og-image.jpg?v=2",
-    )
+        site_url=site_url, title=f"{title} · Wicked Boston Events", description=cfg["description"], path=f"{slug}/",
+        image_url=f"{site_url}/og-boston-weekend.jpg?v=2" if slug == "weekend-guide" else f"{site_url}/og-image.jpg?v=2")
 
-    total_items = sum(len(g["items"]) for s in parsed["sections"] for g in s["groups"])
-    jump_links = "".join(
-        f'<a href="#{escape(s["id"])}">{escape(s["title"])}</a>' for s in parsed["sections"]
-    )
-    city_chips = (
-        '<button class="chip" data-city="all" aria-pressed="true">All cities</button>'
-        + "".join(
-            f'<button class="chip" data-city="{c}" aria-pressed="false">{lbl}</button>'
-            for c, lbl in CITY_KEYS
-        )
-    )
+    all_picks, sections, jumps = [], [], []
+    for day in days_data:
+        picks = _trim(day["picks"], cfg["per_day"])
+        if not picks:
+            continue
+        d = day["date"]
+        all_picks += picks
+        groups = []
+        for key, label, emoji in CITY_KEYS:
+            cards = [_card(p, d) for p in picks if p["city"] == key]
+            if cards:
+                groups.append(f'<div class="g-city" data-city="{key}"><h3>{emoji} {label}</h3>'
+                              f'<div class="g-grid">{"".join(cards)}</div></div>')
+        did = d.strftime("%A").lower()
+        jumps.append(f'<a href="#{did}">{d.strftime("%a %b %-d")}</a>')
+        sections.append(f'<section class="g-day" id="{did}"><div class="g-day-h"><h2>{d.strftime("%A")} '
+                        f'<span>{d.strftime("%B %-d")}</span></h2><span class="day-count">{len(picks)} picks</span></div>'
+                        f'{"".join(groups)}</section>')
 
-    sections_html = []
-    for sec in parsed["sections"]:
-        groups_html = []
-        sec_count = sum(len(g["items"]) for g in sec["groups"])
-        for grp in sec["groups"]:
-            if not grp["items"]:
-                continue
-            items_html = "".join(_render_item(it, grp["city"]) for it in grp["items"])
-            heading = f'<h3>{escape(grp["label"])}</h3>' if grp["label"] else ""
-            groups_html.append(
-                f'<div class="city-group" data-city="{escape(grp["city"])}">{heading}'
-                f'<ul class="picks">{items_html}</ul></div>'
-            )
-        sections_html.append(
-            f'<section class="day" id="{escape(sec["id"])}">'
-            f'<h2><span>{escape(sec["title"])}</span>'
-            f'<span class="day-count">{sec_count} picks</span></h2>'
-            f'{"".join(groups_html)}</section>'
-        )
+    n = len(all_picks)
+    n_pick = sum(p["curated"] for p in all_picks)
+    n_free = sum(_is_free(p) for p in all_picks)
+    n_places = len({p["venue"] for p in all_picks if p.get("venue")})
+    stats = "".join(f"<li><b>{v}</b>{escape(k)}</li>" for v, k in (
+        (n, "picks"), (n_pick, "editor's picks"), (n_free, "free"), (n_places, "venues")) if v)
+    lede = (f"The best of {'the weekend' if slug == 'weekend-guide' else 'the weeknights'}, "
+            f"{escape(_span(dates))}, picked from 300+ local calendars and updated every few hours. "
+            "<strong>✨ Editor's picks</strong> are hand-chosen with a note on why. Tap 📍 for a map.")
+    runs_html = ""
+    if runs:
+        runs_html = (f'<section class="g-runs"><h2>🗓️ Running all {"weekend" if slug == "weekend-guide" else "week"}</h2>'
+                     f'<ul class="g-run-list">{"".join(_run_card(x) for x in runs)}</ul></section>')
+    body = "".join(sections) or '<p class="g-empty">Nothing announced yet. Check back soon.</p>'
 
-    intro_html = "".join(f'<p class="guide-intro">{_inline_html(p)}</p>' for p in parsed["intro"])
-    ld = {
-        "@context": "https://schema.org",
-        "@type": "CollectionPage",
-        "name": page_title,
-        "description": cfg["description"],
-        "url": f"{site_url}/{slug}/",
-        "isPartOf": {"@type": "WebSite", "name": "Wicked Boston Events", "url": f"{site_url}/"},
-    }
+    city_chips = ('<button class="chip" data-city="all" aria-pressed="true">All cities</button>'
+                  + "".join(f'<button class="chip" data-city="{k}" aria-pressed="false">{l}</button>' for k, l, _ in CITY_KEYS)
+                  + '<span class="chip-sep"></span>'
+                  + '<button class="chip" data-toggle="picks" aria-pressed="false">✨ Editor\'s picks</button>'
+                  + '<button class="chip" data-toggle="free" aria-pressed="false">Free</button>')
+
+    items = [{"@type": "ListItem", "position": i + 1, "name": p["title"], "url": p["url"]}
+             for i, p in enumerate([p for p in all_picks if p.get("url")][:30])]
+    ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": cfg["description"],
+          "url": f"{site_url}/{slug}/", "isPartOf": {"@type": "WebSite", "name": "Wicked Boston Events", "url": f"{site_url}/"},
+          "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": items}}
     ld_json = json.dumps(ld).replace("</", "<\\/")
     nav = hub_theme.with_toggle(_main_hub_nav(slug))
     built = datetime.now(EASTERN).strftime("%b %-d, %-I:%M %p")
+    h1_main = "This Weekend in Boston" if slug == "weekend-guide" else "Weeknights in Boston"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -311,71 +415,37 @@ def render_guide_page(slug, md_path, site_url=None):
 {nav}
 </header>
 <main>
-  <p class="guide-eyebrow">{escape(cfg["eyebrow"])}</p>
-  <h1>{escape(h1_title)}</h1>
-  {intro_html}
-  <div class="guide-links">
-    <a href="../{cfg["other_slug"]}/">{escape(cfg["other_label"])} →</a>
-    <a href="../boston-event-highlights/">Next 2 Weeks Highlights ✨</a>
-    <a href="../">Full Live Calendar</a>
-  </div>
-  <div class="controls" role="region" aria-label="Filter guide">
+  <section class="g-hero {cfg["theme"]}">
+    <p class="g-eyebrow">{escape(cfg["eyebrow"])} · {escape(_span(dates))}</p>
+    <h1>{escape(h1_main)}<small>{escape(sub)}</small></h1>
+    <p class="g-lede">{lede}</p>
+    <ul class="g-stats">{stats}</ul>
+    <div class="g-links">
+      <a class="primary" href="../{cfg["other_slug"]}/">{escape(cfg["other_label"])} →</a>
+      <a href="../highlights/">Highlights ✨</a>
+      <a href="../">Full calendar</a>
+    </div>
+  </section>
+  <div class="controls" role="region" aria-label="Filter the guide">
     <div class="chips" id="city-chips">{city_chips}</div>
-    <div class="jump-bar">{jump_links}</div>
-    <div class="status" id="status" aria-live="polite">{total_items} curated picks</div>
+    <nav class="g-jump" aria-label="Jump to a day">{"".join(jumps)}</nav>
+    <div class="status" id="status" aria-live="polite">{n} picks</div>
   </div>
-  {"".join(sections_html)}
-  <p class="empty-range" id="empty" hidden>No picks for this city in this guide.</p>
+  {runs_html}
+  {body}
+  <p class="g-empty" id="empty" hidden>No picks match these filters.</p>
 </main>
 {newsletter_signup_html("../")}
-<footer>Updated {escape(built)} from {escape(os.path.basename(md_path))}. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
-<script>
-(function () {{
-  var city = 'all';
-  var sections = [].slice.call(document.querySelectorAll('section.day'));
-  var status = document.getElementById('status'), empty = document.getElementById('empty');
-  function apply() {{
-    var shown = 0;
-    sections.forEach(function (sec) {{
-      var n = 0;
-      sec.querySelectorAll('.guide-pick').forEach(function (li) {{
-        var ok = city === 'all' || li.dataset.city === 'all' || li.dataset.city === city;
-        li.hidden = !ok;
-        if (ok) n++;
-      }});
-      sec.querySelectorAll('.city-group').forEach(function (g) {{
-        g.hidden = !g.querySelector('.guide-pick:not([hidden])');
-      }});
-      var dc = sec.querySelector('.day-count');
-      if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's');
-      sec.hidden = n === 0;
-      shown += n;
-    }});
-    empty.hidden = shown > 0;
-    status.textContent = shown + ' curated pick' + (shown === 1 ? '' : 's');
-  }}
-  document.getElementById('city-chips').addEventListener('click', function (ev) {{
-    var b = ev.target.closest('button[data-city]'); if (!b) return;
-    city = b.dataset.city;
-    document.querySelectorAll('#city-chips button').forEach(function (x) {{
-      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
-    }});
-    apply();
-  }});
-}})();
-</script>
+<footer>Updated {escape(built)} from 300+ local calendars. Times and prices can change, so check the venue before you go. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
+{FILTER_JS}
 {hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>
 """
 
 
-def roundup_guide_paths(reddit_dir=REDDIT_DIR):
-    paths = ["highlights/"]
-    for slug in GUIDES:
-        if find_latest_post(slug, reddit_dir) or os.path.exists(os.path.join(ROOT, slug, "index.html")):
-            paths.append(f"{slug}/")
-    return paths
+def roundup_guide_paths(reddit_dir=None):
+    return ["highlights/"] + [f"{slug}/" for slug in GUIDES]
 
 
 def write_highlights_redirect(base_dir, site_url=None):
@@ -431,20 +501,18 @@ def write_highlights_redirect(base_dir, site_url=None):
     return out_path
 
 
-def write_roundup_guides(base_dir, site_url=None, reddit_dir=None):
-    rdir = reddit_dir or os.path.join(base_dir, "reddit")
+def write_roundup_guides(base_dir, site_url=None, reddit_dir=None, today=None):
+    """Writes /highlights/ plus the weekend and weeknight guides (reddit_dir is no longer used)."""
     written = [write_highlights_redirect(base_dir, site_url)]
+    today = today or datetime.now(EASTERN).date()
     for slug in GUIDES:
-        md_path = find_latest_post(slug, rdir)
-        if not md_path:
-            continue
-        html = render_guide_page(slug, md_path, site_url)
+        html = render_guide_page(slug, site_url, today=today)
         out_dir = os.path.join(base_dir, slug)
         os.makedirs(out_dir, exist_ok=True)
         out_path = os.path.join(out_dir, "index.html")
         with open(out_path, "w", encoding="utf-8") as f:
             f.write(html)
-        print(f"wrote {slug}/index.html from {os.path.basename(md_path)}: {len(html):,} bytes")
+        print(f"wrote {slug}/index.html: {len(html):,} bytes")
         written.append(out_path)
     return written
 

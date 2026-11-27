@@ -6321,12 +6321,35 @@ _PARENT_PAGES = ("kids-family-events-boston", "summer-camps")
 _NOT_FOR_PARENTS = ("boston-edm",)
 
 
+_NAV_CURRENT_LABELS = {
+    "comedy": "Comedy", "tech": "Tech & Startups", "music": "Live Music", "free": "Free Events",
+    "weekend-guide": "Weekend Guide", "weekday-guide": "Weekday Guide", "film": "Film", "theater": "Theater",
+}
+
+
+def _current_nav_label(hub_slug):
+    """Short label for the current page when it isn't one of the fixed header links, else ''."""
+    if not hub_slug or any(slug == hub_slug for _, _, slug in _MAIN_NAV):
+        return ""
+    if hub_slug in _NAV_CURRENT_LABELS:
+        return _NAV_CURRENT_LABELS[hub_slug]
+    hub = HUBS.get(hub_slug)
+    if not hub:
+        return ""
+    label = re.sub(r"^(Boston|Greater Boston)\s+|\s+(Guide|Directory|Calendar)$", "", hub.get("h1") or "").strip()
+    return label if 0 < len(label) <= 24 else ""
+
+
 def _main_hub_nav(hub_slug, nav_class=""):
     """The header bar every guide page shares; the current page is highlighted and marked for screen readers."""
     current = ' class="active" aria-current="page"'
     hide = _NOT_FOR_PARENTS if hub_slug in _PARENT_PAGES else ()
     links = "\n".join(f'    <a href="{href}"{current if slug == hub_slug else ""}>{label}</a>'
                       for href, label, slug in _MAIN_NAV if slug not in hide)
+    # A page that isn't one of the fixed links (Comedy, Tech, the weekend guide...) still shows where you are.
+    extra = _current_nav_label(hub_slug)
+    if extra:
+        links += f'\n    <a href="../{hub_slug}/"{current}>{escape(extra)}</a>'
     cls = f"hub-nav {nav_class}".strip()
     return f'  <nav class="{cls}">\n{links}\n  </nav>'
 
@@ -9285,7 +9308,7 @@ def get_seasonal_theme(dt: datetime):
 # date and city headings. Generic keyword listings (jazz/, book/, ...) aren't listed here.
 FEATURED_GUIDES = [
     ("✨", "Curated picks", "#f5c35b", [
-        ("boston-event-highlights/", "Highlights: the best picks each day"),
+        ("highlights/", "Highlights: the best picks each day"),
         ("weekend-guide/", "This weekend, city by city"),
         ("weekday-guide/", "Weeknights, city by city"),
     ]),
