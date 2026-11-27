@@ -307,7 +307,7 @@ def render_guide_page(slug, md_path, site_url=None):
 </head>
 <body>
 <header>
-  <a class="logo" href="../"><span>Wicked</span> Boston Events</a>
+  <a class="logo" href="../">Wicked <span>Boston</span> Events</a>
 {nav}
 </header>
 <main>
@@ -385,6 +385,20 @@ def write_highlights_redirect(base_dir, site_url=None):
     d = os.path.join(base_dir, "highlights")
     os.makedirs(d, exist_ok=True)
     out_path = os.path.join(d, "index.html")
+    for slug in ("weekend", "weekdays"):
+        sd = os.path.join(base_dir, slug)
+        os.makedirs(sd, exist_ok=True)
+        redir_html = (
+            '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
+            '<title>Boston Event Highlights · Wicked Boston Events</title>'
+            f'<link rel="canonical" href="{escape(site_url)}/highlights/">'
+            '<meta http-equiv="refresh" content="0; url=../highlights/">'
+            '<script>location.replace("../highlights/")</script>'
+            '</head><body><a href="../highlights/">View all Boston highlights &rarr;</a></body></html>\n'
+        )
+        with open(os.path.join(sd, "index.html"), "w", encoding="utf-8") as f:
+            f.write(redir_html)
+
     if os.path.exists(idx_path):
         with open(idx_path, encoding="utf-8") as f:
             html = f.read()
