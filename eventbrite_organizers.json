@@ -187,24 +187,13 @@
    "name": "WBUR CitySpace",
    "reason": "WBUR CitySpace: own calendar already scraped (scrape_wbur_cityspace)",
    "added": "2026-11-27"
-  }
- ],
- "pending": [
+  },
   {
    "id": "13849578135",
    "name": "Boston Harbor Distillery",
-   "category": "food",
-   "added": "2026-11-27",
-   "upcoming_when_added": 42,
-   "reasons": [
-    "same 1-2 listings repeated (86% of 42), 64% tours/cruises/classes/happy hours"
-   ],
-   "sample_titles": [
-    "Taste of Boston Sampler",
-    "VIP Whiskey Tour and Tasting",
-    "Whiskey Wednesday VIP Tour",
-    "Boston Harbor Distillery Holiday Sip & Shop"
-   ]
+   "reason": "repeating tours, tastings and classes (86% the same 1-2 listings); held by vendor check, rejected on review",
+   "added": "2026-11-27"
   }
- ]
+ ],
+ "pending": []
 }

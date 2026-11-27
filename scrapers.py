@@ -5367,6 +5367,144 @@ def scrape_capitol_theatre(url, ua):
     )
 
 
+# --- Chain cinemas through their official data APIs ---------------------------------------------
+# AMC and Regal block scripted requests to their websites, so their showtimes come from APIs that need
+# a key: AMC's own (AMC_VENDOR_KEY, developers.amctheatres.com) and Gracenote OnConnect
+# (GRACENOTE_API_KEY, developer.tmsapi.com), which lists every US cinema, Regal, Showcase, Landmark
+# and Apple Cinemas included. Each source is skipped until its key is set (requires_env below).
+# Showtimes are folded to one film_only listing per film, cinema and day, with every start time in
+# `showtimes`, so they fill /film/ without crowding the main calendar.
+
+CHAIN_DAYS = 7
+AMC_THEATRES = (
+    ("amc-boston-common-19", "AMC Boston Common 19", "175 Tremont St, Boston, MA 02111"),
+    ("amc-assembly-row-12", "AMC Assembly Row 12", "395 Artisan Way, Somerville, MA 02145"),
+)
+# Cinemas Gracenote lists that we already read from their own calendars (better detail there).
+_OWN_CALENDAR_CINEMAS = ("coolidge", "brattle", "somerville theatre", "alamo", "capitol theatre",
+                         "harvard film archive")
+_CHAIN_ADDRESSES = {
+    "regal fenway": "201 Brookline Ave, Boston, MA 02215",
+    "landmark kendall square": "355 Binney St, Cambridge, MA 02142",
+    "kendall square cinema": "355 Binney St, Cambridge, MA 02142",
+    "showcase superlux": "55 Boylston St, Chestnut Hill, MA 02467",
+    "apple cinemas cambridge": "168 Alewife Brook Pkwy, Cambridge, MA 02138",
+    "amc boston common": "175 Tremont St, Boston, MA 02111",
+    "amc assembly row": "395 Artisan Way, Somerville, MA 02145",
+}
+_CHAIN_SPECIAL_RE = re.compile(r"(?i)\b(fan event|early access|advance screening|sneak|q\s?&\s?a|anniversary|marathon|re-?release)\b")
+
+
+def _chain_address(theatre):
+    low = theatre.lower()
+    return next((a for k, a in _CHAIN_ADDRESSES.items() if k in low), None)
+
+
+def _fold_chain_showtimes(rows):
+    """rows: {title, dt (aware), url, theatre, address, image}. One film_only listing per film, cinema
+    and day (special screenings stay one event per showing, on the main calendar too)."""
+    now = datetime.now(timezone.utc)
+    horizon = now + timedelta(days=CHAIN_DAYS + 1)
+    folded, events = {}, []
+    for r in sorted(rows, key=lambda r: r["dt"]):
+        title = re.sub(r"\s+", " ", html.unescape(r.get("title") or "")).strip()
+        dt = r["dt"]
+        if not title or dt < now - timedelta(hours=2) or dt > horizon:
+            continue
+        base = {"name": title, "venue": r["theatre"], "url": r.get("url"), "category": "film"}
+        if r.get("address"):
+            base["address"] = r["address"]
+        if r.get("image"):
+            base["image"] = r["image"]
+        if _CHAIN_SPECIAL_RE.search(title):
+            events.append(dict(base, date=dt.astimezone(timezone.utc).isoformat()))
+            continue
+        local = dt.astimezone(EASTERN)
+        key = (title.lower(), r["theatre"], local.date())
+        ev = folded.get(key)
+        if ev is None:
+            ev = folded[key] = dict(base, date=dt.astimezone(timezone.utc).isoformat(), film_only=True, showtimes=[])
+            events.append(ev)
+        iso = dt.astimezone(timezone.utc).isoformat()
+        if iso not in ev["showtimes"]:
+            ev["showtimes"].append(iso)
+    for ev in folded.values():
+        times = [datetime.fromisoformat(t).astimezone(EASTERN) for t in ev["showtimes"]]
+        labels = ", ".join(t.strftime("%-I:%M%p").lower() for t in times)
+        ev["description"] = f"Showtimes on {times[0].strftime('%b %-d')}: {labels}"
+    return events
+
+
+def scrape_amc_theatres(url, ua):
+    """AMC Boston Common 19 and Assembly Row 12 through AMC's API (needs AMC_VENDOR_KEY)."""
+    key = os.environ.get("AMC_VENDOR_KEY")
+    if not key:
+        return []
+    headers = {"X-AMC-Vendor-Key": key, "User-Agent": ua, "Accept": "application/json"}
+    today = datetime.now(EASTERN).date()
+    rows = []
+    for slug, name, address in AMC_THEATRES:
+        r = requests.get(f"{url.rstrip('/')}/theatres/{slug}", headers=headers, timeout=15)
+        r.raise_for_status()
+        theatre_id = (r.json() or {}).get("id")
+        if not theatre_id:
+            continue
+        page = f"https://www.amctheatres.com/movie-theatres/boston/{slug}"
+        for i in range(CHAIN_DAYS):
+            d = today + timedelta(days=i)
+            r = requests.get(f"{url.rstrip('/')}/theatres/{theatre_id}/showtimes/{d.month}-{d.day}-{d.year}",
+                             headers=headers, params={"page-size": 500}, timeout=15)
+            if r.status_code == 404:  # no schedule posted for that day yet
+                continue
+            r.raise_for_status()
+            for sh in ((r.json() or {}).get("_embedded") or {}).get("showtimes") or []:
+                when = sh.get("showDateTimeUtc")
+                if not when or sh.get("isCanceled"):
+                    continue
+                try:
+                    dt = datetime.fromisoformat(when.replace("Z", "+00:00"))
+                except ValueError:
+                    continue
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=timezone.utc)
+                media = sh.get("media") or {}
+                rows.append({"title": sh.get("movieName"), "dt": dt, "theatre": name, "address": address,
+                             "url": sh.get("purchaseUrl") or page,
+                             "image": media.get("posterDynamic") or media.get("posterStandard") or ""})
+    return _fold_chain_showtimes(rows)
+
+
+def scrape_gracenote_showtimes(url, ua):
+    """Every cinema near Boston (Regal, Showcase, Landmark, Apple Cinemas, ...) from Gracenote
+    OnConnect (needs GRACENOTE_API_KEY). Skips cinemas we read from their own calendars, and AMC
+    when the AMC source is on."""
+    key = os.environ.get("GRACENOTE_API_KEY")
+    if not key:
+        return []
+    skip = _OWN_CALENDAR_CINEMAS + (("amc ",) if os.environ.get("AMC_VENDOR_KEY") else ())
+    today = datetime.now(EASTERN).date()
+    params = {"startDate": today.isoformat(), "numDays": CHAIN_DAYS, "zip": os.environ.get("GRACENOTE_ZIP", "02116"),
+              "radius": os.environ.get("GRACENOTE_RADIUS_MI", "8"), "units": "mi", "api_key": key}
+    r = requests.get(url, params=params, headers={"User-Agent": ua, "Accept": "application/json"}, timeout=30)
+    r.raise_for_status()
+    rows = []
+    for movie in r.json() or []:
+        title = movie.get("title")
+        for sh in movie.get("showtimes") or []:
+            theatre = ((sh.get("theatre") or {}).get("name") or "").strip()
+            when = sh.get("dateTime")
+            if not theatre or not when or any(k in theatre.lower() for k in skip):
+                continue
+            try:
+                dt = datetime.fromisoformat(when).replace(tzinfo=EASTERN)
+            except ValueError:
+                continue
+            # (Gracenote poster URLs carry the API key, so they are never published.)
+            rows.append({"title": title, "dt": dt, "theatre": theatre, "address": _chain_address(theatre),
+                         "url": sh.get("ticketURI") or ""})
+    return _fold_chain_showtimes(rows)
+
+
 def _emmanuel_season_urls(url, today):
     """This season's and next season's cantata schedule pages. Emmanuel Music posts one page
     per Sept–May season (/performance-info/2026-2027-cantata-schedule) and takes old ones down,
@@ -15742,6 +15880,10 @@ _ALL_VENUES = [
     {"name": "Coolidge Corner Theatre", "url": "https://coolidge.org/", "ua": UA_CHROME, "scraper": scrape_coolidge, "default_category": "film"},
     {"name": "Alamo Drafthouse Seaport", "url": "https://drafthouse.com/s/mother/v2/schedule/market/boston", "ua": UA_CHROME, "scraper": scrape_alamo_drafthouse, "default_category": "film"},
     {"name": "Capitol Theatre (Arlington)", "url": "https://www.capitoltheatreusa.com/movies/", "ua": UA_CHROME, "scraper": scrape_capitol_theatre, "default_category": "film"},
+    {"name": "AMC Boston (API)", "url": "https://api.amctheatres.com/v2", "ua": UA_CHROME, "scraper": scrape_amc_theatres,
+     "default_category": "film", "requires_env": "AMC_VENDOR_KEY"},
+    {"name": "Cinema showtimes (Gracenote)", "url": "https://data.tmsapi.com/v1.1/movies/showings", "ua": UA_CHROME,
+     "scraper": scrape_gracenote_showtimes, "default_category": "film", "requires_env": "GRACENOTE_API_KEY"},
     {"name": "Emmanuel Church (Emmanuel Music)", "url": "https://www.emmanuelmusic.org/", "ua": UA_CHROME, "scraper": scrape_emmanuel_music, "default_category": "music"},
     {"name": "Trident Booksellers & Cafe", "url": "https://tridentbookscafe.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
     {"name": "Harvard Book Store", "url": "https://www.harvard.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},

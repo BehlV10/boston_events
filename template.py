@@ -1823,10 +1823,11 @@ HUBS = {
     "film": {
         "title": "Boston Film, Indie Movies & 35mm Screenings",
         "h1": "Boston Film, Indie Movies & 35mm",
+        "style": "film",
         "niche_filter": "film",
-        "limit": 250,
+        "limit": 8000,
         "show_details": True,
-        "subtitle": "Now-playing movies, 35mm & 70mm screenings, cult classics, director Q&As, and film festivals across Coolidge Corner, Brattle Theatre, Alamo Drafthouse Seaport, Somerville Theatre, Capitol Theatre, Harvard Film Archive, MFA, and ICA.",
+        "subtitle": "Every showtime across Coolidge Corner, Brattle, Alamo Drafthouse Seaport, Somerville Theatre, Capitol Theatre, the Harvard Film Archive and more, plus 35mm prints, Q&As, premieres and film festivals.",
         "og_badge": "FILM & CINEMA",
         "og_image": "og-film.jpg",
         "query": "#cat=Arts+%26+culture"
@@ -6310,6 +6311,8 @@ _MAIN_NAV = (("../", "All Events", None),
              ("../things-to-do-boston/", "Things to Do", "things-to-do-boston"),
              ("../boston-event-highlights/", "Highlights", "boston-event-highlights"),
              ("../markets-festivals-boston/", "Markets &amp; Festivals", "markets-festivals-boston"),
+             ("../comedy/", "Comedy", "comedy"),
+             ("../film/", "Film", "film"),
              ("../college/", "College", "college"),
              ("../kids-family-events-boston/", "Kids &amp; Family", "kids-family-events-boston"),
              ("../summer-camps/", "Summer Camps", "summer-camps"),
@@ -6322,8 +6325,7 @@ _NOT_FOR_PARENTS = ("boston-edm",)
 
 
 _NAV_CURRENT_LABELS = {
-    "comedy": "Comedy", "tech": "Tech & Startups", "music": "Live Music", "free": "Free Events",
-    "weekend-guide": "Weekend Guide", "weekday-guide": "Weekday Guide", "film": "Film", "theater": "Theater",
+    "tech": "Tech", "music": "Music", "free": "Free", "theater": "Theater",
 }
 
 
@@ -7365,6 +7367,14 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hero_html, city_chips_html, cards_body = _ch.render_body(filtered)
         cards_html = [cards_body]
         hub_js = _ch.COMEDY_JS
+    elif hub.get("style") == "film":
+        import film_hub as _fh
+        kids_head, kids_css, body_class = "", _fh.FILM_CSS, ' class="film-hub"'
+        hero_html, city_chips_html, cards_body = _fh.render_body(
+            filtered, city_of=lambda e: _event_city(e, None) or "other", query=hub.get("query", ""),
+            title=hub["title"], subtitle=hub["subtitle"])
+        cards_html = [cards_body]
+        hub_js = _fh.FILM_JS
     elif hub.get("style") == "tech":
         import tech_hub as _th
         kids_head, kids_css, body_class = _th.TECH_HEAD, _th.TECH_CSS, ' class="tech-hub"'
@@ -7373,7 +7383,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hub_js = _th.TECH_JS
     cards_joined = "\n".join(cards_html) if cards_html else "<p class='no-hub-events'>No scheduled events matching this directory right now. Check the interactive calendar for all upcoming dates.</p>"
 
-    if not (is_kids or is_edm or is_camps or is_college or is_markets or hub.get("style") in ("comedy", "tech")):
+    if not (is_kids or is_edm or is_camps or is_college or is_markets or hub.get("style") in ("comedy", "tech", "film")):
         kids_css, body_class = _LIST_HUB_CSS, ' class="list-hub"'
     nav_class = ("camps-nav" if is_camps else "kids-nav" if is_kids else "col-nav" if is_college
                  else "edm-nav" if is_edm else "")
@@ -9309,8 +9319,6 @@ def get_seasonal_theme(dt: datetime):
 FEATURED_GUIDES = [
     ("✨", "Curated picks", "#f5c35b", [
         ("highlights/", "Highlights: the best picks each day"),
-        ("weekend-guide/", "This weekend, city by city"),
-        ("weekday-guide/", "Weeknights, city by city"),
     ]),
     ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals-boston/", "Farmers markets, fleas & craft fairs")]),
     ("⚡", "DJ & Electronic", "#00b8d4", [("boston-edm/", "Techno, house & club nights")]),
