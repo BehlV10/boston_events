@@ -141,6 +141,9 @@ def _effective_category(e):
     if is_kid_family_event(name, e.get("venue")):
         return "family"
     cat = e.get("category") or "other"
+    # Stage ballet productions belong in Theater/Stage, not social Dance
+    if cat == "dance" and re.search(r"(?i)\b(?:nutcracker|boston ballet|commonwealth ballet|ballet presents|swan lake)\b", name):
+        cat = "theater"
     # Also at render time, so pages built from an events.json scraped before a source's markets
     # were classified (or kept from a degraded scrape) still fill the Markets & Festivals page
     if cat in _MARKET_OVERRIDABLE and is_market_or_festival(name):
@@ -8090,6 +8093,8 @@ def _normalize_title_head(title, venue=None):
                 break
 
     # 2. Strip leading generic words and prefixes
+    t = re.sub(r"^(?:boston ballet(?:'s|’s)?|george balanchine(?:'s|’s)?)\s*(?:[-–—:]\s*)?", "", t, flags=re.I)
+    t = re.sub(r"\s+at\s+cambridgeside\b", "", t, flags=re.I)
     t = re.sub(r"^(?:an evening with|an evening of|a night with|in conversation with)\s+", "", t, flags=re.I)
     t = re.sub(r"^(?:no cover\s+(?:drag\s+)?|free\s+)", "", t, flags=re.I)
     t = re.sub(r"^(?:live|traditional|weekly|annual)\s+", "", t, flags=re.I)
