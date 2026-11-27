@@ -2775,7 +2775,7 @@
   @media (max-width: 760px) {
     body > header { position:relative !important; flex-wrap:wrap !important; justify-content:flex-start !important;
       align-items:center !important; gap:8px 12px !important; padding:10px 14px !important; }
-    body > header .logo { white-space:nowrap; flex-shrink:0; min-height:34px; padding-right:48px; }
+    body > header .logo { white-space:nowrap; flex-shrink:0; min-height:34px; line-height:34px; padding-right:48px; }
     body > header .hub-nav { flex:1 0 100% !important; max-width:100%; flex-wrap:nowrap !important;
       overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:6px !important;
       padding:2px 0 !important; margin:0 !important; font-size:13px; justify-content:flex-start !important; }
@@ -2786,6 +2786,18 @@
     /* Styled hubs (Kids, EDM, College, Camps) draw borderless links; on phones they read as chips too. */
     body > header .hub-nav a:not(.active):not(:hover) { border-color:var(--border) !important; }
     body > header .hub-nav .hub-theme-toggle { position:absolute; top:10px; right:14px; margin:0; }
+  }  /* Tablets and up: one header row. The nav is centred on the logo and toggle (it used to stretch to the
+     toggle's height with its text stuck at the top), the logo never wraps, and when the links don't fit
+     they scroll sideways with the toggle pinned at the end instead of wrapping onto a second row. */
+  @media (min-width: 761px) {
+    body > header { align-items:center !important; flex-wrap:nowrap !important; gap:16px; }
+    body > header .logo { white-space:nowrap; flex-shrink:0; }
+    body > header .hub-nav { align-items:center !important; flex-wrap:nowrap !important; flex:0 1 auto !important; min-width:0;
+      overflow-x:auto; scrollbar-width:none; }
+    body > header .hub-nav::-webkit-scrollbar { display:none; }
+    body > header .hub-nav a { white-space:nowrap; flex-shrink:0; }
+    body > header .hub-nav .hub-theme-toggle { position:sticky; right:0; }
+    body > header > .hub-theme-toggle { flex-shrink:0; }
   }
 
   [data-theme="dark"] { color-scheme: dark; }
