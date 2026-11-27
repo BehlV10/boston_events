@@ -1339,6 +1339,77 @@ _LATIN_RE = re.compile(
     re.IGNORECASE,
 )
 
+# /art/: exhibitions, openings, gallery and museum talks, figure drawing. Hands-on craft classes
+# are /crafts/, paint-and-sips too.
+_ART_RE = re.compile(
+    r"\b(?:exhibitions?|exhibits?|galler(?:y|ies)|opening\s+reception|artists?'?\s+(?:talk|reception|lecture)|"
+    r"on\s+view|open\s+studios?|figure\s+drawing|life\s+drawing|figure\s+(?:session|sketch)|sketch(?:ing)?\s+(?:night|session|in)|"
+    r"drawing\s+(?:session|night|group|in\s+the)|art\s+(?:walk|opening|crawl|night|show|fair|talk|tour)|vernissage|"
+    r"spotlight\s+tour|curator|retrospective|installation|biennial|sculpture|photography\s+show|museum\s+of\s+fine\s+arts)\b",
+    re.IGNORECASE,
+)
+_ART_VENUES = ("ica boston", "museum of fine arts", "harvard art museums", "isabella stewart gardner", "gardner museum",
+               "decordova", "peabody essex", "mit museum", "list visual arts", "rose art museum", "davis museum",
+               "mcmullen museum", "fuller craft", "danforth", "addison gallery", "boston figure art center",
+               "life drawing boston", "sowa artists guild", "massart", "tufts university art galleries",
+               "cape ann museum", "aga khan")
+_NOT_ART_RE = re.compile(
+    r"\b(?:closed|closure|closing\s+early|museums?\s+closed|member\s+hours|members?\s+only|paint\s*(?:&|and|n'?)\s*sip|"
+    r"paint\s+night|sip\s+(?:&|and)\s+paint|storytime|story\s+time|toddler|ages?\s+\d|camp|vacation\s+week|"
+    r"field\s+trip|homeschool|volunteer|job|career|hiring|art\s+play|story\s+hour|discovery\s+cart|family|families|"
+    r"kids?|online|virtual|rave|concert|piano|(?<!drawing\s)(?<!figure\s)workshop|collage|art\s+making|maker\s+night)\b",
+    re.IGNORECASE,
+)
+# /food-drink/: tastings, wine classes, beer and food festivals, chef dinners, cooking classes.
+_FOOD_RE = re.compile(
+    r"\b(?:tastings?|tasting\s+menu|wine\s+(?:class|dinner|pairing|tasting|101|night|flight|school|fest\w*)|wines?|"
+    r"sommelier|beer\s+(?:dinner|tasting|fest\w*|garden|release|pairing|school|class)|brewfest|brew\s*fest|"
+    r"tap\s+takeover|can\s+release|bottle\s+release|cider\s+(?:tasting|fest\w*)|whiske?y|bourbon|tequila|mezcal|"
+    r"sake|cocktail\s+(?:class|workshop|making)|mixology|distillery\s+tour|brewery\s+tour|spirits\s+tasting|"
+    r"(?:chef'?s?|supper|wine|beer|pop[- ]?up|tasting|harvest|holiday)\s+(?:dinner|table|club|brunch)|supper\s+club|"
+    r"chef|cooking\s+(?:class|demo|workshop|lesson)|baking\s+(?:class|workshop)|pasta\s+(?:class|making)|"
+    r"dumpling\s+(?:class|making|workshop)|sushi\s+(?:class|making)|food\s+(?:festival|fest|tour|crawl|truck\s+festival|hall)|"
+    r"food\s+(?:and|&)\s+(?:wine|drink)|restaurant\s+week|oysters?|dim\s+sum|high\s+tea|afternoon\s+tea|tea\s+(?:tasting|service|party)|"
+    r"chocolate\s+(?:tasting|making|class)|cheese\s+(?:tasting|class|pairing)|charcuterie|pairings?|"
+    r"brunch|bottomless|crawfish|clambake|lobster\s+bake|pig\s+roast|bbq\s+(?:fest\w*|class)|chili\s+cook[- ]?off|"
+    r"bake[- ]?off|cook[- ]?off|taco\s+(?:fest\w*|tuesday)|pizza\s+(?:class|making|fest\w*)|food\s+tour)\b",
+    re.IGNORECASE,
+)
+_NOT_FOOD_RE = re.compile(
+    r"\b(?:trivia|quiz|karaoke|bingo|open\s+mic|run\s+club|yoga|pilates|paint|vinyl|dj|comedy|improv|drag\s+(?:show|brunch)|"
+    r"food\s+(?:drive|pantry|bank|distribution|rescue)|donation|volunteer|closed|closing\s+early|job\s+fair|"
+    r"storytime|toddler|ages?\s+\d|kids?|knit\w*|crochet|craft|game\s+night|board\s+games?|book\s+club|"
+    r"networking|meetup\s+for|decoupage|card\s+making|charm|painting|glass\s+etching|candle|terrarium|"
+    r"wreath|ornament|cmo|eoy|whiteboards|founders?|startup)\b",
+    re.IGNORECASE,
+)
+# /trivia/: pub trivia, quiz nights, music bingo and Name That Tune
+_TRIVIA_RE = re.compile(
+    r"\b(?:trivia|pub\s+quiz|quiz(?:zo|\s+night)?|music\s+bingo|name\s+that\s+tune|jeopardy|geeks\s+who\s+drink|"
+    r"stump\s+trivia|bingo\s+night|drag\s+bingo|bar\s+bingo)\b",
+    re.IGNORECASE,
+)
+# /talks/: public lectures, panels and conversations. Department seminars and thesis defenses
+# are left out: they're open but meant for the department.
+_TALKS_RE = re.compile(
+    r"\b(?:lectures?|lectures\s+on\s+tap|talks?|in\s+conversation|conversation\s+with|a\s+conversation|panel(?:\s+discussion)?|"
+    r"symposium|fireside\s+chat|keynote|speaker\s+series|speakers?|forum|colloquium|tedx?\w*|science\s+on\s+tap|"
+    r"nerd\s+nite|pub\s+science|salon|debate|discussion|q\s*&\s*a\s+with|presentation|author\s+event|book\s+talk|"
+    r"gallery\s+talk|artist\s+talk|history\s+talk|walking\s+talk|lunch\s*(?:&|and)\s*learn|teach[- ]?in)\b",
+    re.IGNORECASE,
+)
+_NOT_TALKS_RE = re.compile(
+    r"\b(?:dissertation|thesis|defen[cs]e|graduate\s+student\s+talk|grad\s+student|office\s+hours|drop[- ]?in|"
+    r"seminar\s+series|lab\s+meeting|journal\s+club|small\s+talk|pillow\s+talk|talk\s+show|talkback|talk[- ]?back|"
+    r"comedy|stand[- ]?up|improv|open\s+mic|networking|speed\s+dating|singles|storytime|toddler|ages?\s+\d|"
+    r"info(?:rmation)?\s+session|orientation|webinar|virtual|online|zoom|closed|cancel+ed|"
+    r"conversation\s+(?:circle|club|group|table|hour|cafe|café)|language\s+exchange|esl|english\s+conversation|"
+    r"book\s+(?:discussion|club|group|signing)|club\s+de\s+lecture|release\s+party|meet\s*(?:&|and)\s*greet|coffee\s+talk)\b",
+    re.IGNORECASE,
+)
+# "Professor Yang Xu, University College, London": a department's visiting-speaker seminar
+_SEMINAR_TITLE_RE = re.compile(r"^(?:professor|prof\.|dr\.)\s+[^,]+,\s+[^,]*(?:university|college|institute|school)", re.IGNORECASE)
+
 
 _JAZZ_VENUES = ("wally's", "wallys", "scullers", "regattabar", "mad monkfish", "beehive", "lilypad")
 _FILM_VENUES = (
@@ -1416,6 +1487,30 @@ def _matches_niche(niche, e):
         return cat in ("outdoors", "fitness") or bool(_FITNESS_RE.search(title))
     if niche == "latin":
         return cat in ("music", "clubbing", "dance") and bool(_LATIN_RE.search(f"{title} {venue}"))
+    if niche == "art":
+        if kids or cat in ("music", "clubbing", "comedy", "film", "theater", "stage", "dance", "sports", "services", "tech"):
+            return False
+        if _NOT_ART_RE.search(title) or _CRAFTS_RE.search(title) or _KARAOKE_RE.search(title):
+            return False
+        if _ART_RE.search(title):
+            return True
+        return cat in ("art", "arts") and any(v in venue for v in _ART_VENUES)
+    if niche == "food":
+        if kids or cat in ("music", "clubbing", "comedy", "theater", "stage", "dance", "sports", "tech", "film"):
+            return False
+        if _NOT_FOOD_RE.search(title) or is_market(e):
+            return False
+        return bool(_FOOD_RE.search(title))
+    if niche == "trivia":
+        return not kids and bool(_TRIVIA_RE.search(title)) and not re.search(r"(?i)\b(?:kids?|teens?|family|ages?\s*\d)\b", title)
+    if niche == "talks":
+        if kids or cat in ("music", "clubbing", "comedy", "theater", "stage", "dance", "sports", "film", "tech", "gaming"):
+            return False
+        if _NOT_TALKS_RE.search(title) or _SEMINAR_TITLE_RE.search(title):
+            return False
+        if any(b in venue for b in _BOOKSTORES):  # bookstore author events are /book/'s
+            return False
+        return cat == "talks" or bool(_TALKS_RE.search(title))
     return False
 
 
@@ -1457,6 +1552,11 @@ def filter_events_for_hub(hub, events):
         if hub.get("limit"):
             filtered = filtered[:hub["limit"]]
         return filtered
+
+    if hub.get("style") == "holiday":
+        from holiday_hub import filter_holiday
+        filtered = filter_holiday(events)
+        return filtered[:hub["limit"]] if hub.get("limit") else filtered
 
     if hub.get("style") == "camps":
         from camps import load_camps
@@ -1930,6 +2030,70 @@ HUBS = {
         "og_badge": "LATIN NIGHTLIFE",
         "og_image": "og-latin.jpg",
         "query": "#q=latin"
+    },
+    # Christmas, Hanukkah, Kwanzaa and New Year's: the markets layout with holiday kinds (holiday_hub.py).
+    # Holiday markets are on /markets-festivals-boston/ too; this is the one page for the whole season.
+    "holiday": {
+        "title": "Boston Holiday Events: Christmas Markets, Lights, Nutcracker & New Year's Eve",
+        "h1": "Holiday Season in Boston",
+        "style": "holiday",
+        "show_details": True,
+        "limit": 1500,
+        "subtitle": "Holiday markets, tree lightings and light displays, Nutcracker and Christmas Carol runs, holiday concerts, Santa visits, menorah lightings, Kwanzaa and solstice celebrations, pop-up holiday bars and New Year's Eve parties across Greater Boston. Filter by kind and town; updated daily.",
+        "og_badge": "HOLIDAY SEASON",
+        "og_image": "og-holiday.jpg",
+        "query": "#q=holiday"
+    },
+    "art": {
+        "title": "Art Exhibitions, Gallery Openings & Museum Events in Boston",
+        "h1": "Art, Galleries & Museums",
+        "niche_filter": "art",
+        "collapse_series": True,
+        "limit": 200,
+        "window_days": 45,
+        "show_details": True,
+        "subtitle": "Exhibition openings, gallery talks, museum nights and free days, open studios and figure drawing at the MFA, ICA, Harvard Art Museums, the Gardner, MIT List, Boston Figure Art Center and galleries around Greater Boston.",
+        "og_badge": "ART & MUSEUMS",
+        "og_image": "og-art.jpg",
+        "query": "#cat=Arts+%26+culture"
+    },
+    "food-drink": {
+        "title": "Food & Drink Events in Boston: Tastings, Wine Classes & Chef Dinners",
+        "h1": "Food & Drink Events",
+        "niche_filter": "food",
+        "collapse_series": True,
+        "limit": 200,
+        "window_days": 45,
+        "show_details": True,
+        "subtitle": "Wine and beer tastings, cooking classes, supper clubs and chef dinners, brewery tours, food tours, brunches and oyster deals across Boston, Cambridge and Somerville.",
+        "og_badge": "FOOD & DRINK",
+        "og_image": "og-food-drink.jpg",
+        "query": "#q=tasting"
+    },
+    "trivia": {
+        "title": "Trivia Nights in Boston, Cambridge & Somerville",
+        "h1": "Trivia & Quiz Nights",
+        "niche_filter": "trivia",
+        "limit": 250,
+        "window_days": 14,
+        "show_details": True,
+        "subtitle": "Pub trivia every night of the week: Geeks Who Drink, Stump, Indie Trivia, themed movie and TV trivia, music bingo and Name That Tune at breweries and bars around Greater Boston.",
+        "og_badge": "TRIVIA NIGHTS",
+        "og_image": "og-trivia.jpg",
+        "query": "#q=trivia"
+    },
+    "talks": {
+        "title": "Lectures, Talks & Panels in Boston & Cambridge",
+        "h1": "Talks, Lectures & Panels",
+        "niche_filter": "talks",
+        "collapse_series": True,
+        "limit": 200,
+        "window_days": 45,
+        "show_details": True,
+        "subtitle": "Public lectures, gallery talks, panels, speaker series and conversations at the BPL, WBUR CitySpace, MIT, Harvard, Boston College, museums and Lectures on Tap. Author events at bookstores are on the books page.",
+        "og_badge": "TALKS & LECTURES",
+        "og_image": "og-talks.jpg",
+        "query": "#q=lecture"
     }
 }
 
@@ -2486,13 +2650,13 @@ def _market_kind_label(kind):
     return dict([_FESTIVAL_TYPE, _MARKET_OTHER]).get(kind, "")
 
 
-def _render_market_card(e, day_attr, today=None):
+def _render_market_card(e, day_attr, today=None, kind_of=None, label_of=None):
     title = escape(e.get("title") or e.get("name") or "Event")
     venue = escape(e.get("venue") or e.get("_source_venue") or "Venue")
     url = escape(e.get("url") or e.get("link") or "#")
     city = _event_city(e.get("venue"), e.get("_source_venue"), e)
     place = escape(_hub_place_label(city, e))
-    kind = market_type(e)
+    kind = (kind_of or market_type)(e)
     price_txt = str(e.get("price") or "").strip()
     if re.fullmatch(r"\d+(?:\.\d+)?", price_txt):
         price_txt = "$" + price_txt
@@ -2500,7 +2664,7 @@ def _render_market_card(e, day_attr, today=None):
         price_badge = '<span class="badge badge-free">Free</span>'
     else:
         price_badge = f'<span class="badge badge-price">{escape(price_txt)}</span>' if price_txt else ""
-    kind_label = _market_kind_label(kind)
+    kind_label = (label_of or _market_kind_label)(kind)
     kind_badge = f'<span class="mk-kind mk-k-{kind}">{escape(kind_label)}</span>' if kind_label else ""
 
     from venues_geo import resolve_event_geo
@@ -2539,6 +2703,8 @@ def _render_market_card(e, day_attr, today=None):
     if e.get("description"):
         d_txt = re.sub(r"\s+", " ", str(e["description"])).strip()
         desc_html = f'<p class="hub-desc">{escape(d_txt[:160] + ("…" if len(d_txt) > 160 else ""))}</p>'
+    if e.get("_also"):
+        desc_html += f'<p class="hub-desc mk-also">{escape(e["_also"])}</p>'
     return f"""<article class="hub-card mk-card mk-k-{kind}" data-city="{escape(city)}" data-day="{day_attr}" data-mtype="{kind}" data-lat="{lat}" data-lng="{lng}" data-title="{escape(title)}" data-venue="{escape(venue)}" data-url="{escape(url)}" data-when="{escape(raw_when)}">
   <div class="mk-time-col">
     <div class="mk-when">{time_html}</div>
@@ -2562,13 +2728,13 @@ _MARKET_CITY_ORDER = ["boston", "cambridge", "somerville", "other"]
 _MARKET_CITY_LABELS = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Somerville", "other": "Nearby towns"}
 
 
-def _render_market_sections(daily, dated, card_limit, today=None):
+def _render_market_sections(daily, dated, card_limit, today=None, kind_of=None, label_of=None, daily_head="✨ Open every day"):
     """HTML for the "Open every day" strip, then each day, split by town."""
     out = []
     if daily:
         out.append('<section class="mk-daily" data-day="daily">')
-        out.append('<h2 class="hub-day mk-daily-head" id="daily" data-day="daily">✨ Open every day</h2>')
-        out.append('<div class="mk-grid">' + "".join(_render_market_card(e, "daily", today) for e in daily) + "</div>")
+        out.append(f'<h2 class="hub-day mk-daily-head" id="daily" data-day="daily">{daily_head}</h2>')
+        out.append('<div class="mk-grid">' + "".join(_render_market_card(e, "daily", today, kind_of, label_of) for e in daily) + "</div>")
         out.append("</section>")
     by_day = {}
     for e in dated[:card_limit]:
@@ -2590,7 +2756,7 @@ def _render_market_sections(daily, dated, card_limit, today=None):
             cevs.sort(key=lambda ev: ev.get("_time") or datetime.max.replace(tzinfo=EASTERN))
             out.append(f'<div class="mk-city" data-city="{city}" data-day="{day_iso}">'
                        f'<h3 class="mk-city-head"><span class="mk-city-pill mk-c-{city}">{_MARKET_CITY_LABELS[city]}</span></h3>'
-                       '<div class="mk-grid">' + "".join(_render_market_card(e, day_iso, today) for e in cevs) + "</div></div>")
+                       '<div class="mk-grid">' + "".join(_render_market_card(e, day_iso, today, kind_of, label_of) for e in cevs) + "</div></div>")
         out.append('<div class="mk-day-dist-grid mk-grid" hidden></div>')
         out.append('</section>')
     return out
@@ -6462,7 +6628,13 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     is_edm = hub.get("style") == "edm"
     is_camps = hub.get("style") == "camps"
     is_college = hub.get("style") == "college"
-    is_markets = hub.get("style") == "markets"
+    is_holiday = hub.get("style") == "holiday"
+    is_markets = hub.get("style") in ("markets", "holiday")  # /holiday/ is the markets layout with holiday kinds
+    mk_kind_of = mk_label_of = None
+    if is_holiday:
+        import holiday_hub as _hh
+        mk_kind_of = lambda e: _hh.holiday_kind(e, lambda x: is_market(x) or is_vendor_festival(x))
+        mk_label_of = _hh.holiday_kind_label
     if is_camps:
         for idx, c in enumerate(filtered[:50]):
             hub_event_items.append({
@@ -6748,7 +6920,10 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                     cards_html.append(_camp_card(c))
     elif is_markets:
         mk_daily, mk_dated = _markets_split(filtered)
-        cards_html = _render_market_sections(mk_daily, mk_dated, card_limit)
+        if is_holiday:  # a nightly Christmas Carol is one card with its other dates, not 20
+            mk_dated = _hh.collapse_runs(mk_dated, _series_key)
+        cards_html = _render_market_sections(mk_daily, mk_dated, card_limit, kind_of=mk_kind_of, label_of=mk_label_of,
+                                             daily_head="✨ On all season" if is_holiday else "✨ Open every day")
     elif is_college:
         def _render_col_card(e, day_iso):
             nonlocal college_free
@@ -6959,10 +7134,11 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hub_js = _HUB_CITY_JS
         if is_markets:
             joined = "".join(cards_html)
-            kinds = [(k, lbl) for k, lbl, _rx in _MARKET_TYPES] + [_FESTIVAL_TYPE, _MARKET_OTHER]
+            kinds = (list(_hh.HOLIDAY_KINDS) if is_holiday
+                     else [(k, lbl) for k, lbl, _rx in _MARKET_TYPES] + [_FESTIVAL_TYPE, _MARKET_OTHER])
             counts = {k: joined.count(f'data-mtype="{k}"') for k, _ in kinds}
             kind_options = (
-                '<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">🛍️ All Types</option>'
+                f'<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">{"🎄" if is_holiday else "🛍️"} All Types</option>'
                 + "".join(
                     f'<option class="hub-city-chip hub-type-chip" data-mtype="{k}" value="{k}">{lbl} ({counts[k]})</option>'
                     for k, lbl in kinds if counts[k]
@@ -7275,7 +7451,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     </div>
   </div>"""
     elif is_markets and cards_html:
-        kids_css, body_class = _MARKETS_CSS, ' class="markets-hub"'
+        kids_css, body_class = _MARKETS_CSS + (_hh.HOLIDAY_CSS if is_holiday else ""), ' class="markets-hub"'
         today = datetime.now(EASTERN).date()
         week_end = today + timedelta(days=7)
         open_today = sum(1 for e in mk_daily if today in e["_daily_hours"]) + sum(
@@ -7284,12 +7460,12 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                                           if isinstance(e.get("_time"), datetime) and e["_time"].date() < week_end})
         towns = {_hub_place_label(_event_city(e.get("venue"), e.get("_source_venue"), e), e) for e in mk_daily + mk_dated}
         hero_html = f"""<div class="hero">
-    {_MARKETS_HERO_ART}
+    {_MARKETS_HERO_ART.replace('MARKETS &amp; FESTIVALS', 'HOLIDAY SEASON') if is_holiday else _MARKETS_HERO_ART}
     <div class="mk-hero-copy">
       <h1>{escape(hub.get('h1') or hub['title'])}<small>Boston · Cambridge · Somerville &amp; nearby</small></h1>
       <p>{hub['subtitle']}</p>
       <div class="mk-hero-bar">
-        <div class="mk-stats"><span class="mk-stat">🛍️ {this_week} this week</span>{f'<span class="mk-stat">☀️ {open_today} open today</span>' if open_today else ''}<span class="mk-stat">📍 {len(towns)} neighborhoods &amp; towns</span></div>
+        <div class="mk-stats"><span class="mk-stat">{'🎄' if is_holiday else '🛍️'} {this_week} this week</span>{f'<span class="mk-stat">☀️ {open_today} open today</span>' if open_today else ''}<span class="mk-stat">📍 {len(towns)} neighborhoods &amp; towns</span></div>
         <a href="../{hub['query']}" class="cta-btn">Full calendar →</a>
       </div>
     </div>
