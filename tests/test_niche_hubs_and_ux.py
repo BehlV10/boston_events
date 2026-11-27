@@ -2,6 +2,7 @@
 Simple View toggle, top timeframe window placement, and Map/Drop Pin proximity."""
 import re
 import unittest
+from html import escape
 from datetime import datetime, timedelta
 
 import template as T
@@ -57,7 +58,8 @@ class NicheHubsTest(unittest.TestCase):
             evs = T.filter_events_for_hub(T.HUBS[slug], sample_events)
             self.assertGreaterEqual(len(evs), 1, f"Hub {slug} should match at least 1 sample event")
             html = T.render_hub_page(slug, sample_events)
-            self.assertIn(f'<h1>{T.HUBS[slug]["title"]}</h1>', html)
+            title = T.HUBS[slug]["title"]
+            self.assertTrue(f'<h1>{title}</h1>' in html or f'<h1>{escape(title)}</h1>' in html, slug)
 
 
 class SuburbTownResolutionTest(unittest.TestCase):

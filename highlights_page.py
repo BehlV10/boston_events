@@ -130,13 +130,6 @@ def build_highlight_days(today=None, days=None):
             "city": e.get("_city") or "boston",
             "note": r._blurb(e, res["boilerplate"]),
             "curated": bool(hl),
-            # Extra detail for the weekend/weekday guides (roundup_guide.py): map link, photo, kind.
-            "address": e["address"].strip() if isinstance(e.get("address"), str) else "",
-            "locality": e.get("locality") if isinstance(e.get("locality"), str) else "",
-            "lat": e.get("lat"), "lng": e.get("lng"),
-            "image": _safe_url(e.get("image") or hl.get("image") or ""),
-            "category": str(e.get("category") or "").lower(),
-            "start": t,
         }
 
     out = []

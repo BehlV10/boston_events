@@ -321,7 +321,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write things-to-do pages: {e}")
 
-        # Curated /weekend-guide/ and /weekday-guide/ pages from latest reddit/*.md posts
+        # /highlights/ plus redirects from the old /weekend(-guide)/ and /weekday(s)(-guide)/ URLs
         try:
             from roundup_guide import write_roundup_guides
             write_roundup_guides(base_dir, site_url)

@@ -184,14 +184,14 @@ class DailyAndHours(unittest.TestCase):
 class HeaderBar(unittest.TestCase):
     def test_guide_pages_link_only_finished_pages(self):
         nav = template._main_hub_nav("boston")
-        # the 8 fixed links, plus the current page (not one of them) shown highlighted at the end
-        self.assertEqual(nav.count("<a "), 9)
+        # the 10 fixed links, plus the current page (not one of them) shown highlighted at the end
+        self.assertEqual(nav.count("<a "), 11)
         self.assertIn('<a href="../boston/" class="active" aria-current="page">', nav)
         for href in ("../", "../things-to-do-boston/", "../boston-event-highlights/", "../kids-family-events-boston/", "../summer-camps/", "../markets-festivals-boston/", "../college/", "../boston-edm/"):
             self.assertIn(f'href="{href}"', nav)
         html = template.render_hub_page("markets-festivals-boston", [], site_url="https://example.com")
         self.assertIn('<a href="../markets-festivals-boston/" class="active" aria-current="page">Markets &amp; Festivals</a>', html)
-        self.assertNotIn('href="../comedy/"', html)
+        self.assertNotIn('href="../music/"', html)
 
 
 class NearMeAndGeocoding(unittest.TestCase):
