@@ -137,6 +137,21 @@ def _server_data(html):
         return {}
 
 
+def page_results(server_data):
+    """The events a search page lists. Keyword and format pages (/d/ma--boston/nightlife--events/)
+    keep them in search_data; category pages (/d/ma--boston/music--events/) redirect to a browse page
+    (/b/ma--boston/music/, 8 a page) that keeps them in event_data.category_search."""
+    for path in (("search_data", "events"), ("event_data", "category_search", "events"),
+                 ("event_data", "active_search", "events")):
+        node = server_data
+        for key in path:
+            node = node.get(key) if isinstance(node, dict) else None
+        results = (node or {}).get("results") if isinstance(node, dict) else None
+        if results:
+            return results
+    return []
+
+
 def crawl(urls, gap, out_path):
     """Yield one row per event listed on each search page; rows are also appended to out_path."""
     strikes = 0
@@ -157,7 +172,7 @@ def crawl(urls, gap, out_path):
                 time.sleep(600)
                 continue
             strikes = 0
-            results = (((_server_data(r.text).get("search_data") or {}).get("events") or {}).get("results")) or []
+            results = page_results(_server_data(r.text))
             for e in results:
                 pv = e.get("primary_venue") or {}
                 addr = pv.get("address") or {}
@@ -190,6 +205,10 @@ def known_ids(data):
         m = _EB_ORG_ID.search(v.get("url") or "")
         if m:
             ids.add(m.group(1))
+    # Hand-written scrapers also fetch organizer pages inside their code (Duck Duck Goofs, Harvard
+    # Book Store, the drag performers' list), not as a source url.
+    with open(scrapers.__file__, encoding="utf-8") as f:
+        ids.update(re.findall(r"eventbrite\.com/o/(?:[^/?#\"'\s]*-)?(\d{6,14})\b", f.read()))
     return ids
 
 

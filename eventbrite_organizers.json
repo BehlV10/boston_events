@@ -1,6 +1,210 @@
 {
  "_doc": "Eventbrite organizers read through their organizer pages (eventbrite.com/o/{id}, scrapers.scrape_eventbrite_org; loaded by scrapers.load_eventbrite_organizers). Maintained by scripts/discover_eventbrite.py, run now and then from a home connection; edit freely. 'excluded' entries are never re-added by discovery. 'pending' holds finds that look like vendors (tour operators, cruises, daily promos; see discover_eventbrite.vendor_signals): they are not scraped until moved to 'sources', or to 'excluded' with a reason.",
- "sources": [],
- "excluded": [],
- "pending": []
+ "sources": [
+  {
+   "id": "17350644238",
+   "name": "Boston Single Mingle",
+   "category": "community",
+   "added": "2026-11-27",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "60513619783",
+   "name": "Spotlight Productions",
+   "category": "family",
+   "added": "2026-11-27",
+   "upcoming_when_added": 6
+  },
+  {
+   "id": "16784139269",
+   "name": "The Hidden Art Gallery",
+   "category": "art",
+   "added": "2026-11-27",
+   "upcoming_when_added": 50
+  },
+  {
+   "id": "33751754945",
+   "name": "FGXzotix Eventertainment (FROST)",
+   "category": "clubbing",
+   "added": "2026-11-27",
+   "upcoming_when_added": 50
+  },
+  {
+   "id": "1112915253",
+   "name": "Queer History Boston",
+   "category": "community",
+   "added": "2026-11-27",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "2817038192",
+   "name": "The Greatest Bar",
+   "category": "clubbing",
+   "added": "2026-11-27",
+   "upcoming_when_added": 38
+  },
+  {
+   "id": "33602010017",
+   "name": "The Boston Synagogue",
+   "category": "family",
+   "added": "2026-11-27",
+   "upcoming_when_added": 10
+  },
+  {
+   "id": "58988246393",
+   "name": "Craft Loft",
+   "category": "art",
+   "added": "2026-11-27",
+   "upcoming_when_added": 50
+  },
+  {
+   "id": "76434501253",
+   "name": "Lilith Graves & Jaggs Ramone",
+   "category": "theater",
+   "added": "2026-11-27",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "3800062529",
+   "name": "The Irish Cultural Centre",
+   "category": "family",
+   "added": "2026-11-27",
+   "upcoming_when_added": 9
+  },
+  {
+   "id": "78808936763",
+   "name": "Wicked Queer Comedy",
+   "category": "comedy",
+   "added": "2026-11-27",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "116843159601",
+   "name": "Anya Nuttz",
+   "category": "clubbing",
+   "added": "2026-11-27",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "82091797043",
+   "name": "NOTA EXPERIENCE",
+   "category": "clubbing",
+   "added": "2026-11-27",
+   "upcoming_when_added": 30
+  },
+  {
+   "id": "63875348303",
+   "name": "Ladies Love Series",
+   "category": "clubbing",
+   "added": "2026-11-27",
+   "upcoming_when_added": 6
+  },
+  {
+   "id": "8634135819",
+   "name": "Pritty Ugly Media",
+   "category": "music",
+   "added": "2026-11-27",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "34083130449",
+   "name": "Henry Paquin Presents",
+   "category": "clubbing",
+   "added": "2026-11-27",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "55883836583",
+   "name": "classic1804ent",
+   "category": "music",
+   "added": "2026-11-27",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "44617168133",
+   "name": "New England Comedy Club",
+   "category": "comedy",
+   "added": "2026-11-27",
+   "upcoming_when_added": 3
+  },
+  {
+   "id": "105168243281",
+   "name": "Mingle Mayhem",
+   "category": "clubbing",
+   "added": "2026-11-27",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "1350166467",
+   "name": "MIT Music & Theater Arts Section",
+   "category": "music",
+   "added": "2026-11-27",
+   "upcoming_when_added": 5
+  },
+  {
+   "id": "116179868841",
+   "name": "Kaleidoscope Arts",
+   "category": "music",
+   "added": "2026-11-27",
+   "upcoming_when_added": 2
+  },
+  {
+   "id": "64543724413",
+   "name": "Boston VIP List",
+   "category": "clubbing",
+   "added": "2026-11-27",
+   "upcoming_when_added": 12
+  },
+  {
+   "id": "33734827275",
+   "name": "peasoupATTACK",
+   "category": "family",
+   "added": "2026-11-27",
+   "upcoming_when_added": 4
+  }
+ ],
+ "excluded": [
+  {
+   "id": "6684718757",
+   "name": "Aeronaut Brewing Company",
+   "reason": "Aeronaut Brewing: own calendar already scraped (scrape_aeronaut)",
+   "added": "2026-11-27"
+  },
+  {
+   "id": "1589132602",
+   "name": "Friends of Mount Auburn",
+   "reason": "Friends of Mount Auburn: Mount Auburn's own calendar already scraped (scrape_mount_auburn)",
+   "added": "2026-11-27"
+  },
+  {
+   "id": "3145815636",
+   "name": "Arts at the Armory",
+   "reason": "Arts at the Armory: own calendar already scraped (scrape_arts_at_the_armory)",
+   "added": "2026-11-27"
+  },
+  {
+   "id": "113091379701",
+   "name": "WBUR CitySpace",
+   "reason": "WBUR CitySpace: own calendar already scraped (scrape_wbur_cityspace)",
+   "added": "2026-11-27"
+  }
+ ],
+ "pending": [
+  {
+   "id": "13849578135",
+   "name": "Boston Harbor Distillery",
+   "category": "food",
+   "added": "2026-11-27",
+   "upcoming_when_added": 42,
+   "reasons": [
+    "same 1-2 listings repeated (86% of 42), 64% tours/cruises/classes/happy hours"
+   ],
+   "sample_titles": [
+    "Taste of Boston Sampler",
+    "VIP Whiskey Tour and Tasting",
+    "Whiskey Wednesday VIP Tour",
+    "Boston Harbor Distillery Holiday Sip & Shop"
+   ]
+  }
+ ]
 }

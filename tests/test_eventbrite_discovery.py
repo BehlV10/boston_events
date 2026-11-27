@@ -61,12 +61,25 @@ class DiscoveryTest(unittest.TestCase):
     def test_known_ids_include_hand_written_organizer_pages(self):
         ids = disc.known_ids({"sources": [{"id": "1"}], "excluded": [{"id": "2"}], "pending": []})
         self.assertTrue({"1", "2", "105910382141", "18029151775"} <= ids)
+        # fetched inside hand-written scrapers, not listed as a source url
+        self.assertTrue({"39699614543", "74507930", "53423796003"} <= ids)
 
     def test_search_urls_cover_places_and_existing_searches(self):
         urls = disc.search_urls()
         self.assertIn("https://www.eventbrite.com/d/ma--somerville/music--events/", urls)
         self.assertIn("https://www.eventbrite.com/d/ma--boston/events/", urls)
         self.assertEqual(len(urls), len(set(urls)))
+
+    def test_page_results_reads_search_and_browse_pages(self):
+        ev = {"eventbrite_event_id": "1", "primary_organizer_id": "9"}
+        search = {"search_data": {"events": {"results": [ev]}}}
+        browse = {"search_data": {}, "event_data": {"category_search": {"events": {"results": [ev, ev]}},
+                                                    "active_search": {"events": {"results": [ev, ev]}}}}
+        self.assertEqual(len(disc.page_results(search)), 1)
+        self.assertEqual(len(disc.page_results(browse)), 2)  # /d/<town>/music--events/ -> /b/<town>/music/
+        self.assertEqual(disc.page_results({"event_data": {"category_search": None}}), [])
+        html = "<script>window.__SERVER_DATA__ = " + json.dumps(browse) + ";</script>"
+        self.assertEqual(len(disc.page_results(disc._server_data(html))), 2)
 
     def test_verify_counts_local_share(self):
         def ev(lat, lng, title, online=False):
