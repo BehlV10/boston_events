@@ -2753,6 +2753,24 @@
   /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
   [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
 
+  /* Phones: the logo and toggle share the top row and the nav is one sideways-scrolling row of chips
+     under them. Without this the logo was squeezed into three lines and the nav wrapped 3-6 rows deep. */
+  @media (max-width: 760px) {
+    body > header { position:relative !important; flex-wrap:wrap !important; justify-content:flex-start !important;
+      align-items:center !important; gap:8px 12px !important; padding:10px 14px !important; }
+    body > header .logo { white-space:nowrap; flex-shrink:0; min-height:34px; padding-right:48px; }
+    body > header .hub-nav { flex:1 0 100% !important; max-width:100%; flex-wrap:nowrap !important;
+      overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:6px !important;
+      padding:2px 0 !important; margin:0 !important; font-size:13px; justify-content:flex-start !important; }
+    body > header .hub-nav::-webkit-scrollbar { display:none; }
+    body > header .hub-nav a { flex-shrink:0; white-space:nowrap; padding:6px 11px; border:1px solid var(--border);
+      border-radius:999px; line-height:1.3; }
+    body > header .hub-nav a.active { border-color:var(--accent); }
+    /* Styled hubs (Kids, EDM, College, Camps) draw borderless links; on phones they read as chips too. */
+    body > header .hub-nav a:not(.active):not(:hover) { border-color:var(--border) !important; }
+    body > header .hub-nav .hub-theme-toggle { position:absolute; top:10px; right:14px; margin:0; }
+  }
+
   [data-theme="dark"] { color-scheme: dark; }
   [data-theme="light"] { color-scheme: light; --bg:#f5f6fa; --card:#ffffff; --card-hover:#f0f2f8; --fg:#161a24;
     --muted:#5b6475; --accent:#2563eb; --border:rgba(15,23,42,0.12); --green:#15803d; }
@@ -2794,7 +2812,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-11-27">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">3</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Brookline Public Library (Brookline Village)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2808,7 +2826,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Symphony Hall">
   <time class="hub-date">1:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2822,7 +2840,7 @@
     <p class="hub-desc">featuring Jean-Yves Thibaudet and Kazuki Yamada</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Symphony Hall">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2842,7 +2860,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-11-28">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">3</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Symphony Hall">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2856,7 +2874,7 @@
     <p class="hub-desc">What do we believe in when things are uncertain? Sound the trumpets! H+H Conductor Laureate Harry Christophers returns to lead Boston’s must-see Messiah . For t…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Symphony Hall">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2870,7 +2888,7 @@
     <p class="hub-desc">featuring Jean-Yves Thibaudet and Kazuki Yamada</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Jordan Hall (NEC)">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2890,7 +2908,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-11-29">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">4</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Emmanuel Church">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2904,7 +2922,7 @@
     <p class="hub-desc">Ryan Turner, conductor Carrie Cheron , alto; Will Prapestis , bass</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Symphony Hall">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2918,7 +2936,7 @@
     <p class="hub-desc">What do we believe in when things are uncertain? Sound the trumpets! H+H Conductor Laureate Harry Christophers returns to lead Boston’s must-see Messiah . For t…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Jordan Hall (NEC)">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2932,7 +2950,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="King&#x27;s Chapel">
   <time class="hub-date">5:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2952,7 +2970,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-11-30">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-30">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-30" data-venue="Longy School of Music">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2971,7 +2989,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-11-30">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">4</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-30">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-30" data-venue="NEC (Williams Hall)">
   <time class="hub-date">11:45 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2985,7 +3003,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-30">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-30" data-venue="NEC (Williams Hall)">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2999,7 +3017,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-30">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-30" data-venue="Oliver Colvin Recital Hall (1W)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3013,7 +3031,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-30">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-30" data-venue="NEC (Pierce Hall)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3033,7 +3051,7 @@
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-01">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-01">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-01" data-venue="Medford/Somerville campus">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3052,7 +3070,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-01">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">7</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01" data-venue="Houston Hall">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3066,7 +3084,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01" data-venue="Oliver Colvin Recital Hall (1W)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3080,7 +3098,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01" data-venue="Goethe-Institut Boston">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3094,7 +3112,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01" data-venue="Jordan Hall (NEC)">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3108,7 +3126,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01" data-venue="Seully Hall">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3122,7 +3140,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01" data-venue="Houston Hall">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3136,7 +3154,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-01" data-venue="Jackson Browne Stage/Berklee Dining Hall">
   <time class="hub-date">10:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3156,7 +3174,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-02">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">3</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-02" data-venue="Memorial Church (Harvard)">
   <time class="hub-date">12:15 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3170,7 +3188,7 @@
     <p class="hub-desc">Listing via Boston Shows (bostonshows.org). all ages</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-02" data-venue="Longy School of Music">
   <time class="hub-date">5:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3184,7 +3202,7 @@
     <p class="hub-desc">The piano department presents its Winter Solstice performances, as follows: December 2, 2026, at 5pm, in Recital Room N-1 December 3, 2026, at 5pm in Recital Ro…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-02" data-venue="Holden Chapel (Harvard)">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3203,7 +3221,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-02">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">7</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02" data-venue="NEC (Burnes Hall)">
   <time class="hub-date">5:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3217,7 +3235,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02" data-venue="NEC (Plimpton Shattuck Black Box Theatre)">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3231,7 +3249,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02" data-venue="NEC (Prevost Room or Virtual)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3245,7 +3263,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02" data-venue="Boston Symphony Hall">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3259,7 +3277,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02" data-venue="Studio 106">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3273,7 +3291,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02" data-venue="Seully Hall">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3287,7 +3305,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-02" data-venue="NEC (Williams Hall)">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3307,7 +3325,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-03">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-03">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-03" data-venue="Longy School of Music">
   <time class="hub-date">5:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3326,7 +3344,7 @@
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-03">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-03">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-03" data-venue="Medford/Somerville campus">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3345,7 +3363,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-03">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">7</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03" data-venue="Brookline Public Library (Brookline Village)">
   <time class="hub-date">12:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3359,7 +3377,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03" data-venue="Red Room at Cafe 939">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3373,7 +3391,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03" data-venue="NEC (Burnes Hall)">
   <time class="hub-date">5:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3387,7 +3405,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03" data-venue="NEC (Plimpton Shattuck Black Box Theatre)">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3401,7 +3419,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03" data-venue="Symphony Hall">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3415,7 +3433,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03" data-venue="Studio 106">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3429,7 +3447,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-03" data-venue="NEC (Brown Hall)">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3449,7 +3467,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-04">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">3</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-04" data-venue="Longy School of Music">
   <time class="hub-date">5:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3463,7 +3481,7 @@
     <p class="hub-desc">The piano department presents its Winter Solstice performances, as follows: December 2, 2026, at 5pm, in Recital Room N-1 December 3, 2026, at 5pm in Recital Ro…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-04" data-venue="John Knowles Paine Concert Hall (Harvard)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3477,7 +3495,7 @@
     <p class="hub-desc">Listing via Boston Shows (bostonshows.org). free / all ages</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-04" data-venue="Longy School of Music">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3496,7 +3514,7 @@
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-04">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-04" data-venue="Medford/Somerville campus">
   <time class="hub-date">12:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3515,7 +3533,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-04">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">11</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="NEC (Keller Room)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3529,7 +3547,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="Seully Hall">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3543,7 +3561,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="Symphony Hall">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3557,7 +3575,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="Berk Recital Hall (1A)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3571,7 +3589,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="Symphony Hall">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3585,7 +3603,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="Jordan Hall (NEC)">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3599,7 +3617,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="NEC (Church of the Covenant, 67 Newbury Street, Boston)">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3613,7 +3631,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="Fenway Center">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3627,7 +3645,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="Houston Hall">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3641,7 +3659,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="Studio 106">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3655,7 +3673,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-04" data-venue="NEC (Williams Hall)">
   <time class="hub-date">8:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3675,7 +3693,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-05">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">4</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-05" data-venue="Harvard University (Harvard Square)">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3689,7 +3707,7 @@
     <p class="hub-desc">Listing via Boston Shows (bostonshows.org). all ages</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-05" data-venue="Longy School of Music">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3703,7 +3721,7 @@
     <p class="hub-desc">Join us for the culmination and cabaret creation of the Broadway: Agent of Change class. This class will look at how musicals brought about change in the musica…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-05" data-venue="Sanders Theatre (Harvard)">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3717,7 +3735,7 @@
     <p class="hub-desc">featuring Radcliffe Choral Society, Harvard-Radcliffe Collegium Musicum, Harvard Glee Club, and Harvard-Radcliffe Orchestra</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-05" data-venue="Harvard University (Harvard Square)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3736,7 +3754,7 @@
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-05">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-05" data-venue="Medford/Somerville campus">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3755,7 +3773,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-05">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">15</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Emerson Colonial Theatre">
   <time class="hub-date">8:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3769,7 +3787,7 @@
     <p class="hub-desc">Formed in Boston in 2000 after a chance meeting at a Halloween party, Amanda Palmer and Brian Viglione quickly established The Dresden Dolls as a singular force…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="NEC (Brown Hall)">
   <time class="hub-date">8:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3783,7 +3801,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Brookline Public Library (Brookline Village)">
   <time class="hub-date">10:15 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3797,7 +3815,7 @@
     <p class="hub-desc">Student&#x27;s recital by students of Chaeyoung, Soyeon, and Minkyung.</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Symphony Hall">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3811,7 +3829,7 @@
     <p class="hub-desc">This concert is designed for families with children or adults with an autism spectrum disorder or sensory sensitivities. The program is shortened, 60-minute ver…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="NEC (Brown Hall)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3825,7 +3843,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Brookline Public Library (Coolidge Corner)">
   <time class="hub-date">12:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3839,7 +3857,7 @@
     <p class="hub-desc">Adult music students recital</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="MassBay Community College">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3853,7 +3871,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Symphony Hall">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3867,7 +3885,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Brookline Public Library (Coolidge Corner)">
   <time class="hub-date">3:15 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3881,7 +3899,7 @@
     <p class="hub-desc">Join us for a delightful Saturday afternoon piano recital featuring pianist Youngjin Kim in an intimate solo performance. This special program is designed to be…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Brookline Public Library (Brookline Village)">
   <time class="hub-date">3:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3895,7 +3913,7 @@
     <p class="hub-desc">Students will perform at annual holiday piano recital</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Fenway Center">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3909,7 +3927,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="NEC (Burnes Hall)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3923,7 +3941,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Symphony Hall">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3937,7 +3955,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Seully Hall">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3951,7 +3969,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-05" data-venue="Jordan Hall (NEC)">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3970,7 +3988,7 @@
 <div class="hub-city-section" data-city="other" data-day="2026-12-05">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-other">Other</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="other" data-day="2026-12-05">
+<article class="hub-card hub-row" data-city="other" data-day="2026-12-05" data-venue="St. Paul&#x27;s Church">
   <time class="hub-date">4:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3990,7 +4008,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-06">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">3</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-06" data-venue="SoCo (Harvard)">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4004,7 +4022,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-06" data-venue="John Knowles Paine Concert Hall (Harvard)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4018,7 +4036,7 @@
     <p class="hub-desc">Listing via Boston Shows (bostonshows.org). all ages</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-06" data-venue="Longy School of Music">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4037,7 +4055,7 @@
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-06">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-06" data-venue="Arts at the Armory">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4056,7 +4074,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-06">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">9</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06" data-venue="NEC (Boston Public Market, 100 Hanover Street, Boston, MA)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4070,7 +4088,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06" data-venue="Emmanuel Church">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4084,7 +4102,7 @@
     <p class="hub-desc">Ryan Turner, conductor</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06" data-venue="NEC (Williams Hall)">
   <time class="hub-date">4:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4098,7 +4116,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06" data-venue="Brookline Public Library (Brookline Village)">
   <time class="hub-date">1:15 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4112,7 +4130,7 @@
     <p class="hub-desc">Piano recital for Simon Xu&#x27;s teaching studio</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06" data-venue="Jordan Hall (NEC)">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4126,7 +4144,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06" data-venue="Symphony Hall">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4140,7 +4158,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06" data-venue="Tsai Perform">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4154,7 +4172,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06" data-venue="Fenway Center">
   <time class="hub-date">4:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4168,7 +4186,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-06" data-venue="Jordan Hall (NEC)">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4187,7 +4205,7 @@
 <div class="hub-city-section" data-city="other" data-day="2026-12-06">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-other">Other</span> <span class="count">2</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="other" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="other" data-day="2026-12-06" data-venue="Trinity Chapel (Boston College)">
   <time class="hub-date">5:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4201,7 +4219,7 @@
     <p class="hub-desc">The University Chorale of Boston College perform holiday favorites, including familiar carols with audience participation. This performance does not include the…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="other" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="other" data-day="2026-12-06" data-venue="University Lutheran Church">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4221,7 +4239,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-07">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-07">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-07" data-venue="Longy School of Music">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4240,7 +4258,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-07">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">4</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-07">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-07" data-venue="Red Room at Cafe 939">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4254,7 +4272,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-07">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-07" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4268,7 +4286,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-07">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-07" data-venue="Brookline Public Library (Brookline Village)">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4282,7 +4300,7 @@
     <p class="hub-desc">Music recital featuring students of Eli Block.</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-07">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-07" data-venue="Red Room at Cafe 939">
   <time class="hub-date">8:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4302,7 +4320,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-08">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">3</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-08">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-08" data-venue="John Knowles Paine Concert Hall (Harvard)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4316,7 +4334,7 @@
     <p class="hub-desc">Listing via Boston Shows (bostonshows.org). all ages</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-08">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-08" data-venue="Longy School of Music">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4330,7 +4348,7 @@
     <p class="hub-desc">The students of piano seminar present to performances featuring women composers: December 7, 2026, at 7pm in Recital Room N-1 December 8, 2026, at 7pm in Recita…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-08">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-08" data-venue="Longy School of Music">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4349,7 +4367,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-08">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">2</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-08">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-08" data-venue="Symphony Hall">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4363,7 +4381,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-08">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-08" data-venue="NEC (Burnes Hall)">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4382,7 +4400,7 @@
 <div class="hub-city-section" data-city="other" data-day="2026-12-08">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-other">Other</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="other" data-day="2026-12-08">
+<article class="hub-card hub-row" data-city="other" data-day="2026-12-08" data-venue="Arlington Center for the Arts">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4402,7 +4420,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-09">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">2</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-09" data-venue="John Knowles Paine Concert Hall (Harvard)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4416,7 +4434,7 @@
     <p class="hub-desc">Listing via Boston Shows (bostonshows.org). all ages</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-09" data-venue="Longy School of Music">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4435,7 +4453,7 @@
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-09">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-09" data-venue="Medford/Somerville campus">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4454,7 +4472,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-09">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">10</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="Berk Recital Hall (1A)">
   <time class="hub-date">4:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4468,7 +4486,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="Oliver Colvin Recital Hall (1W)">
   <time class="hub-date">4:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4482,7 +4500,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="Brookline Public Library (Brookline Village)">
   <time class="hub-date">4:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4496,7 +4514,7 @@
     <p class="hub-desc">Studio of Ririka, students play flute, clarinet, sax and piano</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="NEC (Williams Hall)">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4510,7 +4528,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="Symphony Hall">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4524,7 +4542,7 @@
     <p class="hub-desc">Holiday Pops Company Celebration is a unique holiday gala celebrating the extraordinary partnership between the corporate community and the Boston Pops. Join Co…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="Studio 106">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4538,7 +4556,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="Midway Cafe">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4552,7 +4570,7 @@
     <p class="hub-desc">Doors at 8:00 pm | 21+ | $10 cover Fully Celebrated Orchestra https://youtu.be/VYIZMG0Jqx0 and special guests Mirror Stars mirrorstars.bandcamp.com http://mirro…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="NEC (Burnes Hall)">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4566,7 +4584,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="Red Room at Cafe 939">
   <time class="hub-date">8:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4580,7 +4598,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-09" data-venue="Jackson Browne Stage/Berklee Dining Hall">
   <time class="hub-date">10:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4599,7 +4617,7 @@
 <div class="hub-city-section" data-city="other" data-day="2026-12-09">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-other">Other</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="other" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="other" data-day="2026-12-09" data-venue="Gasson Hall 100 (Boston College)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4619,7 +4637,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-10">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-10" data-venue="Longy School of Music">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4638,7 +4656,7 @@
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-10">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-10" data-venue="Medford/Somerville campus">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4657,7 +4675,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-10">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">11</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="Berk Recital Hall (1A)">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4671,7 +4689,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="Symphony Hall">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4685,7 +4703,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="Red Room at Cafe 939">
   <time class="hub-date">3:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4699,7 +4717,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="NEC (Williams Hall)">
   <time class="hub-date">5:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4713,7 +4731,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="Red Room at Cafe 939">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4727,7 +4745,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="NEC (Burnes Hall)">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4741,7 +4759,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="Berk Recital Hall (1A)">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4755,7 +4773,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="Symphony Hall">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4769,7 +4787,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="Studio 106">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4783,7 +4801,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="Longy School of Music">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4797,7 +4815,7 @@
     <p class="hub-desc">A French Baroque Salon : Music of Elisabeth Jacquet de la Guerre and her Contemporaries The life and work of Elisabeth Jacquet de la Guerre (1665-1729) – compos…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-10" data-venue="Red Room at Cafe 939">
   <time class="hub-date">8:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4817,7 +4835,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-11">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-11" data-venue="Longy School of Music">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4836,7 +4854,7 @@
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-11">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-11" data-venue="Medford/Somerville campus">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4855,7 +4873,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-11">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">7</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11" data-venue="NEC (Keller Room)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4869,7 +4887,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11" data-venue="Symphony Hall">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4883,7 +4901,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11" data-venue="Fenway Center">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4897,7 +4915,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11" data-venue="Symphony Hall">
   <time class="hub-date">7:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4911,7 +4929,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11" data-venue="NEC (Plimpton Shattuck Black Box Theatre)">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4925,7 +4943,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11" data-venue="Celebrity Series @ Jordan Hall">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4939,7 +4957,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-11" data-venue="Jackson Browne Stage/Berklee Dining Hall">
   <time class="hub-date">10:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4959,7 +4977,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-12">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">4</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-12" data-venue="Cambridge Public Library (Main Library)">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4973,7 +4991,7 @@
     <p class="hub-desc">Back by popular demand! Celebrate the season with the Boston Festival Orchestra at the Cambridge Public Library! Join us for a festive, family-friendly concert …</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-12" data-venue="Harvard Square">
   <time class="hub-date">5:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4987,7 +5005,7 @@
     <p class="hub-desc">Join us for Cambridge’s newest musical holiday tradition, Phil Kline’s Unsilent Night! “A luminous soundscape played by the public on boomboxes and speakers car…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-12" data-venue="Building W18 (MIT)">
   <time class="hub-date">6:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5001,7 +5019,7 @@
     <p class="hub-desc">Join the MIT Women&#x27;s Chorale for their Winter Concert Lift Your Eyes: Songs of Reflection. Featuring Winter Hymns by Shara Nova and the music of Felix Mendelsso…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-12" data-venue="Longy School of Music">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5020,7 +5038,7 @@
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-12">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">2</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-12" data-venue="The Burren — The Back Room">
   <time class="hub-date">11:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5034,7 +5052,7 @@
     <p class="hub-desc">Opera Untapped Boston Presents: Drunk Opera History: Messiah Sing</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-12" data-venue="Medford/Somerville campus">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5053,7 +5071,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-12">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">4</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-12" data-venue="Jordan Hall (NEC)">
   <time class="hub-date">8:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5067,7 +5085,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-12" data-venue="Brookline Public Library (Brookline Village)">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5081,7 +5099,7 @@
     <p class="hub-desc">Students Recital: Students of Chaeyoung, Minkyung, Soyeon</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-12" data-venue="Symphony Hall">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5095,7 +5113,7 @@
     <p class="hub-desc">Holiday Pops brings you the magic of the season through a musical, multisensory experience that only the Pops can deliver! Gather &#x27;round with your loved ones an…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-12">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-12" data-venue="NEC (Keller Room)">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">

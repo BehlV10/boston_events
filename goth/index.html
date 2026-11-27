@@ -1328,6 +1328,24 @@
   /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
   [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
 
+  /* Phones: the logo and toggle share the top row and the nav is one sideways-scrolling row of chips
+     under them. Without this the logo was squeezed into three lines and the nav wrapped 3-6 rows deep. */
+  @media (max-width: 760px) {
+    body > header { position:relative !important; flex-wrap:wrap !important; justify-content:flex-start !important;
+      align-items:center !important; gap:8px 12px !important; padding:10px 14px !important; }
+    body > header .logo { white-space:nowrap; flex-shrink:0; min-height:34px; padding-right:48px; }
+    body > header .hub-nav { flex:1 0 100% !important; max-width:100%; flex-wrap:nowrap !important;
+      overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:6px !important;
+      padding:2px 0 !important; margin:0 !important; font-size:13px; justify-content:flex-start !important; }
+    body > header .hub-nav::-webkit-scrollbar { display:none; }
+    body > header .hub-nav a { flex-shrink:0; white-space:nowrap; padding:6px 11px; border:1px solid var(--border);
+      border-radius:999px; line-height:1.3; }
+    body > header .hub-nav a.active { border-color:var(--accent); }
+    /* Styled hubs (Kids, EDM, College, Camps) draw borderless links; on phones they read as chips too. */
+    body > header .hub-nav a:not(.active):not(:hover) { border-color:var(--border) !important; }
+    body > header .hub-nav .hub-theme-toggle { position:absolute; top:10px; right:14px; margin:0; }
+  }
+
   [data-theme="dark"] { color-scheme: dark; }
   [data-theme="light"] { color-scheme: light; --bg:#f5f6fa; --card:#ffffff; --card-hover:#f0f2f8; --fg:#161a24;
     --muted:#5b6475; --accent:#2563eb; --border:rgba(15,23,42,0.12); --green:#15803d; }
@@ -1369,7 +1387,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-11-27">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-27" data-venue="Middle East - Upstairs">
   <time class="hub-date">10:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1389,7 +1407,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-11-28">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-28" data-venue="ManRay">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1409,7 +1427,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-11-29">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-29" data-venue="Sonia">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1429,7 +1447,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-11-30">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-30">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-11-30" data-venue="ManRay">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1449,7 +1467,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-02">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-02">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-02" data-venue="ManRay">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1469,7 +1487,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-06">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-06">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-06" data-venue="Cantab Underground">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1489,7 +1507,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-09">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-09">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-09" data-venue="ManRay">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1509,7 +1527,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-11">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">2</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-11" data-venue="Middle East - Downstairs">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1523,7 +1541,7 @@
     <p class="hub-desc">DJ Chris Ewen mixes Goth, Industrial &amp; Darkwave with some Deathrock, Horrorpunk &amp; Psychobilly mixed in while our Gory Go-Go-Ghouls get you Go-Go-Going on the da…</p>
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-11">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-11" data-venue="Middle East - Corner/Bakery">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1543,7 +1561,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-13">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-13">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-13" data-venue="Middle East - Upstairs">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1563,7 +1581,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-16">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-16">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-16" data-venue="ManRay">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1583,7 +1601,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-19">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-19">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-19" data-venue="Sonia">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1603,7 +1621,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2026-12-21">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-21">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-21" data-venue="Midway Cafe">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1623,7 +1641,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-23">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-23">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-23" data-venue="ManRay">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1643,7 +1661,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-30">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-30">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-30" data-venue="ManRay">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1663,7 +1681,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-31">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-31">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-31" data-venue="Middle East - Downstairs">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1683,7 +1701,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2027-01-06">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-06">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-06" data-venue="ManRay">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1703,7 +1721,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2027-01-13">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-13">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-13" data-venue="ManRay">
   <time class="hub-date">9:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1723,7 +1741,7 @@
 <div class="hub-city-section" data-city="cambridge" data-day="2027-01-16">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-16">
+<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-16" data-venue="Middle East - Upstairs">
   <time class="hub-date">7:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -1743,7 +1761,7 @@
 <div class="hub-city-section" data-city="boston" data-day="2027-01-18">
   <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">1</span></h3>
   <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2027-01-18">
+<article class="hub-card hub-row" data-city="boston" data-day="2027-01-18" data-venue="Midway Cafe">
   <time class="hub-date">8:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">

@@ -2672,6 +2672,24 @@
   /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
   [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
 
+  /* Phones: the logo and toggle share the top row and the nav is one sideways-scrolling row of chips
+     under them. Without this the logo was squeezed into three lines and the nav wrapped 3-6 rows deep. */
+  @media (max-width: 760px) {
+    body > header { position:relative !important; flex-wrap:wrap !important; justify-content:flex-start !important;
+      align-items:center !important; gap:8px 12px !important; padding:10px 14px !important; }
+    body > header .logo { white-space:nowrap; flex-shrink:0; min-height:34px; padding-right:48px; }
+    body > header .hub-nav { flex:1 0 100% !important; max-width:100%; flex-wrap:nowrap !important;
+      overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:6px !important;
+      padding:2px 0 !important; margin:0 !important; font-size:13px; justify-content:flex-start !important; }
+    body > header .hub-nav::-webkit-scrollbar { display:none; }
+    body > header .hub-nav a { flex-shrink:0; white-space:nowrap; padding:6px 11px; border:1px solid var(--border);
+      border-radius:999px; line-height:1.3; }
+    body > header .hub-nav a.active { border-color:var(--accent); }
+    /* Styled hubs (Kids, EDM, College, Camps) draw borderless links; on phones they read as chips too. */
+    body > header .hub-nav a:not(.active):not(:hover) { border-color:var(--border) !important; }
+    body > header .hub-nav .hub-theme-toggle { position:absolute; top:10px; right:14px; margin:0; }
+  }
+
   [data-theme="dark"] { color-scheme: dark; }
   [data-theme="light"] { color-scheme: light; --bg:#f5f6fa; --card:#ffffff; --card-hover:#f0f2f8; --fg:#161a24;
     --muted:#5b6475; --accent:#2563eb; --border:rgba(15,23,42,0.12); --green:#15803d; }
@@ -2710,7 +2728,7 @@
   
   <div class="hub-grid">
     <h2 class="hub-day" id="2026-11-27" data-day="2026-11-27">Friday, November 27</h2>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (West Roxbury)">
   <time class="hub-date">All day</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2724,7 +2742,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Roundhead Brewing">
   <time class="hub-date">8:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2738,7 +2756,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="ProShop powered by &#x27;47">
   <time class="hub-date">8:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2752,7 +2770,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Haymarket Boston">
   <time class="hub-date">8:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2766,7 +2784,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Citizens Opera House">
   <time class="hub-date">8:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2780,7 +2798,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Jim Roche Community Arena, Boston">
   <time class="hub-date">9:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2794,7 +2812,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Faneuil)">
   <time class="hub-date">9:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2808,7 +2826,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Roslindale)">
   <time class="hub-date">9:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2822,7 +2840,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="The Hidden Art Gallery">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2836,7 +2854,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Publico Street Bistro &amp; Garden">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2850,7 +2868,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2864,7 +2882,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Bootleg Special">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2878,7 +2896,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Yellow Door Taqueria">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2892,7 +2910,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Tea Party Museum">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2906,7 +2924,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Petit Robert Bistro">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2920,7 +2938,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="439 TREMONT ST">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2934,7 +2952,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Isabella Stewart Gardner Museum">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2948,7 +2966,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="SoWa Power Station">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2962,7 +2980,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Sullivan&#x27;s Castle Island">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2976,7 +2994,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -2990,7 +3008,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Roslindale)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3004,7 +3022,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Fenway Community Center">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3018,7 +3036,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Exact Location Provided at Time of Ticket Purchase">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3032,7 +3050,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="JFK Library Foundation">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3046,7 +3064,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Puppet Showplace Theater">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3060,7 +3078,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3074,7 +3092,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Shaw-Roxbury)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3088,7 +3106,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (South Boston)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3102,7 +3120,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3116,7 +3134,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Brighton)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3130,7 +3148,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Adams Street)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3144,7 +3162,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Brookline Public Library (Brookline Village)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3158,7 +3176,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="SoWa Artists Guild">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3172,7 +3190,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="The Brighton Emporium">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3186,7 +3204,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Faneuil Hall">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3200,7 +3218,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Snowport Holiday Market">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3214,7 +3232,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Seaport">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3228,7 +3246,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Isabella Stewart Gardner Museum">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3242,7 +3260,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Mattapan)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3256,7 +3274,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3270,7 +3288,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Faneuil)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3284,7 +3302,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Rose Kennedy Greenway">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3298,7 +3316,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Market">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3312,7 +3330,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Market">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3326,7 +3344,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (East Boston)">
   <time class="hub-date">11:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3340,7 +3358,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Fenway Community Center">
   <time class="hub-date">12:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3354,7 +3372,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="SoWa Power Station">
   <time class="hub-date">4:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3368,7 +3386,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Trinity Church Boston">
   <time class="hub-date">12:15 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3382,7 +3400,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="TD Garden">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3396,7 +3414,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Lower Mills)">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3410,7 +3428,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Beacon Hill">
   <time class="hub-date">1:15 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3424,7 +3442,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Symphony Hall">
   <time class="hub-date">1:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3438,7 +3456,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Citizens Bank Opera House">
   <time class="hub-date">1:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3452,7 +3470,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Citizens Opera House">
   <time class="hub-date">2:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3466,7 +3484,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (West Roxbury)">
   <time class="hub-date">1:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3480,7 +3498,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Charles Playhouse Theater 2">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3494,7 +3512,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Downtown Boston">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3508,7 +3526,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Common">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3522,7 +3540,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Artisan&#x27;s Asylum">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3536,7 +3554,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3550,7 +3568,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Roslindale)">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3564,7 +3582,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Citizens Bank Opera House">
   <time class="hub-date">2:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3578,7 +3596,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Shaw-Roxbury)">
   <time class="hub-date">2:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3592,7 +3610,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">2:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3606,7 +3624,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="Bright-Landry Hockey Center">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3620,7 +3638,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-27" data-venue="The Tall Ship">
   <time class="hub-date">3:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3635,7 +3653,7 @@
   </div>
 </article>
 <h2 class="hub-day" id="2026-11-28" data-day="2026-11-28">Saturday, November 28</h2>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (West Roxbury)">
   <time class="hub-date">All day</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3649,7 +3667,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Keolis massAdventures">
   <time class="hub-date">8:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3663,7 +3681,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="All Over Massachusetts">
   <time class="hub-date">8:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3677,7 +3695,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Haymarket Boston">
   <time class="hub-date">8:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3691,7 +3709,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Citizens Opera House">
   <time class="hub-date">8:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3705,7 +3723,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Old State House">
   <time class="hub-date">9:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3719,7 +3737,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="101 W Newton St (Boston)">
   <time class="hub-date">9:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3733,7 +3751,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Adams Street)">
   <time class="hub-date">9:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3747,7 +3765,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="SoWa Power Station">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3761,7 +3779,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="The Beehive">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3775,7 +3793,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="American Flatbread">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3789,7 +3807,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="The Anchor">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3803,7 +3821,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Otis House Museum">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3817,7 +3835,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="The Hidden Art Gallery | Daily M- Saturday 10AM | 1PM | 3PM">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3831,7 +3849,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="The Hidden Art Gallery | 12 - 4pm">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3845,7 +3863,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Publico Street Bistro &amp; Garden">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3859,7 +3877,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3873,7 +3891,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Bootleg Special">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3887,7 +3905,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Yellow Door Taqueria">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3901,7 +3919,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Tea Party Museum">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3915,7 +3933,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Petit Robert Bistro">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3929,7 +3947,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="439 TREMONT ST">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3943,7 +3961,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Snowport Holiday Market">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3957,7 +3975,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Forest Hill Road (Boston)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3971,7 +3989,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="M Street Beach (Boston)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3985,7 +4003,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Lower Mills)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -3999,7 +4017,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4013,7 +4031,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Faneuil)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4027,7 +4045,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Charlestown)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4041,7 +4059,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Roslindale)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4055,7 +4073,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Brighton)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4069,7 +4087,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Codman Square)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4083,7 +4101,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Connolly)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4097,7 +4115,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Mass Audubon Boston Nature Center">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4111,7 +4129,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Turtle Books">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4125,7 +4143,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Fenway Community Center">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4139,7 +4157,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Beacon Hill">
   <time class="hub-date">10:15 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4153,7 +4171,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Exact Location Provided at Time of Ticket Purchase">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4167,7 +4185,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Market">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4181,7 +4199,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Hub Town Tours">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4195,7 +4213,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Puppet Showplace Theater">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4209,7 +4227,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Icon Nightclub">
   <time class="hub-date">10:45 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4223,7 +4241,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Dani&#x27;s Queer Bar">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4237,7 +4255,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Club Café">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4251,7 +4269,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Flight Club">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4265,7 +4283,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Lifebloom Candle Bar &amp; Shop">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4279,7 +4297,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="SoWa Artists Guild">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4293,7 +4311,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Market">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4307,7 +4325,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Reunion BBQ">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4321,7 +4339,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Seaport">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4335,7 +4353,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Isabella Stewart Gardner Museum">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4349,7 +4367,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Faneuil)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4363,7 +4381,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4377,7 +4395,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Codman Square)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4391,7 +4409,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Adams Street)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4405,7 +4423,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Central Library in Copley Square)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4419,7 +4437,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Rose Kennedy Greenway">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4433,7 +4451,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Market">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4447,7 +4465,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="SoWa Power Station">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4461,7 +4479,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="High Street Place">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4475,7 +4493,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Dani&#x27;s Queer Bar">
   <time class="hub-date">11:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4489,7 +4507,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Club Café (Napoleon Room)">
   <time class="hub-date">11:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4503,7 +4521,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Boston Public Library (Mattapan)">
   <time class="hub-date">11:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4517,7 +4535,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Reilly Memorial Skating Rink at Cleveland Circle">
   <time class="hub-date">11:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4531,7 +4549,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="Reilly Memorial Skating Rink at Cleveland Circle">
   <time class="hub-date">11:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4545,7 +4563,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-28" data-venue="ICA Boston">
   <time class="hub-date">12:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4560,7 +4578,7 @@
   </div>
 </article>
 <h2 class="hub-day" id="2026-11-29" data-day="2026-11-29">Sunday, November 29</h2>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston Public Library (West Roxbury)">
   <time class="hub-date">All day</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4574,7 +4592,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston, MA">
   <time class="hub-date">7:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4588,7 +4606,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The Phoenix Boston">
   <time class="hub-date">8:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4602,7 +4620,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Citizens Opera House">
   <time class="hub-date">8:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4616,7 +4634,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The English HS (Jamaica Plain)">
   <time class="hub-date">9:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4630,7 +4648,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The English HS (Jamaica Plain)">
   <time class="hub-date">9:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4644,7 +4662,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The Beehive">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4658,7 +4676,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The Sports Museum">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4672,7 +4690,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The Phoenix Boston">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4686,7 +4704,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="224 Boston">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4700,7 +4718,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The Rocks at Harbor Way">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4714,7 +4732,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Flight Club">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4728,7 +4746,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Publico Street Bistro &amp; Garden">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4742,7 +4760,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4756,7 +4774,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Bootleg Special">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4770,7 +4788,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Yellow Door Taqueria">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4784,7 +4802,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston Tea Party Museum">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4798,7 +4816,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Petit Robert Bistro">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4812,7 +4830,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="439 TREMONT ST">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4826,7 +4844,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Artisan&#x27;s Asylum">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4840,7 +4858,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="SoWa Power Station">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4854,7 +4872,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Sullivan&#x27;s Castle Island">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4868,7 +4886,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Snowport Holiday Market">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4882,7 +4900,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston Public Market">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4896,7 +4914,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Museum of Fine Arts (MFA)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4910,7 +4928,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Museum of Fine Arts (MFA)">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4924,7 +4942,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Tony DeMarco statue">
   <time class="hub-date">10:15 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4938,7 +4956,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Jazz Urbane Cafe">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4952,7 +4970,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Outside Park Street Station (boston)">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4966,7 +4984,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Mass Audubon Boston Nature Center">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4980,7 +4998,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston Public Market">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -4994,7 +5012,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Hub Town Tours">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5008,7 +5026,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Puppet Showplace Theater">
   <time class="hub-date">10:30 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5022,7 +5040,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Bell Olmsted Park Apartments, Boston">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5036,7 +5054,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5050,7 +5068,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Dani&#x27;s Queer Bar">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5064,7 +5082,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Club Café">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5078,7 +5096,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Meeting Spot">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5092,7 +5110,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="SoWa Vintage Market">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5106,7 +5124,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Carrie Nation">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5120,7 +5138,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Reunion BBQ">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5134,7 +5152,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston Common Softball Field">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5148,7 +5166,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Seaport">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5162,7 +5180,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Isabella Stewart Gardner Museum">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5176,7 +5194,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="DCR Hatch Shell (Boston)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5190,7 +5208,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Tavern of Tales: Café &amp; Bar (Boston)">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5204,7 +5222,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Emmanuel Church">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5218,7 +5236,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Rose Kennedy Greenway">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5232,7 +5250,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston Public Market">
   <time class="hub-date">11:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5246,7 +5264,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Trinity Church Boston">
   <time class="hub-date">11:15 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5260,7 +5278,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="ICA Boston">
   <time class="hub-date">12:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5274,7 +5292,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Reunion BBQ">
   <time class="hub-date">12:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5288,7 +5306,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Alamo Drafthouse Seaport">
   <time class="hub-date">12:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5302,7 +5320,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Rose Kennedy Greenway">
   <time class="hub-date">12:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5316,7 +5334,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="SoWa Power Station">
   <time class="hub-date">4:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5330,7 +5348,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The Bebop">
   <time class="hub-date">12:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5344,7 +5362,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The Corner Art Room (Brighton)">
   <time class="hub-date">12:30 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5358,7 +5376,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="SoWa Artist Studios">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5372,7 +5390,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston Fiber Company">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5386,7 +5404,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="The Anchor Boston">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5400,7 +5418,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Boston&#x27;s social strategy (and slightly silly) gamers">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5414,7 +5432,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="119 Building (Allston)">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5428,7 +5446,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Arnold Arboretum">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5442,7 +5460,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Citizens Opera House">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5456,7 +5474,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Castle Island Brewing">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
@@ -5470,7 +5488,7 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29">
+<article class="hub-card hub-row" data-city="boston" data-day="2026-11-29" data-venue="Alamo Drafthouse Seaport">
   <time class="hub-date">2:45 PM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
