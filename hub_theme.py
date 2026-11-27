@@ -60,6 +60,23 @@ TOGGLE_CSS = """
   /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
   [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
 """ + """
+  /* Header links: readable pills, the current page filled in the page's accent. Every link gets the same
+     padding and line box so the filled pill sits centred on the row (Markets' pill used to sit high and
+     lopsided because only the active link had padding). Kids, Camps, College and EDM draw their own bars. */
+  body > header .logo { white-space:nowrap; flex-shrink:0; }
+  body > header .hub-nav:not(.kids-nav):not(.camps-nav):not(.col-nav):not(.edm-nav) { align-items:center; gap:2px 0;
+    justify-content:flex-end; }
+  body > header .hub-nav:not(.kids-nav):not(.camps-nav):not(.col-nav):not(.edm-nav) > a {
+    display:inline-flex; align-items:center; padding:6px 10px; border-radius:999px; line-height:1.25;
+    font-size:13.5px; font-weight:550; letter-spacing:.005em; color:var(--muted); text-decoration:none;
+    transition:background-color .15s ease, color .15s ease; }
+  body > header .hub-nav:not(.kids-nav):not(.camps-nav):not(.col-nav):not(.edm-nav) > a:hover {
+    color:var(--fg); background:color-mix(in srgb, var(--nav-accent, var(--accent)) 12%, transparent); }
+  body > header .hub-nav:not(.kids-nav):not(.camps-nav):not(.col-nav):not(.edm-nav) > a.active {
+    color:var(--nav-on-accent, #fff); background:var(--nav-accent, var(--accent)); font-weight:650; }
+  .comedy-hub { --nav-accent:#d9281e; }
+  [data-theme="dark"] .markets-hub { --nav-on-accent:#1a0f0b; }
+""" + """
   /* Phones: the logo and toggle share the top row and the nav is one sideways-scrolling row of chips
      under them. Without this the logo was squeezed into three lines and the nav wrapped 3-6 rows deep. */
   @media (max-width: 760px) {

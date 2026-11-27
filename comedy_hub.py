@@ -161,6 +161,10 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-card-lead {{ display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }}
 .ch-thumb {{ flex: 0 0 88px; width: 88px; height: 64px; border-radius: 8px; overflow: hidden; background: var(--c-surface-2); border: 1px solid var(--c-border); display: block; }}
 .ch-thumb img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+.ch-thumb-ph {{ display: flex; align-items: center; justify-content: center; text-decoration: none;
+  background: radial-gradient(circle at 50% 18%, rgba(255,210,140,0.42), rgba(255,210,140,0) 62%), linear-gradient(160deg, #4a1f1b 0%, #24120f 100%);
+  border-color: rgba(231,44,33,0.28); }}
+.ch-thumb-ph::after {{ content: attr(data-ph); font-size: 26px; line-height: 1; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.55)); }}
 .ch-card-main {{ min-width: 0; flex: 1; }}
 .ch-card-title {{ font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }}
 .ch-card-title a {{ color: var(--c-fg); text-decoration: none; }}
@@ -471,9 +475,14 @@ COMEDY_JS = f"""<script>
   function cardHtml(s) {{
     var st = s.style === 'improv' ? 'Improv' : (s.style === 'openmic' ? 'Open Mic' : 'Stand-Up');
     var tags = (s.pick ? '<span class="ch-tag pick">✨ Editor\\'s Pick</span>' : '') + (s.free ? '<span class="ch-tag free">Free</span>' : '') + '<span class="ch-tag">' + st + '</span>';
+    var ph = s.style === 'improv' ? '🎭' : (s.style === 'openmic' ? '🎙️' : '🎤');
+    var phErr = ' onerror="this.parentNode.classList.add(\\'ch-thumb-ph\\');this.remove()"';
     var thumb = s.image ? (s.url
-      ? '<a class="ch-thumb" href="' + esc(s.url) + '" target="_blank" rel="noopener"><img src="' + esc(s.image) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></a>'
-      : '<span class="ch-thumb"><img src="' + esc(s.image) + '" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>') : '';
+      ? '<a class="ch-thumb" data-ph="' + ph + '" href="' + esc(s.url) + '" target="_blank" rel="noopener"><img src="' + esc(s.image) + '" alt="" loading="lazy"' + phErr + '></a>'
+      : '<span class="ch-thumb" data-ph="' + ph + '"><img src="' + esc(s.image) + '" alt="" loading="lazy"' + phErr + '></span>')
+      : (s.url
+        ? '<a class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" href="' + esc(s.url) + '" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a>'
+        : '<span class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" aria-hidden="true"></span>');
     return (
       '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead">' + thumb + '<div class="ch-card-main">' +
       '<h3 class="ch-card-title">' + (s.url ? '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.title) + '</a>' : esc(s.title)) + '</h3>' +
