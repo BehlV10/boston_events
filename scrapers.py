@@ -5384,13 +5384,13 @@ AMC_THEATRES = (
 _OWN_CALENDAR_CINEMAS = ("coolidge", "brattle", "somerville theatre", "alamo", "capitol theatre",
                          "harvard film archive")
 _CHAIN_ADDRESSES = {
-    "regal fenway": "201 Brookline Ave, Boston, MA 02215",
     "landmark kendall square": "355 Binney St, Cambridge, MA 02142",
     "kendall square cinema": "355 Binney St, Cambridge, MA 02142",
     "showcase superlux": "55 Boylston St, Chestnut Hill, MA 02467",
     "apple cinemas cambridge": "168 Alewife Brook Pkwy, Cambridge, MA 02138",
     "amc boston common": "175 Tremont St, Boston, MA 02111",
     "amc assembly row": "395 Artisan Way, Somerville, MA 02145",
+    "amc south bay": "25 District Ave, Dorchester, MA 02125",
 }
 _CHAIN_SPECIAL_RE = re.compile(r"(?i)\b(fan event|early access|advance screening|sneak|q\s?&\s?a|anniversary|marathon|re-?release)\b")
 
@@ -5503,6 +5503,40 @@ def scrape_gracenote_showtimes(url, ua):
             rows.append({"title": title, "dt": dt, "theatre": theatre, "address": _chain_address(theatre),
                          "url": sh.get("ticketURI") or ""})
     return _fold_chain_showtimes(rows)
+
+
+# Google's showtimes box through SerpApi (SERPAPI_KEY): one search per cinema, twice a week, kept in
+# serpapi_showtimes.json so daily builds reuse it (serpapi_showtimes.py has the schedule and budget
+# guards). Regal Fenway closed in 2023, so there is no Regal inside the city to list.
+SERPAPI_SHOWTIMES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "serpapi_showtimes.json")
+SERPAPI_LOCATION = "Boston, Massachusetts, United States"
+SERPAPI_CINEMAS = (
+    {"name": "AMC Boston Common 19", "address": "175 Tremont St, Boston, MA 02111",
+     "url": "https://www.amctheatres.com/movie-theatres/boston/amc-boston-common-19"},
+    {"name": "AMC Assembly Row 12", "address": "395 Artisan Way, Somerville, MA 02145",
+     "url": "https://www.amctheatres.com/movie-theatres/boston/amc-assembly-row-12"},
+    {"name": "AMC South Bay Center 12", "address": "25 District Ave, Dorchester, MA 02125",
+     "url": "https://www.amctheatres.com/movie-theatres/boston/amc-south-bay-center-12"},
+    {"name": "Landmark Kendall Square Cinema", "address": "355 Binney St, Cambridge, MA 02142",
+     "url": "https://www.landmarktheatres.com/"},
+    {"name": "Showcase SuperLux Chestnut Hill", "address": "55 Boylston St, Chestnut Hill, MA 02467",
+     "url": "https://www.showcasecinemas.com/"},
+    {"name": "Apple Cinemas Cambridge", "address": "168 Alewife Brook Pkwy, Cambridge, MA 02138",
+     "url": "https://www.applecinemas.com/"},
+)
+
+
+def scrape_serpapi_showtimes(url, ua, path=None, now=None):
+    """Chain cinemas from the SerpApi snapshot, refreshing it first when a refresh is due. AMC is
+    left out while the official AMC API source is on, and everything while the Gracenote one is."""
+    import serpapi_showtimes as sst
+    if os.environ.get("GRACENOTE_API_KEY"):
+        return []
+    cinemas = [c for c in SERPAPI_CINEMAS
+               if not (os.environ.get("AMC_VENDOR_KEY") and c["name"].startswith("AMC "))]
+    path = path or SERPAPI_SHOWTIMES_FILE
+    snap = sst.refresh(cinemas, path, SERPAPI_LOCATION, EASTERN, now=now)
+    return _fold_chain_showtimes(sst.snapshot_rows(snap, cinemas, now=now))
 
 
 def _emmanuel_season_urls(url, today):
@@ -15884,6 +15918,8 @@ _ALL_VENUES = [
      "default_category": "film", "requires_env": "AMC_VENDOR_KEY"},
     {"name": "Cinema showtimes (Gracenote)", "url": "https://data.tmsapi.com/v1.1/movies/showings", "ua": UA_CHROME,
      "scraper": scrape_gracenote_showtimes, "default_category": "film", "requires_env": "GRACENOTE_API_KEY"},
+    {"name": "Cinema showtimes (SerpApi)", "url": "https://serpapi.com/showtimes-results", "ua": UA_CHROME,
+     "scraper": scrape_serpapi_showtimes, "default_category": "film", "requires_env": "SERPAPI_KEY"},
     {"name": "Emmanuel Church (Emmanuel Music)", "url": "https://www.emmanuelmusic.org/", "ua": UA_CHROME, "scraper": scrape_emmanuel_music, "default_category": "music"},
     {"name": "Trident Booksellers & Cafe", "url": "https://tridentbookscafe.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
     {"name": "Harvard Book Store", "url": "https://www.harvard.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
