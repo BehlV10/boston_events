@@ -1,6 +1,7 @@
 .env
 .venv/
-.claude/
+.claude/*
+!.claude/skills/
 old_files/
 __pycache__/
 *.pyc

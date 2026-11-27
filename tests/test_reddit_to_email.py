@@ -50,8 +50,22 @@ class RedditToEmail(unittest.TestCase):
         self.assertIn("Just hit reply", self.html)
         self.assertIn("Here's what's on <strong>Monday Nov 30 through Sunday Dec 6</strong>.", self.html)
 
-    def test_links_to_signup_page(self):
-        self.assertIn(f'href="{r2e.SITE_URL}newsletter/"', self.html)
+    def test_header_links_to_highlights_once_and_no_signup_footer(self):
+        self.assertNotIn("newsletter/", self.html)
+        for kw in ({}, {"is_weekend": True}, {"is_weekdays": True}):
+            html = r2e.body_to_html(self.body, **kw)
+            self.assertEqual(html.count(f'href="{r2e.HIGHLIGHTS_URL}"'), 1)
+
+    def test_weather_dates_fall_back_to_the_title_range(self):
+        nov27_29 = ["2026-11-27", "2026-11-28", "2026-11-29"]
+        self.assertEqual(r2e._dates_from_title("NYC weekend roundup: Nov 27–29", ref_year=2026), nov27_29)
+        self.assertEqual(r2e._dates_from_title(
+            "Best things to do in NYC this weekend (Fri Nov 27 – Sun Nov 29), borough by borough", ref_year=2026), nov27_29)
+        self.assertEqual(r2e._dates_from_title("NYC weeknight roundup: Nov 30–Dec 3", ref_year=2026),
+                         ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03"])
+        self.assertEqual(r2e._dates_from_title("Weekend (Dec 31–Jan 2)", ref_year=2026)[-1], "2027-01-02")
+        self.assertEqual(r2e._dates_from_title("Shows on Nov 1–30", ref_year=2026), [])  # not a week
+        self.assertEqual(r2e._dates_from_title("No dates here"), [])
 
     def test_subject_and_preview_come_from_the_post(self):
         subject, preview = r2e.subject_and_preview(self.title, self.body)

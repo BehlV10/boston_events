@@ -3,8 +3,8 @@
 
 The email carries the post's own words: the same picks, links, times, prices and the
 hand-written notes from highlights.json. Only Reddit-only wording changes: the title comment
-becomes the subject line, "add anything I missed below" becomes "reply to this email", and a
-short forward/sign-up line is added at the end. Nothing is written or summarized by a model.
+becomes the subject line and "add anything I missed below" becomes "reply to this email". A
+weather row for the post's days and a link to /highlights/ go on top. Nothing is written or summarized by a model.
 
     python3 scripts/reddit_to_email.py reddit/week-of-2026-11-30.md          # write email/week-of-2026-11-30.html
     python3 scripts/reddit_to_email.py reddit/week-of-2026-11-30.md --copy   # ...and copy the HTML to the clipboard
@@ -29,8 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # --- Per-site settings (the NYC copy of this file differs only here) ---
 NEWSLETTER = "Wicked Boston Events Weekly"
 SITE_URL = "https://www.wickedbostonevents.com/"
-WEEKEND_URL = "https://www.wickedbostonevents.com/weekend/"
-WEEKDAYS_URL = "https://www.wickedbostonevents.com/weekdays/"
+HIGHLIGHTS_URL = "https://www.wickedbostonevents.com/highlights/"
 WEATHER_COORDS = (42.3601, -71.0589)  # Boston, MA
 ACCENT = "#2563eb"
 # ---
@@ -112,9 +111,34 @@ def _extract_dates(body, ref_year=None):
     return sorted(found)[:5]
 
 
-def fetch_weather_strip(body, ref_year=None):
+
+# "Nov 27–29", "Nov 30–Dec 3", "Fri Nov 27 – Sun Nov 29"
+_TITLE_RANGE_RE = re.compile(
+    r"\b([A-Z][a-z]{2})[a-z]*\.?\s+(\d{1,2})\s*[–—-]\s*(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,?\s+)?(?:([A-Z][a-z]{2})[a-z]*\.?\s+)?(\d{1,2})\b"
+)
+
+
+def _dates_from_title(title, ref_year=None):
+    """ISO dates for the range in a title like 'NYC weekend roundup: Nov 27–29' (at most 7 days)."""
+    for mon1, d1, mon2, d2 in _TITLE_RANGE_RE.findall(title or ""):
+        m1, m2 = _MONTHS.get(mon1.lower()), _MONTHS.get((mon2 or mon1).lower())
+        if not (m1 and m2):
+            continue
+        today = date.today()
+        y1 = ref_year or (today.year + 1 if (m1 == 1 and today.month == 12) else today.year)
+        y2 = y1 + 1 if m2 < m1 else y1
+        try:
+            start, end = date(y1, m1, int(d1)), date(y2, m2, int(d2))
+        except ValueError:
+            continue
+        if 0 <= (end - start).days < 7:
+            return [date.fromordinal(start.toordinal() + i).isoformat() for i in range((end - start).days + 1)]
+    return []
+
+
+def fetch_weather_strip(body, ref_year=None, title=""):
     """Fetch Boston daily forecast from Open-Meteo for the days in `body` and render a compact email table."""
-    dates = _extract_dates(body, ref_year=ref_year)
+    dates = _extract_dates(body, ref_year=ref_year) or _dates_from_title(title, ref_year=ref_year)
     if not dates:
         return ""
     lat, lon = WEATHER_COORDS
@@ -130,28 +154,22 @@ def fetch_weather_strip(body, ref_year=None):
         lows = daily.get("temperature_2m_min") or []
     except Exception:
         return ""
-    cells = []
+    parts = []
     want = set(dates)
     for t, code, hi, lo in zip(times, codes, highs, lows):
         if t not in want:
             continue
         d = date.fromisoformat(t)
-        icon, label = _WMO.get(int(code), ("🌡️", ""))
-        day_lbl = d.strftime("%a %b %-d")
-        cells.append(
-            '<td style="padding:10px 8px;text-align:center;border-right:1px solid #e2e8f0;">'
-            f'<div style="font-size:12px;font-weight:700;color:#475569;">{day_lbl}</div>'
-            f'<div style="font-size:16px;font-weight:700;color:#0f172a;margin:2px 0;">{icon} {round(hi)}&deg; / {round(lo)}&deg;</div>'
-            f'<div style="font-size:12px;color:#64748b;">{label}</div>'
-            '</td>'
-        )
-    if not cells:
+        icon, _ = _WMO.get(int(code), ("🌡️", ""))
+        day_lbl = d.strftime("%a")
+        parts.append(f'<span style="white-space:nowrap;"><strong>{day_lbl}</strong> {icon} {round(hi)}&deg;/{round(lo)}&deg;</span>')
+    if not parts:
         return ""
-    cells[-1] = cells[-1].replace("border-right:1px solid #e2e8f0;", "")
     return (
-        '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" '
-        'style="border-collapse:collapse;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin:0 0 18px;">'
-        f'<tr>{"".join(cells)}</tr></table>'
+        '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:10px 14px;'
+        'margin:0 0 16px;font-size:13px;color:#334155;line-height:1.4;text-align:center;">'
+        f'{" &nbsp;&middot;&nbsp; ".join(parts)}'
+        '</div>'
     )
 
 
@@ -170,12 +188,6 @@ H2 = f'style="font-size:17px;margin:24px 0 8px;padding:7px 11px;background:#f1f5
 H3 = 'style="font-size:14px;letter-spacing:0.6px;margin:16px 0 6px;color:#1e3a8a;text-transform:uppercase;"'
 UL = 'style="margin:0 0 12px;padding-left:18px;line-height:1.5;color:#1e293b;"'
 NOTE = 'style="color:#475569;font-size:14px;"'
-FOOTER_BOX = (
-    '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:14px 16px;margin-top:20px;font-size:14px;color:#475569;">'
-    f'Enjoying <strong>{escape(NEWSLETTER)}</strong>? Forward it to a friend &mdash; they can sign up free at '
-    f'<a href="{SITE_URL}newsletter/" style="color:{ACCENT};font-weight:600;text-decoration:none;">{SITE_URL.split("//")[1]}newsletter</a>.'
-    '</div>'
-)
 
 
 def _format_item(text):
@@ -192,11 +204,12 @@ def body_to_html(body, weather_html="", is_weekend=False, is_weekdays=False, kep
     """The Markdown the roundup scripts write: bold-only lines and ##/### as headings, * and -
     bullets with an indented note line (or inline ' — ' note), ---, paragraphs, links, bold and italics."""
     if is_weekend:
-        cta_url, cta_label = WEEKEND_URL, "Read full Weekend Guide &rarr;"
+        cta_label = "See all weekend picks &rarr;"
     elif is_weekdays:
-        cta_url, cta_label = WEEKDAYS_URL, "Read full Weekday Guide &rarr;"
+        cta_label = "See all weekday picks &rarr;"
     else:
-        cta_url, cta_label = SITE_URL, "Browse full live calendar &rarr;"
+        cta_label = "See all picks &rarr;"
+    cta_url = HIGHLIGHTS_URL
     out, in_list = [_header_html(cta_url, cta_label)], False
     if weather_html:
         out.append(weather_html)
@@ -230,15 +243,6 @@ def body_to_html(body, weather_html="", is_weekend=False, is_weekdays=False, kep
             out.append(f'<p style="margin:0 0 12px;line-height:1.5;color:#1e293b;">{_inline(_emailify(stripped))}</p>')
     if in_list:
         out.append("</ul>")
-    if kept is not None and total is not None and kept < total:
-        kind = "Weekend Guide" if is_weekend else ("Weekday Guide" if is_weekdays else "full calendar")
-        out.append(
-            '<div style="background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;padding:12px 15px;margin:18px 0 0;font-size:14px;color:#1e3a8a;">'
-            f'Showing {kept} of {total} picks so this email stays crisp in Gmail &mdash; '
-            f'<a href="{cta_url}" style="color:{ACCENT};font-weight:700;text-decoration:none;">see all {total} picks on the {kind} &rarr;</a>'
-            '</div>'
-        )
-    out.append(FOOTER_BOX)
     return "\n".join(out)
 
 
@@ -344,7 +348,7 @@ def write_email(md_path, out_dir=None, include_weather=True):
     slug_and_title = (os.path.basename(md_path) + " " + title).lower()
     is_weekend = "weekend" in slug_and_title
     is_weekdays = not is_weekend and ("weekday" in slug_and_title or "week-of" in slug_and_title)
-    weather_html = fetch_weather_strip(body) if include_weather else ""
+    weather_html = fetch_weather_strip(body, title=title) if include_weather else ""
     body, kept, total = trim_for_email(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays)
     html = body_to_html(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays, kept=kept, total=total)
     out_dir = out_dir or os.path.join(ROOT, "email")
