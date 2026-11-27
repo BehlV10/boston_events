@@ -26,6 +26,9 @@ jobs:
     env:
       # The submission worker's URL (Settings → Secrets and variables → Actions → Variables).
       EVENT_SUBMISSION_ENDPOINT: ${{ vars.EVENT_SUBMISSION_ENDPOINT }}
+      # Chain cinema showtimes for /film/ (each source is skipped while its secret is unset).
+      AMC_VENDOR_KEY: ${{ secrets.AMC_VENDOR_KEY }}
+      GRACENOTE_API_KEY: ${{ secrets.GRACENOTE_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 

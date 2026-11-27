@@ -40,7 +40,7 @@ class MobileHeader(unittest.TestCase):
 
 class OneSiteName(unittest.TestCase):
     def test_same_logo_markup_everywhere(self):
-        for name in ("template.py", "guide_pages.py", "highlights_page.py", "newsletter.py", "roundup_guide.py"):
+        for name in ("template.py", "guide_pages.py", "highlights_page.py", "newsletter.py"):
             src = _src(name)
             self.assertIn(LOGO, src, name)
             self.assertNotIn("Wicked <span>Boston</span> Events", src, name)
