@@ -15741,7 +15741,7 @@ _ALL_VENUES = [
     {"name": "Boston Lyric Opera", "url": "https://blo.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_rest, "default_category": "music"},
     {"name": "SpeakEasy Stage", "url": "https://speakeasystage.com/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_tribe_rest, "default_category": "theater"},
     {"name": "American Repertory Theater", "url": "https://americanrepertorytheater.org/shows-events/", "ua": UA_CHROME, "scraper": scrape_art, "default_category": "theater"},
-    {"name": "Boston Ballet", "url": "https://cart.bostonballet.org", "ua": UA_CHROME, "scraper": scrape_boston_ballet, "default_category": "dance"},
+    {"name": "Boston Ballet", "url": "https://cart.bostonballet.org", "ua": UA_CHROME, "scraper": scrape_boston_ballet, "default_category": "theater"},
     {"name": "Handel and Haydn Society", "url": "https://cart.handelandhaydn.org", "ua": UA_CHROME, "scraper": scrape_handel_haydn, "default_category": "classical"},
     {"name": "Harvard Film Archive", "url": "https://harvardfilmarchive.org/calendar", "ua": UA_CHROME, "scraper": scrape_harvard_film_archive, "default_category": "film"},
     {"name": "Midnight Runners Boston", "url": "https://www.heylo.com/events/26e9657b-085f-468f-bd45-304b48d68bdb/", "ua": UA_CHROME, "scraper": scrape_midnight_runners, "default_category": "sports"},
