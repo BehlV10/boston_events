@@ -163,6 +163,13 @@ def _pick_html(p):
             f'<div class="pick-meta">{meta}</div>{note}</div></li>')
 
 
+def _editor_picks_note(curated):
+    """' · ✨ 2 editor's picks' after a day's pick count (was a bare '· 2 ✨')."""
+    if not curated:
+        return ""
+    return f" · ✨ {curated} editor's pick" + ("" if curated == 1 else "s")
+
+
 def render_highlights_page(site_url=None, today=None, days=None, runs=None):
     site_url = (site_url or get_site_url()).rstrip("/")
     today = today or datetime.now(EASTERN).date()
@@ -187,7 +194,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
         sections.append(
             f'<section class="day" data-date="{d.isoformat()}"{hidden}>'
             f'<h2><span class="day-name">{d.strftime("%A")}</span> {d.strftime("%B %-d")}'
-            f'<span class="day-count">{len(day["picks"])} picks{f" · {curated} ✨" if curated else ""}</span></h2>'
+            f'<span class="day-count">{len(day["picks"])} picks{_editor_picks_note(curated)}</span></h2>'
             f'{items}</section>')
 
     run_items = "".join(_run_html(x) for x in runs)
@@ -223,7 +230,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
 </head>
 <body>
 <header>
-  <a class="logo" href="../">Wicked <span>Boston</span> Events</a>
+  <a class="logo" href="../"><span>Wicked</span> Boston Events</a>
 {nav}
 </header>
 <main>
@@ -296,7 +303,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
         g.hidden = !g.querySelector('.pick:not([hidden])');
       }});
       var dc = sec.querySelector('.day-count');
-      if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's') + (c ? ' · ' + c + ' ✨' : '');
+      if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's') + (c ? ' · ✨ ' + c + " editor's pick" + (c === 1 ? '' : 's') : '');
       sec.hidden = !inRange || n === 0;
       if (!sec.hidden) {{ shown += n; nd++; }}
     }});

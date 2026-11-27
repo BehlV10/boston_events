@@ -841,7 +841,7 @@ def build_json_ld(events, site_url=None):
             },
             {
                 "@type": "Question",
-                "name": "How often is the Boston Events calendar updated?",
+                "name": "How often is the Wicked Boston Events calendar updated?",
                 "acceptedAnswer": {
                     "@type": "Answer",
                     "text": "The calendar is automatically scraped and synchronized daily directly from official venue box offices, artist calendars, and verified community sources."
@@ -1102,7 +1102,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
         <p>Yes! Check our <a href="comedy/">Comedy Guide</a> for shows at Laugh Boston, The Comedy Studio, and Improv Asylum; browse <a href="#cat=Stage+%26+theater">Stage &amp; Theater</a> for Calderwood Pavilion, Central Square Theater, and Huntington Theatre productions; or explore our <a href="free/">Free Events Guide</a> for museum days, Eventbrite community gatherings, open mics, and markets.</p>
       </div>
       <div class="faq-item">
-        <h4>How does Boston Events differ from commercial ticketing sites?</h4>
+        <h4>How does Wicked Boston Events differ from commercial ticketing sites?</h4>
         <p>Wicked Boston Events is an independent community project. It does not sell tickets, charge fees, or take broker markups. Every listing links directly to the venue's own official box office or community organizer.</p>
       </div>
     </div>
@@ -2655,7 +2655,7 @@ _MARKETS_CSS = """
   .markets-hub header { background: #fbf6ee !important; border-bottom: 1px solid var(--border) !important; }
   .markets-hub .logo { color: #2a1f1a !important; }
   .markets-hub .hub-nav a { color: var(--muted); }
-  .markets-hub .hub-nav a.active { color: #fff; background: var(--accent); }
+  .markets-hub .hub-nav a.active { color: #fff; background: var(--accent); padding: 4px 11px; border-radius: 999px; }
   .markets-hub .hero { border: 0; padding: 0; margin-bottom: 18px; background: #fff; border-radius: 22px;
     overflow: hidden; box-shadow: 0 10px 30px rgba(90, 50, 30, 0.12); text-align: left; }
   .mk-hero-art { display: block; width: 100%; height: 200px; }
@@ -13796,7 +13796,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
   </div>
   <footer>
     {newsletter_signup_html()}
-    <p>Boston Events · Live local music, comedy, arts, outdoors &amp; community events across Greater Boston.</p>
+    <p>Wicked Boston Events · Live local music, comedy, arts, outdoors &amp; community events across Greater Boston.</p>
     <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker. · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="footer-social-link">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
   </footer>
   <!-- Community Event Submission Modal -->
@@ -13829,7 +13829,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     <div class="modal-card" id="submit-modal-card">
       <div class="modal-header">
         <div>
-          <h2 class="modal-title" id="modal-submit-title">Add to Boston Events</h2>
+          <h2 class="modal-title" id="modal-submit-title">Add to Wicked Boston Events</h2>
           <p class="modal-sub" id="modal-submit-sub">Share an event or suggest a new venue / space for automatic tracking.</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-submit-modal" aria-label="Close modal">✕</button>
@@ -16821,7 +16821,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         }});
         if (!items.length) return;
         const nl = String.fromCharCode(10);
-        const planText = `My Boston Events Plan (${{items.length}}):` + nl + items.join(nl);
+        const planText = `My Wicked Boston Events Plan (${{items.length}}):` + nl + items.join(nl);
         try {{
           await navigator.clipboard.writeText(planText);
           const orig = btnCopyPlan.textContent;
@@ -17193,7 +17193,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         if (tabBtnVenue) {{ tabBtnVenue.classList.remove('active'); tabBtnVenue.setAttribute('aria-selected', 'false'); }}
         if (modalViewEvent) modalViewEvent.style.display = 'block';
         if (modalViewVenue) modalViewVenue.style.display = 'none';
-        if (modalSubmitTitle) modalSubmitTitle.textContent = 'Add an Event to Boston Events';
+        if (modalSubmitTitle) modalSubmitTitle.textContent = 'Add an Event to Wicked Boston Events';
         if (modalSubmitSub) modalSubmitSub.textContent = 'Hosting a show, dance, meetup, or know of an event we missed? Submit it below.';
         const evInput = document.getElementById('ev-title');
         if (evInput) setTimeout(() => evInput.focus(), 60);
@@ -17718,7 +17718,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
           }}
         }}
 
-        showVenueFormStatus('🎉 Venue suggestion received! Thank you for helping Boston Events grow.', 'success');
+        showVenueFormStatus('🎉 Venue suggestion received! Thank you for helping Wicked Boston Events grow.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();

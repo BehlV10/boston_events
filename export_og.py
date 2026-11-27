@@ -427,7 +427,7 @@ def generate_all_og_cards(base_dir, events, hubs):
         og_filename = hub.get("og_image") or f"og-{hub_slug}.jpg"
         out_path = os.path.join(base_dir, og_filename)
         filtered = filter_events_for_hub(hub, events)
-        badge = hub.get("og_badge") or hub.get("title", "Boston Events")
+        badge = hub.get("og_badge") or hub.get("title", "Wicked Boston Events")
         title = hub.get("h1") or hub.get("title")
         subtitle = hub.get("subtitle")
 

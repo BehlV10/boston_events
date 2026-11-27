@@ -34,8 +34,9 @@ class SitemapTest(unittest.TestCase):
         rows = dict(re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", xml))
         base = "https://www.wickedbostonevents.com/"
         from guide_pages import guide_paths
+        from roundup_guide import roundup_guide_paths  # /highlights/ + weekend/weekday guides (50059f2)
         self.assertEqual(set(rows), {base, f"{base}boston-event-highlights/", f"{base}newsletter/"} | {f"{base}{slug}/" for slug in T.HUBS}
-                         | {f"{base}{p}" for p in guide_paths()})
+                         | {f"{base}{p}" for p in guide_paths()} | {f"{base}{p}" for p in roundup_guide_paths()})
         self.assertEqual(rows[f"{base}summer-camps/"], "2026-11-07")
         self.assertEqual(rows[f"{base}kids-family-events-boston/"], datetime.now(timezone.utc).date().isoformat())
         self.assertNotIn("roundup", xml)
