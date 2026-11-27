@@ -34,13 +34,14 @@ shared checkout. Then run from the repo root (use `.venv/bin/python` if it exist
 
 It writes the post to `reddit/<mode>-roundup-<first day>.md` and the email to
 `email/<mode>-roundup-<first day>.html` (both folders are git-ignored), and prints the subject, preview
-text, size and how many picks were kept. `scripts/reddit_to_email.py` does the email part:
+text, size, how many picks were kept, and the **HubSpot audience** line (subscription type and list, taken
+from `AUDIENCES` in `scripts/reddit_to_email.py`, which a test pins to the table above). `scripts/reddit_to_email.py` does the email part:
 
 - Picks, links, times, prices and the hand-written notes from `highlights.json` are copied word for
   word; nothing is written by a model. Picks without notes are the first to go if the email is too big.
 - A weather row for each day comes from Open-Meteo (free, no key). If the fetch fails the row is left
   out, so check it's there.
-- One header button, "See all weekend/weekday picks →", links to /highlights/.
+- One centered header button, "See all weekend/weekday picks →", links to /highlights/.
 - The HTML stays under 20KB so Gmail won't clip it after HubSpot adds its tracking.
 
 The script also lists picks that have no note yet. Offer to write notes for the big ones in
@@ -64,14 +65,25 @@ Every write below needs the user's OK first: show what will be created, then wai
    `Boston Weekday Guide (Nov 30-Dec 3, 2026)`. If the result says `CREATION_PENDING`, poll with
    `POLL_EMAIL_CREATION` until you get the `marketingEmailObjectId`.
 3. `UPDATE` the copy: `subject` and `previewText` from the script, plus the **subscription type and list
-   from the table above for this email**. Copies keep the original's audience, so set both every time:
-   a weekday email must never go to the weekend list or the reverse.
+   from the script's "HubSpot audience" line** (`subscriptionTypeId` and `includeListIds: [<list>]`).
+   Copies keep the original's audience, so set both every time, whichever email you copied from: a
+   weekday email must never go to the weekend list or the reverse. If the line says UNKNOWN, ask the
+   user which list it's for before going on.
 4. `GET_CONTENT`, then `EDIT_CONTENT`, resending the whole layout unchanged except for the one rich text
    module (`EmailTextModule`, usually `module-0-0-0`), whose `html` becomes the new email file's contents.
    Keep every section, column and module id and all styles, including the footer module.
-5. `GET_EMAIL_DETAILS` and check subject, preview, subscription type, `includeListIds` and sender. Then
+5. `GET_EMAIL_DETAILS` and check subject, preview and sender, and that `subscriptionTypeId` and
+   `includeListIds` **exactly** match the audience line (no other list, nothing in `exclusionListIds`
+   you didn't put there). If they don't, `UPDATE` again and recheck; never hand over an email whose
+   audience is wrong. Then
    `PREVIEW_CONTENT` and check the text starts with the header, the weather row and the first day.
 
+Also look at the other weekday/weekend emails that are still drafts or scheduled
+(`search_crm_objects` on `MARKETING_EMAIL`, `hs_publish_status` not `PUBLISHED`) and `GET_EMAIL_DETAILS`
+each one: tell the user about any whose audience doesn't match its name (a scheduled email has to be
+cancelled in HubSpot before it can be fixed).
+
 Sending, test sends and scheduling aren't possible through the connector. Give the user the email's
-HubSpot link and suggest a test send to themselves, then scheduling it for the time in the table above.
+HubSpot link and suggest a test send to themselves, then scheduling it for the time in the table above. When scheduling, HubSpot's review panel shows
+"Send to"; it should name the same list as the audience line.
 Note any `readinessWarnings` HubSpot returns.

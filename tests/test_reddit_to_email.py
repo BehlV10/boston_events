@@ -92,6 +92,28 @@ class RedditToEmail(unittest.TestCase):
                 self.assertIn(f"Subject: {subject}", f.read())
 
 
+    def test_each_email_goes_to_its_own_hubspot_audience(self):
+        # A copied HubSpot email keeps the old one's audience, so a weekday email must never pick
+        # up the weekend list (or the reverse). These IDs are what the newsletter-email skill sets.
+        self.assertEqual(r2e.email_mode("reddit/weekday-roundup-2026-11-30.md"), "weekday")
+        self.assertEqual(r2e.email_mode("reddit/weekend-roundup-2026-12-04.md"), "weekend")
+        self.assertEqual(r2e.email_mode("post.md", "Things to do this weekend (Dec 4–6)"), "weekend")
+        self.assertIsNone(r2e.email_mode("post.md", "Holiday markets"))
+        wd, we = r2e.AUDIENCES["weekday"], r2e.AUDIENCES["weekend"]
+        self.assertEqual((wd["subscription_type_id"], wd["list_id"]), (4222755005, 11))
+        self.assertEqual((we["subscription_type_id"], we["list_id"]), (4222755227, 12))
+        self.assertIn("Weekday", wd["name"])
+        self.assertIn("Weekend", we["name"])
+        self.assertIn("subscription type 4222755005, list 11", r2e.audience_line("weekday"))
+        self.assertIn("UNKNOWN", r2e.audience_line(None))
+        with tempfile.TemporaryDirectory() as d:
+            md = os.path.join(d, "weekend-roundup-2026-12-04.md")
+            with open(md, "w", encoding="utf-8") as f:
+                f.write(POST)
+            r2e.write_email(md, out_dir=d, include_weather=False)
+            with open(md[:-3] + ".txt", encoding="utf-8") as f:
+                self.assertIn("subscription type 4222755227, list 12", f.read())
+
 class TrimForEmail(unittest.TestCase):
     def _post(self, n_mon, n_free):
         mon = [f"* **[Mon {i}](https://example.com/m{i})** @ Hall @ 7PM" + ("\n  Note." if i == 0 else "")
