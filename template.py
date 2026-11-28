@@ -4734,7 +4734,8 @@ _COLLEGE_CSS = """
   }
   .col-hero-art {
     width: 100%;
-    height: 190px;
+    height: auto;
+    aspect-ratio: 900 / 200;  /* the whole drawing, badge included, at every width */
     display: block;
     border-radius: 20px;
     margin-bottom: 20px;
@@ -4771,7 +4772,7 @@ _COLLEGE_CSS = """
   .col-hero-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     flex-wrap: wrap;
     gap: 12px;
     margin: 0 0 20px;
@@ -7541,7 +7542,6 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
           <span class="col-stat">🎻 {college_kinds.get("performances", 0)} concerts</span>
           <span class="col-stat">💛 {college_free} free admission</span>
         </div>
-        <a href="../" class="cta-btn">Full calendar →</a>
       </div>
     </div>
   </div>"""
@@ -7560,7 +7560,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         kids_head, kids_css, body_class = "", _fh.FILM_CSS, ' class="film-hub"'
         hero_html, city_chips_html, cards_body = _fh.render_body(
             filtered, city_of=lambda e: _event_city(e, None) or "other", query=hub.get("query", ""),
-            title=hub["title"], subtitle=hub["subtitle"])
+            title="Film, Indie Movies & 35mm", subtitle="")
         cards_html = [cards_body]
         hub_js = _fh.FILM_JS
     elif hub.get("style") == "tech":
