@@ -137,6 +137,11 @@ def _city(e, city_of):
 def group_showings(events, city_of=None):
     """{day: {film_key: {"title", "special", "tags", "desc", "image", "theaters": {theater: {...}}}}}."""
     days = {}
+    # One picture per film, from whichever cinema has one (Alamo's poster also fronts the AMC rows)
+    images = {}
+    for e in events:
+        if str(e.get("image") or "").startswith("http"):
+            images.setdefault(film_key(e.get("name")), e["image"])
     for e in events:
         times = _times(e)
         k = film_key(e.get("name"))
@@ -157,8 +162,8 @@ def group_showings(events, city_of=None):
             desc = re.sub(r"\s+", " ", str(e.get("description") or "")).strip()
             if not film["desc"] and desc and not _NOT_A_BLURB_RE.search(desc):
                 film["desc"] = desc[:220]
-            if not film["image"] and str(e.get("image") or "").startswith("http"):
-                film["image"] = e["image"]
+            if not film["image"]:
+                film["image"] = e["image"] if str(e.get("image") or "").startswith("http") else images.get(k, "")
             row = film["theaters"].setdefault(theater, {"city": city, "times": {}, "special": False, "url": e.get("url")})
             row["special"] = row["special"] or special
             row["times"].setdefault(t.strftime("%H:%M"), (t, e.get("ticket_url") or e.get("url")))
@@ -231,7 +236,9 @@ def render_body(events, city_of=None, query="", title="Movies & Film in Boston",
     sections, tabs = [], []
     for i, d in enumerate(day_keys):
         films = days[d]
-        order = sorted(films.items(), key=lambda kv: (not kv[1]["special"], -len(kv[1]["theaters"]), kv[1]["title"].lower()))
+        # Most showings first (special screenings already lead the page in the carousel)
+        order = sorted(films.items(), key=lambda kv: (-sum(len(r["times"]) for r in kv[1]["theaters"].values()),
+                                                      -len(kv[1]["theaters"]), kv[1]["title"].lower()))
         blocks = []
         for k, f in order:
             films_all.add(k)
@@ -254,8 +261,9 @@ def render_body(events, city_of=None, query="", title="Movies & Film in Boston",
             q = escape(f"{f['title']} {' '.join(f['theaters'])}".lower())
             desc = f'<p class="film-desc">{escape(f["desc"])}</p>' if f["desc"] else ""
             first_url = next(iter(f["theaters"].values()))["url"]
-            poster = (f'<img class="film-poster" src="{escape(f["image"])}" alt="" loading="lazy" onerror="this.remove()">'
-                      if f["image"] else "")
+            poster = (f'<span class="film-poster"><img src="{escape(f["image"])}" alt="" loading="lazy" '
+                      f'onerror="this.parentNode.classList.add(\'film-poster-ph\');this.remove()"></span>'
+                      if f["image"] else '<span class="film-poster film-poster-ph" aria-hidden="true"></span>')
             blocks.append(
                 f'<article class="film-card{" film-special" if f["special"] else ""}" data-q="{q}">{poster}<div class="film-main">'
                 f'<div class="film-head"><h3><a href="{escape(first_url or "#")}" target="_blank" rel="noopener">{escape(f["title"])}</a></h3>{tags}{count}</div>'
@@ -397,10 +405,13 @@ FILM_CSS = """
   .film-th-opt input { accent-color:var(--film-gold); }
   .film-day { display:none; } .film-day.active { display:block; }
   .film-day-title { font-size:18px; margin:6px 0 12px; color:var(--muted); font-weight:600; }
-  .film-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap:12px; align-items:start; }
+  .film-grid { display:grid; grid-template-columns:1fr; gap:10px; align-items:start; }
   .film-card { display:flex; gap:12px; background:var(--card); border:1px solid var(--film-line); border-radius:14px; padding:13px 15px; }
   .film-card.film-special { box-shadow: inset 3px 0 0 var(--film-gold); border-color:color-mix(in srgb, var(--film-gold) 40%, var(--film-line)); }
-  .film-poster { flex:none; width:64px; height:96px; object-fit:cover; border-radius:8px; }
+  .film-poster { flex:none; width:64px; height:96px; border-radius:8px; overflow:hidden; background:var(--film-tag-bg); }
+  .film-poster img { width:100%; height:100%; object-fit:cover; display:block; }
+  .film-poster-ph { display:flex; align-items:center; justify-content:center; }
+  .film-poster-ph::after { content:"🎬"; font-size:24px; opacity:.55; }
   .film-main { min-width:0; flex:1; }
   .film-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 8px; }
   .film-head h3 { margin:0; font-size:16px; line-height:1.3; flex:1 1 100%; }
@@ -415,6 +426,10 @@ FILM_CSS = """
   .film-time { font-size:12.5px; padding:3px 9px; border-radius:7px; border:1px solid var(--film-line); color:var(--fg); text-decoration:none; font-variant-numeric:tabular-nums; }
   .film-time:hover { border-color:var(--film-gold); color:var(--film-gold); }
   .film-time.past { opacity:.35; }
+  @media (min-width:761px) {
+    .film-row { display:grid; grid-template-columns:minmax(200px, 260px) 1fr; align-items:start; gap:6px 14px; }
+    .film-theater { padding-top:3px; }
+  }
   .film-empty, .film-note { color:var(--muted); font-size:13px; } .film-note { margin-top:20px; }
   [hidden] { display:none !important; }
   @media (max-width:600px) { .film-hero { padding:20px 14px; } .film-wrap { padding:0 14px; } .fh-card { flex-basis:200px; }
