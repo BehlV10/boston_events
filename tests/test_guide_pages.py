@@ -33,7 +33,7 @@ class GuidePagesTest(unittest.TestCase):
             self.assertEqual(sorted(os.listdir(root)), ["december", "index.html", "january", "november"])
             main = open(os.path.join(root, "index.html"), encoding="utf-8").read()
             self.assertEqual(main.count("<title>"), 1)
-            self.assertIn("<title>Things to Do in Boston This Week · Wicked Boston Events</title>", main)
+            self.assertIn("<title>Things to Do in Boston: A Visitor&#x27;s Guide · Wicked Boston Events</title>", main)
             self.assertIn('href="https://example.org/things-to-do-boston/"', main)  # canonical
             # each day keeps its top picks, hand picks first
             self.assertEqual(main.count('<li class="pick"'), 7 * gp.WEEK_PER_DAY)
@@ -44,6 +44,20 @@ class GuidePagesTest(unittest.TestCase):
             self.assertIn("Things to Do in Boston in December 2026", dec)
             self.assertIn('href="../../"', dec)  # nav one level deeper
             self.assertIn('href="../january/"', dec)
+
+    def test_visitor_guide_has_contents_and_every_section(self):
+        import visitor_guide as vg
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(gp, "build_highlight_days", side_effect=fake_days):
+                gp.write_guide_pages(tmp, "https://example.org", today=date(2026, 11, 16))
+            main = open(os.path.join(tmp, gp.SLUG, "index.html"), encoding="utf-8").read()
+        self.assertIn('class="vg-toc"', main)
+        for s in vg.GUIDE:
+            self.assertIn(f'href="#{s["id"]}"', main)
+            self.assertIn(f'id="{s["id"]}"', main)
+        self.assertIn('id="this-week"', main)
+        self.assertIn("luckyseat.com", main)
+        self.assertIn("huntingtontheatre.org", main)
 
     def test_guide_paths_for_sitemap(self):
         self.assertEqual(gp.guide_paths(date(2026, 12, 5)), [

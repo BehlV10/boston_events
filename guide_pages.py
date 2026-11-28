@@ -16,6 +16,7 @@ from html import escape
 
 from highlights_page import PAGE_CSS, _pick_html, _run_html, build_highlight_days
 from newsletter import newsletter_signup_html
+import visitor_guide
 import hub_theme
 from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 
@@ -25,40 +26,6 @@ WEEK_PER_DAY = 8          # picks per day on the main guide
 MONTH_PER_DAY = 10        # picks per day on a month page
 MONTH_SLUGS = ["january", "february", "march", "april", "may", "june", "july", "august",
                "september", "october", "november", "december"]
-
-# Evergreen guide: (heading, intro, [(name, link or "", one line)]). Links go to official sites or
-# to our own guides. Only facts that hold year-round; dated things live in the picks above.
-GUIDE = [
-    ("Boston classics", "The first-visit list, and still worth it the tenth time.", [
-        ("Walk the Freedom Trail", "https://www.thefreedomtrail.org/",
-         "A 2.5-mile red line through downtown and the North End past 16 Revolutionary-era sites. Walking it is free."),
-        ("Boston Common & the Public Garden", "",
-         "America's oldest public park and the garden next door, with the Swan Boats in the warmer months."),
-        ("The North End", "",
-         "Boston's Italian neighborhood: bakeries, red-sauce dinners, the Paul Revere House and Old North Church."),
-        ("Fenway Park", "https://www.mlb.com/redsox/ballpark/tours",
-         "Red Sox games run spring through early fall; ballpark tours run year-round."),
-        ("Faneuil Hall & Quincy Market", "", "Food hall, street performers and shopping by the waterfront."),
-        ("Harvard Square & MIT", "../cambridge/",
-         "Across the river in Cambridge: bookstores, Harvard Yard, the MIT campus and a busy music and comedy scene."),
-    ]),
-    ("Museums", "Most run free or discounted nights; our free events page lists them as they come up.", [
-        ("Museum of Fine Arts", "https://www.mfa.org/", "One of the country's great encyclopedic art museums."),
-        ("Isabella Stewart Gardner Museum", "https://www.gardnermuseum.org/",
-         "A Venetian-style palazzo built around a flowering courtyard, just down the Fenway from the MFA."),
-        ("Institute of Contemporary Art", "https://www.icaboston.org/", "Contemporary art on the Seaport waterfront."),
-        ("Museum of Science", "https://www.mos.org/", "Hands-on science, a planetarium and an IMAX dome at the Charles River dam."),
-        ("New England Aquarium", "https://www.neaq.org/", "The giant ocean tank, penguins and harbor seals on Central Wharf."),
-        ("Boston Public Library", "https://www.bpl.org/", "The Copley Square central library is free to visit: Bates Hall, murals and a courtyard."),
-    ]),
-    ("Outdoors", "Green space without leaving the city.", [
-        ("Arnold Arboretum", "https://arboretum.harvard.edu/", "Harvard's 281-acre tree collection in Jamaica Plain, free and open daily."),
-        ("Charles River Esplanade", "", "Riverside paths for walking, running and sunsets along Back Bay."),
-        ("Boston Harbor Islands", "https://www.bostonharborislands.org/", "Seasonal ferries to beaches, forts and campsites in the harbor."),
-        ("Castle Island", "", "A loop walk around Fort Independence in South Boston, with planes landing overhead."),
-        ("Minuteman Bikeway", "", "A rail trail from Alewife in Cambridge out through Arlington and Lexington."),
-    ]),
-]
 
 GUIDE_LINKS = [
     ("../boston-events-today/", "Boston events today & tonight"),
@@ -155,7 +122,7 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
 <link rel="manifest" href="/site.webmanifest">
 {hub_theme.THEME_HEAD_JS}
 <style>
-{PAGE_CSS}{EXTRA_CSS}{hub_theme.TOGGLE_CSS}
+{PAGE_CSS}{EXTRA_CSS}{visitor_guide.CSS}{hub_theme.TOGGLE_CSS}
 </style>
 </head>
 <body>
@@ -176,23 +143,6 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
 """
 
 
-def _guide_html():
-    parts = []
-    def item(name, url, line):
-        if not url:
-            head = escape(name)
-        elif url.startswith(".."):
-            head = f'<a href="{escape(url)}">{escape(name)}</a>'
-        else:
-            head = f'<a href="{escape(url)}" target="_blank" rel="noopener">{escape(name)}</a>'
-        return f'<li><strong>{head}</strong><div class="pick-meta">{escape(line)}</div></li>'
-
-    for heading, intro, rows in GUIDE:
-        lis = "".join(item(*r) for r in rows)
-        parts.append(f'<h2>{escape(heading)}</h2><p>{escape(intro)}</p><ul class="guide-list">{lis}</ul>')
-    return "".join(parts)
-
-
 def _links_html(links, prefix=""):
     return '<ul class="link-grid">' + "".join(
         f'<li><a href="{escape(prefix + href)}">{escape(label)}</a></li>' for href, label in links) + "</ul>"
@@ -200,34 +150,37 @@ def _links_html(links, prefix=""):
 
 def render_main_page(site_url, today, week_days, runs, months):
     path = f"{SLUG}/"
-    title = "Things to Do in Boston This Week"
+    title = "Things to Do in Boston: A Visitor's Guide"
     n = sum(len(_trim(d["picks"], WEEK_PER_DAY)) for d in week_days)
     first, last = week_days[0]["date"], week_days[-1]["date"]
     span = f"{first.strftime('%b %-d')}–{last.strftime('%-d') if last.month == first.month else last.strftime('%b %-d')}"
-    description = (f"The best things to do in Boston, Cambridge & Somerville this week ({span}): {n} picks "
-                   "for concerts, comedy, free events and more, plus a guide to the city's classics, museums and parks.")
-    lede = (f"The best of this week ({escape(span)}) in Boston, Cambridge &amp; Somerville, picked from 300+ local calendars "
-            "and updated every few hours. <strong>✨ Editor's picks</strong> are hand-chosen with a note on why. "
-            "Below the picks is our year-round guide to the city.")
+    description = ("A local's guide to Boston, Cambridge & Somerville: neighborhoods, museums, shows, food, cheap tickets "
+                   f"and passes, getting around and day trips, plus this week's best events ({span}).")
+    lede = ("Everything we'd tell a friend visiting Boston: what to see in each neighborhood, where to eat, which museums "
+            "and shows are worth it, how to get cheap tickets and how to get around. "
+            f"<a href=\"#this-week\">This week's best events</a> ({escape(span)}) are at the end, updated every few hours.")
     month_links = [(f"{m.strftime('%B').lower()}/", f"{m.strftime('%B %Y')}") for m in months]
     runs_html = ""
     if runs:
         runs_html = f'<section class="runs"><h2>Running this week</h2><ul class="run-list">{"".join(_run_html(x) for x in runs)}</ul></section>'
     body = (
-        f'<h2>This week\'s best picks</h2>{_day_sections(week_days, WEEK_PER_DAY)}'
-        f'<p class="more">More each day on the <a href="../boston-event-highlights/">Highlights page</a>, '
-        f'and everything on the <a href="../">full calendar</a>.</p>{runs_html}'
-        f'<section class="guide"><h2>Plan further ahead</h2><p>The best picks month by month.</p>{_links_html(month_links)}'
+        visitor_guide.toc_html(visitor_guide.GUIDE, [("this-week", "This week's best events"), ("ahead", "Plan further ahead"),
+                                                     ("faq", "Common questions")])
+        + visitor_guide.sections_html(visitor_guide.GUIDE)
+        + f'<section class="vg-section" id="this-week"><h2>This week\'s best events</h2>{_day_sections(week_days, WEEK_PER_DAY)}'
+        f'<p class="more">More each day on the <a href="../highlights/">Highlights page</a>, '
+        f'and everything on the <a href="../">full calendar</a>.</p>{runs_html}</section>'
+        f'<section class="guide vg-section" id="ahead"><h2>Plan further ahead</h2><p>The best picks month by month.</p>{_links_html(month_links)}'
         f'<h2 style="margin-top:22px">Browse by day, place or kind</h2>{_links_html(GUIDE_LINKS)}</section>'
-        f'<section class="guide">{_guide_html()}</section>'
-        '<section class="guide faq"><h2>Common questions</h2><dl>'
+        '<section class="guide faq vg-section" id="faq"><h2>Common questions</h2><dl>'
         '<dt>What is there to do in Boston this weekend?</dt><dd>See <a href="../boston-events-this-weekend/">things to do this weekend</a> '
         'for every listing, or the picks above for the short list.</dd>'
         '<dt>What free things are there to do in Boston?</dt><dd>Walking the Freedom Trail, the Public Garden, the Boston Public Library '
         'and the Arnold Arboretum are always free. Free concerts, museum nights and festivals are on our <a href="../free/">free events page</a>.</dd>'
         '<dt>What is there to do in Boston tonight?</dt><dd><a href="../boston-events-today/">Boston events today &amp; tonight</a> '
         'lists everything still to come today, with times and prices.</dd>'
-        '</dl></section>')
+        '</dl></section>'
+        f'<p class="vg-reviewed">Guide last reviewed {visitor_guide.LAST_REVIEWED}. Places and prices change; check before you go.</p>')
     ld = {
         "@context": "https://schema.org",
         "@graph": [
