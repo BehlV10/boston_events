@@ -3986,6 +3986,11 @@ _EDM_HERO_ART = """<svg class="edm-hero-art" viewBox="0 0 900 200" aria-hidden="
   </g>
 </svg>"""
 
+# Rooms where a touring DJ or a big one-off night plays (the EDM page's "Big shows" carousel).
+EDM_BIG_ROOMS = ("roadrunner", "mgm music hall", "big night live", "royale", "house of blues", "td garden",
+                 "agganis", "the grand", "mémoire", "memoire", "paradise rock club", "citizens house of blues",
+                 "leader bank pavilion", "xfinity center", "encore boston")
+
 _EDM_CSS = """
   .edm-hub {
     --bg: #07080f;
@@ -7393,7 +7398,8 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     </div>
   </div>"""
     elif is_edm:
-        kids_head, kids_css, body_class = _EDM_FONTS, _EDM_CSS, ' class="edm-hub"'
+        import feature_carousel as _fc
+        kids_head, kids_css, body_class = _EDM_FONTS, _EDM_CSS + _fc.FC_CSS, ' class="edm-hub"'
         subgenres_html = (
             '<option class="edm-chip active" data-group="genre" data-val="all" value="all">⚡ All Electronic</option>'
             + "".join(f'<option class="edm-chip" data-group="genre" data-val="{k}" value="{k}">{lbl}</option>'
@@ -7439,6 +7445,11 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hub_js = "</div></div>\n" + _EDM_FILTER_JS
         n_cards = len(filtered[:card_limit])
         n_days = len(set(re.findall(r'<h2 class="hub-day" id="([\d-]+)"', "".join(cards_html)))) or 1
+        _today = datetime.now(EASTERN).date()
+        edm_carousel = _fc.render(
+            _fc.pick(filtered, lambda e: e["_time"].astimezone(EASTERN) if isinstance(e.get("_time"), datetime) else None,
+                     lambda v: any(k in v.lower() for k in EDM_BIG_ROOMS), _today),
+            "Big shows · next three weeks", _today)
         hero_html = f"""<div class="hero">
     {_EDM_HERO_ART}
     <div class="edm-hero-copy">
@@ -7448,6 +7459,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         <div class="edm-stats"><span class="edm-stat">⚡ {n_cards} shows &amp; club nights</span><span class="edm-stat">💛 {edm_free_count} free / no cover</span><span class="edm-stat">📍 {len(edm_places)} nightlife stages</span></div>
         <a href="../{hub['query']}" class="cta-btn">Full calendar →</a>
       </div>
+      {edm_carousel}
     </div>
   </div>"""
     elif is_markets and cards_html:
