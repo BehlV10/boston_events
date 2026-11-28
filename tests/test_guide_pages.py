@@ -34,7 +34,7 @@ class GuidePagesTest(unittest.TestCase):
             main = open(os.path.join(root, "index.html"), encoding="utf-8").read()
             self.assertEqual(main.count("<title>"), 1)
             self.assertIn("<title>Things to Do in Boston: A Visitor&#x27;s Guide · Wicked Boston Events</title>", main)
-            self.assertIn('href="https://example.org/things-to-do-boston/"', main)  # canonical
+            self.assertIn('href="https://example.org/things-to-do/"', main)  # canonical
             # each day keeps its top picks, hand picks first
             self.assertEqual(main.count('<li class="pick"'), 7 * gp.WEEK_PER_DAY)
             self.assertIn("Show 16 11", main)
@@ -59,10 +59,24 @@ class GuidePagesTest(unittest.TestCase):
         self.assertIn("luckyseat.com", main)
         self.assertIn("huntingtontheatre.org", main)
 
+    def test_old_address_redirects_to_things_to_do(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.object(gp, "build_highlight_days", side_effect=fake_days):
+                gp.write_guide_pages(tmp, "https://example.org", today=date(2026, 11, 16))
+            main = open(os.path.join(tmp, gp.SLUG, "index.html"), encoding="utf-8").read()
+            old = open(os.path.join(tmp, "things-to-do-boston", "index.html"), encoding="utf-8").read()
+            dec = open(os.path.join(tmp, "things-to-do-boston", "december", "index.html"), encoding="utf-8").read()
+            gone = open(os.path.join(tmp, "things-to-do-boston", "june", "index.html"), encoding="utf-8").read()
+        self.assertIn("<h1>Things to Do</h1>", main)
+        self.assertIn('url=../things-to-do/"', old)
+        self.assertIn('href="https://example.org/things-to-do/"', old)
+        self.assertIn('url=../../things-to-do/december/"', dec)
+        self.assertIn('url=../../things-to-do/"', gone)
+
     def test_guide_paths_for_sitemap(self):
         self.assertEqual(gp.guide_paths(date(2026, 12, 5)), [
-            "things-to-do-boston/", "things-to-do-boston/december/", "things-to-do-boston/january/",
-            "things-to-do-boston/february/"])
+            "things-to-do/", "things-to-do/december/", "things-to-do/january/",
+            "things-to-do/february/"])
 
     def test_highlights_page_has_one_title(self):
         html = hp.render_highlights_page("https://example.org", today=date(2026, 11, 16),
