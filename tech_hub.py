@@ -223,7 +223,7 @@ TECH_JS = f"""<script>
     if (map || typeof L === 'undefined') return;
     var el = document.getElementById('th-map'); if (!el) return;
     map = L.map(el, {{ scrollWheelZoom: false }}).setView([42.362, -71.084], 12);
-    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager/{{z}}/{{x}}/{{y}}{{r}}.png', {{ attribution: '&copy; OSM &copy; CARTO', maxZoom: 18 }}).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{ attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }}).addTo(map);
     layer = L.layerGroup().addTo(map);
   }}
   function updateMap(filtered) {{

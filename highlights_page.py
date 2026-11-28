@@ -255,8 +255,6 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
       <button class="chip" data-city="boston" aria-pressed="false">Boston</button>
       <button class="chip" data-city="cambridge" aria-pressed="false">Cambridge</button>
       <button class="chip" data-city="somerville" aria-pressed="false">Somerville</button>
-      <span class="chip-sep" aria-hidden="true"></span>
-      <button class="chip" id="curated" aria-pressed="false">✨ Editor's picks only</button>
     </div>
     <div class="status" id="status" aria-live="polite">{total} picks over {min(DEFAULT_DAYS, len(days))} days</div>
   </div>
@@ -314,7 +312,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
     if (rs) rs.hidden = runs.every(function (li) {{ return li.hidden; }});
     empty.hidden = shown > 0;
     status.textContent = shown + ' picks over ' + nd + ' day' + (nd === 1 ? '' : 's');
-    var h = 'from=' + a + '&to=' + b + (city !== 'all' ? '&city=' + city : '') + (curatedOnly ? '&picks=1' : '');
+    var h = 'from=' + a + '&to=' + b + (city !== 'all' ? '&city=' + city : '');
     try {{ history.replaceState(null, '', '#' + h); }} catch (e) {{}}
   }}
   document.getElementById('presets').addEventListener('click', function (ev) {{
@@ -326,14 +324,13 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
         setRange(fri < lo ? lo : fri, add(fri, 2));
       }} else setRange(lo, add(lo, +b.dataset.preset - 1));
     }} else if (b.dataset.city) {{ city = b.dataset.city; press('[data-city]', b); apply(); }}
-    else if (b.id === 'curated') {{ curatedOnly = !curatedOnly; b.setAttribute('aria-pressed', String(curatedOnly)); apply(); }}
   }});
   function manual() {{ press('[data-preset]', null); setRange(from.value || lo, to.value || from.value || lo); }}
   from.addEventListener('change', manual); to.addEventListener('change', manual);
   var q = {{}};
   location.hash.slice(1).split('&').forEach(function (kv) {{ var p = kv.split('='); if (p[0]) q[p[0]] = decodeURIComponent(p[1] || ''); }});
   if (q.city && /^(boston|cambridge|somerville)$/.test(q.city)) {{ city = q.city; press('[data-city]', document.querySelector('[data-city="' + city + '"]')); }}
-  if (q.picks === '1') {{ curatedOnly = true; document.getElementById('curated').setAttribute('aria-pressed', 'true'); }}
+  // (old links with &picks=1 just show every pick: the editor's-picks-only filter is gone)
   if (q.from || q.to) {{ press('[data-preset]', null); setRange(q.from || lo, q.to || add(q.from || lo, {DEFAULT_DAYS - 1})); }}
   else setRange(lo, add(lo, {DEFAULT_DAYS - 1}));
 }})();

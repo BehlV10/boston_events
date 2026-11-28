@@ -93,7 +93,8 @@ body.comedy-hub .hub-grid {{ display: block; }}
 .ch-hero-inner {{ max-width: 1260px; margin: 0 auto; }}
 .ch-hero-top {{ text-align: center; margin-bottom: 20px; }}
 .ch-hero h1 {{ font-family: 'Fredoka', system-ui, sans-serif; font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin: 0 0 6px; color: #fff; }}
-.ch-stats {{ font-size: 14px; color: rgba(255,255,255,0.78); margin: 0; }}
+.ch-stats {{ display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: rgba(255,255,255,0.7); margin: 0; }}
+.ch-stats strong {{ color: #fff; font-size: 18px; }}
 .ch-carousel-head {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }}
 .ch-eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }}
 .ch-arrows {{ display: flex; gap: 6px; }}
@@ -364,9 +365,9 @@ def render_body(events):
 
     hero = (
         '<section class="ch-hero"><div class="ch-hero-inner"><div class="ch-hero-top">'
-        '<h1>Find live comedy shows in Boston</h1>'
-        f'<p class="ch-stats">{len(rows):,} upcoming shows · {unique_venues} venues'
-        f'{f" · {feat_count} featured headliners" if feat_count else ""}</p>'
+        '<h1>Comedy Shows</h1>'
+        f'<div class="ch-stats"><span><strong>{len(rows):,}</strong> shows</span><span><strong>{unique_venues}</strong> venues</span>'
+        f'{f"<span><strong>{feat_count}</strong> featured headliners</span>" if feat_count else ""}</div>'
         f'</div>{carousel}</div></section>'
     )
     optgroups = [
@@ -443,7 +444,7 @@ COMEDY_JS = f"""<script>
     if (map || typeof L === 'undefined') return;
     var el = document.getElementById('ch-map'); if (!el) return;
     map = L.map(el, {{ scrollWheelZoom: false }}).setView([42.3601, -71.0589], 12);
-    L.tileLayer('https://{{s}}.basemaps.cartocdn.com/rastertiles/voyager/{{z}}/{{x}}/{{y}}{{r}}.png', {{ attribution: '&copy; OSM &copy; CARTO', maxZoom: 18 }}).addTo(map);
+    L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{ attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors', maxZoom: 19 }}).addTo(map);
     layer = L.layerGroup().addTo(map);
   }}
   function updateMap(filtered) {{
