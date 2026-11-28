@@ -1057,7 +1057,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
 
         <h3 style="margin-top:18px;">🔥 Programmatic Event Guides</h3>
         <ul>
-          <li><a href="things-to-do-boston/">Things to Do in Boston This Week</a></li>
+          <li><a href="things-to-do-boston/">Things to Do in Boston: Visitor's Guide</a></li>
           <li><a href="boston-event-highlights/">Event Highlights: Best Picks Each Day</a></li>
           <li><a href="free-events-boston-this-weekend/">Free Events This Weekend</a></li>
           <li><a href="cambridge-events-tonight/">Cambridge Events Tonight</a></li>
