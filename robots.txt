@@ -2,7 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /roundup/
 
-# Priority Search & AI Answer Engine Crawlers
+# Search & AI answer crawlers: these index pages to cite and link them, so they're allowed.
 User-agent: Googlebot
 Allow: /
 Disallow: /roundup/
@@ -11,7 +11,7 @@ User-agent: Bingbot
 Allow: /
 Disallow: /roundup/
 
-User-agent: GPTBot
+User-agent: OAI-SearchBot
 Allow: /
 Disallow: /roundup/
 
@@ -23,7 +23,15 @@ User-agent: PerplexityBot
 Allow: /
 Disallow: /roundup/
 
-User-agent: ClaudeBot
+User-agent: Perplexity-User
+Allow: /
+Disallow: /roundup/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /roundup/
+
+User-agent: Claude-User
 Allow: /
 Disallow: /roundup/
 
@@ -31,16 +39,37 @@ User-agent: Applebot
 Allow: /
 Disallow: /roundup/
 
-User-agent: Applebot-Extended
-Allow: /
-Disallow: /roundup/
+# AI model-training crawlers: event listings go stale long before a model ships, so opt out.
+# (Also blocked at the Cloudflare firewall; Google-Extended and Applebot-Extended are
+# robots.txt-only opt-outs and don't affect Google Search or Apple search.)
+User-agent: GPTBot
+Disallow: /
 
-User-agent: cohere-ai
-Allow: /
-Disallow: /roundup/
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
 
 User-agent: meta-externalagent
-Allow: /
-Disallow: /roundup/
+Disallow: /
+
+User-agent: cohere-ai
+Disallow: /
+
+User-agent: cohere-training-data-crawler
+Disallow: /
 
 Sitemap: https://www.wickedbostonevents.com/sitemap.xml
