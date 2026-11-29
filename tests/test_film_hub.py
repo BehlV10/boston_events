@@ -42,6 +42,24 @@ class Showtimes(unittest.TestCase):
 
 
 class Carousel(unittest.TestCase):
+    def test_a_film_borrows_its_picture_from_another_cinema(self):
+        day = datetime.now(EASTERN).replace(hour=19, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        evs = [_ev("Wicked", "AMC Boston Common 19", day, film_only=True),
+               _ev("Wicked", "Alamo Drafthouse Seaport", day + timedelta(days=1), film_only=True, image="https://img/w.jpg"),
+               _ev("Obscure", "AMC Boston Common 19", day, film_only=True)]
+        _hero, _filters, body = film_hub.render_body(evs, today=day.date())
+        self.assertIn('src="https://img/w.jpg"', body.split('data-day="')[1])   # the AMC day, too
+        self.assertIn("film-poster-ph", body)                                    # no picture anywhere
+
+    def test_day_list_runs_from_most_showings_to_least(self):
+        day = datetime.now(EASTERN).replace(hour=19, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        many = [day + timedelta(hours=h) for h in (-6, -4, -2, 0)]
+        evs = [_ev("Q&A Night", "Brattle Theatre", day),
+               _ev("Wicked", "AMC Boston Common 19", day, film_only=True,
+                   showtimes=[t.astimezone(timezone.utc).isoformat() for t in many])]
+        _hero, _filters, body = film_hub.render_body(evs, today=day.date())
+        self.assertLess(body.index("Wicked"), body.index("Q&amp;A Night"))
+
     def test_specials_at_cinemas_only_one_card_per_film(self):
         today = datetime.now(EASTERN).date()
         t = datetime.now(EASTERN).replace(hour=20, minute=0, second=0, microsecond=0) + timedelta(days=2)

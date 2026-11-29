@@ -116,7 +116,7 @@ class EdmHubTests(unittest.TestCase):
         self.assertIn('<h2 class="hub-day"', html)
         self.assertIn("edm-city-section", html)
         self.assertIn("edm-city-head", html)
-        cards_body = html[html.index("<main"):]
+        cards_body = html[html.index('class="edm-layout"'):]   # past the hero's big-shows carousel
         self.assertIn("Infra Techno Night", cards_body)
         self.assertIn("House Anthems Boston", cards_body)
         infra_idx = cards_body.index("Infra Techno Night")
