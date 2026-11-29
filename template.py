@@ -14027,6 +14027,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     {newsletter_signup_html()}
     <p>Wicked Boston Events · Live local music, comedy, arts, outdoors &amp; community events across Greater Boston.</p>
     <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker. · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="footer-social-link">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
+    <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="support/">Help &amp; contact</a> · <a href="support/#assistant">Use in Claude or ChatGPT</a></p>
   </footer>
   <!-- Community Event Submission Modal -->
   <div id="schedule-bar" class="schedule-bar" style="display:none;">

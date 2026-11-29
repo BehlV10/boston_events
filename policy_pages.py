@@ -1,0 +1,275 @@
+"""/privacy/, /terms/ and /support/: the policy and help pages, plus the AI-assistant connector docs.
+
+The ChatGPT and Claude app directories need a privacy policy, terms of use and a support page with a
+contact address, and the support page doubles as the connector's documentation. The same file runs on
+NYC Fun Events and Wicked Boston Events; only the settings block differs. Keep what the policy says
+in step with what the sites actually do (see "What we collect") when adding a form or outside service.
+"""
+import os
+from html import escape
+
+# --- Settings (the only part that differs between the NYC and Boston copies) ---
+SITE_NAME = "Wicked Boston Events"
+LOGO_HTML = "<span>Wicked</span> Boston Events"
+SITE_URL = "https://www.wickedbostonevents.com"
+CONTACT_EMAIL = "hello@wickedbostonevents.com"   # Cloudflare Email Routing forwards it to the owner
+AREA = "Boston, Cambridge, Somerville and nearby"
+MCP_URL = "https://mcp.nycfunevents.com/mcp"
+CITY_PARAM = "boston"
+EXAMPLE_PROMPTS = (
+    "What's happening in Cambridge on Saturday?",
+    "Any free live music in Somerville tonight?",
+    "Find family events near Jamaica Plain this weekend.",
+)
+FLYER_UPLOAD = True   # Boston's submission form can read a flyer image with Google's Gemini API
+# --- End of settings ---
+
+EFFECTIVE_DATE = "November 29, 2026"
+PAGES = ("privacy", "terms", "support")
+
+_CSS = """
+  :root { --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#a3a9b8; --accent:#ff7a59; --line:#2a2f3a; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#fafaf7; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#c4452a; --line:#e3e3dc; } }
+  :root[data-theme="light"] { --bg:#fafaf7; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#c4452a; --line:#e3e3dc; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { display:flex; align-items:center; gap:16px; padding:14px 18px; border-bottom:1px solid var(--line); }
+  .logo { color:var(--text); font-weight:800; font-size:1.15rem; text-decoration:none; }
+  .logo span { color:var(--accent); }
+  header nav a { color:var(--muted); text-decoration:none; margin-right:14px; font-size:.95rem; }
+  header nav a[aria-current] { color:var(--text); font-weight:600; }
+  main { max-width:760px; margin:0 auto; padding:20px 18px 48px; }
+  h1 { font-size:2rem; line-height:1.2; margin:16px 0 4px; }
+  h2 { font-size:1.2rem; margin:28px 0 6px; }
+  .updated { color:var(--muted); font-size:.9rem; margin:0 0 18px; }
+  a { color:var(--accent); }
+  code { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:.92em; word-break:break-all; }
+  li { margin:4px 0; }
+  footer { text-align:center; color:var(--muted); font-size:.88rem; padding:20px; border-top:1px solid var(--line); }
+  footer a { color:var(--accent); text-decoration:none; }
+"""
+
+
+def _mail():
+    return f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>'
+
+
+def _privacy_main():
+    flyer = ""
+    if FLYER_UPLOAD:
+        flyer = """
+  <li><strong>Flyer uploads.</strong> If you upload a flyer to fill in the submission form, the image is sent to
+  Google's Gemini API to read the event details, and the details come back to your browser for you to check. We
+  don't keep the image. To limit abuse we count uploads per IP address for 48 hours, and keep a log with a scrambled
+  (hashed) form of the IP address for 30 days.</li>"""
+    return f"""
+  <h1>Privacy Policy</h1>
+  <p class="updated">Effective {EFFECTIVE_DATE}</p>
+  <p>{SITE_NAME} is an independent, ad-free calendar of events in {AREA}. You can use the site without an account,
+  and we try to collect as little as possible. This policy covers the website, the weekly email and the
+  AI-assistant connector at <code>{MCP_URL}</code>.</p>
+
+  <h2>What we collect</h2>
+  <ul>
+  <li><strong>Nothing to browse.</strong> There are no accounts, ads, analytics or tracking scripts, and the
+  calendar doesn't set cookies.</li>
+  <li><strong>Settings on your device.</strong> Your theme, saved categories and venues, starred events
+  (My Schedule) and any events you add are kept in your browser's local storage. They stay on your device and
+  aren't sent to us. Clearing the site's data in your browser removes them.</li>
+  <li><strong>The weekly email.</strong> If you sign up on our newsletter page, your email address and the
+  subscriptions you pick are stored by HubSpot, our email provider, and used only to send that email. Every email
+  has an unsubscribe link. HubSpot's form loads only on the sign-up page and may set its own cookies there.</li>
+  <li><strong>Event and venue submissions.</strong> If you submit an event or suggest a venue, the details you
+  type (title, venue, address, date, time, price, link, description) are published on the site. We don't ask for
+  your name or email address.{" Submissions go through a Cloudflare Worker and a GitHub Actions workflow that adds them to the calendar." if FLYER_UPLOAD else ""}</li>{flyer}
+  <li><strong>Upvotes.</strong> Upvote counts are stored as totals per event, not tied to you.</li>
+  <li><strong>The AI-assistant connector.</strong> When you use {SITE_NAME} from an assistant such as Claude or
+  ChatGPT, the assistant sends us the search you asked for: dates, an area or neighborhood, a category, price
+  limits, keywords, and, only if you ask for events near you, an approximate location. We use it to answer that
+  request and don't store it or link it to you. The connector doesn't see your chats, your account or your files,
+  and its answers contain only public event listings.</li>
+  </ul>
+
+  <h2>Services that handle data for us</h2>
+  <ul>
+  <li><strong>Cloudflare</strong> hosts the site and the connector. Like any web host it processes your IP address
+  and browser details to deliver pages and block abuse, and our Cloudflare logs keep request details and error
+  messages for a few days for debugging. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.</li>
+  <li><strong>Map tiles and the map library</strong> load from OpenStreetMap's tile servers and unpkg.com when you
+  open the map, so those services see your IP address.</li>
+  <li><strong>HubSpot</strong> stores newsletter sign-ups (see <a href="https://legal.hubspot.com/privacy-policy" rel="noopener">HubSpot's privacy policy</a>).</li>
+  {"<li><strong>Google</strong> reads uploaded flyers through the Gemini API (see <a href=\"https://policies.google.com/privacy\" rel=\"noopener\">Google's privacy policy</a>).</li>" if FLYER_UPLOAD else ""}
+  </ul>
+  <p>We don't sell or rent personal information, and we don't share it with anyone except these providers, or when
+  the law requires it.</p>
+
+  <h2>How long we keep it</h2>
+  <ul>
+  <li>Newsletter addresses: until you unsubscribe or ask us to delete yours.</li>
+  <li>Published submissions: while the event is listed; ask us and we'll remove one.</li>
+  <li>Server logs: a few days, under Cloudflare's log retention.</li>
+  {"<li>Flyer abuse limits: 48 hours for upload counts and 30 days for the hashed log.</li>" if FLYER_UPLOAD else ""}
+  </ul>
+
+  <h2>Your choices</h2>
+  <p>You can unsubscribe from the email at any time, clear the site's data in your browser, and ask us to see,
+  correct or delete anything we hold about you by writing to {_mail()}. We'll reply within 30 days.</p>
+
+  <h2>Children</h2>
+  <p>The site is a general-audience events calendar and isn't directed at children under 13. We don't knowingly
+  collect personal information from them; if you think a child has signed up for the email, write to us and we'll
+  delete it.</p>
+
+  <h2>Links to other sites</h2>
+  <p>Event listings link to venues, organizers and ticket sites. Their privacy policies apply once you leave
+  {SITE_NAME}.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes we'll update it here and change the date at the top.</p>
+
+  <h2>Contact</h2>
+  <p>Questions about privacy: {_mail()}.</p>
+"""
+
+
+def _terms_main():
+    return f"""
+  <h1>Terms of Use</h1>
+  <p class="updated">Effective {EFFECTIVE_DATE}</p>
+  <p>By using {SITE_NAME} (the website, the weekly email, the feeds and the AI-assistant connector) you agree to
+  these terms.</p>
+
+  <h2>What the site is</h2>
+  <p>{SITE_NAME} is a free, independent calendar of events in {AREA}. Listings are gathered from the public
+  calendars of venues, organizers and community sources, and from events people submit. We don't sell tickets,
+  aren't affiliated with the venues we list, and don't get paid to list events.</p>
+
+  <h2>Check before you go</h2>
+  <p>Dates, times, prices and availability come from other people's calendars and can change or be wrong. Always
+  confirm with the venue or ticket seller before you go or buy. The service is provided "as is", without warranties
+  of any kind, and we aren't responsible for events, venues or third-party sites we link to.</p>
+
+  <h2>Submissions</h2>
+  <p>If you submit an event or venue, you confirm the details are accurate and that you're allowed to share them,
+  and you let us publish, edit and remove them. Don't submit spam, ads, private events or anything illegal or
+  harmful. We may decline or remove any submission.</p>
+
+  <h2>Using our data, feeds and connector</h2>
+  <p>You're welcome to use the listings, feeds (RSS, iCal, JSON) and connector for personal use and in AI
+  assistants, as long as you link back to the event or to {SITE_NAME}. Please don't overload the service with
+  automated requests, resell the data, or present it as your own. Event descriptions and images belong to their
+  owners.</p>
+
+  <h2>Liability</h2>
+  <p>To the extent the law allows, {SITE_NAME} and its operator aren't liable for any loss or damage arising from
+  your use of the service or reliance on a listing.</p>
+
+  <h2>Changes</h2>
+  <p>We may change these terms or the service at any time. If the terms change we'll update this page and the date
+  at the top.</p>
+
+  <h2>Contact</h2>
+  <p>{_mail()}</p>
+"""
+
+
+def _support_main():
+    prompts = "".join(f"<li>{escape(p)}</li>" for p in EXAMPLE_PROMPTS)
+    return f"""
+  <h1>Help &amp; Contact</h1>
+  <p class="updated">Write to {_mail()} with any question, correction or request. We usually reply within a few
+  days.</p>
+
+  <h2>Fix or remove a listing</h2>
+  <p>Spotted a wrong time, a canceled event, or your own event listed in a way you don't want? Email us the event's
+  link and what's wrong, and we'll fix or remove it. Most listings come from venues' own calendars, so a fix there
+  also reaches us on the next update.</p>
+
+  <h2>Add an event</h2>
+  <p>Use <strong>Add an event</strong> on the <a href="../">calendar</a>, or email us the details.</p>
+
+  <h2>The weekly email</h2>
+  <p>Sign up on the <a href="../newsletter/">newsletter page</a>. Every email has an unsubscribe link.</p>
+
+  <h2 id="assistant">Use {SITE_NAME} in Claude or ChatGPT</h2>
+  <p>Our connector lets AI assistants search the same listings you see here. It's free, read-only and needs no
+  sign-in.</p>
+  <p><strong>Server URL:</strong> <code>{MCP_URL}</code> (MCP, Streamable HTTP)</p>
+  <ul>
+  <li><strong>Claude:</strong> Settings → Connectors → Add custom connector, then paste the URL.</li>
+  <li><strong>ChatGPT:</strong> add it from the ChatGPT app directory once it's listed, or add the URL as a
+  custom app under Settings → Apps.</li>
+  <li><strong>Other MCP clients</strong> (Cursor, VS Code and others): add the URL as a remote MCP server.</li>
+  </ul>
+  <p>Try asking:</p>
+  <ul>{prompts}</ul>
+  <p>What it can do, all read-only:</p>
+  <ul>
+  <li><strong>Search events</strong> by date (today, tonight, this weekend, a date), area, neighborhood, category,
+  free or a maximum price, start time and keywords.</li>
+  <li><strong>Events near a place</strong>: nearest first, from a neighborhood or venue name or a location.</li>
+  <li><strong>Get event</strong>: one full listing.</li>
+  <li><strong>List categories</strong> and <strong>list areas</strong> with event counts for the next three weeks.</li>
+  </ul>
+  <p>Each answer includes the link to the event's own page. Listings cover the next two weeks and refresh at least
+  twice a day. The same server covers both <a href="https://nycfunevents.com">NYC Fun Events</a> (city
+  <code>nyc</code>) and <a href="https://www.wickedbostonevents.com">Wicked Boston Events</a> (city
+  <code>boston</code>). See the <a href="../privacy/">privacy policy</a> for what the connector receives.</p>
+"""
+
+
+_TITLES = {
+    "privacy": ("Privacy Policy", "How {site} handles your information: no accounts, ads or tracking."),
+    "terms": ("Terms of Use", "The terms for using {site}, its feeds and its AI-assistant connector."),
+    "support": ("Help & Contact", "Contact {site}, fix a listing, and use the events connector in Claude or ChatGPT."),
+}
+
+
+def render_policy_page(page, site_url=None):
+    site_url = (site_url or SITE_URL).rstrip("/")
+    title, desc = _TITLES[page]
+    desc = desc.format(site=SITE_NAME)
+    main = {"privacy": _privacy_main, "terms": _terms_main, "support": _support_main}[page]()
+    nav = " ".join(
+        f'<a href="../{p}/"{" aria-current=\"page\"" if p == page else ""}>{escape(_TITLES[p][0])}</a>' for p in PAGES)
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{escape(title)} · {escape(SITE_NAME)}</title>
+<meta name="description" content="{escape(desc)}">
+<link rel="canonical" href="{site_url}/{page}/">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<script>try{{var t=localStorage.getItem('{CITY_PARAM}_events_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}}catch(e){{}}</script>
+<style>{_CSS}</style>
+</head>
+<body>
+<header>
+  <a class="logo" href="../">{LOGO_HTML}</a>
+  <nav>{nav}</nav>
+</header>
+<main>{main}</main>
+<footer><a href="../">{escape(SITE_NAME)}</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../support/">Help &amp; contact</a> · {_mail()}</footer>
+</body>
+</html>
+"""
+
+
+def footer_links_html(prefix=""):
+    """The small Privacy · Terms · Help line for page footers."""
+    return (f'<a href="{prefix}privacy/">Privacy</a> · <a href="{prefix}terms/">Terms</a> · '
+            f'<a href="{prefix}support/">Help &amp; contact</a>')
+
+
+def write_policy_pages(base_dir, site_url=None):
+    written = []
+    for page in PAGES:
+        d = os.path.join(base_dir, page)
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, "index.html")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(render_policy_page(page, site_url))
+        written.append(path)
+    return written
