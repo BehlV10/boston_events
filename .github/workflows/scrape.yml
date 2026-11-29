@@ -106,6 +106,15 @@ jobs:
         continue-on-error: true
         run: python scripts/ping_indexnow.py
 
+      - name: Keep the per-source status for the Notion failure log
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: source-status
+          path: .cache/source_status.json
+          retention-days: 7
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -124,3 +133,27 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Each failing source becomes a "To do" row in the Notion "Scrape Failures" database (linked to
+  # its row in "Scrape Runs"). This never fails the run: the site has already deployed.
+  log-failures:
+    needs: [scrape, deploy]
+    if: always() && needs.scrape.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - uses: actions/download-artifact@v4
+        with:
+          name: source-status
+          path: .cache
+      - name: Log scrape failures to Notion
+        continue-on-error: true
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        run: >
+          python scripts/notion_failure_log.py --site "Wicked Boston Events" --where "GitHub Actions"
+          ${{ needs.deploy.result == 'success' && '--deployed' || '' }}

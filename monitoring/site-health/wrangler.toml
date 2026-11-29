@@ -1,0 +1,17 @@
+# Deploy: npx wrangler deploy   (from this folder)
+# Secrets: npx wrangler secret put NOTION_TOKEN ; npx wrangler secret put RUN_KEY
+name = "site-health"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+workers_dev = true
+
+[triggers]
+crons = ["17 */3 * * *"] # every 3 hours, at :17
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "3c4ed4e7179b4d548cf24746c2b8c790"
+
+[vars]
+NTFY_TOPIC = "wbe-nfe-health-ee729ef383c2"   # subscribe to this topic in the ntfy app
+NOTION_HEALTH_DB = "42656156924f8184988ee8054447f219"

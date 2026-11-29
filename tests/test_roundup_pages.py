@@ -75,7 +75,21 @@ class RoundupPageTest(unittest.TestCase):
             groups = f.read().split("User-agent:")[1:]
         self.assertTrue(groups)
         for g in groups:
-            self.assertIn("Disallow: /roundup/", g, g.split()[0])
+            # Either the roundup pages are disallowed, or the crawler is blocked from the whole site.
+            blocked_entirely = re.search(r"^Disallow: /\s*$", g, re.M)
+            self.assertTrue("Disallow: /roundup/" in g or blocked_entirely, g.split()[0])
+
+    def test_robots_allows_search_crawlers_and_blocks_training_crawlers(self):
+        from urllib.robotparser import RobotFileParser
+        site = "https://www.wickedbostonevents.com"
+        rp = RobotFileParser()
+        with open(os.path.join(ROOT, "robots.txt")) as f:
+            rp.parse(f.read().splitlines())
+        for bot in ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-User", "SomeBrowser"):
+            self.assertTrue(rp.can_fetch(bot, f"{site}/comedy/"), bot)
+            self.assertFalse(rp.can_fetch(bot, f"{site}/roundup/weekend/"), bot)
+        for bot in ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider"):
+            self.assertFalse(rp.can_fetch(bot, f"{site}/comedy/"), bot)
 
     def test_writes_every_page(self):
         with tempfile.TemporaryDirectory() as d, \

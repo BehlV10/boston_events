@@ -342,6 +342,17 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             export_ics_calendar(feed_events, os.path.join(base_dir, "events.ics"), site_url=site_url)
         except Exception as e:
             print(f"Warning: failed to export RSS / ICS feeds: {e}")
+
+        # Machine-readable day files for the MCP connector and the Notion Worker (see export_api)
+        try:
+            from export_api import write_api
+            from template import _event_city
+            from venues_geo import resolve_event_geo
+            written = write_api(base_dir, [e for e in flat_events if not e.get("film_only")], "boston", site_url,
+                                area_fn=lambda e, geo: _event_city(e, None), geo_fn=resolve_event_geo)
+            print(f"wrote API data files: {len(written)} files")
+        except Exception as e:
+            print(f"Warning: failed to write API data files: {e}")
     except Exception as e:
         print(f"Warning: failed to export directory hubs: {e}")
 
