@@ -1529,7 +1529,13 @@ def filter_events_for_hub(hub, events):
         niche = hub["niche_filter"]
         filtered = [e for e in events if _matches_niche(niche, e)]
         if niche == "film":
-            filtered = _collapse_hub_series(filtered, show_dates=3)
+            # Collapse repeating special series, but never the daily showtime rows (film_only):
+            # /film/ groups those per day itself, and the series key (title + the venue's first
+            # word) would fold every AMC into one and keep only each film's first day.
+            filtered = sorted(
+                _collapse_hub_series([e for e in filtered if not e.get("film_only")], show_dates=3)
+                + [e for e in filtered if e.get("film_only")],
+                key=lambda e: e.get("_time") or datetime.min.replace(tzinfo=EASTERN))
         if hub.get("window_days"):
             last_day = datetime.now(EASTERN).date() + timedelta(days=hub["window_days"])
             filtered = [e for e in filtered if (_parse_event_eastern_date(e) or last_day) <= last_day]

@@ -99,7 +99,7 @@ class FilmSubpageTests(unittest.TestCase):
         self.assertFalse(template._matches_niche("film", kids_movie))
         self.assertFalse(template._matches_niche("film", magic_show))
 
-    def test_film_hub_collapses_multiday_runs(self):
+    def test_film_hub_keeps_daily_rows_and_collapses_series(self):
         hub = template.HUBS["film"]
         events = [
             {
@@ -125,9 +125,19 @@ class FilmSubpageTests(unittest.TestCase):
                 "_time": datetime(2026, 11, 27, 13, 0, tzinfo=template.EASTERN),
             },
         ]
+        events += [
+            {"name": "Midnight Movie Club", "venue": "Brattle Theatre", "category": "film",
+             "_time": datetime(2026, 11, 25, 23, 0, tzinfo=template.EASTERN)},
+            {"name": "Midnight Movie Club", "venue": "Brattle Theatre", "category": "film",
+             "_time": datetime(2026, 11, 26, 23, 0, tzinfo=template.EASTERN)},
+        ]
         filtered = template.filter_events_for_hub(hub, events)
-        self.assertEqual(len(filtered), 2)
-        self.assertIn("Also Tue, Nov 24.", filtered[0]["description"])
+        # Daily showtime rows (film_only) stay one per day: /film/ lays them out on its day grid.
+        self.assertEqual([e["name"] for e in filtered if e["name"] == "I Play Rocky"], ["I Play Rocky"] * 2)
+        # A repeating special series still collapses to its next date.
+        clubs = [e for e in filtered if e["name"] == "Midnight Movie Club"]
+        self.assertEqual(len(clubs), 1)
+        self.assertIn("Also Thu, Nov 26.", clubs[0]["description"])
 
     def test_film_only_excluded_from_main_page_and_other_hubs_but_included_on_film(self):
         tomorrow = (datetime.now(template.EASTERN) + timedelta(days=1)).replace(hour=19, minute=0, second=0, microsecond=0)

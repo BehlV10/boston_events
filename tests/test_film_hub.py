@@ -167,3 +167,30 @@ class ChainRowsSurviveDedupe(unittest.TestCase):
         self.assertEqual(kept, [("AMC Assembly Row 12", "The Hunger Games: Sunrise on the Reaping"),
                                 ("AMC Boston Common 19", "The Hunger Games: Sunrise on the Reaping"),
                                 ("AMC Boston Common 19", "Wicked: For Good")])
+
+
+class FilmPageKeepsEveryDayAndCinema(unittest.TestCase):
+    """The series collapse (title + first word of the venue) folded every AMC into one and kept
+    only each film's first day; and today's row was dropped once its first showing had passed."""
+
+    def _row(self, venue, day_offset, hours):
+        base = (datetime.now(EASTERN) + timedelta(days=day_offset)).replace(minute=0, second=0, microsecond=0)
+        times = [(base.replace(hour=h)).astimezone(timezone.utc).isoformat() for h in hours]
+        return {"name": "Club Kid", "venue": venue, "url": f"https://example.com/{venue}", "date": times[0],
+                "showtimes": times, "category": "film", "film_only": True}
+
+    def test_every_amc_on_every_day(self):
+        import server
+        venues = [{"venue": "Cinema showtimes (SerpApi)", "url": "https://serpapi.com/", "events": [
+            self._row(v, d, [13, 19]) for v in ("AMC Boston Common 19", "AMC Assembly Row 12") for d in (1, 2)]}]
+        f = template.filter_events_for_hub(template.HUBS["film"], server._hub_events(venues))
+        self.assertEqual(len(f), 4)
+
+    def test_today_kept_while_a_showing_is_ahead(self):
+        import server
+        now = datetime.now(EASTERN)
+        if now.hour < 3 or now.hour > 21:
+            self.skipTest("needs a past and a future showing today")
+        venues = [{"venue": "Somerville Theatre", "url": "https://example.com/", "events": [
+            self._row("Somerville Theatre", 0, [now.hour - 3, now.hour + 2])]}]
+        self.assertEqual(len(server._hub_events(venues)), 1)

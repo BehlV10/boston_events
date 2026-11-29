@@ -403,9 +403,14 @@ def _hub_events(venues):
     from template import group_by_date
     dated, _, _ = group_by_date(copy.deepcopy(venues))
     cutoff = datetime.now(timezone.utc) - timedelta(hours=1)
-    # Drop timed events that started over an hour ago (all-day ones sit at midnight; keep those)
-    return [e for _, evs in dated for e in evs
-            if not (e.get("_time") and (e["_time"].hour, e["_time"].minute) != (0, 0) and e["_time"] < cutoff)]
+    # Drop timed events that started over an hour ago (all-day ones sit at midnight; keep those).
+    # A day's showtime row for /film/ (film_only) stays while any of its showings is still ahead.
+    def _started(e):
+        if e.get("film_only"):
+            import film_hub
+            return all(t < cutoff for t in film_hub._times(e))
+        return e.get("_time") and (e["_time"].hour, e["_time"].minute) != (0, 0) and e["_time"] < cutoff
+    return [e for _, evs in dated for e in evs if not _started(e)]
 
 
 def run_diagnostics(filter_name=None):
