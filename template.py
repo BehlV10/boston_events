@@ -1057,7 +1057,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
 
         <h3 style="margin-top:18px;">🔥 Programmatic Event Guides</h3>
         <ul>
-          <li><a href="things-to-do-boston/">Things to Do in Boston: Visitor's Guide</a></li>
+          <li><a href="things-to-do/">Things to Do in Boston: Visitor's Guide</a></li>
           <li><a href="boston-event-highlights/">Event Highlights: Best Picks Each Day</a></li>
           <li><a href="free-events-boston-this-weekend/">Free Events This Weekend</a></li>
           <li><a href="cambridge-events-tonight/">Cambridge Events Tonight</a></li>
@@ -6480,7 +6480,7 @@ def _camps_sections(camps):
 
 # The header bar on every guide page links to the same finished pages.
 _MAIN_NAV = (("../", "All Events", None),
-             ("../things-to-do-boston/", "Things to Do", "things-to-do-boston"),
+             ("../things-to-do/", "Things to Do", "things-to-do"),
              ("../boston-event-highlights/", "Highlights", "boston-event-highlights"),
              ("../markets-festivals-boston/", "Markets &amp; Festivals", "markets-festivals-boston"),
              ("../comedy/", "Comedy", "comedy"),

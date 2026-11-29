@@ -1,4 +1,4 @@
-"""The year-round visitor's guide on /things-to-do-boston/: neighborhoods, museums, shows, cheap
+"""The year-round visitor's guide on /things-to-do/: neighborhoods, museums, shows, cheap
 tickets and passes, food, getting around, seasons, day trips and tips, with a table of contents.
 
 The content is written for visitors and new residents. It names long-running places and programs

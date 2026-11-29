@@ -1,7 +1,7 @@
 """Search landing pages for "things to do in Boston":
 
-    /things-to-do-boston/           this week's best picks plus an evergreen guide to the city
-    /things-to-do-boston/<month>/   the best picks for the current month and the next two
+    /things-to-do/                  this week's best picks plus an evergreen guide to the city
+    /things-to-do/<month>/          the best picks for the current month and the next two
 
 Picks come from the Highlights page ranking (highlights_page.build_highlight_days): hand-picked
 events first, then the strongest other listings. Month URLs carry no year so they keep their
@@ -20,7 +20,8 @@ import visitor_guide
 import hub_theme
 from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 
-SLUG = "things-to-do-boston"
+SLUG = "things-to-do"
+OLD_SLUG = "things-to-do-boston"  # the guide's old address; its pages now redirect here
 MONTHS_AHEAD = 3          # the current month and the next two
 WEEK_PER_DAY = 8          # picks per day on the main guide
 MONTH_PER_DAY = 10        # picks per day on a month page
@@ -195,7 +196,7 @@ def render_main_page(site_url, today, week_days, runs, months):
             ]},
         ],
     }
-    return _page(site_url, path, title, description, title, lede, body, ld)
+    return _page(site_url, path, title, description, "Things to Do", lede, body, ld)
 
 
 def render_month_page(site_url, first, days, runs, months):
@@ -232,6 +233,31 @@ def guide_paths(today=None):
     return [f"{SLUG}/"] + [f"{SLUG}/{m.strftime('%B').lower()}/" for m in _month_starts(today)]
 
 
+def _redirect_html(site_url, path, depth):
+    """A page that sends visitors and search engines on to /{path} (GitHub Pages has no server redirects)."""
+    rel = "../" * depth + path
+    return ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex">'
+            "<title>Things to Do in Boston · Wicked Boston Events</title>"
+            f'<link rel="canonical" href="{escape(site_url)}/{path}">'
+            f'<meta http-equiv="refresh" content="0; url={rel}">'
+            f'<script>location.replace("{rel}" + location.hash)</script>'
+            f'</head><body><a href="{rel}">Things to Do in Boston &rarr;</a></body></html>\n')
+
+
+def _write_old_redirects(base_dir, site_url, keep):
+    """/things-to-do-boston/ and its month pages redirect to the same page under /things-to-do/
+    (a month that left the window goes to the main guide)."""
+    old = os.path.join(base_dir, OLD_SLUG)
+    os.makedirs(old, exist_ok=True)
+    with open(os.path.join(old, "index.html"), "w", encoding="utf-8") as f:
+        f.write(_redirect_html(site_url, f"{SLUG}/", 1))
+    for slug in MONTH_SLUGS:
+        os.makedirs(os.path.join(old, slug), exist_ok=True)
+        target = f"{SLUG}/{slug}/" if slug in keep else f"{SLUG}/"
+        with open(os.path.join(old, slug, "index.html"), "w", encoding="utf-8") as f:
+            f.write(_redirect_html(site_url, target, 2))
+
+
 def write_guide_pages(base_dir, site_url=None, today=None):
     site_url = (site_url or get_site_url()).rstrip("/")
     today = today or datetime.now(EASTERN).date()
@@ -262,3 +288,4 @@ def write_guide_pages(base_dir, site_url=None, today=None):
     for slug in MONTH_SLUGS:  # months that left the window
         if slug not in keep and os.path.isdir(os.path.join(root, slug)):
             shutil.rmtree(os.path.join(root, slug))
+    _write_old_redirects(base_dir, site_url, keep)
