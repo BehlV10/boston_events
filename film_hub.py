@@ -228,7 +228,9 @@ def _day_label(d, today):
 
 def render_body(events, city_of=None, query="", title="Movies & Film in Boston", subtitle="", today=None):
     today = today or datetime.now(EASTERN).date()
-    events = events[:CARD_LIMIT]
+    events = [dict(e) for e in events[:CARD_LIMIT]]
+    import film_posters
+    film_posters.fill(events)   # Wikipedia posters for listings without a picture (cached lookups only)
     days = group_showings(events, city_of)
     day_keys = sorted(d for d in days if d >= today)[:MAX_DAYS]
     films_all, theaters_all, n_times, cities = set(), set(), 0, set()
