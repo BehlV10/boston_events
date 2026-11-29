@@ -168,11 +168,15 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - uses: actions/download-artifact@v4
+      # Push runs that reuse the data branch don't scrape, so there's no status file to log.
+      - id: status
+        uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
           name: source-status
           path: .cache
       - name: Log scrape failures to Notion
+        if: steps.status.outcome == 'success'
         continue-on-error: true
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
