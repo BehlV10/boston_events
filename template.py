@@ -8830,6 +8830,14 @@ def _merge_duplicates(events, word_freq=None):
     def _is_different_show(e1, e2):
         if _gender_conflict(e1, e2):
             return True
+        # /film/ showtime rows (one film at one cinema on one day) only match the same film at the
+        # same cinema. Chain rows carry no coordinates (so _far_apart can't separate cinemas), and
+        # every film at a chain cinema links to the same cinema page (so URL matching can't either).
+        if e1.get("film_only") and e2.get("film_only"):
+            def _norm(x):
+                return re.sub(r"[^a-z0-9]+", " ", (x or "").lower()).strip()
+            if _norm(e1.get("venue")) != _norm(e2.get("venue")) or _norm(e1.get("name")) != _norm(e2.get("name")):
+                return True
         t1 = e1.get("_time")
         t2 = e2.get("_time")
         if not t1 and e1.get("date"):
