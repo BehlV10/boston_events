@@ -1,43 +1,6 @@
 User-agent: *
-Allow: /
 Disallow: /roundup/
-
-# Search & AI answer crawlers: these index pages to cite and link them, so they're allowed.
-User-agent: Googlebot
 Allow: /
-Disallow: /roundup/
-
-User-agent: Bingbot
-Allow: /
-Disallow: /roundup/
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /roundup/
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /roundup/
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /roundup/
-
-User-agent: Perplexity-User
-Allow: /
-Disallow: /roundup/
-
-User-agent: Claude-SearchBot
-Allow: /
-Disallow: /roundup/
-
-User-agent: Claude-User
-Allow: /
-Disallow: /roundup/
-
-User-agent: Applebot
-Allow: /
-Disallow: /roundup/
 
 # AI model-training crawlers: event listings go stale long before a model ships, so opt out.
 # (Also blocked at the Cloudflare firewall; Google-Extended and Applebot-Extended are
@@ -71,5 +34,42 @@ Disallow: /
 
 User-agent: cohere-training-data-crawler
 Disallow: /
+
+# Search & AI answer crawlers: these index pages to cite and link them, so they're allowed.
+User-agent: Googlebot
+Disallow: /roundup/
+Allow: /
+
+User-agent: Bingbot
+Disallow: /roundup/
+Allow: /
+
+User-agent: OAI-SearchBot
+Disallow: /roundup/
+Allow: /
+
+User-agent: ChatGPT-User
+Disallow: /roundup/
+Allow: /
+
+User-agent: PerplexityBot
+Disallow: /roundup/
+Allow: /
+
+User-agent: Perplexity-User
+Disallow: /roundup/
+Allow: /
+
+User-agent: Claude-SearchBot
+Disallow: /roundup/
+Allow: /
+
+User-agent: Claude-User
+Disallow: /roundup/
+Allow: /
+
+User-agent: Applebot
+Disallow: /roundup/
+Allow: /
 
 Sitemap: https://www.wickedbostonevents.com/sitemap.xml
