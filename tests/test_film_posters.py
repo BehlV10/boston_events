@@ -44,6 +44,12 @@ class PickPoster(unittest.TestCase):
         self.assertEqual(fp.pick_poster(pages, ["Dune (film)", "Dune"]), "")
         self.assertEqual(fp.pick_poster(pages, ["Twin Peaks"]), "")
 
+    def test_commons_cast_photo_is_not_a_poster(self):
+        actor = page("Bhogi (film)", "2026 Telugu film", img="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Actor.jpg/500px-Actor.jpg")
+        old = page("Eraserhead", "1977 film by David Lynch", img="https://upload.wikimedia.org/wikipedia/commons/4/4f/Eraserhead_poster.jpg")
+        self.assertEqual(fp.pick_poster([actor], ["Bhogi (film)"]), "")
+        self.assertTrue(fp.pick_poster([old], ["Eraserhead"]))
+
     def test_redirected_title_counts_as_asked(self):
         pages = [page("The Polar Express (film)", "2004 film by Robert Zemeckis", asked="Polar Express (film)")]
         self.assertTrue(fp.pick_poster(pages, ["Polar Express (film)"]))

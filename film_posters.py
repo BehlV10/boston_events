@@ -30,6 +30,8 @@ _FILM_DESC_RE = re.compile(r"(?i)\b(?:(?:19|20)\d\d\s+)?(?:[\w-]+\s+){0,4}(?:fil
 _NOT_FILM_RE = re.compile(r"(?i)\b(?:film series|film festival|film director|filmmaker|soundtrack|novel|"
                           r"television|tv series|episode|album|song|band|video game)\b")
 
+_POSTERISH_RE = re.compile(r"(?i)poster|film|movie|affiche|plakat")
+
 _cache = None
 
 
@@ -80,7 +82,12 @@ def pick_poster(pages, asked):
     for t in asked:
         p = by_title.get(_norm(t))
         if p and _is_film(p):
-            return ((p.get("thumbnail") or {}).get("source") or "").split("?")[0]
+            url = ((p.get("thumbnail") or {}).get("source") or "").split("?")[0]
+            # A film's own upload on English Wikipedia is its poster; a shared Commons picture
+            # can be a cast photo, so it counts only when its file name says it's a poster.
+            if "/wikipedia/commons/" in url and not _POSTERISH_RE.search(url.rsplit("/", 1)[-1]):
+                return ""
+            return url
     return ""
 
 
