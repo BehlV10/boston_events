@@ -314,6 +314,13 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write newsletter page: {e}")
 
+        # Privacy, terms and help pages (also the connector docs for the AI app directories)
+        try:
+            from policy_pages import write_policy_pages
+            write_policy_pages(base_dir, site_url)
+        except Exception as e:
+            print(f"Warning: failed to write policy pages: {e}")
+
         # "Things to do in Boston" guide and month pages
         try:
             from guide_pages import write_guide_pages
@@ -378,6 +385,8 @@ def write_sitemap(path, site_url=None):
     rows = [(f"{base}/", today), (f"{base}/boston-event-highlights/", today), (f"{base}/newsletter/", today)]
     rows += [(f"{base}/{p}", today) for p in roundup_guide_paths()]
     rows += [(f"{base}/{p}", today) for p in guide_paths()]
+    from policy_pages import PAGES as policy_paths
+    rows += [(f"{base}/{p}/", today) for p in policy_paths]
     for slug in HUBS:
         # Event pages are rebuilt from fresh events daily; the camps guide changes when camps.json is rechecked
         mod = (_camps_checked_date() if slug == "summer-camps" else None) or today
