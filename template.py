@@ -7563,6 +7563,11 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hub_js = _ch.COMEDY_JS
     elif hub.get("style") == "film":
         import film_hub as _fh
+        import film_posters as _fp
+        try:
+            _fp.refresh(filtered)   # look up posters for new picture-less titles (cached in film_posters.json)
+        except Exception as err:
+            print(f"  Film posters skipped: {err}")
         kids_head, kids_css, body_class = "", _fh.FILM_CSS, ' class="film-hub"'
         hero_html, city_chips_html, cards_body = _fh.render_body(
             filtered, city_of=lambda e: _event_city(e, None) or "other", query=hub.get("query", ""),
