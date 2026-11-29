@@ -115,6 +115,28 @@ jobs:
           path: .cache/source_status.json
           retention-days: 7
 
+      # The domains are served by Cloudflare Pages (project wicked-boston-events). Upload the same built site
+      # there, minus code/tests/repo-only files. Skipped until the CLOUDFLARE_API_TOKEN secret exists
+      # (an API token with "Cloudflare Pages: Edit"; set CLOUDFLARE_ACCOUNT_ID too).
+      - name: Deploy to Cloudflare Pages
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No CLOUDFLARE_API_TOKEN secret; skipping."; exit 0; fi
+          # Don't replace a fresher deploy (e.g. one from the Mac) with an old data snapshot.
+          age_h=$(python -c "import json,datetime as d; g=json.load(open('events.json'))['generated_at']; print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(g)).total_seconds()//3600))")
+          if [ "$age_h" -ge 12 ]; then echo "events.json is ${age_h}h old; not deploying stale data to Cloudflare Pages."; exit 0; fi
+          out="$RUNNER_TEMP/cf-site"; rm -rf "$out"; mkdir -p "$out"
+          rsync -a --exclude='.*' --exclude='*.py' --exclude='*.pyc' --exclude='__pycache__' \
+            --exclude='tests/' --exclude='scripts/' --exclude='connector/' --exclude='notion-worker/' --exclude='monitoring/' \
+            --exclude='cloudflare-worker/' --exclude='node_modules/' --exclude='reddit/' --exclude='CNAME' --exclude='Dockerfile' \
+            --exclude='fly.toml' --exclude='requirements.txt' --exclude='geocode_cache.json' ./ "$out/"
+          # Pages caps a file at 25 MB.
+          python -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); json.dump(d, open(p,'w'), separators=(',',':'))" "$out/events.json"
+          npx --yes wrangler@4 pages deploy "$out" --project-name wicked-boston-events --branch main --commit-dirty=true
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

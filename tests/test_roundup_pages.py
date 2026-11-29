@@ -281,7 +281,8 @@ class WhatsNewAndLinksTest(unittest.TestCase):
         _, main_body = R.build_roundup("weekend")
         self.assertIn(R.BOSTON_POST_PLACEHOLDER, city_body)
         self.assertNotIn(R.BOSTON_POST_PLACEHOLDER, main_body)
-        self.assertNotIn("/cambridge/)", city_body)  # no "All Cambridge events" link
+        # No "All Cambridge events" link to our own page (event links may contain /cambridge/).
+        self.assertNotIn("wickedbostonevents.com/cambridge/", city_body)
 
     def test_link_box_only_on_pages_with_the_placeholder(self):
         body = f"Hi\n\nSee [the post]({R.BOSTON_POST_PLACEHOLDER}).\n"
