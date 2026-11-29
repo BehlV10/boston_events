@@ -142,3 +142,28 @@ class ChainSources(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChainRowsSurviveDedupe(unittest.TestCase):
+    """Chain rows share a cinema page URL across films and carry no coordinates, so the calendar's
+    de-dup used to fold one film into another at the same cinema, and one cinema into another."""
+
+    def test_each_film_at_each_cinema_kept(self):
+        day = (datetime.now(EASTERN) + timedelta(days=2)).replace(hour=12, minute=0, second=0, microsecond=0)
+
+        def row(name, venue, url, minutes=0):
+            t = (day + timedelta(minutes=minutes)).astimezone(timezone.utc).isoformat()
+            return {"name": name, "venue": venue, "url": url, "date": t, "category": "film", "film_only": True}
+
+        common = "https://www.amctheatres.com/movie-theatres/boston/amc-boston-common-19"
+        assembly = "https://www.amctheatres.com/movie-theatres/boston/amc-assembly-row-12"
+        venues = [{"venue": "Cinema showtimes (SerpApi)", "url": "https://serpapi.com/", "events": [
+            row("The Hunger Games: Sunrise on the Reaping", "AMC Boston Common 19", common),
+            row("Wicked: For Good", "AMC Boston Common 19", common, 5),
+            row("The Hunger Games: Sunrise on the Reaping", "AMC Assembly Row 12", assembly, 15),
+        ]}]
+        dated, _, _ = template.group_by_date(venues)
+        kept = sorted((e["venue"], e["name"]) for _, evs in dated for e in evs)
+        self.assertEqual(kept, [("AMC Assembly Row 12", "The Hunger Games: Sunrise on the Reaping"),
+                                ("AMC Boston Common 19", "The Hunger Games: Sunrise on the Reaping"),
+                                ("AMC Boston Common 19", "Wicked: For Good")])
