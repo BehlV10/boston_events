@@ -7368,5 +7368,2543 @@
     "start_date": "2026-11-29",
     "expires": "2026-11-29",
     "from_post": true
+  },
+  {
+    "id": "2026-12-02-twin-peaks-the-return",
+    "match": {
+      "name_contains": "Twin Peaks: The Return",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "The Brattle screens Lynch's 2017 Twin Peaks revival two episodes a night, part of its December David Lynch retrospective.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-02-peter-pan-goes-wrong",
+    "match": {
+      "name_contains": "Peter Pan Goes Wrong",
+      "venue_contains": "Lyric"
+    },
+    "badge": "\ud83c\udfad Theater Pick",
+    "note": "The Play That Goes Wrong team's slapstick Peter Pan, where the flying rigs, the set and the cast all fall apart on cue.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-02-wanda-june",
+    "match": {
+      "name_contains": "Wanda June",
+      "venue_contains": "Calderwood"
+    },
+    "badge": "\ud83c\udfad Theater Pick",
+    "note": "Kurt Vonnegut's dark comedy about a hero-hunter who comes home after eight years to find his wife has moved on, in its last week.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-01-1972",
+    "match": {
+      "name_contains": "1972",
+      "venue_contains": "Farkas"
+    },
+    "badge": "\ud83c\udfad Theater Pick",
+    "note": "Play at the A.R.T.'s intimate Farkas Hall in Harvard Square, in its final week.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-04-mexodus",
+    "match": {
+      "name_contains": "Mexodus",
+      "venue_contains": "Loeb"
+    },
+    "badge": "\ud83c\udfad Musical",
+    "note": "Two-man hip-hop musical, built live with loops and beatboxing, about the little-known Underground Railroad that ran south to Mexico.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-04-cirque-dreams-holidaze",
+    "match": {
+      "name_contains": "Cirque Dreams Holidaze",
+      "venue_contains": "Shubert"
+    },
+    "badge": "\ud83c\udfaa Holiday Show",
+    "note": "Acrobats, aerialists and contortionists in a big, glittery holiday-themed circus revue, for one weekend only.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-08-the-notebook",
+    "match": {
+      "name_contains": "The Notebook",
+      "venue_contains": "Colonial"
+    },
+    "badge": "\ud83c\udfad Musical",
+    "note": "Broadway musical version of the tearjerker love story, with songs by Ingrid Michaelson, on its national tour.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-11-girl-crime",
+    "match": {
+      "name_contains": "Girl Crime",
+      "venue_contains": "Calderwood"
+    },
+    "badge": "\ud83c\udfad Theater Pick",
+    "note": "Play opening at the Calderwood Pavilion in the South End.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-04-dresden-dolls",
+    "match": {
+      "name_contains": "Dresden Dolls",
+      "venue_contains": "Colonial"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "Boston's own punk-cabaret duo Amanda Palmer and Brian Viglione bring their 25th-anniversary tour home to the Colonial for two nights.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-12-urban-nutcracker",
+    "match": {
+      "name_contains": "Urban Nutcracker",
+      "venue_contains": "Shubert"
+    },
+    "badge": "\ud83d\udc83 Dance Pick",
+    "note": "Anthony Williams' Boston-set Nutcracker mixing ballet, hip-hop, tap and flamenco to Tchaikovsky and Ellington; a local holiday tradition.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-05-extraordinary-nutcracker",
+    "match": {
+      "name_contains": "Extraordinary Nutcracker",
+      "venue_contains": "Calderwood"
+    },
+    "badge": "\ud83d\udc83 Dance Pick",
+    "note": "A small-stage, offbeat take on the Nutcracker at the Calderwood.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-11-under-the-covers",
+    "match": {
+      "name_contains": "Under the Covers",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83c\udfb8 Folk Pick",
+    "note": "Mark Erelli, Rose Cousins, Zachariah Hickman and friends play their favorite covers, a long-running Passim holiday tradition that always sells out.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-12-boston-baroque",
+    "match": {
+      "name_contains": "Boston Baroque",
+      "venue_contains": "Jordan Hall"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "Boston Baroque's period-instrument Messiah at Jordan Hall, one of the city's best December Messiahs.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-12-candlelight-carols",
+    "match": {
+      "name_contains": "Candlelight Carols",
+      "venue_contains": "Trinity"
+    },
+    "badge": "\ud83c\udf84 Holiday Classic",
+    "note": "Trinity Church's candlelit carol service with choirs and brass in H.H. Richardson's glowing Copley Square church.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-12-saddest-day",
+    "match": {
+      "name_contains": "Saddest Day",
+      "venue_contains": "Roadrunner"
+    },
+    "badge": "\ud83e\udd18 Metal",
+    "note": "Converge's annual hometown Saddest Day show, a two-day heavy-music blowout at Roadrunner.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-12-black-business-holiday-marketplace",
+    "match": {
+      "name_contains": "Black Business Holiday Marketplace"
+    },
+    "badge": "\ud83d\udecd\ufe0f Holiday Market",
+    "note": "Black-owned makers and brands fill One Brattle Square in Harvard Square for a holiday shopping weekend.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-05-union-square-jingle",
+    "match": {
+      "name_contains": "Union Square Jingle"
+    },
+    "badge": "\ud83c\udf84 Holiday Stroll",
+    "note": "Union Square's holiday weekend: shops open late, sips, music and a stroll around Bow Market.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-11-harvard-square-holiday-fair",
+    "match": {
+      "name_contains": "Harvard Square Holiday Fair"
+    },
+    "badge": "\ud83d\udecd\ufe0f Holiday Market",
+    "note": "The long-running Harvard Square Holiday Fair with dozens of artisans and makers under one roof.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-06-christmas-in-harvard-square",
+    "match": {
+      "name_contains": "Christmas in Harvard Square"
+    },
+    "badge": "\ud83c\udf84 Holiday Classic",
+    "note": "St. Paul's Choir School's annual Christmas concert, with its boy and men's choir in the big Bow Street church.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-11-copley-singers",
+    "match": {
+      "name_contains": "Copley Singers"
+    },
+    "badge": "\ud83c\udfbc Choral Pick",
+    "note": "Christmas concert by the Copley Singers, a Boston choir known for lush seasonal programs.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-06-emmanuel-music-cantata",
+    "match": {
+      "name_contains": "Emmanuel Music Cantata",
+      "venue_contains": "Emmanuel"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "Free Sunday-morning Bach cantata by Emmanuel Music, part of its decades-long cycle of all of Bach's cantatas.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-01-joanne-chang",
+    "match": {
+      "name_contains": "Joanne Chang",
+      "venue_contains": "CitySpace"
+    },
+    "badge": "\ud83d\udcda Author Talk",
+    "note": "Flour Bakery founder and James Beard winner Joanne Chang talks cookies at WBUR CitySpace.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-nate-smith",
+    "match": {
+      "name_contains": "Nate Smith",
+      "venue_contains": "Paradise"
+    },
+    "badge": "\ud83c\udfb7 Jazz Pick",
+    "note": "Drummer-producer Nate Smith brings his Kinfolk groove to the Paradise with Kiefer and Carrtoons.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-jeremy-jordan",
+    "match": {
+      "name_contains": "Jeremy Jordan",
+      "venue_contains": "Colonial"
+    },
+    "badge": "\ud83c\udfad Broadway Star",
+    "note": "Broadway's Jeremy Jordan (Newsies, Bonnie & Clyde) in an evening of songs and stories.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-love-has-come",
+    "match": {
+      "name_contains": "Love Has Come",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83c\udf84 Holiday Show",
+    "note": "Passim's cozy holiday variety show: folk singers, carols and good cheer in the Harvard Square basement.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-venna",
+    "match": {
+      "name_contains": "Venna",
+      "venue_contains": "Sinclair"
+    },
+    "badge": "\ud83c\udfb7 Jazz Pick",
+    "note": "London saxophonist-producer Venna brings his jazz-meets-UK-rap sound to the Sinclair.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-lost-highway",
+    "match": {
+      "name_contains": "Lost Highway",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Lynch's 1997 noir nightmare on the Brattle's big screen, part of its David Lynch retrospective.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-best-years-of-our-lives",
+    "match": {
+      "name_contains": "Best Years of Our Lives",
+      "venue_contains": "Coolidge"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "4K restoration of William Wyler's 1946 Best Picture about three veterans coming home.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-holiday-benefit-variety-show",
+    "match": {
+      "name_contains": "Holiday Benefit Variety Show",
+      "venue_contains": "Burren"
+    },
+    "badge": "\ud83c\udf84 Holiday Show",
+    "note": "The Burren's annual holiday benefit variety show in the Brian O'Donovan Legacy Series: music, comedy and Irish holiday spirit.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-kevin-hartnett",
+    "match": {
+      "name_contains": "Kevin Hartnett",
+      "venue_contains": "Harvard Book Store"
+    },
+    "badge": "\ud83d\udcda Author Talk",
+    "note": "Quanta math writer Kevin Hartnett on his new book at the Harvard Science Center.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-smut-slam",
+    "match": {
+      "name_contains": "Smut Slam",
+      "venue_contains": "Armory"
+    },
+    "badge": "\ud83d\ude02 Storytelling",
+    "note": "Open-mic night of true, funny and frank stories about sex and dating.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-sasha-alex-sloan",
+    "match": {
+      "name_contains": "Sasha Alex Sloan",
+      "venue_contains": "Brighton Music Hall"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Boston-raised singer-songwriter Sasha Alex Sloan, known for her quietly devastating sad-girl pop.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-avalanche",
+    "match": {
+      "name_contains": "Avalanche",
+      "venue_contains": "TD Garden"
+    },
+    "badge": "\ud83c\udfd2 Game Night",
+    "note": "The Bruins host the Colorado Avalanche at TD Garden.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-day-with-out-art",
+    "match": {
+      "name_contains": "Day With(out) Art",
+      "venue_contains": "MFA"
+    },
+    "badge": "\ud83c\udfac World AIDS Day",
+    "note": "The MFA marks World AIDS Day with Visual AIDS' annual Day With(out) Art video program.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-enigma-chamber-opera",
+    "match": {
+      "name_contains": "Enigma Chamber Opera",
+      "venue_contains": "Goethe"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "Enigma Chamber Opera's evening of song at the Goethe-Institut's Back Bay mansion.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-nova-angeletta",
+    "match": {
+      "name_contains": "Nova angeletta"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "Tufts Early Music Ensemble's free program of Renaissance songs, 'An Unexpected Angel.'",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-zitong-wang",
+    "match": {
+      "name_contains": "Zitong Wang",
+      "venue_contains": "Jordan Hall"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "Free piano recital by Zitong Wang at Jordan Hall, from the Institute for Concert Artists.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-01-ally-the-piper",
+    "match": {
+      "name_contains": "Ally The Piper",
+      "venue_contains": "City Winery"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "Rock and pop hits played on bagpipes by a viral piper, a surprisingly fun night out.",
+    "start_date": "2026-12-01",
+    "expires": "2026-12-01"
+  },
+  {
+    "id": "2026-12-02-nikki-glaser",
+    "match": {
+      "name_contains": "Nikki Glaser",
+      "venue_contains": "MGM Music Hall"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "Nikki Glaser, Golden Globes host and roast queen, brings her filthy, fearless stand-up to MGM Music Hall.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-we-are-scientists",
+    "match": {
+      "name_contains": "We Are Scientists",
+      "venue_contains": "Sinclair"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "We Are Scientists celebrate 20 years of 'With Love and Squalor' with the indie-rock favorites played live.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-straight-no-chaser",
+    "match": {
+      "name_contains": "Straight No Chaser",
+      "venue_contains": "Orpheum"
+    },
+    "badge": "\ud83c\udf84 Holiday Show",
+    "note": "The a cappella group's holiday tour, with their famous mashup of the Twelve Days of Christmas.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-genevieve-artadi",
+    "match": {
+      "name_contains": "Genevieve Artadi",
+      "venue_contains": "Brighton Music Hall"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Knower singer Genevieve Artadi with Louis Cole on drums: dreamy, jazzy, wildly virtuosic pop.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-holiday-pops-preview",
+    "match": {
+      "name_contains": "Holiday Pops Preview",
+      "venue_contains": "Symphony"
+    },
+    "badge": "\ud83c\udf84 Holiday Classic",
+    "note": "Preview night of the Boston Pops' holiday season at Symphony Hall.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-symphony-of-lights",
+    "match": {
+      "name_contains": "Symphony of Lights",
+      "venue_contains": "Colonial"
+    },
+    "badge": "\ud83d\udc83 Dance Pick",
+    "note": "Grand Kyiv Ballet's touring Nutcracker, staged with light projections.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-moth-storyslam",
+    "match": {
+      "name_contains": "Moth StorySLAM",
+      "venue_contains": "CitySpace"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "The Moth's open storytelling competition: ten five-minute true stories, theme 'Anything Goes.'",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-irish-christmas-with-john-doyle",
+    "match": {
+      "name_contains": "Irish Christmas with JOHN DOYLE",
+      "venue_contains": "Burren"
+    },
+    "badge": "\u2618\ufe0f Irish Pick",
+    "note": "John Doyle, Cathie Ryan and Mick McAuley's Irish Christmas show, a Burren holiday favorite.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-holiday-music-in-the-courtyard",
+    "match": {
+      "name_contains": "Holiday Music in the Courtyard",
+      "venue_contains": "Gardner"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "Holiday music among the flowers in the Gardner Museum's courtyard, one of the most beautiful rooms in Boston.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-duke-levine",
+    "match": {
+      "name_contains": "Duke Levine",
+      "venue_contains": "Lizard Lounge"
+    },
+    "badge": "\ud83c\udfb8 Local Legend",
+    "note": "Guitar hero Duke Levine and band play the sweet soft-rock and soul of the '70s, two sets.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-time-the-revelator",
+    "match": {
+      "name_contains": "Time (The Revelator)",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83e\ude95 Folk Pick",
+    "note": "Kat Wallace and Steven Manwaring play Gillian Welch's classic album 'Time (The Revelator)' start to finish.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-wild-pink",
+    "match": {
+      "name_contains": "Wild Pink",
+      "venue_contains": "Deep Cuts"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Brooklyn's Wild Pink and their big, warm, heartland-flavored indie rock in Medford's best small room.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-eliza-mclamb",
+    "match": {
+      "name_contains": "Eliza McLamb",
+      "venue_contains": "Armory"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Songwriter and podcaster Eliza McLamb's sharp, literate indie pop, with Lily Konigsberg.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-l-a-confidential",
+    "match": {
+      "name_contains": "L.A. Confidential",
+      "venue_contains": "Coolidge"
+    },
+    "badge": "\ud83c\udfac Noir",
+    "note": "Curtis Hanson's 1997 neo-noir, with a post-film discussion at the Coolidge.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-boston-landing-holiday-tree-lighting",
+    "match": {
+      "name_contains": "Boston Landing Holiday Tree Lighting"
+    },
+    "badge": "\ud83c\udf84 Free Lighting",
+    "note": "Free tree lighting at Boston Landing in Brighton.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-02-tiny-glass-winter",
+    "match": {
+      "name_contains": "Tiny Glass Winter",
+      "venue_contains": "GBH"
+    },
+    "badge": "\ud83c\udfbc Live Show",
+    "note": "A winter's-eve concert taped in GBH's Brighton studios.",
+    "start_date": "2026-12-02",
+    "expires": "2026-12-02"
+  },
+  {
+    "id": "2026-12-03-ted-chiang",
+    "match": {
+      "name_contains": "Ted Chiang",
+      "venue_contains": "MIT"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "Science-fiction master Ted Chiang ('Story of Your Life', basis for 'Arrival') in conversation with MIT president Sally Kornbluth.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-boston-common-tree-lighting",
+    "match": {
+      "name_contains": "Boston Common Tree Lighting"
+    },
+    "badge": "\ud83c\udf84 Free Lighting",
+    "note": "The city's big tree lighting on the Common, with the tree sent each year by Nova Scotia as thanks for Boston's help after the 1917 Halifax explosion.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-beacon-hill-holiday-stroll",
+    "match": {
+      "name_contains": "Beacon Hill Holiday Stroll"
+    },
+    "badge": "\ud83c\udf84 Holiday Stroll",
+    "note": "Charles Street shops open late with carolers, lights and a tree lighting on Beacon Hill.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-christmas-tree-lighting",
+    "match": {
+      "name_contains": "Christmas Tree Lighting",
+      "venue_contains": "Somerville City Hall"
+    },
+    "badge": "\ud83c\udf84 Free Lighting",
+    "note": "Somerville's city tree lighting at City Hall.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-lighting-of-the-commonwealth-avenue-mall",
+    "match": {
+      "name_contains": "Lighting Of The Commonwealth Avenue Mall"
+    },
+    "badge": "\ud83c\udf84 Free Lighting",
+    "note": "The Comm Ave Mall's trees light up in Back Bay, one of Boston's prettiest holiday walks.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-michelle-wolf",
+    "match": {
+      "name_contains": "Michelle Wolf",
+      "venue_contains": "Chevalier"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "Michelle Wolf's sharp, unapologetic stand-up tour 'Best Job in the World.'",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-allman-betts",
+    "match": {
+      "name_contains": "Allman Betts",
+      "venue_contains": "Orpheum"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "Devon Allman and Duane Betts' Allman Brothers revival with guests Robert Randolph and Judith Hill.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-kyle-gordon",
+    "match": {
+      "name_contains": "Kyle Gordon",
+      "venue_contains": "Sinclair"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "Comedian Kyle Gordon of 'Planet of the Bass' brings his parody pop to the Sinclair.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-gary-gulman",
+    "match": {
+      "name_contains": "Gary Gulman",
+      "venue_contains": "Comedy Studio"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "Boston's own Gary Gulman in a small-room benefit set at The Comedy Studio.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-mo-rocca",
+    "match": {
+      "name_contains": "Mo Rocca",
+      "venue_contains": "Museum of Fine Arts"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "CBS Sunday Morning's Mo Rocca on his 'variety pack' approach to living.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-london-elektricity",
+    "match": {
+      "name_contains": "LONDON ELEKTRICITY",
+      "venue_contains": "Phoenix Landing"
+    },
+    "badge": "\ud83c\udfa7 DJ Pick",
+    "note": "UK drum-and-bass pioneer London Elektricity at Central Square's Phoenix Landing.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-honky-tonk-holiday",
+    "match": {
+      "name_contains": "Honky Tonk Holiday",
+      "venue_contains": "Armory"
+    },
+    "badge": "\ud83e\ude95 Holiday Show",
+    "note": "The Talking Hearts' Honky Tonk Holiday: classic country Christmas songs in Somerville.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-connie-kaldor",
+    "match": {
+      "name_contains": "Connie Kaldor",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83e\ude95 Folk Pick",
+    "note": "Canadian folk favorite Connie Kaldor at Passim.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-the-lion-in-winter",
+    "match": {
+      "name_contains": "The Lion in Winter",
+      "venue_contains": "Coolidge"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Hepburn and O'Toole trade royal insults at Christmas court in the 1968 classic.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-lily-seabird",
+    "match": {
+      "name_contains": "Lily Seabird",
+      "venue_contains": "Deep Cuts"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Vermont songwriter Lily Seabird's raw, rootsy indie rock.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-03-golden-gays",
+    "match": {
+      "name_contains": "Golden Gays",
+      "venue_contains": "Dorchester Brewing"
+    },
+    "badge": "\ud83d\udc83 Drag Show",
+    "note": "The Golden Gays' holiday drag show, 'Sophia Got Run Over by a Reindeer.'",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-03"
+  },
+  {
+    "id": "2026-12-04-eric-prydz",
+    "match": {
+      "name_contains": "Eric Prydz",
+      "venue_contains": "Big Night Live"
+    },
+    "badge": "\ud83c\udfa7 DJ Pick",
+    "note": "Swedish progressive-house titan Eric Prydz at Big Night Live.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-light-up-seaport",
+    "match": {
+      "name_contains": "Light Up Seaport"
+    },
+    "badge": "\ud83c\udf84 Free Lighting",
+    "note": "Seaport's free tree lighting party with music on Seaport Common.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-streetlight-manifesto",
+    "match": {
+      "name_contains": "Streetlight Manifesto",
+      "venue_contains": "Roadrunner"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "Ska-punk heroes Streetlight Manifesto in a giant Roadrunner skank pit.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-caspian",
+    "match": {
+      "name_contains": "Caspian",
+      "venue_contains": "Paradise"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "Beverly post-rock band Caspian's hometown holiday show, with Boston's Pile opening.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-tallis-scholars",
+    "match": {
+      "name_contains": "Tallis Scholars",
+      "venue_contains": "St. Paul"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "The great British a cappella ensemble sings Renaissance Marian music in St. Paul's in Harvard Square.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-windborne",
+    "match": {
+      "name_contains": "Windborne",
+      "venue_contains": "Armory"
+    },
+    "badge": "\ud83c\udfbc Folk Pick",
+    "note": "Windborne's four-part harmonies in a program of midwinter folk songs.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-spirited-away",
+    "match": {
+      "name_contains": "Spirited Away",
+      "venue_contains": "Jordan Hall"
+    },
+    "badge": "\ud83c\udfbc Live Score",
+    "note": "Berklee's orchestra plays Joe Hisaishi's Spirited Away music at Jordan Hall.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-holiday-stroll",
+    "match": {
+      "name_contains": "Holiday Stroll",
+      "venue_contains": "North End"
+    },
+    "badge": "\ud83c\udf84 Holiday Stroll",
+    "note": "North End shops and caf\u00e9s open late for a festive holiday stroll.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-frozen-fire-festival",
+    "match": {
+      "name_contains": "Frozen Fire Festival",
+      "venue_contains": "Anchor"
+    },
+    "badge": "\ud83d\udd25 Winter Festival",
+    "note": "Fire pits, ice and lights at the Anchor on the Charlestown waterfront.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-04-messiah-sing",
+    "match": {
+      "name_contains": "Messiah Sing",
+      "venue_contains": "Dunster House"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "Harvard's Dunster House holds its free sing-along Messiah, bring your voice.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-prism",
+    "match": {
+      "name_contains": "PRISM",
+      "venue_contains": "Kresge"
+    },
+    "badge": "\ud83c\udfbc Live Show",
+    "note": "MIT's PRISM concert: ensembles play nonstop all around Kresge Auditorium.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-karina-rykman",
+    "match": {
+      "name_contains": "Karina Rykman",
+      "venue_contains": "Sinclair"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Bassist Karina Rykman's high-energy psych-rock trio.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-parker-quartet",
+    "match": {
+      "name_contains": "Parker Quartet"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "Harvard's resident Parker Quartet in a free Blodgett series concert.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-04-shakespeare",
+    "match": {
+      "name_contains": "Shakespeare",
+      "venue_contains": "Rockwell"
+    },
+    "badge": "\ud83c\udfad Comedy Pick",
+    "note": "One cast member gets genuinely drunk before Romeo & Juliet; the rest of the cast has to cope.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-04-hilary-hawke",
+    "match": {
+      "name_contains": "Hilary Hawke",
+      "venue_contains": "Burren"
+    },
+    "badge": "\ud83e\ude95 Bluegrass",
+    "note": "Clawhammer banjo player Hilary Hawke's band with Stash Wyslouch.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-04"
+  },
+  {
+    "id": "2026-12-05-sara-bareilles",
+    "match": {
+      "name_contains": "Sara Bareilles",
+      "venue_contains": "Agganis"
+    },
+    "badge": "\ud83c\udfa4 Arena Show",
+    "note": "Mix 104.1's holiday show with Sara Bareilles, Matt Nathanson and Phillip Phillips.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-meek-mill",
+    "match": {
+      "name_contains": "Meek Mill",
+      "venue_contains": "MGM Music Hall"
+    },
+    "badge": "\ud83c\udfa4 Big Show",
+    "note": "Philly rapper Meek Mill's Dream Chasers night.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-holiday-drone-show",
+    "match": {
+      "name_contains": "Holiday Drone Show",
+      "venue_contains": "Boston Common"
+    },
+    "badge": "\ud83c\udf84 Free Show",
+    "note": "Free drone light show in the sky over Boston Common.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-a-christmas-carol",
+    "match": {
+      "name_contains": "A Christmas Carol",
+      "venue_contains": "Sanders"
+    },
+    "badge": "\ud83c\udfbc Holiday Show",
+    "note": "The Harvard Choruses tell Dickens' Christmas Carol in music at Sanders Theatre.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-keating",
+    "match": {
+      "name_contains": "Keating",
+      "venue_contains": "Platform"
+    },
+    "badge": "\ud83c\udfbb Cello Pick",
+    "note": "Cellist Zo\u00eb Keating builds lush, looping solo pieces live.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-cyrus-chestnut",
+    "match": {
+      "name_contains": "CYRUS CHESTNUT",
+      "venue_contains": "Scullers"
+    },
+    "badge": "\ud83c\udfb7 Jazz Legend",
+    "note": "Pianist Cyrus Chestnut's gospel-rooted swing at Scullers.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-ga-20",
+    "match": {
+      "name_contains": "GA-20",
+      "venue_contains": "Brighton Music Hall"
+    },
+    "badge": "\ud83c\udfb8 Blues Pick",
+    "note": "Boston's GA-20 and Canadian guitar star Sue Foley's joint holiday blues show.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-tall-heights",
+    "match": {
+      "name_contains": "Tall Heights",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83c\udfb8 Folk Pick",
+    "note": "Boston duo Tall Heights' hometown holiday show.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-q-division",
+    "match": {
+      "name_contains": "Q Division",
+      "venue_contains": "Sonia"
+    },
+    "badge": "\ud83c\udfb8 Local Legend",
+    "note": "Somerville's Q Division Studios celebrates 40 years of recording Boston bands with a party at Sonia.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-jason-palmer",
+    "match": {
+      "name_contains": "Jason Palmer"
+    },
+    "badge": "\ud83c\udfb7 Jazz Pick",
+    "note": "Trumpeter Jason Palmer's quartet, one of Boston's best jazz bands.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-sol-y-canto",
+    "match": {
+      "name_contains": "Sol y Canto",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83c\udf84 Holiday Show",
+    "note": "Sol y Canto's bilingual holiday parranda of Latin American carols.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-holiday-bazaar",
+    "match": {
+      "name_contains": "Holiday Bazaar",
+      "venue_contains": "Cyclorama"
+    },
+    "badge": "\ud83d\udecd\ufe0f Holiday Market",
+    "note": "The Boston Holiday Bazaar fills the South End's domed Cyclorama with local makers.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-christkindlmarkt",
+    "match": {
+      "name_contains": "Christkindlmarkt"
+    },
+    "badge": "\ud83d\udecd\ufe0f Holiday Market",
+    "note": "German Christmas market at the German International School.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-christmas-in-olde-new-england",
+    "match": {
+      "name_contains": "Christmas in Olde/New England"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "Musicians of the Old Post Road play early American and English carols on period instruments.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-alleycvt",
+    "match": {
+      "name_contains": "ALLEYCVT",
+      "venue_contains": "Roadrunner"
+    },
+    "badge": "\ud83c\udfa7 DJ Pick",
+    "note": "Bass producer Alleycvt at Roadrunner.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-new-vaudeville",
+    "match": {
+      "name_contains": "New Vaudeville",
+      "venue_contains": "Burren"
+    },
+    "badge": "\ud83c\udfaa Holiday Show",
+    "note": "Jay Bragg's Christmas in New Vaudeville, an old-time variety show matinee.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-massive-holiday-market",
+    "match": {
+      "name_contains": "Massive Holiday Market"
+    },
+    "badge": "\ud83d\udecd\ufe0f Holiday Market",
+    "note": "100+ vendors plus two beer gardens at Arlington Town Hall.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-05-red-wings",
+    "match": {
+      "name_contains": "Red Wings",
+      "venue_contains": "TD Garden"
+    },
+    "badge": "\ud83c\udfd2 Game Day",
+    "note": "The Bruins host the Detroit Red Wings in an Original Six matinee.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05"
+  },
+  {
+    "id": "2026-12-06-holiday-stroll",
+    "match": {
+      "name_contains": "Holiday Stroll",
+      "venue_contains": "Newbury"
+    },
+    "badge": "\ud83c\udf84 Holiday Stroll",
+    "note": "Newbury Street goes car-free for its holiday stroll, with shops, music and treats.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-messiah",
+    "match": {
+      "name_contains": "Messiah",
+      "venue_contains": "Trinity Church"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "Handel's Messiah at Trinity Church in Copley Square.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-love-actually",
+    "match": {
+      "name_contains": "Love Actually",
+      "venue_contains": "Colonial"
+    },
+    "badge": "\ud83c\udfac Holiday Show",
+    "note": "Love Actually on the big screen with its score played live.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-brett-goldstein",
+    "match": {
+      "name_contains": "Brett Goldstein",
+      "venue_contains": "Wang"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "Ted Lasso's Roy Kent, Brett Goldstein, brings his stand-up to the Wang Theatre.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-engelbert-humperdinck",
+    "match": {
+      "name_contains": "Engelbert Humperdinck",
+      "venue_contains": "Chevalier"
+    },
+    "badge": "\ud83c\udfa4 Legend",
+    "note": "The 'Release Me' crooner Engelbert Humperdinck in Medford.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-jim-james",
+    "match": {
+      "name_contains": "Jim James",
+      "venue_contains": "Wilbur"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "My Morning Jacket's Jim James solo at the Wilbur.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-static-dress",
+    "match": {
+      "name_contains": "Static Dress",
+      "venue_contains": "Sinclair"
+    },
+    "badge": "\ud83e\udd18 Metal",
+    "note": "UK post-hardcore band Static Dress.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-yuliy-kim",
+    "match": {
+      "name_contains": "Yuliy Kim",
+      "venue_contains": "Regent"
+    },
+    "badge": "\ud83c\udfa4 Legend",
+    "note": "Russian bard Yuliy Kim's 90th birthday gala concert.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-sing-we-noel",
+    "match": {
+      "name_contains": "Sing We Noel",
+      "venue_contains": "Old South"
+    },
+    "badge": "\ud83c\udfbc Choral Pick",
+    "note": "Christmas music from England and early America in Old South's Gordon Chapel.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-boston-cecilia",
+    "match": {
+      "name_contains": "Boston Cecilia"
+    },
+    "badge": "\ud83c\udfbc Choral Pick",
+    "note": "The Boston Cecilia choir's seasonal 'Singing Together' concert.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-tiger-moan",
+    "match": {
+      "name_contains": "Tiger Moan",
+      "venue_contains": "Burren"
+    },
+    "badge": "\ud83c\udfb7 Blues Pick",
+    "note": "Tiger Moan's First Sunday Blues at the Burren's back room.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-advance-base",
+    "match": {
+      "name_contains": "Advance Base",
+      "venue_contains": "Deep Cuts"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Owen Ashworth's Advance Base: hushed, story-driven keyboard songs.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-charming-disaster",
+    "match": {
+      "name_contains": "Charming Disaster",
+      "venue_contains": "Cantab"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Goth-folk duo Charming Disaster with Vudu Sister.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-mulholland-drive",
+    "match": {
+      "name_contains": "Mulholland Drive",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Lynch's Hollywood dream-puzzle Mulholland Drive on the Brattle's big screen.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-herb-pomeroy",
+    "match": {
+      "name_contains": "Herb Pomeroy",
+      "venue_contains": "MIT"
+    },
+    "badge": "\ud83c\udfb7 Jazz Pick",
+    "note": "MIT Vocal Jazz's annual Herb Pomeroy memorial concert.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-velitas",
+    "match": {
+      "name_contains": "Velitas",
+      "venue_contains": "Roundhead"
+    },
+    "badge": "\ud83d\udd6f\ufe0f Culture Pick",
+    "note": "Colombia's D\u00eda de las Velitas candle-lighting celebration.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-patriots-vs-buffalo",
+    "match": {
+      "name_contains": "Patriots vs. Buffalo",
+      "venue_contains": "Gillette"
+    },
+    "badge": "\ud83c\udfc8 Game Day",
+    "note": "Patriots vs. Bills, a big AFC East showdown at Gillette.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-06-bida-contra",
+    "match": {
+      "name_contains": "BIDA Contra"
+    },
+    "badge": "\ud83d\udc83 Dance Pick",
+    "note": "BIDA's friendly contra dance with live band and caller; beginners welcome.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06"
+  },
+  {
+    "id": "2026-12-07-acoustic-christmas",
+    "match": {
+      "name_contains": "Acoustic Christmas",
+      "venue_contains": "Roadrunner"
+    },
+    "badge": "\ud83c\udfa4 Big Show",
+    "note": "Country 102.5's Acoustic Christmas with Nashville stars unplugged.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-jeffrey-martin",
+    "match": {
+      "name_contains": "Jeffrey Martin",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83e\ude95 Folk Pick",
+    "note": "Oregon songwriter Jeffrey Martin's quiet, piercing folk.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-first-monday-at-jordan-hall",
+    "match": {
+      "name_contains": "First Monday at Jordan Hall"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "NEC's free First Monday series: 'String Titans' marks 150 years of Casals and Tertis.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-jason-moran",
+    "match": {
+      "name_contains": "Jason Moran",
+      "venue_contains": "Jordan Hall"
+    },
+    "badge": "\ud83c\udfb7 Free Jazz",
+    "note": "Student ensembles coached by jazz piano star Jason Moran, free at Jordan Hall.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-jerry-bergonzi",
+    "match": {
+      "name_contains": "Jerry Bergonzi",
+      "venue_contains": "Lilypad"
+    },
+    "badge": "\ud83c\udfb7 Jazz Legend",
+    "note": "Boston sax great Jerry Bergonzi's quartet.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-07-the-conductor",
+    "match": {
+      "name_contains": "The Conductor",
+      "venue_contains": "Harvard Film Archive"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Andrzej Wajda's 1980 The Conductor, with John Gielgud, in the HFA's Wajda series.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-dune",
+    "match": {
+      "name_contains": "Dune",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Lynch's 1984 Dune, a gloriously strange sci-fi epic, on the Brattle's screen.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-picture-panel",
+    "match": {
+      "name_contains": "Picture + Panel",
+      "venue_contains": "Porter Square"
+    },
+    "badge": "\ud83d\udcda Author Talk",
+    "note": "Comics artists Andy Hartzell and Matt Madden on form vs. function in comics.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-wake-island",
+    "match": {
+      "name_contains": "Wake Island"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "Lectures on Tap: a historian on Wake Island in WWII over beers.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-spirit-of-christmas-past",
+    "match": {
+      "name_contains": "Spirit of Christmas Past"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "Dorchester Historical Society on four centuries of Christmas in Boston.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-monday-night-hoedown",
+    "match": {
+      "name_contains": "MONDAY NIGHT HOEDOWN",
+      "venue_contains": "Beehive"
+    },
+    "badge": "\ud83e\ude95 Bluegrass",
+    "note": "Bluegrass and old-time Monday night at the Beehive.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-07-drag-me-underground",
+    "match": {
+      "name_contains": "DRAG ME UNDERGROUND",
+      "venue_contains": "Cantab"
+    },
+    "badge": "\ud83d\udc83 Drag Show",
+    "note": "Monthly drag night in the Cantab's basement.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-08-marc-roberge",
+    "match": {
+      "name_contains": "Marc Roberge",
+      "venue_contains": "City Winery"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "O.A.R.'s Marc Roberge and Jon Lampley's holiday evening.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-bit-brigade",
+    "match": {
+      "name_contains": "Bit Brigade",
+      "venue_contains": "Brighton Music Hall"
+    },
+    "badge": "\ud83c\udfae Live Show",
+    "note": "Bit Brigade plays Zelda, Castlevania and Tetris soundtracks live.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-smith-myers",
+    "match": {
+      "name_contains": "Smith & Myers",
+      "venue_contains": "House of Blues"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "Shinedown's Brent Smith and Zach Myers acoustic.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-diamond-cut-big-band",
+    "match": {
+      "name_contains": "Diamond Cut Big Band",
+      "venue_contains": "Berklee"
+    },
+    "badge": "\ud83c\udfb7 Holiday Show",
+    "note": "A big-band Nutcracker Suite at Berklee Performance Center.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-lucy-bedroque",
+    "match": {
+      "name_contains": "Lucy Bedroque",
+      "venue_contains": "Royale"
+    },
+    "badge": "\ud83c\udfa4 Big Show",
+    "note": "Rapper Lucy Bedroque at Royale.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-rose-cousins",
+    "match": {
+      "name_contains": "Rose Cousins",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83e\ude95 Folk Pick",
+    "note": "Canadian songwriter Rose Cousins at Passim.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-econlol",
+    "match": {
+      "name_contains": "EconLOL",
+      "venue_contains": "Rockwell"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "Economics-themed comedy show.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-standing-together",
+    "match": {
+      "name_contains": "Standing Together",
+      "venue_contains": "First Church"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "Rula Daood and Alon-Lee Green of Standing Together, the Jewish-Arab movement in Israel.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-lost-highway",
+    "match": {
+      "name_contains": "Lost Highway",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Second chance to see Lynch's Lost Highway at the Brattle.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-dennis-brennan",
+    "match": {
+      "name_contains": "Dennis Brennan",
+      "venue_contains": "Lizard Lounge"
+    },
+    "badge": "\ud83c\udfb8 Local Legend",
+    "note": "Boston roots-rock singer Dennis Brennan's band, two sets.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-superfun",
+    "match": {
+      "name_contains": "Superfun",
+      "venue_contains": "Club Cafe"
+    },
+    "badge": "\ud83c\udf84 Holiday Show",
+    "note": "Elliot Roth and Karen Mack's free holiday cabaret.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-08-polar-express",
+    "match": {
+      "name_contains": "Polar Express",
+      "venue_contains": "Loretta"
+    },
+    "badge": "\ud83c\udfac Holiday Movie",
+    "note": "Free Polar Express screening at Loretta's.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08"
+  },
+  {
+    "id": "2026-12-09-sutton-foster",
+    "match": {
+      "name_contains": "Sutton Foster",
+      "venue_contains": "Symphony"
+    },
+    "badge": "\ud83c\udf84 Holiday Classic",
+    "note": "Broadway star Sutton Foster joins the Pops for a special Holiday Pops night.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-gallant",
+    "match": {
+      "name_contains": "Gallant",
+      "venue_contains": "Brighton Music Hall"
+    },
+    "badge": "\ud83c\udfa4 R&B Pick",
+    "note": "Falsetto-powered R&B singer Gallant at Brighton Music Hall.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-yung-pueblo",
+    "match": {
+      "name_contains": "Yung Pueblo",
+      "venue_contains": "First Parish"
+    },
+    "badge": "\ud83d\udcda Author Talk",
+    "note": "Writer Yung Pueblo, known for his short meditative poems on healing, live in Cambridge.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-south-end-holiday-stroll",
+    "match": {
+      "name_contains": "South End Holiday Stroll"
+    },
+    "badge": "\ud83c\udf84 Holiday Stroll",
+    "note": "More than 70 South End shops, galleries and restaurants open late with treats for the holiday stroll.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-shopaapi",
+    "match": {
+      "name_contains": "ShopAAPI"
+    },
+    "badge": "\ud83d\udecd\ufe0f Holiday Market",
+    "note": "#ShopAAPI holiday night market of Asian American makers and food vendors in Back Bay.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-fenway-tree-lighting",
+    "match": {
+      "name_contains": "Fenway Tree Lighting"
+    },
+    "badge": "\ud83c\udf84 Free Lighting",
+    "note": "Free tree lighting at the Kelleher Rose Garden in the Fenway.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-coig-christmas",
+    "match": {
+      "name_contains": "Coig Christmas",
+      "venue_contains": "Burren"
+    },
+    "badge": "\u2618\ufe0f Irish Pick",
+    "note": "Cape Breton fiddle band C\u00f2ig's high-energy Christmas show at the Burren.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-kat-edmonson",
+    "match": {
+      "name_contains": "Kat Edmonson",
+      "venue_contains": "City Winery"
+    },
+    "badge": "\ud83c\udfb7 Jazz Pick",
+    "note": "Singer Kat Edmonson's vintage-jazz Christmas show at City Winery.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-homeboy-sandman",
+    "match": {
+      "name_contains": "Homeboy Sandman",
+      "venue_contains": "Rockwell"
+    },
+    "badge": "\ud83c\udfa4 Hip-Hop Pick",
+    "note": "Witty, wordy indie rapper Homeboy Sandman at the Rockwell.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-hanukkah-a-cappella",
+    "match": {
+      "name_contains": "Hanukkah A Cappella",
+      "venue_contains": "Vilna"
+    },
+    "badge": "\ud83d\udd4e Hanukkah",
+    "note": "Hanukkah a cappella concert in the Vilna Shul, Boston's last immigrant-era synagogue on Beacon Hill.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-hebrew-hammer",
+    "match": {
+      "name_contains": "Hebrew Hammer",
+      "venue_contains": "Boston Synagogue"
+    },
+    "badge": "\ud83c\udfac Hanukkah",
+    "note": "Cult Hanukkah comedy The Hebrew Hammer, screened at the Boston Synagogue.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-messiah-sing",
+    "match": {
+      "name_contains": "Messiah Sing",
+      "venue_contains": "St. Paul"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "Free Messiah sing-along at the Cathedral Church of St. Paul.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-jumbo-knish",
+    "match": {
+      "name_contains": "Jumbo Knish"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "Tufts' Jumbo Knish Factory klezmer band marks 25 years with a free concert.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-mulholland-drive",
+    "match": {
+      "name_contains": "Mulholland Drive",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Lynch's Hollywood dream-puzzle Mulholland Drive on the Brattle's big screen.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-breakfast-club",
+    "match": {
+      "name_contains": "Breakfast Club",
+      "venue_contains": "CitySpace"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "WBUR's morning interview series with Warby Parker co-founder and co-CEO Neil Blumenthal.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-09-nec-philharmonia",
+    "match": {
+      "name_contains": "NEC Philharmonia",
+      "venue_contains": "Jordan Hall"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "Free NEC Philharmonia concert of Shostakovich and Prokofiev at Jordan Hall.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09"
+  },
+  {
+    "id": "2026-12-10-andrea-bocelli",
+    "match": {
+      "name_contains": "Andrea Bocelli",
+      "venue_contains": "TD Garden"
+    },
+    "badge": "\ud83c\udfa4 Arena Show",
+    "note": "Tenor Andrea Bocelli's arena holiday concert at TD Garden.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-shakey-graves",
+    "match": {
+      "name_contains": "Shakey Graves",
+      "venue_contains": "Royale"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "Austin's Shakey Graves and his one-man-band Americana at Royale.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-king-buffalo",
+    "match": {
+      "name_contains": "King Buffalo",
+      "venue_contains": "Brighton Music Hall"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Rochester psych-rock trio King Buffalo's long, heavy grooves.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-monty-alexander",
+    "match": {
+      "name_contains": "Monty Alexander",
+      "venue_contains": "Platform"
+    },
+    "badge": "\ud83c\udfb7 Jazz Legend",
+    "note": "Jamaican piano great Monty Alexander's 'Jamaica to Jazz' show.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-coltrane-centennial",
+    "match": {
+      "name_contains": "Coltrane Centennial",
+      "venue_contains": "Jordan Hall"
+    },
+    "badge": "\ud83c\udfb7 Free Jazz",
+    "note": "Free NEC Jazz Orchestra concert for John Coltrane's 100th birthday year.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-tony-trischka",
+    "match": {
+      "name_contains": "Tony Trischka",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83e\ude95 Bluegrass",
+    "note": "Banjo master Tony Trischka's holiday show 'Of a Winter's Night' at Passim.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-whitmer-thomas",
+    "match": {
+      "name_contains": "Whitmer Thomas",
+      "venue_contains": "Armory"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "Comedian-musician Whitmer Thomas with Clay Tatum at Arts at the Armory.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-festivus",
+    "match": {
+      "name_contains": "Festivus",
+      "venue_contains": "Comedy Studio"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "Festivus comedy night for the rest of us, with Boston comedy vet Tony V.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-after-dark-the-twilight-zone",
+    "match": {
+      "name_contains": "After Dark: The Twilight Zone",
+      "venue_contains": "MIT Museum"
+    },
+    "badge": "\ud83d\udd2c After Dark",
+    "note": "MIT Museum's adults-only After Dark night, themed on The Twilight Zone.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-ceramics",
+    "match": {
+      "name_contains": "Ceramics"
+    },
+    "badge": "\ud83d\udecd\ufe0f Holiday Market",
+    "note": "Harvard's ceramics program holiday show and sale of pots and mugs by its artists.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-10-eyes-wide-shut",
+    "match": {
+      "name_contains": "Eyes Wide Shut",
+      "venue_contains": "Square Root"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Kubrick's Christmastime Eyes Wide Shut, screened by the Roslindale Film Society.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-standing-together",
+    "match": {
+      "name_contains": "Standing Together",
+      "venue_contains": "Temple Beth Zion"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "Standing Together's Rula Daood and Alon-Lee Green in Brookline.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-10-menorah-lighting",
+    "match": {
+      "name_contains": "Menorah Lighting",
+      "venue_contains": "Seaport"
+    },
+    "badge": "\ud83d\udd4e Hanukkah",
+    "note": "Hanukkah menorah lighting in the Seaport.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10"
+  },
+  {
+    "id": "2026-12-11-smokey-robinson",
+    "match": {
+      "name_contains": "Smokey Robinson",
+      "venue_contains": "Chevalier"
+    },
+    "badge": "\ud83c\udfa4 Legend",
+    "note": "Motown legend Smokey Robinson at the Chevalier Theatre.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-jeremy-denk",
+    "match": {
+      "name_contains": "Jeremy Denk",
+      "venue_contains": "Jordan Hall"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "Pianist and writer Jeremy Denk, one of the most thoughtful players around, at Jordan Hall.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-tito-puente-jr",
+    "match": {
+      "name_contains": "Tito Puente Jr"
+    },
+    "badge": "\ud83c\udfba Latin Pick",
+    "note": "Tito Puente Jr. brings his father's mambo and Latin jazz to Somerville.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-a-christmas-carol",
+    "match": {
+      "name_contains": "A Christmas Carol",
+      "venue_contains": "Cutler"
+    },
+    "badge": "\ud83c\udfad Holiday Show",
+    "note": "Dickens' A Christmas Carol on stage at the Cutler Majestic.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-duane-eubanks",
+    "match": {
+      "name_contains": "DUANE EUBANKS",
+      "venue_contains": "Scullers"
+    },
+    "badge": "\ud83c\udfb7 Jazz Pick",
+    "note": "Trumpeter Duane Eubanks' quintet plays the music of Lee Morgan at Scullers.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-invisible-sun",
+    "match": {
+      "name_contains": "Invisible Sun",
+      "venue_contains": "Burren"
+    },
+    "badge": "\ud83c\udfb8 Tribute",
+    "note": "Invisible Sun plays the music of The Police at the Burren.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-magical-christmas-ballet",
+    "match": {
+      "name_contains": "Magical Christmas Ballet",
+      "venue_contains": "Wang"
+    },
+    "badge": "\ud83d\udc83 Dance Pick",
+    "note": "Touring Nutcracker! Magical Christmas Ballet with puppets and big sets at the Wang Theatre.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-doomriders",
+    "match": {
+      "name_contains": "Doomriders",
+      "venue_contains": "Garage B"
+    },
+    "badge": "\ud83e\udd18 Metal",
+    "note": "Boston heavyweights Doomriders, with Converge's Nate Newton, at Garage B.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-john-kiriakou",
+    "match": {
+      "name_contains": "John Kiriakou",
+      "venue_contains": "Wilbur"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "Former CIA officer and whistleblower John Kiriakou in conversation at the Wilbur.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-jay-jurden",
+    "match": {
+      "name_contains": "Jay Jurden",
+      "venue_contains": "Comedy Studio"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "Stand-up Jay Jurden (NBC, Comedy Central, HBO) in the Comedy Studio's small room.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-a-blue-christmas",
+    "match": {
+      "name_contains": "A Blue Christmas",
+      "venue_contains": "Lizard Lounge"
+    },
+    "badge": "\ud83c\udf84 Holiday Show",
+    "note": "Singer Samantha Farrell's 'A Blue Christmas' holiday show at the Lizard Lounge.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-claire-chase",
+    "match": {
+      "name_contains": "Claire Chase"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "Star flutist Claire Chase with the NEC New Music Ensemble.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-exploding-plastic",
+    "match": {
+      "name_contains": "Exploding Plastic",
+      "venue_contains": "ICA"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "The ICA revisits Warhol's Exploding Plastic Inevitable multimedia happenings.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-without-anesthesia",
+    "match": {
+      "name_contains": "Without Anesthesia",
+      "venue_contains": "Harvard Film Archive"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Andrzej Wajda's 1978 Without Anesthesia in the Harvard Film Archive's Wajda series.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-uncut-gems",
+    "match": {
+      "name_contains": "Uncut Gems",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "The Safdies' anxiety-attack thriller Uncut Gems at the Brattle.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-men-s-ice-hockey-vs-northeastern",
+    "match": {
+      "name_contains": "Men's Ice Hockey vs Northeastern",
+      "venue_contains": "Agganis"
+    },
+    "badge": "\ud83c\udfd2 Game Night",
+    "note": "BU vs. Northeastern, the city's fiercest college hockey rivalry, at Agganis Arena.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-11-the-snow-ball",
+    "match": {
+      "name_contains": "The Snow Ball",
+      "venue_contains": "Jacques"
+    },
+    "badge": "\ud83d\udc83 Drag Show",
+    "note": "Jacques Cabaret's holiday Snow Ball in the basement of Boston's oldest gay bar.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11"
+  },
+  {
+    "id": "2026-12-12-midwinter-revels",
+    "match": {
+      "name_contains": "Midwinter Revels"
+    },
+    "badge": "\ud83c\udf84 Holiday Classic",
+    "note": "Revels' midwinter celebration of song, dance and seasonal ritual, a Cambridge tradition.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-nier",
+    "match": {
+      "name_contains": "NieR",
+      "venue_contains": "Wang"
+    },
+    "badge": "\ud83c\udfae Live Score",
+    "note": "Orchestra concert of the music from the NieR video games at the Wang Theatre.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-timmy-trumpet",
+    "match": {
+      "name_contains": "Timmy Trumpet",
+      "venue_contains": "Big Night Live"
+    },
+    "badge": "\ud83c\udfa7 DJ Pick",
+    "note": "Aussie DJ Timmy Trumpet's live-trumpet EDM party at Big Night Live.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-8-bit-big-band",
+    "match": {
+      "name_contains": "8-Bit Big Band",
+      "venue_contains": "Berklee"
+    },
+    "badge": "\ud83c\udfae Live Show",
+    "note": "The 8-Bit Big Band plays video-game music as big-band jazz at Berklee.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-unsilent-night",
+    "match": {
+      "name_contains": "Unsilent Night",
+      "venue_contains": "Harvard Square"
+    },
+    "badge": "\ud83c\udf84 Free Show",
+    "note": "Phil Kline's Unsilent Night: a free walking parade of boomboxes playing one piece through Harvard Square.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-seaport-holiday-stroll",
+    "match": {
+      "name_contains": "Seaport Holiday Stroll"
+    },
+    "badge": "\ud83c\udf84 Holiday Stroll",
+    "note": "Seaport's holiday stroll of shops, pop-ups and treats.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-cantata-singers",
+    "match": {
+      "name_contains": "Cantata Singers"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "The Cantata Singers' Christmas concert with Bach's Magnificat.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-aardvark-jazz",
+    "match": {
+      "name_contains": "Aardvark Jazz"
+    },
+    "badge": "\ud83c\udfb7 Jazz Pick",
+    "note": "Aardvark Jazz Orchestra's 54th annual Christmas concert at the Church of the Covenant.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-holiday-drone-show",
+    "match": {
+      "name_contains": "Holiday Drone Show",
+      "venue_contains": "Boston Common"
+    },
+    "badge": "\ud83c\udf84 Free Show",
+    "note": "Free drone light show in the sky over Boston Common, back for a second Saturday.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-holiday-on-ice",
+    "match": {
+      "name_contains": "Holiday On Ice",
+      "venue_contains": "Kendall"
+    },
+    "badge": "\u26f8\ufe0f Free Show",
+    "note": "Free holiday ice show at the Kendall Square skating rink.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-holiday-art-fair",
+    "match": {
+      "name_contains": "Holiday Art Fair"
+    },
+    "badge": "\ud83d\udecd\ufe0f Holiday Market",
+    "note": "Somerville Holiday Art Fair upstairs at Bow Market: local artists, prints and gifts.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-drunk-opera-history",
+    "match": {
+      "name_contains": "Drunk Opera History",
+      "venue_contains": "Burren"
+    },
+    "badge": "\ud83c\udfbc Opera Pick",
+    "note": "Opera Untapped's boozy Messiah sing-along and opera-history lesson at the Burren.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-merry-macabre",
+    "match": {
+      "name_contains": "Merry & Macabre",
+      "venue_contains": "Old North"
+    },
+    "badge": "\ud83d\udc7b Holiday Horror",
+    "note": "Victorian holiday ghost stories told by candlelight in Old North Church.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-decline-of-western-civilization",
+    "match": {
+      "name_contains": "Decline of Western Civilization",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Penelope Spheeris' hair-metal documentary The Decline of Western Civilization Part II.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-fanny-and-alexander",
+    "match": {
+      "name_contains": "Fanny and Alexander",
+      "venue_contains": "Harvard Film Archive"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Bergman's Christmas-set family epic Fanny and Alexander at the Harvard Film Archive.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-devils",
+    "match": {
+      "name_contains": "Devils",
+      "venue_contains": "TD Garden"
+    },
+    "badge": "\ud83c\udfd2 Game Day",
+    "note": "The Bruins host the New Jersey Devils in a Saturday matinee.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-12-juice",
+    "match": {
+      "name_contains": "Juice",
+      "venue_contains": "Paradise"
+    },
+    "badge": "\ud83c\udfb8 Indie Pick",
+    "note": "Boston-born pop-rock band Juice at the Paradise.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12"
+  },
+  {
+    "id": "2026-12-13-lord-huron",
+    "match": {
+      "name_contains": "Lord Huron",
+      "venue_contains": "MGM Music Hall"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "Lord Huron's cinematic indie-folk at MGM Music Hall.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-messe-de-minuit",
+    "match": {
+      "name_contains": "Messe de minuit",
+      "venue_contains": "First Church"
+    },
+    "badge": "\ud83c\udfbc Classical Pick",
+    "note": "French baroque group Ensemble Correspondances sings Charpentier's Christmas Midnight Mass.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-cappella-clausura",
+    "match": {
+      "name_contains": "Cappella Clausura"
+    },
+    "badge": "\ud83c\udfbc Choral Pick",
+    "note": "Cappella Clausura's 'Magnificat for a Rose', music by women composers past and present.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-kandace-springs",
+    "match": {
+      "name_contains": "Kandace Springs",
+      "venue_contains": "Platform"
+    },
+    "badge": "\ud83c\udfb7 Jazz Pick",
+    "note": "Singer-pianist Kandace Springs' soulful jazz at the Platform.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-pure-prairie-league",
+    "match": {
+      "name_contains": "Pure Prairie League",
+      "venue_contains": "City Winery"
+    },
+    "badge": "\ud83c\udfb8 Legend",
+    "note": "Country-rock veterans Pure Prairie League ('Amie') at City Winery.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-aznavour",
+    "match": {
+      "name_contains": "Aznavour",
+      "venue_contains": "Berklee"
+    },
+    "badge": "\ud83c\udfa4 Tribute",
+    "note": "'Formidable!', a musical tribute to the life and songs of Charles Aznavour.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-holiday-geek-faire",
+    "match": {
+      "name_contains": "Holiday Geek Faire",
+      "venue_contains": "Pandemonium"
+    },
+    "badge": "\ud83d\udecd\ufe0f Holiday Market",
+    "note": "Pandemonium Books & Games' holiday Geek Faire of local makers in Central Square.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-angela-autumn",
+    "match": {
+      "name_contains": "Angela Autumn",
+      "venue_contains": "Rockwell"
+    },
+    "badge": "\ud83e\ude95 Folk Pick",
+    "note": "Country-folk songwriter Angela Autumn at the Rockwell.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-the-women",
+    "match": {
+      "name_contains": "The Women",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "George Cukor's 1939 all-female comedy The Women at the Brattle.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-13-lady-ray",
+    "match": {
+      "name_contains": "Lady Ray",
+      "venue_contains": "Armory"
+    },
+    "badge": "\ud83c\udfb7 Jazz Pick",
+    "note": "Lady Ray and Her Jazz Birds' classic swing at Arts at the Armory.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13"
+  },
+  {
+    "id": "2026-12-14-yacouba-sissoko",
+    "match": {
+      "name_contains": "Yacouba Sissoko",
+      "venue_contains": "Passim"
+    },
+    "badge": "\ud83c\udfbb Folk Pick",
+    "note": "Cellist Mike Block and Malian kora player Yacouba Sissoko at Passim.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-yellowcard",
+    "match": {
+      "name_contains": "Yellowcard",
+      "venue_contains": "Off the Rails"
+    },
+    "badge": "\ud83c\udfb8 Big Show",
+    "note": "Yellowcard's Ryan Key and Sean Mackin plus Plain White T's Tom Higgenson and Tim Lopez, acoustic.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-secrets-of-beethoven",
+    "match": {
+      "name_contains": "Secrets of Beethoven"
+    },
+    "badge": "\ud83c\udf99\ufe0f Live Talk",
+    "note": "Lectures on Tap: a music scholar unpacks Beethoven's Fifth over beers.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-carol",
+    "match": {
+      "name_contains": "Carol",
+      "venue_contains": "Brattle"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Todd Haynes' Christmastime romance Carol, with Cate Blanchett and Rooney Mara.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-ashes-and-diamonds",
+    "match": {
+      "name_contains": "Ashes and Diamonds",
+      "venue_contains": "Harvard Film Archive"
+    },
+    "badge": "\ud83c\udfac Film Pick",
+    "note": "Andrzej Wajda's 1958 masterpiece Ashes and Diamonds at the Harvard Film Archive.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-punk-goes-pop-goes-drag",
+    "match": {
+      "name_contains": "Punk Goes Pop Goes Drag",
+      "venue_contains": "O'Brien"
+    },
+    "badge": "\ud83d\udc83 Drag Show",
+    "note": "Drag queens perform punk covers of pop songs at O'Brien's.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-pastie-poppin",
+    "match": {
+      "name_contains": "PASTIE POPPIN",
+      "venue_contains": "Midway"
+    },
+    "badge": "\ud83d\udc83 Burlesque",
+    "note": "Boston's monthly punk-rock burlesque night at the Midway.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-arab-music-ensemble",
+    "match": {
+      "name_contains": "Arab Music Ensemble"
+    },
+    "badge": "\ud83c\udfbc Free Concert",
+    "note": "Tufts Arab Music Ensemble's end-of-term concert.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-07-minotaur-zvyagintsev",
+    "match": {
+      "name_contains": "Zvyagintsev",
+      "venue_contains": "Coolidge"
+    },
+    "badge": "\ud83c\udfac Director Q&A",
+    "note": "Russian director Andrey Zvyagintsev (Leviathan, Loveless) presents his new film Minotaur in person at the Coolidge.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-jason-palmer-faculty-recital",
+    "match": {
+      "name_contains": "Jason Palmer",
+      "venue_contains": "NEC"
+    },
+    "badge": "\ud83c\udfb7 Free Jazz",
+    "note": "Free faculty recital by trumpeter Jason Palmer, one of Boston's most inventive jazz players.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-07-mit-2009-product-launch",
+    "match": {
+      "name_contains": "2.009 Product Launch",
+      "venue_contains": "Kresge"
+    },
+    "badge": "\ud83d\udd2c MIT Tradition",
+    "note": "MIT's famous 2.009 product-design class unveils its student teams' inventions in a big, rowdy Kresge showcase, free and open to all.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07"
+  },
+  {
+    "id": "2026-12-14-celtics-wizards",
+    "match": {
+      "name_contains": "Wizards",
+      "venue_contains": "TD Garden"
+    },
+    "badge": "\ud83c\udfc0 Game Night",
+    "note": "The Celtics host the Washington Wizards at TD Garden.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-mickey-guyton",
+    "match": {
+      "name_contains": "Mickey Guyton",
+      "venue_contains": "City Winery"
+    },
+    "badge": "\ud83c\udf84 Holiday Show",
+    "note": "Country singer Mickey Guyton's holiday tour with friends at City Winery.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-into-the-holidays",
+    "match": {
+      "name_contains": "Into the Holidays",
+      "venue_contains": "Jordan Hall"
+    },
+    "badge": "\ud83c\udfbc Holiday Concert",
+    "note": "NEC's choirs and winds join Navy Band Northeast for a holiday concert at Jordan Hall.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-14-christmas-vacation-party",
+    "match": {
+      "name_contains": "Christmas Vacation",
+      "venue_contains": "Alamo"
+    },
+    "badge": "\ud83c\udfac Movie Party",
+    "note": "National Lampoon's Christmas Vacation as an Alamo movie party, with props and quote-alongs.",
+    "start_date": "2026-12-14",
+    "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-03-holiday-pops-2026",
+    "match": {
+      "name_contains": "Holiday Pops",
+      "venue_contains": "Symphony"
+    },
+    "badge": "\ud83c\udf84 Holiday Classic",
+    "note": "The Boston Pops' annual holiday show at Symphony Hall: carols, a singalong and the Sleigh Ride everyone waits for.",
+    "start_date": "2026-12-03",
+    "expires": "2026-12-14"
   }
 ]
