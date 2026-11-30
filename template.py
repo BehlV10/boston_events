@@ -3997,6 +3997,21 @@ EDM_BIG_ROOMS = ("roadrunner", "mgm music hall", "big night live", "royale", "ho
                  "agganis", "the grand", "mémoire", "memoire", "paradise rock club", "citizens house of blues",
                  "leader bank pavilion", "xfinity center", "encore boston")
 
+# Plain list hubs with a "big shows" carousel above the listings: slug -> (big-room venue name
+# fragments, eyebrow, placeholder icon, keep multi-night runs as one card)
+THEATER_BIG_ROOMS = ("citizens bank opera house", "citizens opera house", "emerson colonial", "wang theat",
+                     "shubert theatre", "cutler majestic", "emerson paramount", "huntington", "calderwood",
+                     "a.r.t.", "loeb drama", "chevalier theatre", "hanover theatre", "north shore music theatre",
+                     "orpheum", "the wilbur")
+MUSIC_BIG_ROOMS = ("td garden", "mgm music hall", "house of blues", "roadrunner", "big night live", "royale",
+                   "paradise rock club", "the sinclair", "brighton music hall", "leader bank pavilion",
+                   "xfinity center", "agganis", "orpheum", "wang theat", "chevalier theatre", "palladium",
+                   "the cabot", "main stage, city winery", "symphony hall")
+LIST_HUB_CAROUSELS = {
+    "theater": (THEATER_BIG_ROOMS, "On stage · next three weeks", "🎭", True),
+    "music": (MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "🎵", False),
+}
+
 _EDM_CSS = """
   .edm-hub {
     --bg: #07080f;
@@ -7342,6 +7357,16 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     <p>{hub['subtitle']}</p>
     <a href="../{hub['query']}" class="cta-btn">Open Full Interactive Calendar &amp; Filters →</a>
   </div>"""
+    list_carousel = ""
+    if hub_slug in LIST_HUB_CAROUSELS:
+        import feature_carousel as _fc
+        rooms, eyebrow, icon, runs = LIST_HUB_CAROUSELS[hub_slug]
+        _today = datetime.now(EASTERN).date()
+        list_carousel = _fc.render(
+            _fc.pick(filtered, lambda e: e["_time"].astimezone(EASTERN) if isinstance(e.get("_time"), datetime) else None,
+                     lambda v: any(k in v.lower() for k in rooms), _today, runs=runs, big_tag="", limit=18),
+            eyebrow, _today, variant="list", icon=icon)
+        hero_html += list_carousel
     if is_kids:
         kids_head, kids_css, body_class = _KIDS_FONTS, _KIDS_CSS, ' class="kids-hub"'
         present = {c for c in ("boston", "cambridge", "somerville", "other") if f'data-city="{c}"' in "".join(cards_html)}
@@ -7583,7 +7608,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     cards_joined = "\n".join(cards_html) if cards_html else "<p class='no-hub-events'>No scheduled events matching this directory right now. Check the interactive calendar for all upcoming dates.</p>"
 
     if not (is_kids or is_edm or is_camps or is_college or is_markets or hub.get("style") in ("comedy", "tech", "film")):
-        kids_css, body_class = _LIST_HUB_CSS, ' class="list-hub"'
+        kids_css, body_class = _LIST_HUB_CSS + (_fc.FC_CSS if list_carousel else ""), ' class="list-hub"'
     nav_class = ("camps-nav" if is_camps else "kids-nav" if is_kids else "col-nav" if is_college
                  else "edm-nav" if is_edm else "")
     hub_nav_html = _main_hub_nav(hub_slug, nav_class)
