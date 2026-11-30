@@ -259,6 +259,7 @@ def render_policy_page(page, site_url=None, nav_html=None):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>try{{var t=localStorage.getItem('{CITY_PARAM}_events_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}}catch(e){{}}</script>
 <style>{_CSS}{_SHARED_HEADER_CSS if nav_html else ""}</style>
+{__import__("hub_theme").THEME_HEAD_JS if nav_html else ""}
 </head>
 <body>
 <header>
