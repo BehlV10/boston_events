@@ -1,0 +1,269 @@
+{
+ "todaytix": [
+  {
+   "name": "2021",
+   "venue": "Emerson Paramount Center - The Jackie Liebergott Black Box",
+   "price": 52,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/boston/shows/48340-2021"
+  },
+  {
+   "name": "A Sinatra Christmas w/ Rich DiMare & Ron Poster Trio - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48520-a-sinatra-christmas-w-rich-dimare-and-ron-poster-trio"
+  },
+  {
+   "name": "Adia & Clora Snatch Joy",
+   "venue": "The Huntington Theatre",
+   "price": 22,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/boston/shows/47791-adia-and-clora-snatch-joy"
+  },
+  {
+   "name": "Alfred Hitchcock's North by Northwest",
+   "venue": "The Huntington Theatre",
+   "price": 42,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/boston/shows/48677-north-by-northwest"
+  },
+  {
+   "name": "Arcadia",
+   "venue": "Central Square Theater",
+   "price": 25,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/boston/shows/48355-arcadia"
+  },
+  {
+   "name": "BOBBY AMARU & VEDA Live and Unplugged!",
+   "venue": "City Winery Boston",
+   "price": 25,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48701-bobby-amaru-&amp;-veda-live-and-unplugged-"
+  },
+  {
+   "name": "By Any Other Name",
+   "venue": "The Calderwood Pavilion",
+   "price": 42,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/boston/shows/47579-by-any-other-name"
+  },
+  {
+   "name": "DEMOLA LIVE! - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48513-demola-live"
+  },
+  {
+   "name": "Edgar Meyer, Mike Marshall & George Meyer",
+   "venue": "Sanders Theatre",
+   "price": 55,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48237-edgar-meyer-mike-marshall-and-george-meyer"
+  },
+  {
+   "name": "Emmet Cohen Trio with Georgia Heers",
+   "venue": "Berklee Performance Center",
+   "price": 25,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48232-emmet-cohen-trio-with-georgia-heers"
+  },
+  {
+   "name": "Isidore String Quartet with Jeremy Denk",
+   "venue": "New England Conservatory - Jordan Hall",
+   "price": 46,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48227-isidore-string-quartet-with-jeremy-denk"
+  },
+  {
+   "name": "Jeremy Denk, piano",
+   "venue": "New England Conservatory - Jordan Hall",
+   "price": 47,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48162-jeremy-denk-piano"
+  },
+  {
+   "name": "Jody Nardone Trio \"A Charlie Brown Christmas\" - A Tribute to Vince Guaraldi - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 15,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48519-jody-nardone-trio-a-charlie-brown-christmas-a-tribute-to-vince-guaraldi"
+  },
+  {
+   "name": "Junction Trio",
+   "venue": "New England Conservatory - Jordan Hall",
+   "price": 25,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48230-junction-trio"
+  },
+  {
+   "name": "Kirsten Vangsness: Outdated",
+   "venue": "City Winery Boston",
+   "price": 25,
+   "lottery": null,
+   "category": "Comedy Shows",
+   "url": "https://www.todaytix.com/boston/shows/48702-kirsten-vangsness--outdated"
+  },
+  {
+   "name": "Kunene and the King",
+   "venue": "Emerson Cutler Majestic Theatre",
+   "price": 32,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/boston/shows/48338-kunene-and-the-king"
+  },
+  {
+   "name": "Limón Dance Company",
+   "venue": "Boston Arts Academy Theatre",
+   "price": 46,
+   "lottery": null,
+   "category": "Dance",
+   "url": "https://www.todaytix.com/boston/shows/48229-limon-dance-company"
+  },
+  {
+   "name": "Little Bear Ridge Road",
+   "venue": "The Calderwood Pavilion",
+   "price": 42,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/boston/shows/47580-little-bear-ridge-road"
+  },
+  {
+   "name": "Mamma Mia! ABBA Fabulous Brunch - Holiday Edition! - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 21,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48514-mamma-mia-abba-fabulous-brunch-holiday-edition"
+  },
+  {
+   "name": "Meet the Cartozians",
+   "venue": "The Calderwood Pavilion",
+   "price": 46,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/boston/shows/48676-meet-the-cartozians"
+  },
+  {
+   "name": "Michel Camilo Trio",
+   "venue": "Berklee Performance Center",
+   "price": 25,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48228-michel-camilo-trio"
+  },
+  {
+   "name": "Mickey Guyton & Friends Holiday Tour - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": 35,
+   "lottery": 32,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48511-mickey-guyton-and-friends-holiday-tour"
+  },
+  {
+   "name": "Mitsuko Uchida",
+   "venue": "Symphony Hall",
+   "price": 46,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48236-mitsuko-uchida"
+  },
+  {
+   "name": "Scott Silven: Wonders",
+   "venue": "Emerson Paramount Center - Robert J. Orchard Stage",
+   "price": 32,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48336-scott-silven-wonders"
+  },
+  {
+   "name": "The Carlisle Project",
+   "venue": "Emerson Paramount Center - Robert J. Orchard Stage",
+   "price": 32,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/boston/shows/48344-the-carlisle-project"
+  },
+  {
+   "name": "The Getaway Driver",
+   "venue": "Central Square Theater",
+   "price": null,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/boston/shows/47619-the-getaway-driver"
+  },
+  {
+   "name": "The Importance of Being Earnest",
+   "venue": "Central Square Theater",
+   "price": 25,
+   "lottery": null,
+   "category": "Plays",
+   "url": "https://www.todaytix.com/boston/shows/48625-the-importance-of-being-earnest-central-square-theater"
+  },
+  {
+   "name": "The Wiz",
+   "venue": "Emerson Colonial Theatre",
+   "price": 25,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/boston/shows/48706-the-wiz"
+  },
+  {
+   "name": "The World Famous Funky Bunch - 90s Party Tour",
+   "venue": "City Winery Boston",
+   "price": 30,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48700-the-world-famous-funky-bunch-90s-party-tour"
+  },
+  {
+   "name": "Víkingur Ólafsson",
+   "venue": "Symphony Hall",
+   "price": 46,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48233-vikingur-olafsson"
+  },
+  {
+   "name": "WAKE",
+   "venue": "Emerson Cutler Majestic Theatre",
+   "price": 32,
+   "lottery": null,
+   "category": "Dance",
+   "url": "https://www.todaytix.com/boston/shows/48346-wake"
+  },
+  {
+   "name": "Working",
+   "venue": "Central Square Theater",
+   "price": 25,
+   "lottery": null,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/boston/shows/48474-working-central-square-theater"
+  },
+  {
+   "name": "Zlata Chochieva",
+   "venue": "New England Conservatory - Jordan Hall",
+   "price": 25,
+   "lottery": null,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
+  }
+ ],
+ "fetched_at": "2026-11-30T02:48:11+00:00"
+}
