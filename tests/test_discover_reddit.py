@@ -8,7 +8,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "scripts"))
+sys.path.append(os.path.join(ROOT, "scripts"))  # after the repo, so scripts/ never shadows tests/
 
 import discover_reddit as R  # noqa: E402
 
