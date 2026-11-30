@@ -45,6 +45,35 @@ class Pick(unittest.TestCase):
         evs = [_ev(f"DJ {i}", "Big Night Live", i) for i in range(1, 7)]
         self.assertEqual(len(fc.pick(evs, START, BIG, self.today)), fc.PER_VENUE_MAX)
 
+    def test_theater_runs_become_one_card_with_last_date(self):
+        evs = [_ev("The Notebook", "Big Night Live", d) for d in (2, 3, 4, 9)]
+        self.assertEqual(fc.pick(evs, START, BIG, self.today), [])          # EDM: a recurring night
+        cards = fc.pick(evs, START, BIG, self.today, runs=True, big_tag="")
+        self.assertEqual(len(cards), 1)
+        self.assertEqual(cards[0]["more"], 3)
+        self.assertTrue(cards[0]["tag"].startswith("Thru "))
+        self.assertEqual(cards[0]["t"], evs[0]["_time"])
+
+    def test_open_ended_runs_are_untagged_and_rank_after_closing_ones(self):
+        wicked = [_ev("Wicked", "Big Night Live", d) for d in range(0, 22)]
+        closing = [_ev("Closing Show", "Big Night Live 2", d) for d in (5, 6, 7)]
+        cards = fc.pick(wicked + closing, START, lambda v: "big night live" in v.lower(), self.today,
+                        runs=True, big_tag="", limit=1)
+        self.assertEqual([c["title"] for c in cards], ["Closing Show"])
+        self.assertTrue(cards[0]["tag"].startswith("Thru "))
+        cards = fc.pick(wicked, START, BIG, self.today, runs=True, big_tag="")
+        self.assertEqual(cards[0]["tag"], "")
+
+    def test_addon_listings_and_untagged_list_cards(self):
+        evs = [_ev("Brett Goldstein Personalized Signed Tour Poster", "Big Night Live", 3),
+               _ev("Syd: Beard Tour", "Big Night Live", 4, "$61")]
+        cards = fc.pick(evs, START, BIG, self.today, big_tag="")
+        self.assertEqual([c["title"] for c in cards], ["Syd: Beard Tour"])
+        html = fc.render(cards, "Big concerts", self.today, variant="list", icon="🎵")
+        self.assertIn('class="fc-wrap fc-list"', html)
+        self.assertIn("--fc-icon:&quot;🎵&quot;", html)
+        self.assertNotIn('class="fc-tag"', html)
+
 
 if __name__ == "__main__":
     unittest.main()

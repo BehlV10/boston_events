@@ -17,6 +17,9 @@ _RECURRING_RE = re.compile(r"(?i)\b(weekly|every (?:mon|tue|wed|thu|fri|sat|sun)
                            r"bottle service|ladies night|college night|industry night|guest ?list|free+ entry|rsvp)\b")
 # Promoter-style listings ("〽️CERTIFIED(Fri) & RIVAS(Sat) ⛔️FREE ENTRY") rather than a named show
 _PROMO_RE = re.compile("[\u2600-\u27bf\u303d\U0001F300-\U0001FAFF]")
+# Add-ons sold as their own listings, not shows
+_ADDON_RE = re.compile(r"(?i)\b(?:signed (?:tour )?poster|tour experience|merch(?:andise)? (?:bundle|package)|parking|vip (?:package|upgrade)|"
+                       r"gift card|meet (?:&|and) greet (?:package|upgrade)|pre-?show dinner|seat upgrade)\b")
 _AGE_RE = re.compile(r"\s*\(\s*(?:18|21)\s*\+\s*\)")
 
 
@@ -29,8 +32,12 @@ def _key(title):
     return _KEY_RE.sub(" ", (title or "").lower()).strip()
 
 
-def pick(events, start_of, is_big_venue, today, days=21, limit=14):
-    """events -> up to `limit` dicts {title, venue, t, url, image, tag, more}, soonest first."""
+def pick(events, start_of, is_big_venue, today, days=21, limit=14, runs=False, big_tag="Big room"):
+    """events -> up to `limit` dicts {title, venue, t, url, image, tag, more}, soonest first.
+
+    runs=True (theater) keeps a title that plays many nights as one card instead of treating it as a
+    recurring club night; one that closes within the window is tagged with its last date. big_tag labels a
+    big-room show; big_tag="" leaves cards untagged (listing prices mix face value and resale)."""
     horizon = today + timedelta(days=days)
     counts, rows = {}, []
     for e in events:
@@ -45,7 +52,8 @@ def pick(events, start_of, is_big_venue, today, days=21, limit=14):
     picked = {}
     for k, t, e in rows:
         title = " ".join(str(e.get("name") or "").split())
-        if counts[k] >= 3 or _RECURRING_RE.search(title) or len(_PROMO_RE.findall(title)) >= 2:
+        if (counts[k] >= 3 and not runs) or _RECURRING_RE.search(title) or len(_PROMO_RE.findall(title)) >= 2 \
+                or _ADDON_RE.search(title):
             continue
         venue = " ".join(str(e.get("venue") or "").split())
         title = _AGE_RE.sub("", title)
@@ -60,10 +68,23 @@ def pick(events, start_of, is_big_venue, today, days=21, limit=14):
         cur = picked.get(k)
         if cur is None:
             picked[k] = {"score": score, "title": title, "venue": venue, "t": t, "url": e.get("ticket_url") or e.get("url") or "",
-                         "image": image, "tag": "Big room" if big else f"${int(price)}+", "more": 0}
+                         "image": image, "tag": (big_tag if big else f"${int(price)}+") if big_tag else "", "more": 0, "last": t}
         else:
             cur["more"] += 1
             cur["image"] = cur["image"] or image
+            cur["last"] = max(cur["last"], t)
+            if t < cur["t"]:
+                cur["t"], cur["url"] = t, e.get("ticket_url") or e.get("url") or cur["url"]
+    if runs:
+        # A run that closes inside the window gets "Thru Dec 11" and, like a one-night show, ranks
+        # ahead of open-ended runs (Wicked plays every night; it shouldn't crowd out a closing show).
+        close_by = horizon - timedelta(days=2)
+        for c in picked.values():
+            closing = c["more"] and c["last"].date() > c["t"].date() and c["last"].date() <= close_by
+            if closing:
+                c["tag"] = "Thru " + c["last"].strftime("%b %-d")
+            if closing or not c["more"]:
+                c["score"] += 1
     out, per_venue = [], {}
     for c in sorted(picked.values(), key=lambda x: (-x["score"], x["t"])):
         v = c["venue"].lower()
@@ -87,18 +108,21 @@ def _card(c, today):
     open_tag = (f'<a class="{cls}" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
                 if url else f'<div class="{cls}" aria-hidden="true">')
     media = (open_tag + img + f'<span class="fc-date">{escape(c["t"].strftime("%a %b %-d"))}</span>'
-             f'<span class="fc-tag">{escape(c["tag"])}</span>' + ("</a>" if url else "</div>"))
+             + (f'<span class="fc-tag">{escape(c["tag"])}</span>' if c["tag"] else "") + ("</a>" if url else "</div>"))
     title = f'<a href="{url}" target="_blank" rel="noopener">{escape(c["title"])}</a>' if url else escape(c["title"])
     more = f' <span class="fc-more">+{c["more"]} more</span>' if c["more"] else ""
     return (f'<article class="fc-card">{media}<div class="fc-body"><h3 class="fc-title">{title}</h3>'
             f'<div class="fc-venue">{escape(c["venue"])}</div><div class="fc-when">{escape(when)}{more}</div></div></article>')
 
 
-def render(cards, eyebrow, today):
-    """The carousel block (empty string when there is nothing to feature)."""
+def render(cards, eyebrow, today, variant="", icon=""):
+    """The carousel block (empty string when there is nothing to feature). variant="list" themes it
+    with the plain hub pages' own colors (light and dark); icon is the no-picture placeholder."""
     if not cards:
         return ""
-    return (f'<div class="fc-wrap"><div class="fc-head"><span class="fc-eyebrow">{escape(eyebrow)}</span>'
+    cls = "fc-wrap" + (f" fc-{variant}" if variant else "")
+    style = f' style="--fc-icon:&quot;{escape(icon)}&quot;"' if icon else ""
+    return (f'<div class="{cls}"{style}><div class="fc-head"><span class="fc-eyebrow">{escape(eyebrow)}</span>'
             '<div class="fc-arrows"><button type="button" class="fc-arrow" data-dir="-1" aria-label="Scroll left">‹</button>'
             '<button type="button" class="fc-arrow" data-dir="1" aria-label="Scroll right">›</button></div></div>'
             f'<div class="fc-track">{"".join(_card(c, today) for c in cards)}</div></div>' + FC_JS)
@@ -121,7 +145,7 @@ FC_CSS = """
 .fc-media img { width:100%; height:100%; object-fit:cover; display:block; }
 .fc-ph { background:radial-gradient(circle at 30% 30%, rgba(201,255,61,.28), transparent 55%),
   radial-gradient(circle at 75% 70%, rgba(255,61,201,.30), transparent 55%), var(--fc-bg); }
-.fc-ph::after { content:"⚡"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2rem; opacity:.75; }
+.fc-ph::after { content:var(--fc-icon, "⚡"); position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:2rem; opacity:.75; }
 .fc-date, .fc-tag { position:absolute; top:8px; font-size:.7rem; font-weight:800; padding:3px 8px; border-radius:999px; z-index:1; }
 .fc-date { left:8px; background:rgba(0,0,0,.72); color:#fff; }
 .fc-tag { right:8px; background:var(--fc-accent); color:var(--fc-accent-text); }
@@ -133,6 +157,12 @@ FC_CSS = """
 .fc-when { font-size:.8rem; color:var(--fc-text); margin-top:4px; font-weight:600; }
 .fc-more { color:var(--fc-muted); font-weight:500; }
 @media (max-width:760px) { .fc-card { flex-basis:72%; } .fc-arrows { display:none; } }
+/* Plain list hubs (theater, music): follow the page's own light/dark colors */
+.fc-wrap.fc-list { --fc-bg:var(--bg); --fc-card:var(--card); --fc-text:var(--fg); --fc-muted:var(--muted);
+  --fc-accent:var(--accent); --fc-accent-text:#fff; margin:22px auto 0; max-width:1100px; }
+.fc-list .fc-card { border-color:var(--border); }
+.fc-list .fc-arrow { border-color:var(--border); background:var(--card); color:var(--fg); }
+.fc-list .fc-ph { background:linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--card)), var(--card)); }
 """
 
 FC_JS = """<script>(function(){var w=document.currentScript.previousElementSibling;if(!w)return;
