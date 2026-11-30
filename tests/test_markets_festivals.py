@@ -106,7 +106,7 @@ class MarketFestivalClassifierTest(unittest.TestCase):
 
 class MarketsHubTest(unittest.TestCase):
     def test_hub_lists_market_events_only(self):
-        hub = template.HUBS["markets-festivals-boston"]
+        hub = template.HUBS["markets-festivals"]
         when = (_dt.datetime.now(_EST) + _dt.timedelta(days=1)).isoformat()
         events = [
             {"name": "SoWa Vintage Market", "date": when, "venue": "SoWa Vintage Market", "category": "markets", "url": "a"},
@@ -119,12 +119,12 @@ class MarketsHubTest(unittest.TestCase):
         when = (_dt.datetime.now(_EST) + _dt.timedelta(days=1)).isoformat()
         events = [{"name": "Somerville Flea", "date": when, "venue": "Arts at the Armory", "category": "markets",
                    "url": "https://artsatthearmory.org", "_source_venue": "Arts at the Armory"}]
-        page = template.render_hub_page("markets-festivals-boston", events)
+        page = template.render_hub_page("markets-festivals", events)
         self.assertIn("Markets, Fairs &amp; Festivals", page)
         self.assertIn("Somerville Flea", page)
-        self.assertIn('href="../markets-festivals-boston/"', page)
+        self.assertIn('href="../markets-festivals/"', page)
         with open(os.path.join(BASE_DIR, "sitemap.xml")) as f:
-            self.assertIn("/markets-festivals-boston/", f.read())
+            self.assertIn("/markets-festivals/", f.read())
 
 
 class HubSeriesTest(unittest.TestCase):

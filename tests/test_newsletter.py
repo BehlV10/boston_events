@@ -24,7 +24,7 @@ class SignupBox(unittest.TestCase):
         self.assertNotIn("<script", html)
 
     def test_on_hub_page_before_footer(self):
-        page = template.render_hub_page("boston-edm", [], site_url="https://example.com")
+        page = template.render_hub_page("edm", [], site_url="https://example.com")
         self.assertIn('href="../newsletter/"', page)
         self.assertLess(page.index('class="nl-signup"'), page.index("<footer>"))
 

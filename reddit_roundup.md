@@ -47,4 +47,4 @@ Hey everyone! Here is a curated guide of live shows, indie productions, concerts
 ---
 *(Compiled from the open-source **[Boston Events Calendar](https://behlv10.github.io/boston_events/)** — 8,000+ local events across 175+ indie venues, updated hourly and filterable by neighborhood & MBTA subway line.)*
 
-> Looking for specific neighborhood hubs? You can browse directly by [Cambridge Tonight](https://behlv10.github.io/boston_events/cambridge-events-tonight/), [Somerville Live Music](https://behlv10.github.io/boston_events/live-music-somerville/), [Free Events Weekend](https://behlv10.github.io/boston_events/free-events-boston-this-weekend/), or [Boston Comedy Shows](https://behlv10.github.io/boston_events/comedy/).
+> Looking for specific neighborhood hubs? You can browse directly by [Cambridge Tonight](https://behlv10.github.io/boston_events/cambridge-events-tonight/), [Somerville Live Music](https://behlv10.github.io/boston_events/live-music-somerville/), [Free Events Weekend](https://behlv10.github.io/boston_events/free-this-weekend/), or [Boston Comedy Shows](https://behlv10.github.io/boston_events/comedy/).

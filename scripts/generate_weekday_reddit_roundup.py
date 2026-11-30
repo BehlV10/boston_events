@@ -723,7 +723,7 @@ def build_roundup(mode="weekday", start=None, city=None, days=None, picks_only=F
             "",
             "### 🔗 More on Wicked Boston Events",
             f"- **Full calendar** (filter by neighborhood & T line): [{SITE}]({SITE})",
-            f"- **For parents** (kids & family events): [{SITE}/kids-family-events-boston/]({SITE}/kids-family-events-boston/)",
+            f"- **For parents** (kids & family events): [{SITE}/kids-family/]({SITE}/kids-family/)",
             "",
             f"*Curated from 200+ local venue, theatre, museum, and community calendars at **[wickedbostonevents.com]({SITE})** (ad-free & independent).*",
         ]

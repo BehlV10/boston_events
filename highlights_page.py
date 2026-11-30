@@ -1,4 +1,4 @@
-"""The public highlights page (/boston-event-highlights/): the best few events each day.
+"""The public highlights page (/event-highlights/): the best few events each day.
 
 Picks come from the same ranking as the Reddit roundups (scripts/generate_weekday_reddit_roundup.py,
 mode="range"): every hand-written highlights.json pick with its note, then the strongest other
@@ -16,7 +16,7 @@ import hub_theme
 from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SLUG = "boston-event-highlights"
+SLUG = "event-highlights"
 DEFAULT_DAYS = 14
 MAX_DAYS = 21
 CITY_LABELS = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Somerville"}

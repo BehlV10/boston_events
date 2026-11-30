@@ -35,11 +35,11 @@ class SitemapTest(unittest.TestCase):
         base = "https://www.wickedbostonevents.com/"
         from guide_pages import guide_paths
         from roundup_guide import roundup_guide_paths  # /highlights/ + weekend/weekday guides (50059f2)
-        self.assertEqual(set(rows), {base, f"{base}boston-event-highlights/", f"{base}newsletter/"} | {f"{base}{slug}/" for slug in T.HUBS}
+        self.assertEqual(set(rows), {base, f"{base}event-highlights/", f"{base}newsletter/"} | {f"{base}{slug}/" for slug in T.HUBS}
                          | {f"{base}{p}" for p in guide_paths()} | {f"{base}{p}" for p in roundup_guide_paths()}
                          | {f"{base}{p}/" for p in ("privacy", "terms", "support")})
         self.assertEqual(rows[f"{base}summer-camps/"], "2026-11-07")
-        self.assertEqual(rows[f"{base}kids-family-events-boston/"], datetime.now(timezone.utc).date().isoformat())
+        self.assertEqual(rows[f"{base}kids-family/"], datetime.now(timezone.utc).date().isoformat())
         self.assertNotIn("roundup", xml)
         self.assertNotIn("changefreq", xml)
 
@@ -55,7 +55,7 @@ class KidsLaterDaysTest(unittest.TestCase):
     def test_two_weeks_inline_rest_in_later_file(self):
         extra = {}
         with patch("template._load_community_events", return_value=[]):
-            html = T.render_hub_page("kids-family-events-boston", _kid_events(20), extra_files=extra)
+            html = T.render_hub_page("kids-family", _kid_events(20), extra_files=extra)
         inline = set(re.findall(r'<article class="hub-card[^"]*"[^>]*data-day="([\d-]+)"', html))
         later = set(re.findall(r'<article class="hub-card[^"]*"[^>]*data-day="([\d-]+)"', extra.get("later.html", "")))
         last_inline = datetime.now(T.EASTERN).date() + timedelta(days=T.KIDS_INLINE_DAYS - 1)
@@ -70,13 +70,13 @@ class KidsLaterDaysTest(unittest.TestCase):
     def test_no_later_file_when_everything_fits(self):
         extra = {}
         with patch("template._load_community_events", return_value=[]):
-            html = T.render_hub_page("kids-family-events-boston", _kid_events(5), extra_files=extra)
+            html = T.render_hub_page("kids-family", _kid_events(5), extra_files=extra)
         self.assertNotIn("later.html", extra)
         self.assertNotIn('id="kids-later"', html)
 
     def test_sidebar_and_city_ordering(self):
         with patch("template._load_community_events", return_value=[]):
-            html = T.render_hub_page("kids-family-events-boston", _kid_events(3))
+            html = T.render_hub_page("kids-family", _kid_events(3))
         self.assertIn("kids-sidebar", html)
         self.assertIn("kid-city-section", html)
         self.assertIn("kid-city-head", html)
@@ -88,7 +88,7 @@ class HomeAndCampsTest(unittest.TestCase):
         with patch("template._load_community_events", return_value=[]):
             html = T.render_page([])
         box = re.search(r'<div class="useful-inner useful-featured-guides">.*?</div>\s*</div>', html, re.S).group(0)
-        self.assertIn('href="kids-family-events-boston/"', box)
+        self.assertIn('href="kids-family/"', box)
         self.assertIn('href="summer-camps/"', box)
         # Featured Guides sit at the top of the sidebar, above the lotteries and useful links.
         aside = html[html.index('<aside class="useful">'):]

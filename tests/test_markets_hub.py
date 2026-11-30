@@ -113,7 +113,7 @@ class MarketsPage(unittest.TestCase):
                   _ev("Kids Holiday Market", 3, category="family"), _ev("SoWa Vintage Market", 4),
                   _ev("Jazz Festival", 2, category="music"), _ev("Boston Public Market Tour", 2, category="community"),
                   _ev("Fall Harvest Fest", 5, category="community")]
-        self.html = template.render_hub_page("markets-festivals-boston", events, site_url="https://example.com")
+        self.html = template.render_hub_page("markets-festivals", events, site_url="https://example.com")
 
     def test_lists_markets_and_stall_festivals_and_nothing_else(self):
         self.assertIn("Kids Holiday Market", self.html)
@@ -158,7 +158,7 @@ class DailyAndHours(unittest.TestCase):
         daily, dated = template._markets_split(events)
         self.assertEqual([e["name"] for e in daily], ["Snowport Holiday Market"])
         self.assertEqual([e["name"] for e in dated], ["Copley Square Farmers Market"] * 2)
-        html = template.render_hub_page("markets-festivals-boston", events, site_url="https://example.com")
+        html = template.render_hub_page("markets-festivals", events, site_url="https://example.com")
         self.assertEqual(html.count(">Snowport Holiday Market<"), 1)
         self.assertLess(html.index('class="mk-daily"'), html.index(">Copley Square Farmers Market<"))
         closed = (datetime.now(EASTERN) + timedelta(days=6)).strftime("%b %-d")
@@ -187,10 +187,10 @@ class HeaderBar(unittest.TestCase):
         # the 10 fixed links, plus the current page (not one of them) shown highlighted at the end
         self.assertEqual(nav.count("<a "), 11)
         self.assertIn('<a href="../boston/" class="active" aria-current="page">', nav)
-        for href in ("../", "../things-to-do/", "../boston-event-highlights/", "../kids-family-events-boston/", "../summer-camps/", "../markets-festivals-boston/", "../college/", "../boston-edm/"):
+        for href in ("../", "../things-to-do/", "../event-highlights/", "../kids-family/", "../summer-camps/", "../markets-festivals/", "../college/", "../edm/"):
             self.assertIn(f'href="{href}"', nav)
-        html = template.render_hub_page("markets-festivals-boston", [], site_url="https://example.com")
-        self.assertIn('<a href="../markets-festivals-boston/" class="active" aria-current="page">Markets &amp; Festivals</a>', html)
+        html = template.render_hub_page("markets-festivals", [], site_url="https://example.com")
+        self.assertIn('<a href="../markets-festivals/" class="active" aria-current="page">Markets &amp; Festivals</a>', html)
         self.assertNotIn('href="../music/"', html)
 
 
@@ -202,7 +202,7 @@ class NearMeAndGeocoding(unittest.TestCase):
         ev1.update(_time=t1, date=t1.isoformat())
         ev2 = _ev("Arlington Greek Cuisine Fall Fest", 3, venue="Saint Athanasius the Great Greek Orthodox Church", category="markets")
         ev2.update(_time=t2, date=t2.isoformat())
-        html = template.render_hub_page("markets-festivals-boston", [ev1, ev2], site_url="https://example.com")
+        html = template.render_hub_page("markets-festivals", [ev1, ev2], site_url="https://example.com")
 
         # Origin dropdown includes Central Square option
         self.assertIn("Cambridge (Central Sq)", html)
@@ -239,7 +239,7 @@ class NearMeAndGeocoding(unittest.TestCase):
         dated_ev.update(_time=t, date=t.isoformat())
         tba_ev = _ev("Future Festival TBA", 0, venue="Central Square", category="markets")
         tba_ev.update(_time=None, date=None)
-        html = template.render_hub_page("markets-festivals-boston", [dated_ev, tba_ev], site_url="https://example.com")
+        html = template.render_hub_page("markets-festivals", [dated_ev, tba_ev], site_url="https://example.com")
         self.assertIn('id="tba"', html)
         self.assertIn("Date TBA", html)
         self.assertLess(html.index(">Tomorrow Farmers Market<"), html.index(">Future Festival TBA<"))
@@ -278,7 +278,7 @@ class NearMeAndGeocoding(unittest.TestCase):
 
         # Check rendering on the markets hub
         hub_events = [e_fri, e_sat, e_sun]
-        html = template.render_hub_page("markets-festivals-boston", hub_events, site_url="https://example.com")
+        html = template.render_hub_page("markets-festivals", hub_events, site_url="https://example.com")
         self.assertIn("2026-11-13", html)
         self.assertIn("2026-11-14", html)
         self.assertIn("2026-11-15", html)
@@ -345,7 +345,7 @@ class NearMeAndGeocoding(unittest.TestCase):
         self.assertAlmostEqual(geo["lng"], -71.1294, places=3)
 
     def test_markets_hub_lookahead_and_window(self):
-        hub_cfg = template.HUBS["markets-festivals-boston"]
+        hub_cfg = template.HUBS["markets-festivals"]
         self.assertEqual(hub_cfg["limit"], 600)
         self.assertEqual(hub_cfg["window_days"], 90)
 

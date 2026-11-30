@@ -37,8 +37,8 @@ class HighlightsPage(unittest.TestCase):
 
     def test_curated_marked_and_canonical(self):
         self.assertIn('data-curated="1"', self.html)
-        self.assertIn("https://example.com/boston-event-highlights/", self.html)
-        self.assertIn('<a href="../boston-event-highlights/" class="active" aria-current="page">Highlights</a>', self.html)
+        self.assertIn("https://example.com/event-highlights/", self.html)
+        self.assertIn('<a href="../event-highlights/" class="active" aria-current="page">Highlights</a>', self.html)
 
     def test_filters_can_hide_cards(self):
         # .pick sets display:grid, which beats the browser's own [hidden] rule unless the page restates it
@@ -54,7 +54,7 @@ class HighlightsPage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "sitemap.xml")
             server.write_sitemap(path, "https://example.com")
-            self.assertIn("<loc>https://example.com/boston-event-highlights/</loc>", open(path).read())
+            self.assertIn("<loc>https://example.com/event-highlights/</loc>", open(path).read())
 
     def test_real_picks_build(self):
         days, runs = hp.build_highlight_days()

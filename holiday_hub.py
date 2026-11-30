@@ -5,7 +5,7 @@ day sections split by town, a kind filter, Near Me and a map), with kinds for th
 rather than just markets: holiday markets, lights and tree lightings, shows and concerts, Santa and
 family events, Hanukkah/Kwanzaa and other traditions, and New Year's Eve.
 
-Holiday markets also stay on /markets-festivals-boston/: they're markets too. This page is the one
+Holiday markets also stay on /markets-festivals/: they're markets too. This page is the one
 place for everything holiday, so NYC's split (a markets page plus a Christmas-markets page that's
 a subset of it) doesn't happen here.
 """
