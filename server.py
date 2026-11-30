@@ -335,6 +335,16 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write weekend/weekday guide pages: {e}")
 
+        # A real 404 page: without one, Pages serves the home page for unknown paths and its relative
+        # links stack (/markets-festivals-nyc/boston-edm/comedy/...). Written after every page folder.
+        try:
+            import not_found
+            not_found.write(base_dir, "Wicked Boston Events", [
+                ("/music/", "Live music"), ("/comedy/", "Comedy"), ("/film/", "Film"), ("/theater/", "Theater"),
+                ("/free/", "Free events"), ("/highlights/", "Highlights")])
+        except Exception as e:
+            print(f"Warning: failed to write 404.html: {e}")
+
         write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url)
 
         # Generate dynamic OpenGraph cards for programmatic landing pages
