@@ -18,7 +18,7 @@ _RECURRING_RE = re.compile(r"(?i)\b(weekly|every (?:mon|tue|wed|thu|fri|sat|sun)
 # Promoter-style listings ("〽️CERTIFIED(Fri) & RIVAS(Sat) ⛔️FREE ENTRY") rather than a named show
 _PROMO_RE = re.compile("[\u2600-\u27bf\u303d\U0001F300-\U0001FAFF]")
 # Add-ons sold as their own listings, not shows
-_ADDON_RE = re.compile(r"(?i)\b(?:signed (?:tour )?poster|merch(?:andise)? (?:bundle|package)|parking|vip (?:package|upgrade)|"
+_ADDON_RE = re.compile(r"(?i)\b(?:signed (?:tour )?poster|tour experience|merch(?:andise)? (?:bundle|package)|parking|vip (?:package|upgrade)|"
                        r"gift card|meet (?:&|and) greet (?:package|upgrade)|pre-?show dinner|seat upgrade)\b")
 _AGE_RE = re.compile(r"\s*\(\s*(?:18|21)\s*\+\s*\)")
 
@@ -35,8 +35,8 @@ def _key(title):
 def pick(events, start_of, is_big_venue, today, days=21, limit=14, runs=False, big_tag="Big room"):
     """events -> up to `limit` dicts {title, venue, t, url, image, tag, more}, soonest first.
 
-    runs=True (theater) keeps a title that plays many nights as one card tagged with its last date
-    in the window ("Thru Dec 20"), instead of treating it as a recurring club night. big_tag labels a
+    runs=True (theater) keeps a title that plays many nights as one card instead of treating it as a
+    recurring club night; one that closes within the window is tagged with its last date. big_tag labels a
     big-room show; big_tag="" leaves cards untagged (listing prices mix face value and resale)."""
     horizon = today + timedelta(days=days)
     counts, rows = {}, []
@@ -75,6 +75,16 @@ def pick(events, start_of, is_big_venue, today, days=21, limit=14, runs=False, b
             cur["last"] = max(cur["last"], t)
             if t < cur["t"]:
                 cur["t"], cur["url"] = t, e.get("ticket_url") or e.get("url") or cur["url"]
+    if runs:
+        # A run that closes inside the window gets "Thru Dec 11" and, like a one-night show, ranks
+        # ahead of open-ended runs (Wicked plays every night; it shouldn't crowd out a closing show).
+        close_by = horizon - timedelta(days=2)
+        for c in picked.values():
+            closing = c["more"] and c["last"].date() > c["t"].date() and c["last"].date() <= close_by
+            if closing:
+                c["tag"] = "Thru " + c["last"].strftime("%b %-d")
+            if closing or not c["more"]:
+                c["score"] += 1
     out, per_venue = [], {}
     for c in sorted(picked.values(), key=lambda x: (-x["score"], x["t"])):
         v = c["venue"].lower()
@@ -84,10 +94,6 @@ def pick(events, start_of, is_big_venue, today, days=21, limit=14, runs=False, b
         out.append(c)
         if len(out) >= limit:
             break
-    if runs:
-        for c in out:
-            if c["more"] and c["last"].date() > c["t"].date():
-                c["tag"] = "Thru " + c["last"].strftime("%b %-d")
     return sorted(out, key=lambda x: x["t"])
 
 

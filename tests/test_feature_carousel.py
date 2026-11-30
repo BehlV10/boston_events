@@ -54,6 +54,16 @@ class Pick(unittest.TestCase):
         self.assertTrue(cards[0]["tag"].startswith("Thru "))
         self.assertEqual(cards[0]["t"], evs[0]["_time"])
 
+    def test_open_ended_runs_are_untagged_and_rank_after_closing_ones(self):
+        wicked = [_ev("Wicked", "Big Night Live", d) for d in range(0, 22)]
+        closing = [_ev("Closing Show", "Big Night Live 2", d) for d in (5, 6, 7)]
+        cards = fc.pick(wicked + closing, START, lambda v: "big night live" in v.lower(), self.today,
+                        runs=True, big_tag="", limit=1)
+        self.assertEqual([c["title"] for c in cards], ["Closing Show"])
+        self.assertTrue(cards[0]["tag"].startswith("Thru "))
+        cards = fc.pick(wicked, START, BIG, self.today, runs=True, big_tag="")
+        self.assertEqual(cards[0]["tag"], "")
+
     def test_addon_listings_and_untagged_list_cards(self):
         evs = [_ev("Brett Goldstein Personalized Signed Tour Poster", "Big Night Live", 3),
                _ev("Syd: Beard Tour", "Big Night Live", 4, "$61")]
