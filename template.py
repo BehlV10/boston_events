@@ -7367,6 +7367,22 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                      lambda v: any(k in v.lower() for k in rooms), _today, runs=runs, big_tag="", limit=18),
             eyebrow, _today, variant="list", icon=icon)
         hero_html += list_carousel
+    theater_board = ""
+    if hub_slug == "theater":
+        # Lotteries, TodayTix prices and each show's dates for the week (theater_deals.json, refreshed by the build)
+        try:
+            import json as _json
+            import theater_deals
+            try:
+                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "luckyseat_shows.json"), encoding="utf-8") as _f:
+                    _lucky = _json.load(_f)
+            except (OSError, ValueError):
+                _lucky = []
+            theater_board = theater_deals.render("boston", datetime.now(EASTERN).date(), events=filtered, lucky=_lucky)
+        except Exception as e:  # noqa: BLE001 - the page still works without the board
+            print(f"Warning: theater deals board failed: {e}")
+        if theater_board:  # deals first, then the "On stage" carousel
+            hero_html = (hero_html[:-len(list_carousel)] if list_carousel else hero_html) + theater_board + list_carousel
     if is_kids:
         kids_head, kids_css, body_class = _KIDS_FONTS, _KIDS_CSS, ' class="kids-hub"'
         present = {c for c in ("boston", "cambridge", "somerville", "other") if f'data-city="{c}"' in "".join(cards_html)}
@@ -7609,6 +7625,9 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
 
     if not (is_kids or is_edm or is_camps or is_college or is_markets or hub.get("style") in ("comedy", "tech", "film")):
         kids_css, body_class = _LIST_HUB_CSS + (_fc.FC_CSS if list_carousel else ""), ' class="list-hub"'
+        if theater_board:
+            import theater_deals
+            kids_css += theater_deals.CSS
     nav_class = ("camps-nav" if is_camps else "kids-nav" if is_kids else "col-nav" if is_college
                  else "edm-nav" if is_edm else "")
     hub_nav_html = _main_hub_nav(hub_slug, nav_class)

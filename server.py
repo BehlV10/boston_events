@@ -271,6 +271,11 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         base_dir = os.path.dirname(os.path.abspath(path)) or "."
         flat_events = [e for v in (venues or []) for e in v.get("events", [])]
         hub_events = _hub_events(venues or [])
+        try:  # theater deals snapshot for /theater/ (keeps the last good copy when TodayTix can't be reached)
+            import theater_deals
+            theater_deals.refresh("boston")
+        except Exception as e:  # noqa: BLE001
+            print(f"Warning: theater deals refresh failed: {e}")
         for hub_slug in HUBS:
             hub_dir = os.path.join(base_dir, hub_slug)
             os.makedirs(hub_dir, exist_ok=True)
