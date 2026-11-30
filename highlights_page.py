@@ -225,7 +225,6 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
     }
     ld_json = json.dumps(ld).replace("</", "<\\/")
     nav = hub_theme.with_toggle(_main_hub_nav(SLUG))
-    built = datetime.now(EASTERN).strftime("%b %-d, %-I:%M %p")
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -278,7 +277,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
   {runs_html}
 </main>
 {newsletter_signup_html("../")}
-<footer>Updated {escape(built)}. Ranges up to {MAX_DAYS} days. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
+<footer>Ranges up to {MAX_DAYS} days. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
 <script>
 (function () {{
   var MAX = {MAX_DAYS}, DAY = 864e5;

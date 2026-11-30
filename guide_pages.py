@@ -109,7 +109,6 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
     if depth != 1:
         nav = nav.replace('href="../', f'href="{up}')
     ld_json = json.dumps(ld).replace("</", "<\\/")
-    built = datetime.now(EASTERN).strftime("%b %-d, %-I:%M %p")
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -137,7 +136,7 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
   {body}
 </main>
 {newsletter_signup_html(up)}
-<footer>Updated {escape(built)} from 300+ local calendars. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
+<footer>Gathered from 300+ local calendars. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
 {hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>
