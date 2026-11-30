@@ -61,6 +61,22 @@ class FeaturedGuides(unittest.TestCase):
     def test_curated_picks_is_just_highlights(self):
         self.assertEqual([h for h, _ in template.FEATURED_GUIDES[0][3]], ["highlights/"])
 
+    def test_every_guide_link_is_a_page_we_build(self):
+        from datetime import date
+        pages = set(template.HUBS) | {"highlights", "summer-camps"}
+        for _icon, _label, _color, links in template._featured_guides(date(2026, 12, 1)):
+            for href, _text in links:
+                self.assertIn(href.split("/")[0], pages, href)
+
+    def test_holiday_guide_only_in_season(self):
+        from datetime import date
+        hrefs = lambda d: [h for g in template._featured_guides(d) for h, _ in g[3]]  # noqa: E731
+        self.assertIn("holiday/", hrefs(date(2026, 11, 29)))
+        self.assertIn("holiday/", hrefs(date(2027, 1, 3)))
+        self.assertNotIn("holiday/", hrefs(date(2027, 1, 6)))
+        self.assertNotIn("holiday/", hrefs(date(2027, 8, 1)))
+        self.assertIn("film/", hrefs(date(2027, 8, 1)))
+
 
 if __name__ == "__main__":
     unittest.main()
