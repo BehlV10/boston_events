@@ -9546,15 +9546,29 @@ def get_seasonal_theme(dt: datetime):
     return (h["key"], h["emoji"], h["label"]) if h else (None, None, None)
 
 
-# Sidebar "Featured Guides": only full guide pages whose listings run one per row under
-# date and city headings. Generic keyword listings (jazz/, book/, ...) aren't listed here.
+# Sidebar "Featured Guides": the site's guide pages, one per row under date and city headings.
+# Small keyword listings (jazz/, book/, ...) aren't listed here; /holiday/ shows only in season.
 FEATURED_GUIDES = [
     ("✨", "Curated picks", "#f5c35b", [
         ("highlights/", "Highlights: the best picks each day"),
     ]),
-    ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals-boston/", "Farmers markets, fleas & craft fairs")]),
+    ("💛", "Free", "#e3b23c", [("free/", "Free events this week")]),
+    ("🎵", "Music & shows", "#a78bfa", [
+        ("music/", "Live music & concerts"),
+        ("theater/", "Theater, Broadway tours & musicals"),
+        ("comedy/", "Stand-up, improv & open mics"),
+        ("film/", "Film: showtimes, 35mm & special screenings"),
+    ]),
     ("⚡", "DJ & Electronic", "#00b8d4", [("boston-edm/", "Techno, house & club nights")]),
-    ("🎤", "Comedy", "#e0483e", [("comedy/", "Stand-up, improv & open mics")]),
+    ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals-boston/", "Farmers markets, fleas & craft fairs")]),
+    ("🎨", "Art & ideas", "#e8833a", [
+        ("art/", "Exhibitions, openings & museum nights"),
+        ("talks/", "Lectures, author talks & panels"),
+    ]),
+    ("🍷", "Food, drink & trivia", "#d9467a", [
+        ("food-drink/", "Tastings, pop-ups & food festivals"),
+        ("trivia/", "Trivia nights"),
+    ]),
     ("💻", "Tech & Startups", "#f07b2a", [("tech/", "AI meetups, biotech talks & founder events")]),
     ("🎓", "College Events", "#5d9bff", [("college/", "Campus games, concerts & talks")]),
     ("👪", "For parents", "#f27e9a", [
@@ -9562,15 +9576,25 @@ FEATURED_GUIDES = [
         ("summer-camps/", "Summer camps near Boston"),
     ]),
 ]
+HOLIDAY_GUIDE = ("🎄", "Holiday season", "#2f9e5b", [("holiday/", "Christmas markets, lights, shows & New Year's Eve")])
 
 
-def _featured_guides_html():
+def _featured_guides(today=None):
+    """FEATURED_GUIDES, with the holiday guide second from November until its season ends."""
+    import holiday_hub
+    today = today or datetime.now(EASTERN).date()
+    if today.month in (11, 12) or (today.month == 1 and today <= holiday_hub.season_end(today)):
+        return FEATURED_GUIDES[:1] + [HOLIDAY_GUIDE] + FEATURED_GUIDES[1:]
+    return FEATURED_GUIDES
+
+
+def _featured_guides_html(today=None):
     cats = "".join(
         f'<div class="useful-cat useful-featured" style="margin-bottom:12px"><div class="useful-cat-head" style="color:{color}">'
         f'<span class="chip-icon">{icon} </span>{escape(label)}</div><ul>'
         + "".join(f'<li><a href="{href}">{escape(text)}</a></li>' for href, text in links)
         + "</ul></div>"
-        for icon, label, color, links in FEATURED_GUIDES
+        for icon, label, color, links in _featured_guides(today)
     )
     return f'''
         <div class="useful-inner useful-featured-guides">
