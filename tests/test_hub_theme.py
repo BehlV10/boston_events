@@ -19,8 +19,8 @@ class HubThemeTests(unittest.TestCase):
             self.assertIn(hub_theme.THEME_TOGGLE_JS, html, slug)
 
     def test_each_style_gets_its_other_mode(self):
-        cases = {"kids-family-events-boston": ("kids", "dark"), "summer-camps": ("camps", "dark"),
-                 "markets-festivals-boston": ("markets", "dark"), "boston-edm": ("edm", "light"),
+        cases = {"kids-family": ("kids", "dark"), "summer-camps": ("camps", "dark"),
+                 "markets-festivals": ("markets", "dark"), "edm": ("edm", "light"),
                  "college": ("college", "light"), "music": ("list", "light")}
         for slug, (style, mode) in cases.items():
             html = T.render_hub_page(slug, [])

@@ -33,7 +33,7 @@ class MobileHeader(unittest.TestCase):
         self.assertEqual(hub_theme.TOGGLE_CSS.count("{"), hub_theme.TOGGLE_CSS.count("}"))
 
     def test_hub_pages_include_it(self):
-        for slug in ("comedy", "boston-edm", "kids-family-events-boston", "college", "markets-festivals-boston"):
+        for slug in ("comedy", "edm", "kids-family", "college", "markets-festivals"):
             html = template.render_hub_page(slug, [], site_url="https://example.com")
             self.assertIn("body > header .hub-nav", html, slug)
 

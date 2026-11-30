@@ -4,11 +4,11 @@ import unittest
 
 import template
 
-FINISHED = ["../", "../things-to-do/", "../boston-event-highlights/", "../markets-festivals-boston/", "../comedy/", "../film/",
-            "../college/", "../kids-family-events-boston/",
-            "../summer-camps/", "../boston-edm/"]
-PARENT_PAGES = ["kids-family-events-boston", "summer-camps"]
-PAGES = ["markets-festivals-boston", "college", "kids-family-events-boston", "summer-camps", "boston-edm"]
+FINISHED = ["../", "../things-to-do/", "../event-highlights/", "../markets-festivals/", "../comedy/", "../film/",
+            "../college/", "../kids-family/",
+            "../summer-camps/", "../edm/"]
+PARENT_PAGES = ["kids-family", "summer-camps"]
+PAGES = ["markets-festivals", "college", "kids-family", "summer-camps", "edm"]
 
 
 def nav_links(html):
@@ -20,21 +20,21 @@ class HubNav(unittest.TestCase):
     def test_same_bar_on_every_finished_page(self):
         for slug in PAGES:
             html = template.render_hub_page(slug, [], site_url="https://example.com")
-            expected = [l for l in FINISHED if l != "../boston-edm/"] if slug in PARENT_PAGES else FINISHED
+            expected = [l for l in FINISHED if l != "../edm/"] if slug in PARENT_PAGES else FINISHED
             self.assertEqual(nav_links(html), expected, slug)
 
     def test_parents_pages_leave_out_nightlife(self):
         for slug in PARENT_PAGES:
             html = template.render_hub_page(slug, [], site_url="https://example.com")
-            self.assertNotIn("../boston-edm/", nav_links(html), slug)
+            self.assertNotIn("../edm/", nav_links(html), slug)
         # ...but the EDM page itself still links both parents' pages.
-        edm = nav_links(template.render_hub_page("boston-edm", [], site_url="https://example.com"))
-        self.assertIn("../kids-family-events-boston/", edm)
+        edm = nav_links(template.render_hub_page("edm", [], site_url="https://example.com"))
+        self.assertIn("../kids-family/", edm)
         self.assertIn("../summer-camps/", edm)
 
     def test_current_page_is_highlighted(self):
-        html = template.render_hub_page("boston-edm", [], site_url="https://example.com")
-        self.assertRegex(html, r'<a href="\.\./boston-edm/" class="active" aria-current="page">Boston EDM</a>')
+        html = template.render_hub_page("edm", [], site_url="https://example.com")
+        self.assertRegex(html, r'<a href="\.\./edm/" class="active" aria-current="page">Boston EDM</a>')
 
     def test_only_the_current_page_is_marked_for_screen_readers(self):
         for slug in PAGES:

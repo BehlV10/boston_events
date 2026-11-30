@@ -5,14 +5,14 @@ import template
 
 class EdmHubTests(unittest.TestCase):
     def test_hub_registered_in_hubs(self):
-        self.assertIn("boston-edm", template.HUBS)
-        hub = template.HUBS["boston-edm"]
+        self.assertIn("edm", template.HUBS)
+        hub = template.HUBS["edm"]
         self.assertEqual(hub["style"], "edm")
         self.assertEqual(hub["og_badge"], "BOSTON EDM & ELECTRONIC")
         self.assertEqual(hub["og_image"], "og-boston-edm.jpg")
 
     def test_filter_events_for_hub_edm(self):
-        hub = template.HUBS["boston-edm"]
+        hub = template.HUBS["edm"]
         now = _dt.datetime.now(_EST)
         events = [
             {"name": "CamelPhat 3-Hour Set", "venue": "Royale", "date": (now + _dt.timedelta(days=1)).isoformat(), "category": "music", "music_genre": "electronic", "url": "https://example.com/1"},
@@ -65,7 +65,7 @@ class EdmHubTests(unittest.TestCase):
                 "description": "Weekly underground techno in Central Square."
             }
         ]
-        html = template.render_hub_page("boston-edm", events)
+        html = template.render_hub_page("edm", events)
         self.assertIn('class="edm-hub"', html)
         self.assertIn("edm-hero-art", html)
         self.assertIn("edm-filters", html)
@@ -80,8 +80,8 @@ class EdmHubTests(unittest.TestCase):
         self.assertIn('data-free="1"', html)
         # Verify streamlined nightlife nav
         self.assertIn('class="hub-nav edm-nav"', html)
-        self.assertIn('href="../boston-edm/" class="active" aria-current="page">Boston EDM</a>', html)
-        for page in ("college", "kids-family-events-boston", "summer-camps", "markets-festivals-boston"):
+        self.assertIn('href="../edm/" class="active" aria-current="page">Boston EDM</a>', html)
+        for page in ("college", "kids-family", "summer-camps", "markets-festivals"):
             self.assertIn(f'href="../{page}/"', html)
         # Verify sleek hero art badge
         self.assertIn("BOSTON UNDERGROUND &amp; CLUBS", html)
@@ -111,7 +111,7 @@ class EdmHubTests(unittest.TestCase):
                 "url": "https://example.com/infra",
             },
         ]
-        html = template.render_hub_page("boston-edm", events)
+        html = template.render_hub_page("edm", events)
         # Verify city grouping in cards: Cambridge events appear before Boston events matching main page
         self.assertIn('<h2 class="hub-day"', html)
         self.assertIn("edm-city-section", html)

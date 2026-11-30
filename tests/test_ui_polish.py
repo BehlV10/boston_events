@@ -14,15 +14,15 @@ class CurrentPageInHeader(unittest.TestCase):
             nav = template._main_hub_nav(slug)
             self.assertIn(f'<a href="../{slug}/" class="active" aria-current="page">{label}</a>', nav)
             self.assertEqual(nav.count('aria-current="page"'), 1)
-        self.assertIn('href="../film/"', template._main_hub_nav("boston-edm"))
+        self.assertIn('href="../film/"', template._main_hub_nav("edm"))
 
     def test_a_page_outside_the_bar_is_added_highlighted(self):
         nav = template._main_hub_nav("tech")
         self.assertIn('<a href="../tech/" class="active" aria-current="page">Tech</a>', nav)
 
     def test_fixed_links_are_not_repeated(self):
-        nav = template._main_hub_nav("markets-festivals-boston")
-        self.assertEqual(nav.count('href="../markets-festivals-boston/"'), 1)
+        nav = template._main_hub_nav("markets-festivals")
+        self.assertEqual(nav.count('href="../markets-festivals/"'), 1)
 
     def test_every_link_gets_the_same_pill_box(self):
         # Markets' pill sat high and lopsided when only the active link had padding.

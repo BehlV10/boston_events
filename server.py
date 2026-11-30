@@ -336,7 +336,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             print(f"Warning: failed to write weekend/weekday guide pages: {e}")
 
         # A real 404 page: without one, Pages serves the home page for unknown paths and its relative
-        # links stack (/markets-festivals-nyc/boston-edm/comedy/...). Written after every page folder.
+        # links stack (/markets-festivals-nyc/edm/comedy/...). Written after every page folder.
         try:
             import not_found
             not_found.write(base_dir, "Wicked Boston Events", [
@@ -392,7 +392,7 @@ def write_sitemap(path, site_url=None):
     today = datetime.now(timezone.utc).date().isoformat()
     from guide_pages import guide_paths
     from roundup_guide import roundup_guide_paths
-    rows = [(f"{base}/", today), (f"{base}/boston-event-highlights/", today), (f"{base}/newsletter/", today)]
+    rows = [(f"{base}/", today), (f"{base}/event-highlights/", today), (f"{base}/newsletter/", today)]
     rows += [(f"{base}/{p}", today) for p in roundup_guide_paths()]
     rows += [(f"{base}/{p}", today) for p in guide_paths()]
     from policy_pages import PAGES as policy_paths

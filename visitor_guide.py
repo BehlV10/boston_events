@@ -282,7 +282,7 @@ GUIDE = [
      "parts": [
          {"items": [
              ("Spring", "", "The Boston Marathon on Patriots' Day, Red Sox opening day, the Swan Boats' return, magnolias on Commonwealth Avenue and Lilac Sunday at the Arboretum."),
-             ("Summer", "../markets-festivals-boston/", "Harborfest and the Pops' Fourth of July fireworks on the Esplanade, free Shakespeare on the Common, North End feasts, outdoor movies and Harbor Islands ferries."),
+             ("Summer", "../markets-festivals/", "Harborfest and the Pops' Fourth of July fireworks on the Esplanade, free Shakespeare on the Common, North End feasts, outdoor movies and Harbor Islands ferries."),
              ("Fall", "", "Foliage, apple picking, the Head of the Charles, Halloween in Salem (book early; it's packed all October) and the start of the Celtics and Bruins."),
              ("Winter", "../holiday/", "Skating on the Frog Pond, the Common's tree lighting, holiday markets, the Nutcracker and First Night on New Year's Eve."),
          ]},

@@ -1058,15 +1058,15 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
         <h3 style="margin-top:18px;">🔥 Programmatic Event Guides</h3>
         <ul>
           <li><a href="things-to-do/">Things to Do in Boston: Visitor's Guide</a></li>
-          <li><a href="boston-event-highlights/">Event Highlights: Best Picks Each Day</a></li>
-          <li><a href="free-events-boston-this-weekend/">Free Events This Weekend</a></li>
+          <li><a href="event-highlights/">Event Highlights: Best Picks Each Day</a></li>
+          <li><a href="free-this-weekend/">Free Events This Weekend</a></li>
           <li><a href="cambridge-events-tonight/">Cambridge Events Tonight</a></li>
           <li><a href="live-music-somerville/">Somerville Live Music</a></li>
-          <li><a href="board-game-nights-boston/">Board Game Nights &amp; Trivia</a></li>
-          <li><a href="kids-family-events-boston/">Kids &amp; Family Events</a></li>
-          <li><a href="boston-edm/">Boston EDM &amp; Electronic Shows</a></li>
+          <li><a href="board-games/">Board Game Nights &amp; Trivia</a></li>
+          <li><a href="kids-family/">Kids &amp; Family Events</a></li>
+          <li><a href="edm/">Boston EDM &amp; Electronic Shows</a></li>
           <li><a href="college/">College Games, Concerts &amp; Talks</a></li>
-          <li><a href="markets-festivals-boston/">Markets, Fairs &amp; Festivals</a></li>
+          <li><a href="markets-festivals/">Markets, Fairs &amp; Festivals</a></li>
           <li><a href="goth/">Goth, Industrial &amp; Darkwave Nights</a></li>
           <li><a href="lgbtq/">LGBTQ+, Queer &amp; Drag Events</a></li>
           <li><a href="jazz/">Live Jazz &amp; Blues</a></li>
@@ -1631,7 +1631,7 @@ def filter_events_for_hub(hub, events):
 
 HUBS = {
     # Standalone page for parents: more cards, with ages/details.
-    "kids-family-events-boston": {
+    "kids-family": {
         "title": "Kids & Family Events in Boston, Cambridge & Somerville",
         "h1": "Kids & Family Events",
         "city_filter": None,
@@ -1666,7 +1666,7 @@ HUBS = {
         "query": "summer-camps/"
     },
     # Dedicated Cyber Club / Rave guide for electronic shows and club nights
-    "boston-edm": {
+    "edm": {
         "title": "Boston EDM Calendar, Electronic Shows & Club Nights",
         "h1": "Boston EDM & Electronic Shows",
         "city_filter": None,
@@ -1696,7 +1696,7 @@ HUBS = {
         "query": ""
     },
     # Flea, night, farmers and holiday markets, craft fairs and festivals
-    "markets-festivals-boston": {
+    "markets-festivals": {
         "title": "Markets, Fairs & Festivals in Boston, Cambridge & Somerville",
         "h1": "Markets, Fairs & Festivals",
         "city_filter": None,
@@ -1716,7 +1716,7 @@ HUBS = {
         "query": "#cat=Markets+%26+Festivals"
     },
     # 1. High-Volume Programmatic Intent Pages
-    "free-events-boston-this-weekend": {
+    "free-this-weekend": {
         "limit": 200,  # three days of events; 60 ran out on Friday
         "title": "Free Events in Boston This Weekend",
         "h1": "Free Events in Boston This Weekend",
@@ -1756,7 +1756,7 @@ HUBS = {
         "og_image": "og-somerville-music.jpg",
         "query": "#city=somerville&cat=Music+%26+nightlife"
     },
-    "board-game-nights-boston": {
+    "board-games": {
         "title": "Board Game Nights & Trivia in Boston & Cambridge",
         "h1": "Boston Board Game Nights & Trivia",
         "city_filter": None,
@@ -1769,7 +1769,7 @@ HUBS = {
         "og_image": "og-board-games.jpg",
         "query": "#q=trivia"
     },
-    "boston-events-today": {
+    "today": {
         "title": "Boston Events Today & Tonight",
         "h1": "Boston Events Today",
         "city_filter": "boston",
@@ -1782,7 +1782,7 @@ HUBS = {
         "og_image": "og-boston-today.jpg",
         "query": "#city=boston"
     },
-    "boston-events-this-weekend": {
+    "this-weekend": {
         "limit": 200,  # three days of events; 60 ran out on Friday
         "title": "Things to Do in Boston This Weekend",
         "h1": "Boston This Weekend",
@@ -2038,7 +2038,7 @@ HUBS = {
         "query": "#q=latin"
     },
     # Christmas, Hanukkah, Kwanzaa and New Year's: the markets layout with holiday kinds (holiday_hub.py).
-    # Holiday markets are on /markets-festivals-boston/ too; this is the one page for the whole season.
+    # Holiday markets are on /markets-festivals/ too; this is the one page for the whole season.
     "holiday": {
         "title": "Boston Holiday Events: Christmas Markets, Lights, Nutcracker & New Year's Eve",
         "h1": "Holiday Season in Boston",
@@ -6493,7 +6493,7 @@ def _camps_sections(camps):
   <section class="camp-panel"><h2>How we check this</h2>
     <p>Everything here comes from the camp's own site or a city document, linked on each card. If a fact isn't published we say so, and we never estimate. Dates and prices can change, so confirm with the camp before you plan around them. Spot a mistake or missing camp? Tell us on Instagram at @wickedbostonevents.</p>
   </section>
-  <p><a href="../kids-family-events-boston/">See year-round kids and family events →</a></p>
+  <p><a href="../kids-family/">See year-round kids and family events →</a></p>
 </div>
 """
     return hero, filters, tail
@@ -6502,19 +6502,19 @@ def _camps_sections(camps):
 # The header bar on every guide page links to the same finished pages.
 _MAIN_NAV = (("../", "All Events", None),
              ("../things-to-do/", "Things to Do", "things-to-do"),
-             ("../boston-event-highlights/", "Highlights", "boston-event-highlights"),
-             ("../markets-festivals-boston/", "Markets &amp; Festivals", "markets-festivals-boston"),
+             ("../event-highlights/", "Highlights", "event-highlights"),
+             ("../markets-festivals/", "Markets &amp; Festivals", "markets-festivals"),
              ("../comedy/", "Comedy", "comedy"),
              ("../film/", "Film", "film"),
              ("../college/", "College", "college"),
-             ("../kids-family-events-boston/", "Kids &amp; Family", "kids-family-events-boston"),
+             ("../kids-family/", "Kids &amp; Family", "kids-family"),
              ("../summer-camps/", "Summer Camps", "summer-camps"),
-             ("../boston-edm/", "Boston EDM", "boston-edm"))
+             ("../edm/", "Boston EDM", "edm"))
 
 
 # Parents don't need the nightlife page in the bar on Kids & Family and Summer Camps.
-_PARENT_PAGES = ("kids-family-events-boston", "summer-camps")
-_NOT_FOR_PARENTS = ("boston-edm",)
+_PARENT_PAGES = ("kids-family", "summer-camps")
+_NOT_FOR_PARENTS = ("edm",)
 
 
 _NAV_CURRENT_LABELS = {
@@ -7624,7 +7624,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hub_guides_html = f"""<nav class="hub-more-guides" aria-label="Explore more Boston guides">
   <h2>Explore More Boston Guides</h2>
   <div class="hub-more-guides-grid">
-    <a href="../markets-festivals-boston/" class="hub-guide-card{' active' if is_markets else ''}">
+    <a href="../markets-festivals/" class="hub-guide-card{' active' if is_markets else ''}">
       <span class="hub-guide-card-icon">🛍️</span>
       <div class="hub-guide-card-info">
         <strong>Markets &amp; Festivals</strong>
@@ -7638,7 +7638,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         <p>Campus athletics, student concerts &amp; public talks</p>
       </div>
     </a>
-    <a href="../kids-family-events-boston/" class="hub-guide-card{' active' if is_kids else ''}">
+    <a href="../kids-family/" class="hub-guide-card{' active' if is_kids else ''}">
       <span class="hub-guide-card-icon">🎨</span>
       <div class="hub-guide-card-info">
         <strong>Kids &amp; Family</strong>
@@ -9559,8 +9559,8 @@ FEATURED_GUIDES = [
         ("comedy/", "Stand-up, improv & open mics"),
         ("film/", "Film: showtimes, 35mm & special screenings"),
     ]),
-    ("⚡", "DJ & Electronic", "#00b8d4", [("boston-edm/", "Techno, house & club nights")]),
-    ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals-boston/", "Farmers markets, fleas & craft fairs")]),
+    ("⚡", "DJ & Electronic", "#00b8d4", [("edm/", "Techno, house & club nights")]),
+    ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals/", "Farmers markets, fleas & craft fairs")]),
     ("🎨", "Art & ideas", "#e8833a", [
         ("art/", "Exhibitions, openings & museum nights"),
         ("talks/", "Lectures, author talks & panels"),
@@ -9572,7 +9572,7 @@ FEATURED_GUIDES = [
     ("💻", "Tech & Startups", "#f07b2a", [("tech/", "AI meetups, biotech talks & founder events")]),
     ("🎓", "College Events", "#5d9bff", [("college/", "Campus games, concerts & talks")]),
     ("👪", "For parents", "#f27e9a", [
-        ("kids-family-events-boston/", "Kids & family events"),
+        ("kids-family/", "Kids & family events"),
         ("summer-camps/", "Summer camps near Boston"),
     ]),
 ]

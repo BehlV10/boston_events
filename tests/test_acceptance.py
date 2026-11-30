@@ -95,7 +95,7 @@ class HubPageAcceptance(unittest.TestCase):
     def test_kids_hub_dates_readable_and_single_dollar(self):
         """Hub pages showed raw timestamps ("2026-11-09T01:00:00+00:00") and prices like "$$18"."""
         when = _day_at(1, 10, 30)
-        html = self._hub("kids-family-events-boston", [{
+        html = self._hub("kids-family", [{
             "venue": "Puppet Showplace Theater", "url": "https://www.puppetshowplace.org", "error": None,
             "events": [{"name": "Dig Down Deep: A Cave Adventure", "date": when.isoformat(), "category": "family",
                         "url": "https://www.puppetshowplace.org/calendar/dig-down-deep", "price": "$18.50",
@@ -116,7 +116,7 @@ class HubPageAcceptance(unittest.TestCase):
                    "events": [{"name": f"Storytime at {src}", "date": when.isoformat(), "category": "family",
                                "url": f"https://x.test/{city}/story", "venue": src, "price": "Free"}]}
                   for src, city in (("Cambridge Public Library", "cambridge"), ("Boston Public Library", "boston"))]
-        for slug in ("kids-family-events-boston", "free"):
+        for slug in ("kids-family", "free"):
             html = self._hub(slug, venues)
             self.assertEqual(html.count('<article class="hub-card'), 2, slug)
             last_card = html.rindex("</article>")
@@ -131,7 +131,7 @@ class HubPageAcceptance(unittest.TestCase):
             {"name": "Family Night Hike and Owl Prowl", "category": "family", "venue": "Mass Audubon Drumlin Farm"},
             {"name": "Baby Laptime (prewalkers)", "category": "family", "venue": "Cary Memorial Library"},
         ]
-        html = self._hub("kids-family-events-boston", [{
+        html = self._hub("kids-family", [{
             "venue": "Kids source", "url": "https://kids.test", "error": None,
             "events": [dict(e, date=when.isoformat(), url=f"https://kids.test/{i}") for i, e in enumerate(events)]}])
         self.assertIn('class="kids-hub"', html)
@@ -146,7 +146,7 @@ class HubPageAcceptance(unittest.TestCase):
     def test_kids_hub_can_show_only_free_events(self):
         when = _day_at(2, 10, 30)
         events = [{"name": "Story Time", "price": "Free"}, {"name": "Puppet Show", "price": "$18"}]
-        html = self._hub("kids-family-events-boston", [{
+        html = self._hub("kids-family", [{
             "venue": "Kids source", "url": "https://kids.test", "error": None,
             "events": [dict(e, date=when.isoformat(), url=f"https://kids.test/{i}", category="family",
                             venue="Melrose Public Library") for i, e in enumerate(events)]}])

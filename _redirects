@@ -1,0 +1,25 @@
+# Old city-named page addresses (the site name already says the city): 301 to the short ones.
+/kids-family-events-boston /kids-family/ 301
+/kids-family-events-boston/ /kids-family/ 301
+/kids-family-events-boston/* /kids-family/:splat 301
+/boston-edm /edm/ 301
+/boston-edm/ /edm/ 301
+/boston-edm/* /edm/:splat 301
+/markets-festivals-boston /markets-festivals/ 301
+/markets-festivals-boston/ /markets-festivals/ 301
+/markets-festivals-boston/* /markets-festivals/:splat 301
+/free-events-boston-this-weekend /free-this-weekend/ 301
+/free-events-boston-this-weekend/ /free-this-weekend/ 301
+/free-events-boston-this-weekend/* /free-this-weekend/:splat 301
+/board-game-nights-boston /board-games/ 301
+/board-game-nights-boston/ /board-games/ 301
+/board-game-nights-boston/* /board-games/:splat 301
+/boston-events-today /today/ 301
+/boston-events-today/ /today/ 301
+/boston-events-today/* /today/:splat 301
+/boston-events-this-weekend /this-weekend/ 301
+/boston-events-this-weekend/ /this-weekend/ 301
+/boston-events-this-weekend/* /this-weekend/:splat 301
+/boston-event-highlights /event-highlights/ 301
+/boston-event-highlights/ /event-highlights/ 301
+/boston-event-highlights/* /event-highlights/:splat 301

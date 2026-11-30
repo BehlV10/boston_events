@@ -29,16 +29,16 @@ MONTH_SLUGS = ["january", "february", "march", "april", "may", "june", "july", "
                "september", "october", "november", "december"]
 
 GUIDE_LINKS = [
-    ("../boston-events-today/", "Boston events today & tonight"),
-    ("../boston-events-this-weekend/", "Things to do this weekend"),
+    ("../today/", "Boston events today & tonight"),
+    ("../this-weekend/", "Things to do this weekend"),
     ("../free/", "Free events"),
     ("../music/", "Live music"),
     ("../comedy/", "Comedy"),
-    ("../markets-festivals-boston/", "Markets & festivals"),
-    ("../kids-family-events-boston/", "Kids & family"),
+    ("../markets-festivals/", "Markets & festivals"),
+    ("../kids-family/", "Kids & family"),
     ("../cambridge/", "Cambridge"),
     ("../somerville/", "Somerville"),
-    ("../boston-event-highlights/", "Daily highlights"),
+    ("../event-highlights/", "Daily highlights"),
 ]
 
 EXTRA_CSS = """
@@ -174,11 +174,11 @@ def render_main_page(site_url, today, week_days, runs, months):
         f'<section class="guide vg-section" id="ahead"><h2>Plan further ahead</h2><p>The best picks month by month.</p>{_links_html(month_links)}'
         f'<h2 style="margin-top:22px">Browse by day, place or kind</h2>{_links_html(GUIDE_LINKS)}</section>'
         '<section class="guide faq vg-section" id="faq"><h2>Common questions</h2><dl>'
-        '<dt>What is there to do in Boston this weekend?</dt><dd>See <a href="../boston-events-this-weekend/">things to do this weekend</a> '
+        '<dt>What is there to do in Boston this weekend?</dt><dd>See <a href="../this-weekend/">things to do this weekend</a> '
         'for every listing, or the picks above for the short list.</dd>'
         '<dt>What free things are there to do in Boston?</dt><dd>Walking the Freedom Trail, the Public Garden, the Boston Public Library '
         'and the Arnold Arboretum are always free. Free concerts, museum nights and festivals are on our <a href="../free/">free events page</a>.</dd>'
-        '<dt>What is there to do in Boston tonight?</dt><dd><a href="../boston-events-today/">Boston events today &amp; tonight</a> '
+        '<dt>What is there to do in Boston tonight?</dt><dd><a href="../today/">Boston events today &amp; tonight</a> '
         'lists everything still to come today, with times and prices.</dd>'
         '</dl></section>'
         f'<p class="vg-reviewed">Guide last reviewed {visitor_guide.LAST_REVIEWED}. Places and prices change; check before you go.</p>')

@@ -82,7 +82,7 @@ class OvernightCheck(unittest.TestCase):
 
 class KidsWindow(unittest.TestCase):
     def test_kids_hub_shows_three_weeks_with_no_card_limit(self):
-        hub = T.HUBS["kids-family-events-boston"]
+        hub = T.HUBS["kids-family"]
         today = datetime.now(EASTERN).replace(hour=12)
         events = [{"name": f"Story {n}", "date": (today + timedelta(days=d)).isoformat(), "category": "family"}
                   for n, d in enumerate([0] * 1000 + [21, 22])]

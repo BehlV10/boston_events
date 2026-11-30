@@ -2,7 +2,7 @@
 
 Without it, Cloudflare Pages answers an unknown address with the home page. The home page's links
 are relative ("comedy/"), so on a wrong address like /markets-festivals-nyc/ every click stacked
-another folder onto the path (/markets-festivals-nyc/boston-edm/comedy/...).
+another folder onto the path (/markets-festivals-nyc/edm/comedy/...).
 
 With it, an unknown address gets a real 404. When the path contains one of the site's pages (a
 stacked path, or a page under a wrong prefix), the script sends the visitor straight to that page.

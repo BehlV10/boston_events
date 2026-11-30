@@ -11,12 +11,12 @@ KEY_LOCATION = f"https://{HOST}/{INDEXNOW_KEY}.txt"
 
 URLS = [
     f"https://{HOST}/",
-    f"https://{HOST}/free-events-boston-this-weekend/",
+    f"https://{HOST}/free-this-weekend/",
     f"https://{HOST}/cambridge-events-tonight/",
     f"https://{HOST}/live-music-somerville/",
-    f"https://{HOST}/board-game-nights-boston/",
-    f"https://{HOST}/boston-events-today/",
-    f"https://{HOST}/boston-events-this-weekend/",
+    f"https://{HOST}/board-games/",
+    f"https://{HOST}/today/",
+    f"https://{HOST}/this-weekend/",
     f"https://{HOST}/boston/",
     f"https://{HOST}/cambridge/",
     f"https://{HOST}/somerville/",
