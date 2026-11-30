@@ -1,711 +1,11 @@
 {
  "errors": {},
- "fetched_at": "2026-11-27T22:22:36.718799+00:00",
+ "fetched_at": "2026-11-30T23:09:33.193079+00:00",
  "searches": {
-  "2026-11": 6
+  "2026-11": 12
  },
  "theatres": {
   "AMC Assembly Row 12": [
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-27T20:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-27T19:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-27T23:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-27T18:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-27T17:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-27T20:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-27T23:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:45:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T23:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:30:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:30:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-27T19:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-27T22:45:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-27T19:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-27T23:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T20:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D Large Format",
-    "start": "2026-11-28T15:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T09:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T19:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T23:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T11:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T09:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T12:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T16:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T09:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T11:45:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T14:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T17:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T20:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T23:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T09:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T09:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T10:30:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:30:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T09:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:15:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:45:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T23:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:30:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:30:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T19:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T22:45:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T09:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T12:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T16:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T19:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T23:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T21:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T20:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D Large Format",
-    "start": "2026-11-29T15:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T09:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T19:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T23:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T11:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T19:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T09:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T12:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T18:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T16:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T13:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T09:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T11:45:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T14:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T17:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T20:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T22:45:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T09:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T09:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T21:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T09:45:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T11:45:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T14:45:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T10:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:15:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:45:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T23:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T17:45:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T20:45:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T14:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T22:45:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T09:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T12:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T16:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T19:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T23:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T14:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
    {
     "format": "Standard",
     "start": "2026-11-30T21:45:00-05:00",
@@ -717,29 +17,14 @@
     "title": "The Hunger Games: Sunrise on the Reaping"
    },
    {
-    "format": "3D Large Format",
-    "start": "2026-11-30T12:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
     "format": "Dolby Cinema",
     "start": "2026-11-30T19:15:00-05:00",
     "title": "The Hunger Games: Sunrise on the Reaping"
    },
    {
     "format": "Large Format",
-    "start": "2026-11-30T16:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
     "start": "2026-11-30T19:45:00-05:00",
     "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T12:30:00-05:00",
-    "title": "Hexed"
    },
    {
     "format": "Standard",
@@ -750,26 +35,6 @@
     "format": "Standard",
     "start": "2026-11-30T21:30:00-05:00",
     "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-30T16:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-30T13:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-30T16:45:00-05:00",
-    "title": "Focker In-Law"
    },
    {
     "format": "Large Format",
@@ -783,16 +48,6 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T12:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T18:45:00-05:00",
     "title": "I Play Rocky"
    },
@@ -803,58 +58,13 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T13:15:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T14:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T17:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T20:30:00-05:00",
     "title": "Ebenezer"
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T14:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T17:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T12:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T18:15:00-05:00",
     "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T14:15:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T17:30:00-05:00",
-    "title": "Club Kid"
    },
    {
     "format": "Standard",
@@ -873,28 +83,8 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T16:15:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T20:15:00-05:00",
     "title": "You Can See Everything"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-30T12:45:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-30T12:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
    },
    {
     "format": "IMAX",
@@ -1435,999 +625,304 @@
     "format": "Standard",
     "start": "2026-12-03T22:30:00-05:00",
     "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T12:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T18:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T21:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "3D",
+    "start": "2026-12-04T15:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T12:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T14:45:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T17:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T20:15:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T23:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T13:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T16:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-04T20:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-04T23:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T12:00:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T15:15:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T18:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T21:45:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T19:15:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-04T16:15:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T12:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T18:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T21:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "3D",
+    "start": "2026-12-05T15:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T12:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T14:45:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T17:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T20:15:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T23:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T13:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T16:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-05T20:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-05T23:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T12:00:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T15:15:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T18:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T21:45:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T19:15:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-05T16:15:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T12:00:00-05:00",
+    "title": "MET Opera: Samson et Dalila"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T12:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T18:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T21:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "3D",
+    "start": "2026-12-06T15:45:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T12:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T14:45:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T17:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T20:15:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T23:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T13:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T16:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T18:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T21:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T15:00:00-05:00",
+    "title": "Zero A. D.: The Birth of Christ"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T12:00:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T15:15:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T18:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T21:45:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T15:30:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T19:15:00-05:00",
+    "title": "Spider-Man: Brand New Day"
    }
   ],
   "AMC Boston Common 19": [
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:20:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T20:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-27T18:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D Large Format",
-    "start": "2026-11-27T17:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-27T18:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-27T21:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-27T21:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T17:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:30:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T17:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T23:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:15:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:30:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:15:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:00:00-05:00",
-    "title": "Wildwood"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-27T19:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-27T22:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:15:00-05:00",
-    "title": "Clayface"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T23:00:00-05:00",
-    "title": "Clayface"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T17:45:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T20:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "Yeh Prem Mol Liya"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:15:00-05:00",
-    "title": "Wicker"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:20:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T20:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T18:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T23:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D Large Format",
-    "start": "2026-11-28T17:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T21:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-28T21:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T17:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T16:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:45:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T17:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:50:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T23:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:15:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T14:15:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T10:30:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:20:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:15:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:15:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T23:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:15:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T14:00:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:45:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:30:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:15:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:00:00-05:00",
-    "title": "Wildwood"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T15:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T19:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T22:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:00:00-05:00",
-    "title": "Bitter Christmas"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T14:00:00-05:00",
-    "title": "Bitter Christmas"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T20:00:00-05:00",
-    "title": "Clayface"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:15:00-05:00",
-    "title": "Clayface"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T17:45:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T20:45:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:00:00-05:00",
-    "title": "Yeh Prem Mol Liya"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T23:00:00-05:00",
-    "title": "Wicker"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:20:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T20:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T18:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D Large Format",
-    "start": "2026-11-29T17:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T21:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T13:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
-    "start": "2026-11-29T21:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T17:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T16:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T14:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T12:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T10:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:45:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T17:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T11:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:40:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T11:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T14:45:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T10:15:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:00:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:40:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:15:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:15:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T10:15:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T14:00:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:45:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:30:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:15:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T17:00:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:00:00-05:00",
-    "title": "Wildwood"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T11:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:15:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T12:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T15:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T19:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T22:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "Bitter Christmas"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T14:00:00-05:00",
-    "title": "Bitter Christmas"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T20:00:00-05:00",
-    "title": "Clayface"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T20:15:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T17:45:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T20:45:00-05:00",
-    "title": "Yeh Prem Mol Liya"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T21:00:00-05:00",
-    "title": "Wicker"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T12:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
    {
     "format": "Standard",
     "start": "2026-11-30T19:20:00-05:00",
@@ -2440,17 +935,7 @@
    },
    {
     "format": "3D",
-    "start": "2026-11-30T14:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
     "start": "2026-11-30T18:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D Large Format",
-    "start": "2026-11-30T17:15:00-05:00",
     "title": "The Hunger Games: Sunrise on the Reaping"
    },
    {
@@ -2465,18 +950,8 @@
    },
    {
     "format": "Large Format",
-    "start": "2026-11-30T13:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Large Format",
     "start": "2026-11-30T21:00:00-05:00",
     "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T13:45:00-05:00",
-    "title": "Hexed"
    },
    {
     "format": "Standard",
@@ -2485,43 +960,8 @@
    },
    {
     "format": "3D",
-    "start": "2026-11-30T13:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-30T16:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
     "start": "2026-11-30T22:00:00-05:00",
     "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T17:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-30T12:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T12:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T13:45:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:30:00-05:00",
-    "title": "Focker In-Law"
    },
    {
     "format": "Standard",
@@ -2539,21 +979,6 @@
     "title": "Focker In-Law"
    },
    {
-    "format": "Dolby Cinema",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T12:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
     "format": "Standard",
     "start": "2026-11-30T19:30:00-05:00",
     "title": "I Play Rocky"
@@ -2565,26 +990,6 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T13:00:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:15:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T12:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:30:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T18:00:00-05:00",
     "title": "Hershey"
    },
@@ -2592,16 +997,6 @@
     "format": "Standard",
     "start": "2026-11-30T22:30:00-05:00",
     "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T12:00:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "Paper Tiger"
    },
    {
     "format": "Standard",
@@ -2615,16 +1010,6 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T13:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T19:15:00-05:00",
     "title": "Club Kid"
    },
@@ -2632,16 +1017,6 @@
     "format": "Standard",
     "start": "2026-11-30T22:30:00-05:00",
     "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T14:00:00-05:00",
-    "title": "Elsinore"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:45:00-05:00",
-    "title": "Elsinore"
    },
    {
     "format": "Standard",
@@ -2655,11 +1030,6 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T22:00:00-05:00",
     "title": "Godzilla Minus Zero"
    },
@@ -2667,16 +1037,6 @@
     "format": "Standard",
     "start": "2026-11-30T19:00:00-05:00",
     "title": "Wildwood"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T12:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "You Can See Everything"
    },
    {
     "format": "Standard",
@@ -2690,16 +1050,6 @@
    },
    {
     "format": "IMAX",
-    "start": "2026-11-30T12:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
     "start": "2026-11-30T19:00:00-05:00",
     "title": "The Further Mis-Adventures of Cliff Booth"
    },
@@ -2707,21 +1057,6 @@
     "format": "IMAX",
     "start": "2026-11-30T22:30:00-05:00",
     "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T14:00:00-05:00",
-    "title": "Bitter Christmas"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T12:15:00-05:00",
-    "title": "Clayface"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T22:00:00-05:00",
-    "title": "Clayface"
    },
    {
     "format": "3D",
@@ -2735,13 +1070,13 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T20:00:00-05:00",
-    "title": "Yeh Prem Mol Liya"
+    "start": "2026-11-30T22:00:00-05:00",
+    "title": "Clayface"
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T16:15:00-05:00",
-    "title": "Wicker"
+    "start": "2026-11-30T20:00:00-05:00",
+    "title": "Yeh Prem Mol Liya"
    },
    {
     "format": "Standard",
@@ -3050,6 +1385,11 @@
    },
    {
     "format": "IMAX",
+    "start": "2026-12-01T11:00:00-05:00",
+    "title": "The Further Mis-Adventures of Cliff Booth"
+   },
+   {
+    "format": "IMAX",
     "start": "2026-12-01T14:30:00-05:00",
     "title": "The Further Mis-Adventures of Cliff Booth"
    },
@@ -3069,11 +1409,6 @@
     "title": "Bitter Christmas"
    },
    {
-    "format": "Standard",
-    "start": "2026-12-01T19:45:00-05:00",
-    "title": "Clayface"
-   },
-   {
     "format": "3D",
     "start": "2026-12-01T21:15:00-05:00",
     "title": "Ramayana: Part 1"
@@ -3082,6 +1417,11 @@
     "format": "Standard",
     "start": "2026-12-01T17:45:00-05:00",
     "title": "Ramayana: Part 1"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-01T19:45:00-05:00",
+    "title": "Clayface"
    },
    {
     "format": "Standard",
@@ -3155,6 +1495,11 @@
    },
    {
     "format": "Standard",
+    "start": "2026-12-02T13:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
     "start": "2026-12-02T14:00:00-05:00",
     "title": "Hexed"
    },
@@ -3166,11 +1511,6 @@
    {
     "format": "Standard",
     "start": "2026-12-02T19:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-12-02T13:00:00-05:00",
     "title": "Hexed"
    },
    {
@@ -3335,6 +1675,11 @@
    },
    {
     "format": "Standard",
+    "start": "2026-12-02T12:45:00-05:00",
+    "title": "Wild Horse Nine"
+   },
+   {
+    "format": "Standard",
     "start": "2026-12-02T16:00:00-05:00",
     "title": "Wild Horse Nine"
    },
@@ -3389,11 +1734,6 @@
     "title": "Bitter Christmas"
    },
    {
-    "format": "Standard",
-    "start": "2026-12-02T19:45:00-05:00",
-    "title": "Clayface"
-   },
-   {
     "format": "3D",
     "start": "2026-12-02T21:00:00-05:00",
     "title": "Ramayana: Part 1"
@@ -3402,6 +1742,11 @@
     "format": "Standard",
     "start": "2026-12-02T13:30:00-05:00",
     "title": "Ramayana: Part 1"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-02T19:45:00-05:00",
+    "title": "Clayface"
    },
    {
     "format": "Standard",
@@ -3510,16 +1855,6 @@
    },
    {
     "format": "Standard",
-    "start": "2026-12-03T12:15:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-12-03T15:15:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
     "start": "2026-12-03T14:45:00-05:00",
     "title": "Behemoth!"
    },
@@ -3537,6 +1872,21 @@
     "format": "Dolby Cinema",
     "start": "2026-12-03T16:00:00-05:00",
     "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-03T12:15:00-05:00",
+    "title": "Hershey"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-03T15:15:00-05:00",
+    "title": "Hershey"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-03T18:15:00-05:00",
+    "title": "November 1963"
    },
    {
     "format": "IMAX",
@@ -3560,8 +1910,8 @@
    },
    {
     "format": "Standard",
-    "start": "2026-12-03T18:15:00-05:00",
-    "title": "November 1963"
+    "start": "2026-12-03T19:30:00-05:00",
+    "title": "Prince 3121 Las Vegas Live"
    },
    {
     "format": "Standard",
@@ -3580,606 +1930,451 @@
    },
    {
     "format": "Standard",
-    "start": "2026-12-03T19:30:00-05:00",
+    "start": "2026-12-03T18:00:00-05:00",
+    "title": "Andrew Lloyd Webber's Starlight Express"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T13:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T19:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T22:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "3D",
+    "start": "2026-12-04T16:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T13:45:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T16:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T19:15:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T22:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T12:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T15:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T18:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T21:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-04T19:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-04T22:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T12:00:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T15:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T18:45:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T22:00:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-04T16:15:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T19:00:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-04T12:30:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T18:15:00-05:00",
+    "title": "November 1963"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T19:30:00-05:00",
     "title": "Prince 3121 Las Vegas Live"
    },
    {
     "format": "Standard",
-    "start": "2026-12-03T18:00:00-05:00",
-    "title": "Andrew Lloyd Webber's Starlight Express"
+    "start": "2026-12-04T13:15:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T16:15:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T19:15:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T22:15:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T17:00:00-05:00",
+    "title": "Bad Santa"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T13:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T19:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T22:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "3D",
+    "start": "2026-12-05T16:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T13:45:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T16:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T19:15:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T22:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T12:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T15:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T18:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T21:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-05T19:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-05T22:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T12:15:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T15:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T18:45:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T22:00:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-05T16:15:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T19:00:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-05T12:30:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "3D",
+    "start": "2026-12-05T16:30:00-05:00",
+    "title": "The Polar Express"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T18:15:00-05:00",
+    "title": "November 1963"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T15:00:00-05:00",
+    "title": "Romeo + Juliet 30th Anniversary"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T13:15:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T16:15:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T19:15:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T22:15:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T21:30:00-05:00",
+    "title": "The Rocky Horror Picture Show"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T13:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T19:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T22:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "3D",
+    "start": "2026-12-06T16:00:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T11:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T13:45:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T16:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T19:15:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T22:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T11:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T13:45:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T16:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T19:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T22:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T18:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T21:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T15:00:00-05:00",
+    "title": "Zero A. D.: The Birth of Christ"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T12:00:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T15:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T18:45:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T22:00:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T20:00:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T11:15:00-05:00",
+    "title": "Spider-Man: Brand New Day"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T18:15:00-05:00",
+    "title": "November 1963"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T16:30:00-05:00",
+    "title": "How the Grinch Stole Christmas"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T17:00:00-05:00",
+    "title": "Prince 3121 Las Vegas Live"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T13:00:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T16:00:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T19:00:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T22:00:00-05:00",
+    "title": "Josephine"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T16:00:00-05:00",
+    "title": "The Maltese Falcon 85th Anniversary"
    }
   ],
   "AMC South Bay Center 12": [
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-27T20:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-27T18:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-27T22:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-27T18:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:30:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-27T19:30:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T19:00:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:15:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-27T18:15:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-27T21:45:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T14:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T12:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T16:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T20:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T18:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T22:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T12:45:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-28T15:45:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T14:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:45:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:45:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T16:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-28T19:00:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T11:00:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:30:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T19:00:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T14:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T11:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T14:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-28T21:45:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T11:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T14:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T21:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T12:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T16:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T20:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T19:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T22:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T21:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T13:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T21:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-29T16:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T11:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T21:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:15:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:15:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:30:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T21:30:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T15:30:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-29T18:30:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T11:00:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T19:15:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:15:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T14:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T11:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T14:30:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-29T21:45:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T14:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
    {
     "format": "Standard",
     "start": "2026-11-30T18:00:00-05:00",
@@ -4188,16 +2383,6 @@
    {
     "format": "Standard",
     "start": "2026-11-30T21:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-30T13:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-30T16:45:00-05:00",
     "title": "The Hunger Games: Sunrise on the Reaping"
    },
    {
@@ -4217,38 +2402,13 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T13:45:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T22:30:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-30T16:45:00-05:00",
     "title": "Hexed"
    },
    {
     "format": "3D",
     "start": "2026-11-30T19:30:00-05:00",
     "title": "Hexed"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-30T13:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T13:45:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:45:00-05:00",
-    "title": "Focker In-Law"
    },
    {
     "format": "Standard",
@@ -4259,21 +2419,6 @@
     "format": "Standard",
     "start": "2026-11-30T22:30:00-05:00",
     "title": "Focker In-Law"
-   },
-   {
-    "format": "Dolby Cinema",
-    "start": "2026-11-30T16:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T13:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:00:00-05:00",
-    "title": "I Play Rocky"
    },
    {
     "format": "Standard",
@@ -4287,43 +2432,13 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T13:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:00:00-05:00",
-    "title": "Hershey"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T13:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T22:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "3D",
-    "start": "2026-11-30T16:15:00-05:00",
     "title": "The Cat in the Hat"
    },
    {
     "format": "3D",
     "start": "2026-11-30T19:15:00-05:00",
     "title": "The Cat in the Hat"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T13:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:30:00-05:00",
-    "title": "Paper Tiger"
    },
    {
     "format": "Standard",
@@ -4334,16 +2449,6 @@
     "format": "Standard",
     "start": "2026-11-30T22:30:00-05:00",
     "title": "Paper Tiger"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T13:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T16:30:00-05:00",
-    "title": "Club Kid"
    },
    {
     "format": "Standard",
@@ -4367,11 +2472,6 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T14:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T18:00:00-05:00",
     "title": "You Can See Everything"
    },
@@ -4379,11 +2479,6 @@
     "format": "Standard",
     "start": "2026-11-30T22:00:00-05:00",
     "title": "You Can See Everything"
-   },
-   {
-    "format": "IMAX",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "The Further Mis-Adventures of Cliff Booth"
    },
    {
     "format": "IMAX",
@@ -4867,16 +2962,6 @@
    },
    {
     "format": "Standard",
-    "start": "2026-12-03T16:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-12-03T19:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "Standard",
     "start": "2026-12-03T14:15:00-05:00",
     "title": "Behemoth!"
    },
@@ -4896,6 +2981,16 @@
     "title": "Behemoth!"
    },
    {
+    "format": "Standard",
+    "start": "2026-12-03T16:00:00-05:00",
+    "title": "I Play Rocky"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-03T19:15:00-05:00",
+    "title": "I Play Rocky"
+   },
+   {
     "format": "IMAX",
     "start": "2026-12-03T14:30:00-05:00",
     "title": "The Further Mis-Adventures of Cliff Booth"
@@ -4909,589 +3004,254 @@
     "format": "IMAX",
     "start": "2026-12-03T21:45:00-05:00",
     "title": "The Further Mis-Adventures of Cliff Booth"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T14:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T17:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T20:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T22:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T14:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T17:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-04T19:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-04T22:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T14:15:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T17:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T20:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T22:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T16:00:00-05:00",
+    "title": "I Play Rocky"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T19:15:00-05:00",
+    "title": "I Play Rocky"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T16:00:00-05:00",
+    "title": "A Little Dream of Me"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-04T19:15:00-05:00",
+    "title": "A Little Dream of Me"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T14:25:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T17:15:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T20:15:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T22:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T14:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T17:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-05T19:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-05T22:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T14:15:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T17:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T22:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T16:00:00-05:00",
+    "title": "I Play Rocky"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T19:15:00-05:00",
+    "title": "I Play Rocky"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T12:00:00-05:00",
+    "title": "MET Opera: Samson et Dalila"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T16:00:00-05:00",
+    "title": "A Little Dream of Me"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T19:15:00-05:00",
+    "title": "A Little Dream of Me"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T14:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T17:25:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T20:30:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T22:00:00-05:00",
+    "title": "Focker In-Law"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T14:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T17:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T19:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T22:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "Dolby Cinema",
+    "start": "2026-12-06T15:00:00-05:00",
+    "title": "Zero A. D.: The Birth of Christ"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T14:15:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T17:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T20:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T22:30:00-05:00",
+    "title": "Behemoth!"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T16:00:00-05:00",
+    "title": "I Play Rocky"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T19:15:00-05:00",
+    "title": "I Play Rocky"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T16:00:00-05:00",
+    "title": "A Little Dream of Me"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-06T19:15:00-05:00",
+    "title": "A Little Dream of Me"
    }
   ],
   "Apple Cinemas Cambridge": [
-   {
-    "format": "",
-    "start": "2026-11-27T17:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T18:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T18:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T21:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T21:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T18:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T21:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T17:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T19:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T18:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T18:45:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T21:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T18:30:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T21:30:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T17:15:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T21:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T18:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T21:00:00-05:00",
-    "title": "Yeh Prem Mol Liya"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T14:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T14:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T15:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T17:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T18:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T18:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T21:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T21:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:30:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T12:45:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T13:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T15:30:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T18:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T21:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T12:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T17:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T19:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T12:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T15:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T18:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T13:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T16:00:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T18:45:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T21:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T15:30:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T18:30:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T21:30:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T17:15:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T21:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T14:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T11:00:00-05:00",
-    "title": "Yeh Prem Mol Liya"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T21:00:00-05:00",
-    "title": "Yeh Prem Mol Liya"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "Aakasamlo Oka Tara"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T13:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T14:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T14:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T17:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T18:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T18:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T21:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T21:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:30:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T12:45:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T13:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T15:30:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T18:15:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T21:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T12:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T17:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T19:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T12:45:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T15:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T18:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T13:15:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T16:00:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T18:45:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T21:30:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T15:30:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T18:30:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T21:30:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T13:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T17:15:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T21:00:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T14:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "Ramayana: Part 1"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T11:00:00-05:00",
-    "title": "Yeh Prem Mol Liya"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T21:00:00-05:00",
-    "title": "Yeh Prem Mol Liya"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "Aakasamlo Oka Tara"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T17:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
    {
     "format": "",
     "start": "2026-11-30T18:00:00-05:00",
@@ -5514,16 +3274,6 @@
    },
    {
     "format": "",
-    "start": "2026-11-30T22:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
     "start": "2026-11-30T18:30:00-05:00",
     "title": "Hexed"
    },
@@ -5534,13 +3284,8 @@
    },
    {
     "format": "",
-    "start": "2026-11-30T22:00:00-05:00",
+    "start": "2026-11-30T21:45:00-05:00",
     "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "Focker In-Law"
    },
    {
     "format": "",
@@ -5551,11 +3296,6 @@
     "format": "",
     "start": "2026-11-30T21:30:00-05:00",
     "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "I Play Rocky"
    },
    {
     "format": "",
@@ -5569,33 +3309,13 @@
    },
    {
     "format": "",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
     "start": "2026-11-30T19:00:00-05:00",
     "title": "Paper Tiger"
    },
    {
     "format": "",
-    "start": "2026-11-30T21:00:00-05:00",
-    "title": "Paper Tiger"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
     "start": "2026-11-30T22:00:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "You Can See Everything"
+    "title": "Paper Tiger"
    },
    {
     "format": "",
@@ -5604,7 +3324,7 @@
    },
    {
     "format": "",
-    "start": "2026-11-30T22:00:00-05:00",
+    "start": "2026-11-30T21:00:00-05:00",
     "title": "You Can See Everything"
    },
    {
@@ -5614,8 +3334,8 @@
    },
    {
     "format": "",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "Yeh Prem Mol Liya"
+    "start": "2026-11-30T21:25:00-05:00",
+    "title": "Ramayana: Part 1"
    },
    {
     "format": "",
@@ -5624,7 +3344,7 @@
    },
    {
     "format": "",
-    "start": "2026-11-30T15:00:00-05:00",
+    "start": "2026-11-30T21:55:00-05:00",
     "title": "Aakasamlo Oka Tara"
    },
    {
@@ -5659,11 +3379,6 @@
    },
    {
     "format": "",
-    "start": "2026-12-01T22:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
     "start": "2026-12-01T15:30:00-05:00",
     "title": "Hexed"
    },
@@ -5679,7 +3394,12 @@
    },
    {
     "format": "",
-    "start": "2026-12-01T22:00:00-05:00",
+    "start": "2026-12-01T19:30:00-05:00",
+    "title": "Hexed"
+   },
+   {
+    "format": "",
+    "start": "2026-12-01T21:45:00-05:00",
     "title": "Hexed"
    },
    {
@@ -5734,11 +3454,6 @@
    },
    {
     "format": "",
-    "start": "2026-12-01T22:00:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
     "start": "2026-12-01T15:00:00-05:00",
     "title": "You Can See Everything"
    },
@@ -5759,12 +3474,22 @@
    },
    {
     "format": "",
+    "start": "2026-12-01T21:25:00-05:00",
+    "title": "Ramayana: Part 1"
+   },
+   {
+    "format": "",
     "start": "2026-12-01T21:00:00-05:00",
     "title": "Yeh Prem Mol Liya"
    },
    {
     "format": "",
-    "start": "2026-12-01T15:00:00-05:00",
+    "start": "2026-12-01T15:15:00-05:00",
+    "title": "Aakasamlo Oka Tara"
+   },
+   {
+    "format": "",
+    "start": "2026-12-01T21:55:00-05:00",
     "title": "Aakasamlo Oka Tara"
    },
    {
@@ -5804,11 +3529,6 @@
    },
    {
     "format": "",
-    "start": "2026-12-02T22:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
     "start": "2026-12-02T15:30:00-05:00",
     "title": "Hexed"
    },
@@ -5824,7 +3544,7 @@
    },
    {
     "format": "",
-    "start": "2026-12-02T22:00:00-05:00",
+    "start": "2026-12-02T21:45:00-05:00",
     "title": "Hexed"
    },
    {
@@ -5879,11 +3599,6 @@
    },
    {
     "format": "",
-    "start": "2026-12-02T22:00:00-05:00",
-    "title": "Godzilla Minus Zero"
-   },
-   {
-    "format": "",
     "start": "2026-12-02T15:00:00-05:00",
     "title": "You Can See Everything"
    },
@@ -5904,6 +3619,11 @@
    },
    {
     "format": "",
+    "start": "2026-12-02T21:25:00-05:00",
+    "title": "Ramayana: Part 1"
+   },
+   {
+    "format": "",
     "start": "2026-12-02T15:00:00-05:00",
     "title": "Yeh Prem Mol Liya"
    },
@@ -5914,7 +3634,12 @@
    },
    {
     "format": "",
-    "start": "2026-12-02T15:00:00-05:00",
+    "start": "2026-12-02T15:15:00-05:00",
+    "title": "Aakasamlo Oka Tara"
+   },
+   {
+    "format": "",
+    "start": "2026-12-02T21:55:00-05:00",
     "title": "Aakasamlo Oka Tara"
    },
    {
@@ -5931,328 +3656,123 @@
     "format": "",
     "start": "2026-12-03T21:00:00-05:00",
     "title": "Hexed"
+   },
+   {
+    "format": "",
+    "start": "2026-12-03T15:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-03T18:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-03T21:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T12:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T14:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T17:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T19:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T22:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T18:30:00-05:00",
+    "title": "Maatrubhumi: May War Rest in Peace"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T12:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T14:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T17:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T19:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T22:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T18:30:00-05:00",
+    "title": "Maatrubhumi: May War Rest in Peace"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T12:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T14:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T17:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T19:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T22:00:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T18:30:00-05:00",
+    "title": "Maatrubhumi: May War Rest in Peace"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T15:00:00-05:00",
+    "title": "Aadi Anant"
    }
   ],
   "Landmark Kendall Square Cinema": [
    {
     "format": "Scope Projection",
-    "start": "2026-11-27T18:20:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-27T19:20:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-27T21:05:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T18:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:20:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-27T18:45:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-27T21:30:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T20:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T20:10:00-05:00",
-    "title": "The Black Ball"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-27T18:50:00-05:00",
-    "title": "In Waves"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-27T21:40:00-05:00",
-    "title": "14th"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T12:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T16:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T18:20:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T19:20:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T21:05:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:40:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:20:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T18:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:20:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T16:05:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T18:45:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T21:30:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T13:10:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:50:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T20:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:45:00-05:00",
-    "title": "The Black Ball"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T16:50:00-05:00",
-    "title": "The Black Ball"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T20:10:00-05:00",
-    "title": "The Black Ball"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T13:50:00-05:00",
-    "title": "In Waves"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T16:20:00-05:00",
-    "title": "In Waves"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-28T18:50:00-05:00",
-    "title": "In Waves"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T12:45:00-05:00",
-    "title": "14th"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T15:10:00-05:00",
-    "title": "14th"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-28T21:40:00-05:00",
-    "title": "14th"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T12:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T13:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T15:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T16:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T19:20:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T20:35:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T21:05:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:40:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T15:20:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:30:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T21:20:00-05:00",
-    "title": "Club Kid"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T16:05:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T18:45:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T21:30:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T13:10:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:50:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T20:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:45:00-05:00",
-    "title": "The Black Ball"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T16:50:00-05:00",
-    "title": "The Black Ball"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T20:10:00-05:00",
-    "title": "The Black Ball"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T13:50:00-05:00",
-    "title": "In Waves"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T16:20:00-05:00",
-    "title": "In Waves"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-29T18:50:00-05:00",
-    "title": "In Waves"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T12:45:00-05:00",
-    "title": "14th"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-29T18:15:00-05:00",
-    "title": "14th"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-30T15:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Scope Projection",
     "start": "2026-11-30T19:00:00-05:00",
     "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:20:00-05:00",
-    "title": "Club Kid"
    },
    {
     "format": "Standard",
@@ -6261,18 +3781,8 @@
    },
    {
     "format": "Scope Projection",
-    "start": "2026-11-30T15:40:00-05:00",
-    "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Scope Projection",
     "start": "2026-11-30T18:30:00-05:00",
     "title": "Wild Horse Nine"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:00:00-05:00",
-    "title": "You Can See Everything"
    },
    {
     "format": "Standard",
@@ -6281,33 +3791,13 @@
    },
    {
     "format": "Standard",
-    "start": "2026-11-30T15:35:00-05:00",
-    "title": "The Black Ball"
-   },
-   {
-    "format": "Standard",
     "start": "2026-11-30T18:50:00-05:00",
     "title": "The Black Ball"
    },
    {
     "format": "Scope Projection",
-    "start": "2026-11-30T14:55:00-05:00",
-    "title": "In Waves"
-   },
-   {
-    "format": "Scope Projection",
-    "start": "2026-11-30T17:05:00-05:00",
-    "title": "In Waves"
-   },
-   {
-    "format": "Scope Projection",
     "start": "2026-11-30T19:15:00-05:00",
     "title": "In Waves"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-11-30T15:50:00-05:00",
-    "title": "14th"
    },
    {
     "format": "Standard",
@@ -6335,6 +3825,11 @@
     "title": "Club Kid"
    },
    {
+    "format": "Standard",
+    "start": "2026-12-01T19:10:00-05:00",
+    "title": "Elf"
+   },
+   {
     "format": "Scope Projection",
     "start": "2026-12-01T15:40:00-05:00",
     "title": "Wild Horse Nine"
@@ -6353,11 +3848,6 @@
     "format": "Standard",
     "start": "2026-12-01T18:35:00-05:00",
     "title": "You Can See Everything"
-   },
-   {
-    "format": "Standard",
-    "start": "2026-12-01T19:10:00-05:00",
-    "title": "Elf"
    },
    {
     "format": "Standard",
@@ -6538,339 +4028,14 @@
     "format": "Standard",
     "start": "2026-12-03T18:15:00-05:00",
     "title": "14th"
+   },
+   {
+    "format": "Standard",
+    "start": "2026-12-05T12:00:00-05:00",
+    "title": "MET Opera: Samson et Dalila"
    }
   ],
   "Showcase SuperLux Chestnut Hill": [
-   {
-    "format": "",
-    "start": "2026-11-27T17:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T18:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T20:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T22:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T19:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T22:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T19:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T21:15:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T22:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T18:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T17:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-27T21:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T11:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T14:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T17:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T18:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T20:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T21:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T22:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T13:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T16:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T19:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T22:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T10:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T13:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T14:05:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T16:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T19:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T22:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T11:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T14:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T18:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T21:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T09:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T11:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T13:15:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-28T17:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T11:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T14:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T17:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T18:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T20:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T21:30:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T22:15:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T13:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T16:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T19:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T22:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T10:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T13:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T14:05:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T16:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T19:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T22:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T11:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T14:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T18:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T21:15:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T09:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T11:15:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T13:15:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-29T17:30:00-05:00",
-    "title": "You Can See Everything"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T14:45:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T17:00:00-05:00",
-    "title": "The Hunger Games: Sunrise on the Reaping"
-   },
    {
     "format": "",
     "start": "2026-11-30T18:30:00-05:00",
@@ -6888,16 +4053,6 @@
    },
    {
     "format": "",
-    "start": "2026-11-30T13:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T16:00:00-05:00",
-    "title": "Hexed"
-   },
-   {
-    "format": "",
     "start": "2026-11-30T19:00:00-05:00",
     "title": "Hexed"
    },
@@ -6905,21 +4060,6 @@
     "format": "",
     "start": "2026-11-30T22:00:00-05:00",
     "title": "Hexed"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T13:30:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T14:25:00-05:00",
-    "title": "Focker In-Law"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T16:30:00-05:00",
-    "title": "Focker In-Law"
    },
    {
     "format": "",
@@ -6933,33 +4073,8 @@
    },
    {
     "format": "",
-    "start": "2026-11-30T14:00:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T17:30:00-05:00",
-    "title": "I Play Rocky"
-   },
-   {
-    "format": "",
     "start": "2026-11-30T21:00:00-05:00",
     "title": "I Play Rocky"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T11:30:00-05:00",
-    "title": "Ebenezer"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T11:35:00-05:00",
-    "title": "The Cat in the Hat"
-   },
-   {
-    "format": "",
-    "start": "2026-11-30T14:15:00-05:00",
-    "title": "You Can See Everything"
    },
    {
     "format": "",
@@ -7199,6 +4314,71 @@
    {
     "format": "",
     "start": "2026-12-03T21:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T12:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T15:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T18:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-04T21:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T12:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T15:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T18:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T21:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-05T12:00:00-05:00",
+    "title": "MET Opera: Samson et Dalila"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T12:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T15:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T18:30:00-05:00",
+    "title": "Violent Night 2"
+   },
+   {
+    "format": "",
+    "start": "2026-12-06T21:30:00-05:00",
     "title": "Violent Night 2"
    }
   ]
