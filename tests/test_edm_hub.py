@@ -67,7 +67,8 @@ class EdmHubTests(unittest.TestCase):
         ]
         html = template.render_hub_page("edm", events)
         self.assertIn('class="edm-hub"', html)
-        self.assertIn("edm-hero-art", html)
+        self.assertNotIn("edm-hero-art", html)      # text heading like Music/Comedy/Film, no banner
+        self.assertIn("<h1>EDM &amp; Electronic Shows</h1>", html)
         self.assertIn("edm-filters", html)
         self.assertIn("All Electronic", html)
         self.assertIn("⚡ Techno", html)
@@ -80,11 +81,11 @@ class EdmHubTests(unittest.TestCase):
         self.assertIn('data-free="1"', html)
         # Verify streamlined nightlife nav
         self.assertIn('class="hub-nav edm-nav"', html)
-        self.assertIn('href="../edm/" class="active" aria-current="page">Boston EDM</a>', html)
+        self.assertIn('href="../edm/" class="active" aria-current="page">EDM</a>', html)
         for page in ("college", "kids-family", "summer-camps", "markets-festivals"):
             self.assertIn(f'href="../{page}/"', html)
-        # Verify sleek hero art badge
-        self.assertIn("BOSTON UNDERGROUND &amp; CLUBS", html)
+        # The old banner art (and its badge) is gone
+        self.assertNotIn("BOSTON UNDERGROUND &amp; CLUBS", html)
         # Verify sidebar filter and city sections
         self.assertIn("edm-sidebar", html)
         self.assertIn("edm-city-section", html)

@@ -225,10 +225,25 @@ _TITLES = {
 }
 
 
-def render_policy_page(page, site_url=None):
+# The shared header (hub_theme.TOGGLE_CSS) reads the hub pages' colour names.
+def _shared_header_css():
+    import hub_theme
+    return (":root { --fg:var(--text); --border:var(--line); }"
+            "body > header .hub-nav > a { margin-right:0; }" + hub_theme.TOGGLE_CSS)
+
+
+_SHARED_HEADER_CSS = ""
+
+
+def render_policy_page(page, site_url=None, nav_html=None):
+    """nav_html: the site's shared header bar (template._main_hub_nav with the theme toggle); without it
+    the page shows its own Privacy · Terms · Help links."""
     site_url = (site_url or SITE_URL).rstrip("/")
     title, desc = _TITLES[page]
     desc = desc.format(site=SITE_NAME)
+    global _SHARED_HEADER_CSS
+    if nav_html and not _SHARED_HEADER_CSS:
+        _SHARED_HEADER_CSS = _shared_header_css()
     main = {"privacy": _privacy_main, "terms": _terms_main, "support": _support_main}[page]()
     nav = " ".join(
         f'<a href="../{p}/"{" aria-current=\"page\"" if p == page else ""}>{escape(_TITLES[p][0])}</a>' for p in PAGES)
@@ -243,15 +258,16 @@ def render_policy_page(page, site_url=None):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>try{{var t=localStorage.getItem('{CITY_PARAM}_events_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}}catch(e){{}}</script>
-<style>{_CSS}</style>
+<style>{_CSS}{_SHARED_HEADER_CSS if nav_html else ""}</style>
 </head>
 <body>
 <header>
   <a class="logo" href="../">{LOGO_HTML}</a>
-  <nav>{nav}</nav>
+  {nav_html or f"<nav>{nav}</nav>"}
 </header>
 <main>{main}</main>
 <footer><a href="../">{escape(SITE_NAME)}</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="../support/">Help &amp; contact</a> · {_mail()}</footer>
+{__import__("hub_theme").THEME_TOGGLE_JS if nav_html else ""}
 </body>
 </html>
 """
@@ -263,13 +279,14 @@ def footer_links_html(prefix=""):
             f'<a href="{prefix}support/">Help &amp; contact</a>')
 
 
-def write_policy_pages(base_dir, site_url=None):
+def write_policy_pages(base_dir, site_url=None, nav_for=None):
+    """nav_for(page) -> the shared header bar's HTML, so these pages match every other subpage."""
     written = []
     for page in PAGES:
         d = os.path.join(base_dir, page)
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, "index.html")
         with open(path, "w", encoding="utf-8") as f:
-            f.write(render_policy_page(page, site_url))
+            f.write(render_policy_page(page, site_url, nav_for(page) if nav_for else None))
         written.append(path)
     return written

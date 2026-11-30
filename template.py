@@ -3767,231 +3767,6 @@ def _edm_tags(e):
 
 _EDM_FONTS = ""
 
-_EDM_HERO_ART = """<svg class="edm-hero-art" viewBox="0 0 900 200" aria-hidden="true" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="edm-sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#02040a"/>
-      <stop offset="40%" stop-color="#070b1f"/>
-      <stop offset="80%" stop-color="#111638"/>
-      <stop offset="100%" stop-color="#1b1033"/>
-    </linearGradient>
-    <linearGradient id="beam-cyan" x1="0" y1="1" x2="0.5" y2="0">
-      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.75"/>
-      <stop offset="60%" stop-color="#00f0ff" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="beam-pink" x1="1" y1="1" x2="0.3" y2="0">
-      <stop offset="0%" stop-color="#ff007f" stop-opacity="0.7"/>
-      <stop offset="60%" stop-color="#ff007f" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#ff007f" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="beam-lime" x1="0" y1="1" x2="0.7" y2="0">
-      <stop offset="0%" stop-color="#00ff88" stop-opacity="0.55"/>
-      <stop offset="60%" stop-color="#00ff88" stop-opacity="0.15"/>
-      <stop offset="100%" stop-color="#00ff88" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="beam-purple" x1="0.5" y1="1" x2="0.5" y2="0">
-      <stop offset="0%" stop-color="#b026ff" stop-opacity="0.65"/>
-      <stop offset="60%" stop-color="#b026ff" stop-opacity="0.2"/>
-      <stop offset="100%" stop-color="#b026ff" stop-opacity="0"/>
-    </linearGradient>
-    <linearGradient id="bar-grad" x1="0" y1="1" x2="0" y2="0">
-      <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.25"/>
-      <stop offset="40%" stop-color="#00f0ff" stop-opacity="0.8"/>
-      <stop offset="75%" stop-color="#b026ff"/>
-      <stop offset="100%" stop-color="#ff007f"/>
-    </linearGradient>
-    <radialGradient id="nebula-center" cx="50%" cy="60%" r="45%">
-      <stop offset="0%" stop-color="#b026ff" stop-opacity="0.35"/>
-      <stop offset="50%" stop-color="#00f0ff" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#02040a" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="water-grad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#060815" stop-opacity="0.95"/>
-      <stop offset="100%" stop-color="#030409"/>
-    </linearGradient>
-    <filter id="glow-neon" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-  </defs>
-  <rect width="900" height="200" fill="url(#edm-sky)"/>
-  <rect width="900" height="200" fill="url(#nebula-center)"/>
-
-  <!-- Sweeping Lasers -->
-  <g opacity="0.85">
-    <polygon points="450,165 40,0 85,0" fill="url(#beam-cyan)"/>
-    <polygon points="450,165 815,0 860,0" fill="url(#beam-pink)"/>
-    <polygon points="450,165 240,0 275,0" fill="url(#beam-lime)"/>
-    <polygon points="450,165 625,0 660,0" fill="url(#beam-purple)"/>
-    <polygon points="450,165 435,0 465,0" fill="url(#beam-cyan)" opacity="0.6"/>
-    <polygon points="180,165 370,0 395,0" fill="url(#beam-pink)" opacity="0.45"/>
-    <polygon points="720,165 505,0 530,0" fill="url(#beam-cyan)" opacity="0.45"/>
-  </g>
-
-  <!-- Sharp Neon Laser Lines -->
-  <g stroke-linecap="round" opacity="0.75" filter="url(#glow-neon)">
-    <line x1="450" y1="165" x2="60" y2="0" stroke="#00f0ff" stroke-width="1.5"/>
-    <line x1="450" y1="165" x2="840" y2="0" stroke="#ff007f" stroke-width="1.5"/>
-    <line x1="450" y1="165" x2="255" y2="0" stroke="#00ff88" stroke-width="1"/>
-    <line x1="450" y1="165" x2="645" y2="0" stroke="#b026ff" stroke-width="1"/>
-    <line x1="180" y1="165" x2="380" y2="0" stroke="#ff007f" stroke-width="1"/>
-    <line x1="720" y1="165" x2="520" y2="0" stroke="#00f0ff" stroke-width="1"/>
-  </g>
-
-  <!-- Equalizer Spectrum Bars (Left) -->
-  <g fill="url(#bar-grad)">
-    <rect x="30" y="118" width="6" height="36" rx="2"/>
-    <rect x="40" y="98" width="6" height="56" rx="2"/>
-    <rect x="50" y="128" width="6" height="26" rx="2"/>
-    <rect x="60" y="78" width="6" height="76" rx="2"/>
-    <rect x="70" y="106" width="6" height="48" rx="2"/>
-    <rect x="80" y="62" width="6" height="92" rx="2"/>
-    <rect x="90" y="88" width="6" height="66" rx="2"/>
-    <rect x="100" y="116" width="6" height="38" rx="2"/>
-    <rect x="110" y="74" width="6" height="80" rx="2"/>
-    <rect x="120" y="102" width="6" height="52" rx="2"/>
-    <rect x="130" y="58" width="6" height="96" rx="2"/>
-    <rect x="140" y="92" width="6" height="62" rx="2"/>
-    <rect x="150" y="124" width="6" height="30" rx="2"/>
-    <rect x="160" y="82" width="6" height="72" rx="2"/>
-  </g>
-
-  <!-- Equalizer Spectrum Bars (Right) -->
-  <g fill="url(#bar-grad)">
-    <rect x="734" y="82" width="6" height="72" rx="2"/>
-    <rect x="744" y="124" width="6" height="30" rx="2"/>
-    <rect x="754" y="92" width="6" height="62" rx="2"/>
-    <rect x="764" y="58" width="6" height="96" rx="2"/>
-    <rect x="774" y="102" width="6" height="52" rx="2"/>
-    <rect x="784" y="74" width="6" height="80" rx="2"/>
-    <rect x="794" y="116" width="6" height="38" rx="2"/>
-    <rect x="804" y="88" width="6" height="66" rx="2"/>
-    <rect x="814" y="62" width="6" height="92" rx="2"/>
-    <rect x="824" y="106" width="6" height="48" rx="2"/>
-    <rect x="834" y="78" width="6" height="76" rx="2"/>
-    <rect x="844" y="128" width="6" height="26" rx="2"/>
-    <rect x="854" y="98" width="6" height="56" rx="2"/>
-    <rect x="864" y="118" width="6" height="36" rx="2"/>
-  </g>
-
-  <!-- Boston Skyline Silhouette Across Water (Center Horizon) -->
-  <g fill="#080d22" opacity="0.95">
-    <!-- Zakim Bridge Pylon (Left of center) -->
-    <polygon points="220,154 225,92 227,92 232,154"/>
-    <polygon points="225,92 227,92 236,154 233,154"/>
-    <!-- Zakim Bridge Cables -->
-    <path d="M226,96 L195,154 M226,102 L202,154 M226,108 L210,154 M226,96 L255,154 M226,102 L248,154 M226,108 L240,154" stroke="#00f0ff" stroke-width="0.6" opacity="0.55" fill="none"/>
-    <!-- Custom House Tower -->
-    <rect x="285" y="96" width="22" height="58"/>
-    <polygon points="296,72 285,96 307,96"/>
-    <rect x="294" y="68" width="4" height="5" fill="#fcee0a" opacity="0.7"/>
-    <!-- Midrises -->
-    <rect x="310" y="114" width="28" height="40"/>
-    <rect x="342" y="104" width="34" height="50"/>
-    <rect x="380" y="120" width="24" height="34"/>
-    <!-- Hancock / 200 Clarendon (Tall angled monolithic skyscraper) -->
-    <polygon points="410,64 434,58 434,154 410,154" fill="#0c132f"/>
-    <!-- Prudential Tower (Center-Right with antenna spire) -->
-    <rect x="448" y="74" width="36" height="80" fill="#0c132f"/>
-    <rect x="456" y="62" width="20" height="12" fill="#0c132f"/>
-    <line x1="466" y1="62" x2="466" y2="38" stroke="#a855f7" stroke-width="1.8"/>
-    <circle cx="466" cy="37" r="2" fill="#ff007f" filter="url(#glow-neon)"/>
-    <!-- Financial District Towers -->
-    <rect x="490" y="92" width="26" height="62"/>
-    <polygon points="503,80 490,92 516,92"/>
-    <rect x="520" y="108" width="32" height="46"/>
-    <rect x="556" y="100" width="28" height="54"/>
-    <polygon points="570,86 556,100 584,100"/>
-    <rect x="588" y="116" width="30" height="38"/>
-    <rect x="622" y="124" width="36" height="30"/>
-    <rect x="662" y="132" width="40" height="22"/>
-  </g>
-
-  <!-- Skyline Window Lights / Neon Dots -->
-  <g fill="#00f0ff" opacity="0.8">
-    <circle cx="418" cy="82" r="1"/>
-    <circle cx="426" cy="96" r="1"/>
-    <circle cx="418" cy="112" r="1"/>
-    <circle cx="456" cy="86" r="1" fill="#fcee0a"/>
-    <circle cx="472" cy="86" r="1" fill="#fcee0a"/>
-    <circle cx="464" cy="102" r="1" fill="#00ff88"/>
-    <circle cx="472" cy="118" r="1" fill="#00ff88"/>
-    <circle cx="354" cy="120" r="1"/>
-    <circle cx="500" cy="110" r="1" fill="#ff007f"/>
-    <circle cx="568" cy="116" r="1"/>
-  </g>
-
-  <!-- Water Surface & Waterfront Reflections -->
-  <rect x="0" y="154" width="900" height="46" fill="url(#water-grad)"/>
-  <g opacity="0.55" stroke-linecap="round">
-    <line x1="210" y1="158" x2="250" y2="158" stroke="#00f0ff" stroke-width="1.5"/>
-    <line x1="285" y1="160" x2="325" y2="160" stroke="#fcee0a" stroke-width="1.2"/>
-    <line x1="410" y1="158" x2="485" y2="158" stroke="#b026ff" stroke-width="2"/>
-    <line x1="420" y1="163" x2="475" y2="163" stroke="#00f0ff" stroke-width="1.5"/>
-    <line x1="440" y1="168" x2="468" y2="168" stroke="#ff007f" stroke-width="1.2"/>
-    <line x1="500" y1="160" x2="545" y2="160" stroke="#00ff88" stroke-width="1.2"/>
-    <line x1="550" y1="164" x2="585" y2="164" stroke="#ff007f" stroke-width="1.2"/>
-    <line x1="80" y1="162" x2="130" y2="162" stroke="#00f0ff" stroke-width="1" opacity="0.4"/>
-    <line x1="760" y1="162" x2="820" y2="162" stroke="#ff007f" stroke-width="1" opacity="0.4"/>
-  </g>
-
-  <!-- Dancing Crowd Silhouette (Foreground) -->
-  <g fill="#030409">
-    <path d="M0,200 L0,180
-      C15,180 20,172 26,172 C32,172 35,182 44,182
-      C52,182 56,168 62,168 C68,168 72,180 82,180
-      C90,180 94,175 100,175 C108,175 112,183 124,183
-      C135,183 140,170 148,166 C154,163 158,174 168,176
-      C178,178 184,168 192,164 C198,161 204,172 216,174
-      C228,176 235,165 244,162 C252,159 258,170 270,173
-      C282,176 290,166 300,166 C310,166 318,177 330,177
-      C342,177 350,168 360,165 C370,162 376,174 390,174
-      C404,174 412,160 422,158 C430,156 438,168 450,168
-      C462,168 470,158 480,158 C490,158 498,172 512,172
-      C525,172 532,163 542,163 C552,163 560,175 572,175
-      C584,175 592,166 602,164 C612,162 620,174 632,174
-      C645,174 652,162 662,162 C672,162 680,175 694,175
-      C706,175 714,167 724,167 C734,167 742,178 756,178
-      C768,178 776,166 786,166 C796,166 804,177 818,177
-      C830,177 838,169 848,169 C858,169 868,181 882,181
-      L900,181 L900,200 Z"/>
-    <path d="M146,166 L144,150 L149,150 L150,165 Z"/>
-    <path d="M194,164 L198,146 L203,147 L200,165 Z"/>
-    <path d="M245,162 L242,142 L247,141 L249,162 Z"/>
-    <path d="M421,158 L417,138 L422,137 L425,158 Z"/>
-    <path d="M480,158 L484,136 L489,137 L486,158 Z"/>
-    <path d="M542,163 L547,144 L552,145 L549,164 Z"/>
-    <path d="M662,162 L658,140 L663,139 L666,162 Z"/>
-    <path d="M724,167 L728,148 L733,149 L730,168 Z"/>
-    <path d="M786,166 L783,144 L788,143 L790,166 Z"/>
-  </g>
-
-  <!-- Glowing Glowsticks / Wristbands in Crowd -->
-  <g filter="url(#glow-neon)">
-    <circle cx="144" cy="149" r="2.5" fill="#00f0ff"/>
-    <circle cx="199" cy="145" r="2.5" fill="#ff007f"/>
-    <circle cx="243" cy="140" r="2.5" fill="#00ff88"/>
-    <circle cx="417" cy="136" r="3" fill="#00f0ff"/>
-    <circle cx="485" cy="134" r="3" fill="#fcee0a"/>
-    <circle cx="548" cy="143" r="2.5" fill="#ff007f"/>
-    <circle cx="658" cy="138" r="2.5" fill="#00ff88"/>
-    <circle cx="729" cy="147" r="2.5" fill="#00f0ff"/>
-    <circle cx="783" cy="142" r="2.5" fill="#b026ff"/>
-  </g>
-
-  <!-- Glowing DJ / Club Title Badge (Center Top) -->
-  <g transform="translate(450, 24)">
-    <rect x="-135" y="-12" width="270" height="24" rx="12" fill="#04060e" stroke="#00f0ff" stroke-width="1.4" opacity="0.95"/>
-    <circle cx="-118" cy="0" r="4" fill="#00f0ff" filter="url(#glow-neon)"/>
-    <circle cx="118" cy="0" r="4" fill="#ff007f" filter="url(#glow-neon)"/>
-    <text x="0" y="4" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="10" font-weight="800" fill="#00f0ff" letter-spacing="1.4">⚡ BOSTON UNDERGROUND &amp; CLUBS</text>
-  </g>
-</svg>"""
-
 # Rooms where a touring DJ or a big one-off night plays (the EDM page's "Big shows" carousel).
 EDM_BIG_ROOMS = ("roadrunner", "mgm music hall", "big night live", "royale", "house of blues", "td garden",
                  "agganis", "the grand", "mémoire", "memoire", "paradise rock club", "citizens house of blues",
@@ -4079,7 +3854,14 @@ _EDM_CSS = """
     box-shadow: 0 0 30px rgba(0, 240, 255, 0.08), 0 12px 40px rgba(0,0,0,0.6);
     margin-bottom: 22px;
   }
-  .edm-hero-art { display: block; width: 100%; height: 190px; }
+  /* Text-only heading (matches Music, Comedy, Film): no box, art or tagline */
+  .edm-hub .hero.edm-plain-hero { border: 0; background: none; box-shadow: none; border-radius: 0; overflow: visible;
+    text-align: center; padding: 6px 0 0; margin-bottom: 18px; }
+  .edm-hub .hero.edm-plain-hero h1 { background: none; -webkit-text-fill-color: currentColor; color: var(--fg);
+    font-size: clamp(26px, 4vw, 38px); margin: 0 0 6px; }
+  .edm-plain-stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; font-size: 14px;
+    color: var(--muted); margin: 0 auto 6px !important; }
+  .edm-plain-stats strong { color: var(--fg); font-size: 18px; }
   .edm-hero-copy { padding: 20px 24px 26px; text-align: center; }
   .edm-hub .hero h1 {
     font-size: clamp(28px, 5.5vw, 44px);
@@ -4426,7 +4208,6 @@ _EDM_CSS = """
     }
   }
   @media (max-width: 640px) {
-    .edm-hero-art { height: 130px; }
     .edm-hub .hub-card.edm-card {
       grid-template-columns: 1fr;
       gap: 4px;
@@ -6499,26 +6280,24 @@ def _camps_sections(camps):
     return hero, filters, tail
 
 
-# The header bar on every guide page links to the same finished pages.
+# The header bar on every subpage (hub pages, highlights, guides, newsletter, policy pages) links to the
+# same pages in the same order on both sites (nyc_events seo._CORE_NAV_SLUGS), with Music and EDM on all.
 _MAIN_NAV = (("../", "All Events", None),
-             ("../things-to-do/", "Things to Do", "things-to-do"),
              ("../event-highlights/", "Highlights", "event-highlights"),
-             ("../markets-festivals/", "Markets &amp; Festivals", "markets-festivals"),
+             ("../things-to-do/", "Things to Do", "things-to-do"),
+             ("../music/", "Music", "music"),
+             ("../edm/", "EDM", "edm"),
              ("../comedy/", "Comedy", "comedy"),
+             ("../theater/", "Theater", "theater"),
              ("../film/", "Film", "film"),
-             ("../college/", "College", "college"),
+             ("../markets-festivals/", "Markets &amp; Festivals", "markets-festivals"),
              ("../kids-family/", "Kids &amp; Family", "kids-family"),
              ("../summer-camps/", "Summer Camps", "summer-camps"),
-             ("../edm/", "Boston EDM", "edm"))
-
-
-# Parents don't need the nightlife page in the bar on Kids & Family and Summer Camps.
-_PARENT_PAGES = ("kids-family", "summer-camps")
-_NOT_FOR_PARENTS = ("edm",)
+             ("../college/", "College", "college"))
 
 
 _NAV_CURRENT_LABELS = {
-    "tech": "Tech", "music": "Music", "free": "Free", "theater": "Theater",
+    "tech": "Tech", "free": "Free", "privacy": "Privacy", "terms": "Terms", "support": "Help",
 }
 
 
@@ -6538,9 +6317,8 @@ def _current_nav_label(hub_slug):
 def _main_hub_nav(hub_slug, nav_class=""):
     """The header bar every guide page shares; the current page is highlighted and marked for screen readers."""
     current = ' class="active" aria-current="page"'
-    hide = _NOT_FOR_PARENTS if hub_slug in _PARENT_PAGES else ()
     links = "\n".join(f'    <a href="{href}"{current if slug == hub_slug else ""}>{label}</a>'
-                      for href, label, slug in _MAIN_NAV if slug not in hide)
+                      for href, label, slug in _MAIN_NAV)
     # A page that isn't one of the fixed links (Comedy, Tech, the weekend guide...) still shows where you are.
     extra = _current_nav_label(hub_slug)
     if extra:
@@ -7482,17 +7260,11 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             _fc.pick(filtered, lambda e: e["_time"].astimezone(EASTERN) if isinstance(e.get("_time"), datetime) else None,
                      lambda v: any(k in v.lower() for k in EDM_BIG_ROOMS), _today),
             "Big shows · next three weeks", _today)
-        hero_html = f"""<div class="hero">
-    {_EDM_HERO_ART}
-    <div class="edm-hero-copy">
-      <h1>{escape(hub.get('h1') or hub['title'])}<small>Boston · Cambridge · Somerville · Nightclubs &amp; Underground</small></h1>
-      <p>{hub['subtitle']}</p>
-      <div class="edm-hero-bar">
-        <div class="edm-stats"><span class="edm-stat">⚡ {n_cards} shows &amp; club nights</span><span class="edm-stat">💛 {edm_free_count} free / no cover</span><span class="edm-stat">📍 {len(edm_places)} nightlife stages</span></div>
-        <a href="../{hub['query']}" class="cta-btn">Full calendar →</a>
-      </div>
-      {edm_carousel}
-    </div>
+        # Plain text heading like Music, Comedy and Film: no banner art.
+        hero_html = f"""<div class="hero edm-plain-hero">
+    <h1>EDM &amp; Electronic Shows</h1>
+    <p class="edm-plain-stats"><span><strong>{n_cards:,}</strong> shows &amp; club nights</span><span><strong>{edm_free_count:,}</strong> free / no cover</span><span><strong>{len(edm_places):,}</strong> nightlife stages</span></p>
+    {edm_carousel}
   </div>"""
     elif is_markets and cards_html:
         kids_css, body_class = _MARKETS_CSS + (_hh.HOLIDAY_CSS if is_holiday else ""), ' class="markets-hub"'

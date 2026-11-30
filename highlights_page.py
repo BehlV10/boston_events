@@ -6,6 +6,7 @@ listings per city. The page carries MAX_DAYS days; a date picker shows DEFAULT_D
 and never more than MAX_DAYS. Hidden days are in the HTML too, so search engines see them all.
 """
 import importlib.util
+import re
 import json
 import os
 from datetime import datetime, timedelta
@@ -104,6 +105,13 @@ def _roundup():
     return mod
 
 
+AUTO_PER_CITY = 3
+# Listings that are routine for their venue, not something to plan a day around
+_ROUTINE_RE = re.compile(r"(?i)\b(?:half[- ]?price[ds]?|happy hour|drink specials?|specials?\b|webinar|info(?:rmation)? session|"
+                         r"office hours|networking|career fair|careers? in|getting your|open house|study hall|"
+                         r"storytime|story time|playgroup|lap ?sit|tax help|blood drive|support group|trivia|bingo|open mic)")
+
+
 def _safe_url(u):
     return u if isinstance(u, str) and u.startswith(("https://", "http://")) else ""
 
@@ -134,7 +142,13 @@ def build_highlight_days(today=None, days=None):
 
     out = []
     for d in days:
-        picks = [row(e) for c in CITY_LABELS for e in res["days"][d].get(c, [])]
+        picks = []
+        for c in CITY_LABELS:
+            rows = [row(e) for e in res["days"][d].get(c, [])]
+            picks += [p for p in rows if p["curated"]]
+            # Automatic picks only top up a city's day: a few per city, never routine listings, so the
+            # page stays a short list of highlights rather than the whole calendar.
+            picks += [p for p in rows if not p["curated"] and not _ROUTINE_RE.search(p["title"])][:AUTO_PER_CITY]
         picks.sort(key=lambda p: (p["sort"], not p["curated"], p["title"]))
         out.append({"date": d, "picks": picks})
 

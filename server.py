@@ -317,7 +317,9 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         # Privacy, terms and help pages (also the connector docs for the AI app directories)
         try:
             from policy_pages import write_policy_pages
-            write_policy_pages(base_dir, site_url)
+            import hub_theme
+            from template import _main_hub_nav
+            write_policy_pages(base_dir, site_url, nav_for=lambda page: hub_theme.with_toggle(_main_hub_nav(page)))
         except Exception as e:
             print(f"Warning: failed to write policy pages: {e}")
 
