@@ -31,12 +31,20 @@ MAJOR_THEATERS = (
     "berklee performance", "city winery", "crystal ballroom", "somerville theatre",
     "sanders theatre", "laugh boston", "improv asylum", "the rockwell",
 )
+BOSTON_MUSIC_HEADLINE_ROOMS = (
+    "td garden", "mgm music hall", "house of blues", "roadrunner", "agganis",
+    "orpheum", "symphony hall", "boch center", "wang theatre", "leader bank pavilion",
+)
 BOSTON_MUSIC_BIG_ROOMS = (
-    "td garden", "mgm music hall", "house of blues", "roadrunner", "royale",
+    "td garden", "mgm music hall", "house of blues", "roadrunner", "agganis", "royale",
     "paradise rock club", "the sinclair", "sinclair", "brighton music hall",
     "orpheum", "symphony hall", "boch center", "wang theatre", "leader bank pavilion",
     "chevalier theatre", "berklee performance", "sanders theatre", "somerville theatre",
     "crystal ballroom", "big night live", "middle east", "city winery", "scullers", "regattabar",
+)
+BOSTON_EDM_HEADLINE_ROOMS = (
+    "roadrunner", "mgm music hall", "house of blues", "big night live",
+    "royale", "the grand", "mémoire", "memoire",
 )
 BOSTON_EDM_BIG_ROOMS = (
     "big night live", "royale", "the grand", "mémoire", "memoire", "roadrunner",
@@ -166,7 +174,7 @@ PROFILES = {
         "h1": "Live Music &amp; Concerts", "noun": "concerts &amp; shows", "unit": "shows", "place": "venue",
         "styles": _MUSIC_STYLES, "style_title": "Genre",
         "eyebrow": "Big Concerts · Next Three Weeks", "feat_label": "big concerts",
-        "big_rooms": None, "big_tag": "Big room", "feat_price": None, "feat_skip_style": None,
+        "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
         "search_ph": "Artists, venues, genres…", "venue_title": "Venue", "map_title": "Venue Map",
         "mob": "Filter Concerts", "fallback_venue": "Boston Venue", "more": "Load More Shows",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
@@ -176,7 +184,7 @@ PROFILES = {
         "h1": "EDM, Techno &amp; DJ Nights", "noun": "club nights &amp; shows", "unit": "nights", "place": "venue",
         "styles": None, "style_title": "Music Style",
         "eyebrow": "Big Shows · Next Three Weeks", "feat_label": "big shows",
-        "big_rooms": None, "big_tag": "Big room", "feat_price": None, "feat_skip_style": None,
+        "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
         "search_ph": "DJs, parties, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
         "mob": "Filter DJ Nights", "fallback_venue": "Boston Club", "more": "Load More",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
@@ -234,9 +242,9 @@ def _profile(kind):
     if kind == "comedy":
         prof["style_of"], prof["big_rooms"], prof["feat_skip_re"] = _classify_style, MAJOR_THEATERS, _GENERIC_SHOWCASE_RE
     elif kind == "music":
-        prof["style_of"], prof["big_rooms"] = _music_style, BOSTON_MUSIC_BIG_ROOMS
+        prof["style_of"], prof["big_rooms"], prof["headline_rooms"] = _music_style, BOSTON_MUSIC_BIG_ROOMS, BOSTON_MUSIC_HEADLINE_ROOMS
     elif kind == "edm":
-        prof["styles"], prof["style_of"], prof["big_rooms"] = _edm_styles(), _edm_style, BOSTON_EDM_BIG_ROOMS
+        prof["styles"], prof["style_of"], prof["big_rooms"], prof["headline_rooms"] = _edm_styles(), _edm_style, BOSTON_EDM_BIG_ROOMS, BOSTON_EDM_HEADLINE_ROOMS
     elif kind == "markets":
         prof["styles"], prof["style_of"], prof["big_rooms"] = _markets_styles(), _markets_style, MAJOR_MARKETS
     elif kind == "kids":
@@ -615,8 +623,10 @@ def _build_featured_cards(rows, prof=None):
             continue
         pnum = r["price_num"] or 0
         pricey = bool(min_price) and pnum >= min_price
+        headline_rooms = prof.get("headline_rooms") or ()
+        is_headline = bool(headline_rooms) and any(k in (r["venue"] or "").lower() for k in headline_rooms)
         if r["major"] or r["pick"] or pricey:
-            score = (3 if r["major"] else 0) + (2 if r["pick"] else 0) + (1 if pricey else 0)
+            score = (4 if is_headline else (3 if r["major"] else 0)) + (2 if r["pick"] else 0) + (1 if pricey else 0)
             candidates.append((score, r))
     candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], x[1]["title"]))
     grouped, order = {}, []

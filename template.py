@@ -1222,9 +1222,9 @@ _EDM_TITLE_EXCLUSIONS = re.compile(
 _EDM_SUBGENRE_PATTERNS = [
     ('techno', '⚡ Techno', '⚡', re.compile(r'(?i)\b(techno|acid\s+techno|hard\s+techno|industrial(\s+dance|\s+techno)?|ebm\b|dark\s+techno|minimal\s+techno|infra)\b')),
     ('house', '🎛️ House', '🎛️', re.compile(r'(?i)\b(house\s+music|tech\s+house|deep\s+house|afro\s+house|acid\s+house|disco\s+house|prog(ressive)?\s+house|chicago\s+house|re:set|house\s+party)\b')),
-    ('bass', '🔊 Bass & D&B', '🔊', re.compile(r'(?i)\b(drum\s*(&|and)\s*bass|\bdnb\b|\bd&b\b|dubstep|riddim|breakbeat|bass\s+music|jungle|elements|bass\s+house)\b')),
+    ('bass', '🔊 Bass & D&B', '🔊', re.compile(r'(?i)\b(drum\s*(&|and)\s*bass|\bdnb\b|\bd&b\b|dubstep|riddim|breakbeat|bass\s+music|jungle|elements|bass\s+house|heavy\s+bass|bass[- ]filled|bass\s+drops?|future\s+bass|melodic\s+bass|midtempo|uk\s+garage|\bukg\b)\b')),
     ('synth', '🌌 Synth & Darkwave', '🌌', re.compile(r'(?i)\b(synthwave|darkwave|electro|electropop|modular\s+synth|synthesizer|vaporwave|ebm|cyberpunk|manray)\b')),
-    ('club', '🪩 DJ Sets & Dance', '🪩', re.compile(r'(?i)\b(dj\s+(set|night|party|session|lineup|residency)|dance\s+party|club\s+night|all-night\s+dance|rave\b|boiler\s+room|turntablism|guest\s+dj|resident\s+dj)\b')),
+    ('club', '🪩 DJ Sets & Dance', '🪩', re.compile(r'(?i)\b(dj\s+(set|night|party|session|lineup|residency)|dance\s+party|club\s+night|all-night\s+dance|rave\b|boiler\s+room|turntablism|guest\s+dj|resident\s+dj|producer.{0,30}\bdj\b|\bdj\b.{0,30}producer|\bb2b\b|open\s+to\s+close)\b')),
 ]
 
 def _is_edm_event(e):
@@ -1245,7 +1245,9 @@ def _is_edm_event(e):
     if tg in ("jazz_blues", "folk_trad", "classical"):
         return False
 
-    g = e.get("music_genre") or infer_music_genre(title, venue=v, description=desc, category=cat)
+    g = e.get("music_genre") or e.get("genre")
+    if g != "electronic":
+        g = infer_music_genre(title, venue=v, description=desc, category=cat)
     if g == "electronic" or cat == "clubbing":
         return True
 
@@ -3781,6 +3783,9 @@ THEATER_BIG_ROOMS = ("citizens bank opera house", "citizens opera house", "emers
                      "shubert theatre", "cutler majestic", "emerson paramount", "huntington", "calderwood",
                      "a.r.t.", "loeb drama", "chevalier theatre", "hanover theatre", "north shore music theatre",
                      "orpheum", "the wilbur")
+MUSIC_MAJOR_ROOMS = ("td garden", "mgm music hall", "house of blues", "citizens house of blues",
+                     "roadrunner", "leader bank pavilion", "xfinity center", "agganis",
+                     "orpheum", "wang theat", "symphony hall")
 MUSIC_BIG_ROOMS = ("td garden", "mgm music hall", "house of blues", "roadrunner", "big night live", "royale",
                    "paradise rock club", "the sinclair", "brighton music hall", "leader bank pavilion",
                    "xfinity center", "agganis", "orpheum", "wang theat", "chevalier theatre", "palladium",
@@ -7145,9 +7150,14 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         import feature_carousel as _fc
         rooms, eyebrow, icon, runs = LIST_HUB_CAROUSELS[hub_slug]
         _today = datetime.now(EASTERN).date()
+        def _room_score(v):
+            vl = v.lower()
+            if hub_slug == "music" and any(k in vl for k in MUSIC_MAJOR_ROOMS):
+                return 4
+            return 3 if any(k in vl for k in rooms) else 0
         list_carousel = _fc.render(
             _fc.pick(filtered, lambda e: e["_time"].astimezone(EASTERN) if isinstance(e.get("_time"), datetime) else None,
-                     lambda v: any(k in v.lower() for k in rooms), _today, runs=runs, big_tag="", limit=18),
+                     _room_score, _today, runs=runs, big_tag="", limit=18),
             eyebrow, _today, variant="list", icon=icon)
         hero_html += list_carousel
     theater_board = ""
@@ -9085,6 +9095,13 @@ def _merge_duplicates(events, word_freq=None):
 
             if not match.get("genre") and e.get("genre"):
                 match["genre"] = e["genre"]
+            elif e.get("genre") == "electronic" and match.get("genre") != "electronic":
+                # Preserve electronic classification when an EDM-specialist source (Resident Advisor)
+                # or a source with an explicit electronic tag merges into a general music listing
+                # whose genre fell back to rock_indie/pop.
+                e_src_low = (e.get("_source_venue") or "").lower()
+                if "resident advisor" in e_src_low or match.get("genre") in (None, "", "rock_indie", "pop"):
+                    match["genre"] = "electronic"
 
             if not match.get("description") and e.get("description"):
                 match["description"] = e["description"]
