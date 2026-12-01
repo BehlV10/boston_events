@@ -7,8 +7,8 @@ X-WR-CALNAME:Boston Live Events & Shows
 X-WR-TIMEZONE:America/New_York
 X-WR-CALDESC:Curated live shows, concerts, and comedy across Boston, Cambridge, and Somerville.
 BEGIN:VEVENT
-UID:20261204_4772339180@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261204_3114316962@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261204
 SUMMARY:Author Talk: The House of Mouse @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -17,8 +17,8 @@ URL:https://thesubstation.space/events-all/author-talk-the-house-of-mouse
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261204_5934576812@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261204_9894676394@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261204
 SUMMARY:Fabricated Fun - PUPPET SHOW @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -27,8 +27,8 @@ URL:https://thesubstation.space/events-all/fabricated-fun-puppet-show
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_6822092426@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261205_3610630012@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:"Broad Strokes" Paint & Sip Social @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -37,8 +37,8 @@ URL:https://thesubstation.space/events-all/paint-amp-sip-6y4rd
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_8143687055@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261205_5258914931@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:Tchaikovsky’s Nutcracker - Storytelling in Sound @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -47,8 +47,8 @@ URL:https://thesubstation.space/events-all/tchaikovskys-nutcracker-storytelling-
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261206_6011580682@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261206_4360827608@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261206
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -57,8 +57,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_7503682480@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261211_2228051392@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:Felt Ornament Workshop @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -67,8 +67,8 @@ URL:https://thesubstation.space/events-all/felt-ornament-workshop
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_2814148543@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261211_8926332818@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:Holiday Concert and Cookie Swap @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -77,8 +77,8 @@ URL:https://thesubstation.space/events-all/holiday-concert-and-cookie-swap
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261212_1091776142@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261212_6264383598@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261212
 SUMMARY:Listening Room: Stephanie McKay: A Soulful Holiday celebration with family and friends @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -87,8 +87,8 @@ URL:https://thesubstation.space/events-all/listening-room-stephanie-mckay-a-soul
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261216_6839808424@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261216_1004093685@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261216
 SUMMARY:Cardivalle: Trading Card Show @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -97,8 +97,8 @@ URL:https://thesubstation.space/events-all/cardivalle-trading-card-show-ft62f-4j
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261218_5111717754@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261218_2251669584@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261218
 SUMMARY:Thirdsday Night Karaoke! @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -107,8 +107,8 @@ URL:https://thesubstation.space/events-all/thirdsday-night-karaoke-xh4xc-sxlr8-f
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_6011580682@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270110_4360827608@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -117,8 +117,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-6rl67
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270214_6011580682@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270214_4360827608@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270214
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -127,8 +127,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-lktsb
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270314_6011580682@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270314_4360827608@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270314
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -137,8 +137,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-rygar
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270411_6011580682@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270411_4360827608@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270411
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -147,8 +147,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-rygar-8s93z
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20271007_6628665924@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20271007_1873678370@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20271007
 SUMMARY:Open Circuit: Special Event with AgeStrong and OYEA @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -157,8 +157,8 @@ URL:https://thesubstation.space/events-all/open-circuit-special-event-with-agest
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270228_6879373840@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270228_8544278012@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270228
 SUMMARY:James Keelaghan @ Music on Centre
 LOCATION:Music on Centre, Boston MA
@@ -167,8 +167,8 @@ URL:https://bostoncoffeehouses.org/event/james-keelaghan-5/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270314_1719222444@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270314_4211155026@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270314
 SUMMARY:Kathleen Parks Trio @ Music on Centre
 LOCATION:Music on Centre, Boston MA
@@ -177,8 +177,8 @@ URL:https://bostoncoffeehouses.org/event/kathleen-parks-trio/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270410_4138780387@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270410_3844812432@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270410
 SUMMARY:Cliff Eberhardt with Louise Coombe opening @ Music on Centre
 LOCATION:Music on Centre, Boston MA
@@ -187,8 +187,8 @@ URL:https://bostoncoffeehouses.org/event/cliff-eberhardt-with-louise-coombe-open
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270508_8551781152@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270508_4262907756@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270508
 SUMMARY:Joe Crookston @ Music on Centre
 LOCATION:Music on Centre, Boston MA
@@ -197,8 +197,8 @@ URL:https://bostoncoffeehouses.org/event/joe-crookston-4/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261208_5847859328@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261208_1367521257@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261208
 SUMMARY:Dorchester Historical Society: The Spirit of Christmas Past: Four Centuries of Christmas in America @ Dorchester Historical Society
 LOCATION:Dorchester Historical Society, Boston MA
@@ -207,8 +207,8 @@ URL:https://www.dorchesterhistoricalsociety.org/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261201_5770218229@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261201_2183427456@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261201
 SUMMARY:Trivia with Ticco and Matt @ Square Root
 LOCATION:Square Root, Boston MA
@@ -217,8 +217,8 @@ URL:https://tockify.com/sqrozzietester/detail/434/1796083200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261203_4017065080@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261203_2110646739@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261203
 SUMMARY:Square Root Readings: Furious Poetry Reading + Open Mic hosted by Kristin Kelley with Danielle Jones\, K.T. Landon\, and Clay Ventre. $5 cover or pay what you can. All proceeds go to PAWSitive Pantry. @ Square Root
 LOCATION:Square Root, Boston MA
@@ -227,8 +227,8 @@ URL:https://tockify.com/sqrozzietester/detail/939/1796259600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261204_7417086185@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261204_6731956939@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261204
 SUMMARY:Singer Songwriter Night with Levon Roussin and Carla Ryder @ Square Root
 LOCATION:Square Root, Boston MA
@@ -237,8 +237,8 @@ URL:https://tockify.com/sqrozzietester/detail/874/1796342400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_7568352995@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261205_6609131489@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:Carboy @ Square Root
 LOCATION:Square Root, Boston MA
@@ -247,8 +247,8 @@ URL:https://tockify.com/sqrozzietester/detail/1170/1796432400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_2532519562@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261205_8862694963@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:Zweigelt Duo @ Square Root
 LOCATION:Square Root, Boston MA
@@ -257,8 +257,8 @@ URL:https://tockify.com/sqrozzietester/detail/1193/1796482800000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261206_1016470553@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261206_1473993513@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261206
 SUMMARY:Hold for Monterey Mountain @ Square Root
 LOCATION:Square Root, Boston MA
@@ -267,8 +267,8 @@ URL:https://tockify.com/sqrozzietester/detail/1001/1796518800000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261206_5631277357@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261206_4912259291@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261206
 SUMMARY:Royer’s One Man Band @ Square Root
 LOCATION:Square Root, Boston MA
@@ -277,8 +277,8 @@ URL:https://tockify.com/sqrozzietester/detail/863/1796158800000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261207_2915262611@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261207_7421530495@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261207
 SUMMARY:Clear Audience @ Square Root
 LOCATION:Square Root, Boston MA
@@ -287,8 +287,8 @@ URL:https://tockify.com/sqrozzietester/detail/933/1796601600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261210_1067537727@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261210_7051916829@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261210
 SUMMARY:Pub Quiz @ Square Root
 LOCATION:Square Root, Boston MA
@@ -297,8 +297,8 @@ URL:https://tockify.com/sqrozzietester/detail/307/1796864400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_9166602885@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261211_6837914494@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:RFS presents Eyes Wide Shut @ Square Root
 LOCATION:Square Root, Boston MA
@@ -307,8 +307,8 @@ URL:https://tockify.com/sqrozzietester/detail/1152/1796947200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261212_1956858885@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261212_5765215820@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261212
 SUMMARY:Louder than Milk\, Emily Grogan and Rozbuds @ Square Root
 LOCATION:Square Root, Boston MA
@@ -317,8 +317,8 @@ URL:https://tockify.com/sqrozzietester/detail/1171/1797037200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261212_1748762186@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261212_5180939713@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261212
 SUMMARY:Hold for Charlie Brown Cristmas Concert @ Square Root
 LOCATION:Square Root, Boston MA
@@ -327,8 +327,8 @@ URL:https://tockify.com/sqrozzietester/detail/1253/1797107400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261213_5542247211@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261213_8815449455@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261213
 SUMMARY:Stop Calling Me Frank\, The Wynotts and Galaxy Cake @ Square Root
 LOCATION:Square Root, Boston MA
@@ -337,8 +337,8 @@ URL:https://tockify.com/sqrozzietester/detail/1166/1797123600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261213_8496276313@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261213_6101819076@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261213
 SUMMARY:Sado Domestics @ Square Root
 LOCATION:Square Root, Boston MA
@@ -347,8 +347,8 @@ URL:https://tockify.com/sqrozzietester/detail/824/1797195600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261214_6854475438@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261214_6814527648@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261214
 SUMMARY:Sunday Jazz: Xmas jam @ Square Root
 LOCATION:Square Root, Boston MA
@@ -357,8 +357,8 @@ URL:https://tockify.com/sqrozzietester/detail/993/1797206400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261215_5770218229@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261215_2183427456@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261215
 SUMMARY:Trivia with Ticco and Matt @ Square Root
 LOCATION:Square Root, Boston MA
@@ -367,8 +367,8 @@ URL:https://tockify.com/sqrozzietester/detail/434/1797292800000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261217_3288595182@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261217_7939250665@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261217
 SUMMARY:Jazz with Hellbender @ Square Root
 LOCATION:Square Root, Boston MA
@@ -377,8 +377,8 @@ URL:https://tockify.com/sqrozzietester/detail/889/1797469200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261218_4607438411@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261218_1508866005@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261218
 SUMMARY:Roslindale Comedy @ Square Root
 LOCATION:Square Root, Boston MA
@@ -387,8 +387,8 @@ URL:https://tockify.com/sqrozzietester/detail/702/1797552000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261219_7631663216@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261219_3651275713@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261219
 SUMMARY:The Melt @ Square Root
 LOCATION:Square Root, Boston MA
@@ -397,8 +397,8 @@ URL:https://tockify.com/sqrozzietester/detail/1024/1797642000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261220_2318423130@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261220_5743074818@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261220
 SUMMARY:RFS presents Once Upon a Time..in Hollywood (2019) @ Square Root
 LOCATION:Square Root, Boston MA
@@ -407,8 +407,8 @@ URL:https://tockify.com/sqrozzietester/detail/1165/1797724800000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261220_4487422081@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261220_6234987967@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261220
 SUMMARY:Mess Around @ Square Root
 LOCATION:Square Root, Boston MA
@@ -417,8 +417,8 @@ URL:https://tockify.com/sqrozzietester/detail/642/1797800400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261221_5992382281@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261221_7801240879@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261221
 SUMMARY:Sunday Jazz: Brooke Sofferman’s Adventure Time/Dave Fox Trio @ Square Root
 LOCATION:Square Root, Boston MA
@@ -427,8 +427,8 @@ URL:https://tockify.com/sqrozzietester/detail/994/1797811200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261222_7989410383@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261222_1479336278@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261222
 SUMMARY:TableTop Game Night @ Square Root
 LOCATION:Square Root, Boston MA
@@ -437,8 +437,8 @@ URL:https://tockify.com/sqrozzietester/detail/1178/1797901200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261224_1067537727@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261224_7051916829@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261224
 SUMMARY:Pub Quiz @ Square Root
 LOCATION:Square Root, Boston MA
@@ -447,8 +447,8 @@ URL:https://tockify.com/sqrozzietester/detail/307/1798074000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261227_5403617019@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261227_6944324843@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261227
 SUMMARY:Slow Boat Home @ Square Root
 LOCATION:Square Root, Boston MA
@@ -457,8 +457,8 @@ URL:https://tockify.com/sqrozzietester/detail/1142/1798405200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261228_7321331055@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261228_7887704050@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261228
 SUMMARY:Karaoke @ Square Root
 LOCATION:Square Root, Boston MA
@@ -467,8 +467,8 @@ URL:https://tockify.com/sqrozzietester/detail/855/1798419600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261229_5770218229@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261229_2183427456@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261229
 SUMMARY:Trivia with Ticco and Matt @ Square Root
 LOCATION:Square Root, Boston MA
@@ -477,8 +477,8 @@ URL:https://tockify.com/sqrozzietester/detail/434/1798502400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261230_4229398081@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261230_6276876720@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261230
 SUMMARY:Hold for Pink Tax + Guests @ Square Root
 LOCATION:Square Root, Boston MA
@@ -487,8 +487,8 @@ URL:https://tockify.com/sqrozzietester/detail/1250/1798592400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270102_2532519562@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270102_8862694963@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270102
 SUMMARY:Zweigelt Duo @ Square Root
 LOCATION:Square Root, Boston MA
@@ -497,8 +497,8 @@ URL:https://tockify.com/sqrozzietester/detail/1193/1798902000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270103_6190819231@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270103_6227110772@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270103
 SUMMARY:Monterey Mountain @ Square Root
 LOCATION:Square Root, Boston MA
@@ -507,8 +507,8 @@ URL:https://tockify.com/sqrozzietester/detail/1194/1798938000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270103_5631277357@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270103_4912259291@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270103
 SUMMARY:Royer’s One Man Band @ Square Root
 LOCATION:Square Root, Boston MA
@@ -517,8 +517,8 @@ URL:https://tockify.com/sqrozzietester/detail/1230/1799010000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270104_2915262611@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270104_7421530495@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270104
 SUMMARY:Clear Audience @ Square Root
 LOCATION:Square Root, Boston MA
@@ -527,8 +527,8 @@ URL:https://tockify.com/sqrozzietester/detail/1187/1799020800000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270105_1067537727@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270105_7051916829@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270105
 SUMMARY:Pub Quiz @ Square Root
 LOCATION:Square Root, Boston MA
@@ -537,8 +537,8 @@ URL:https://tockify.com/sqrozzietester/detail/1184/1799109000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270107_1477760502@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270107_5542480441@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270107
 SUMMARY:Rozzie Old Time Players Belgian Beer Cellar @ Square Root
 LOCATION:Square Root, Boston MA
@@ -547,8 +547,8 @@ URL:https://tockify.com/sqrozzietester/detail/1239/1799280000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270107_4958282224@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270107_4588373337@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270107
 SUMMARY:Rozzie Old-Time Players / Belgian Beer Cellar @ Square Root
 LOCATION:Square Root, Boston MA
@@ -557,8 +557,8 @@ URL:https://tockify.com/sqrozzietester/detail/1201/1799280000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270108_6536132611@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270108_7652318719@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270108
 SUMMARY:Singer Songwriter Night with Drew Dunphy\, Bob Uvello and Chrissy Ann @ Square Root
 LOCATION:Square Root, Boston MA
@@ -567,8 +567,8 @@ URL:https://tockify.com/sqrozzietester/detail/874/1799366400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270109_1762222289@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270109_5256357400@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Jinxland\, The Pilgrim Tape Loop Ministry and the Ruby Grove Band @ Square Root
 LOCATION:Square Root, Boston MA
@@ -577,8 +577,8 @@ URL:https://tockify.com/sqrozzietester/detail/1222/1799456400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_5851969007@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270110_5376136949@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:DS Scrolls\, Highway Hosiery and Louder Than Milk @ Square Root
 LOCATION:Square Root, Boston MA
@@ -587,8 +587,8 @@ URL:https://tockify.com/sqrozzietester/detail/1242/1799542800000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_8496276313@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270110_6101819076@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:Sado Domestics @ Square Root
 LOCATION:Square Root, Boston MA
@@ -597,8 +597,8 @@ URL:https://tockify.com/sqrozzietester/detail/1212/1799614800000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270111_6868090663@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270111_4935912694@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270111
 SUMMARY:Sunday Jazz Series @ Square Root
 LOCATION:Square Root, Boston MA
@@ -607,8 +607,8 @@ URL:https://tockify.com/sqrozzietester/detail/1191/1799625600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270112_5770218229@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270112_2183427456@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270112
 SUMMARY:Trivia with Ticco and Matt @ Square Root
 LOCATION:Square Root, Boston MA
@@ -617,8 +617,8 @@ URL:https://tockify.com/sqrozzietester/detail/434/1799712000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270114_3288595182@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270114_7939250665@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270114
 SUMMARY:Jazz with Hellbender @ Square Root
 LOCATION:Square Root, Boston MA
@@ -627,8 +627,8 @@ URL:https://tockify.com/sqrozzietester/detail/1182/1799888400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270115_3817006852@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270115_4948969594@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270115
 SUMMARY:RFS presents Children on Men (2006) @ Square Root
 LOCATION:Square Root, Boston MA
@@ -637,8 +637,8 @@ URL:https://tockify.com/sqrozzietester/detail/1220/1799974800000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270116_3699923870@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270116_9156206685@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270116
 SUMMARY:Hold for Eddie Japan @ Square Root
 LOCATION:Square Root, Boston MA
@@ -647,8 +647,8 @@ URL:https://tockify.com/sqrozzietester/detail/1233/1800061200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_9138116505@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270117_6800832652@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Douglas Appleman and Zion Rodman and Molly Pinto Madigan @ Square Root
 LOCATION:Square Root, Boston MA
@@ -657,8 +657,8 @@ URL:https://tockify.com/sqrozzietester/detail/1219/1800147600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_4487422081@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270117_6234987967@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Mess Around @ Square Root
 LOCATION:Square Root, Boston MA
@@ -667,8 +667,8 @@ URL:https://tockify.com/sqrozzietester/detail/642/1800219600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270118_4075755583@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270118_3591308825@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270118
 SUMMARY:Karovation Residency @ Square Root
 LOCATION:Square Root, Boston MA
@@ -677,8 +677,8 @@ URL:https://tockify.com/sqrozzietester/detail/1181/1800230400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270119_1067537727@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270119_7051916829@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270119
 SUMMARY:Pub Quiz @ Square Root
 LOCATION:Square Root, Boston MA
@@ -687,8 +687,8 @@ URL:https://tockify.com/sqrozzietester/detail/1184/1800318600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270121_3855700764@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270121_2380603591@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270121
 SUMMARY:Poetry Reading + Open Mic @ Square Root
 LOCATION:Square Root, Boston MA
@@ -697,8 +697,8 @@ URL:https://tockify.com/sqrozzietester/detail/1227/1800493200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270122_4607438411@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270122_1508866005@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270122
 SUMMARY:Roslindale Comedy @ Square Root
 LOCATION:Square Root, Boston MA
@@ -707,8 +707,8 @@ URL:https://tockify.com/sqrozzietester/detail/702/1800576000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_7216533515@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270123_3405540682@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Sado-Domestics\, Emily Grogan and Frank Manzi @ Square Root
 LOCATION:Square Root, Boston MA
@@ -717,8 +717,8 @@ URL:https://tockify.com/sqrozzietester/detail/1213/1800666000000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270124_2057105201@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270124_5856325050@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270124
 SUMMARY:Julien Kasper Trio @ Square Root
 LOCATION:Square Root, Boston MA
@@ -727,8 +727,8 @@ URL:https://tockify.com/sqrozzietester/detail/1195/1800752400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270124_7625222882@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270124_2918344764@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270124
 SUMMARY:Song Party with AJ @ Square Root
 LOCATION:Square Root, Boston MA
@@ -737,8 +737,8 @@ URL:https://tockify.com/sqrozzietester/detail/1232/1800824400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270125_4303350159@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270125_7470536119@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270125
 SUMMARY:Jazz Sundays @ Square Root
 LOCATION:Square Root, Boston MA
@@ -747,8 +747,8 @@ URL:https://tockify.com/sqrozzietester/detail/1192/1800835200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_4743145886@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261205_1817534576@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:Bob's Chili Combo @ POSTunderground
 LOCATION:POSTunderground, Boston MA
@@ -757,8 +757,8 @@ URL:https://postunderground.com/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_8745833776@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261205_8132505933@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:Albert Lam Sextet @ POSTunderground
 LOCATION:POSTunderground, Boston MA
@@ -767,8 +767,8 @@ URL:https://postunderground.com/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_2532098748@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261205_2191432233@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:KR5 @ POSTunderground
 LOCATION:POSTunderground, Boston MA
@@ -777,8 +777,8 @@ URL:https://postunderground.com/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261201_6999351808@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261201_1302383775@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261201
 SUMMARY:Karl Henning Ensemble @ King's Chapel
 LOCATION:King's Chapel, Boston MA
@@ -787,8 +787,8 @@ URL:https://www.kings-chapel.org/music/tuesday-recitals
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261208_8883499571@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261208_5648025009@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261208
 SUMMARY:Pioneer Singers @ King's Chapel
 LOCATION:King's Chapel, Boston MA
@@ -797,8 +797,8 @@ URL:https://www.kings-chapel.org/music/tuesday-recitals
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261215_9160188669@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261215_3747029651@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261215
 SUMMARY:Half-Hour Messiah @ King's Chapel
 LOCATION:King's Chapel, Boston MA
@@ -807,8 +807,8 @@ URL:https://www.kings-chapel.org/music/tuesday-recitals
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261222_7680747296@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261222_2403179618@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261222
 SUMMARY:A-No-Ne Christmas @ King's Chapel
 LOCATION:King's Chapel, Boston MA
@@ -817,8 +817,8 @@ URL:https://www.kings-chapel.org/music/tuesday-recitals
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261229_1840944765@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261229_2540651147@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261229
 SUMMARY:Peter Sulski\, Viola @ King's Chapel
 LOCATION:King's Chapel, Boston MA
@@ -827,8 +827,8 @@ URL:https://www.kings-chapel.org/music/tuesday-recitals
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_1280028649@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261205_5179233309@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:MIRACLE ON COMM AVE w/ Coffin Salesman\, Miketon & The Nightblinders\, The Old Edison @ Faces Brewing
 LOCATION:Faces Brewing, Boston MA
@@ -837,8 +837,8 @@ URL:https://www.facesbrewing.com/events/p/miracle
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261206_5684234117@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261206_1869184993@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261206
 SUMMARY:Michael Kane & The Morning Afters\, Perfectly Lethal\, Perpetual Stu @ Faces Brewing
 LOCATION:Faces Brewing, Boston MA
@@ -847,8 +847,8 @@ URL:https://www.facesbrewing.com/events/p/michaelkane
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261224_4962363998@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261224_8216094325@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261224
 SUMMARY:The AUX\, Gia Greene\, Eggy Benedict\, Kevin King @ Faces Brewing
 LOCATION:Faces Brewing, Boston MA
@@ -857,8 +857,8 @@ URL:https://www.facesbrewing.com/events/p/theaux
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261201_4695193398@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261201_8381598140@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261201
 SUMMARY:Building a Food-Secure Massachusetts @ GBH Studios
 LOCATION:GBH Studios, Boston MA
@@ -867,8 +867,8 @@ URL:https://www.wgbh.org/events/building-a-food-secure-massachusetts
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261203_5434687066@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261203_5982977621@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261203
 SUMMARY:GBH Music Presents: A Tiny Glass Winter's Eve @ GBH Studios
 LOCATION:GBH Studios, Boston MA
@@ -877,8 +877,8 @@ URL:https://www.wgbh.org/events/gbh-music-presents-a-tiny-glass-winters-eve
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261203_7624799529@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261203_7019585171@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261203
 SUMMARY:GBH AMPLIFIES WITH JIMMY HILLS - DECEMBER 2026 @ GBH Studio at the Boston Public Library
 LOCATION:GBH Studio at the Boston Public Library, Boston MA
@@ -887,8 +887,8 @@ URL:https://www.wgbh.org/events/gbh-amplifies-with-jimmy-hills-december-2026
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261203_1260896138@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261203_6084371722@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261203
 SUMMARY:GBH News Presents Countdown: Cannabis in the Commonwealth @ GBH Studios
 LOCATION:GBH Studios, Boston MA
@@ -897,8 +897,8 @@ URL:https://www.wgbh.org/events/ten-years-later-marijuana-legalization-in-massac
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261207_7955436324@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261207_2350241034@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261207
 SUMMARY:Monday Meet Up with GBH Kids & Education - December 7th @ GBH Studio at the Boston Public Library
 LOCATION:GBH Studio at the Boston Public Library, Boston MA
@@ -907,8 +907,8 @@ URL:https://www.wgbh.org/events/monday-meet-up-with-gbh-kids-education-december-
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261208_6801128497@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261208_8690372271@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261208
 SUMMARY:Beyond the Page: Annie Hartnett’s "The Road to Tender Hearts" @ GBH Studios
 LOCATION:GBH Studios, Boston MA
@@ -917,8 +917,8 @@ URL:https://www.wgbh.org/events/beyond-the-page-annie-hartnetts-the-road-to-tend
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261210_8015950969@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261210_4797290172@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261210
 SUMMARY:GBH AMPLIFIES WITH RON MITCHELL - DECEMBER 2026 @ GBH Studio at the Boston Public Library
 LOCATION:GBH Studio at the Boston Public Library, Boston MA
@@ -927,8 +927,8 @@ URL:https://www.wgbh.org/events/gbh-amplifies-with-ron-mitchell-december-2026
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261210_3041447048@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261210_2029162609@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261210
 SUMMARY:GBH Jazz Night with John Baboian Trio @ GBH Studios
 LOCATION:GBH Studios, Boston MA
@@ -937,8 +937,8 @@ URL:https://www.wgbh.org/events/gbh-jazz-night-with-john-baboian-trio
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261210_3628132278@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261210_2649634884@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261210
 SUMMARY:Stories from the Stage: Holiday Heroes @ GBH Studios
 LOCATION:GBH Studios, Boston MA
@@ -947,8 +947,8 @@ URL:https://www.wgbh.org/events/stories-from-the-stage-holiday-heroes
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261214_3178757291@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261214_2723223157@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261214
 SUMMARY:Monday Meet Up with GBH Kids & Education - December 14th @ GBH Studio at the Boston Public Library
 LOCATION:GBH Studio at the Boston Public Library, Boston MA
@@ -957,8 +957,8 @@ URL:https://www.wgbh.org/events/monday-meet-up-with-gbh-kids-education-december-
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261217_4310792759@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261217_9123038273@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261217
 SUMMARY:GBH AMPLIFIES WITH ALBERTO VASALLO III - DECEMBER 2026 @ GBH Studio at the Boston Public Library
 LOCATION:GBH Studio at the Boston Public Library, Boston MA
@@ -967,8 +967,8 @@ URL:https://www.wgbh.org/events/gbh-amplifies-with-alberto-vasallo-iii-december-
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270107_7059815259@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20270107_2581417270@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20270107
 SUMMARY:GBH AMPLIFIES WITH JIMMY HILLS - JANUARY 2027 @ GBH Studio at the Boston Public Library
 LOCATION:GBH Studio at the Boston Public Library, Boston MA
@@ -977,8 +977,8 @@ URL:https://www.wgbh.org/events/gbh-amplifies-with-jimmy-hills-january-2027
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261204_6850735968@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261204_2124080433@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261204
 SUMMARY:Charles Overton @ Jazz Urbane Cafe
 LOCATION:Jazz Urbane Cafe, Boston MA
@@ -987,8 +987,8 @@ URL:https://www.jazzurbanecafe.com/event-details/charles-overton
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_5010945833@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261205_5806694827@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:BLKBOK @ Jazz Urbane Cafe
 LOCATION:Jazz Urbane Cafe, Boston MA
@@ -997,8 +997,8 @@ URL:https://www.jazzurbanecafe.com/event-details/blkbok
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261206_3113676999@wickedbostonevents.com
-DTSTAMP:20261201T201248Z
+UID:20261206_5478573497@wickedbostonevents.com
+DTSTAMP:20261201T221940Z
 DTSTART;VALUE=DATE:20261206
 SUMMARY:Brunch with Jesse Taitt @ Jazz Urbane Cafe
 LOCATION:Jazz Urbane Cafe, Boston MA
