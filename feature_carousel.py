@@ -32,12 +32,14 @@ def _key(title):
     return _KEY_RE.sub(" ", (title or "").lower()).strip()
 
 
-def pick(events, start_of, is_big_venue, today, days=21, limit=14, runs=False, big_tag="Big room"):
+def pick(events, start_of, is_big_venue, today, days=21, limit=14, runs=False, big_tag=""):
     """events -> up to `limit` dicts {title, venue, t, url, image, tag, more}, soonest first.
 
-    runs=True (theater) keeps a title that plays many nights as one card instead of treating it as a
-    recurring club night; one that closes within the window is tagged with its last date. big_tag labels a
-    big-room show; big_tag="" leaves cards untagged (listing prices mix face value and resale)."""
+    is_big_venue(venue) may return a bool (True -> +3) or an int room tier (e.g. 4 for major
+    halls/arenas, 3 for mid-size rooms, 0 otherwise). runs=True (theater) keeps a title that plays
+    many nights as one card instead of treating it as a recurring club night; one that closes within
+    the window is tagged with its last date. big_tag labels a big-room show; big_tag="" (default)
+    leaves cards untagged."""
     horizon = today + timedelta(days=days)
     counts, rows = {}, []
     for e in events:
@@ -61,8 +63,10 @@ def pick(events, start_of, is_big_venue, today, days=21, limit=14, runs=False, b
             title = re.sub(r"\s*[|@\-–]\s*$", "", title[:-len(venue)]).strip() or title
         image = e.get("image") if str(e.get("image") or "").startswith("http") else ""
         price = _price(e)
-        big = bool(is_big_venue(venue))
-        score = (3 if big else 0) + (1 if price >= 40 else 0) + (1 if image else 0)
+        raw_big = is_big_venue(venue)
+        big_pts = (3 if raw_big else 0) if isinstance(raw_big, bool) else int(raw_big or 0)
+        big = big_pts > 0
+        score = big_pts + (1 if price >= 40 else 0) + (1 if image else 0)
         if not (big or (price >= 40 and image)):   # a big room, or a pricey show with a picture
             continue
         cur = picked.get(k)

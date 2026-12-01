@@ -74,6 +74,15 @@ class Pick(unittest.TestCase):
         self.assertIn("--fc-icon:&quot;🎵&quot;", html)
         self.assertNotIn('class="fc-tag"', html)
 
+    def test_tiered_rooms_and_untagged_default(self):
+        scorer = lambda v: 4 if "roadrunner" in v.lower() else (3 if "sinclair" in v.lower() else 0)  # noqa: E731
+        evs = [_ev("Club Show", "The Sinclair", 2, image="https://i/1.jpg"),
+               _ev("ALLEYCVT", "Roadrunner", 4, image="https://i/2.jpg")]
+        cards = fc.pick(evs, START, scorer, self.today, limit=1)
+        self.assertEqual([c["title"] for c in cards], ["ALLEYCVT"])
+        self.assertEqual(cards[0]["tag"], "")
+        self.assertNotIn('class="fc-tag"', fc.render(cards, "Big shows", self.today))
+
 
 if __name__ == "__main__":
     unittest.main()
