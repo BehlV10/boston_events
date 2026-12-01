@@ -56,31 +56,30 @@ class KidsLaterDaysTest(unittest.TestCase):
         extra = {}
         with patch("template._load_community_events", return_value=[]):
             html = T.render_hub_page("kids-family", _kid_events(20), extra_files=extra)
-        inline = set(re.findall(r'<article class="hub-card[^"]*"[^>]*data-day="([\d-]+)"', html))
-        later = set(re.findall(r'<article class="hub-card[^"]*"[^>]*data-day="([\d-]+)"', extra.get("later.html", "")))
-        last_inline = datetime.now(T.EASTERN).date() + timedelta(days=T.KIDS_INLINE_DAYS - 1)
-        self.assertTrue(inline and later)
-        self.assertTrue(all(d <= last_inline.isoformat() for d in inline))
-        self.assertTrue(all(d > last_inline.isoformat() for d in later))
-        listed = json.loads(re.search(r'data-days="([^"]+)"', html).group(1).replace("&quot;", '"'))
-        self.assertEqual(sorted(listed), sorted(later))
-        self.assertIn("in the next 20 days", html)  # stats count the later days too
-        self.assertIn("loadLater();", html)
+        self.assertIn("shows.json", extra)
+        data = json.loads(extra["shows.json"])
+        self.assertEqual(len(data["shows"]), 20)
+        start = html.index('id="ch-list"')
+        list_html = html[start:html.index("<script", start)]
+        self.assertEqual(list_html.count('class="ch-card"'), 20)
+        self.assertIn("<strong>20</strong> events", html)
 
     def test_no_later_file_when_everything_fits(self):
         extra = {}
         with patch("template._load_community_events", return_value=[]):
             html = T.render_hub_page("kids-family", _kid_events(5), extra_files=extra)
         self.assertNotIn("later.html", extra)
-        self.assertNotIn('id="kids-later"', html)
+        self.assertIn("shows.json", extra)
+        start = html.index('id="ch-list"')
+        list_html = html[start:html.index("<script", start)]
+        self.assertEqual(list_html.count('class="ch-card"'), 5)
 
     def test_sidebar_and_city_ordering(self):
         with patch("template._load_community_events", return_value=[]):
             html = T.render_hub_page("kids-family", _kid_events(3))
-        self.assertIn("kids-sidebar", html)
-        self.assertIn("kid-city-section", html)
-        self.assertIn("kid-city-head", html)
-        self.assertIn('data-city="cambridge"', html)
+        self.assertIn("ch-sidebar", html)
+        self.assertIn("ch-boro-hdr", html)
+        self.assertIn('value="cambridge"', html)
 
 
 class HomeAndCampsTest(unittest.TestCase):

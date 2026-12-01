@@ -19,9 +19,8 @@ class HubThemeTests(unittest.TestCase):
             self.assertIn(hub_theme.THEME_TOGGLE_JS, html, slug)
 
     def test_each_style_gets_its_other_mode(self):
-        cases = {"kids-family": ("kids", "dark"), "summer-camps": ("camps", "dark"),
-                 "markets-festivals": ("markets", "dark"), "edm": ("edm", "light"),
-                 "college": ("college", "light"), "music": ("list", "light")}
+        cases = {"summer-camps": ("camps", "dark"), "holiday": ("markets", "dark"),
+                 "college": ("college", "light"), "free": ("list", "light")}
         for slug, (style, mode) in cases.items():
             html = T.render_hub_page(slug, [])
             self.assertIn(hub_theme.STYLE_CSS[style], html, slug)
@@ -29,6 +28,9 @@ class HubThemeTests(unittest.TestCase):
             for other, css in hub_theme.STYLE_CSS.items():
                 if other != style:
                     self.assertNotIn(css, html, (slug, other))
+        for slug in ("comedy", "music", "edm", "markets-festivals", "kids-family", "theater"):
+            html = T.render_hub_page(slug, [])
+            self.assertIn('[data-theme="light"] body.comedy-hub', html, slug)
 
     def test_follows_device_and_shares_the_main_pages_saved_theme(self):
         self.assertIn("'boston_events_theme'", hub_theme.THEME_HEAD_JS)

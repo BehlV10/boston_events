@@ -58,7 +58,9 @@ class NicheHubsTest(unittest.TestCase):
             evs = T.filter_events_for_hub(T.HUBS[slug], sample_events)
             self.assertGreaterEqual(len(evs), 1, f"Hub {slug} should match at least 1 sample event")
             html = T.render_hub_page(slug, sample_events)
-            title = "Film, Indie Movies & 35mm" if slug == "film" else T.HUBS[slug]["title"]
+            title = ("Film, Indie Movies & 35mm" if slug == "film"
+                     else "Broadway, Off-Broadway & Theater" if slug == "theater"
+                     else T.HUBS[slug]["title"])
             self.assertTrue(f'<h1>{title}</h1>' in html or f'<h1>{escape(title)}</h1>' in html, slug)
 
 
