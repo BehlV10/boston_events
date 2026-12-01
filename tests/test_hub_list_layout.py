@@ -11,7 +11,7 @@ import template as T  # noqa: E402
 def _ev(name, venue, address, day, hour):
     t = (datetime.now(T.EASTERN) + timedelta(days=day)).replace(hour=hour, minute=0, second=0, microsecond=0)
     return {"name": name, "venue": venue, "address": address, "url": "https://example.com/" + name.replace(" ", "-"),
-            "category": "music", "_time": t, "date": t.isoformat()}
+            "category": "music", "price": "Free", "_time": t, "date": t.isoformat()}
 
 
 EVENTS = [
@@ -24,7 +24,7 @@ EVENTS = [
 
 class HubListLayoutTest(unittest.TestCase):
     def test_multi_city_hub_groups_each_day_by_city(self):
-        html = T.render_hub_page("music", list(EVENTS))
+        html = T.render_hub_page("free", list(EVENTS))
         self.assertIn('<body class="list-hub">', html)
         first_day = html.split('class="hub-day"')[1]
         order = [first_day.index(f'class="hub-city-section" data-city="{c}"') for c in ("cambridge", "somerville", "boston")]

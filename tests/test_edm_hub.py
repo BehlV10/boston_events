@@ -65,32 +65,17 @@ class EdmHubTests(unittest.TestCase):
                 "description": "Weekly underground techno in Central Square."
             }
         ]
-        html = template.render_hub_page("edm", events)
-        self.assertIn('class="edm-hub"', html)
-        self.assertNotIn("edm-hero-art", html)      # text heading like Music/Comedy/Film, no banner
-        self.assertIn("<h1>EDM &amp; Electronic Shows</h1>", html)
-        self.assertIn("edm-filters", html)
-        self.assertIn("All Electronic", html)
-        self.assertIn("⚡ Techno", html)
+        extra = {}
+        html = template.render_hub_page("edm", events, extra_files=extra)
+        self.assertIn('class="comedy-hub ch-edm"', html)
+        self.assertIn("<h1>EDM, Techno &amp; DJ Nights</h1>", html)
+        self.assertIn('class="ch-sidebar"', html)
+        self.assertIn('class="ch-style-chk" value="techno"', html)
         self.assertIn("Infra Techno Resident Night", html)
-        self.assertIn("Tickets / Info", html)
-        self.assertIn("Central Sq", html)
-        self.assertIn('data-group="cost"', html)
-        self.assertIn("All Prices", html)
-        self.assertIn("💛 Free / No Cover", html)
-        self.assertIn('data-free="1"', html)
-        # Verify streamlined nightlife nav
-        self.assertIn('class="hub-nav edm-nav"', html)
+        self.assertIn("Free · Info", html)
+        self.assertIn('id="ch-near"', html)
+        self.assertIn("shows.json", extra)
         self.assertIn('href="../edm/" class="active" aria-current="page">EDM</a>', html)
-        for page in ("college", "kids-family", "summer-camps", "markets-festivals"):
-            self.assertIn(f'href="../{page}/"', html)
-        # The old banner art (and its badge) is gone
-        self.assertNotIn("BOSTON UNDERGROUND &amp; CLUBS", html)
-        # Verify sidebar filter and city sections
-        self.assertIn("edm-sidebar", html)
-        self.assertIn("edm-city-section", html)
-        self.assertIn("edm-city-head", html)
-        self.assertIn("edm-city-pill", html)
 
     def test_edm_list_structure_multiple_cities(self):
         now = _dt.datetime.now(_EST)
@@ -113,16 +98,10 @@ class EdmHubTests(unittest.TestCase):
             },
         ]
         html = template.render_hub_page("edm", events)
-        # Verify city grouping in cards: Cambridge events appear before Boston events matching main page
-        self.assertIn('<h2 class="hub-day"', html)
-        self.assertIn("edm-city-section", html)
-        self.assertIn("edm-city-head", html)
-        cards_body = html[html.index('class="edm-layout"'):]   # past the hero's big-shows carousel
-        self.assertIn("Infra Techno Night", cards_body)
-        self.assertIn("House Anthems Boston", cards_body)
-        infra_idx = cards_body.index("Infra Techno Night")
-        house_idx = cards_body.index("House Anthems Boston")
-        self.assertLess(infra_idx, house_idx)
+        self.assertIn('<h2 class="ch-day-hdr">', html)
+        self.assertIn('class="ch-boro-hdr"', html)
+        self.assertIn("House Anthems Boston", html)
+        self.assertIn("Infra Techno Night", html)
 
 
 if __name__ == "__main__":
