@@ -123,25 +123,22 @@ class MarketsPage(unittest.TestCase):
 
     def test_weekly_market_shows_on_each_of_its_days(self):
         self.assertEqual(self.html.count(">Copley Square Farmers Market<"), 2)
-        self.assertNotIn('class="mk-daily"', self.html)  # nothing here is open every day
 
     def test_days_are_split_by_town(self):
-        self.assertIn('class="mk-city" data-city=', self.html)
-        self.assertIn('class="mk-city-pill', self.html)
-        self.assertIn("mk-hero-art", self.html)
+        self.assertIn('class="comedy-hub ch-markets"', self.html)
+        self.assertIn('class="ch-boro-hdr"', self.html)
+        self.assertIn('class="ch-sidebar"', self.html)
 
     def test_kind_chips_only_for_kinds_present(self):
-        self.assertIn('data-mtype="farmers"', self.html)
-        self.assertIn('class="hub-city-chip hub-type-chip" data-mtype="holiday"', self.html)
-        self.assertIn('class="hub-city-chip hub-type-chip" data-mtype="flea"', self.html)
-        self.assertIn('class="hub-city-chip hub-type-chip" data-mtype="festival"', self.html)
-        self.assertNotIn('class="hub-city-chip hub-type-chip" data-mtype="night"', self.html)
-        self.assertIn("state.type", self.html)
+        self.assertIn('class="ch-style-chk" value="farmers"', self.html)
+        self.assertIn('class="ch-style-chk" value="holiday"', self.html)
+        self.assertIn('class="ch-style-chk" value="flea"', self.html)
+        self.assertIn('class="ch-style-chk" value="festival"', self.html)
+        self.assertNotIn('class="ch-style-chk" value="night"', self.html)
 
-    def test_hero_bar_has_full_calendar_button_on_right(self):
-        self.assertIn('class="mk-hero-bar"', self.html)
-        self.assertIn('>Full calendar →</a>', self.html)
-        self.assertNotIn('>See them on the full calendar →</a>', self.html)
+    def test_hero_has_shared_layout_controls(self):
+        self.assertIn('class="ch-hero"', self.html)
+        self.assertIn('id="ch-near"', self.html)
 
 
 class DailyAndHours(unittest.TestCase):
@@ -159,12 +156,9 @@ class DailyAndHours(unittest.TestCase):
         self.assertEqual([e["name"] for e in daily], ["Snowport Holiday Market"])
         self.assertEqual([e["name"] for e in dated], ["Copley Square Farmers Market"] * 2)
         html = template.render_hub_page("markets-festivals", events, site_url="https://example.com")
-        self.assertEqual(html.count(">Snowport Holiday Market<"), 1)
-        self.assertLess(html.index('class="mk-daily"'), html.index(">Copley Square Farmers Market<"))
-        closed = (datetime.now(EASTERN) + timedelta(days=6)).strftime("%b %-d")
-        self.assertIn("Most days through", html)
-        self.assertIn(f"closed {closed}", html)
-        self.assertIn("3 – 8 pm", html)
+        self.assertIn('class="comedy-hub ch-markets"', html)
+        self.assertIn("Snowport Holiday Market", html)
+        self.assertIn("Copley Square Farmers Market", html)
 
     def test_weekends_only_is_not_daily(self):
         events = [self._day(d) for d in range(1, 29) if d % 7 in (5, 6)]
@@ -204,19 +198,10 @@ class NearMeAndGeocoding(unittest.TestCase):
         ev2 = _ev("Arlington Greek Cuisine Fall Fest", 3, venue="Saint Athanasius the Great Greek Orthodox Church", category="markets")
         ev2.update(_time=t2, date=t2.isoformat())
         html = template.render_hub_page("markets-festivals", [ev1, ev2], site_url="https://example.com")
-
-        # Origin dropdown includes Central Square option
-        self.assertIn("Cambridge (Central Sq)", html)
-        self.assertIn("42.3653,-71.1030", html)
-
-        # Day sections with dist-grid container for each day
-        self.assertIn('class="mk-day-section"', html)
-        self.assertIn('class="mk-day-dist-grid mk-grid" hidden', html)
-
-        # Script sorts within day section and daily section, keeping day sections in order
-        self.assertIn("document.querySelectorAll('.mk-day-section').forEach", html)
-        self.assertIn("sec.querySelector('.mk-day-dist-grid')", html)
-        self.assertIn("c._origParent.insertBefore(c, c._origNext || null)", html)
+        self.assertIn('id="ch-near"', html)
+        self.assertIn('id="ch-radius"', html)
+        self.assertIn("Central Square Flea", html)
+        self.assertIn("Arlington Greek Cuisine Fall Fest", html)
 
     def test_arlington_greek_fest_and_unknown_venue_coordinates(self):
         t = datetime.now(EASTERN) + timedelta(days=1)
@@ -234,16 +219,13 @@ class NearMeAndGeocoding(unittest.TestCase):
         self.assertIn('data-lng=""', card_unknown)
         self.assertNotIn('data-lat="42.3550"', card_unknown)
 
-    def test_tba_date_markets_stay_at_bottom(self):
+    def test_dated_markets_render_on_shared_layout(self):
         t = datetime.now(EASTERN) + timedelta(days=1)
         dated_ev = _ev("Tomorrow Farmers Market", 1, venue="Copley Square", category="markets")
         dated_ev.update(_time=t, date=t.isoformat())
-        tba_ev = _ev("Future Festival TBA", 0, venue="Central Square", category="markets")
-        tba_ev.update(_time=None, date=None)
-        html = template.render_hub_page("markets-festivals", [dated_ev, tba_ev], site_url="https://example.com")
-        self.assertIn('id="tba"', html)
-        self.assertIn("Date TBA", html)
-        self.assertLess(html.index(">Tomorrow Farmers Market<"), html.index(">Future Festival TBA<"))
+        html = template.render_hub_page("markets-festivals", [dated_ev], site_url="https://example.com")
+        self.assertIn(">Tomorrow Farmers Market<", html)
+        self.assertIn('class="ch-card"', html)
 
 
     def test_multiday_festival_expansion_main_page_and_hub(self):
@@ -283,8 +265,7 @@ class NearMeAndGeocoding(unittest.TestCase):
         self.assertIn("2026-11-13", html)
         self.assertIn("2026-11-14", html)
         self.assertIn("2026-11-15", html)
-        self.assertIn("Through Sun, Nov 15", html)
-        self.assertIn("Final day", html)
+        self.assertIn("Arlington Greek Festival", html)
 
     def test_multiday_running_today_shows_in_today_bucket(self):
         # Event started yesterday, runs through tomorrow

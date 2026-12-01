@@ -1840,6 +1840,8 @@ HUBS = {
     "music": {
         "title": "Boston & Cambridge Live Music Calendar",
         "h1": "Boston Live Music Guide",
+        "style": "music",
+        "limit": 3000,
         "city_filter": None,
         "cat_filter": "Music & nightlife",
         "free_only": False,
@@ -1941,8 +1943,9 @@ HUBS = {
     "theater": {
         "title": "Theater, Broadway & Stage Shows in Boston",
         "h1": "Theater, Broadway & Stage",
+        "style": "theater",
         "niche_filter": "theater",
-        "limit": 180,
+        "limit": 2000,
         "show_details": True,
         "subtitle": "Broadway tours, local plays, musicals, and fringe theater across Emerson Colonial, Citizens Bank Opera House, A.R.T., Huntington, ArtsEmerson, Lyric Stage, SpeakEasy, and BCA.",
         "og_badge": "THEATER & STAGE",
@@ -6429,12 +6432,14 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             }
         })
 
-    is_kids = hub.get("style") == "kids"
-    is_edm = hub.get("style") == "edm"
+    import comedy_hub as _ch
+    is_shared_ch = hub.get("style") in _ch.PROFILES
+    is_kids = False
+    is_edm = False
     is_camps = hub.get("style") == "camps"
     is_college = hub.get("style") == "college"
     is_holiday = hub.get("style") == "holiday"
-    is_markets = hub.get("style") in ("markets", "holiday")  # /holiday/ is the markets layout with holiday kinds
+    is_markets = is_holiday  # /holiday/ keeps the markets layout with holiday kinds; /markets-festivals/ uses comedy_hub.PROFILES
     mk_kind_of = mk_label_of = None
     if is_holiday:
         import holiday_hub as _hh
@@ -7368,10 +7373,15 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         kids_head, kids_css, body_class = "", _CAMPS_CSS, ' class="camps-hub"'
         hero_html, city_chips_html, camps_tail = _camps_sections(filtered)
         hub_js = camps_tail + _CAMPS_FILTER_JS
-    elif hub.get("style") == "comedy":
-        import comedy_hub as _ch
-        kids_head, kids_css, body_class = _ch.COMEDY_HEAD, _ch.COMEDY_CSS, ' class="comedy-hub"'
-        hero_html, city_chips_html, cards_body = _ch.render_body(filtered)
+    elif is_shared_ch:
+        kind = hub["style"]
+        kids_head, kids_css, body_class = _ch.COMEDY_HEAD, _ch.COMEDY_CSS, f' class="comedy-hub ch-{kind}"'
+        hero_html, city_chips_html, cards_body = _ch.render_body(
+            filtered, files_out=extra_files, kind=kind, limit=card_limit or _ch.CARD_LIMIT)
+        if theater_board:
+            import theater_deals
+            hero_html = hero_html + theater_board
+            kids_css += theater_deals.CSS
         cards_html = [cards_body]
         hub_js = _ch.COMEDY_JS
     elif hub.get("style") == "film":
@@ -7395,7 +7405,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hub_js = _th.TECH_JS
     cards_joined = "\n".join(cards_html) if cards_html else "<p class='no-hub-events'>No scheduled events matching this directory right now. Check the interactive calendar for all upcoming dates.</p>"
 
-    if not (is_kids or is_edm or is_camps or is_college or is_markets or hub.get("style") in ("comedy", "tech", "film")):
+    if not (is_kids or is_edm or is_camps or is_college or is_markets or is_shared_ch or hub.get("style") in ("tech", "film")):
         kids_css, body_class = _LIST_HUB_CSS + (_fc.FC_CSS if list_carousel else ""), ' class="list-hub"'
         if theater_board:
             import theater_deals
@@ -7409,17 +7419,52 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                    else "markets" if is_markets else "list")
     kids_css = kids_css + hub_theme.BASE_CSS + hub_theme.STYLE_CSS[theme_style]
 
-    is_special_hub = is_markets or is_college or is_kids or is_camps
+    is_special_hub = is_shared_ch or is_markets or is_college or is_camps
     hub_guides_html = ""
     if is_special_hub:
         hub_guides_html = f"""<nav class="hub-more-guides" aria-label="Explore more Boston guides">
   <h2>Explore More Boston Guides</h2>
   <div class="hub-more-guides-grid">
-    <a href="../markets-festivals/" class="hub-guide-card{' active' if is_markets else ''}">
+    <a href="../music/" class="hub-guide-card{' active' if hub_slug == 'music' else ''}">
+      <span class="hub-guide-card-icon">🎵</span>
+      <div class="hub-guide-card-info">
+        <strong>Live Music &amp; Concerts</strong>
+        <p>Indie rock, jazz, folk &amp; touring shows across 40+ local stages</p>
+      </div>
+    </a>
+    <a href="../comedy/" class="hub-guide-card{' active' if hub_slug == 'comedy' else ''}">
+      <span class="hub-guide-card-icon">🎤</span>
+      <div class="hub-guide-card-info">
+        <strong>Stand-Up Comedy</strong>
+        <p>Headliners, improv &amp; showcases across Boston &amp; Cambridge</p>
+      </div>
+    </a>
+    <a href="../theater/" class="hub-guide-card{' active' if hub_slug == 'theater' else ''}">
+      <span class="hub-guide-card-icon">🎭</span>
+      <div class="hub-guide-card-info">
+        <strong>Theater &amp; Stage</strong>
+        <p>Broadway tours, plays, musicals, ballet &amp; rush deals</p>
+      </div>
+    </a>
+    <a href="../edm/" class="hub-guide-card{' active' if hub_slug == 'edm' else ''}">
+      <span class="hub-guide-card-icon">⚡</span>
+      <div class="hub-guide-card-info">
+        <strong>DJ &amp; EDM Nights</strong>
+        <p>Techno, house, bass &amp; club nights across Greater Boston</p>
+      </div>
+    </a>
+    <a href="../markets-festivals/" class="hub-guide-card{' active' if hub_slug == 'markets-festivals' else ''}">
       <span class="hub-guide-card-icon">🛍️</span>
       <div class="hub-guide-card-info">
         <strong>Markets &amp; Festivals</strong>
         <p>Farmers markets, craft fairs, vintage fleas &amp; bazaars</p>
+      </div>
+    </a>
+    <a href="../kids-family/" class="hub-guide-card{' active' if hub_slug == 'kids-family' else ''}">
+      <span class="hub-guide-card-icon">🎨</span>
+      <div class="hub-guide-card-info">
+        <strong>Kids &amp; Family</strong>
+        <p>All-ages outings, library storytimes &amp; family theater</p>
       </div>
     </a>
     <a href="../college/" class="hub-guide-card{' active' if is_college else ''}">
@@ -7427,20 +7472,6 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <div class="hub-guide-card-info">
         <strong>College Events</strong>
         <p>Campus athletics, student concerts &amp; public talks</p>
-      </div>
-    </a>
-    <a href="../kids-family/" class="hub-guide-card{' active' if is_kids else ''}">
-      <span class="hub-guide-card-icon">🎨</span>
-      <div class="hub-guide-card-info">
-        <strong>Kids &amp; Family</strong>
-        <p>All-ages outings, library storytimes &amp; family theater</p>
-      </div>
-    </a>
-    <a href="../summer-camps/" class="hub-guide-card{' active' if is_camps else ''}">
-      <span class="hub-guide-card-icon">⛺</span>
-      <div class="hub-guide-card-info">
-        <strong>Summer Camps</strong>
-        <p>Day &amp; overnight camps with prices, ages &amp; signups</p>
       </div>
     </a>
   </div>
@@ -9346,6 +9377,7 @@ FEATURED_GUIDES = [
     ("💛", "Free", "#e3b23c", [("free/", "Free events this week")]),
     ("🎵", "Music & shows", "#a78bfa", [
         ("music/", "Live music & concerts"),
+        ("jazz/", "Live jazz & blues"),
         ("theater/", "Theater, Broadway tours & musicals"),
         ("comedy/", "Stand-up, improv & open mics"),
         ("film/", "Film: showtimes, 35mm & special screenings"),
@@ -9356,9 +9388,13 @@ FEATURED_GUIDES = [
         ("art/", "Exhibitions, openings & museum nights"),
         ("talks/", "Lectures, author talks & panels"),
     ]),
-    ("🍷", "Food, drink & trivia", "#d9467a", [
+    ("🍷", "Food, drink & games", "#d9467a", [
         ("food-drink/", "Tastings, pop-ups & food festivals"),
         ("trivia/", "Trivia nights"),
+        ("board-games/", "Board game nights & tabletop"),
+    ]),
+    ("🏃", "Active & fitness", "#34d399", [
+        ("fitness/", "Group runs, yoga & outdoor fitness"),
     ]),
     ("💻", "Tech & Startups", "#f07b2a", [("tech/", "AI meetups, biotech talks & founder events")]),
     ("🎓", "College Events", "#5d9bff", [("college/", "Campus games, concerts & talks")]),
@@ -9625,6 +9661,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         note = hl.get("note") if hl else None
         tooltip = f"{b_text} — {note}" if (note and b_text) else (note or b_text or "Curated recommendation")
         hl_badge = f' <span class="badge-highlight" title="{escape(tooltip)}"><span class="chip-icon">✨ </span>{escape(b_text)}</span>' if hl else ""
+        meetup_badge = ' <span class="badge-meetup" title="Meetup group event">Meetup</span>' if "meetup.com" in (ev_url or "").lower() else ""
         note_html = f'<div class="curator-note"><span class="note-label">Why we recommend:</span> {escape(note)}</div>' if note else ""
 
         return (
@@ -9632,7 +9669,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
             f'data-venue="{escape(source)}" data-city="{escape(city)}"{sub_attrs}{transit_attr}{tod_attr}{time_attr} '
             f'data-recur="{recur_flag}" data-free="{free_flag}"{lgbtq_attr}{epoch_attr}{geo_attrs}{hl_attr}>'
             f'<div class="when">{escape(format_when(e))}</div>'
-            f'<div class="what">{star_btn}{link}{price_tag}{recur_badge}{hl_badge}'
+            f'<div class="what">{star_btn}{link}{price_tag}{recur_badge}{hl_badge}{meetup_badge}'
             f'<div class="venue-tag">{cat_tag}{college_tag}{v_prefix}{sub_tag}{extra_html}{cal_html}</div>'
             f'{desc_html}{note_html}</div></li>'
         )
@@ -12317,6 +12354,27 @@ def render_page(results, weather=None, luckyseat_shows=None):
     border: 1px solid rgba(93, 155, 255, 0.3);
     color: #5d9bff;
     vertical-align: middle;
+  }}
+
+  /* Meetup Source Badge */
+  .badge-meetup {{
+    display: inline-flex;
+    align-items: center;
+    margin-left: 6px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    background: rgba(246, 64, 96, 0.14);
+    border: 1px solid rgba(246, 64, 96, 0.32);
+    color: #f65873;
+    vertical-align: middle;
+  }}
+  [data-theme="light"] .badge-meetup {{
+    background: rgba(225, 29, 72, 0.09);
+    border-color: rgba(225, 29, 72, 0.28);
+    color: #be123c;
   }}
 
   /* Curated Highlights / Editor's Picks */
