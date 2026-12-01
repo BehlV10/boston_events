@@ -125,9 +125,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No CLOUDFLARE_API_TOKEN secret; skipping."; exit 0; fi
-          # Don't replace a fresher deploy (e.g. one from the Mac) with an old data snapshot.
+          # Daily scrapes run every 24h and push-to-main runs reuse events.json, so allow up to 36h
+          # before treating data as stale (still prevents accidentally deploying a multi-day-old snapshot).
           age_h=$(python -c "import json,datetime as d; g=json.load(open('events.json'))['generated_at']; print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(g)).total_seconds()//3600))")
-          if [ "$age_h" -ge 12 ]; then echo "events.json is ${age_h}h old; not deploying stale data to Cloudflare Pages."; exit 0; fi
+          if [ "$age_h" -ge 36 ]; then echo "events.json is ${age_h}h old; not deploying stale data to Cloudflare Pages."; exit 0; fi
           out="$RUNNER_TEMP/cf-site"; rm -rf "$out"; mkdir -p "$out"
           rsync -a --exclude='.*' --exclude='*.py' --exclude='*.pyc' --exclude='__pycache__' \
             --exclude='tests/' --exclude='scripts/' --exclude='connector/' --exclude='notion-worker/' --exclude='monitoring/' \
