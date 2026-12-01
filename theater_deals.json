@@ -9,14 +9,6 @@
    "url": "https://www.todaytix.com/boston/shows/48340-2021"
   },
   {
-   "name": "A Sinatra Christmas w/ Rich DiMare & Ron Poster Trio - In-app Lottery",
-   "venue": "City Winery Boston",
-   "price": null,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48520-a-sinatra-christmas-w-rich-dimare-and-ron-poster-trio"
-  },
-  {
    "name": "Adia & Clora Snatch Joy",
    "venue": "The Huntington Theatre",
    "price": 22,
@@ -67,7 +59,7 @@
   {
    "name": "Emmet Cohen Trio with Georgia Heers",
    "venue": "Berklee Performance Center",
-   "price": 25,
+   "price": 36,
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48232-emmet-cohen-trio-with-georgia-heers"
@@ -155,7 +147,7 @@
   {
    "name": "Michel Camilo Trio",
    "venue": "Berklee Performance Center",
-   "price": 25,
+   "price": 36,
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48228-michel-camilo-trio"
@@ -195,7 +187,7 @@
   {
    "name": "The Importance of Being Earnest",
    "venue": "Central Square Theater",
-   "price": 25,
+   "price": 45,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/boston/shows/48625-the-importance-of-being-earnest-central-square-theater"
@@ -243,11 +235,11 @@
   {
    "name": "Zlata Chochieva",
    "venue": "New England Conservatory - Jordan Hall",
-   "price": 25,
+   "price": 42,
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-11-30T19:09:57+00:00"
+ "fetched_at": "2026-12-01T20:06:51+00:00"
 }
