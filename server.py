@@ -311,12 +311,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write Reddit roundup pages: {e}")
 
-        # Public highlights page: the best few picks a day, up to three weeks out
-        try:
-            from highlights_page import write_highlights_page
-            write_highlights_page(base_dir, site_url)
-        except Exception as e:
-            print(f"Warning: failed to write highlights page: {e}")
+        # /highlights/ is generated as a unified hub above; /event-highlights/ and old guide URLs redirect to it below.
 
         # Newsletter sign-up page (embeds the HubSpot form)
         try:
@@ -405,7 +400,7 @@ def write_sitemap(path, site_url=None):
     today = datetime.now(timezone.utc).date().isoformat()
     from guide_pages import guide_paths
     from roundup_guide import roundup_guide_paths
-    rows = [(f"{base}/", today), (f"{base}/event-highlights/", today), (f"{base}/newsletter/", today)]
+    rows = [(f"{base}/", today), (f"{base}/newsletter/", today)]
     rows += [(f"{base}/{p}", today) for p in roundup_guide_paths()]
     rows += [(f"{base}/{p}", today) for p in guide_paths()]
     from policy_pages import PAGES as policy_paths

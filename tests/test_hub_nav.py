@@ -4,10 +4,10 @@ import unittest
 
 import template
 
-FINISHED = ["../", "../event-highlights/", "../things-to-do/", "../music/", "../edm/", "../comedy/", "../theater/",
+FINISHED = ["../", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
             "../film/", "../markets-festivals/", "../kids-family/", "../summer-camps/", "../college/"]
 PARENT_PAGES = ["kids-family", "summer-camps"]
-PAGES = ["markets-festivals", "college", "kids-family", "summer-camps", "edm"]
+PAGES = ["highlights", "markets-festivals", "college", "kids-family", "summer-camps", "edm"]
 
 
 def nav_links(html):

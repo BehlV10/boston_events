@@ -1058,7 +1058,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
         <h3 style="margin-top:18px;">🔥 Programmatic Event Guides</h3>
         <ul>
           <li><a href="things-to-do/">Things to Do in Boston: Visitor's Guide</a></li>
-          <li><a href="event-highlights/">Event Highlights: Best Picks Each Day</a></li>
+          <li><a href="highlights/">Event Highlights: Best Picks Each Day</a></li>
           <li><a href="free-this-weekend/">Free Events This Weekend</a></li>
           <li><a href="cambridge-events-tonight/">Cambridge Events Tonight</a></li>
           <li><a href="live-music-somerville/">Somerville Live Music</a></li>
@@ -1545,6 +1545,11 @@ def filter_events_for_hub(hub, events):
             filtered = filtered[:hub["limit"]]
         return filtered
 
+    if hub.get("style") == "highlights":
+        hl = _load_highlights()
+        filtered = [e for e in events if _get_event_highlight(e, hl)]
+        return filtered[:hub["limit"]] if hub.get("limit") else filtered
+
     if hub.get("style") == "college":
         last_day = datetime.now(EASTERN).date() + timedelta(days=hub["window_days"])
         filtered = [e for e in events if is_college_event(e) and (_parse_event_eastern_date(e) or last_day) <= last_day]
@@ -1881,6 +1886,17 @@ HUBS = {
         "og_badge": "TECH & AI",
         "og_image": "og-image.jpg",
         "query": "#cat=Tech+%26+Startups"
+    },
+    "highlights": {
+        "title": "Boston Event Highlights: The Best Things to Do",
+        "h1": "Boston Event Highlights",
+        "style": "highlights",
+        "limit": 1000,
+        "show_details": True,
+        "subtitle": "Hand-picked concerts, theater, comedy, film, markets, and standout events across Boston, Cambridge & Somerville.",
+        "og_badge": "EVENT HIGHLIGHTS",
+        "og_image": "og-image.jpg",
+        "query": "#picks=1&t=all",
     },
     "free": {
         "title": "Free Events in Boston & Cambridge",
@@ -6293,8 +6309,8 @@ def _camps_sections(camps):
 # The header bar on every subpage (hub pages, highlights, guides, newsletter, policy pages) links to the
 # same pages in the same order on both sites (nyc_events seo._CORE_NAV_SLUGS), with Music and EDM on all.
 _MAIN_NAV = (("../", "All Events", None),
-             ("../event-highlights/", "Highlights", "event-highlights"),
              ("../things-to-do/", "Things to Do", "things-to-do"),
+             ("../highlights/", "Highlights", "highlights"),
              ("../music/", "Music", "music"),
              ("../edm/", "EDM", "edm"),
              ("../comedy/", "Comedy", "comedy"),

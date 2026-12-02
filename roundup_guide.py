@@ -13,21 +13,18 @@ from html import escape
 from template import get_site_url
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-REDIRECT_SLUGS = ("weekend", "weekdays", "weekend-guide", "weekday-guide")
+REDIRECT_SLUGS = ("event-highlights", "weekend", "weekdays", "weekend-guide", "weekday-guide")
 
 
 def roundup_guide_paths(reddit_dir=None):
-    """Site paths for the sitemap (redirects are left out)."""
-    return ["highlights/"]
+    """Site paths for the sitemap (redirects are left out; /highlights/ is now in template.HUBS)."""
+    return []
 
 
 def write_highlights_redirect(base_dir, site_url=None):
-    """Write /highlights/index.html showing the main calendar autofiltered to all highlights at /highlights/."""
+    """Write redirects from old highlight/guide URLs (/event-highlights/, /weekend/, etc.) to /highlights/."""
     site_url = (site_url or get_site_url()).rstrip("/")
-    idx_path = os.path.join(base_dir, "index.html")
-    d = os.path.join(base_dir, "highlights")
-    os.makedirs(d, exist_ok=True)
-    out_path = os.path.join(d, "index.html")
+    written = []
     for slug in REDIRECT_SLUGS:
         sd = os.path.join(base_dir, slug)
         os.makedirs(sd, exist_ok=True)
@@ -39,43 +36,15 @@ def write_highlights_redirect(base_dir, site_url=None):
             '<script>location.replace("../highlights/")</script>'
             '</head><body><a href="../highlights/">View all Boston highlights &rarr;</a></body></html>\n'
         )
-        with open(os.path.join(sd, "index.html"), "w", encoding="utf-8") as f:
+        p = os.path.join(sd, "index.html")
+        with open(p, "w", encoding="utf-8") as f:
             f.write(redir_html)
-
-    if os.path.exists(idx_path):
-        with open(idx_path, encoding="utf-8") as f:
-            html = f.read()
-        inject = '<base href="../">\n<script>window.__DEFAULT_HIGHLIGHTS__=true;</script>\n'
-        html = html.replace("<head>\n", f"<head>\n{inject}", 1)
-        if '<base href="../">' not in html:
-            html = html.replace("<head>", f"<head>\n{inject}", 1)
-        html = re.sub(
-            r'<link rel="canonical" href="[^"]*">',
-            f'<link rel="canonical" href="{escape(site_url)}/highlights/">',
-            html,
-            count=1,
-        )
-        with open(out_path, "w", encoding="utf-8") as f:
-            f.write(html)
-        print(f"wrote highlights/index.html (in-place highlights calendar): {len(html):,} bytes")
-        return out_path
-    url = site_url + "/#picks=1&t=all"
-    html = (
-        '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
-        '<title>Boston Event Highlights · Wicked Boston Events</title>'
-        f'<link rel="canonical" href="{escape(url)}">'
-        '<meta http-equiv="refresh" content="0; url=../#picks=1&amp;t=all">'
-        '<script>location.replace("../#picks=1&t=all")</script>'
-        '</head><body><a href="../#picks=1&amp;t=all">View all Boston highlights →</a></body></html>\n'
-    )
-    with open(out_path, "w", encoding="utf-8") as f:
-        f.write(html)
-    print(f"wrote highlights/index.html: {len(html):,} bytes")
-    return out_path
+        written.append(p)
+    return written
 
 
 def write_roundup_guides(base_dir, site_url=None, reddit_dir=None):
-    return [write_highlights_redirect(base_dir, site_url)]
+    return write_highlights_redirect(base_dir, site_url)
 
 
 if __name__ == "__main__":

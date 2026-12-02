@@ -16,7 +16,7 @@ import unittest
 import template
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UNIFIED_HUBS = ("comedy", "music", "edm", "markets-festivals", "kids-family", "theater", "free", "college")
+UNIFIED_HUBS = ("comedy", "music", "edm", "markets-festivals", "kids-family", "theater", "free", "college", "highlights")
 _EST = _dt.timezone(_dt.timedelta(hours=-5))
 
 

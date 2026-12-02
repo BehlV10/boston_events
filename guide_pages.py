@@ -38,7 +38,7 @@ GUIDE_LINKS = [
     ("../kids-family/", "Kids & family"),
     ("../cambridge/", "Cambridge"),
     ("../somerville/", "Somerville"),
-    ("../event-highlights/", "Daily highlights"),
+    ("../highlights/", "Daily highlights"),
 ]
 
 EXTRA_CSS = """

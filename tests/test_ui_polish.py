@@ -51,10 +51,11 @@ class OldGuideUrlsRedirect(unittest.TestCase):
         import os, tempfile
         with tempfile.TemporaryDirectory() as d:
             roundup_guide.write_roundup_guides(d, "https://example.com")
-            for slug in ("weekend-guide", "weekday-guide", "weekend", "weekdays"):
+            for slug in ("event-highlights", "weekend-guide", "weekday-guide", "weekend", "weekdays"):
                 html = open(os.path.join(d, slug, "index.html")).read()
                 self.assertIn('location.replace("../highlights/")', html, slug)
-        self.assertEqual(roundup_guide.roundup_guide_paths(), ["highlights/"])
+        self.assertEqual(roundup_guide.roundup_guide_paths(), [])
+        self.assertIn("highlights", template.HUBS)
 
 
 class FeaturedGuides(unittest.TestCase):
