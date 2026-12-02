@@ -905,11 +905,11 @@ def _gcal_onsale_url(title, venue, onsale_dt, ticket_url):
 
 
 def _build_onsale_strip(rows, prof, now_utc=None):
-    """Compact horizontal strip of major shows going on sale within the next 14 days."""
+    """Compact horizontal strip of major shows going on sale within the next 60 days."""
     if prof.get("kind") not in ("comedy", "music", "edm"):
         return ""
     now_u = now_utc or datetime.now(timezone.utc)
-    horizon = now_u + timedelta(days=14)
+    horizon = now_u + timedelta(days=60)
     picked = []
     for r in rows:
         raw = r.get("onsale") or ""
@@ -934,7 +934,7 @@ def _build_onsale_strip(rows, prof, now_utc=None):
             continue
         seen.add(key)
         items.append((dt, r))
-        if len(items) >= 8:
+        if len(items) >= 24:
             break
     cards = []
     for dt, r in items:
