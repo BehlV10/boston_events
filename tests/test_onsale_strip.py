@@ -93,6 +93,33 @@ class OnSaleStripRenderingTests(unittest.TestCase):
         html = template.render_hub_page("comedy", events)
         self.assertNotIn('<div class="ch-onsale-wrap">', html)
 
+    def test_onsale_event_beyond_card_limit_still_appears(self):
+        now_u = _dt.datetime.now(_dt.timezone.utc)
+        onsale_iso = (now_u + _dt.timedelta(days=2)).replace(hour=15, minute=0, second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
+        base_dt = _dt.datetime.now(scrapers.EASTERN) + _dt.timedelta(days=1)
+        filler = [{
+            "name": f"Club Show {i}",
+            "venue": "The Comedy Studio",
+            "date": (base_dt + _dt.timedelta(hours=i)).isoformat(),
+            "_time": base_dt + _dt.timedelta(hours=i),
+            "category": "comedy",
+            "url": f"https://example.com/{i}",
+        } for i in range(70)]
+        far_dt = base_dt + _dt.timedelta(days=120)
+        filler.append({
+            "name": "NOEL MILLER: LIVE",
+            "venue": "The Wilbur",
+            "date": far_dt.isoformat(),
+            "_time": far_dt,
+            "category": "comedy",
+            "url": "https://www.ticketmaster.com/event/999",
+            "onsale": onsale_iso,
+            "presale_count": 4,
+        })
+        html = template.render_hub_page("comedy", filler)
+        self.assertIn("Going On Sale Soon (1)", html)
+        self.assertIn("NOEL MILLER: LIVE", html)
+
 
 if __name__ == "__main__":
     unittest.main()
