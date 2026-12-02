@@ -20,7 +20,7 @@ class HubThemeTests(unittest.TestCase):
 
     def test_each_style_gets_its_other_mode(self):
         cases = {"summer-camps": ("camps", "dark"), "holiday": ("markets", "dark"),
-                 "college": ("college", "light"), "free": ("list", "light")}
+                 "talks": ("list", "light")}
         for slug, (style, mode) in cases.items():
             html = T.render_hub_page(slug, [])
             self.assertIn(hub_theme.STYLE_CSS[style], html, slug)
@@ -28,7 +28,7 @@ class HubThemeTests(unittest.TestCase):
             for other, css in hub_theme.STYLE_CSS.items():
                 if other != style:
                     self.assertNotIn(css, html, (slug, other))
-        for slug in ("comedy", "music", "edm", "markets-festivals", "kids-family", "theater"):
+        for slug in ("comedy", "music", "edm", "markets-festivals", "kids-family", "theater", "free", "college", "highlights"):
             html = T.render_hub_page(slug, [])
             self.assertIn('[data-theme="light"] body.comedy-hub', html, slug)
 
