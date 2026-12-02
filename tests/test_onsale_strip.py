@@ -31,6 +31,18 @@ class OnSaleExtractionTests(unittest.TestCase):
         self.assertEqual(scrapers._tm_sales_info(old, now=now), {})
         self.assertEqual(scrapers._tm_sales_info(tbd, now=now), {})
 
+    def test_aeg_sales_info_extracts_axs_onsale_and_presale(self):
+        now = _dt.datetime(2026, 12, 2, 18, 0, tzinfo=_dt.timezone.utc)
+        ev = {
+            "onsaleDateTimeUTC": "2026-12-04T15:00:00",
+            "presaleDateTimeUTC": "2026-12-03T15:00:00",
+            "presaleEndDateTimeUTC": "2026-12-04T14:00:00",
+        }
+        info = scrapers._aeg_sales_info(ev, now=now)
+        self.assertEqual(info["onsale"], "2026-12-04T15:00:00Z")
+        self.assertEqual(info["presale"], "2026-12-03T15:00:00Z")
+        self.assertEqual(info["presale_count"], 1)
+
 
 class OnSaleStripRenderingTests(unittest.TestCase):
     def test_comedy_hub_renders_compact_onsale_strip_with_reminder(self):
