@@ -132,6 +132,11 @@ def hub_later(hub_slug):
     return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), hub_slug), "later.html")
 
 
+@app.get("/<hub_slug>/shows.json")
+def hub_shows_json(hub_slug):
+    return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), hub_slug), "shows.json")
+
+
 @app.get("/<hub_slug>")
 @app.get("/<hub_slug>/")
 def hub_page(hub_slug):
@@ -284,11 +289,12 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             hub_path = os.path.join(hub_dir, "index.html")
             with open(hub_path, "w", encoding="utf-8") as f:
                 f.write(hub_html)
-            for name in ("later.html",):  # rewritten or removed every build
+            for name in ("later.html", "shows.json"):  # rewritten or removed every build
                 extra_path = os.path.join(hub_dir, name)
                 if name in extra:
+                    content = _with_affiliate_links(extra[name]) if name.endswith(".html") else extra[name]
                     with open(extra_path, "w", encoding="utf-8") as f:
-                        f.write(_with_affiliate_links(extra[name]))
+                        f.write(content)
                 elif os.path.exists(extra_path):
                     os.remove(extra_path)
             print(f"wrote directory hub {hub_path}: {len(hub_html):,} bytes")

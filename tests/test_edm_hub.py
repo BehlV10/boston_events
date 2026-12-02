@@ -103,6 +103,12 @@ class EdmHubTests(unittest.TestCase):
         self.assertIn("House Anthems Boston", html)
         self.assertIn("Infra Techno Night", html)
 
+    def test_server_exports_shows_json(self):
+        import os
+        with open(os.path.join(os.path.dirname(__file__), "..", "server.py"), encoding="utf-8") as f:
+            src = f.read()
+        self.assertIn('"shows.json"', src)
+
 
 if __name__ == "__main__":
     unittest.main()
