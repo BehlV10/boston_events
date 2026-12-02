@@ -5781,7 +5781,7 @@ def scrape_bowery_boston(url, ua):
         desc = bio_clean[:300] if bio_clean else None
         genre = infer_music_genre(title, vname, description=bio_clean)
 
-        events.append({
+        ev_dict = {
             "name": title,
             "date": iso_str,
             "url": ticket_url,
@@ -5790,8 +5790,48 @@ def scrape_bowery_boston(url, ua):
             "category": "music",
             "genre": genre,
             "description": desc,
-        })
+        }
+        ev_dict.update(_aeg_sales_info(e, now=now))
+        events.append(ev_dict)
     return events
+
+
+def _aeg_sales_info(ev, now=None):
+    """Extract upcoming/recent AXS/AEG public on-sale and presale info from a Bowery Presents event."""
+    now_utc = now or datetime.now(timezone.utc)
+    ons_raw = ev.get("onsaleDateTimeUTC") or ev.get("onsaleDateTime")
+    if not ons_raw:
+        return {}
+    try:
+        ons_dt = datetime.fromisoformat(str(ons_raw).replace("Z", "+00:00"))
+        if ons_dt.tzinfo is None:
+            ons_dt = ons_dt.replace(tzinfo=timezone.utc if ev.get("onsaleDateTimeUTC") else EASTERN)
+        ons_utc = ons_dt.astimezone(timezone.utc)
+    except Exception:
+        return {}
+    if (now_utc - ons_utc).total_seconds() > 3 * 86400:
+        return {}
+    out = {"onsale": ons_utc.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    pre_raw = ev.get("presaleDateTimeUTC") or ev.get("presaleDateTime")
+    pre_end_raw = ev.get("presaleEndDateTimeUTC") or ev.get("presaleEndDateTime")
+    if pre_raw:
+        try:
+            pre_dt = datetime.fromisoformat(str(pre_raw).replace("Z", "+00:00"))
+            if pre_dt.tzinfo is None:
+                pre_dt = pre_dt.replace(tzinfo=timezone.utc if ev.get("presaleDateTimeUTC") else EASTERN)
+            pre_utc = pre_dt.astimezone(timezone.utc)
+            end_utc = None
+            if pre_end_raw:
+                end_dt = datetime.fromisoformat(str(pre_end_raw).replace("Z", "+00:00"))
+                if end_dt.tzinfo is None:
+                    end_dt = end_dt.replace(tzinfo=timezone.utc if ev.get("presaleEndDateTimeUTC") else EASTERN)
+                end_utc = end_dt.astimezone(timezone.utc)
+            if end_utc is None or end_utc > now_utc:
+                out["presale"] = pre_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+                out["presale_count"] = 1
+        except Exception:
+            pass
+    return out
 
 
 def scrape_night_shift(url, ua):
