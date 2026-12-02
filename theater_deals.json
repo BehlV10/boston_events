@@ -43,7 +43,7 @@
   {
    "name": "By Any Other Name",
    "venue": "The Calderwood Pavilion",
-   "price": 42,
+   "price": 77,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/boston/shows/47579-by-any-other-name"
@@ -123,7 +123,7 @@
   {
    "name": "Little Bear Ridge Road",
    "venue": "The Calderwood Pavilion",
-   "price": 42,
+   "price": 77,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/boston/shows/47580-little-bear-ridge-road"
@@ -203,7 +203,7 @@
   {
    "name": "The World Famous Funky Bunch - 90s Party Tour",
    "venue": "City Winery Boston",
-   "price": 30,
+   "price": 52,
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48700-the-world-famous-funky-bunch-90s-party-tour"
@@ -241,5 +241,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-01T20:06:51+00:00"
+ "fetched_at": "2026-12-02T06:09:22+00:00"
 }
