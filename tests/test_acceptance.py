@@ -113,15 +113,28 @@ class HubPageAcceptance(unittest.TestCase):
         grid, so querySelectorAll('.hub-card') found no cards."""
         when = _day_at(1, 10)
         venues = [{"venue": src, "url": "https://x.test/" + city, "error": None,
-                   "events": [{"name": f"Storytime at {src}", "date": when.isoformat(), "category": "family",
-                               "url": f"https://x.test/{city}/story", "venue": src, "price": "Free"}]}
+                   "events": [{"name": f"Author Talk at {src}", "date": when.isoformat(), "category": "talks",
+                               "url": f"https://x.test/{city}/talk", "venue": src, "price": "Free"}]}
                   for src, city in (("Cambridge Public Library", "cambridge"), ("Boston Public Library", "boston"))]
-        html = self._hub("free", venues)
+        html = self._hub("talks", venues)
         self.assertEqual(html.count('<article class="hub-card'), 2)
         last_card = html.rindex("</article>")
         script = html.index("var chips = document.querySelectorAll('.") if "var chips" in html else None
         self.assertIsNotNone(script)
         self.assertGreater(script, last_card)
+
+    def test_free_hub_uses_shared_layout(self):
+        when = _day_at(1, 10)
+        venues = [{"venue": src, "url": "https://x.test/" + city, "error": None,
+                   "events": [{"name": f"Storytime at {src}", "date": when.isoformat(), "category": "family",
+                               "url": f"https://x.test/{city}/story", "venue": src, "price": "Free"}]}
+                  for src, city in (("Cambridge Public Library", "cambridge"), ("Boston Public Library", "boston"))]
+        html = self._hub("free", venues)
+        self.assertIn('class="comedy-hub ch-free"', html)
+        self.assertIn('class="ch-sidebar"', html)
+        self.assertIn('class="ch-style-chk" value="family"', html)
+        list_html = html.split('id="ch-list"', 1)[1].split('id="ch-more-wrap"', 1)[0]
+        self.assertEqual(list_html.count('<article class="ch-card">'), 2)
 
     def test_kids_hub_tags_cards_by_activity(self):
         when = _day_at(2, 10, 30)

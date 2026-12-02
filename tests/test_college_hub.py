@@ -170,24 +170,25 @@ class CollegeHub(unittest.TestCase):
         self.assertNotIn("vs Maine", self.html)            # 40 days out
 
     def test_cards_carry_school_kind_and_free_for_the_filters(self):
-        self.assertRegex(self.html, r'data-school="bu" data-kind="sports" data-free="0"')
-        self.assertRegex(self.html, r'data-school="mit" data-kind="talks" data-free="1"')
-        self.assertIn('<span class="badge badge-school">BU</span>', self.html)
+        self.assertIn('class="comedy-hub ch-college"', self.html)
+        self.assertIn('<span class="ch-tag school">🎓 BU</span>', self.html)
+        self.assertIn('<span class="ch-tag school">🎓 MIT</span>', self.html)
+        self.assertIn('<span class="ch-tag free">Free</span>', self.html)
+        self.assertIn('<span class="ch-tag">Games</span>', self.html)
+        self.assertIn('<span class="ch-tag">Talks &amp; lectures</span>', self.html)
 
     def test_filter_chips_only_for_schools_and_kinds_present(self):
-        schools = re.findall(r'data-group="school" data-val="(\w+)"', self.html)
+        schools = re.findall(r'<option value="(\w+)">', self.html.split('id="ch-school"')[1].split("</select>")[0])
         self.assertEqual(schools, ["all", "bu", "mit"])
-        kinds = re.findall(r'data-group="kind" data-val="(\w+)"', self.html)
-        self.assertEqual(kinds, ["all", "sports", "talks"])
-        self.assertIn('data-group="free" data-val="1"', self.html)
-        # The filter script must come after the cards it filters
-        self.assertLess(self.html.rindex("<article"), self.html.index("querySelectorAll('.col-chip')"))
+        kinds = re.findall(r'class="ch-style-chk" value="(\w+)"', self.html)
+        self.assertEqual(kinds, ["sports", "talks"])
+        self.assertIn('id="ch-free"', self.html)
+        self.assertIn('id="ch-near"', self.html)
 
     def test_hero_and_art_present(self):
-        self.assertIn("col-hero-art", self.html)
-        self.assertIn("GREATER BOSTON CAMPUSES", self.html)
-        self.assertIn("col-stats", self.html)
-        self.assertIn("14 Campuses", self.html)
+        self.assertIn('class="ch-hero"', self.html)
+        self.assertIn("College Games, Concerts &amp; Talks", self.html)
+        self.assertIn('class="ch-stats"', self.html)
 
     def test_top_nav_is_student_focused(self):
         # The bar links the finished pages only (see tests/test_hub_nav.py)
@@ -199,22 +200,18 @@ class CollegeHub(unittest.TestCase):
         self.assertIn("summer-camps", self.html)
         self.assertNotIn("board-games", self.html)
 
-    def test_cards_carry_area_and_transit(self):
-        self.assertIn('data-area="comm_ave"', self.html)
-        self.assertIn('data-area="cambridge"', self.html)
-        self.assertIn("Green Line B", self.html)
-        self.assertIn("Red Line", self.html)
-        self.assertNotIn("col-area-section", self.html)
-
-    def test_area_filter_chips_present(self):
-        areas = re.findall(r'data-group="area" data-val="(\w+)"', self.html)
-        self.assertEqual(areas, ["all", "cambridge", "comm_ave"])
-
     def test_sidebar_and_city_ordering(self):
-        self.assertIn("col-sidebar", self.html)
-        self.assertIn("col-city-section", self.html)
-        self.assertIn("col-city-head", self.html)
-        self.assertIn('data-city="boston"', self.html)
+        self.assertIn('class="ch-sidebar"', self.html)
+        self.assertIn('<h2 class="ch-day-hdr">', self.html)
+        self.assertIn('class="ch-boro-hdr"', self.html)
+        self.assertIn('class="ch-boro-chk" value="boston"', self.html)
+        self.assertIn('class="ch-boro-chk" value="cambridge"', self.html)
+
+    def test_exports_shows_json_when_extra_files_passed(self):
+        extra = {}
+        html = T.render_hub_page("college", _hub_events(self.venues), extra_files=extra)
+        self.assertIn("shows.json", extra)
+        self.assertIn('data-src="shows.json?v=', html)
 
     def test_registered_and_in_site_directory(self):
         # Other guide pages' header bar lists only finished pages (template._MAIN_NAV)

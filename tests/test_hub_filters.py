@@ -16,7 +16,7 @@ import unittest
 import template
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UNIFIED_HUBS = ("comedy", "music", "edm", "markets-festivals", "kids-family", "theater")
+UNIFIED_HUBS = ("comedy", "music", "edm", "markets-festivals", "kids-family", "theater", "free", "college")
 _EST = _dt.timezone(_dt.timedelta(hours=-5))
 
 
@@ -182,6 +182,126 @@ class HubFiltersBrowserTests(unittest.TestCase):
         self.assertEqual(res["afterToday"], ["Infra Techno Night"], res)
         # Final reset restored all 3
         self.assertEqual(len(res["finalTitles"]), 3, res)
+
+    def _run_browser_check(self, slug, events, search_term):
+        chrome, node = _chrome(), _node()
+        if not (chrome and node):
+            self.skipTest("needs node and Chrome")
+        extra = {}
+        html = template.render_hub_page(slug, events, extra_files=extra)
+        self.assertIn("shows.json", extra)
+
+        with tempfile.TemporaryDirectory() as d:
+            hub_dir = os.path.join(d, slug)
+            os.makedirs(hub_dir)
+            with open(os.path.join(hub_dir, "index.html"), "w", encoding="utf-8") as f:
+                f.write(html)
+            with open(os.path.join(hub_dir, "shows.json"), "w", encoding="utf-8") as f:
+                f.write(extra["shows.json"])
+
+            class QuietServer(http.server.ThreadingHTTPServer):
+                def handle_error(self, request, client_address):
+                    pass
+
+            class QuietHandler(http.server.SimpleHTTPRequestHandler):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, directory=d, **kwargs)
+
+                def log_message(self, format, *args):
+                    pass
+
+            httpd = QuietServer(("127.0.0.1", 0), QuietHandler)
+            http_port = httpd.server_address[1]
+            t = threading.Thread(target=httpd.serve_forever, daemon=True)
+            t.start()
+            try:
+                cdp_port = _free_port()
+                proc = subprocess.run(
+                    [
+                        node,
+                        os.path.join(ROOT, "tests", "browser", "hub_filters.mjs"),
+                        chrome,
+                        f"http://127.0.0.1:{http_port}/{slug}/",
+                        str(cdp_port),
+                        search_term,
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=90,
+                )
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        return json.loads(proc.stdout.strip().splitlines()[-1])
+
+    def test_free_filters_work_in_browser(self):
+        now = _dt.datetime.now(_EST).replace(hour=18, minute=0, second=0, microsecond=0)
+        later = now + _dt.timedelta(days=2)
+        events = [
+            {
+                "name": "Free Jazz at the Library",
+                "venue": "Boston Public Library",
+                "date": now.isoformat(),
+                "_time": now,
+                "category": "music",
+                "price": "Free",
+                "url": "https://example.com/bpl-jazz",
+            },
+            {
+                "name": "Cambridge Open Mic Comedy",
+                "venue": "The Comedy Studio",
+                "date": later.isoformat(),
+                "_time": later,
+                "category": "comedy",
+                "price": "Free",
+                "url": "https://example.com/open-mic",
+            },
+        ]
+        res = self._run_browser_check("free", events, "jazz")
+        self.assertEqual(res["showsStatus"], 200, res)
+        self.assertEqual(res["pageErrors"], [], res)
+        self.assertEqual(len(res["initial"]), 2, res)
+        self.assertEqual(res["afterSearch"], ["Free Jazz at the Library"], res)
+        self.assertEqual(len(res["afterReset1"]), 2, res)
+        self.assertEqual(res["afterToday"], ["Free Jazz at the Library"], res)
+        self.assertEqual(len(res["finalTitles"]), 2, res)
+
+    def test_college_filters_work_in_browser(self):
+        now = _dt.datetime.now(_EST).replace(hour=19, minute=0, second=0, microsecond=0)
+        later = now + _dt.timedelta(days=2)
+        events = [
+            {
+                "name": "Boston University Men's Hockey vs Harvard",
+                "venue": "Agganis Arena",
+                "_source_venue": "BU Terriers Athletics",
+                "date": later.isoformat(),
+                "_time": later,
+                "category": "sports",
+                "price": "$20",
+                "url": "https://goterriers.com/g1",
+            },
+            {
+                "name": "MIT Symphony Orchestra Concert",
+                "venue": "Kresge Auditorium (MIT)",
+                "_source_venue": "MIT Events",
+                "date": now.isoformat(),
+                "_time": now,
+                "category": "music",
+                "price": "Free",
+                "url": "https://calendar.mit.edu/e1",
+            },
+        ]
+        res = self._run_browser_check("college", events, "hockey")
+        self.assertEqual(res["showsStatus"], 200, res)
+        self.assertEqual(res["pageErrors"], [], res)
+        self.assertEqual(len(res["initial"]), 2, res)
+        self.assertEqual(res["afterSearch"], ["Boston University Men's Hockey vs Harvard"], res)
+        self.assertEqual(len(res["afterReset1"]), 2, res)
+        self.assertEqual(res["afterFree"], ["MIT Symphony Orchestra Concert"], res)
+        self.assertEqual(res["afterToday"], ["MIT Symphony Orchestra Concert"], res)
+        self.assertEqual(len(res["finalTitles"]), 2, res)
 
 
 if __name__ == "__main__":
