@@ -20,6 +20,9 @@
 /boston-events-this-weekend /this-weekend/ 301
 /boston-events-this-weekend/ /this-weekend/ 301
 /boston-events-this-weekend/* /this-weekend/:splat 301
-/boston-event-highlights /event-highlights/ 301
-/boston-event-highlights/ /event-highlights/ 301
-/boston-event-highlights/* /event-highlights/:splat 301
+/boston-event-highlights /highlights/ 301
+/boston-event-highlights/ /highlights/ 301
+/boston-event-highlights/* /highlights/:splat 301
+/event-highlights /highlights/ 301
+/event-highlights/ /highlights/ 301
+/event-highlights/* /highlights/:splat 301

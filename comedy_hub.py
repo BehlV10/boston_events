@@ -1,4 +1,4 @@
-"""Shared hub layout for Boston (/comedy/, /music/, /edm/, /markets-festivals/, /kids-family/, /theater/, /free/, /college/).
+"""Shared hub layout for Boston (/comedy/, /music/, /edm/, /markets-festivals/, /kids-family/, /theater/, /free/, /college/, /highlights/).
 
 Started as the ComedyRadar-inspired comedy guide; Live Music and EDM share it now.
 
@@ -209,6 +209,34 @@ def _college_style(e):
     return college_kind(e)
 
 
+_HIGHLIGHTS_STYLES = (
+    ("music", "Live Music & DJs", "🎵"),
+    ("theater", "Theater & Dance", "🎭"),
+    ("comedy", "Comedy", "🎤"),
+    ("film_art", "Film & Art", "🎬"),
+    ("markets", "Markets & Food", "🛍️"),
+    ("talks", "Talks & Books", "📚"),
+    ("community", "Community & Sports", "✨"),
+)
+
+
+def _highlights_style(e):
+    cat = (e.get("category") or "").lower()
+    if cat in ("music", "classical", "clubbing"):
+        return "music"
+    if cat in ("theater", "stage", "dance"):
+        return "theater"
+    if cat == "comedy":
+        return "comedy"
+    if cat in ("film", "art"):
+        return "film_art"
+    if cat in ("markets", "food"):
+        return "markets"
+    if cat in ("talks", "books", "tech"):
+        return "talks"
+    return "community"
+
+
 # What differs between the pages that share this layout. Everything else (sidebar filters, map,
 # Near me, first page in the HTML, the rest from DATA_FILE) is the same.
 PROFILES = {
@@ -293,6 +321,16 @@ PROFILES = {
         "disclaimer": "*Schedules and public admission rules can change. Click through to confirm with the school.",
         "free_lbl": "Free admission only", "soldout_lbl": "Hide sold-out events",
     },
+    "highlights": {
+        "h1": "Boston Event Highlights", "noun": "highlights", "unit": "picks", "place": "venue",
+        "styles": _HIGHLIGHTS_STYLES, "style_title": "Category",
+        "eyebrow": "Top Editor's Picks · Upcoming", "feat_label": "top picks",
+        "big_rooms": None, "big_tag": "Highlight", "feat_price": None, "feat_skip_style": None,
+        "search_ph": "Concerts, theater, comedy, markets…", "venue_title": "Venue", "map_title": "Highlights Map",
+        "mob": "Filter Highlights", "fallback_venue": "Boston Venue", "more": "Load More Highlights",
+        "disclaimer": "*Lineups, times, and ticket availability can change. Click through to confirm with the venue.",
+        "free_lbl": "Free picks only", "soldout_lbl": "Hide sold-out events",
+    },
 }
 
 
@@ -346,6 +384,9 @@ def _profile(kind):
         prof["style_of"], prof["big_rooms"] = _free_style, MAJOR_FREE_VENUES
     elif kind == "college":
         prof["styles"], prof["style_of"], prof["big_rooms"] = _college_styles(), _college_style, MAJOR_COLLEGE_VENUES
+    elif kind == "highlights":
+        prof["style_of"] = _highlights_style
+        prof["big_rooms"] = BOSTON_MUSIC_HEADLINE_ROOMS + BOSTON_THEATER_HOUSES + MAJOR_THEATERS
     return prof
 
 
@@ -400,6 +441,7 @@ body.comedy-hub.ch-kids {{ --c-red: #0284c7; --c-red-hover: #0369a1; --c-accent-
 body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }}
 body.comedy-hub.ch-free {{ --c-red: #059669; --c-red-hover: #047857; --c-accent-rgb: 5,150,105; }}
 body.comedy-hub.ch-college {{ --c-red: #2563eb; --c-red-hover: #1d4ed8; --c-accent-rgb: 37,99,235; }}
+body.comedy-hub.ch-highlights {{ --c-red: #d97706; --c-red-hover: #b45309; --c-accent-rgb: 217,119,6; }}
 .ch-music .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
 }}
@@ -420,6 +462,9 @@ body.comedy-hub.ch-college {{ --c-red: #2563eb; --c-red-hover: #1d4ed8; --c-acce
 }}
 .ch-college .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(37,99,235,0.34) 0%, rgba(185,28,28,0.12) 45%, #0a0f1c 100%);
+}}
+.ch-highlights .ch-hero {{
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(245,158,11,0.34) 0%, rgba(217,119,6,0.12) 45%, #141008 100%);
 }}
 
 /* Brick-Wall Hero */
