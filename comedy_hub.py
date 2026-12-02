@@ -42,6 +42,9 @@ BOSTON_MUSIC_BIG_ROOMS = (
     "chevalier theatre", "berklee performance", "sanders theatre", "somerville theatre",
     "crystal ballroom", "big night live", "middle east", "city winery", "scullers", "regattabar",
 )
+BOSTON_EDM_CONCERT_ROOMS = (
+    "roadrunner", "mgm music hall", "house of blues", "td garden", "agganis",
+)
 BOSTON_EDM_HEADLINE_ROOMS = (
     "roadrunner", "mgm music hall", "house of blues", "big night live",
     "royale", "the grand", "mémoire", "memoire",
@@ -51,6 +54,14 @@ BOSTON_EDM_BIG_ROOMS = (
     "mgm music hall", "house of blues", "manray", "phoenix landing", "middlesex",
     "middle east", "bijou", "icon", "scorpion bar", "sinclair",
 )
+# Promoter-spam, recurring club nights, and daytime nostalgia parties excluded from EDM Featured carousel
+_EDM_FEAT_NOISE_RE = re.compile(
+    r"\b(weekly|every (?:mon|tue|wed|thu|fri|sat|sun)\w*|open format|happy hour|"
+    r"bottle service|ladies night|college night|industry night|guest ?list|"
+    r"free+ entry|rsvp|over 30'?s|daytime clubbing|day party)\b",
+    re.I,
+)
+_PROMO_EMOJI_RE = re.compile("[\u2600-\u27bf\u303d\U0001F300-\U0001FAFF]")
 BOSTON_THEATER_HOUSES = (
     "citizens bank opera house", "boston opera house", "emerson colonial", "boch center",
     "wang theatre", "shubert theatre", "cutler majestic", "american repertory theater",
@@ -183,7 +194,7 @@ PROFILES = {
     "edm": {
         "h1": "EDM, Techno &amp; DJ Nights", "noun": "club nights &amp; shows", "unit": "nights", "place": "venue",
         "styles": None, "style_title": "Music Style",
-        "eyebrow": "Big Shows · Next Three Weeks", "feat_label": "big shows",
+        "eyebrow": "Upcoming Big Shows", "feat_label": "big shows",
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
         "search_ph": "DJs, parties, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
         "mob": "Filter DJ Nights", "fallback_venue": "Boston Club", "more": "Load More",
@@ -239,12 +250,15 @@ MAJOR_KIDS_VENUES = (
 
 def _profile(kind):
     prof = dict(PROFILES[kind])
+    prof["kind"] = kind
     if kind == "comedy":
         prof["style_of"], prof["big_rooms"], prof["feat_skip_re"] = _classify_style, MAJOR_THEATERS, _GENERIC_SHOWCASE_RE
     elif kind == "music":
         prof["style_of"], prof["big_rooms"], prof["headline_rooms"] = _music_style, BOSTON_MUSIC_BIG_ROOMS, BOSTON_MUSIC_HEADLINE_ROOMS
     elif kind == "edm":
-        prof["styles"], prof["style_of"], prof["big_rooms"], prof["headline_rooms"] = _edm_styles(), _edm_style, BOSTON_EDM_BIG_ROOMS, BOSTON_EDM_HEADLINE_ROOMS
+        prof["styles"], prof["style_of"], prof["big_rooms"] = _edm_styles(), _edm_style, BOSTON_EDM_BIG_ROOMS
+        prof["headline_rooms"], prof["concert_rooms"] = BOSTON_EDM_HEADLINE_ROOMS, BOSTON_EDM_CONCERT_ROOMS
+        prof["feat_skip_re"] = _EDM_FEAT_NOISE_RE
     elif kind == "markets":
         prof["styles"], prof["style_of"], prof["big_rooms"] = _markets_styles(), _markets_style, MAJOR_MARKETS
     elif kind == "kids":
@@ -621,22 +635,32 @@ def _build_featured_cards(rows, prof=None):
             continue
         if prof.get("feat_skip_re") and prof["feat_skip_re"].search(r["title"]):
             continue
+        if prof.get("kind") == "edm" and len(_PROMO_EMOJI_RE.findall(r["title"])) >= 2:
+            continue
         pnum = r["price_num"] or 0
         pricey = bool(min_price) and pnum >= min_price
+        vlow = (r["venue"] or "").lower()
+        concert_rooms = prof.get("concert_rooms") or ()
         headline_rooms = prof.get("headline_rooms") or ()
-        is_headline = bool(headline_rooms) and any(k in (r["venue"] or "").lower() for k in headline_rooms)
+        is_concert = bool(concert_rooms) and any(k in vlow for k in concert_rooms)
+        is_headline = bool(headline_rooms) and any(k in vlow for k in headline_rooms)
         if r["major"] or r["pick"] or pricey:
-            score = (4 if is_headline else (3 if r["major"] else 0)) + (2 if r["pick"] else 0) + (1 if pricey else 0)
+            room_pts = 5 if is_concert else (4 if is_headline else (3 if r["major"] else 0))
+            score = room_pts + (2 if r["pick"] else 0) + (1 if pricey else 0)
             candidates.append((score, r))
     candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], x[1]["title"]))
-    grouped, order = {}, []
+    grouped, order, per_venue = {}, [], {}
     for _score, r in candidates:
         # One card per act and room: "LCD Soundsystem | Live @ Brooklyn Steel" and "LCD Soundsystem w/ ..." match.
-        key = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], r["venue"].lower())
+        vlow = r["venue"].lower()
+        key = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], vlow)
         if key not in grouped:
-            if len(order) >= 12:
+            if len(order) >= 12 or per_venue.get(vlow, 0) >= 5:
                 continue
+            per_venue[vlow] = per_venue.get(vlow, 0) + 1
             grouped[key] = {
+                "date": r["date"],
+                "hour": r["hour"],
                 "date_lbl": r["date_short"],
                 "title": r["title"],
                 "venue": r["venue"],
@@ -650,6 +674,14 @@ def _build_featured_cards(rows, prof=None):
         slot = (f"{r['date_short']} · {r['time_lbl']}", r["url"])
         if slot not in grouped[key]["times"] and len(grouped[key]["times"]) < 2:
             grouped[key]["times"].append(slot)
+    # Display the selected highlights chronologically so dates flow left-to-right.
+    order.sort(key=lambda k: (grouped[k]["date"], grouped[k]["hour"], grouped[k]["title"]))
+    if prof.get("kind") == "markets":
+        try:
+            import market_images as _mi
+            _mi.fill_featured_images([grouped[k] for k in order])
+        except Exception:
+            pass
     cards = []
     for k in order:
         c = grouped[k]

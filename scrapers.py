@@ -2547,6 +2547,12 @@ def scrape_boston_calendar(url, ua):
             price = None
             if _BC_FREE_RE.search(name):
                 price = "Free"
+            img_el = li.select_one("img")
+            img_url = None
+            if img_el:
+                raw_img = (img_el.get("src") or img_el.get("data-src") or "").strip()
+                if raw_img.startswith("http"):
+                    img_url = re.sub(r"\bw_\d+,h_\d+\b", "w_600,h_400", raw_img)
             entry = {
                 "name": name,
                 "date": iso,
@@ -2556,6 +2562,8 @@ def scrape_boston_calendar(url, ua):
                 "_bc_url": href,
                 "_price_from_title": bool(price),
             }
+            if img_url:
+                entry["image"] = img_url
             until = _BC_GOES_UNTIL_RE.search(raw_time)
             if until:
                 end_month, end_day = int(until.group(1)), int(until.group(2))
@@ -4977,13 +4985,23 @@ def scrape_do617(url, ua):
                     continue
                 seen.add(key)
 
-                events.append({
+                img_el = card.find("img")
+                img_url = None
+                if img_el:
+                    raw_img = (img_el.get("src") or img_el.get("data-src") or "").strip()
+                    if raw_img.startswith("http"):
+                        img_url = raw_img
+
+                ev = {
                     "name": name,
                     "date": iso,
                     "url": full_url,
                     "venue": venue_name,
                     "price": None,
-                })
+                }
+                if img_url:
+                    ev["image"] = img_url
+                events.append(ev)
         except Exception:
             continue
 
