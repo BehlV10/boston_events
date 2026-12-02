@@ -8543,6 +8543,7 @@ def scrape_ticketmaster(_url, _ua):
         img_url = _pick_tm_image(ev.get("images"))
         if img_url:
             ev_dict["image"] = img_url
+        ev_dict.update(_tm_sales_info(ev))
         events.append(ev_dict)
     return events
 
@@ -12982,9 +12983,51 @@ def scrape_ticketmaster_discovery(url, ua):
         img_url = _pick_tm_image(ev.get("images"))
         if img_url:
             ev_dict["image"] = img_url
+        ev_dict.update(_tm_sales_info(ev))
         events.append(ev_dict)
 
     return events
+
+
+def _tm_sales_info(ev, now=None):
+    """Extract upcoming/recent public on-sale and presale info from a Ticketmaster Discovery event.
+
+    Only attaches fields when the public on-sale is in the future (or within the last 3 days) so
+    events.json doesn't bloat with old on-sale timestamps for shows that have been on sale for months.
+    """
+    sales = ev.get("sales") or {}
+    pub = sales.get("public") or {}
+    pub_start = pub.get("startDateTime")
+    if not pub_start or pub.get("startTBD"):
+        return {}
+    now_utc = now or datetime.now(timezone.utc)
+    try:
+        pub_dt = datetime.fromisoformat(pub_start.replace("Z", "+00:00"))
+    except Exception:
+        return {}
+    if (now_utc - pub_dt).total_seconds() > 3 * 86400:
+        return {}
+    out = {"onsale": pub_start}
+    presales = sales.get("presales") or []
+    valid_starts = []
+    for p in presales:
+        ps = p.get("startDateTime")
+        pe = p.get("endDateTime")
+        if not ps:
+            continue
+        try:
+            ps_dt = datetime.fromisoformat(ps.replace("Z", "+00:00"))
+            pe_dt = datetime.fromisoformat(pe.replace("Z", "+00:00")) if pe else None
+        except Exception:
+            continue
+        if pe_dt is None or pe_dt > now_utc:
+            valid_starts.append((ps_dt, ps))
+    if valid_starts:
+        valid_starts.sort(key=lambda x: x[0])
+        out["presale"] = valid_starts[0][1]
+    if presales:
+        out["presale_count"] = len(presales)
+    return out
 
 
 _TM_PLATINUM_RE = re.compile(r"\s*[-–|:]\s*(?:official\s+)?platinum(?:\s+tickets?)?\s*$", re.I)

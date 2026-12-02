@@ -11,8 +11,9 @@ Started as the ComedyRadar-inspired comedy guide; Live Music and EDM share it no
 import hashlib
 import json
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from html import escape
+from urllib.parse import quote
 
 from scrapers import EASTERN, infer_music_genre
 from venues_geo import resolve_event_geo
@@ -540,6 +541,44 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-feat-time {{ font-size: 12.5px; font-weight: 700; color: #F59E0B; text-decoration: none; }}
 .ch-feat-time:hover {{ color: #fbbf24; text-decoration: underline; }}
 
+/* Compact Going On Sale Soon strip */
+.ch-onsale-wrap {{ margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }}
+.ch-onsale-head {{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }}
+.ch-onsale-sub {{ font-size: 12px; color: rgba(255,255,255,0.62); }}
+.ch-onsale-strip {{
+  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity;
+  padding-bottom: 4px; scrollbar-width: none;
+}}
+.ch-onsale-strip::-webkit-scrollbar {{ display: none; }}
+.ch-onsale-card {{
+  flex: 0 0 250px; scroll-snap-align: start;
+  background: rgba(255,255,255,0.055); border: 1px solid rgba(245,158,11,0.28);
+  border-radius: 11px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+}}
+.ch-onsale-card:hover {{ border-color: rgba(245,158,11,0.6); background: rgba(255,255,255,0.08); }}
+.ch-onsale-badges {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
+.ch-onsale-when {{
+  font-size: 11px; font-weight: 700; color: #111; background: #F59E0B;
+  border-radius: 999px; padding: 1px 8px;
+}}
+.ch-onsale-pre {{
+  font-size: 10.5px; font-weight: 700; color: #fde68a;
+  background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.35);
+  border-radius: 999px; padding: 1px 7px;
+}}
+.ch-onsale-title {{
+  font-size: 13.5px; font-weight: 700; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}}
+.ch-onsale-title a {{ color: inherit; text-decoration: none; }}
+.ch-onsale-title a:hover {{ color: #fbbf24; }}
+.ch-onsale-meta {{ font-size: 11.5px; color: rgba(255,255,255,0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.ch-onsale-actions {{ display: flex; align-items: center; gap: 10px; margin-top: 2px; font-size: 11.5px; font-weight: 700; }}
+.ch-onsale-remind {{ color: #fbbf24; text-decoration: none; }}
+.ch-onsale-remind:hover {{ text-decoration: underline; }}
+.ch-onsale-link {{ color: rgba(255,255,255,0.8); text-decoration: none; margin-left: auto; }}
+.ch-onsale-link:hover {{ color: #fff; text-decoration: underline; }}
+
 /* Sidebar + Feed Layout */
 .ch-layout {{
   max-width: 1260px; margin: 22px auto 0; padding: 0 20px;
@@ -854,6 +893,92 @@ def _build_featured_cards(rows, prof=None):
     return "".join(cards), len(order)
 
 
+def _gcal_onsale_url(title, venue, onsale_dt, ticket_url):
+    """Google Calendar reminder 15 minutes before tickets go on sale."""
+    start = (onsale_dt - timedelta(minutes=15)).astimezone(timezone.utc)
+    end = onsale_dt.astimezone(timezone.utc)
+    fmt = "%Y%m%dT%H%M%SZ"
+    text = quote(f"Tickets on sale: {title}")
+    loc = quote(venue or "")
+    details = quote(f"Public tickets go on sale at {onsale_dt.astimezone(EASTERN).strftime('%a, %b %-d at %-I:%M %p %Z')}.\n\n{ticket_url}")
+    return f"https://calendar.google.com/calendar/render?action=TEMPLATE&text={text}&dates={start.strftime(fmt)}/{end.strftime(fmt)}&location={loc}&details={details}"
+
+
+def _build_onsale_strip(rows, prof, now_utc=None):
+    """Compact horizontal strip of major shows going on sale within the next 14 days."""
+    if prof.get("kind") not in ("comedy", "music", "edm"):
+        return ""
+    now_u = now_utc or datetime.now(timezone.utc)
+    horizon = now_u + timedelta(days=14)
+    picked = []
+    for r in rows:
+        raw = r.get("onsale") or ""
+        if not raw:
+            continue
+        if not (r.get("major") or (r.get("presale_count") or 0) >= 2):
+            continue
+        try:
+            dt = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except Exception:
+            continue
+        if not (now_u < dt <= horizon):
+            continue
+        picked.append((dt, -(r.get("presale_count") or 0), r))
+    if not picked:
+        return ""
+    picked.sort(key=lambda x: (x[0], x[1], x[2]["title"]))
+    seen, items = set(), []
+    for dt, _neg_pre, r in picked:
+        key = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], r["venue"].lower())
+        if key in seen:
+            continue
+        seen.add(key)
+        items.append((dt, r))
+        if len(items) >= 8:
+            break
+    cards = []
+    for dt, r in items:
+        loc_dt = dt.astimezone(EASTERN)
+        when_lbl = f"On sale {loc_dt.strftime('%a, %b %-d · %-I%p' if loc_dt.minute == 0 else '%a, %b %-d · %-I:%M%p').replace('AM', ' AM').replace('PM', ' PM')}"
+        pre_badge = ""
+        pre_raw = r.get("presale") or ""
+        if pre_raw:
+            try:
+                pre_dt = datetime.fromisoformat(pre_raw.replace("Z", "+00:00"))
+                if pre_dt <= now_u:
+                    pre_badge = '<span class="ch-onsale-pre">Presale live</span>'
+                elif pre_dt < dt:
+                    p_loc = pre_dt.astimezone(EASTERN)
+                    pre_badge = f'<span class="ch-onsale-pre">Presale {escape(p_loc.strftime("%a %-I%p").replace("AM", " AM").replace("PM", " PM"))}</span>'
+            except Exception:
+                pass
+        url = r.get("url") or ""
+        title_html = (f'<a href="{escape(url)}" target="_blank" rel="noopener">{escape(r["title"])}</a>'
+                      if url else escape(r["title"]))
+        remind_url = _gcal_onsale_url(r["title"], r["venue"], dt, url)
+        tix_link = (f'<a class="ch-onsale-link" href="{escape(url)}" target="_blank" rel="noopener">Tickets →</a>'
+                    if url else "")
+        cards.append(
+            '<article class="ch-onsale-card">'
+            f'<div class="ch-onsale-badges"><span class="ch-onsale-when">{escape(when_lbl)}</span>{pre_badge}</div>'
+            f'<div class="ch-onsale-title">{title_html}</div>'
+            f'<div class="ch-onsale-meta">{escape(r["venue"])} · Show {escape(r["date_short"])}</div>'
+            f'<div class="ch-onsale-actions">'
+            f'<a class="ch-onsale-remind" href="{escape(remind_url)}" target="_blank" rel="noopener">🔔 + Remind me</a>'
+            f'{tix_link}</div>'
+            '</article>'
+        )
+    return (
+        '<div class="ch-onsale-wrap">'
+        '<div class="ch-onsale-head">'
+        f'<span class="ch-eyebrow">🎟️ Going On Sale Soon ({len(cards)})</span>'
+        '<span class="ch-onsale-sub">High-demand drops · set a reminder before tickets open</span>'
+        '</div>'
+        f'<div class="ch-onsale-strip">{"".join(cards)}</div>'
+        '</div>'
+    )
+
+
 def render_body(events, city_of=None, is_free_fn=None, query="", title="", subtitle="", city_labels=None,
                 files_out=None, kind="comedy", big_rooms=None, limit=CARD_LIMIT):
     """Return (hero_html, filters_html, body_html) for template.render_hub_page(). kind picks a PROFILES entry;
@@ -932,6 +1057,9 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
             "desc": desc,
             "lat": round(float(lat), 5) if isinstance(lat, (int, float)) else None,
             "lng": round(float(lng), 5) if isinstance(lng, (int, float)) else None,
+            "onsale": e.get("onsale") or "",
+            "presale": e.get("presale") or "",
+            "presale_count": e.get("presale_count") or 0,
         })
         venue_groups.setdefault(b_label, {})[venue] = venue_groups.get(b_label, {}).get(venue, 0) + 1
         borough_counts[borough] = borough_counts.get(borough, 0) + 1
@@ -955,6 +1083,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         )
 
     feat_stat = f'<span><strong>{feat_count}</strong> {prof["feat_label"]}</span>' if feat_count else ""
+    onsale_block = _build_onsale_strip(rows, prof)
     hero = (
         '<section class="ch-hero"><div class="ch-hero-inner">'
         '<div class="ch-hero-top">'
@@ -963,6 +1092,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         f'{feat_stat}</div>'
         '</div>'
         f'{carousel_block}'
+        f'{onsale_block}'
         '</div></section>'
     )
 
