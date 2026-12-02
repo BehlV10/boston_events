@@ -2722,6 +2722,9 @@ body.comedy-hub.ch-edm { --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-rg
 body.comedy-hub.ch-markets { --c-red: #c2410c; --c-red-hover: #9a3412; --c-accent-rgb: 194,65,12; }
 body.comedy-hub.ch-kids { --c-red: #0284c7; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }
 body.comedy-hub.ch-theater { --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }
+body.comedy-hub.ch-free { --c-red: #059669; --c-red-hover: #047857; --c-accent-rgb: 5,150,105; }
+body.comedy-hub.ch-college { --c-red: #2563eb; --c-red-hover: #1d4ed8; --c-accent-rgb: 37,99,235; }
+body.comedy-hub.ch-highlights { --c-red: #d97706; --c-red-hover: #b45309; --c-accent-rgb: 217,119,6; }
 .ch-music .ch-hero {
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
 }
@@ -2736,6 +2739,15 @@ body.comedy-hub.ch-theater { --c-red: #be123c; --c-red-hover: #9f1239; --c-accen
 }
 .ch-theater .ch-hero {
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(190,18,60,0.34) 0%, rgba(245,158,11,0.10) 45%, #14090d 100%);
+}
+.ch-free .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(16,185,129,0.32) 0%, rgba(52,211,153,0.10) 45%, #071410 100%);
+}
+.ch-college .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(37,99,235,0.34) 0%, rgba(185,28,28,0.12) 45%, #0a0f1c 100%);
+}
+.ch-highlights .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(245,158,11,0.34) 0%, rgba(217,119,6,0.12) 45%, #141008 100%);
 }
 
 /* Brick-Wall Hero */
@@ -2922,6 +2934,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 }
 .ch-tag.pick { background: rgba(245,158,11,0.14); color: var(--c-amber-text); border-color: rgba(245,158,11,0.35); }
 .ch-tag.free { background: rgba(16,185,129,0.14); color: #10b981; border-color: rgba(16,185,129,0.35); }
+.ch-tag.school { background: rgba(var(--c-accent-rgb, 37,99,235),0.16); color: var(--c-fg); border-color: rgba(var(--c-accent-rgb, 37,99,235),0.38); }
 .ch-desc {
   margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--c-muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -3096,8 +3109,8 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
   <a href="../" class="logo"><span>Wicked</span> Boston Events</a>
   <nav class="hub-nav">
     <a href="../">All Events</a>
-    <a href="../event-highlights/">Highlights</a>
     <a href="../things-to-do/">Things to Do</a>
+    <a href="../highlights/">Highlights</a>
     <a href="../music/">Music</a>
     <a href="../edm/">EDM</a>
     <a href="../comedy/">Comedy</a>
@@ -3184,6 +3197,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
   var searchIn = document.getElementById('ch-search');
   var dateSel = document.getElementById('ch-date');
   var timeSel = document.getElementById('ch-time');
+  var schoolSel = document.getElementById('ch-school');
   var venueSel = document.getElementById('ch-venue');
   var freeChk = document.getElementById('ch-free');
   var availChk = document.getElementById('ch-avail');
@@ -3333,6 +3347,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
     var styleLabel = esc(st[1]);
     var tags = '';
     if (s.pk) tags += '<span class="ch-tag pick">✨ Editor\'s Pick</span>';
+    if (s.sl) tags += '<span class="ch-tag school">🎓 ' + esc(s.sl) + '</span>';
     if (s.f) tags += '<span class="ch-tag free">Free</span>';
     tags += '<span class="ch-tag">' + styleLabel + '</span>';
     var cta = s.so
@@ -3370,6 +3385,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
     if (!SHOWS) { pending = true; return; }
     var q = (searchIn.value || '').trim().toLowerCase();
     var df = dateSel.value, tf = timeSel.value, vf = venueSel.value;
+    var sf = schoolSel ? schoolSel.value : 'all';
     var freeOnly = freeChk.checked, availOnly = availChk.checked;
     var activeBoros = new Set(boroChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
     var activeStyles = new Set(styleChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
@@ -3382,6 +3398,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
       if (freeOnly && !s.f) return false;
       if (!activeBoros.has(BORO_ORDER[s.b])) return false;
       if (!activeStyles.has((STYLES[s.s || 0] || [])[0])) return false;
+      if (sf !== 'all' && s.sc !== sf) return false;
       if (vf !== 'all' && v.n !== vf) return false;
       if (df === 'today' && s.d !== today) return false;
       if (df === 'tomorrow' && s.d !== tomorrow) return false;
@@ -3391,7 +3408,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
       if (tf === 'early' && (s.h < 17 || s.h >= 20)) return false;
       if (tf === 'late' && s.h < 20) return false;
       if (near && !(distByVenue[s.v] != null && distByVenue[s.v] <= radius)) return false;
-      if (q && (s.t + ' ' + v.n + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
+      if (q && (s.t + ' ' + v.n + ' ' + (s.sl || '') + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
 
@@ -3432,6 +3449,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
   searchIn.addEventListener('input', onChange);
   dateSel.addEventListener('change', onChange);
   timeSel.addEventListener('change', onChange);
+  if (schoolSel) schoolSel.addEventListener('change', onChange);
   venueSel.addEventListener('change', onChange);
   freeChk.addEventListener('change', onChange);
   availChk.addEventListener('change', onChange);
@@ -3439,6 +3457,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
   styleChks.forEach(function (c) { c.addEventListener('change', onChange); });
   document.getElementById('ch-reset').addEventListener('click', function () {
     searchIn.value = ''; dateSel.value = 'all'; timeSel.value = 'all'; venueSel.value = 'all';
+    if (schoolSel) schoolSel.value = 'all';
     freeChk.checked = false; availChk.checked = true;
     boroChks.forEach(function (c) { c.checked = true; });
     styleChks.forEach(function (c) { c.checked = true; });
@@ -3446,9 +3465,18 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
   });
   document.getElementById('ch-more').addEventListener('click', function () { shownLimit += PAGE; render(); });
 
+  // Support deep links like /college/#school=bc from the main calendar's school badges
+  if (schoolSel && location.hash) {
+    var hm = location.hash.match(/(?:^#|&)school=([a-z0-9_-]+)/i);
+    if (hm && [].some.call(schoolSel.options, function (o) { return o.value === hm[1]; })) {
+      schoolSel.value = hm[1];
+    }
+  }
+
   // The first page is already in the HTML; the full list arrives after.
   function isDefault() {
     return !searchIn.value && dateSel.value === 'all' && timeSel.value === 'all' && venueSel.value === 'all' &&
+      (!schoolSel || schoolSel.value === 'all') &&
       !freeChk.checked && availChk.checked && boroChks.every(function (c) { return c.checked; }) &&
       styleChks.every(function (c) { return c.checked; });
   }
@@ -3516,6 +3544,13 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
       <div class="hub-guide-card-info">
         <strong>College Events</strong>
         <p>Campus athletics, student concerts &amp; public talks</p>
+      </div>
+    </a>
+    <a href="../free/" class="hub-guide-card">
+      <span class="hub-guide-card-icon">💛</span>
+      <div class="hub-guide-card-info">
+        <strong>Free Events</strong>
+        <p>Free museum days, open mics, library talks &amp; outdoor events</p>
       </div>
     </a>
   </div>
