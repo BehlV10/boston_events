@@ -1,4 +1,4 @@
-"""Shared hub layout for Boston (/comedy/, /music/, /edm/, /markets-festivals/, /kids-family/, /theater/).
+"""Shared hub layout for Boston (/comedy/, /music/, /edm/, /markets-festivals/, /kids-family/, /theater/, /free/, /college/).
 
 Started as the ComedyRadar-inspired comedy guide; Live Music and EDM share it now.
 
@@ -168,6 +168,47 @@ def _theater_style(e):
     return "plays"
 
 
+_FREE_STYLES = (
+    ("music", "Live Music & DJs", "🎵"),
+    ("comedy", "Comedy & Open Mics", "🎤"),
+    ("art", "Art, Museums & Film", "🎨"),
+    ("talks", "Talks, Books & Tech", "📚"),
+    ("markets", "Markets & Food", "🛍️"),
+    ("family", "Kids & Family", "🧸"),
+    ("outdoors", "Outdoors & Sports", "🌳"),
+    ("community", "Community & Games", "🤝"),
+)
+
+
+def _free_style(e):
+    cat = (e.get("category") or "").lower()
+    if cat in ("music", "classical", "clubbing", "dance"):
+        return "music"
+    if cat == "comedy":
+        return "comedy"
+    if cat in ("art", "film", "theater", "stage"):
+        return "art"
+    if cat in ("talks", "books", "tech"):
+        return "talks"
+    if cat in ("markets", "food"):
+        return "markets"
+    if cat == "family":
+        return "family"
+    if cat in ("outdoors", "sports", "fitness"):
+        return "outdoors"
+    return "community"
+
+
+def _college_styles():
+    from college import COLLEGE_KINDS
+    return tuple((k, lbl, emo) for k, emo, lbl in COLLEGE_KINDS)
+
+
+def _college_style(e):
+    from college import college_kind
+    return college_kind(e)
+
+
 # What differs between the pages that share this layout. Everything else (sidebar filters, map,
 # Near me, first page in the HTML, the rest from DATA_FILE) is the same.
 PROFILES = {
@@ -231,6 +272,27 @@ PROFILES = {
         "disclaimer": "*Showtimes and casting are subject to change. Click through to confirm with the box office.",
         "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
     },
+    "free": {
+        "h1": "Free Things to Do in Boston", "noun": "free events", "unit": "events", "place": "venue",
+        "styles": _FREE_STYLES, "style_title": "Category",
+        "eyebrow": "Featured Free Events", "feat_label": "featured picks",
+        "big_rooms": None, "big_tag": "Free Pick", "feat_price": None, "feat_skip_style": None,
+        "search_ph": "Museums, open mics, libraries, parks…", "venue_title": "Venue / Library", "map_title": "Free Events Map",
+        "mob": "Filter Free Events", "fallback_venue": "Boston Venue", "more": "Load More Events",
+        "disclaimer": "*Free admission and RSVP requirements can change. Click through to confirm with the organizer.",
+        "free_lbl": "Free events only", "soldout_lbl": "Hide sold-out events",
+        "hide_free_chk": True,
+    },
+    "college": {
+        "h1": "College Games, Concerts &amp; Talks", "noun": "college events", "unit": "events", "place": "campus venue",
+        "styles": None, "style_title": "Event Type",
+        "eyebrow": "Featured Games, Concerts &amp; Talks", "feat_label": "featured events",
+        "big_rooms": None, "big_tag": "Campus", "feat_price": None, "feat_skip_style": None,
+        "search_ph": "Schools, hockey, recitals, talks…", "venue_title": "Campus / Venue", "map_title": "Campus Map",
+        "mob": "Filter College Events", "fallback_venue": "Boston Campus", "more": "Load More Events",
+        "disclaimer": "*Schedules and public admission rules can change. Click through to confirm with the school.",
+        "free_lbl": "Free admission only", "soldout_lbl": "Hide sold-out events",
+    },
 }
 
 
@@ -245,6 +307,21 @@ MAJOR_KIDS_VENUES = (
     "museum of fine arts", "boston public library", "cambridge public library",
     "somerville public library", "puppet showplace", "discovering justice",
     "mass audubon", "drumlin farm", "stone zoo",
+)
+MAJOR_FREE_VENUES = (
+    "museum of fine arts", "ica boston", "institute of contemporary art",
+    "harvard art museums", "isabella stewart gardner", "boston public library",
+    "cambridge public library", "somerville public library", "boston public market",
+    "rose kennedy greenway", "charles river", "boston common", "faneuil hall",
+    "bow market", "mit museum", "mit open space", "arnold arboretum",
+    "harvard museum of natural history", "time out market", "hatch shell",
+)
+MAJOR_COLLEGE_VENUES = (
+    "agganis arena", "conte forum", "alumni stadium", "matthews arena",
+    "harvard stadium", "bright-landry", "jordan hall", "sanders theatre",
+    "kresge auditorium", "berklee performance center", "tsai performance",
+    "blackman auditorium", "granoff music", "longy school", "robsham",
+    "walter brown arena", "case gym", "cabot center",
 )
 
 
@@ -265,6 +342,10 @@ def _profile(kind):
         prof["styles"], prof["style_of"], prof["big_rooms"] = _kids_styles(), _kids_style, MAJOR_KIDS_VENUES
     elif kind == "theater":
         prof["style_of"], prof["big_rooms"] = _theater_style, BOSTON_THEATER_HOUSES
+    elif kind == "free":
+        prof["style_of"], prof["big_rooms"] = _free_style, MAJOR_FREE_VENUES
+    elif kind == "college":
+        prof["styles"], prof["style_of"], prof["big_rooms"] = _college_styles(), _college_style, MAJOR_COLLEGE_VENUES
     return prof
 
 
@@ -317,6 +398,8 @@ body.comedy-hub.ch-edm {{ --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-r
 body.comedy-hub.ch-markets {{ --c-red: #c2410c; --c-red-hover: #9a3412; --c-accent-rgb: 194,65,12; }}
 body.comedy-hub.ch-kids {{ --c-red: #0284c7; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }}
 body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }}
+body.comedy-hub.ch-free {{ --c-red: #059669; --c-red-hover: #047857; --c-accent-rgb: 5,150,105; }}
+body.comedy-hub.ch-college {{ --c-red: #2563eb; --c-red-hover: #1d4ed8; --c-accent-rgb: 37,99,235; }}
 .ch-music .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
 }}
@@ -331,6 +414,12 @@ body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-acce
 }}
 .ch-theater .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(190,18,60,0.34) 0%, rgba(245,158,11,0.10) 45%, #14090d 100%);
+}}
+.ch-free .ch-hero {{
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(16,185,129,0.32) 0%, rgba(52,211,153,0.10) 45%, #071410 100%);
+}}
+.ch-college .ch-hero {{
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(37,99,235,0.34) 0%, rgba(185,28,28,0.12) 45%, #0a0f1c 100%);
 }}
 
 /* Brick-Wall Hero */
@@ -517,6 +606,7 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 }}
 .ch-tag.pick {{ background: rgba(245,158,11,0.14); color: var(--c-amber-text); border-color: rgba(245,158,11,0.35); }}
 .ch-tag.free {{ background: rgba(16,185,129,0.14); color: #10b981; border-color: rgba(16,185,129,0.35); }}
+.ch-tag.school {{ background: rgba(var(--c-accent-rgb, 37,99,235),0.16); color: var(--c-fg); border-color: rgba(var(--c-accent-rgb, 37,99,235),0.38); }}
 .ch-desc {{
   margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--c-muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
@@ -741,6 +831,10 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
     rows = []
     venue_groups = {}
     borough_counts = {}
+    school_counts = {}
+    detect_school = school_label = COLLEGE_SCHOOLS = None
+    if kind == "college":
+        from college import COLLEGE_SCHOOLS, detect_school, school_label
     for e in events[:limit]:
         t = e.get("_time")
         if not t:
@@ -763,6 +857,10 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         raw_area = (geo.get("neighborhood") or b_label).strip()
         clean_area = "" if raw_area.lower().startswith("citywide") else raw_area
         img_url = e.get("image") if isinstance(e.get("image"), str) and e.get("image").startswith("http") else ""
+        school_key = detect_school(e) if detect_school else None
+        school_lbl = school_label(school_key) if school_key else ""
+        if school_key:
+            school_counts[school_key] = school_counts.get(school_key, 0) + 1
         rows.append({
             "title": (e.get("title") or e.get("name") or "").strip(),
             "url": (e.get("url") or "").strip(),
@@ -782,6 +880,8 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
             "soldout": soldout,
             "cta": _cta_label(price, is_free, soldout),
             "style": style,
+            "school": school_key or "",
+            "school_lbl": school_lbl,
             "pick": bool(hl and not hl.get("auto")),
             "major": _is_major_theater(venue, prof["big_rooms"]),
             "desc": desc,
@@ -840,6 +940,17 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         f'<span>{escape(lbl)}{f" ({style_counts[k]:,})" if kind != "comedy" else ""}</span></label>'
         for k, lbl, _e in styles if style_counts.get(k)
     )
+    school_group = ""
+    if school_counts and COLLEGE_SCHOOLS:
+        school_opts = "".join(
+            f'<option value="{k}">{escape(COLLEGE_SCHOOLS[k][1])} ({school_counts[k]})</option>'
+            for k in COLLEGE_SCHOOLS if school_counts.get(k)
+        )
+        school_group = (
+            '<div class="ch-fg"><p class="ch-fg-title">School</p>'
+            f'<select id="ch-school" class="ch-select"><option value="all">All Schools ({len(school_counts)})</option>{school_opts}</select></div>'
+        )
+    free_chk_hidden = " hidden" if prof.get("hide_free_chk") else ""
     sidebar = (
         f'<aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter {prof["noun"]}">'
         '<div class="ch-fg"><p class="ch-fg-title">Search</p>'
@@ -858,12 +969,13 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         '<option value="early">Early (5–8 PM)</option>'
         '<option value="late">Late (8 PM+)</option>'
         '</select></div>'
+        f'{school_group}'
         f'<div class="ch-fg"><p class="ch-fg-title">City</p>{boro_chks}</div>'
         f'<div class="ch-fg"><p class="ch-fg-title">{prof["venue_title"]}</p>'
         f'<select id="ch-venue" class="ch-select"><option value="all">All Venues ({unique_venues})</option>{"".join(optgroups)}</select></div>'
         f'<div class="ch-fg"><p class="ch-fg-title">{prof["style_title"]}</p>{style_chks}</div>'
         '<div class="ch-fg"><p class="ch-fg-title">Options</p>'
-        f'<label class="ch-chk"><input type="checkbox" id="ch-free"><span>{prof["free_lbl"]}</span></label>'
+        f'<label class="ch-chk"{free_chk_hidden}><input type="checkbox" id="ch-free"><span>{prof["free_lbl"]}</span></label>'
         f'<label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>{prof["soldout_lbl"]}</span></label>'
         '</div>'
         '<button type="button" class="ch-reset" id="ch-reset">↺ Reset filters</button>'
@@ -948,6 +1060,10 @@ def compact_payload(rows, today, styles=_COMEDY_STYLES):
         desc = _trim(r["desc"])
         if desc:
             s["x"] = desc
+        if r.get("school"):
+            s["sc"] = r["school"]
+        if r.get("school_lbl"):
+            s["sl"] = r["school_lbl"]
         for key, flag in (("f", "free"), ("so", "soldout"), ("pk", "pick")):
             if r[flag]:
                 s[key] = 1
@@ -972,6 +1088,8 @@ def card_html(s, v, styles=_COMEDY_STYLES):
     tags = ""
     if s.get("pk"):
         tags += '<span class="ch-tag pick">✨ Editor\'s Pick</span>'
+    if s.get("sl"):
+        tags += f'<span class="ch-tag school">🎓 {_h(s["sl"])}</span>'
     if s.get("f"):
         tags += '<span class="ch-tag free">Free</span>'
     tags += f'<span class="ch-tag">{_h(style_label)}</span>'
@@ -1064,6 +1182,7 @@ COMEDY_JS = """<script>
   var searchIn = document.getElementById('ch-search');
   var dateSel = document.getElementById('ch-date');
   var timeSel = document.getElementById('ch-time');
+  var schoolSel = document.getElementById('ch-school');
   var venueSel = document.getElementById('ch-venue');
   var freeChk = document.getElementById('ch-free');
   var availChk = document.getElementById('ch-avail');
@@ -1213,6 +1332,7 @@ COMEDY_JS = """<script>
     var styleLabel = esc(st[1]);
     var tags = '';
     if (s.pk) tags += '<span class="ch-tag pick">✨ Editor\\'s Pick</span>';
+    if (s.sl) tags += '<span class="ch-tag school">🎓 ' + esc(s.sl) + '</span>';
     if (s.f) tags += '<span class="ch-tag free">Free</span>';
     tags += '<span class="ch-tag">' + styleLabel + '</span>';
     var cta = s.so
@@ -1250,6 +1370,7 @@ COMEDY_JS = """<script>
     if (!SHOWS) { pending = true; return; }
     var q = (searchIn.value || '').trim().toLowerCase();
     var df = dateSel.value, tf = timeSel.value, vf = venueSel.value;
+    var sf = schoolSel ? schoolSel.value : 'all';
     var freeOnly = freeChk.checked, availOnly = availChk.checked;
     var activeBoros = new Set(boroChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
     var activeStyles = new Set(styleChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
@@ -1262,6 +1383,7 @@ COMEDY_JS = """<script>
       if (freeOnly && !s.f) return false;
       if (!activeBoros.has(BORO_ORDER[s.b])) return false;
       if (!activeStyles.has((STYLES[s.s || 0] || [])[0])) return false;
+      if (sf !== 'all' && s.sc !== sf) return false;
       if (vf !== 'all' && v.n !== vf) return false;
       if (df === 'today' && s.d !== today) return false;
       if (df === 'tomorrow' && s.d !== tomorrow) return false;
@@ -1271,7 +1393,7 @@ COMEDY_JS = """<script>
       if (tf === 'early' && (s.h < 17 || s.h >= 20)) return false;
       if (tf === 'late' && s.h < 20) return false;
       if (near && !(distByVenue[s.v] != null && distByVenue[s.v] <= radius)) return false;
-      if (q && (s.t + ' ' + v.n + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
+      if (q && (s.t + ' ' + v.n + ' ' + (s.sl || '') + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
 
@@ -1312,6 +1434,7 @@ COMEDY_JS = """<script>
   searchIn.addEventListener('input', onChange);
   dateSel.addEventListener('change', onChange);
   timeSel.addEventListener('change', onChange);
+  if (schoolSel) schoolSel.addEventListener('change', onChange);
   venueSel.addEventListener('change', onChange);
   freeChk.addEventListener('change', onChange);
   availChk.addEventListener('change', onChange);
@@ -1319,6 +1442,7 @@ COMEDY_JS = """<script>
   styleChks.forEach(function (c) { c.addEventListener('change', onChange); });
   document.getElementById('ch-reset').addEventListener('click', function () {
     searchIn.value = ''; dateSel.value = 'all'; timeSel.value = 'all'; venueSel.value = 'all';
+    if (schoolSel) schoolSel.value = 'all';
     freeChk.checked = false; availChk.checked = true;
     boroChks.forEach(function (c) { c.checked = true; });
     styleChks.forEach(function (c) { c.checked = true; });
@@ -1326,9 +1450,18 @@ COMEDY_JS = """<script>
   });
   document.getElementById('ch-more').addEventListener('click', function () { shownLimit += PAGE; render(); });
 
+  // Support deep links like /college/#school=bc from the main calendar's school badges
+  if (schoolSel && location.hash) {
+    var hm = location.hash.match(/(?:^#|&)school=([a-z0-9_-]+)/i);
+    if (hm && [].some.call(schoolSel.options, function (o) { return o.value === hm[1]; })) {
+      schoolSel.value = hm[1];
+    }
+  }
+
   // The first page is already in the HTML; the full list arrives after.
   function isDefault() {
     return !searchIn.value && dateSel.value === 'all' && timeSel.value === 'all' && venueSel.value === 'all' &&
+      (!schoolSel || schoolSel.value === 'all') &&
       !freeChk.checked && availChk.checked && boroChks.every(function (c) { return c.checked; }) &&
       styleChks.every(function (c) { return c.checked; });
   }

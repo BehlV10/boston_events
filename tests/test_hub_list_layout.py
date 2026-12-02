@@ -11,20 +11,20 @@ import template as T  # noqa: E402
 def _ev(name, venue, address, day, hour):
     t = (datetime.now(T.EASTERN) + timedelta(days=day)).replace(hour=hour, minute=0, second=0, microsecond=0)
     return {"name": name, "venue": venue, "address": address, "url": "https://example.com/" + name.replace(" ", "-"),
-            "category": "music", "price": "Free", "_time": t, "date": t.isoformat()}
+            "category": "talks", "price": "Free", "_time": t, "date": t.isoformat()}
 
 
 EVENTS = [
-    _ev("Boston Show", "Paradise Rock Club", "967 Commonwealth Ave, Boston, MA 02215", 1, 19),
-    _ev("Cambridge Show", "The Sinclair", "52 Church St, Cambridge, MA 02138", 1, 20),
-    _ev("Somerville Show", "The Rockwell", "255 Elm St, Somerville, MA 02144", 1, 21),
-    _ev("Next Day Show", "The Sinclair", "52 Church St, Cambridge, MA 02138", 2, 20),
+    _ev("Boston Talk", "Paradise Rock Club", "967 Commonwealth Ave, Boston, MA 02215", 1, 19),
+    _ev("Cambridge Talk", "The Sinclair", "52 Church St, Cambridge, MA 02138", 1, 20),
+    _ev("Somerville Talk", "The Rockwell", "255 Elm St, Somerville, MA 02144", 1, 21),
+    _ev("Next Day Talk", "The Sinclair", "52 Church St, Cambridge, MA 02138", 2, 20),
 ]
 
 
 class HubListLayoutTest(unittest.TestCase):
     def test_multi_city_hub_groups_each_day_by_city(self):
-        html = T.render_hub_page("free", list(EVENTS))
+        html = T.render_hub_page("talks", list(EVENTS))
         self.assertIn('<body class="list-hub">', html)
         first_day = html.split('class="hub-day"')[1]
         order = [first_day.index(f'class="hub-city-section" data-city="{c}"') for c in ("cambridge", "somerville", "boston")]
@@ -40,8 +40,10 @@ class HubListLayoutTest(unittest.TestCase):
         self.assertNotIn('<div class="hub-city-section"', html)
 
     def test_special_hubs_keep_their_own_layout(self):
-        html = T.render_hub_page("college", list(EVENTS))
-        self.assertNotIn('class="list-hub"', html)
+        for slug in ("college", "free"):
+            html = T.render_hub_page(slug, list(EVENTS))
+            self.assertNotIn('class="list-hub"', html, slug)
+            self.assertIn(f'class="comedy-hub ch-{slug}"', html, slug)
 
 
 if __name__ == "__main__":

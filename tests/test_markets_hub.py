@@ -186,7 +186,7 @@ class HeaderBar(unittest.TestCase):
             self.assertIn(f'href="{href}"', nav)
         html = template.render_hub_page("markets-festivals", [], site_url="https://example.com")
         self.assertIn('<a href="../markets-festivals/" class="active" aria-current="page">Markets &amp; Festivals</a>', html)
-        self.assertNotIn('href="../free/"', html)
+        self.assertNotIn('href="../board-games/"', html)
 
 
 class NearMeAndGeocoding(unittest.TestCase):

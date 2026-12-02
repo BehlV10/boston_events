@@ -1885,6 +1885,8 @@ HUBS = {
     "free": {
         "title": "Free Events in Boston & Cambridge",
         "h1": "Free Things to Do in Boston",
+        "style": "free",
+        "limit": 1500,
         "city_filter": None,
         "cat_filter": None,
         "free_only": True,
@@ -6442,7 +6444,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     is_kids = False
     is_edm = False
     is_camps = hub.get("style") == "camps"
-    is_college = hub.get("style") == "college"
+    is_college = False
     is_holiday = hub.get("style") == "holiday"
     is_markets = is_holiday  # /holiday/ keeps the markets layout with holiday kinds; /markets-festivals/ uses comedy_hub.PROFILES
     mk_kind_of = mk_label_of = None
@@ -7477,11 +7479,18 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         <p>All-ages outings, library storytimes &amp; family theater</p>
       </div>
     </a>
-    <a href="../college/" class="hub-guide-card{' active' if is_college else ''}">
+    <a href="../college/" class="hub-guide-card{' active' if hub_slug == 'college' else ''}">
       <span class="hub-guide-card-icon">🎓</span>
       <div class="hub-guide-card-info">
         <strong>College Events</strong>
         <p>Campus athletics, student concerts &amp; public talks</p>
+      </div>
+    </a>
+    <a href="../free/" class="hub-guide-card{' active' if hub_slug == 'free' else ''}">
+      <span class="hub-guide-card-icon">💛</span>
+      <div class="hub-guide-card-info">
+        <strong>Free Events</strong>
+        <p>Free museum days, open mics, library talks &amp; outdoor events</p>
       </div>
     </a>
   </div>
