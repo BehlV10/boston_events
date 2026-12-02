@@ -9134,6 +9134,10 @@ def _merge_duplicates(events, word_freq=None):
             if not match.get("image") and e.get("image"):
                 match["image"] = e["image"]
 
+            for _sk in ("onsale", "presale", "presale_count"):
+                if not match.get(_sk) and e.get(_sk):
+                    match[_sk] = e[_sk]
+
             if (not match.get("lat") or not match.get("lng")) and e.get("lat") and e.get("lng"):
                 match["lat"] = e.get("lat")
                 match["lng"] = e.get("lng")
