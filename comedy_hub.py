@@ -1083,7 +1083,26 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         )
 
     feat_stat = f'<span><strong>{feat_count}</strong> {prof["feat_label"]}</span>' if feat_count else ""
-    onsale_block = _build_onsale_strip(rows, prof)
+    onsale_rows = list(rows)
+    for e in events[limit:]:
+        if not e.get("onsale"):
+            continue
+        t = e.get("_time")
+        d = t.astimezone(EASTERN).date() if isinstance(t, datetime) else None
+        if not d:
+            continue
+        v = _clean_venue(e, prof["fallback_venue"])
+        onsale_rows.append({
+            "title": (e.get("title") or e.get("name") or "").strip(),
+            "url": (e.get("url") or "").strip(),
+            "venue": v,
+            "date_short": d.strftime("%a, %b %-d"),
+            "major": _is_major_theater(v, prof["big_rooms"]),
+            "onsale": e.get("onsale") or "",
+            "presale": e.get("presale") or "",
+            "presale_count": e.get("presale_count") or 0,
+        })
+    onsale_block = _build_onsale_strip(onsale_rows, prof)
     hero = (
         '<section class="ch-hero"><div class="ch-hero-inner">'
         '<div class="ch-hero-top">'
