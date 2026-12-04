@@ -201,14 +201,6 @@
    "url": "https://www.todaytix.com/boston/shows/48706-the-wiz"
   },
   {
-   "name": "The World Famous Funky Bunch - 90s Party Tour",
-   "venue": "City Winery Boston",
-   "price": null,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48700-the-world-famous-funky-bunch-90s-party-tour"
-  },
-  {
    "name": "Víkingur Ólafsson",
    "venue": "Symphony Hall",
    "price": 46,
@@ -241,5 +233,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-04T04:35:33+00:00"
+ "fetched_at": "2026-12-04T14:56:37+00:00"
 }
