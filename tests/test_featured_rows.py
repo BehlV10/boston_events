@@ -47,6 +47,18 @@ class FeaturedRowTests(unittest.TestCase):
         hero, _f, _b = ch.render_body(evs, kind="theater", limit=1)
         self.assertIn("https://img/dbh.jpg", hero)
 
+    def test_hand_entered_pictures(self):
+        with mock.patch.dict(ch._HAND_IMAGES, {"the wiz": "https://img/wiz.jpg",
+                                               "an evening with shoshana bean": "https://img/bean.jpg"}):
+            hero, _f, _b = ch.render_body([_ev("The Wiz", "Emerson Colonial Theatre", 5),
+                                           _ev("An Evening with Shoshana Bean", "Emerson Colonial Theatre", 6),
+                                           _ev("An Evening with Someone Else", "Emerson Colonial Theatre", 7)], kind="theater")
+        self.assertIn("https://img/wiz.jpg", hero)
+        self.assertEqual(hero.count("https://img/bean.jpg"), 1)   # matched on the full title, not "an evening"
+
+    def test_hand_entered_file_parses(self):
+        self.assertTrue(all(v.startswith("https://") for v in ch._load_hand_images().values()))
+
     def test_previews_and_tests_never_fetch(self):
         with mock.patch.object(mi, "_fetch_og_image", side_effect=AssertionError("network")):
             ch.render_body([_ev("The Wiz", "Emerson Colonial Theatre", 5)], kind="theater")
