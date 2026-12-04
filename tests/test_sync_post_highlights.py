@@ -88,6 +88,53 @@ class SyncPostHighlightsTest(unittest.TestCase):
         self.assertEqual(already, [(date(2026, 11, 17), "Game Night at CanalSide")])
 
 
+WEEKEND = """Hi Boston!
+
+## 🎄 ALL WEEKEND (FRI–SUN)
+
+### 🏙️ BOSTON
+* **[Blink! Light Show](https://faneuil/blink)** @ Faneuil Hall · Nightly 4PM · Free · Downtown — Lights and music.
+
+## 📅 FRIDAY, DEC 4
+
+### 🎓 CAMBRIDGE
+* **[Game Night at CanalSide](https://x/g)** @ CanalSide · 5:30PM · Cambridge — Board games.
+
+## 🎟️ SOLD OUT SHOWS
+
+* **Fri · Boston:** **[Big Sold Out Show](https://x/s)** @ TD Garden · 7PM — *Sold out*
+"""
+FRI, SAT, SUN = date(2026, 12, 4), date(2026, 12, 5), date(2026, 12, 6)
+
+
+class RoundupFormatTest(unittest.TestCase):
+    def test_edition_days_from_file_name(self):
+        self.assertEqual(sp.edition_days("/r/boston_weekend_2026-12-04.md"), (FRI, SAT, SUN))
+        self.assertEqual(len(sp.edition_days("boston_weekday_2026-11-30.md")), 4)
+        self.assertEqual(sp.edition_days("weekday_post_nov16-20.md"), ())
+
+    def test_all_weekend_section_and_sold_out(self):
+        picks = sp.parse_post_days(WEEKEND, 2026, (FRI, SAT, SUN))
+        self.assertEqual([(p[1], p[5]) for p in picks], [("Blink! Light Show", (FRI, SAT, SUN)),
+                                                         ("Game Night at CanalSide", (FRI,))])
+        self.assertEqual(picks[0][4], "Lights and music.")
+        self.assertEqual(sp.parse_post(WEEKEND, 2026, (FRI, SAT, SUN))[0][0], FRI)
+
+    def test_all_weekend_pick_runs_to_sunday_and_extends_a_one_day_pick(self):
+        blink = lambda d: ev("Blink! Light Show", f"{d.isoformat()}T16:00:00-05:00", "https://faneuil/blink", "Faneuil Hall")
+        by_day = {SAT: [blink(SAT)], SUN: [blink(SUN)],
+                  FRI: [ev("Game Night at CanalSide", "2026-12-04T17:30:00-05:00", "https://x/g", "CanalSide")]}
+        new, _a, missing = sp.sync(WEEKEND, 2026, [], by_day, (FRI, SAT, SUN))
+        self.assertEqual(missing, [])
+        got = {h["match"]["name_contains"].lower(): (h["start_date"], h["expires"]) for h in new}
+        self.assertEqual(got["blink! light show"], ("2026-12-05", "2026-12-06"))   # first listed Saturday
+        one_day = [{"id": "b", "match": {"name_contains": "Blink! Light Show"}, "start_date": "2026-12-05",
+                    "expires": "2026-12-05"}]
+        new, already, _m = sp.sync(WEEKEND, 2026, one_day, by_day, (FRI, SAT, SUN))
+        self.assertEqual(one_day[0]["expires"], "2026-12-06")
+        self.assertEqual(len(new), 1)   # just the game night
+
+
 class SpotlightTest(unittest.TestCase):
     def test_spotlight_css_and_class(self):
         with open(os.path.join(ROOT, "template.py"), encoding="utf-8") as f:
