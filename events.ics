@@ -7,18 +7,8 @@ X-WR-CALNAME:Boston Live Events & Shows
 X-WR-TIMEZONE:America/New_York
 X-WR-CALDESC:Curated live shows, concerts, and comedy across Boston, Cambridge, and Somerville.
 BEGIN:VEVENT
-UID:20261204_3890653903@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261204
-SUMMARY:Author Talk: The House of Mouse @ The Substation (Roslindale)
-LOCATION:The Substation (Roslindale), Boston MA
-DESCRIPTION:Author Talk: The House of Mouse live at The Substation (Roslindale). Zero ticket broker fees. Details: https://thesubstation.space/events-all/author-talk-the-house-of-mouse
-URL:https://thesubstation.space/events-all/author-talk-the-house-of-mouse
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261204_6133981543@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261204_2874174785@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261204
 SUMMARY:PUPPET MINGLE - Fabricated Fun @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -27,8 +17,8 @@ URL:https://thesubstation.space/events-all/fabricated-fun-puppet-show
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_3855433047@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261205_1958704388@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:"Broad Strokes" Paint & Sip Social @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -37,8 +27,8 @@ URL:https://thesubstation.space/events-all/paint-amp-sip-rth47-wz345
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_2524317160@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261205_8927468394@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261205
 SUMMARY:Tchaikovsky’s Nutcracker - Storytelling in Sound @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -47,8 +37,8 @@ URL:https://thesubstation.space/events-all/tchaikovskys-nutcracker-storytelling-
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261206_6001801521@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261206_6804099282@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261206
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -57,8 +47,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_6289141480@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261211_3246950976@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:Felt Ornament Workshop @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -67,8 +57,18 @@ URL:https://thesubstation.space/events-all/felt-ornament-workshop
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_3598938730@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261211_3149625268@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261211
+SUMMARY:Artist Talk: Annie Weatherwax @ The Substation (Roslindale)
+LOCATION:The Substation (Roslindale), Boston MA
+DESCRIPTION:Artist Talk: Annie Weatherwax live at The Substation (Roslindale). Zero ticket broker fees. Details: https://thesubstation.space/events-all/artist-talk-annie-weatherwax-1
+URL:https://thesubstation.space/events-all/artist-talk-annie-weatherwax-1
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261211_8000086861@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:Holiday Concert and Cookie Swap @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -77,8 +77,8 @@ URL:https://thesubstation.space/events-all/holiday-concert-and-cookie-swap
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261212_1010050878@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261212_1055875540@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261212
 SUMMARY:Listening Room: Stephanie McKay: A Soulful Holiday celebration with family and friends @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -87,8 +87,8 @@ URL:https://thesubstation.space/events-all/listening-room-stephanie-mckay-a-soul
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261216_3370101584@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261216_5835741468@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261216
 SUMMARY:Cardivalle: Trading Card Show @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -97,8 +97,8 @@ URL:https://thesubstation.space/events-all/cardivalle-trading-card-show-ft62f-4j
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261218_5404477613@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261218_2604180117@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261218
 SUMMARY:Thirdsday Night Karaoke! @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -107,8 +107,8 @@ URL:https://thesubstation.space/events-all/thirdsday-night-karaoke-xh4xc-sxlr8-f
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_6001801521@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20270110_6804099282@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -117,8 +117,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-6rl67
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270214_6001801521@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20270214_6804099282@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20270214
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -127,8 +127,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-lktsb
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270314_6001801521@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20270314_6804099282@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20270314
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -137,8 +137,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-rygar
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270411_6001801521@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20270411_6804099282@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20270411
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -147,8 +147,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-rygar-8s93z
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20271007_2840284182@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20271007_7829570347@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20271007
 SUMMARY:Open Circuit: Special Event with AgeStrong and OYEA @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -157,853 +157,853 @@ URL:https://thesubstation.space/events-all/open-circuit-special-event-with-agest
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270228_4194739990@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270228
-SUMMARY:James Keelaghan @ Music on Centre
-LOCATION:Music on Centre, Boston MA
-DESCRIPTION:James Keelaghan live at Music on Centre. Zero ticket broker fees. Details: https://bostoncoffeehouses.org/event/james-keelaghan-5/
-URL:https://bostoncoffeehouses.org/event/james-keelaghan-5/
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270314_4931723149@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270314
-SUMMARY:Kathleen Parks Trio @ Music on Centre
-LOCATION:Music on Centre, Boston MA
-DESCRIPTION:Kathleen Parks Trio live at Music on Centre. Zero ticket broker fees. Details: https://bostoncoffeehouses.org/event/kathleen-parks-trio/
-URL:https://bostoncoffeehouses.org/event/kathleen-parks-trio/
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270410_8714524062@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270410
-SUMMARY:Cliff Eberhardt with Louise Coombe opening @ Music on Centre
-LOCATION:Music on Centre, Boston MA
-DESCRIPTION:Cliff Eberhardt with Louise Coombe opening live at Music on Centre. Zero ticket broker fees. Details: https://bostoncoffeehouses.org/event/cliff-eberhardt-with-louise-coombe-opening/
-URL:https://bostoncoffeehouses.org/event/cliff-eberhardt-with-louise-coombe-opening/
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270508_7271138143@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270508
-SUMMARY:Joe Crookston @ Music on Centre
-LOCATION:Music on Centre, Boston MA
-DESCRIPTION:Joe Crookston live at Music on Centre. Zero ticket broker fees. Details: https://bostoncoffeehouses.org/event/joe-crookston-4/
-URL:https://bostoncoffeehouses.org/event/joe-crookston-4/
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261208_5675582348@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261208
-SUMMARY:Dorchester Historical Society: The Spirit of Christmas Past: Four Centuries of Christmas in America @ Dorchester Historical Society
-LOCATION:Dorchester Historical Society, Boston MA
-DESCRIPTION:Dorchester Historical Society: The Spirit of Christmas Past: Four Centuries of Christmas in America live at Dorchester Historical Society. Zero ticket broker fees. Details: https://www.dorchesterhistoricalsociety.org/
-URL:https://www.dorchesterhistoricalsociety.org/
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261204_1350635649@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261204_8664510531@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261204
-SUMMARY:Singer Songwriter Night with Levon Roussin and Carla Ryder @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Singer Songwriter Night with Levon Roussin and Carla Ryder live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/874/1796342400000
-URL:https://tockify.com/sqrozzietester/detail/874/1796342400000
+SUMMARY:Haven Exhibition @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Haven Exhibition live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=V2uC3vY6EIku3Q
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=V2uC3vY6EIku3Q
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_3842350004@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261205
-SUMMARY:Carboy @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Carboy live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1170/1796432400000
-URL:https://tockify.com/sqrozzietester/detail/1170/1796432400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261205_5251370998@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261205
-SUMMARY:Zweigelt Duo @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Zweigelt Duo live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1193/1796482800000
-URL:https://tockify.com/sqrozzietester/detail/1193/1796482800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261206_2062775309@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261206
-SUMMARY:Monterey Mountain Ryan Malsh (Hollelujoh the Hilles) Moon Bros. @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Monterey Mountain Ryan Malsh (Hollelujoh the Hilles) Moon Bros. live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1001/1796518800000
-URL:https://tockify.com/sqrozzietester/detail/1001/1796518800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261206_5869185046@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261206
-SUMMARY:Royer’s One Man Band @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Royer’s One Man Band live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/863/1796158800000
-URL:https://tockify.com/sqrozzietester/detail/863/1796158800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261207_9470189256@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261207
-SUMMARY:Clear Audience @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Clear Audience live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/933/1796601600000
-URL:https://tockify.com/sqrozzietester/detail/933/1796601600000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261210_5904366603@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261210
-SUMMARY:Pub Quiz @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Pub Quiz live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/307/1796864400000
-URL:https://tockify.com/sqrozzietester/detail/307/1796864400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261211_7425193545@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261211
-SUMMARY:RFS presents Eyes Wide Shut @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:RFS presents Eyes Wide Shut live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1152/1796947200000
-URL:https://tockify.com/sqrozzietester/detail/1152/1796947200000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261212_6502199718@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261212
-SUMMARY:Louder than Milk\, Emily Grogan and Rozbuds @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Louder than Milk\, Emily Grogan and Rozbuds live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1171/1797037200000
-URL:https://tockify.com/sqrozzietester/detail/1171/1797037200000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261212_1308424656@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261212
-SUMMARY:Hold for Charlie Brown Cristmas Concert @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Hold for Charlie Brown Cristmas Concert live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1253/1797107400000
-URL:https://tockify.com/sqrozzietester/detail/1253/1797107400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261213_9077555463@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261213
-SUMMARY:Stop Calling Me Frank\, The Wynotts and Galaxy Cake @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Stop Calling Me Frank\, The Wynotts and Galaxy Cake live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1166/1797123600000
-URL:https://tockify.com/sqrozzietester/detail/1166/1797123600000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261213_6303730568@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261213
-SUMMARY:Sado Domestics @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Sado Domestics live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/824/1797195600000
-URL:https://tockify.com/sqrozzietester/detail/824/1797195600000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261214_7338654196@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261214
-SUMMARY:Sunday Jazz: Xmas jam @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Sunday Jazz: Xmas jam live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/993/1797206400000
-URL:https://tockify.com/sqrozzietester/detail/993/1797206400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261215_6392567668@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261215
-SUMMARY:Trivia with Ticco and Matt @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Trivia with Ticco and Matt live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/434/1797292800000
-URL:https://tockify.com/sqrozzietester/detail/434/1797292800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261217_6387234894@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261217
-SUMMARY:Jazz with Hellbender @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Jazz with Hellbender live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/889/1797469200000
-URL:https://tockify.com/sqrozzietester/detail/889/1797469200000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261218_4660078878@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261218
-SUMMARY:Roslindale Comedy @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Roslindale Comedy live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/702/1797552000000
-URL:https://tockify.com/sqrozzietester/detail/702/1797552000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261219_5976667730@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261219
-SUMMARY:The Melt @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:The Melt live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1024/1797642000000
-URL:https://tockify.com/sqrozzietester/detail/1024/1797642000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261220_4091642718@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261220
-SUMMARY:RFS presents Once Upon a Time..in Hollywood (2019) @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:RFS presents Once Upon a Time..in Hollywood (2019) live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1165/1797724800000
-URL:https://tockify.com/sqrozzietester/detail/1165/1797724800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261220_2319870779@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261220
-SUMMARY:Mess Around @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Mess Around live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/642/1797800400000
-URL:https://tockify.com/sqrozzietester/detail/642/1797800400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261221_6867051241@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261221
-SUMMARY:Sunday Jazz: Brooke Sofferman’s Adventure Time/Dave Fox Trio @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Sunday Jazz: Brooke Sofferman’s Adventure Time/Dave Fox Trio live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/994/1797811200000
-URL:https://tockify.com/sqrozzietester/detail/994/1797811200000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261222_7056737965@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261222
-SUMMARY:TableTop Game Night @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:TableTop Game Night live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1178/1797901200000
-URL:https://tockify.com/sqrozzietester/detail/1178/1797901200000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261224_5904366603@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261224
-SUMMARY:Pub Quiz @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Pub Quiz live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/307/1798074000000
-URL:https://tockify.com/sqrozzietester/detail/307/1798074000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261227_3463604768@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261227
-SUMMARY:Slow Boat Home @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Slow Boat Home live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1142/1798405200000
-URL:https://tockify.com/sqrozzietester/detail/1142/1798405200000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261228_2263990954@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261228
-SUMMARY:Karaoke @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Karaoke live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/855/1798419600000
-URL:https://tockify.com/sqrozzietester/detail/855/1798419600000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261229_6392567668@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261229
-SUMMARY:Trivia with Ticco and Matt @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Trivia with Ticco and Matt live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/434/1798502400000
-URL:https://tockify.com/sqrozzietester/detail/434/1798502400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261230_7200925904@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261230
-SUMMARY:Hold for Pink Tax + Guests @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Hold for Pink Tax + Guests live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1250/1798592400000
-URL:https://tockify.com/sqrozzietester/detail/1250/1798592400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261231_6758293682@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261231
-SUMMARY:Pink Tax @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Pink Tax live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1254/1798678800000
-URL:https://tockify.com/sqrozzietester/detail/1254/1798678800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270102_5251370998@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270102
-SUMMARY:Zweigelt Duo @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Zweigelt Duo live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1193/1798902000000
-URL:https://tockify.com/sqrozzietester/detail/1193/1798902000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270103_2174472916@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270103
-SUMMARY:Monterey Mountain @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Monterey Mountain live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1194/1798938000000
-URL:https://tockify.com/sqrozzietester/detail/1194/1798938000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270103_5869185046@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270103
-SUMMARY:Royer’s One Man Band @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Royer’s One Man Band live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1230/1799010000000
-URL:https://tockify.com/sqrozzietester/detail/1230/1799010000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270104_9470189256@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270104
-SUMMARY:Clear Audience @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Clear Audience live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1187/1799020800000
-URL:https://tockify.com/sqrozzietester/detail/1187/1799020800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270105_5904366603@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270105
-SUMMARY:Pub Quiz @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Pub Quiz live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1184/1799109000000
-URL:https://tockify.com/sqrozzietester/detail/1184/1799109000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270107_5929746932@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270107
-SUMMARY:Rozzie Old Time Players Belgian Beer Cellar @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Rozzie Old Time Players Belgian Beer Cellar live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1239/1799280000000
-URL:https://tockify.com/sqrozzietester/detail/1239/1799280000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270107_6412913894@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270107
-SUMMARY:Rozzie Old-Time Players / Belgian Beer Cellar @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Rozzie Old-Time Players / Belgian Beer Cellar live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1201/1799280000000
-URL:https://tockify.com/sqrozzietester/detail/1201/1799280000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270108_7590027757@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270108
-SUMMARY:Singer Songwriter Night with Drew Dunphy\, Bob Uvello and Chrissy Ann @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Singer Songwriter Night with Drew Dunphy\, Bob Uvello and Chrissy Ann live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/874/1799366400000
-URL:https://tockify.com/sqrozzietester/detail/874/1799366400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270109_7620111475@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270109
-SUMMARY:Jinxland\, The Pilgrim Tape Loop Ministry and the Ruby Grove Band @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Jinxland\, The Pilgrim Tape Loop Ministry and the Ruby Grove Band live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1222/1799456400000
-URL:https://tockify.com/sqrozzietester/detail/1222/1799456400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270110_5618358688@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270110
-SUMMARY:DS Scrolls\, Highway Hosiery and Louder Than Milk @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:DS Scrolls\, Highway Hosiery and Louder Than Milk live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1242/1799542800000
-URL:https://tockify.com/sqrozzietester/detail/1242/1799542800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270110_6303730568@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270110
-SUMMARY:Sado Domestics @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Sado Domestics live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1212/1799614800000
-URL:https://tockify.com/sqrozzietester/detail/1212/1799614800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270111_2819719469@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270111
-SUMMARY:Sunday Jazz Series @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Sunday Jazz Series live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1191/1799625600000
-URL:https://tockify.com/sqrozzietester/detail/1191/1799625600000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270112_6392567668@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270112
-SUMMARY:Trivia with Ticco and Matt @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Trivia with Ticco and Matt live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/434/1799712000000
-URL:https://tockify.com/sqrozzietester/detail/434/1799712000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270114_6387234894@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270114
-SUMMARY:Jazz with Hellbender @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Jazz with Hellbender live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1182/1799888400000
-URL:https://tockify.com/sqrozzietester/detail/1182/1799888400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270115_4275296811@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270115
-SUMMARY:RFS presents Children on Men (2006) @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:RFS presents Children on Men (2006) live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1220/1799974800000
-URL:https://tockify.com/sqrozzietester/detail/1220/1799974800000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270116_7296502619@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270116
-SUMMARY:Hold for Eddie Japan @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Hold for Eddie Japan live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1233/1800061200000
-URL:https://tockify.com/sqrozzietester/detail/1233/1800061200000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270117_8721268223@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270117
-SUMMARY:Douglas Appleman and Zion Rodman and Molly Pinto Madigan @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Douglas Appleman and Zion Rodman and Molly Pinto Madigan live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1219/1800147600000
-URL:https://tockify.com/sqrozzietester/detail/1219/1800147600000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270117_2319870779@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270117
-SUMMARY:Mess Around @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Mess Around live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/642/1800219600000
-URL:https://tockify.com/sqrozzietester/detail/642/1800219600000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270118_5885578387@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270118
-SUMMARY:Karovation Residency @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Karovation Residency live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1181/1800230400000
-URL:https://tockify.com/sqrozzietester/detail/1181/1800230400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270119_5904366603@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270119
-SUMMARY:Pub Quiz @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Pub Quiz live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1184/1800318600000
-URL:https://tockify.com/sqrozzietester/detail/1184/1800318600000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270121_6790789585@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270121
-SUMMARY:Poetry Reading + Open Mic @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Poetry Reading + Open Mic live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1227/1800493200000
-URL:https://tockify.com/sqrozzietester/detail/1227/1800493200000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270122_4660078878@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270122
-SUMMARY:Roslindale Comedy @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Roslindale Comedy live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/702/1800576000000
-URL:https://tockify.com/sqrozzietester/detail/702/1800576000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270123_7791391695@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270123
-SUMMARY:Sado-Domestics\, Emily Grogan and Frank Manzi @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Sado-Domestics\, Emily Grogan and Frank Manzi live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1213/1800666000000
-URL:https://tockify.com/sqrozzietester/detail/1213/1800666000000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270124_7034585191@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270124
-SUMMARY:Julien Kasper Trio @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Julien Kasper Trio live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1195/1800752400000
-URL:https://tockify.com/sqrozzietester/detail/1195/1800752400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270124_1065951395@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270124
-SUMMARY:Song Party with AJ @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Song Party with AJ live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1232/1800824400000
-URL:https://tockify.com/sqrozzietester/detail/1232/1800824400000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270125_1083422946@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270125
-SUMMARY:Jazz Sundays @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Jazz Sundays live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1192/1800835200000
-URL:https://tockify.com/sqrozzietester/detail/1192/1800835200000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270126_6392567668@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270126
-SUMMARY:Trivia with Ticco and Matt @ Square Root
-LOCATION:Square Root, Boston MA
-DESCRIPTION:Trivia with Ticco and Matt live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/434/1800921600000
-URL:https://tockify.com/sqrozzietester/detail/434/1800921600000
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261205_9198076195@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261205
-SUMMARY:Bob's Chili Combo @ POSTunderground
-LOCATION:POSTunderground, Boston MA
-DESCRIPTION:Bob's Chili Combo live at POSTunderground. Zero ticket broker fees. Details: https://postunderground.com/
-URL:https://postunderground.com/
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261205_5415555359@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261205
-SUMMARY:Albert Lam Sextet @ POSTunderground
-LOCATION:POSTunderground, Boston MA
-DESCRIPTION:Albert Lam Sextet live at POSTunderground. Zero ticket broker fees. Details: https://postunderground.com/
-URL:https://postunderground.com/
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261205_3484997332@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261205
-SUMMARY:KR5 @ POSTunderground
-LOCATION:POSTunderground, Boston MA
-DESCRIPTION:KR5 live at POSTunderground. Zero ticket broker fees. Details: https://postunderground.com/
-URL:https://postunderground.com/
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261208_6304856944@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261208
-SUMMARY:Pioneer Singers @ King's Chapel
-LOCATION:King's Chapel, Boston MA
-DESCRIPTION:Pioneer Singers live at King's Chapel. Zero ticket broker fees. Details: https://www.kings-chapel.org/music/tuesday-recitals
-URL:https://www.kings-chapel.org/music/tuesday-recitals
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261215_8949114444@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261215
-SUMMARY:Half-Hour Messiah @ King's Chapel
-LOCATION:King's Chapel, Boston MA
-DESCRIPTION:Half-Hour Messiah live at King's Chapel. Zero ticket broker fees. Details: https://www.kings-chapel.org/music/tuesday-recitals
-URL:https://www.kings-chapel.org/music/tuesday-recitals
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261222_5202553480@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261222
-SUMMARY:A-No-Ne Christmas @ King's Chapel
-LOCATION:King's Chapel, Boston MA
-DESCRIPTION:A-No-Ne Christmas live at King's Chapel. Zero ticket broker fees. Details: https://www.kings-chapel.org/music/tuesday-recitals
-URL:https://www.kings-chapel.org/music/tuesday-recitals
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261229_7624818328@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261229
-SUMMARY:Peter Sulski\, Viola @ King's Chapel
-LOCATION:King's Chapel, Boston MA
-DESCRIPTION:Peter Sulski\, Viola live at King's Chapel. Zero ticket broker fees. Details: https://www.kings-chapel.org/music/tuesday-recitals
-URL:https://www.kings-chapel.org/music/tuesday-recitals
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261205_5227871366@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261205
-SUMMARY:MIRACLE ON COMM AVE w/ Coffin Salesman\, Miketon & The Nightblinders\, The Old Edison @ Faces Brewing
-LOCATION:Faces Brewing, Boston MA
-DESCRIPTION:MIRACLE ON COMM AVE w/ Coffin Salesman\, Miketon & The Nightblinders\, The Old Edison live at Faces Brewing. Zero ticket broker fees. Details: https://www.facesbrewing.com/events/p/miracle
-URL:https://www.facesbrewing.com/events/p/miracle
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261206_1467494829@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261206
-SUMMARY:Michael Kane & The Morning Afters\, Perfectly Lethal\, Perpetual Stu @ Faces Brewing
-LOCATION:Faces Brewing, Boston MA
-DESCRIPTION:Michael Kane & The Morning Afters\, Perfectly Lethal\, Perpetual Stu live at Faces Brewing. Zero ticket broker fees. Details: https://www.facesbrewing.com/events/p/michaelkane
-URL:https://www.facesbrewing.com/events/p/michaelkane
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261224_1614229531@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261224
-SUMMARY:The AUX\, Gia Greene\, Eggy Benedict\, Kevin King @ Faces Brewing
-LOCATION:Faces Brewing, Boston MA
-DESCRIPTION:The AUX\, Gia Greene\, Eggy Benedict\, Kevin King live at Faces Brewing. Zero ticket broker fees. Details: https://www.facesbrewing.com/events/p/theaux
-URL:https://www.facesbrewing.com/events/p/theaux
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261203_1661385209@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261203
-SUMMARY:GBH Amplifies with Jimmy Hills: Dart Adams on Black Culture @ GBH Studio at the Boston Public Library
-LOCATION:GBH Studio at the Boston Public Library, Boston MA
-DESCRIPTION:GBH Amplifies with Jimmy Hills: Dart Adams on Black Culture live at GBH Studio at the Boston Public Library. Zero ticket broker fees. Details: https://www.wgbh.org/events/gbh-amplifies-with-jimmy-hills-december-2026
-URL:https://www.wgbh.org/events/gbh-amplifies-with-jimmy-hills-december-2026
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261203_2917666772@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261203
-SUMMARY:GBH News Presents Countdown: Cannabis in the Commonwealth @ GBH Studios
-LOCATION:GBH Studios, Boston MA
-DESCRIPTION:GBH News Presents Countdown: Cannabis in the Commonwealth live at GBH Studios. Zero ticket broker fees. Details: https://www.wgbh.org/events/ten-years-later-marijuana-legalization-in-massachusetts
-URL:https://www.wgbh.org/events/ten-years-later-marijuana-legalization-in-massachusetts
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261207_3276925248@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261207
-SUMMARY:Monday Meet Up with GBH Kids & Education - December 7th @ GBH Studio at the Boston Public Library
-LOCATION:GBH Studio at the Boston Public Library, Boston MA
-DESCRIPTION:Monday Meet Up with GBH Kids & Education - December 7th live at GBH Studio at the Boston Public Library. Zero ticket broker fees. Details: https://www.wgbh.org/events/monday-meet-up-with-gbh-kids-education-december-7th
-URL:https://www.wgbh.org/events/monday-meet-up-with-gbh-kids-education-december-7th
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261208_8832020889@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261208
-SUMMARY:Beyond the Page: Annie Hartnett’s "The Road to Tender Hearts" @ GBH Studios
-LOCATION:GBH Studios, Boston MA
-DESCRIPTION:Beyond the Page: Annie Hartnett’s "The Road to Tender Hearts" live at GBH Studios. Zero ticket broker fees. Details: https://www.wgbh.org/events/beyond-the-page-annie-hartnetts-the-road-to-tender-hearts
-URL:https://www.wgbh.org/events/beyond-the-page-annie-hartnetts-the-road-to-tender-hearts
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261210_2665671717@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261210
-SUMMARY:GBH AMPLIFIES WITH RON MITCHELL - DECEMBER 2026 @ GBH Studio at the Boston Public Library
-LOCATION:GBH Studio at the Boston Public Library, Boston MA
-DESCRIPTION:GBH AMPLIFIES WITH RON MITCHELL - DECEMBER 2026 live at GBH Studio at the Boston Public Library. Zero ticket broker fees. Details: https://www.wgbh.org/events/gbh-amplifies-with-ron-mitchell-december-2026
-URL:https://www.wgbh.org/events/gbh-amplifies-with-ron-mitchell-december-2026
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261210_8630491852@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261210
-SUMMARY:GBH Jazz Night with John Baboian Trio @ GBH Studios
-LOCATION:GBH Studios, Boston MA
-DESCRIPTION:GBH Jazz Night with John Baboian Trio live at GBH Studios. Zero ticket broker fees. Details: https://www.wgbh.org/events/gbh-jazz-night-with-john-baboian-trio
-URL:https://www.wgbh.org/events/gbh-jazz-night-with-john-baboian-trio
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261210_3443115531@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261210
-SUMMARY:Stories from the Stage: Holiday Heroes @ GBH Studios
-LOCATION:GBH Studios, Boston MA
-DESCRIPTION:Stories from the Stage: Holiday Heroes live at GBH Studios. Zero ticket broker fees. Details: https://www.wgbh.org/events/stories-from-the-stage-holiday-heroes
-URL:https://www.wgbh.org/events/stories-from-the-stage-holiday-heroes
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261214_1267255075@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261214
-SUMMARY:Monday Meet Up with GBH Kids & Education - December 14th @ GBH Studio at the Boston Public Library
-LOCATION:GBH Studio at the Boston Public Library, Boston MA
-DESCRIPTION:Monday Meet Up with GBH Kids & Education - December 14th live at GBH Studio at the Boston Public Library. Zero ticket broker fees. Details: https://www.wgbh.org/events/monday-meet-up-with-gbh-kids-education-december-14th
-URL:https://www.wgbh.org/events/monday-meet-up-with-gbh-kids-education-december-14th
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261217_2534118237@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20261217
-SUMMARY:GBH AMPLIFIES WITH ALBERTO VASALLO III - DECEMBER 2026 @ GBH Studio at the Boston Public Library
-LOCATION:GBH Studio at the Boston Public Library, Boston MA
-DESCRIPTION:GBH AMPLIFIES WITH ALBERTO VASALLO III - DECEMBER 2026 live at GBH Studio at the Boston Public Library. Zero ticket broker fees. Details: https://www.wgbh.org/events/gbh-amplifies-with-alberto-vasallo-iii-december-2026
-URL:https://www.wgbh.org/events/gbh-amplifies-with-alberto-vasallo-iii-december-2026
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270107_5069933844@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270107
-SUMMARY:GBH AMPLIFIES WITH JIMMY HILLS - JANUARY 2027 @ GBH Studio at the Boston Public Library
-LOCATION:GBH Studio at the Boston Public Library, Boston MA
-DESCRIPTION:GBH AMPLIFIES WITH JIMMY HILLS - JANUARY 2027 live at GBH Studio at the Boston Public Library. Zero ticket broker fees. Details: https://www.wgbh.org/events/gbh-amplifies-with-jimmy-hills-january-2027
-URL:https://www.wgbh.org/events/gbh-amplifies-with-jimmy-hills-january-2027
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270109_6147698445@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270109
-SUMMARY:OutSpoken Saturdays - January 2027 @ GBH Studio at the Boston Public Library
-LOCATION:GBH Studio at the Boston Public Library, Boston MA
-DESCRIPTION:OutSpoken Saturdays - January 2027 live at GBH Studio at the Boston Public Library. Zero ticket broker fees. Details: https://www.wgbh.org/events/outspoken-saturdays-january-2027
-URL:https://www.wgbh.org/events/outspoken-saturdays-january-2027
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270114_7304615770@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
-DTSTART;VALUE=DATE:20270114
-SUMMARY:The Battle to Breathe: Screening and Panel Discussion @ GBH Studios
-LOCATION:GBH Studios, Boston MA
-DESCRIPTION:The Battle to Breathe: Screening and Panel Discussion live at GBH Studios. Zero ticket broker fees. Details: https://www.wgbh.org/events/the-battle-to-breathe-screening-and-panel-discussion
-URL:https://www.wgbh.org/events/the-battle-to-breathe-screening-and-panel-discussion
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20261204_3596973875@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261204_4361724851@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261204
-SUMMARY:Charles Overton @ Jazz Urbane Cafe
-LOCATION:Jazz Urbane Cafe, Boston MA
-DESCRIPTION:Charles Overton live at Jazz Urbane Cafe. Zero ticket broker fees. Details: https://www.jazzurbanecafe.com/event-details/charles-overton
-URL:https://www.jazzurbanecafe.com/event-details/charles-overton
+SUMMARY:Foundry Winter Market @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Foundry Winter Market live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=fKItX3HLzZXxzk
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=fKItX3HLzZXxzk
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261205_1866026017@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261205_1118028695@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261205
-SUMMARY:BLKBOK @ Jazz Urbane Cafe
-LOCATION:Jazz Urbane Cafe, Boston MA
-DESCRIPTION:BLKBOK live at Jazz Urbane Cafe. Zero ticket broker fees. Details: https://www.jazzurbanecafe.com/event-details/blkbok
-URL:https://www.jazzurbanecafe.com/event-details/blkbok
+SUMMARY:Haven Exhibition Reception @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Haven Exhibition Reception live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=t10dMHab4QYO4p
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=t10dMHab4QYO4p
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261206_8233930546@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261205_6007989996@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261205
+SUMMARY:Sips & Scoops (cafe pop up) @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Sips & Scoops (cafe pop up) live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=6NbEALvHlxUF8X
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=6NbEALvHlxUF8X
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261205_2705745146@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261205
+SUMMARY:Improv Gym with Nova Comedy @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Improv Gym with Nova Comedy live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261205_8460003045@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261205
+SUMMARY:Hong Kong Night @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Hong Kong Night live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261206_6007989996@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261206
-SUMMARY:Brunch with Jesse Taitt @ Jazz Urbane Cafe
-LOCATION:Jazz Urbane Cafe, Boston MA
-DESCRIPTION:Brunch with Jesse Taitt live at Jazz Urbane Cafe. Zero ticket broker fees. Details: https://www.jazzurbanecafe.com/event-details/brunch-with-jesse-taitt
-URL:https://www.jazzurbanecafe.com/event-details/brunch-with-jesse-taitt
+SUMMARY:Sips & Scoops (cafe pop up) @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Sips & Scoops (cafe pop up) live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=MXSWlwV403IwFZ
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=MXSWlwV403IwFZ
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261209_5657066866@wickedbostonevents.com
-DTSTAMP:20261204T171820Z
+UID:20261206_3415906470@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261206
+SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Classical Fencing | Italian Dueling Saber & Dueling Sword live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261206_6881257352@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261206
+SUMMARY:Introduction to Stained Glass @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Stained Glass live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=CfmuaSlXbXSZis
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=CfmuaSlXbXSZis
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261206_7864112439@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261206
+SUMMARY:Introduction to Watercolor - House Portraits @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Watercolor - House Portraits live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=AaNUPedBZvcK8e
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=AaNUPedBZvcK8e
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261207_2129351547@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261207
+SUMMARY:IDOH Korean Speaking Club @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:IDOH Korean Speaking Club live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261207_8651009442@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261207
+SUMMARY:Introduction to Glass Fusing @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Glass Fusing live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=l54fzyGYJvDorY
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=l54fzyGYJvDorY
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261207_2685286374@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261207
+SUMMARY:Make Your Own Clay Altar! @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Make Your Own Clay Altar! live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=E5t8LLBzEpmtK3
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=E5t8LLBzEpmtK3
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261207_4372635994@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261207
+SUMMARY:Zumba with Darren @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Zumba with Darren live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261209_6418108030@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
 DTSTART;VALUE=DATE:20261209
-SUMMARY:Anabel Gil Díaz and Di'Jazz Quartet @ Jazz Urbane Cafe
-LOCATION:Jazz Urbane Cafe, Boston MA
-DESCRIPTION:Anabel Gil Díaz and Di'Jazz Quartet live at Jazz Urbane Cafe. Zero ticket broker fees. Details: https://www.jazzurbanecafe.com/event-details/anabel-gil-diaz-and-dijazz-quartet
-URL:https://www.jazzurbanecafe.com/event-details/anabel-gil-diaz-and-dijazz-quartet
+SUMMARY:30-Minute SKY Reset @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:30-Minute SKY Reset live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261210_1734814888@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261210
+SUMMARY:R!SK @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:R!SK live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261211_4708318466@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261211
+SUMMARY:The Magic Lab @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:The Magic Lab live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261211_3514923302@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261211
+SUMMARY:Moroccan Cooking Classes with Olive World @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Moroccan Cooking Classes with Olive World live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261212_8934288169@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261212
+SUMMARY:"Sound in Air V" @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:"Sound in Air V" live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261213_3415906470@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261213
+SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Classical Fencing | Italian Dueling Saber & Dueling Sword live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261213_4072614119@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261213
+SUMMARY:Introduction to Jewelry - Bangle Bracelets @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Jewelry - Bangle Bracelets live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=njznluwzpCD6Gl
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=njznluwzpCD6Gl
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261213_7754439491@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261213
+SUMMARY:Introduction to Holiday Embroidery! @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Holiday Embroidery! live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=bm6nSVtqaiSR8j
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=bm6nSVtqaiSR8j
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261213_6693953027@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261213
+SUMMARY:Sewing FOR KIDS! Sew Your Own Ornament @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Sewing FOR KIDS! Sew Your Own Ornament live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=U7i1Qxx32P4ntf
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=U7i1Qxx32P4ntf
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261214_3985605992@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261214
+SUMMARY:Make Your Own Reusable Gift Bag @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Make Your Own Reusable Gift Bag live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=FffdsSrNaTGrik
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=FffdsSrNaTGrik
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261214_3937275618@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261214
+SUMMARY:Introduction to Jewelry - Personalized Earrings or Ring @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Jewelry - Personalized Earrings or Ring live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=7bxCt97d0kFNWR
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=7bxCt97d0kFNWR
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261214_3698617952@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261214
+SUMMARY:Make Your Own Spatula! @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Make Your Own Spatula! live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=6jF6sApnZaptMp
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=6jF6sApnZaptMp
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261214_4372635994@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261214
+SUMMARY:Zumba with Darren @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Zumba with Darren live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261215_1217452681@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261215
+SUMMARY:Indigenous Media: A Journey Through the Past\, Present\, & Futures @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Indigenous Media: A Journey Through the Past\, Present\, & Futures live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261216_5035201872@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261216
+SUMMARY:CRA Regular Board Meeting @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:CRA Regular Board Meeting live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261217_6418108030@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261217
+SUMMARY:30-Minute SKY Reset @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:30-Minute SKY Reset live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261219_2638447162@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261219
+SUMMARY:Tarot + Astrology Workshop: Holiday Edition @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Tarot + Astrology Workshop: Holiday Edition live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261219_7659809292@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261219
+SUMMARY:Celebrate UN World Meditation Day 2026 @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Celebrate UN World Meditation Day 2026 live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261219_5829483351@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261219
+SUMMARY:10Cha Matcha House (cafe pop up) @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:10Cha Matcha House (cafe pop up) live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=b88TWUiWVrIMmA
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=b88TWUiWVrIMmA
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261220_5829483351@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261220
+SUMMARY:10Cha Matcha House (cafe pop up) @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:10Cha Matcha House (cafe pop up) live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=qv9hd3tSDhoGId
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=qv9hd3tSDhoGId
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261220_3415906470@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261220
+SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Classical Fencing | Italian Dueling Saber & Dueling Sword live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261221_8468364724@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261221
+SUMMARY:Yoga for Creativity @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Yoga for Creativity live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20261221_4372635994@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20261221
+SUMMARY:Zumba with Darren @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Zumba with Darren live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270104_2129351547@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270104
+SUMMARY:IDOH Korean Speaking Club @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:IDOH Korean Speaking Club live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270104_8468364724@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270104
+SUMMARY:Yoga for Creativity @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Yoga for Creativity live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270104_4372635994@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270104
+SUMMARY:Zumba with Darren @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Zumba with Darren live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270107_6418108030@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270107
+SUMMARY:30-Minute SKY Reset @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:30-Minute SKY Reset live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270109_2705745146@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270109
+SUMMARY:Improv Gym with Nova Comedy @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Improv Gym with Nova Comedy live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270110_3415906470@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270110
+SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Classical Fencing | Italian Dueling Saber & Dueling Sword live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270111_2129351547@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270111
+SUMMARY:IDOH Korean Speaking Club @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:IDOH Korean Speaking Club live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270111_5840888756@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270111
+SUMMARY:Make Your Own Pocket Leather Journal @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Make Your Own Pocket Leather Journal live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=iSpeZsXznAlXZj
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=iSpeZsXznAlXZj
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270111_8468364724@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270111
+SUMMARY:Yoga for Creativity @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Yoga for Creativity live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270111_4372635994@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270111
+SUMMARY:Zumba with Darren @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Zumba with Darren live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270114_6418108030@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270114
+SUMMARY:30-Minute SKY Reset @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:30-Minute SKY Reset live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270115_3514923302@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270115
+SUMMARY:Moroccan Cooking Classes with Olive World @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Moroccan Cooking Classes with Olive World live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270116_2705745146@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270116
+SUMMARY:Improv Gym with Nova Comedy @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Improv Gym with Nova Comedy live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270117_3415906470@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270117
+SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Classical Fencing | Italian Dueling Saber & Dueling Sword live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270117_5116439787@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270117
+SUMMARY:Make Your Own Tote Bag! @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Make Your Own Tote Bag! live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=UgAQxTBnWENgvQ
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=UgAQxTBnWENgvQ
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270117_2091148561@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270117
+SUMMARY:Introduction to Jewelry - Sterling Silver Band Ring @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Jewelry - Sterling Silver Band Ring live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=73TIgsNIYTWfuy
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=73TIgsNIYTWfuy
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270118_2129351547@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270118
+SUMMARY:IDOH Korean Speaking Club @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:IDOH Korean Speaking Club live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270118_2985931553@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270118
+SUMMARY:Introduction to Jewelry - ReMatched Earrings @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Jewelry - ReMatched Earrings live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=E8SESMWwmqMTfT
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=E8SESMWwmqMTfT
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270118_8468364724@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270118
+SUMMARY:Yoga for Creativity @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Yoga for Creativity live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270118_4372635994@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270118
+SUMMARY:Zumba with Darren @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Zumba with Darren live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270121_6418108030@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270121
+SUMMARY:30-Minute SKY Reset @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:30-Minute SKY Reset live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270123_2705745146@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270123
+SUMMARY:Improv Gym with Nova Comedy @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Improv Gym with Nova Comedy live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_3415906470@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Classical Fencing | Italian Dueling Saber & Dueling Sword live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_5297622796@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Collage Your Own 2027 Calendar @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Collage Your Own 2027 Calendar live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=AExaZcnCNgTR1b
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=AExaZcnCNgTR1b
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_2023647131@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Introduction to Woodworking - Upcycling Shipping Pallets @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Woodworking - Upcycling Shipping Pallets live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=cwkpZfehSII4jk
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=cwkpZfehSII4jk
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270125_2129351547@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270125
+SUMMARY:IDOH Korean Speaking Club @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:IDOH Korean Speaking Club live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270125_8651009442@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270125
+SUMMARY:Introduction to Glass Fusing @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Glass Fusing live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=HhubuusS1v4nnk
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=HhubuusS1v4nnk
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270125_8468364724@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270125
+SUMMARY:Yoga for Creativity @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Yoga for Creativity live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270125_4372635994@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270125
+SUMMARY:Zumba with Darren @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Zumba with Darren live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270128_6418108030@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270128
+SUMMARY:30-Minute SKY Reset @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:30-Minute SKY Reset live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270129_3514923302@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270129
+SUMMARY:Moroccan Cooking Classes with Olive World @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Moroccan Cooking Classes with Olive World live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130_2705745146@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:Improv Gym with Nova Comedy @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Improv Gym with Nova Comedy live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270131_3415906470@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270131
+SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Classical Fencing | Italian Dueling Saber & Dueling Sword live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270131_1168239319@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270131
+SUMMARY:Introduction to Bookmaking: Hardcovers @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Bookmaking: Hardcovers live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=28sC6UZlj6RlfY
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=28sC6UZlj6RlfY
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270131_8825928996@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270131
+SUMMARY:Introduction to Sewing - Mini Quilt @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Sewing - Mini Quilt live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=qiDxe7bvguP7Wt
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=qiDxe7bvguP7Wt
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270131_6881257352@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270131
+SUMMARY:Introduction to Stained Glass @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Introduction to Stained Glass live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=B0M7JW1nYv9m3k
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=B0M7JW1nYv9m3k
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270201_8100935676@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270201
+SUMMARY:Musical Artmaking - Wind Chimes @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Musical Artmaking - Wind Chimes live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=5pEJwzwI2sO5TQ
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=5pEJwzwI2sO5TQ
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270201_8468364724@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270201
+SUMMARY:Yoga for Creativity @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Yoga for Creativity live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270201_4372635994@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270201
+SUMMARY:Zumba with Darren @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Zumba with Darren live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270204_6418108030@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270204
+SUMMARY:30-Minute SKY Reset @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:30-Minute SKY Reset live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270206_2705745146@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270206
+SUMMARY:Improv Gym with Nova Comedy @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Improv Gym with Nova Comedy live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270207_3415906470@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270207
+SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Classical Fencing | Italian Dueling Saber & Dueling Sword live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270208_8468364724@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270208
+SUMMARY:Yoga for Creativity @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Yoga for Creativity live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270208_4372635994@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270208
+SUMMARY:Zumba with Darren @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Zumba with Darren live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270211_6418108030@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270211
+SUMMARY:30-Minute SKY Reset @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:30-Minute SKY Reset live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270213_1944297821@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270213
+SUMMARY:Foundry Festival 2027! @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Foundry Festival 2027! live at The Foundry. Zero ticket broker fees. Details: https://waldo49575.softr.app/foundry-led-details?recordId=dUuWQZWOfIY6FS
+URL:https://waldo49575.softr.app/foundry-led-details?recordId=dUuWQZWOfIY6FS
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270222_8468364724@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270222
+SUMMARY:Yoga for Creativity @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:Yoga for Creativity live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270225_6418108030@wickedbostonevents.com
+DTSTAMP:20261204T184942Z
+DTSTART;VALUE=DATE:20270225
+SUMMARY:30-Minute SKY Reset @ The Foundry
+LOCATION:The Foundry, Boston MA
+DESCRIPTION:30-Minute SKY Reset live at The Foundry. Zero ticket broker fees. Details: https://cambridgefoundry.org/events
+URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 END:VCALENDAR

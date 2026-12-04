@@ -47,6 +47,10 @@
     "checked": "2026-12-04",
     "image": ""
   },
+  "https://link.dice.fm/mf4104d267cf": {
+    "checked": "2026-12-04",
+    "image": "https://dice-media.imgix.net/attachments/2026-12-03/41d2a02a-6cc1-4a56-b69c-7842f61db64a.jpg?rect=0%2C461%2C1024%2C614&w=1300&h=630&auto=compress"
+  },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xDwTMAU": {
     "checked": "2026-12-04",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
@@ -110,6 +114,10 @@
   "https://therockwell.org/calendar/loudlands-holiday-showcase-2/": {
     "checked": "2026-12-04",
     "image": "https://therockwell.org/wp-content/uploads/2026/11/loudlands-holiday-showcase_SQUARE.png"
+  },
+  "https://therockwell.org/calendar/physical-comedy-technique-acting-clowning-shake-hands/2027-01-11/": {
+    "checked": "2026-12-04",
+    "image": "https://therockwell.org/wp-content/uploads/2026/10/Sheriden-Thomas.jpg"
   },
   "https://tickets.citywinery.com/events/a-holiday-evening-with-marc-roberge-and-jon-lamp-1qeahy": {
     "checked": "2026-12-04",
@@ -178,6 +186,10 @@
   "https://www.bostontheatrescene.com/shows-and-events/little-bear-ridge-road/": {
     "checked": "2026-12-04",
     "image": "https://images.bostontheatrescene.com/uploads/2026/05/SPKY26-27-LBRR.png"
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/runboyrun/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2025/02/runboyrun-BTS-scaled.jpg"
   },
   "https://www.bostontheatrescene.com/shows-and-events/the-extraordinary-nutcracker/": {
     "checked": "2026-12-04",
