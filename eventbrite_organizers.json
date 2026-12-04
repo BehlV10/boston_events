@@ -161,6 +161,20 @@
    "category": "family",
    "added": "2026-11-27",
    "upcoming_when_added": 4
+  },
+  {
+   "id": "817264081",
+   "name": "Formaggio Kitchen",
+   "category": "food",
+   "added": "2026-12-03",
+   "upcoming_when_added": 15
+  },
+  {
+   "id": "81308330903",
+   "name": "Pete Sacco (Museum of Modern Renaissance yoga)",
+   "category": "community",
+   "added": "2026-12-03",
+   "upcoming_when_added": 2
   }
  ],
  "excluded": [

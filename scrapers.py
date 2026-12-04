@@ -15334,6 +15334,64 @@ def scrape_distraction_brewing(url, ua):
     return events
 
 
+# The Foundry's events page embeds two Softr list blocks (Foundry-led and community-led); each
+# reads its rows from these public datasource endpoints. Field ids are looked up by name.
+_FOUNDRY_SOFTR = ("https://waldo49575.softr.app/v1/datasource/applications/1044a234-47a2-400c-967a-065f4ee27989"
+                  "/pages/c5235fc0-eefc-442c-8e31-faab3702dace/blocks/{block}/datasources/{ds}")
+_FOUNDRY_BLOCKS = (
+    ("78ff2b72-9f6c-49e2-9a38-bc62914b412a", "c199b253-107f-4a6b-a7aa-380cf21599e5",
+     "https://waldo49575.softr.app/foundry-led-details?recordId={id}"),
+    ("cab4a9c4-c4ed-4300-bf8e-9f3d5fe7b116", "62f1e110-f6ab-4a28-9c73-5c5cb24e880f", None),
+)
+
+
+def _softr_label(v):
+    return (v.get("label") if isinstance(v, dict) else v) or None
+
+
+def scrape_foundry_cambridge(url, ua):
+    """The Foundry (101 Rogers St, East Cambridge): markets, maker classes, performances and
+    community programs from both lists on its events page."""
+    now = datetime.now(timezone.utc)
+    events, seen = [], set()
+    for block, ds, detail in _FOUNDRY_BLOCKS:
+        base = _FOUNDRY_SOFTR.format(block=block, ds=ds)
+        meta = _SESSION.get(f"{base}/metadata", headers={"User-Agent": ua}, timeout=15)
+        meta.raise_for_status()
+        fid = {f.get("name"): f.get("id") for f in (meta.json().get("fields") or [])}
+        resp = _SESSION.post(f"{base}/records", json={}, headers={"User-Agent": ua}, timeout=20)
+        resp.raise_for_status()
+        for it in resp.json().get("items") or []:
+            f = it.get("fields") or {}
+            name = (f.get(fid.get("Program title")) or "").strip()
+            start = f.get(fid.get("Start"))
+            if not name or not start or is_placeholder_or_closed_event(name):
+                continue
+            try:
+                dt = datetime.fromisoformat(start.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            end = f.get(fid.get("End"))
+            try:
+                end_dt = datetime.fromisoformat(end.replace("Z", "+00:00")) if end else None
+            except ValueError:
+                end_dt = None
+            if (end_dt or dt) < now or (name.lower(), dt) in seen:
+                continue
+            seen.add((name.lower(), dt))
+            free = (_softr_label(f.get(fid.get("Free"))) or "").lower().startswith("free")
+            hint = _softr_label(f.get(fid.get("Category")) or f.get(fid.get("Foundry-led category"))) or ""
+            events.append({
+                "name": name, "date": dt.isoformat(),
+                "end": end_dt.isoformat() if end_dt and end_dt > dt else None,
+                "url": detail.format(id=it.get("id")) if detail and it.get("id") else url,
+                "venue": "The Foundry", "address": "101 Rogers St, Cambridge, MA 02142",
+                "price": "Free" if free else None,
+                "category": infer_category(f"{name} {hint}", "The Foundry", default="community"),
+            })
+    return events
+
+
 def scrape_music_on_centre(url, ua):
     """Music on Centre (West Roxbury): folk concerts, listed on the Boston Coffeehouses calendar."""
     events = scrape_tribe_rest_paged(url, ua, default_category="music", days=210, max_pages=4)
@@ -15847,6 +15905,7 @@ _ALL_VENUES = [
     # Added from the Boston Shows coverage check: venues' own calendars
     {"name": "The Substation (Roslindale)", "url": "https://thesubstation.space/events-all", "ua": UA_CHROME, "scraper": scrape_substation, "default_category": "community"},
     {"name": "Distraction Brewing", "url": "https://distractionbrewingco.com/events", "ua": UA_CHROME, "scraper": scrape_distraction_brewing, "default_category": "community"},
+    {"name": "The Foundry (Cambridge)", "url": "https://cambridgefoundry.org/events", "ua": UA_CHROME, "scraper": scrape_foundry_cambridge, "default_category": "community"},
     {"name": "Music on Centre", "url": "https://bostoncoffeehouses.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_music_on_centre, "default_category": "music"},
     {"name": "Edward M. Kennedy Institute", "url": "https://www.emkinstitute.org/events", "ua": UA_CHROME, "scraper": scrape_kennedy_institute, "default_category": "community"},
     {"name": "Dorchester Historical Society", "url": "https://www.dorchesterhistoricalsociety.org/", "ua": UA_CHROME, "scraper": scrape_dorchester_historical, "default_category": "art"},
