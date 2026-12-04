@@ -1,7 +1,23 @@
 {
+  "http://www.ticketmaster.com/event/010064F0C948977A": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://boston.broadway.com/shows/death-becomes-her/": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://charlesriverspeedway.com/event/brighton-bazaar-21/": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
   "https://do617.com/events/weekly/fri/holiday-market-at-faneuil-hall-marketplace-tickets": {
     "checked": "2026-12-01",
     "image": "https://assets0.dostuffmedia.com/uploads/aws_asset/aws_asset/35184433/c6f2ac1d-f063-4d80-bcad-c0227f028cd6.jpg"
+  },
+  "https://example.com/1": {
+    "checked": "2026-12-04",
+    "image": ""
   },
   "https://example.com/Central-Square-Flea": {
     "checked": "2026-12-01",
@@ -15,17 +31,157 @@
     "checked": "2026-12-01",
     "image": ""
   },
+  "https://example.com/alleycvt": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://example.com/house": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xDwTMAU": {
+    "checked": "2026-12-04",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEcPMAU": {
+    "checked": "2026-12-04",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
+  "https://pandemoniumbooks.com/apps/bookthatapp/calendar": {
+    "checked": "2026-12-04",
+    "image": "http://pandemoniumbooks.com/cdn/shop/files/pandemonium_logo.png?height=628&pad_color=ffffff&v=1757035274&width=1200"
+  },
+  "https://posh.vip/e/la-ultima-del-ao-1": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://posh.vip/e/matzoball-boston-xmas-eve-ages-2149-december-24-2026": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://posh.vip/e/naughty-or-nice-royale-18-21": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://posh.vip/e/strictly-piano-year-end-finale": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://seatgeek.com/boston-symphony-orchestra-tickets/orchestral/2026-12-05-10-30-am/18793715": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://seatgeek.com/gabby-bryan-tickets/comedy/2026-12-05-4-pm/18918389": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://seatgeek.com/jeff-dye-tickets/comedy/2026-12-12-6-30-pm/18666683": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://seatgeek.com/leah-rudick-tickets/comedy/2026-12-19-6-30-pm/18918427": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://seatgeek.com/priz-tickets/everett-massachusetts-memoire-boston-2026-12-19-10-pm/concert/18202149": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://tockify.com/midwaycafejp/detail/45/1797296400000": {
+    "checked": "2026-12-04",
+    "image": "https://d3fd4e4oyqldw5.cloudfront.net/59165cffdf82fe3eeae45e7c/5977dcf8df82fe3119750fbc/scaled_768.jpg"
+  },
+  "https://us.atgtickets.com/events/clifford-the-big-red-dog/emerson-colonial-theatre/tickets/C3A21720-DCDF-4407-9C03-2FC3D105E07B/": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://us.atgtickets.com/events/michael-feinstein/emerson-colonial-theatre/tickets/4A06888F-3806-4C85-BD63-17792AC9D724/": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://us.atgtickets.com/events/romeo-juliet/emerson-colonial-theatre/tickets/23B7CB7E-0562-4CBB-A717-632D19252733/": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://us.atgtickets.com/events/shoshana-bean/emerson-colonial-theatre/tickets/0BE0629C-9ECE-4AB7-BF33-062861066F4D/": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://us.atgtickets.com/events/the-wiz/emerson-colonial-theatre/tickets/3EE28534-3234-482D-9604-814EF790FCD3/": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://www.axs.com/events/1449348/shakey-graves-tickets?skin=roadrunner": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
   "https://www.bostonseaport.xyz/holidaymarket": {
     "checked": "2026-12-01",
     "image": ""
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/antigone-des-supermarches/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2026/10/Antigone-900x900-Box-Office-Image.png"
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/autocrat/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2026/10/Autocrat-Poster_900x900.png"
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/girl-crime/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2026/09/GIRL-CRIME-SQUARE-Dec.-2026-v2.png"
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/happy-birthday-wanda-june/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2022/10/BCA_logo_pink_on_yellow_16x9.png"
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/librarylion/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2025/08/900x900.jpg"
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/little-bear-ridge-road/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2026/05/SPKY26-27-LBRR.png"
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/the-extraordinary-nutcracker/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2026/10/UDC_NUT26_Square.jpg"
+  },
+  "https://www.centralsquaretheater.org/shows/arcadia-2027/": {
+    "checked": "2026-12-04",
+    "image": "https://www.centralsquaretheater.org/wp-content/uploads/2026/05/2026-arcadia-1500x550-1.jpg"
   },
   "https://www.eventbrite.com/e/seaport-holiday-stroll-tickets-2004911749012": {
     "checked": "2026-12-01",
     "image": "https://www.eventbrite.com/_next/image?url=https%3A%2F%2Fimg.evbuc.com%2Fhttps%253A%252F%252Fcdn.evbuc.com%252Fimages%252F1198096765%252F182142070573%252F1%252Foriginal.20261116-185444%3Fcrop%3Dfocalpoint%26fit%3Dcrop%26w%3D940%26auto%3Dformat%252Ccompress%26q%3D75%26sharp%3D10%26fp-x%3D0.5%26fp-y%3D0.5%26s%3D0079adde07782328faaae18654d53e81&w=940&q=75"
   },
+  "https://www.fatsoma.com/e/m2bywe7l/80s-day-disco-boston-ma": {
+    "checked": "2026-12-04",
+    "image": "https://fatsoma.imgix.net/W1siZiIsInB1YmxpYy8yMDI2LzEwLzE5LzEzLzQ3LzgvNjE2L1JhY2tNdWx0aXBhcnQyMDI2MTAxOS01OS0yOXB5M2suanBnIl1d?auto=format%2Ccompress"
+  },
   "https://www.harvardsquareholidayfair.com/": {
     "checked": "2026-12-01",
     "image": ""
+  },
+  "https://www.huntingtontheatre.org/whats-on/adia-clora-snatch-joy/": {
+    "checked": "2026-12-04",
+    "image": "https://images.huntingtontheatre.org/uploads/2026/04/Updated-AC_1080-x-1080.jpg?fit=1024%2C1024"
+  },
+  "https://www.huntingtontheatre.org/whats-on/north-by-northwest/": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://www.meetup.com/meetup-com-its-a-vibe-tribe/events/317352571/": {
+    "checked": "2026-12-04",
+    "image": "https://secure.meetupstatic.com/photos/event/e/4/4/b/600_537058443.jpeg"
+  },
+  "https://www.meetup.com/sober-curious-circle-boston-south-shore/events/317381884/": {
+    "checked": "2026-12-04",
+    "image": "https://secure.meetupstatic.com/photos/event/7/6/3/2/600_537090258.jpeg"
+  },
+  "https://www.meetup.com/the-breakfast-club-80s-music-meetup-group/events/316438020/": {
+    "checked": "2026-12-04",
+    "image": "https://secure.meetupstatic.com/photos/event/6/7/c/c/600_536006572.jpeg"
   },
   "https://www.sowaboston.com/first-fridays": {
     "checked": "2026-12-01",
@@ -42,6 +198,14 @@
   "https://www.sowaboston.com/sowa-winter-festival/": {
     "checked": "2026-12-01",
     "image": "https://www.sowaboston.com/wp-content/uploads/2022/11/winter-fest-map-thumb.jpg"
+  },
+  "https://www.ticketmaster.com/event/01006563A276705D?did=ap1": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://www.ticketmaster.com/event/123": {
+    "checked": "2026-12-04",
+    "image": ""
   },
   "https://www.unionsquaremain.org/holiday-stroll": {
     "checked": "2026-12-01",
