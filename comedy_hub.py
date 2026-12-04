@@ -249,6 +249,8 @@ PROFILES = {
         "styles": _COMEDY_STYLES, "style_title": "Style",
         "eyebrow": "Headliners &amp; Big Theater Shows (Book Ahead)", "feat_label": "featured headliners",
         "big_rooms": None, "big_tag": "Theater", "feat_price": 35, "feat_skip_style": "openmic",
+        # The listing is only the next ~60 shows (a few days); headliners tour months out.
+        "feat_days": 120, "feat_prefer_image": True,
         "search_ph": "Comics, shows, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
         "mob": "Filter Comedy Shows", "fallback_venue": "Boston Comedy Club", "more": "Load More Shows",
         "disclaimer": "*Lineups and showtimes are subject to change. Click through to confirm with the club.",
@@ -271,7 +273,7 @@ PROFILES = {
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
         # Featured row looks 60 days out (the listing stops at its first `limit` nights, ~4 weeks), and a
         # show at a small club (Middlesex, Phoenix Landing...) needs a picture and a $25+ ticket to make it.
-        "feat_days": 60, "feat_small_room_price": 25, "feat_skip_weekly": True,
+        "feat_days": 60, "feat_small_room_price": 25, "feat_skip_weekly": True, "feat_prefer_image": True,
         "search_ph": "DJs, parties, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
         "mob": "Filter DJ Nights", "fallback_venue": "Boston Club", "more": "Load More",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
@@ -302,6 +304,7 @@ PROFILES = {
         "styles": _THEATER_STYLES, "style_title": "Type",
         "eyebrow": "On Stage · Next Three Weeks", "feat_label": "featured shows",
         "big_rooms": None, "big_tag": "Stage", "feat_price": None, "feat_skip_style": None,
+        "feat_prefer_image": True,
         "search_ph": "Shows, musicals, theaters…", "venue_title": "Theater / Venue", "map_title": "Theater Map",
         "mob": "Filter Theater Shows", "fallback_venue": "Boston Theater", "more": "Load More Shows",
         "disclaimer": "*Showtimes and casting are subject to change. Click through to confirm with the box office.",
@@ -802,8 +805,22 @@ def _fmt_time(t):
 
 
 _FEAT_KEY_RE = re.compile(r"\s*(?:[|:–—(]| - | w/ | with | feat\.? | ft\.? )")
+# Featured cards missing a picture may look up the ticket page's og:image. Off by default (tests,
+# previews); server.py's site build turns it on.
+FETCH_FEATURED_IMAGES = False
 _FEAT_MAX = 50
 _FEAT_PER_ROOM = 10
+_FEAT_PER_ACT = 2   # one act touring several rooms ("Antonio Brown Comedy Show - Jan 9") gets two cards at most
+# Add-ons sold as their own listings, and non-shows that land in a hub's category
+_FEAT_ADDON_RE = re.compile(r"(?i)\b(?:add-?on|(?:personali[sz]ed )?signed (?:tour )?poster|tour experience|"
+                            r"merch(?:andise)? (?:bundle|package)|parking|vip (?:package|upgrade)|gift card|"
+                            r"meet (?:&|and) greet (?:package|upgrade)|vip m&g|pre-?show dinner|seat upgrade|"
+                            r"paint night|whiske?y tasting|wine tasting|cask curation|trivia)\b")
+
+
+def _feat_key(title):
+    """The act part of a title: "LCD Soundsystem | Live @ Brooklyn Steel" -> "lcd soundsystem"."""
+    return _FEAT_KEY_RE.split((title or "").lower(), 1)[0].strip()[:40]
 
 
 def _fold(text):
@@ -862,15 +879,16 @@ def _build_featured_cards(rows, prof=None):
     seen = {}
     if prof.get("feat_skip_weekly"):
         for r in rows:
-            k = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], _room_key(r["venue"], prof))
+            k = (_feat_key(r["title"]), _room_key(r["venue"], prof))
             seen[k] = seen.get(k, 0) + 1
     for r in rows:
-        if seen and not r["pick"] and seen.get((_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40],
-                                                 _room_key(r["venue"], prof)), 0) >= 3:
+        if seen and not r["pick"] and seen.get((_feat_key(r["title"]), _room_key(r["venue"], prof)), 0) >= 3:
             continue   # the same title 3+ times at one room is a weekly night ("ICON SATURDAY'S"), not a big show
         if r["soldout"] or (prof["feat_skip_style"] and r["style"] == prof["feat_skip_style"]):
             continue
         if prof.get("feat_skip_re") and prof["feat_skip_re"].search(r["title"]):
+            continue
+        if _FEAT_ADDON_RE.search(r["title"]):
             continue
         if prof.get("kind") == "edm" and len(_PROMO_EMOJI_RE.findall(r["title"])) >= 2:
             continue
@@ -887,22 +905,27 @@ def _build_featured_cards(rows, prof=None):
             continue   # a small club's regular night: stays in the listing, not the big-shows row
         if r["major"] or r["pick"] or pricey:
             room_pts = 5 if is_concert else (4 if is_headline else (3 if r["major"] else 0))
-            score = room_pts + (2 if r["pick"] else 0) + (1 if pricey else 0) + (1 if small_bar and r.get("image") else 0)
+            if not r.get("image") and prof.get("img_by_title"):
+                r = dict(r, image=prof["img_by_title"].get(_feat_key(r["title"]), ""))
+            score = room_pts + (2 if r["pick"] else 0) + (1 if pricey else 0) \
+                + (1 if prof.get("feat_prefer_image") and r.get("image") else 0)
             candidates.append((score, r))
     candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], x[1]["title"]))
-    grouped, order, per_venue = {}, [], {}
+    grouped, order, per_venue, per_act = {}, [], {}, {}
     for _score, r in candidates:
         # One card per act and room: "LCD Soundsystem | Live @ Brooklyn Steel" and "LCD Soundsystem w/ ..." match.
         vlow = _room_key(r["venue"], prof)
-        key = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], vlow)
+        key = (_feat_key(r["title"]), vlow)
         if key not in grouped:
             twin = next((k for k in order if k[1] == vlow and grouped[k]["date"] == r["date"] and _same_show(k[0], key[0])), None)
             if twin:
                 key = twin
         if key not in grouped:
-            if len(order) >= _FEAT_MAX or per_venue.get(vlow, 0) >= _FEAT_PER_ROOM:
+            if len(order) >= _FEAT_MAX or per_venue.get(vlow, 0) >= _FEAT_PER_ROOM \
+                    or per_act.get(key[0], 0) >= _FEAT_PER_ACT:
                 continue
             per_venue[vlow] = per_venue.get(vlow, 0) + 1
+            per_act[key[0]] = per_act.get(key[0], 0) + 1
             grouped[key] = {
                 "date": r["date"],
                 "hour": r["hour"],
@@ -921,10 +944,11 @@ def _build_featured_cards(rows, prof=None):
             grouped[key]["times"].append(slot)
     # Display the selected highlights chronologically so dates flow left-to-right.
     order.sort(key=lambda k: (grouped[k]["date"], grouped[k]["hour"], grouped[k]["title"]))
-    if prof.get("kind") == "markets":
-        try:
+    if prof.get("kind") == "markets" or prof.get("feat_prefer_image"):
+        try:   # og:image from the ticket page for cards still without one (cached in market_images.json)
             import market_images as _mi
-            _mi.fill_featured_images([grouped[k] for k in order])
+            _mi.fill_featured_images([grouped[k] for k in order],
+                                     fetch=prof.get("kind") == "markets" or bool(prof.get("feat_fetch")))
         except Exception:
             pass
     cards = []
@@ -1136,6 +1160,15 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         borough_counts[borough] = borough_counts.get(borough, 0) + 1
 
     unique_venues = sum(len(v) for v in venue_groups.values())
+    prof["feat_fetch"] = FETCH_FEATURED_IMAGES
+    if prof.get("feat_prefer_image"):
+        prof["img_by_title"] = {}
+        for e in events:
+            img = e.get("image")
+            if isinstance(img, str) and img.startswith("http"):
+                k = _feat_key(e.get("title") or e.get("name"))
+                if len(k) >= 5:   # not "y2k" or "costa" alone: too likely to be a different show
+                    prof["img_by_title"].setdefault(k, img)
     feat_rows = rows
     if prof.get("feat_days") and len(events) > limit:
         # The listing stops at `limit` nights; the featured row keeps looking for big shows further out.
