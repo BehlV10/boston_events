@@ -14490,7 +14490,8 @@ def _ra_price(cost):
 
 
 def _ra_best_promo_url(promos):
-    """Pick the primary ticketing or organizer source link from RA's promotionalLinks."""
+    """Pick the primary ticketing or organizer source link from RA's promotionalLinks; None when
+    there are only social profiles, so the event links to its ra.co page instead."""
     if not promos:
         return None
     ticket_keywords = ("dice.fm", "posh.vip", "shotgun.live", "eventbrite.com", "axs.com",
@@ -14504,10 +14505,8 @@ def _ra_best_promo_url(promos):
         u = p.get("url") or ""
         if not any(k in u.lower() for k in ("instagram.com", "facebook.com", "twitter.com", "x.com", "tiktok.com", "ra.co")):
             return u
-    for p in promos:
-        u = p.get("url") or ""
-        if "ra.co" not in u.lower():
-            return u
+    # Only social profiles left: the RA event page (times, lineup, venue reveal, tickets) beats an
+    # Instagram or Facebook profile, so let the caller fall back to it.
     return None
 
 
