@@ -59,12 +59,23 @@ class OldGuideUrlsRedirect(unittest.TestCase):
 
 
 class FeaturedGuides(unittest.TestCase):
-    def test_curated_picks_is_just_highlights(self):
-        self.assertEqual([h for h, _ in template.FEATURED_GUIDES[0][3]], ["highlights/"])
+    def test_curated_picks_are_highlights_and_things_to_do(self):
+        self.assertEqual([h for h, _ in template.FEATURED_GUIDES[0][3]], ["highlights/", "things-to-do/"])
+
+    def test_only_curated_pages_are_featured(self):
+        import comedy_hub
+        curated = set(comedy_hub.PROFILES) | {"film", "things-to-do", "summer-camps", "holiday", "markets-festivals", "kids-family"}
+        hrefs = [h.split("/")[0] for g in template.FEATURED_GUIDES for h, _ in g[3]]
+        self.assertEqual([h for h in hrefs if h not in curated], [])
+        for plain in ("jazz", "art", "talks", "food-drink", "trivia", "board-games", "fitness", "tech"):
+            self.assertNotIn(plain, hrefs)
+
+    def test_curators_picks_link_goes_to_highlights_page(self):
+        self.assertNotIn('href="#picks=1"', template.build_seo_directory_html([], []))
 
     def test_every_guide_link_is_a_page_we_build(self):
         from datetime import date
-        pages = set(template.HUBS) | {"highlights", "summer-camps"}
+        pages = set(template.HUBS) | {"highlights", "summer-camps", "things-to-do"}
         for _icon, _label, _color, links in template._featured_guides(date(2026, 12, 1)):
             for href, _text in links:
                 self.assertIn(href.split("/")[0], pages, href)
