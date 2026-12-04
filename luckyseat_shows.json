@@ -1,5 +1,12 @@
 [
   {
+    "name": "\"A Christmas Carol\"",
+    "venue": "Emerson Cutler Majestic Theater",
+    "price": 25.0,
+    "url": "https://www.luckyseat.com/shows/achristmascarol-boston-2026Dec",
+    "closes": "2026-12-15T00:00:00Z"
+  },
+  {
     "name": "Adia & Clora Snatch Joy",
     "venue": "The Huntington Theatre",
     "price": 30.0,
