@@ -112,6 +112,12 @@ class MapSourceTest(unittest.TestCase):
         self.assertIn("if (!wantGlMap()) { mapEngine = 'leaflet'; loadLeaflet(callback); return; }", self.html)
         self.assertIn("glMap.on('error', () => { if (!styled) fallBackToLeaflet(); });", self.html)
 
+    def test_light_theme_popup_is_readable(self):
+        """The vector map's popup is dark by default; on the light theme its text turns dark too,
+        so the card has to turn white with it."""
+        self.assertIn('[data-theme="light"] .gl-venue-popup .maplibregl-popup-content {\n    background: #ffffff;\n    color: var(--fg);',
+                      self.html)
+
     def test_carto_styles_follow_the_theme(self):
         self.assertIn("basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json", self.html)
         self.assertIn("basemaps.cartocdn.com/gl/positron-gl-style/style.json", self.html)
