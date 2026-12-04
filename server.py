@@ -276,6 +276,8 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         base_dir = os.path.dirname(os.path.abspath(path)) or "."
         flat_events = [e for v in (venues or []) for e in v.get("events", [])]
         hub_events = _hub_events(venues or [])
+        import comedy_hub
+        comedy_hub.FETCH_FEATURED_IMAGES = True   # featured cards without a picture look up their ticket page
         try:  # theater deals snapshot for /theater/ (keeps the last good copy when TodayTix can't be reached)
             import theater_deals
             theater_deals.refresh("boston")

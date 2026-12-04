@@ -72,12 +72,24 @@ def extract_meta_image(html, base_url=""):
     return ""
 
 
+# Boston Theatre Scene (Calderwood, Huntington) pages carry no og:image, only the show picture in the page
+_BTS_IMG_RE = re.compile(r'<img[^>]+src="(https://images\.bostontheatrescene\.com/uploads/[^"?]+)')
+
+
+def extract_page_image(html):
+    """A show picture from the page body, for sites whose pages carry no og:image (Boston Theatre Scene)."""
+    for m in _BTS_IMG_RE.finditer(html or ""):
+        if not _SKIP_IMG_RE.search(m.group(1)) and "thumbnail" not in m.group(1).lower():
+            return m.group(1)
+    return ""
+
+
 def _fetch_og_image(url):
     try:
         resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT, allow_redirects=True)
         if resp.status_code != 200:
             return ""
-        return extract_meta_image(resp.text[:120_000], base_url=resp.url or url)
+        return extract_meta_image(resp.text[:120_000], base_url=resp.url or url) or extract_page_image(resp.text[:120_000])
     except Exception:
         return ""
 
