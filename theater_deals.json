@@ -153,7 +153,7 @@
    "url": "https://www.todaytix.com/boston/shows/48228-michel-camilo-trio"
   },
   {
-   "name": "Mickey Guyton & Friends Holiday Tour - In-app Lottery",
+   "name": "Mickey Guyton & Friends Holiday Tour",
    "venue": "City Winery Boston",
    "price": 35,
    "lottery": 32,
@@ -203,7 +203,7 @@
   {
    "name": "The World Famous Funky Bunch - 90s Party Tour",
    "venue": "City Winery Boston",
-   "price": 52,
+   "price": null,
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48700-the-world-famous-funky-bunch-90s-party-tour"
@@ -241,5 +241,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-03T12:16:51+00:00"
+ "fetched_at": "2026-12-04T04:35:33+00:00"
 }
