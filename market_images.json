@@ -47,6 +47,10 @@
     "checked": "2026-12-04",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xFGjMAM": {
+    "checked": "2026-12-04",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
   "https://pandemoniumbooks.com/apps/bookthatapp/calendar": {
     "checked": "2026-12-04",
     "image": "http://pandemoniumbooks.com/cdn/shop/files/pandemonium_logo.png?height=628&pad_color=ffffff&v=1757035274&width=1200"
@@ -95,6 +99,10 @@
     "checked": "2026-12-04",
     "image": ""
   },
+  "https://us.atgtickets.com/events/mark-twain/emerson-colonial-theatre/tickets/4D780A5B-78AC-4532-8211-38A01CB3A403/": {
+    "checked": "2026-12-04",
+    "image": ""
+  },
   "https://us.atgtickets.com/events/michael-feinstein/emerson-colonial-theatre/tickets/4A06888F-3806-4C85-BD63-17792AC9D724/": {
     "checked": "2026-12-04",
     "image": ""
@@ -127,6 +135,10 @@
     "checked": "2026-12-04",
     "image": "https://images.bostontheatrescene.com/uploads/2026/10/Autocrat-Poster_900x900.png"
   },
+  "https://www.bostontheatrescene.com/shows-and-events/cartozians/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2026/03/Updated-7.15.26-TheHuntington_26-27-Season-MTC.jpg"
+  },
   "https://www.bostontheatrescene.com/shows-and-events/girl-crime/": {
     "checked": "2026-12-04",
     "image": "https://images.bostontheatrescene.com/uploads/2026/09/GIRL-CRIME-SQUARE-Dec.-2026-v2.png"
@@ -147,6 +159,10 @@
     "checked": "2026-12-04",
     "image": "https://images.bostontheatrescene.com/uploads/2026/10/UDC_NUT26_Square.jpg"
   },
+  "https://www.bostontheatrescene.com/shows-and-events/the-flood/": {
+    "checked": "2026-12-04",
+    "image": "https://images.bostontheatrescene.com/uploads/2026/07/The-Flood-1080x1080-1.jpg"
+  },
   "https://www.centralsquaretheater.org/shows/arcadia-2027/": {
     "checked": "2026-12-04",
     "image": "https://www.centralsquaretheater.org/wp-content/uploads/2026/05/2026-arcadia-1500x550-1.jpg"
@@ -166,6 +182,10 @@
   "https://www.huntingtontheatre.org/whats-on/adia-clora-snatch-joy/": {
     "checked": "2026-12-04",
     "image": "https://images.huntingtontheatre.org/uploads/2026/04/Updated-AC_1080-x-1080.jpg?fit=1024%2C1024"
+  },
+  "https://www.huntingtontheatre.org/whats-on/meet-the-cartozians/": {
+    "checked": "2026-12-04",
+    "image": "https://images.huntingtontheatre.org/uploads/2026/07/Updated-7.15.26-TheHuntington_26-27-Season-MTC.jpg?fit=1024%2C1024"
   },
   "https://www.huntingtontheatre.org/whats-on/north-by-northwest/": {
     "checked": "2026-12-04",
