@@ -3198,8 +3198,9 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 (function () {
   var listEl = document.getElementById('ch-list');
   if (!listEl) return;
-  var PAGE = 35;
-  var shownLimit = PAGE;
+  var PAGE = 35, FIRST_MAX = 500;
+  var ENDED_AFTER = parseInt(listEl.getAttribute('data-ended') || '0', 10);  // 0: started shows stay listed
+  var shownLimit = 0;            // 0 = the first page: all of the first day shown (firstPage)
   var SHOWS = null, VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
   var STYLES = [];               // [key, label, emoji] per style index
   var NOUN = listEl.getAttribute('data-noun') || 'shows';
@@ -3216,6 +3217,19 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
     var d = new Date(iso + 'T12:00:00Z');
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
+  }
+  // Today's shows that started ENDED_AFTER+ hours ago are over: they drop off instead of filling the top.
+  var nowHour = -1;
+  try {
+    nowHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' })
+      .format(new Date()), 10) % 24;
+  } catch (e) {}
+  function ended(s) { return ENDED_AFTER > 0 && s.d === today && s.tm !== 'TBA' && s.h <= nowHour - ENDED_AFTER; }
+  function firstPage(list) {
+    if (!list.length) return 0;
+    var n = 0, d0 = list[0].d;
+    for (var i = 0; i < list.length && list[i].d === d0; i++) n++;
+    return Math.min(Math.max(PAGE, n), FIRST_MAX);
   }
   var tomorrow = addDays(today, 1);
   var next7 = addDays(today, 7);
@@ -3436,7 +3450,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 
     var filtered = SHOWS.filter(function (s) {
       var v = VENUES[s.v] || {};
-      if (s.d < today) return false;
+      if (s.d < today || ended(s)) return false;
       if (availOnly && s.so) return false;
       if (freeOnly && !s.f) return false;
       if (!activeBoros.has(BORO_ORDER[s.b])) return false;
@@ -3455,6 +3469,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
       return true;
     });
 
+    if (!shownLimit) shownLimit = firstPage(filtered);
     var slice = filtered.slice(0, shownLimit);
     var where = near ? ' within ' + radiusSel.options[radiusSel.selectedIndex].text + (near.you ? ' of you' : ' of ' + near.label) : '';
     countEl.textContent = filtered.length
@@ -3488,7 +3503,7 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
     updateMap(filtered);
   }
 
-  function onChange() { shownLimit = PAGE; render(); }
+  function onChange() { shownLimit = 0; render(); }
   searchIn.addEventListener('input', onChange);
   dateSel.addEventListener('change', onChange);
   timeSel.addEventListener('change', onChange);
@@ -3526,8 +3541,13 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
   function ready(payload) {
     SHOWS = payload.shows || []; VENUES = payload.venues || []; STYLES = payload.styles || [];
     BORO_ORDER = payload.boroOrder || []; BORO_DISPLAY = payload.boroDisplay || {};
-    if (pending || today !== buildToday || !isDefault()) render();  // browsers can restore form state on Back
-    else updateMap(SHOWS.filter(function (s) { return s.d >= today && !s.so; }));
+    // Re-draw when browsers restored form state on Back, or the built page holds shows that are over by now.
+    if (pending || today !== buildToday || !isDefault() || SHOWS.some(ended)) render();
+    else {
+      var shown = SHOWS.filter(function (s) { return s.d >= today && !s.so; });
+      shownLimit = firstPage(shown);  // so "Load More" continues from the built first page
+      updateMap(shown);
+    }
   }
   var inline = document.getElementById('ch-data');
   if (inline) ready(JSON.parse(inline.textContent));
