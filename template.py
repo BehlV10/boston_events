@@ -11752,6 +11752,31 @@ def render_page(results, weather=None, luckyseat_shows=None):
   .leaflet-map.placing-pin,
   .leaflet-map.placing-pin .leaflet-interactive {{ cursor: crosshair; }}
   .drop-pin-marker {{ background: none; border: none; }}
+  /* MapLibre (vector) map */
+  .leaflet-map.gl-map {{ background: #0c0e14; }}
+  [data-theme="light"] .leaflet-map.gl-map {{ background: #f2f1ee; }}
+  .leaflet-map.placing-pin .maplibregl-canvas-container.maplibregl-interactive {{ cursor: crosshair; }}
+  .gl-drop-pin {{ z-index: 3; }}
+  .gl-venue-popup .maplibregl-popup-content {{
+    background: #151822;
+    color: #eef1f8;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-family: inherit;
+  }}
+  .gl-venue-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+  .gl-venue-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+  .gl-venue-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {{ border-top-color: #151822; }}
+  .gl-venue-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+  .gl-venue-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+  .gl-venue-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip {{ border-bottom-color: #151822; }}
+  .gl-venue-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {{ border-right-color: #151822; }}
+  .gl-venue-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {{ border-left-color: #151822; }}
+  .gl-venue-popup .maplibregl-popup-close-button {{ color: var(--muted); font-size: 18px; padding: 2px 8px; }}
+  .gl-venue-popup .maplibregl-popup-close-button:hover {{ color: #fff; background: none; }}
+  .leaflet-map.gl-map .maplibregl-ctrl-attrib {{ font-size: 10px; }}
   .drop-pin-marker span {{
     font-size: 28px;
     line-height: 1;
@@ -13933,7 +13958,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
           <div class="map-header-title">
             <span class="live-pulse"></span>
             <strong>Greater Boston Live Map</strong>
-            <span class="map-hint">· <strong id="map-venue-count">0</strong> venues with events · OpenStreetMap</span>
+            <span class="map-hint">· <strong id="map-venue-count">0</strong> venues with events</span>
           </div>
           <div class="map-header-actions">
             <button type="button" id="map-label-toggle-btn" class="map-tool-btn" title="Toggle between venue names and numbers only"><span class="chip-icon">🏷️ </span>Names: On</button>
@@ -14507,6 +14532,15 @@ def render_page(results, weather=None, luckyseat_shows=None):
     let pinCoords = null;
     let pinPlacing = false;
     let pinMarker = null;
+    // Map engine: MapLibre GL (vector, Carto styles) when the browser can draw WebGL, Leaflet otherwise.
+    let glMap = null;
+    let glPopup = null;
+    let mapEngine = null;      // 'gl' | 'leaflet', settled on first open
+    let mapVenues = [];        // venues on the map right now, for click lookups
+    const MAPLIBRE_JS = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    const MAPLIBRE_CSS = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+    const GL_STYLE_DARK = 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json';
+    const GL_STYLE_LIGHT = 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json';
 
     function nearOrigin() {{
       if (pinCoords) return {{ lat: pinCoords.lat, lng: pinCoords.lng, kind: 'pin' }};
@@ -14528,6 +14562,27 @@ def render_page(results, weather=None, luckyseat_shows=None):
     }}
 
     function drawPin() {{
+      if (glMap) {{
+        if (!pinCoords) {{
+          if (pinMarker) {{ pinMarker.remove(); pinMarker = null; }}
+          return;
+        }}
+        if (!pinMarker) {{
+          const el = document.createElement('div');
+          el.className = 'drop-pin-marker gl-drop-pin';
+          el.title = 'Your pin: drag to move it';
+          el.innerHTML = '<span>📌</span>';
+          pinMarker = new maplibregl.Marker({{ element: el, draggable: true, anchor: 'bottom' }})
+            .setLngLat([pinCoords.lng, pinCoords.lat]).addTo(glMap);
+          pinMarker.on('dragend', () => {{
+            const p = pinMarker.getLngLat();
+            placePin(p.lat, p.lng);
+          }});
+        }} else {{
+          pinMarker.setLngLat([pinCoords.lng, pinCoords.lat]);
+        }}
+        return;
+      }}
       if (!leafletMap || typeof L === 'undefined') return;
       if (!pinCoords) {{
         if (pinMarker) {{ leafletMap.removeLayer(pinMarker); pinMarker = null; }}
@@ -14911,10 +14966,182 @@ def render_page(results, weather=None, luckyseat_shows=None):
       document.head.appendChild(script);
     }}
 
+    function webglSupported() {{
+      try {{
+        const c = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      }} catch (_) {{ return false; }}
+    }}
+
+    // ?mapengine=leaflet (or #mapengine=leaflet) forces the old map, for comparison and testing.
+    function wantGlMap() {{
+      const p = new URLSearchParams(location.search || location.hash.slice(1));
+      const h = new URLSearchParams(location.hash.slice(1));
+      if (p.get('mapengine') === 'leaflet' || h.get('mapengine') === 'leaflet') return false;
+      return webglSupported();
+    }}
+
+    let mapEngineWaiters = null;
+    function loadMapEngine(callback) {{
+      if (mapEngine === 'gl' && window.maplibregl) {{ callback(); return; }}
+      if (mapEngine === 'leaflet') {{ loadLeaflet(callback); return; }}
+      if (mapEngineWaiters) {{ mapEngineWaiters.push(callback); return; }}
+      if (!wantGlMap()) {{ mapEngine = 'leaflet'; loadLeaflet(callback); return; }}
+      mapEngineWaiters = [callback];
+      const finish = (kind) => {{
+        mapEngine = kind;
+        const waiting = mapEngineWaiters;
+        mapEngineWaiters = null;
+        const run = () => waiting.forEach(f => f());
+        if (kind === 'leaflet') loadLeaflet(run); else run();
+      }};
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = MAPLIBRE_CSS;
+      document.head.appendChild(css);
+      const script = document.createElement('script');
+      script.src = MAPLIBRE_JS;
+      script.onload = () => finish(window.maplibregl ? 'gl' : 'leaflet');
+      script.onerror = () => finish('leaflet');
+      document.head.appendChild(script);
+    }}
+
+    // Leaflet zoom z shows the same area as MapLibre zoom z - 1 (512px vs 256px tiles).
+    function mapSetView(lat, lng, leafletZoom) {{
+      if (glMap) glMap.easeTo({{ center: [lng, lat], zoom: leafletZoom - 1 }});
+      else if (leafletMap) leafletMap.setView([lat, lng], leafletZoom, {{ animate: true }});
+    }}
+
+    function mapResize() {{
+      if (glMap) glMap.resize();
+      else if (leafletMap) leafletMap.invalidateSize();
+    }}
+
+    function glStyleUrl() {{
+      return document.documentElement.getAttribute('data-theme') === 'light' ? GL_STYLE_LIGHT : GL_STYLE_DARK;
+    }}
+
+    function glNamesOn() {{
+      const el = document.getElementById('leaflet-map');
+      return !(el && el.classList.contains('hide-pin-names'));
+    }}
+
+    function glVenueData() {{
+      return {{
+        type: 'FeatureCollection',
+        features: mapVenues.map((v, i) => ({{
+          type: 'Feature',
+          geometry: {{ type: 'Point', coordinates: [v.lng, v.lat] }},
+          properties: {{ i, name: shortenVenueName(v.name), count: v.events.length, color: v.color }},
+        }})),
+      }};
+    }}
+
+    function addGlLayers() {{
+      if (!glMap || glMap.getSource('venues')) return;
+      const light = glStyleUrl() === GL_STYLE_LIGHT;
+      const accent = (getComputedStyle(document.documentElement).getPropertyValue('--accent') || '').trim() || '#5d9bff';
+      const halo = light ? '#ffffff' : '#0c0e14';
+      const ink = light ? '#1b1f2a' : '#eef1f8';
+      const font = ['Montserrat Medium', 'Open Sans Semibold', 'Noto Sans Regular'];
+      const fontBold = ['Montserrat Bold', 'Open Sans Bold', 'Noto Sans Bold'];
+      glMap.addSource('venues', {{
+        type: 'geojson', data: glVenueData(),
+        cluster: true, clusterRadius: 34, clusterMaxZoom: 11,
+        clusterProperties: {{ total: ['+', ['get', 'count']] }},
+      }});
+      glMap.addLayer({{ id: 'venue-cluster-glow', type: 'circle', source: 'venues', filter: ['has', 'point_count'],
+        paint: {{ 'circle-color': accent, 'circle-opacity': 0.18, 'circle-blur': 0.6,
+                 'circle-radius': ['interpolate', ['linear'], ['get', 'total'], 5, 26, 50, 38, 300, 54] }} }});
+      glMap.addLayer({{ id: 'venue-clusters', type: 'circle', source: 'venues', filter: ['has', 'point_count'],
+        paint: {{ 'circle-color': accent, 'circle-stroke-color': halo, 'circle-stroke-width': 2,
+                 'circle-radius': ['interpolate', ['linear'], ['get', 'total'], 5, 15, 50, 22, 300, 32] }} }});
+      glMap.addLayer({{ id: 'venue-cluster-count', type: 'symbol', source: 'venues', filter: ['has', 'point_count'],
+        layout: {{ 'text-field': ['to-string', ['get', 'total']], 'text-size': 13, 'text-font': fontBold }},
+        paint: {{ 'text-color': '#0c0e14' }} }});
+      glMap.addLayer({{ id: 'venue-dots', type: 'circle', source: 'venues', filter: ['!', ['has', 'point_count']],
+        paint: {{ 'circle-color': ['get', 'color'], 'circle-stroke-color': halo, 'circle-stroke-width': 1.5,
+                 'circle-radius': ['interpolate', ['linear'], ['get', 'count'], 1, 6, 5, 9, 20, 14] }} }});
+      // Names: busier venues win when labels would overlap; the rest show as dots until you zoom in.
+      glMap.addLayer({{ id: 'venue-labels', type: 'symbol', source: 'venues', filter: ['!', ['has', 'point_count']],
+        minzoom: 11.5,
+        layout: {{ visibility: glNamesOn() ? 'visible' : 'none',
+                  'text-field': ['concat', ['get', 'name'], '  ', ['to-string', ['get', 'count']]],
+                  'text-size': 11.5, 'text-font': font, 'text-max-width': 9, 'text-padding': 1,
+                  'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9,
+                  'symbol-sort-key': ['-', 0, ['get', 'count']] }},
+        paint: {{ 'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.4 }} }});
+    }}
+
+    function applyGlLabels() {{
+      if (glMap && glMap.getLayer('venue-labels')) {{
+        glMap.setLayoutProperty('venue-labels', 'visibility', glNamesOn() ? 'visible' : 'none');
+      }}
+    }}
+
+    function openGlVenue(v) {{
+      if (!glMap || !v) return;
+      if (glPopup) glPopup.remove();
+      glPopup = new maplibregl.Popup({{ maxWidth: '300px', offset: 12, className: 'gl-venue-popup' }})
+        .setLngLat([v.lng, v.lat]).setHTML(venuePopupHtml(v)).addTo(glMap);
+      showVenuePanel(v);
+    }}
+
+    function fallBackToLeaflet() {{
+      const el = document.getElementById('leaflet-map');
+      try {{ if (glMap) glMap.remove(); }} catch (_) {{}}
+      glMap = null; glPopup = null; pinMarker = null; mapEngine = 'leaflet';
+      if (el) {{ el.classList.remove('gl-map'); el.innerHTML = ''; }}
+      loadLeaflet(() => {{ initMap(); mapResize(); updateMapMarkers(); }});
+    }}
+
+    function initGlMap(mapEl) {{
+      try {{
+        glMap = new maplibregl.Map({{
+          container: mapEl, style: glStyleUrl(), center: [-71.0750, 42.3601], zoom: 12,
+          minZoom: 9, maxZoom: 18, attributionControl: {{ compact: true }},
+        }});
+      }} catch (_) {{
+        glMap = null;
+        fallBackToLeaflet();
+        return;
+      }}
+      mapEl.classList.add('gl-map');
+      let styled = false;
+      // A style that never loads (Carto down, WebGL lost) falls back to Leaflet; later tile errors don't.
+      glMap.on('error', () => {{ if (!styled) fallBackToLeaflet(); }});
+      glMap.on('style.load', () => {{ styled = true; addGlLayers(); }});
+      glMap.addControl(new maplibregl.NavigationControl({{ visualizePitch: true }}), 'top-right');
+      glMap.on('click', (ev) => {{
+        if (pinPlacing) placePin(ev.lngLat.lat, ev.lngLat.lng);
+      }});
+      const onVenue = (ev) => {{
+        if (pinPlacing || !ev.features || !ev.features.length) return;
+        openGlVenue(mapVenues[ev.features[0].properties.i]);
+      }};
+      glMap.on('click', 'venue-dots', onVenue);
+      glMap.on('click', 'venue-labels', onVenue);
+      glMap.on('click', 'venue-clusters', async (ev) => {{
+        if (pinPlacing) return;
+        const f = ev.features[0];
+        try {{
+          const zoom = await glMap.getSource('venues').getClusterExpansionZoom(f.properties.cluster_id);
+          glMap.easeTo({{ center: f.geometry.coordinates, zoom }});
+        }} catch (_) {{}}
+      }});
+      ['venue-dots', 'venue-labels', 'venue-clusters'].forEach(id => {{
+        glMap.on('mouseenter', id, () => {{ if (!pinPlacing) glMap.getCanvas().style.cursor = 'pointer'; }});
+        glMap.on('mouseleave', id, () => {{ glMap.getCanvas().style.cursor = ''; }});
+      }});
+      drawPin();
+      if (pinCoords) glMap.jumpTo({{ center: [pinCoords.lng, pinCoords.lat], zoom: 13 }});  // a shared pin link opens on the pin
+    }}
+
     function initMap() {{
-      if (leafletMap) return;
+      if (leafletMap || glMap) return;
       const mapEl = document.getElementById('leaflet-map');
       if (!mapEl) return;
+      if (mapEngine === 'gl' && window.maplibregl) {{ initGlMap(mapEl); return; }}
 
       leafletMap = L.map(mapEl, {{
         center: [42.3601, -71.0750],
@@ -14976,10 +15203,10 @@ def render_page(results, weather=None, luckyseat_shows=None):
       if (mapWrapper) mapWrapper.style.display = mapOpen ? 'flex' : 'none';
 
       if (mapOpen) {{
-        loadLeaflet(() => {{
+        loadMapEngine(() => {{
           initMap();
-          if (leafletMap) {{
-            leafletMap.invalidateSize();
+          if (leafletMap || glMap) {{
+            mapResize();
             updateMapMarkers();
           }}
         }});
@@ -15102,8 +15329,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     }}
 
     function updateMapMarkers() {{
-      if (!leafletMap || !markersLayer) return;
-      markersLayer.clearLayers();
+      if (!glMap && (!leafletMap || !markersLayer)) return;
 
       const visibleDaySecs = daySections.filter(d => !d.classList.contains('out-of-week') && !d.classList.contains('empty'));
       const venueMap = new Map();
@@ -15134,9 +15360,11 @@ def render_page(results, weather=None, luckyseat_shows=None):
           const when = li.querySelector('.when')?.textContent.trim() || '';
           const price = li.querySelector('.price')?.textContent.trim() || '';
           const isFree = li.dataset.free === 'true';
+          const pill = li.querySelector('.cat-pill');
+          const color = (pill && pill.style.getPropertyValue('--cat-c').trim()) || '';
 
           venueMap.get(key).events.push({{
-            title, url, when, price, isFree, date: dayDate
+            title, url, when, price, isFree, date: dayDate, color
           }});
         }});
       }});
@@ -15144,6 +15372,20 @@ def render_page(results, weather=None, luckyseat_shows=None):
       const countBadge = document.getElementById('map-venue-count');
       if (countBadge) countBadge.textContent = venueMap.size;
 
+      mapVenues = Array.from(venueMap.values());
+      mapVenues.forEach(v => {{
+        const n = {{}};
+        v.events.forEach(ev => {{ if (ev.color) n[ev.color] = (n[ev.color] || 0) + 1; }});
+        const top = Object.keys(n).sort((a, b) => n[b] - n[a])[0];
+        v.color = top || '#5d9bff';
+      }});
+      if (glMap) {{
+        const src = glMap.getSource('venues');
+        if (src) src.setData(glVenueData());
+        return;
+      }}
+
+      markersLayer.clearLayers();
       venueMap.forEach(v => {{
         const count = v.events.length;
         const shortName = shortenVenueName(v.name);
@@ -15156,7 +15398,17 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
         const marker = L.marker([v.lat, v.lng], {{ icon: icon }});
 
-        let popupHtml = `<div class="map-popup">
+        const popupHtml = venuePopupHtml(v);
+        marker.bindPopup(popupHtml, {{ maxWidth: 300 }});
+        marker.on('click', () => {{
+          showVenuePanel(v);
+        }});
+        markersLayer.addLayer(marker);
+      }});
+    }}
+
+    function venuePopupHtml(v) {{
+      let popupHtml = `<div class="map-popup">
           <div class="popup-head">
             <strong>${{escapeHTML(v.name)}}</strong>
             ${{v.neighborhood ? `<span class="popup-neighborhood">📍 ${{escapeHTML(v.neighborhood)}}</span>` : ''}}
@@ -15180,12 +15432,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
           </div>
         </div>`;
 
-        marker.bindPopup(popupHtml, {{ maxWidth: 300 }});
-        marker.on('click', () => {{
-          showVenuePanel(v);
-        }});
-        markersLayer.addLayer(marker);
-      }});
+      return popupHtml;
     }}
 
     function showVenuePanel(v) {{
@@ -17142,9 +17389,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     const mapRecenterBtn = document.getElementById('map-recenter-btn');
     if (mapRecenterBtn) {{
       mapRecenterBtn.addEventListener('click', () => {{
-        if (leafletMap) {{
-          leafletMap.setView([42.3601, -71.0750], 13, {{ animate: true }});
-        }}
+        mapSetView(42.3601, -71.0750, 13);
       }});
     }}
 
@@ -17153,7 +17398,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
     function updateLabelToggleState() {{
       if (!mapLabelToggleBtn || !mapEl) return;
-      const isMobile = window.innerWidth <= 860;
+      const isMobile = window.innerWidth <= 860 && !glMap;  // the vector map keeps one setting for every screen
       if (isMobile) {{
         const namesOn = mapEl.classList.contains('show-pin-names-mobile');
         mapLabelToggleBtn.textContent = namesOn ? '🏷️ Names: On' : '🔢 Numbers Only';
@@ -17167,12 +17412,13 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
     if (mapLabelToggleBtn && mapEl) {{
       mapLabelToggleBtn.addEventListener('click', () => {{
-        const isMobile = window.innerWidth <= 860;
+        const isMobile = window.innerWidth <= 860 && !glMap;
         if (isMobile) {{
           mapEl.classList.toggle('show-pin-names-mobile');
         }} else {{
           mapEl.classList.toggle('hide-pin-names');
         }}
+        applyGlLabels();
         updateLabelToggleState();
       }});
       window.addEventListener('resize', updateLabelToggleState);
@@ -17196,10 +17442,10 @@ def render_page(results, weather=None, luckyseat_shows=None):
         const lng = parseFloat(jumpBtn.dataset.lng || (li && li.dataset.lng));
         if (isNaN(lat) || isNaN(lng)) return;
         toggleMap(true);
-        loadLeaflet(() => {{
+        loadMapEngine(() => {{
           initMap();
-          if (leafletMap) {{
-            leafletMap.setView([lat, lng], 15, {{ animate: true }});
+          if (leafletMap || glMap) {{
+            mapSetView(lat, lng, 15);
             const mapWrap = document.getElementById('map-view-wrapper');
             if (mapWrap) mapWrap.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
           }}
@@ -17924,7 +18170,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
     const validThemesAll = BASE_THEMES.concat(HOLIDAY_KEYS);
     function setTheme(t, save) {{
       const theme = validThemesAll.includes(t) ? t : 'classic';
+      const wasLight = document.documentElement.getAttribute('data-theme') === 'light';
       document.documentElement.setAttribute('data-theme', theme);
+      if (glMap && wasLight !== (theme === 'light')) glMap.setStyle(glStyleUrl(), {{ diff: false }});
       document.querySelectorAll('.theme-pill-btn').forEach(b => {{
         const isActive = (b.dataset.theme === theme);
         b.classList.toggle('active', isActive);
