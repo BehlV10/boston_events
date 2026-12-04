@@ -2153,6 +2153,8 @@ _MARKET_RE = re.compile(
     r"sip\s*(?:&|and)\s*shop|"
     r"(?:artisan|craft|crafts|holiday|christmas|vintage|antiques?|record|maker'?s?|handmade|art|artists'?|street|"
     r"(?:art\s+|grown[- ]up\s+)?book)\s+fairs?|plant\s+(?:shows?|sales?|swaps?)|small\s+business\s+saturday|shop\s+small|"
+    r"(?:pottery|ceramics?|clay|artisan|craft|crafts|makers?|studio)\s+sales?|"
+    r"(?:holiday|winter|spring|pottery|ceramics?|clay)(?:\s+\w+){0,2}\s+show\s+(?:&|and)\s+sales?|"
     r"thrift\s+(?:festival|fest|sale|market|pop[- ]?up))\b")
 # Permanent places named "market": an event held there isn't a market ("Boston Public Market
 # Tour", "Language Exchange @ Novo Marketplace"). Removed before matching, so "Holiday Pop-Up
