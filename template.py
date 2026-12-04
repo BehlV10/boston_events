@@ -1036,13 +1036,13 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
         <ul>
           <li><a href="music/">Live Music &amp; Concerts</a></li>
           <li><a href="comedy/">Stand-Up Comedy &amp; Improv</a></li>
-          <li><a href="#cat=Stage+%26+theater">Stage, Theater &amp; Musicals</a></li>
+          <li><a href="theater/">Stage, Theater &amp; Musicals</a></li>
           <li><a href="#cat=Nightlife+%26+parties">Nightlife &amp; Queer Parties</a></li>
           <li><a href="#cat=Arts+%26+culture">Arts, Galleries &amp; Museum Nights</a></li>
           <li><a href="#cat=Community">Community, Markets &amp; Gatherings</a></li>
-          <li><a href="#cat=Film">Cinema &amp; Indie Film Screenings</a></li>
+          <li><a href="film/">Cinema &amp; Indie Film Screenings</a></li>
           <li><a href="free/">Free Events in Boston</a></li>
-          <li><a href="#picks=1">Curator's Highlights &amp; Picks</a></li>
+          <li><a href="highlights/">Curator's Highlights &amp; Picks</a></li>
         </ul>
 
         <h3 style="margin-top:18px;">🎵 Music Subgenres</h3>
@@ -9418,32 +9418,22 @@ def get_seasonal_theme(dt: datetime):
 # Sidebar "Featured Guides": the site's guide pages, one per row under date and city headings.
 # Small keyword listings (jazz/, book/, ...) aren't listed here; /holiday/ shows only in season.
 FEATURED_GUIDES = [
+    # Only curated pages: the shared carousel hubs (comedy_hub PROFILES), film, the visitor's guide
+    # and the checked summer-camps list. The plain list hubs (jazz, art, talks, food-drink, trivia,
+    # board-games, fitness, tech) stay up but aren't featured until they get a carousel page.
     ("✨", "Curated picks", "#f5c35b", [
         ("highlights/", "Highlights: the best picks each day"),
+        ("things-to-do/", "Things to do in Boston this week"),
     ]),
     ("💛", "Free", "#e3b23c", [("free/", "Free events this week")]),
     ("🎵", "Music & shows", "#a78bfa", [
         ("music/", "Live music & concerts"),
-        ("jazz/", "Live jazz & blues"),
         ("theater/", "Theater, Broadway tours & musicals"),
         ("comedy/", "Stand-up, improv & open mics"),
         ("film/", "Film: showtimes, 35mm & special screenings"),
     ]),
     ("⚡", "DJ & Electronic", "#00b8d4", [("edm/", "Techno, house & club nights")]),
     ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals/", "Farmers markets, fleas & craft fairs")]),
-    ("🎨", "Art & ideas", "#e8833a", [
-        ("art/", "Exhibitions, openings & museum nights"),
-        ("talks/", "Lectures, author talks & panels"),
-    ]),
-    ("🍷", "Food, drink & games", "#d9467a", [
-        ("food-drink/", "Tastings, pop-ups & food festivals"),
-        ("trivia/", "Trivia nights"),
-        ("board-games/", "Board game nights & tabletop"),
-    ]),
-    ("🏃", "Active & fitness", "#34d399", [
-        ("fitness/", "Group runs, yoga & outdoor fitness"),
-    ]),
-    ("💻", "Tech & Startups", "#f07b2a", [("tech/", "AI meetups, biotech talks & founder events")]),
     ("🎓", "College Events", "#5d9bff", [("college/", "Campus games, concerts & talks")]),
     ("👪", "For parents", "#f27e9a", [
         ("kids-family/", "Kids & family events"),
