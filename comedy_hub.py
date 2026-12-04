@@ -11,6 +11,7 @@ Started as the ComedyRadar-inspired comedy guide; Live Music and EDM share it no
 import difflib
 import hashlib
 import json
+import os
 import re
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
@@ -336,6 +337,7 @@ PROFILES = {
         "styles": _HIGHLIGHTS_STYLES, "style_title": "Category",
         "eyebrow": "Top Editor's Picks · Upcoming", "feat_label": "top picks",
         "big_rooms": None, "big_tag": "Highlight", "feat_price": None, "feat_skip_style": None,
+        "feat_prefer_image": True,
         "search_ph": "Concerts, theater, comedy, markets…", "venue_title": "Venue", "map_title": "Highlights Map",
         "mob": "Filter Highlights", "fallback_venue": "Boston Venue", "more": "Load More Highlights",
         "disclaimer": "*Lineups, times, and ticket availability can change. Click through to confirm with the venue.",
@@ -818,6 +820,23 @@ _FEAT_ADDON_RE = re.compile(r"(?i)\b(?:add-?on|(?:personali[sz]ed )?signed (?:to
                             r"paint night|whiske?y tasting|wine tasting|cask curation|trivia)\b")
 
 
+def _load_hand_images():
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "featured_images.json"), encoding="utf-8") as f:
+            return {k: v for k, v in json.load(f).items() if not k.startswith("_") and str(v).startswith("http")}
+    except (OSError, ValueError):
+        return {}
+
+
+# Hand-entered pictures (featured_images.json) for shows whose ticket pages the build can't read
+_HAND_IMAGES = _load_hand_images()
+
+
+def _hand_image(title):
+    t = " ".join((title or "").lower().split())
+    return _HAND_IMAGES.get(t) or _HAND_IMAGES.get(_feat_key(title))
+
+
 def _feat_key(title):
     """The act part of a title: "LCD Soundsystem | Live @ Brooklyn Steel" -> "lcd soundsystem"."""
     return _FEAT_KEY_RE.split((title or "").lower(), 1)[0].strip()[:40]
@@ -905,8 +924,8 @@ def _build_featured_cards(rows, prof=None):
             continue   # a small club's regular night: stays in the listing, not the big-shows row
         if r["major"] or r["pick"] or pricey:
             room_pts = 5 if is_concert else (4 if is_headline else (3 if r["major"] else 0))
-            if not r.get("image") and prof.get("img_by_title"):
-                r = dict(r, image=prof["img_by_title"].get(_feat_key(r["title"]), ""))
+            if not r.get("image") and (prof.get("img_by_title") or _HAND_IMAGES):
+                r = dict(r, image=_hand_image(r["title"]) or (prof.get("img_by_title") or {}).get(_feat_key(r["title"]), ""))
             score = room_pts + (2 if r["pick"] else 0) + (1 if pricey else 0) \
                 + (1 if prof.get("feat_prefer_image") and r.get("image") else 0)
             candidates.append((score, r))
