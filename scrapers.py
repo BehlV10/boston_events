@@ -10400,6 +10400,320 @@ def scrape_the_clay_table_holiday_market(url, ua):
     )
 
 
+def _parse_12h_range(text):
+    """Parse a 12-hour time range like '10 AM–7 PM', '6 pm - 9 pm', or '12-8pm' -> ((h1,m1),(h2,m2))."""
+    m = re.search(
+        r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\s*[-–—to]+\s*(\d{1,2})(?::(\d{2}))?\s*(am|pm)",
+        text or "", re.I,
+    )
+    if not m:
+        return None
+    h1, m1, ap1, h2, m2, ap2 = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").lower(), int(m.group(4)), int(m.group(5) or 0), m.group(6).lower()
+    if not ap1:
+        ap1 = "am" if (ap2 == "pm" and h1 < h2 and h1 >= 8 and h1 != 12) else ap2
+    def _to24(h, ap):
+        if ap == "pm" and h != 12:
+            return h + 12
+        if ap == "am" and h == 12:
+            return 0
+        return h
+    return (_to24(h1, ap1), m1), (_to24(h2, ap2), m2)
+
+
+_MONTH_NAMES_RE = r"(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)"
+_MONTH_MAP = {
+    "january": 1, "jan": 1, "february": 2, "feb": 2, "march": 3, "mar": 3,
+    "april": 4, "apr": 4, "may": 5, "june": 6, "jun": 6, "july": 7, "jul": 7,
+    "august": 8, "aug": 8, "september": 9, "sep": 9, "sept": 9,
+    "october": 10, "oct": 10, "november": 11, "nov": 11, "december": 12, "dec": 12,
+}
+
+
+def _parse_month_date_range(text, fallback_year=None):
+    """Parse a date or date range like 'December 4-13, 2026' or 'Dec 12 & 13, 2026' -> (start_date, end_date)."""
+    # Same-month range: "December 4-13, 2026" or "December 12–13, 2026" or "December 5 & 6, 2026"
+    m = re.search(
+        rf"\b{_MONTH_NAMES_RE}\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\s*(?:[-–—]|&|and)\s*(?:{_MONTH_NAMES_RE}\.?\s+)?(\d{{1,2}})(?:st|nd|rd|th)?(?:,?\s*(\d{{4}}))?\b",
+        text or "", re.I,
+    )
+    if m:
+        mo1 = _MONTH_MAP[m.group(1).lower()]
+        d1 = int(m.group(2))
+        mo2 = _MONTH_MAP[m.group(3).lower()] if m.group(3) else mo1
+        d2 = int(m.group(4))
+        yr = int(m.group(5)) if m.group(5) else (fallback_year or datetime.now(EASTERN).year)
+        try:
+            start_d = datetime(yr, mo1, d1).date()
+            end_yr = yr + 1 if mo2 < mo1 else yr
+            end_d = datetime(end_yr, mo2, d2).date()
+            if end_d >= start_d:
+                return start_d, end_d
+        except ValueError:
+            pass
+    # Single date: "December 4, 2026"
+    m2 = re.search(rf"\b{_MONTH_NAMES_RE}\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s*(\d{{4}})\b", text or "", re.I)
+    if m2:
+        try:
+            d = datetime(int(m2.group(3)), _MONTH_MAP[m2.group(1).lower()], int(m2.group(2))).date()
+            return d, d
+        except ValueError:
+            pass
+    return None
+
+
+def scrape_mudflat(url, ua):
+    """Mudflat Studio (Somerville): biannual May & December Pottery Sales via /pottery-sales + Wix event JSON-LD."""
+    soup = fetch_soup(url, ua or UA_CHROME)
+    page_text = soup.get_text("\n", strip=True)
+
+    # Find linked /event-details/ page on /pottery-sales (if present) for JSON-LD title, image & hours
+    detail_url = None
+    for a in soup.find_all("a", href=True):
+        href = urljoin(url, a["href"])
+        if "/event-details/" in href:
+            detail_url = href
+            break
+
+    ev_name = None
+    ev_desc = "Handmade functional and sculptural ceramics by Mudflat Studio artists, faculty, and students, plus scholarship raffle."
+    ev_image = None
+    opening_start = None
+    opening_end = None
+    day_hours = {}  # date -> ((h1,m1),(h2,m2))
+
+    if detail_url:
+        try:
+            dsoup = fetch_soup(detail_url, ua or UA_CHROME)
+            for sc in dsoup.find_all("script", type="application/ld+json"):
+                try:
+                    data = json.loads(sc.string or "")
+                    items = data if isinstance(data, list) else [data]
+                    for it in items:
+                        if isinstance(it, dict) and it.get("@type") == "Event":
+                            ev_name = html.unescape(it.get("name") or "").strip() or ev_name
+                            if it.get("description"):
+                                ev_desc = html.unescape(str(it["description"])).strip()[:300]
+                            img = it.get("image")
+                            if isinstance(img, dict):
+                                ev_image = img.get("url")
+                            elif isinstance(img, str):
+                                ev_image = img
+                            if it.get("startDate"):
+                                opening_start = datetime.fromisoformat(str(it["startDate"]).replace("Z", "+00:00")).astimezone(EASTERN)
+                            if it.get("endDate"):
+                                opening_end = datetime.fromisoformat(str(it["endDate"]).replace("Z", "+00:00")).astimezone(EASTERN)
+                except Exception:
+                    pass
+            # Parse explicit "Sale Hours:" lines if present on detail page
+            dtext = dsoup.get_text("\n", strip=True)
+            yr_hint = opening_start.year if opening_start else datetime.now(EASTERN).year
+            in_hours = False
+            for line in dtext.splitlines():
+                low = line.lower()
+                if "sale hours" in low:
+                    in_hours = True
+                    continue
+                if in_hours:
+                    if any(stop in low for stop in ("open lab hours", "office hours", "first name", "location")):
+                        break
+                    dr = _parse_month_date_range(line, fallback_year=yr_hint)
+                    tr = _parse_12h_range(line)
+                    if dr and tr:
+                        cur = dr[0]
+                        while cur <= dr[1] and (cur - dr[0]).days < 15:
+                            day_hours[cur] = tr
+                            cur += timedelta(days=1)
+        except Exception:
+            pass
+
+    # Parse overall multi-day range from /pottery-sales (e.g. "December 4-13, 2026")
+    date_range = _parse_month_date_range(page_text)
+    if not ev_name:
+        if date_range and date_range[0].month in (11, 12):
+            ev_name = "Mudflat Holiday Pottery Sale"
+        elif date_range and date_range[0].month in (4, 5, 6):
+            ev_name = "Mudflat Spring Pottery Sale"
+        else:
+            ev_name = "Mudflat Pottery Sale"
+
+    events = []
+    if date_range and (date_range[1] - date_range[0]).days <= 30:
+        cur = date_range[0]
+        while cur <= date_range[1]:
+            if cur in day_hours:
+                (h1, m1), (h2, m2) = day_hours[cur]
+            elif opening_start and cur == opening_start.date():
+                h1, m1 = opening_start.hour, opening_start.minute
+                h2, m2 = (opening_end.hour, opening_end.minute) if opening_end else (21, 0)
+            elif cur.weekday() in (5, 6):  # Sat/Sun
+                (h1, m1), (h2, m2) = (10, 0), (18, 0)
+            elif cur.weekday() == 4:       # Fri
+                (h1, m1), (h2, m2) = (12, 0), (20, 0)
+            else:                          # Mon-Thu
+                (h1, m1), (h2, m2) = (12, 0), (21, 0)
+            start_dt = datetime(cur.year, cur.month, cur.day, h1, m1, tzinfo=EASTERN)
+            end_dt = datetime(cur.year, cur.month, cur.day, h2, m2, tzinfo=EASTERN)
+            ev = {
+                "name": ev_name,
+                "date": start_dt.astimezone(timezone.utc).isoformat(),
+                "end": end_dt.astimezone(timezone.utc).isoformat(),
+                "url": detail_url or url,
+                "venue": "Mudflat Studio",
+                "address": "81 Broadway, Somerville, MA 02145",
+                "price": "Free",
+                "category": "markets",
+                "description": ev_desc,
+            }
+            if ev_image:
+                ev["image"] = ev_image
+            events.append(ev)
+            cur += timedelta(days=1)
+    elif opening_start:
+        ev = {
+            "name": ev_name,
+            "date": opening_start.astimezone(timezone.utc).isoformat(),
+            "end": opening_end.astimezone(timezone.utc).isoformat() if opening_end else None,
+            "url": detail_url or url,
+            "venue": "Mudflat Studio",
+            "address": "81 Broadway, Somerville, MA 02145",
+            "price": "Free",
+            "category": "markets",
+            "description": ev_desc,
+        }
+        if ev_image:
+            ev["image"] = ev_image
+        events.append(ev)
+    return events
+
+
+def scrape_feet_of_clay(url, ua):
+    """Feet of Clay Pottery (Brookline): Holiday & seasonal Show and Sales via Tribe Events JSON-LD."""
+    soup = fetch_soup(url, ua or UA_CHROME)
+    events = []
+    for sc in soup.find_all("script", type="application/ld+json"):
+        try:
+            data = json.loads(sc.string or "")
+        except Exception:
+            continue
+        items = data if isinstance(data, list) else (data.get("@graph", [data]) if isinstance(data, dict) else [])
+        for it in items:
+            if not isinstance(it, dict) or it.get("@type") != "Event":
+                continue
+            raw_name = html.unescape(it.get("name") or "").strip()
+            if not raw_name or "station street holiday market" in raw_name.lower():
+                continue  # Station Street Studios Holiday Market has its own dedicated source
+            name = raw_name if "feet of clay" in raw_name.lower() else f"Feet of Clay {raw_name}"
+            ev_url = it.get("url") or url
+            raw_desc = BeautifulSoup(html.unescape(str(it.get("description") or "")), "html.parser").get_text(" ", strip=True)
+            desc = raw_desc[:300] if raw_desc else "Handmade ceramics and pottery show and sale by Feet of Clay resident artists in Brookline Village."
+            img = it.get("image")
+            ev_image = img.get("url") if isinstance(img, dict) else (img if isinstance(img, str) else None)
+            try:
+                start_dt = datetime.fromisoformat(str(it["startDate"]).replace("Z", "+00:00")).astimezone(EASTERN)
+                end_dt = datetime.fromisoformat(str(it["endDate"]).replace("Z", "+00:00")).astimezone(EASTERN) if it.get("endDate") else None
+            except Exception:
+                continue
+
+            cat = "markets" if is_market_or_festival(name) else "art"
+            span_days = (end_dt.date() - start_dt.date()).days + 1 if end_dt else 1
+            if 1 < span_days <= 31:
+                # Parse weekday & weekend hours from description if present
+                wkday_m = re.search(r"(?:mon(?:day)?\s*[-–—]\s*fri(?:day)?|weekdays?)\s*:?\s*([^\n.;]+)", raw_desc, re.I)
+                wkend_m = re.search(r"(?:weekends?|sat(?:urday)?\s*(?:&|and|-)\s*sun(?:day)?)\s*:?\s*([^\n.;]+)", raw_desc, re.I)
+                open_m = re.search(r"opening\s+night[^\n.;]*?(\d{1,2}(?::\d{2})?\s*(?:am|pm)?\s*[-–—]\s*\d{1,2}(?::\d{2})?\s*(?:am|pm))", raw_desc, re.I)
+                wkday_hrs = _parse_12h_range(wkday_m.group(1)) if wkday_m else ((12, 0), (20, 0))
+                wkend_hrs = _parse_12h_range(wkend_m.group(1)) if wkend_m else ((10, 0), (18, 0))
+                open_hrs = _parse_12h_range(open_m.group(1)) if open_m else ((start_dt.hour, start_dt.minute), (22, 0))
+                cur = start_dt.date()
+                while cur <= end_dt.date():
+                    if cur == start_dt.date() and open_hrs:
+                        (h1, m1), (h2, m2) = open_hrs
+                    elif cur.weekday() in (5, 6) and wkend_hrs:
+                        (h1, m1), (h2, m2) = wkend_hrs
+                    elif wkday_hrs:
+                        (h1, m1), (h2, m2) = wkday_hrs
+                    else:
+                        (h1, m1), (h2, m2) = (12, 0), (20, 0)
+                    d_start = datetime(cur.year, cur.month, cur.day, h1, m1, tzinfo=EASTERN)
+                    d_end = datetime(cur.year, cur.month, cur.day, h2, m2, tzinfo=EASTERN)
+                    ev = {
+                        "name": name,
+                        "date": d_start.astimezone(timezone.utc).isoformat(),
+                        "end": d_end.astimezone(timezone.utc).isoformat(),
+                        "url": ev_url,
+                        "venue": "Feet of Clay Pottery",
+                        "address": "21 Station St, Brookline, MA 02445",
+                        "price": "Free",
+                        "category": cat,
+                        "description": desc,
+                    }
+                    if ev_image:
+                        ev["image"] = ev_image
+                    events.append(ev)
+                    cur += timedelta(days=1)
+            else:
+                ev = {
+                    "name": name,
+                    "date": start_dt.astimezone(timezone.utc).isoformat(),
+                    "end": end_dt.astimezone(timezone.utc).isoformat() if end_dt else None,
+                    "url": ev_url,
+                    "venue": "Feet of Clay Pottery",
+                    "address": "21 Station St, Brookline, MA 02445",
+                    "price": "Free",
+                    "category": cat,
+                    "description": desc,
+                }
+                if ev_image:
+                    ev["image"] = ev_image
+                events.append(ev)
+    return events
+
+
+def scrape_brookline_arts_center(url, ua):
+    """Brookline Arts Center: upcoming events & seasonal Holiday Ceramics Sale via Cargo HTML."""
+    soup = fetch_soup(url, ua or UA_CHROME)
+    events = []
+    seen = set()
+    for block in soup.find_all("column-set"):
+        title_el = block.find("span", class_=re.compile(r"pop-up-title|exhibition-listing-title", re.I))
+        if not title_el:
+            continue
+        title = re.sub(r"\s+", " ", title_el.get_text(" ", strip=True)).strip()
+        if not title or is_placeholder_or_closed_event(title):
+            continue
+        block_text = block.get_text("\n", strip=True)
+        dr = _parse_month_date_range(block_text)
+        if not dr or (dr[1] - dr[0]).days > 14:
+            continue
+        tr = _parse_12h_range(block_text) or ((10, 0), (17, 0))
+        (h1, m1), (h2, m2) = tr
+        desc_el = block.find("span", class_=re.compile(r"body-new", re.I))
+        desc = re.sub(r"\s+", " ", desc_el.get_text(" ", strip=True)).strip()[:300] if desc_el else ""
+        # Prepend venue name if generic like "Holiday Ceramics Sale"
+        ev_name = title if "brookline arts" in title.lower() else f"Brookline Arts Center {title}"
+        cat = "markets" if is_market_or_festival(ev_name) else "art"
+        cur = dr[0]
+        while cur <= dr[1]:
+            key = (ev_name.lower(), cur.isoformat())
+            if key not in seen:
+                seen.add(key)
+                d_start = datetime(cur.year, cur.month, cur.day, h1, m1, tzinfo=EASTERN)
+                d_end = datetime(cur.year, cur.month, cur.day, h2, m2, tzinfo=EASTERN)
+                events.append({
+                    "name": ev_name,
+                    "date": d_start.astimezone(timezone.utc).isoformat(),
+                    "end": d_end.astimezone(timezone.utc).isoformat(),
+                    "url": url,
+                    "venue": "Brookline Arts Center",
+                    "address": "86 Monmouth St, Brookline, MA 02446",
+                    "price": "Free",
+                    "category": cat,
+                    "description": desc or f"{title} at Brookline Arts Center.",
+                })
+            cur += timedelta(days=1)
+    return events
+
+
 def scrape_idle_hands(url, ua):
     """Idle Hands Craft Ales (Malden): taproom events, food pop-ups, run club, craft markets via Squarespace."""
     events = []
@@ -16175,6 +16489,9 @@ _ALL_VENUES = [
     {"name": "2026 Black Business Holiday Marketplace", "url": "https://csbbnholiday2026.eventbrite.com", "ua": UA_CHROME, "scraper": scrape_black_business_holiday_marketplace, "default_category": "markets"},
     {"name": "Station Street Studios Holiday Market", "url": "https://artsbrookline.org/events/brookline-village-holiday-market/", "ua": UA_CHROME, "scraper": scrape_station_street_studios_market, "default_category": "markets"},
     {"name": "The Clay Table Holiday Market", "url": "https://theclaytable.com/holiday-market-2026", "ua": UA_CHROME, "scraper": scrape_the_clay_table_holiday_market, "default_category": "markets"},
+    {"name": "Mudflat Studio", "url": "https://www.mudflat.org/pottery-sales", "ua": UA_CHROME, "scraper": scrape_mudflat, "default_category": "markets"},
+    {"name": "Feet of Clay Pottery", "url": "https://feetofclaypottery.com/events/", "ua": UA_CHROME, "scraper": scrape_feet_of_clay, "default_category": "markets"},
+    {"name": "Brookline Arts Center", "url": "https://brooklineartscenter.org/upcoming-events", "ua": UA_CHROME, "scraper": scrape_brookline_arts_center, "default_category": "markets"},
     {"name": "Idle Hands Craft Ales", "url": "https://www.idlehandscraftales.com/events", "ua": UA_CHROME, "scraper": scrape_idle_hands, "default_category": "food"},
     {"name": "Tuck's Arcadium", "url": "https://tucksarcadium.com", "ua": UA_CHROME, "scraper": scrape_tucks_arcadium, "default_category": "gaming"},
     {"name": "Downtown Boston BID", "url": "https://www.downtownboston.org/wp-json/tribe/events/v1/events?per_page=50", "ua": UA_CHROME, "scraper": scrape_downtown_boston_bid, "default_category": "community"},
@@ -16936,6 +17253,8 @@ MARKET_FESTIVAL_RE = re.compile(
     r"lantern|lights?|moon|dragon\s+boat|harvest|heritage|cultural|music|arts?|folk|fall|autumn|winter|spring|summer|"
     r"holiday|oktober|octoberfest|sukkot|diwali|lunar\s+new\s+year|loy\s+krathong)\s*(?:fest(?:ival)?)|"
     r"festival|oktoberfest|snowport|swap\s+meet|yard\s+sale|craft\s+show|makers?\s+mart|"
+    r"(?:pottery|ceramics?|clay|artisan|craft|crafts|makers?|studio)\s+sales?|"
+    r"(?:holiday|winter|spring|pottery|ceramics?|clay)(?:\s+\w+){0,2}\s+show\s+(?:&|and)\s+sales?|"
     r"winter\s+village|holiday\s+(?:stroll|pop[- ]?up(?!\s*bar))|tree\s+lighting)\b")
 # Fairs that aren't a day out: job fairs, college fairs, resource fairs.
 NOT_MARKET_FESTIVAL_RE = re.compile(
