@@ -14672,7 +14672,8 @@ _POSH_NOT_BOSTON_RE = re.compile(
     r"\b(?:providence|pawtucket|warwick|newport|worcester|springfield|manchester|nashua|portsmouth|"
     r"hartford|new haven|portland|new york|brooklyn|ri|nh|ct|r\.i\.|n\.h\.)\b", re.I)
 # Read directly from their own Posh pages already (scrape_bsmnt, Bijou)
-_POSH_DIRECT_VENUES_RE = re.compile(r"^(?:bsmnt|bijou)\b", re.I)
+# F1fty1 is Bijou's room at 51 Stuart St: its "Fridays @51" nights come in through scrape_bijou
+_POSH_DIRECT_VENUES_RE = re.compile(r"^(?:bsmnt|bijou|f1fty1)\b", re.I)
 _POSH_VENDOR_GROUP_RE = re.compile(r"\b(?:cruises?|boat tours?|yacht|party bus|bar crawls?|pub crawls?)\b", re.I)
 
 
@@ -17252,6 +17253,7 @@ CATEGORY_STYLES = {
     "deals":     ("#c678dd", "🏷"),
     "tech":      ("#7aa2f7", "⌘"),
     "markets":   ("#f4a261", "🎪"),
+    "experiences": ("#a78bfa", "🎟"),
     "other":     ("#6b7280", "·"),
 }
 
@@ -17264,6 +17266,7 @@ CATEGORY_BUCKETS = [
     ("Play",               ["gaming", "sports", "fitness", "outdoors"]),
     ("Food & drink",       ["food"]),
     ("Markets & Festivals", ["markets"]),
+    ("Ticketed Experiences", ["experiences"]),  # opt-in: day tickets re-listed daily (is_daily_attraction)
     ("Community",          ["community", "other"]),
     ("Classes & Services", ["services"]),
     ("Kids & Family",      ["family", "kids"]),
@@ -17300,6 +17303,38 @@ NOT_MARKET_FESTIVAL_RE = re.compile(
     r"\bcall for (?:vendors|artists|makers|artisans)\b|\bvendor (?:applications?|registration|sign[- ]?ups?)\b")
 # Categories a market/festival title may replace (a jazz or film festival stays music/film).
 _MARKET_OVERRIDABLE = {"community", "other", "food", "art", "arts", "outdoors"}
+
+
+# Day tickets every source lists, re-dated daily: observation decks, building and stadium tours,
+# rides, holiday pop-up bars sold by the time slot and standing donation drives. They go in the
+# opt-in "experiences" bucket instead of reading as tonight's events (port of nyc_events#263:
+# Ticketmaster lists The Sports Museum Tour at TD Garden ~90 times a month, the Greenway's carousel
+# and Frostival ferris wheel turn up every day).
+_DAILY_ATTRACTION_RE = re.compile(
+    r"\bobservation\s+deck\b|\bobservatory\s+(?:tickets?|admission)\b|"
+    r"\b(?:stadium|arena|music\s+hall|center)\s+tours\b|\btd\s+garden\s+tours?\b|\bstadium\s+tour\s+(?:experience|ticket)|\bmuseum\s+tour\b(?=\s*$)|"
+    r"\bclassic\s+tour\s+at\b|\bvip\s+tours\b|\btour\s+experience\b|\btour\s+with\s+museum\s+(?:entry|admission)\b|"
+    r"^(?:experience\s+the\s+)?ruckus!?\s*$|\b(?:greenway|frog\s+pond|common)\s+carousel\b|\bferris\s+wheel\b|"
+    r"\bdistillery\s+at\s+the\s+greenway\b|^face\s+painting\b|"
+    r"\b(?:christmas|holiday|xmas|santa'?s?)\s+(?:pop[- ]?up\s+)?bar\b(?!\s*(?:crawl|hop|night|party|takeover))|\bpop[- ]?up\s+(?:christmas|holiday)\s+bar\b|"
+    r"\bmiracle\s+on\s+\w+\s+street\b|\bsippin'?\s+santa\b|"
+    r"\b(?:coat|clothing|toy|food|book|blood)\s+drive\b|\bgiving\s+tuesday\b|\bgive\s+the\s+gift\s+of\b",
+    re.I,
+)
+# A party or show that also collects coats/toys is still a night out.
+_DRIVE_BUT_EVENT_RE = re.compile(r"\b(?:party|concert|show|gala|night|jam|social|mixer|crawl|rave|raiser|vs\.?|game|basketball|football|hockey|match|"
+    r"giveaway|festival|fair|screening|reading|workshop|class|brunch|dinner|celebration|feat|ft|slamboree|event|networking|hangout|dance|potluck)\b", re.I)
+
+
+def is_daily_attraction(name):
+    """A day ticket or standing campaign re-listed every day, not a dated event."""
+    name = name or ""
+    m = _DAILY_ATTRACTION_RE.search(name)
+    if not m:
+        return False
+    if re.search(r"(?i)drive|giving|gift", m.group(0)) and _DRIVE_BUT_EVENT_RE.search(name):
+        return False
+    return True
 
 
 def is_market_or_festival(name):

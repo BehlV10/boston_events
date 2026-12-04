@@ -35,6 +35,7 @@ from scrapers import (
     is_deal_event,
     is_kid_family_event,
     is_market_or_festival,
+    is_daily_attraction,
     NOT_MARKET_FESTIVAL_RE,
     _MARKET_OVERRIDABLE,
 )
@@ -56,7 +57,7 @@ import hub_theme
 from newsletter import newsletter_signup_html
 
 
-DEFAULT_UNCHECKED_BUCKETS = {"Classes & Services", "Kids & Family", "Deals & Specials", "Tech & Startups"}
+DEFAULT_UNCHECKED_BUCKETS = {"Classes & Services", "Kids & Family", "Deals & Specials", "Tech & Startups", "Ticketed Experiences"}
 
 
 # Render-time recategorisation, so listings already in events.json (and sources that set their
@@ -131,6 +132,8 @@ def _books_or_talks(e, cat):
 
 def _effective_category(e):
     name = e.get("name") or ""
+    if is_daily_attraction(name):
+        return "experiences"
     if is_utility_event(name):
         # "Council on Aging Book Group" is a book group; an ESOL reading class is a class
         if not _LANGUAGE_RE.search(name) and _books_or_talks(e, "services") == "books":
@@ -1219,6 +1222,24 @@ _EDM_TITLE_EXCLUSIONS = re.compile(
     r'(?i)\b(open mic|comedy|podcast|tribute band|karaoke|jazz night|blues jam|acoustic session|open jam)\b'
 )
 
+# Socials, crawls, classes and food/art evenings that feeds file as "clubbing" because they say
+# "party". They stay on the main calendar; the EDM page is DJ and dance nights only (port of
+# nyc_events#263, plus Boston's: student-group and office parties, a capstone show, a potluck).
+_EDM_NOT_A_CLUB_NIGHT = re.compile(
+    r'(?i)\b(speed[- ]?dating|singles|mix\s*(?:&|and)\s*mingle|mixer|meetup|(?:bar|pub|club|santa|sweater)\s+crawl|'
+    r'crawl\b|tasting|raclette|cheese|cocktail\s+(?:party|evening)|art\s+and\s+cocktail|dinner\s+party|'
+    r'pottery|paint\s*(?:&|and)\s*(?:sip|vibe)|sip\s*(?:&|and)\s*paint|bingo|volunteers?|(?:clothing|clothes|holiday|book|plant)\s+swap|'
+    r'walk|end\s+of\s+year\s+party|members\s+welcome|peer\s+mentor|networking|photoshoot|capstone|potluck|silent\s+auction|'
+    r'mahjong|101)\b'
+)
+# Campus buildings, community centers, malls, museums and dance schools don't host club nights,
+# whatever the feed's category says; nor do clubs outside the area (Vice in Worcester).
+_EDM_NOT_CLUB_VENUES = re.compile(
+    r'(?i)\b(museum|shopping\s+center|mall|cheese\s+shop|caterers|building\s+[a-z]?\d+|student\s+cent(?:er|re)|'
+    r'(?:spiritual|community|lgbtqia?\+?)\s+cent(?:er|re)|dance\s+complex|goods\s+store|'
+    r'worcester|providence|springfield|manchester|nashua|portsmouth|hartford)\b'
+)
+
 _EDM_SUBGENRE_PATTERNS = [
     ('techno', '⚡ Techno', '⚡', re.compile(r'(?i)\b(techno|acid\s+techno|hard\s+techno|industrial(\s+dance|\s+techno)?|ebm\b|dark\s+techno|minimal\s+techno|infra)\b')),
     ('house', '🎛️ House', '🎛️', re.compile(r'(?i)\b(house\s+music|tech\s+house|deep\s+house|afro\s+house|acid\s+house|disco\s+house|prog(ressive)?\s+house|chicago\s+house|re:set|house\s+party)\b')),
@@ -1233,7 +1254,7 @@ def _is_edm_event(e):
     desc = (e.get("description") or "").strip()
     cat = (e.get("category") or "").lower()
 
-    if cat in ("comedy", "kids", "theater", "sports", "literature", "learning", "art", "markets & festivals"):
+    if cat in ("comedy", "kids", "theater", "sports", "literature", "learning", "art", "markets & festivals", "experiences"):
         return False
     if _EDM_NON_WORDS.search(title):
         return False
@@ -1245,6 +1266,10 @@ def _is_edm_event(e):
     if tg in ("jazz_blues", "folk_trad", "classical"):
         return False
 
+    # Feeds stamp every "clubbing" listing electronic, so only the title's own genre can vouch for
+    # a social; a dance school or campus building is never a club ("Beginner House" is a class).
+    if _EDM_NOT_CLUB_VENUES.search(v) or (tg != "electronic" and _EDM_NOT_A_CLUB_NIGHT.search(title)):
+        return False
     g = e.get("music_genre") or e.get("genre")
     if g != "electronic":
         g = infer_music_genre(title, venue=v, description=desc, category=cat)
@@ -9295,7 +9320,10 @@ def group_by_date(results):
                 # The source gave no venue (e.g. Meetup hides it from non-members), so "venue" is
                 # just the group/source name. Let dedup take the real venue from another listing.
                 entry["_venue_unknown"] = True
-            if is_utility_event(name):
+            if is_daily_attraction(name):
+                # Before the services/family/markets guesses: a day ticket re-listed every day
+                entry["category"] = "experiences"
+            elif is_utility_event(name):
                 entry["category"] = "services"
             elif is_deal_event(name):
                 entry["category"] = "deals"
