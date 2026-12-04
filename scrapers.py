@@ -450,7 +450,10 @@ _SERVICE_AD_VENUE_RE = re.compile(r"\bmassage\b(?!.*\bschool\b)|\bmed\s*spa\b|\b
 _SERVICE_AD_TITLE_RE = re.compile(
     r"\bspa (?:night|after dark|day|package|weekend)\b|\breflexology experience\b|\bstress[- ]free week\b|"
     r"\b(?:botox|filler|iv (?:drip|therapy))\b|"
-    r"\b(?:pay\s+my\s+bill|customer\s+service\s+(?:number|helpline|support)|toll\s*free\s+number)\b",
+    r"\b(?:pay\s+my\s+bill|customer\s+service\s+(?:number|helpline|support)|toll\s*free\s+number)\b|"
+    # Charter and rental ads, calls for artists or vendors (port of nyc_events#264)
+    r"\bprivate\s+charter\b|\b(?:boat|yacht)\s+(?:&\s+yacht\s+)?rentals?\b|"
+    r"\bopen\s+call\s+(?:to|for)\s+(?:artists|vendors|entries|submissions)\b|\bvendor\s+applications?\b",
     re.I,
 )
 
@@ -17335,6 +17338,71 @@ def is_daily_attraction(name):
     if re.search(r"(?i)drive|giving|gift", m.group(0)) and _DRIVE_BUT_EVENT_RE.search(name):
         return False
     return True
+
+
+# Santa visits at malls, stores and restaurants are a kids' stop, not a night out: Kids & Family
+# (opt-in). Santa runs, crawls, tournaments, parties and shows stay (port of nyc_events#264).
+_SANTA_VISIT_RE = re.compile(
+    r"\b(?:photos?|pictures?|selfies?|visit|breakfast|cookies|brunch|skate|storytime)\s+(?:with|w/)\s+(?:strolling\s+)?santa\b|"
+    r"\bsanta\s+(?:photos?|snow\s+show|brunch|breakfast)\b|\bmeet\s+santa\b|\bsanta(?:\s+claus)?\s+meet\s*(?:&|and)\s*greet\b|"
+    r"\bhere\s+comes\s+santa\b|\bdear\s+santa\b|\bsanta\s+and\s+his\s+elf\b|^sweets\s*(?:&|and)\s*santa\b", re.I)
+
+
+def is_santa_visit(name):
+    name = name or ""
+    return bool(_SANTA_VISIT_RE.search(name)) and not re.search(r"(?i)\bparty\b|\bmarket\b|\bfair\b", name)
+
+
+# Paid classes from studios and vendors that run the same session most days: Classes & Services.
+# One-off workshops (wreath making, fix-your-bike nights) keep their category.
+_PAID_CLASS_RE = re.compile(
+    r"\b(?:cocktail|sundae|ice\s+cream|wine(?:\s+tasting)?|cake(?:\s+decorating)?|mosaic\s+pottery|dumplings?|pasta|sushi)"
+    r"(?:\s*(?:&|and)\s*[\w-]+)?\s+(?:class|workshop)\b|"
+    r"^pottery\s+workshop\b|\bwheel\s+throwing\s+experience\b|"
+    r"\btasting\s+class\b|\bin-person\s+class:|\brunway\s+walking\s+class\b|\bcomp\s+card\b|\bexam\s+prep\b|"
+    r"\bcertification\s+program\b|\binfo(?:rmation)?\s+session\b", re.I)
+
+
+def is_paid_class(name):
+    return bool(_PAID_CLASS_RE.search(name or ""))
+
+
+# Tour-operator trips sold from the city ("Christmas at Castle Hill: Day Trip from Boston",
+# "Holiday Lights Trip From Boston"). A Meetup or Partiful group's own trip is a real outing.
+_COMMERCIAL_TRIP_RE = re.compile(r"\btrip\s+from\s+(?:boston|cambridge|somerville)\b", re.I)
+_TRIP_RE = re.compile(r"\btrip\b", re.I)
+
+
+def is_commercial_trip(name, source=""):
+    if re.search(r"(?i)\bmeetup\b|partiful", source or ""):
+        return False
+    return bool(_COMMERCIAL_TRIP_RE.search(name or ""))
+
+
+# A gallery show listed as a new event every day ("The Art of Everyday Things: Student Exhibit"
+# at a BPL branch, 11 days running): it belongs in "On view now", once. Openings, tours, talks
+# and group outings to a show are dated events and stay.
+_GALLERY_RUN_RE = re.compile(r"\b(?:exhibition|exhibit|on\s+display|on\s+view|run\s+of\s+show)\b", re.I)
+_GALLERY_EVENT_RE = re.compile(
+    r"\b(?:opening|reception|closing|tours?|walkthrough|walk-through|talk|lecture|party|launch|night|workshop|brunch|"
+    r"performance|celebration|events?|field\s*trip|panel|screening|preview|meetup|visit(?!\s+the\s+exhibition)|bake-?off|"
+    r"opens|preparation|vs\.?|game|match)\b", re.I)
+
+
+def is_gallery_run(name, source=""):
+    name = name or ""
+    if re.search(r"(?i)\bmeetup\b|partiful|posh", source or ""):
+        return False  # a group visiting a show on a set day
+    return bool(_GALLERY_RUN_RE.search(name)) and not _GALLERY_EVENT_RE.search(name)
+
+
+# Webinars and livestreams aren't something to go to (nyc_events#264); "In Person + Online" stays.
+_WEBINAR_TITLE_RE = re.compile(r"\bwebinar\b|\blive\s*stream", re.I)
+
+
+def is_webinar(name):
+    name = name or ""
+    return bool(_WEBINAR_TITLE_RE.search(name)) and not re.search(r"(?i)in[- ]person|hybrid|\birl\b", name)
 
 
 def is_market_or_festival(name):

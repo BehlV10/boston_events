@@ -36,6 +36,12 @@ from scrapers import (
     is_kid_family_event,
     is_market_or_festival,
     is_daily_attraction,
+    is_santa_visit,
+    is_paid_class,
+    is_commercial_trip,
+    is_gallery_run,
+    is_webinar,
+    _TRIP_RE,
     NOT_MARKET_FESTIVAL_RE,
     _MARKET_OVERRIDABLE,
 )
@@ -134,6 +140,10 @@ def _effective_category(e):
     name = e.get("name") or ""
     if is_daily_attraction(name):
         return "experiences"
+    if is_santa_visit(name):
+        return "family"
+    if is_paid_class(name):
+        return "services"
     if is_utility_event(name):
         # "Council on Aging Book Group" is a book group; an ESOL reading class is a class
         if not _LANGUAGE_RE.search(name) and _books_or_talks(e, "services") == "books":
@@ -9298,12 +9308,15 @@ def group_by_date(results):
     buckets = {}
     tba = []
     ongoing = []
+    seen_on_view = set()
     for r in results:
         for e in r["events"]:
             name = e.get("name") or ""
             if is_placeholder_or_closed_event(name) or is_standing_exhibit(e):
                 continue
             if is_service_ad(name, e.get("venue")):
+                continue
+            if is_commercial_trip(name, r["venue"]) or is_webinar(name):
                 continue
             entry = {"venue_url": r["url"], **e, "_source_venue": r["venue"]}
             # Some sources send pre-escaped text ("R&amp;B Jam"); the page escapes again on render
@@ -9323,12 +9336,24 @@ def group_by_date(results):
             if is_daily_attraction(name):
                 # Before the services/family/markets guesses: a day ticket re-listed every day
                 entry["category"] = "experiences"
+            elif is_santa_visit(name):
+                entry["category"] = "family"
+            elif is_paid_class(name):
+                entry["category"] = "services"
             elif is_utility_event(name):
                 entry["category"] = "services"
             elif is_deal_event(name):
                 entry["category"] = "deals"
             elif is_kid_family_event(name, entry.get("venue")):
                 entry["category"] = "family"
+            if is_gallery_run(name, r["venue"]):
+                # A show a feed lists every day is one "On view now" entry, not a card a day
+                k = (name.strip().lower(), (entry["venue"] or "").strip().lower())
+                if k not in seen_on_view and str(e.get("date") or "9999")[:10] >= (today - timedelta(days=1)).isoformat():
+                    seen_on_view.add(k)
+                    entry["_exhibition"] = True
+                    tba.append(entry)
+                continue
             raw = e.get("date")
             key = None
             if raw:
@@ -9346,7 +9371,8 @@ def group_by_date(results):
                 tba.append(entry)
                 continue
 
-            span_end = _detect_event_date_span(entry, key)
+            # A trip (a ski weekend) shows on the day it leaves, not every day away
+            span_end = None if _TRIP_RE.search(name) else _detect_event_date_span(entry, key)
             if span_end and key < span_end:
                 span_days = (span_end - key).days + 1
                 for i in range(span_days):
