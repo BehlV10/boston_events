@@ -14613,10 +14613,38 @@ def scrape_posh_group(url, ua, venue=None):
     return events
 
 
+_LOWER_WORDS = {"a", "an", "and", "at", "b2b", "bsmnt", "by", "for", "in", "of", "on", "the", "to", "with", "w/", "x"}
+
+
+def _case_lowercase_title(name):
+    """bsmnt posts its nights all lowercase ("j worra", "alexandr. b2b adelaide"). Capitalize
+    such names, keeping small words, "b2b" and the venue's own lowercase name."""
+    if not name or name != name.lower() or not re.search(r"[a-z]", name):
+        return name
+    words = name.split(" ")
+    return " ".join(w if (i and w in _LOWER_WORDS) or w == "bsmnt" else w[:1].upper() + w[1:]
+                    for i, w in enumerate(words))
+
+
 def scrape_bsmnt(url, ua):
     """bsmnt (W Boston basement, 100 Stuart St): house and techno, Thu–Sat. Found through Resident
-    Advisor's Boston listings; read from the Posh feed bsmntboston.com itself uses."""
-    return scrape_posh_group(url, ua, venue="bsmnt")
+    Advisor's Boston listings; read from the Posh feed bsmntboston.com itself uses. Posh refuses
+    GitHub's runners (403), so there it reads bsmnt's nights from the Mac-refreshed Posh snapshot,
+    which has the same listings."""
+    try:
+        events = scrape_posh_group(url, ua, venue="bsmnt")
+    except requests.HTTPError as err:
+        if getattr(err.response, "status_code", None) != 403:
+            raise
+        events = [e for e in scrape_posh_snapshot(None, ua, direct_venues=True)
+                  if (e["venue"] or "").lower().startswith("bsmnt")]
+        if not events:
+            raise RuntimeError("Posh refused bsmnt's feed (403) and the Posh snapshot has no bsmnt nights")
+        for e in events:
+            e["venue"], e["price"] = "bsmnt", None
+    for e in events:
+        e["name"] = _case_lowercase_title(e["name"])
+    return events
 
 
 
@@ -14641,7 +14669,7 @@ _POSH_DIRECT_VENUES_RE = re.compile(r"^(?:bsmnt|bijou)\b", re.I)
 _POSH_VENDOR_GROUP_RE = re.compile(r"\b(?:cruises?|boat tours?|yacht|party bus|bar crawls?|pub crawls?)\b", re.I)
 
 
-def scrape_posh_snapshot(url, ua, path=None):
+def scrape_posh_snapshot(url, ua, path=None, direct_venues=False):
     """Posh parties near Boston from the committed snapshot. A snapshot older than a week is an error,
     so source health shows when the Mac job has stopped."""
     with open(path or POSH_SNAPSHOT_FILE, encoding="utf-8") as fh:
@@ -14650,12 +14678,13 @@ def scrape_posh_snapshot(url, ua, path=None):
     age = datetime.now(timezone.utc) - taken
     if age > timedelta(days=POSH_SNAPSHOT_MAX_AGE_DAYS):
         raise RuntimeError(f"Posh snapshot is {age.days} days old (scripts/snapshot_posh.py hasn't run)")
-    return _posh_events_from_raw(snap.get("events") or [])
+    return _posh_events_from_raw(snap.get("events") or [], direct_venues=direct_venues)
 
 
-def _posh_events_from_raw(raw, now=None):
+def _posh_events_from_raw(raw, now=None, direct_venues=False):
     """Posh explore listings -> events. Skips listings with no real venue, out-of-area ones, venues we
-    read directly, boat-cruise/bar-crawl sellers, and keeps at most two a day per organizer.
+    read directly (only those when direct_venues), boat-cruise/bar-crawl sellers, and keeps at most two
+    a day per organizer.
     Posh's $0 usually means a free RSVP before a door cover (as at bsmnt), so it's left unpriced."""
     now = now or datetime.now(timezone.utc)
     horizon = now + timedelta(days=POSH_HORIZON_DAYS)
@@ -14674,7 +14703,7 @@ def _posh_events_from_raw(raw, now=None):
         if (e.get("timezone") or "America/New_York") != "America/New_York":
             continue
         if (_POSH_NO_PLACE_RE.search(venue) or _POSH_NOT_BOSTON_RE.search(venue)
-                or _POSH_DIRECT_VENUES_RE.search(venue) or is_placeholder_or_closed_event(name)):
+                or bool(_POSH_DIRECT_VENUES_RE.search(venue)) != direct_venues or is_placeholder_or_closed_event(name)):
             continue
         group = (e.get("groupName") or "").strip()
         if _POSH_VENDOR_GROUP_RE.search(group):

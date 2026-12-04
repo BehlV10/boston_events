@@ -55,7 +55,7 @@ class PoshGroupFeed(unittest.TestCase):
             _posh("not for other sites", soon, soon, "e", displayOnThirdPartySites=False),
             _posh("someone's birthday", soon, soon, "f", isPersonalEvent=True),
         ])
-        self.assertEqual([e["name"] for e in evs], ["public"])
+        self.assertEqual([e["name"] for e in evs], ["Public"])
 
 
 class SpyBar(unittest.TestCase):
@@ -86,6 +86,40 @@ class Registered(unittest.TestCase):
             self.assertEqual((g["venue"], g["address"]), (place, addr), venue)
         self.assertIsNone(resolve_event_geo({"venue": "", "name": "Spy Pond loop walk", "_source_venue": "Meetup Boston"}))
 
+
+
+class BsmntSnapshotFallback(unittest.TestCase):
+    """Posh answers GitHub's runners with 403, so bsmnt falls back to the Mac's Posh snapshot."""
+    def _snap(self, tmp):
+        start = (datetime.now(timezone.utc) + timedelta(days=2)).replace(microsecond=0)
+        raw = [{"url": "j-worra-6", "title": "j worra", "venueName": "bsmnt", "groupName": "bsmnt",
+                "startDate": start.isoformat(), "endDate": (start + timedelta(hours=4)).isoformat(),
+                "timezone": "America/New_York", "minTicketPrice": 0},
+               {"url": "other", "title": "Other Party", "venueName": "Royale", "groupName": "x",
+                "startDate": start.isoformat(), "timezone": "America/New_York"}]
+        path = os.path.join(tmp, "posh.json")
+        with open(path, "w") as fh:
+            import json
+            json.dump({"fetched_at": datetime.now(timezone.utc).isoformat(), "events": raw}, fh)
+        return path
+
+    def test_403_reads_bsmnt_from_snapshot(self):
+        import tempfile
+        import requests
+        with tempfile.TemporaryDirectory() as tmp, \
+                patch.object(S, "POSH_SNAPSHOT_FILE", self._snap(tmp)), \
+                patch.object(S, "scrape_posh_group",
+                             side_effect=requests.HTTPError(response=MagicMock(status_code=403))):
+            evs = S.scrape_bsmnt("https://posh.vip/api/web/v2/util/group_url/bsmntboston", "UA")
+            self.assertEqual([(e["name"], e["venue"], e["url"], e["price"]) for e in evs],
+                             [("J Worra", "bsmnt", "https://posh.vip/e/j-worra-6", None)])
+            # The area-wide Posh source still leaves bsmnt to this scraper
+            self.assertEqual([e["name"] for e in S.scrape_posh_snapshot(None, "UA")], ["Other Party"])
+
+    def test_lowercase_titles_are_capitalized(self):
+        self.assertEqual(S._case_lowercase_title("new year's eve at bsmnt with mileshigh b2b mob"),
+                         "New Year's Eve at bsmnt with Mileshigh b2b Mob")
+        self.assertEqual(S._case_lowercase_title("DJ Seinfeld"), "DJ Seinfeld")
 
 if __name__ == "__main__":
     unittest.main()
