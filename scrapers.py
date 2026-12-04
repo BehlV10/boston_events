@@ -2498,6 +2498,13 @@ _BC_NATIONALITY_CUISINE = re.compile(
 )
 
 
+# Venues whose own calendar we read, where The Boston Calendar only carries a guest-list
+# promoter's weekly repeats. bsmnt's (Google Form, 9:30 pm) still name the DJs of one April 2026
+# weekend (Shane Dougherty Thu, DMTRI Fri, Enzo is Burning Sat) every week; bsmnt's Posh feed
+# (scrape_bsmnt) has the real nights.
+_BC_SKIP_VENUE_RE = re.compile(r"^\s*bsmnt\b", re.I)
+
+
 def _bc_is_noise(name):
     if _BC_NOISE_PREFIXES.match(name) or _BC_NOISE_CONTAINS.search(name):
         return True
@@ -2542,7 +2549,7 @@ def scrape_boston_calendar(url, ua):
                 continue
             seen_urls.add(seen_key)
             venue_txt = loc_el.get_text(strip=True) if loc_el else None
-            if is_service_ad(name, venue_txt):
+            if is_service_ad(name, venue_txt) or _BC_SKIP_VENUE_RE.match(venue_txt or ""):
                 continue
             price = None
             if _BC_FREE_RE.search(name):

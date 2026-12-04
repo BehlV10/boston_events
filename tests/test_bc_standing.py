@@ -22,6 +22,8 @@ PAGE = """<ul>
   <p class="time">goes until 12/31</p></li>
 <li class="event"><h3><a href="/events/show">Real Show</a></h3>
   <p class="time">Friday, November 13, 2026 8:00p</p></li>
+<li class="event"><h3><a href="/events/dmtri">DMTRI</a></h3>
+  <p class="time">Friday, November 13, 2026 9:30p</p><p class="location">bsmnt</p></li>
 <li class="event"><h3><a href="/events/bazaar">The Arsenal Holiday Bazaar</a></h3>
   <p class="time">goes until 11/15</p><p class="location">Arsenal Yards</p></li>
 </ul>"""
@@ -49,6 +51,7 @@ class StandingRowsTest(unittest.TestCase):
         deals = {e["name"] for e in evs if e.get("category") == "deals"}
         self.assertEqual(deals, {"$1 Oysters at Viale", "Free Wine Tastings - VinoDiVino Newton"})
         self.assertNotIn("The Arsenal Holiday Bazaar", names)  # dateless "goes until": dropped too
+        # bsmnt is read from its own Posh feed; TBC's bsmnt rows are a promoter's stale weekly repeats
         self.assertEqual(names - deals, {"Real Show"})
 
 
