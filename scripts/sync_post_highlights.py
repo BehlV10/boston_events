@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Copy the picks from a Reddit roundup post into highlights.json, so the site shows the same picks.
 
-    python scripts/sync_post_highlights.py reddit/weekday_post_nov16-20.md [--year 2026] [--dry-run]
+    python scripts/sync_post_highlights.py ~/Documents/event_roundups/boston_weekend_2026-12-04.md [--events FILE] [--dry-run]
+
+generate_roundup.py runs this after it writes each Boston post, so the site's highlights match it.
+An "ALL WEEKEND" / "ALL WEEK" section's picks run every day of the edition (the days come from the
+file name, <city>_<daily|weekend|weekday>_<YYYY-MM-DD>.md; a daily post has no day heading at all),
+and the "SOLD OUT" section is skipped.
 
 Each `* **[Title](url)** @ Venue · ...` line under a `## 📅 MONDAY, NOV 16` heading becomes a
 one-day highlights.json entry (badge "Editor's Pick" unless the event already has one), with the
@@ -15,7 +20,7 @@ import os
 import re
 import sys
 import unicodedata
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, BASE_DIR)
@@ -28,6 +33,18 @@ MONTHS = {m: i for i, m in enumerate(
     ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], 1)}
 DAY_RE = re.compile(r"^##\s+\S*\s*[A-Z]+,\s+([A-Z]{3})[A-Z]*\s+(\d{1,2})\b")
 PICK_RE = re.compile(r"^\*\s+\*\*\[(.+?)\]\((\S+?)\)\*\*\s+@\s+(.+?)\s+·")
+ALL_DAYS_RE = re.compile(r"^##\s.*\bALL\s+(?:WEEKEND|WEEK)\b")
+FILE_RE = re.compile(r"(daily|weekend|weekday)_(\d{4})-(\d{2})-(\d{2})")
+EDITION_DAYS = {"daily": 1, "weekend": 3, "weekday": 4}
+
+
+def edition_days(path):
+    """The days a roundup covers, from its file name: boston_weekend_2026-12-04.md -> Fri, Sat, Sun."""
+    m = FILE_RE.search(os.path.basename(path or ""))
+    if not m:
+        return ()
+    start = date(int(m.group(2)), int(m.group(3)), int(m.group(4)))
+    return tuple(start + timedelta(days=i) for i in range(EDITION_DAYS[m.group(1)]))
 
 
 def _fold(s):
@@ -41,16 +58,34 @@ def _url_key(u):
     return u.split("?")[0].rstrip("/")
 
 
-def parse_post(text, year):
-    """[(date, title, url, venue, note), ...] in post order."""
-    picks, day, last = [], None, None
+def parse_post(text, year, default_days=()):
+    """[(date, title, url, venue, note), ...] in post order; an ALL WEEKEND pick gets the first day."""
+    return [p[:5] for p in parse_post_days(text, year, default_days)]
+
+
+def parse_post_days(text, year, default_days=()):
+    """[(date, title, url, venue, note, days), ...]: `days` is the one day, or every day of an
+    ALL WEEKEND section (or of a post with no day headings, like a daily post)."""
+    picks, last = [], None
+    days = tuple(default_days) or None
     for line in text.splitlines():
-        m = DAY_RE.match(line)
-        if m:
-            day = date(year, MONTHS[m.group(1)], int(m.group(2)))
-            continue
+        if line.startswith("## "):
+            up = line.upper()
+            m = DAY_RE.match(up)
+            if m:
+                d = date(year, MONTHS[m.group(1)], int(m.group(2)))
+                if default_days and d < default_days[0] and d.month == 1:
+                    d = d.replace(year=year + 1)   # a post that runs into January
+                days, last = (d,), None
+                continue
+            if "SOLD OUT" in up:
+                days, last = None, None
+                continue
+            if ALL_DAYS_RE.match(up):
+                days, last = (tuple(default_days) or None), None
+                continue
         m = PICK_RE.match(line)
-        if m and day:
+        if m and days:
             title = re.sub(r"^[☆★✨*\s]+", "", m.group(1)).strip()
             inline_note = ""
             last_dot = line.rfind(" · ")
@@ -58,7 +93,7 @@ def parse_post(text, year):
                 dash = line.find(" — ", last_dot + 3)
                 if dash != -1:
                     inline_note = line[dash + 3:].strip()
-            last = [day, title, m.group(2), m.group(3).strip(), inline_note]
+            last = [days[0], title, m.group(2), m.group(3).strip(), inline_note, days]
             picks.append(last)
             continue
         if last and line.startswith((" ", "\t")) and line.strip() and not last[4]:
@@ -199,17 +234,25 @@ def safe_match(day_events, cluster, e, name, venue, d):
     return {"name_contains": full, "venue_contains": venue} if venue else {"name_contains": full}
 
 
-def sync(post_text, year, highlights, by_day):
-    """Returns (new_entries, already, missing)."""
+def sync(post_text, year, highlights, by_day, default_days=()):
+    """Returns (new_entries, already, missing). An ALL WEEKEND pick is matched on the first day it's
+    listed and runs to the edition's last day; one that is already a one-day pick is extended (the
+    extended entries are counted in `already` and changed in place in `highlights`)."""
     new, already, missing = [], [], []
     taken = {h.get("id") for h in highlights}
-    for d, title, url, venue, note in parse_post(post_text, year):
-        e = find_listing(by_day.get(d, []), title, url)
+    for _first, title, url, venue, note, days in parse_post_days(post_text, year, default_days):
+        d, e = next(((x, find_listing(by_day.get(x, []), title, url)) for x in days
+                     if find_listing(by_day.get(x, []), title, url)), (days[0], None))
         if not e:
             missing.append((d, title, venue))
             continue
+        last_day = days[-1].isoformat() if len(days) > 1 else d.isoformat()
         ev = _with_time(dict(e, venue=e.get("venue") or e.get("_source_venue")))
-        if _get_event_highlight(ev, highlights + new):
+        cur = _get_event_highlight(ev, highlights + new)
+        if cur:
+            if cur.get("expires") and cur["expires"] < last_day:
+                cur["expires"] = last_day   # a one-day pick that the weekend post runs all weekend
+                cur["_extended"] = True
             already.append((d, title))
             continue
         cluster = listing_cluster(by_day.get(d, []), e, title, venue)
@@ -226,7 +269,7 @@ def sync(post_text, year, highlights, by_day):
         entry = {"id": hid, "match": match, "badge": "Editor's Pick"}
         if note:
             entry["note"] = note
-        entry.update(start_date=d.isoformat(), expires=d.isoformat(), from_post=True)
+        entry.update(start_date=d.isoformat(), expires=last_day, from_post=True)
         new.append(entry)
     return new, already, missing
 
@@ -234,20 +277,25 @@ def sync(post_text, year, highlights, by_day):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("post")
-    ap.add_argument("--year", type=int, default=datetime.now(EASTERN).year)
+    ap.add_argument("--year", type=int, default=None, help="default: from the file name, else this year")
+    ap.add_argument("--events", default=EVENTS_FILE, help="events.json to match against (default: the repo's)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
+    days = edition_days(args.post)
+    year = args.year or (days[0].year if days else datetime.now(EASTERN).year)
     with open(args.post, encoding="utf-8") as f:
         text = f.read()
     with open(HIGHLIGHTS_FILE, encoding="utf-8") as f:
         highlights = json.load(f)
-    new, already, missing = sync(text, args.year, highlights, load_events_by_day())
+    new, already, missing = sync(text, year, highlights, load_events_by_day(args.events), days)
+    extended = [h for h in highlights + new if h.pop("_extended", False)]
     for h in new:
         print(f"add   {h['start_date']}  {h['match']['name_contains']}")
-    print(f"{len(new)} added, {len(already)} already highlighted, {len(missing)} not found in events.json")
+    print(f"{len(new)} added, {len(extended)} updated, {len(already) - len(extended)} already highlighted, "
+          f"{len(missing)} not found in events.json")
     for d, t, v in missing:
         print(f"  not found: {d}  {t} @ {v}")
-    if new and not args.dry_run:
+    if (new or extended) and not args.dry_run:
         with open(HIGHLIGHTS_FILE, "w", encoding="utf-8") as f:
             json.dump(highlights + new, f, indent=2)
             f.write("\n")

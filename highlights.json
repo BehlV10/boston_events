@@ -7466,7 +7466,7 @@
     "badge": "\ud83c\udfb8 Big Show",
     "note": "Boston's own punk-cabaret duo Amanda Palmer and Brian Viglione bring their 25th-anniversary tour home to the Colonial for two nights.",
     "start_date": "2026-12-04",
-    "expires": "2026-12-05"
+    "expires": "2026-12-06"
   },
   {
     "id": "2026-12-12-urban-nutcracker",
@@ -8279,7 +8279,7 @@
     "badge": "\ud83c\udfad Comedy Pick",
     "note": "One cast member gets genuinely drunk before Romeo & Juliet; the rest of the cast has to cope.",
     "start_date": "2026-12-04",
-    "expires": "2026-12-05"
+    "expires": "2026-12-06"
   },
   {
     "id": "2026-12-04-hilary-hawke",
@@ -9906,5 +9906,128 @@
     "note": "The Boston Pops' annual holiday show at Symphony Hall: carols, a singalong and the Sleigh Ride everyone waits for.",
     "start_date": "2026-12-03",
     "expires": "2026-12-14"
+  },
+  {
+    "id": "2026-12-04-11th-annual-sowa-christmas-market",
+    "match": {
+      "name_contains": "11th annual sowa christmas market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Over 100 local makers, winter cocktails, specialty food stalls, and live music inside the historic brick Power Station.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-04-snowport-holiday-market",
+    "match": {
+      "name_contains": "snowport"
+    },
+    "badge": "Editor's Pick",
+    "note": "Open-air holiday village with 120+ small-business booths, curling lanes, hot chocolate, and festive waterfront lights.",
+    "start_date": "2026-12-04",
+    "expires": "2026-12-06",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-05-gianmarco-soresi-the-misery-loves-tour",
+    "match": {
+      "name_contains": "gianmarco soresi: the misery loves tour"
+    },
+    "badge": "Editor's Pick",
+    "note": "Razor-sharp, theatrical New York stand-up Gianmarco Soresi brings his headline tour to the Wilbur.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-05-blue-velvet",
+    "match": {
+      "name_contains": "blue velvet",
+      "venue_contains": "Brattle Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "David Lynch's haunting 1986 suburban-noir classic on the big screen (plus *The Elephant Man* earlier in the afternoon).",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-05-somerville-winter-farmers-market",
+    "match": {
+      "name_contains": "somerville winter farmers market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Stock up on local produce, fresh bread, cheeses, and winter crafts inside the warm Armory hall.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-05-loudlands-holiday-showcase",
+    "match": {
+      "name_contains": "loudlands holiday showcase"
+    },
+    "badge": "Editor's Pick",
+    "note": "Local music showcase bringing together emerging Boston-area bands for a festive afternoon set.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-05",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-06-sowa-vintage-market",
+    "match": {
+      "name_contains": "sowa vintage market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Curated Sunday vintage clothing, vinyl, mid-century furniture, and collectibles right next to the Winter Festival.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-06-wild-at-heart",
+    "match": {
+      "name_contains": "wild at heart"
+    },
+    "badge": "Editor's Pick",
+    "note": "Nicolas Cage, Laura Dern, and snakeskin-jacket chaos closing out the Brattle's David Lynch weekend.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-06-somerville-flea-holiday-market",
+    "match": {
+      "name_contains": "somerville flea"
+    },
+    "badge": "Editor's Pick",
+    "note": "Dozens of vintage curators, handmade gift makers, and vinyl dealers packing the Armory for holiday gift hunting.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-06-matt-heaton-s-burren-boogie-holiday-edit",
+    "match": {
+      "name_contains": "matt heaton\u00e2\u0080\u0099s burren boogie - family music sundays holiday edition"
+    },
+    "badge": "Editor's Pick",
+    "note": "Rockabilly-tinged family music sing-along for kids and parents to dance off Sunday morning energy.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-06-the-slutcracker",
+    "match": {
+      "name_contains": "the slutcracker",
+      "venue_contains": "Somerville Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville's beloved, adults-only burlesque remix of *The Nutcracker* returns to Davis Square's historic theater.",
+    "start_date": "2026-12-06",
+    "expires": "2026-12-06",
+    "from_post": true
   }
 ]
