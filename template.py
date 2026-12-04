@@ -1522,10 +1522,9 @@ def filter_events_for_hub(hub, events):
         events = [e for e in events if not e.get("film_only")]
 
     if hub.get("style") == "edm":
-        filtered = [e for e in events if _is_edm_event(e)]
-        if hub.get("limit"):
-            filtered = filtered[:hub["limit"]]
-        return filtered
+        # Not cut to hub["limit"] here: the listing takes the first `limit` nights itself, and the
+        # "Upcoming Big Shows" row keeps looking further out (comedy_hub PROFILES["edm"]["feat_days"]).
+        return [e for e in events if _is_edm_event(e)]
 
     if hub.get("niche_filter"):
         niche = hub["niche_filter"]

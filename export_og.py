@@ -435,7 +435,7 @@ def generate_all_og_cards(base_dir, events, hubs):
             output_path=out_path,
             badge_text=badge,
             title=title,
-            event_count=len(filtered),
+            event_count=len(filtered[:hub["limit"]] if hub.get("limit") else filtered),
             subtitle=subtitle,
             mascot_path=mascot_path
         )

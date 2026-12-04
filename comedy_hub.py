@@ -8,9 +8,11 @@ Started as the ComedyRadar-inspired comedy guide; Live Music and EDM share it no
   embedded interactive Leaflet club map
 - Main feed grouped chronologically by Date -> Borough, with crisp cards and red ticket CTAs
 """
+import difflib
 import hashlib
 import json
 import re
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 from html import escape
 from urllib.parse import quote
@@ -53,13 +55,14 @@ BOSTON_EDM_HEADLINE_ROOMS = (
 BOSTON_EDM_BIG_ROOMS = (
     "big night live", "royale", "the grand", "mémoire", "memoire", "roadrunner",
     "mgm music hall", "house of blues", "manray", "phoenix landing", "middlesex",
-    "middle east", "bijou", "icon", "scorpion bar", "sinclair",
+    "middle east", "bijou", "scorpion bar", "sinclair",
 )
 # Promoter-spam, recurring club nights, and daytime nostalgia parties excluded from EDM Featured carousel
 _EDM_FEAT_NOISE_RE = re.compile(
     r"\b(weekly|every (?:mon|tue|wed|thu|fri|sat|sun)\w*|open format|happy hour|"
     r"bottle service|ladies night|college night|industry night|guest ?list|"
-    r"free+ entry|rsvp|over 30'?s|daytime clubbing|day party)\b",
+    r"free+ entry|rsvp|over 30'?s|daytime clubbing|day party|card show|"
+    r"(?:mon|tues?|wednes|thurs|fri|satur|sun)days|(?:mon|tues?|wednes|thurs|fri|satur|sun)day['’]s)\b",
     re.I,
 )
 _PROMO_EMOJI_RE = re.compile("[\u2600-\u27bf\u303d\U0001F300-\U0001FAFF]")
@@ -266,6 +269,9 @@ PROFILES = {
         "styles": None, "style_title": "Music Style",
         "eyebrow": "Upcoming Big Shows", "feat_label": "big shows",
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
+        # Featured row looks 60 days out (the listing stops at its first `limit` nights, ~4 weeks), and a
+        # show at a small club (Middlesex, Phoenix Landing...) needs a picture and a $25+ ticket to make it.
+        "feat_days": 60, "feat_small_room_price": 25, "feat_skip_weekly": True,
         "search_ph": "DJs, parties, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
         "mob": "Filter DJ Nights", "fallback_venue": "Boston Club", "more": "Load More",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
@@ -796,6 +802,55 @@ def _fmt_time(t):
 
 
 _FEAT_KEY_RE = re.compile(r"\s*(?:[|:–—(]| - | w/ | with | feat\.? | ft\.? )")
+_FEAT_MAX = 50
+_FEAT_PER_ROOM = 10
+
+
+def _fold(text):
+    """Lowercase without accents: "Mémoire" -> "memoire"."""
+    return "".join(c for c in unicodedata.normalize("NFKD", (text or "").lower()) if not unicodedata.combining(c))
+
+
+def _room_key(venue, prof):
+    """One name per room, so "Royale", "The Royale (Boston)" and "Royale - Boston" share a per-room cap
+    and dedupe as one place. Falls back to the folded venue name for rooms on none of the lists."""
+    v = _fold(venue).strip()
+    rooms = tuple(prof.get("concert_rooms") or ()) + tuple(prof.get("headline_rooms") or ()) + tuple(prof.get("big_rooms") or ())
+    for k in sorted({_fold(r) for r in rooms}, key=len, reverse=True):
+        if k and k in v:
+            return k
+    return v
+
+
+def _same_show(a, b):
+    """Two title keys at the same room on the same night name one show: a typo ("Pateice"/"Patrice
+    Roberts") or one title inside the other ("Costa" / "DJ Costa's XMAS Party")."""
+    a, b = re.sub(r"^dj\s+", "", a), re.sub(r"^dj\s+", "", b)
+    if a == b or difflib.SequenceMatcher(None, a, b).ratio() >= 0.85:
+        return True
+    short, long_ = sorted((a, b), key=len)
+    return len(short) >= 4 and re.search(r"\b" + re.escape(short) + r"\b", long_) is not None
+
+
+def _feat_row(e, prof, highlight_of, style_keys):
+    """The few fields _build_featured_cards reads, for a show past the listing's cutoff (it is not listed)."""
+    t = e.get("_time")
+    if not isinstance(t, datetime):
+        return None
+    d = t.date()
+    venue = _clean_venue(e, prof["fallback_venue"])
+    price = (e.get("price") or "").strip()
+    hl = highlight_of(e)
+    time_lbl, hour = _fmt_time(t)
+    style = prof["style_of"](e)
+    img = e.get("image") if isinstance(e.get("image"), str) and e.get("image").startswith("http") else ""
+    return {
+        "title": (e.get("title") or e.get("name") or "").strip(), "url": (e.get("url") or "").strip(),
+        "venue": venue, "image": img, "date": d.isoformat(), "date_short": d.strftime("%a, %b %-d"),
+        "time_lbl": time_lbl, "hour": hour, "price_num": _price_num(price), "soldout": bool(e.get("sold_out") or "sold out" in (e.get("name") or e.get("title") or "").lower()),
+        "style": style if style in style_keys else prof["styles"][-1][0], "pick": bool(hl and not hl.get("auto")),
+        "major": _is_major_theater(venue, prof["big_rooms"]),
+    }
 
 
 def _build_featured_cards(rows, prof=None):
@@ -804,7 +859,15 @@ def _build_featured_cards(rows, prof=None):
     min_price = prof["feat_price"]
     emoji = prof["styles"][0][2]
     candidates = []
+    seen = {}
+    if prof.get("feat_skip_weekly"):
+        for r in rows:
+            k = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], _room_key(r["venue"], prof))
+            seen[k] = seen.get(k, 0) + 1
     for r in rows:
+        if seen and not r["pick"] and seen.get((_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40],
+                                                 _room_key(r["venue"], prof)), 0) >= 3:
+            continue   # the same title 3+ times at one room is a weekly night ("ICON SATURDAY'S"), not a big show
         if r["soldout"] or (prof["feat_skip_style"] and r["style"] == prof["feat_skip_style"]):
             continue
         if prof.get("feat_skip_re") and prof["feat_skip_re"].search(r["title"]):
@@ -818,18 +881,26 @@ def _build_featured_cards(rows, prof=None):
         headline_rooms = prof.get("headline_rooms") or ()
         is_concert = bool(concert_rooms) and any(k in vlow for k in concert_rooms)
         is_headline = bool(headline_rooms) and any(k in vlow for k in headline_rooms)
+        small_bar = prof.get("feat_small_room_price")
+        if small_bar and r["major"] and not (is_concert or is_headline or r["pick"]) \
+                and not (r.get("image") and pnum >= small_bar):
+            continue   # a small club's regular night: stays in the listing, not the big-shows row
         if r["major"] or r["pick"] or pricey:
             room_pts = 5 if is_concert else (4 if is_headline else (3 if r["major"] else 0))
-            score = room_pts + (2 if r["pick"] else 0) + (1 if pricey else 0)
+            score = room_pts + (2 if r["pick"] else 0) + (1 if pricey else 0) + (1 if small_bar and r.get("image") else 0)
             candidates.append((score, r))
     candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], x[1]["title"]))
     grouped, order, per_venue = {}, [], {}
     for _score, r in candidates:
         # One card per act and room: "LCD Soundsystem | Live @ Brooklyn Steel" and "LCD Soundsystem w/ ..." match.
-        vlow = r["venue"].lower()
+        vlow = _room_key(r["venue"], prof)
         key = (_FEAT_KEY_RE.split(r["title"].lower(), 1)[0].strip()[:40], vlow)
         if key not in grouped:
-            if len(order) >= 50 or per_venue.get(vlow, 0) >= 10:
+            twin = next((k for k in order if k[1] == vlow and grouped[k]["date"] == r["date"] and _same_show(k[0], key[0])), None)
+            if twin:
+                key = twin
+        if key not in grouped:
+            if len(order) >= _FEAT_MAX or per_venue.get(vlow, 0) >= _FEAT_PER_ROOM:
                 continue
             per_venue[vlow] = per_venue.get(vlow, 0) + 1
             grouped[key] = {
@@ -1065,7 +1136,14 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         borough_counts[borough] = borough_counts.get(borough, 0) + 1
 
     unique_venues = sum(len(v) for v in venue_groups.values())
-    feat_html, feat_count = _build_featured_cards(rows, prof)
+    feat_rows = rows
+    if prof.get("feat_days") and len(events) > limit:
+        # The listing stops at `limit` nights; the featured row keeps looking for big shows further out.
+        last = today + timedelta(days=prof["feat_days"])
+        feat_rows = rows + [fr for fr in (_feat_row(e, prof, lambda x: _get_event_highlight(x, highlights), style_keys)
+                                                       for e in events[limit:])
+                            if fr and fr["date"] <= last.isoformat()]
+    feat_html, feat_count = _build_featured_cards(feat_rows, prof)
     style_counts = {}
     for r in rows:
         style_counts[r["style"]] = style_counts.get(r["style"], 0) + 1
