@@ -22,7 +22,10 @@ from scrapers import EASTERN, infer_music_genre
 from venues_geo import resolve_event_geo
 
 CARD_LIMIT = 1500
-INITIAL_PAGE_SIZE = 35
+INITIAL_PAGE_SIZE = 35     # "Load More" step, and the smallest first page
+FIRST_PAGE_MAX = 500       # the first page holds the whole first day (late shows too), up to this
+ENDED_AFTER_HOURS = 2      # in the browser, today's shows that started this many hours ago drop off...
+ENDED_KINDS = ("comedy", "music", "edm")   # ...on these pages only: markets, kids and free events run all day
 DATA_FILE = "shows.json"   # written next to the page; the first page of shows is in the HTML itself
 DESC_MAX = 160             # cards clamp descriptions to two lines, so longer text is never seen
 NEAR_RADII = (("0.5", "½ mi"), ("1", "1 mi"), ("2", "2 mi"), ("5", "5 mi"))
@@ -1320,6 +1323,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         data_attr = ""
         inline = data_json.replace("</", "<\\/")
         data_tag = f'<script id="ch-data" type="application/json">{inline}</script>'
+    ended_attr = f' data-ended="{ENDED_AFTER_HOURS}"' if kind in ENDED_KINDS else ""
     count_text = (f"Showing {first_count} of {total_default:,} upcoming {noun}" if total_default
                   else f"0 matching {noun}")
     radius_opts = "".join(f'<option value="{v}"{" selected" if v == "1" else ""}>{lbl}</option>' for v, lbl in NEAR_RADII)
@@ -1340,7 +1344,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         f'<select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden>{radius_opts}</select>'
         '</div></div>'
         '<p class="ch-near-note" id="ch-near-note" role="status"></p>'
-        f'<div id="ch-list" data-today="{today.isoformat()}" data-noun="{noun}" data-place="{prof["place"]}"{data_attr}>{first_html}</div>'
+        f'<div id="ch-list" data-today="{today.isoformat()}" data-noun="{noun}" data-place="{prof["place"]}"{data_attr}{ended_attr}>{first_html}</div>'
         f'<div class="ch-more-wrap" id="ch-more-wrap"{"" if total_default > first_count else " hidden"}>'
         f'<button type="button" class="ch-more-btn" id="ch-more">{prof["more"]}</button>'
         '</div>'
@@ -1443,11 +1447,20 @@ def card_html(s, v, styles=_COMEDY_STYLES):
             + f'data-title="{_h(title)}">⤴</button></div></div><div class="ch-tags">{tags}</div>{desc}</article>')
 
 
-def initial_list_html(payload, limit=INITIAL_PAGE_SIZE):
+def first_page_size(shows, step=INITIAL_PAGE_SIZE, cap=FIRST_PAGE_MAX):
+    """How many date-sorted shows the first page holds: all of the first day, at least `step`, at most `cap`.
+    Mirrors firstPage() in COMEDY_JS. A fixed count cut the day off at early evening, before the late shows."""
+    if not shows:
+        return 0
+    first_day = sum(1 for s in shows if s["d"] == shows[0]["d"])
+    return min(max(step, first_day), cap)
+
+
+def initial_list_html(payload, limit=None):
     """(html, shown, total) for the default view (upcoming, not sold out), grouped like render() in COMEDY_JS."""
     today = payload["today"]
     default = [s for s in payload["shows"] if s["d"] >= today and not s.get("so")]
-    page = default[:limit]
+    page = default[:first_page_size(default) if limit is None else limit]
     if not page:
         return ('<div class="ch-empty">Nothing matches these filters. Try resetting filters or widening the date.</div>',
                 0, 0)
@@ -1472,8 +1485,9 @@ COMEDY_JS = """<script>
 (function () {
   var listEl = document.getElementById('ch-list');
   if (!listEl) return;
-  var PAGE = __PAGE__;
-  var shownLimit = PAGE;
+  var PAGE = __PAGE__, FIRST_MAX = __FIRST_MAX__;
+  var ENDED_AFTER = parseInt(listEl.getAttribute('data-ended') || '0', 10);  // 0: started shows stay listed
+  var shownLimit = 0;            // 0 = the first page: all of the first day shown (firstPage)
   var SHOWS = null, VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
   var STYLES = [];               // [key, label, emoji] per style index
   var NOUN = listEl.getAttribute('data-noun') || 'shows';
@@ -1490,6 +1504,19 @@ COMEDY_JS = """<script>
     var d = new Date(iso + 'T12:00:00Z');
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
+  }
+  // Today's shows that started ENDED_AFTER+ hours ago are over: they drop off instead of filling the top.
+  var nowHour = -1;
+  try {
+    nowHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' })
+      .format(new Date()), 10) % 24;
+  } catch (e) {}
+  function ended(s) { return ENDED_AFTER > 0 && s.d === today && s.tm !== 'TBA' && s.h <= nowHour - ENDED_AFTER; }
+  function firstPage(list) {
+    if (!list.length) return 0;
+    var n = 0, d0 = list[0].d;
+    for (var i = 0; i < list.length && list[i].d === d0; i++) n++;
+    return Math.min(Math.max(PAGE, n), FIRST_MAX);
   }
   var tomorrow = addDays(today, 1);
   var next7 = addDays(today, 7);
@@ -1710,7 +1737,7 @@ COMEDY_JS = """<script>
 
     var filtered = SHOWS.filter(function (s) {
       var v = VENUES[s.v] || {};
-      if (s.d < today) return false;
+      if (s.d < today || ended(s)) return false;
       if (availOnly && s.so) return false;
       if (freeOnly && !s.f) return false;
       if (!activeBoros.has(BORO_ORDER[s.b])) return false;
@@ -1729,6 +1756,7 @@ COMEDY_JS = """<script>
       return true;
     });
 
+    if (!shownLimit) shownLimit = firstPage(filtered);
     var slice = filtered.slice(0, shownLimit);
     var where = near ? ' within ' + radiusSel.options[radiusSel.selectedIndex].text + (near.you ? ' of you' : ' of ' + near.label) : '';
     countEl.textContent = filtered.length
@@ -1762,7 +1790,7 @@ COMEDY_JS = """<script>
     updateMap(filtered);
   }
 
-  function onChange() { shownLimit = PAGE; render(); }
+  function onChange() { shownLimit = 0; render(); }
   searchIn.addEventListener('input', onChange);
   dateSel.addEventListener('change', onChange);
   timeSel.addEventListener('change', onChange);
@@ -1800,8 +1828,13 @@ COMEDY_JS = """<script>
   function ready(payload) {
     SHOWS = payload.shows || []; VENUES = payload.venues || []; STYLES = payload.styles || [];
     BORO_ORDER = payload.boroOrder || []; BORO_DISPLAY = payload.boroDisplay || {};
-    if (pending || today !== buildToday || !isDefault()) render();  // browsers can restore form state on Back
-    else updateMap(SHOWS.filter(function (s) { return s.d >= today && !s.so; }));
+    // Re-draw when browsers restored form state on Back, or the built page holds shows that are over by now.
+    if (pending || today !== buildToday || !isDefault() || SHOWS.some(ended)) render();
+    else {
+      var shown = SHOWS.filter(function (s) { return s.d >= today && !s.so; });
+      shownLimit = firstPage(shown);  // so "Load More" continues from the built first page
+      updateMap(shown);
+    }
   }
   var inline = document.getElementById('ch-data');
   if (inline) ready(JSON.parse(inline.textContent));
@@ -1810,4 +1843,4 @@ COMEDY_JS = """<script>
     .then(ready)
     .catch(function () { countEl.textContent += ' · reload to filter'; });
 })();
-</script>""".replace("__PAGE__", str(INITIAL_PAGE_SIZE))
+</script>""".replace("__PAGE__", str(INITIAL_PAGE_SIZE)).replace("__FIRST_MAX__", str(FIRST_PAGE_MAX))
