@@ -86,6 +86,7 @@ try {
   // ---- names toggle ----
   if (out.engine === "gl") {
     out.labelsBefore = await evaluate("glMap.getLayoutProperty('venue-labels', 'visibility')");
+    out.toggleTextBefore = await evaluate("document.getElementById('map-label-toggle-btn').textContent");
     await evaluate("document.getElementById('map-label-toggle-btn').click()");
     out.labelsAfterToggle = await evaluate("glMap.getLayoutProperty('venue-labels', 'visibility')");
     await evaluate("document.getElementById('map-label-toggle-btn').click()");

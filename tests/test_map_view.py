@@ -85,8 +85,10 @@ class MapViewTest(unittest.TestCase):
         if r.get("engine") != "gl":
             self.skipTest(f"MapLibre unavailable here (no WebGL or no network): fell back to {r.get('engine')}")
         self._common(r)
-        self.assertEqual(r["labelsBefore"], "visible")
-        self.assertEqual(r["labelsAfterToggle"], "none")
+        # Names start off (dots with counts); the toggle shows them as pills.
+        self.assertEqual(r["labelsBefore"], "none")
+        self.assertEqual(r["labelsAfterToggle"], "visible")
+        self.assertEqual(r["toggleTextBefore"], "🔢 Numbers Only")
         self.assertTrue(all(c.startswith("#") for c in r["colors"]), r["colors"])
 
     def test_leaflet_when_asked(self):
@@ -116,8 +118,10 @@ class MapSourceTest(unittest.TestCase):
         self.assertIn("if (glMap && wasLight !== (theme === 'light')) glMap.setStyle(glStyleUrl(), { diff: false });",
                       self.html)
 
-    def test_busier_venues_keep_their_names(self):
+    def test_names_are_pills_busier_venues_first(self):
         self.assertIn("'symbol-sort-key': ['-', 0, ['get', 'count']]", self.html)
+        self.assertIn("'icon-image': 'venue-pill', 'icon-text-fit': 'both'", self.html)
+        self.assertIn("mapEl.classList.add('hide-pin-names');  // names start off", self.html)
 
 
 if __name__ == "__main__":

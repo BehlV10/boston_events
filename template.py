@@ -15061,16 +15061,47 @@ def render_page(results, weather=None, luckyseat_shows=None):
         paint: {{ 'text-color': '#0c0e14' }} }});
       glMap.addLayer({{ id: 'venue-dots', type: 'circle', source: 'venues', filter: ['!', ['has', 'point_count']],
         paint: {{ 'circle-color': ['get', 'color'], 'circle-stroke-color': halo, 'circle-stroke-width': 1.5,
-                 'circle-radius': ['interpolate', ['linear'], ['get', 'count'], 1, 6, 5, 9, 20, 14] }} }});
-      // Names: busier venues win when labels would overlap; the rest show as dots until you zoom in.
+                 'circle-radius': ['interpolate', ['linear'], ['get', 'count'], 1, 8, 5, 10, 20, 14] }} }});
+      // Event count inside each dot (venues with 2+ events).
+      glMap.addLayer({{ id: 'venue-dot-count', type: 'symbol', source: 'venues',
+        filter: ['all', ['!', ['has', 'point_count']], ['>', ['get', 'count'], 1]],
+        layout: {{ 'text-field': ['to-string', ['get', 'count']], 'text-size': 10.5, 'text-font': fontBold,
+                  'text-allow-overlap': true, 'text-ignore-placement': true }},
+        paint: {{ 'text-color': '#0c0e14' }} }});
+      // Names (off until the visitor turns them on): the site's dark pill with the count in the accent
+      // color, above the dot. Busier venues win where pills would overlap; the rest wait for a zoom-in.
+      if (!glMap.hasImage('venue-pill')) glMap.addImage('venue-pill', ...glPillImage(accent));
       glMap.addLayer({{ id: 'venue-labels', type: 'symbol', source: 'venues', filter: ['!', ['has', 'point_count']],
         minzoom: 11.5,
         layout: {{ visibility: glNamesOn() ? 'visible' : 'none',
-                  'text-field': ['concat', ['get', 'name'], '  ', ['to-string', ['get', 'count']]],
-                  'text-size': 11.5, 'text-font': font, 'text-max-width': 9, 'text-padding': 1,
-                  'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.9,
+                  'text-field': ['format', ['get', 'name'], {{}}, '  ', {{}},
+                                 ['to-string', ['get', 'count']], {{ 'text-color': accent }}],
+                  'text-size': 11, 'text-font': font, 'text-max-width': 14,
+                  'text-anchor': 'bottom', 'text-offset': [0, -1.35],
+                  'icon-image': 'venue-pill', 'icon-text-fit': 'both', 'icon-text-fit-padding': [3, 7, 3, 7],
                   'symbol-sort-key': ['-', 0, ['get', 'count']] }},
-        paint: {{ 'text-color': ink, 'text-halo-color': halo, 'text-halo-width': 1.4 }} }});
+        paint: {{ 'text-color': '#eef1f8' }} }});
+    }}
+
+    // A stretchable rounded pill (dark fill, accent border) drawn once on a canvas for the name labels.
+    function glPillImage(accent) {{
+      const r = window.devicePixelRatio || 1, S = 28, R = 12;
+      const c = document.createElement('canvas');
+      c.width = c.height = S * r;
+      const g = c.getContext('2d');
+      g.scale(r, r);
+      g.beginPath();
+      g.moveTo(R + 1, 1); g.arcTo(S - 1, 1, S - 1, S - 1, R); g.arcTo(S - 1, S - 1, 1, S - 1, R);
+      g.arcTo(1, S - 1, 1, 1, R); g.arcTo(1, 1, S - 1, 1, R); g.closePath();
+      g.fillStyle = 'rgba(20, 24, 36, 0.94)';
+      g.fill();
+      g.lineWidth = 1.5;
+      g.strokeStyle = accent;
+      g.stroke();
+      const img = g.getImageData(0, 0, S * r, S * r);
+      return [{{ width: img.width, height: img.height, data: new Uint8Array(img.data.buffer) }},
+              {{ pixelRatio: r, stretchX: [[R * r, (S - R) * r]], stretchY: [[R * r, (S - R) * r]],
+                content: [R * r, 4 * r, (S - R) * r, (S - 4) * r] }}];
     }}
 
     function applyGlLabels() {{
@@ -15107,6 +15138,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
         return;
       }}
       mapEl.classList.add('gl-map');
+      mapEl.classList.add('hide-pin-names');  // names start off; the toggle turns them on
+      if (typeof updateLabelToggleState === 'function') updateLabelToggleState();
       let styled = false;
       // A style that never loads (Carto down, WebGL lost) falls back to Leaflet; later tile errors don't.
       glMap.on('error', () => {{ if (!styled) fallBackToLeaflet(); }});
@@ -15121,6 +15154,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       }};
       glMap.on('click', 'venue-dots', onVenue);
       glMap.on('click', 'venue-labels', onVenue);
+      glMap.on('click', 'venue-dot-count', onVenue);
       glMap.on('click', 'venue-clusters', async (ev) => {{
         if (pinPlacing) return;
         const f = ev.features[0];
