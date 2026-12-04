@@ -7480,6 +7480,17 @@
     "expires": "2026-12-13"
   },
   {
+    "id": "2026-12-05-mice-comics-expo",
+    "match": {
+      "name_contains": "Massachusetts Independent Comics Expo",
+      "venue_contains": "808 Gallery"
+    },
+    "badge": "\ud83d\udcda Free Comics Fest",
+    "note": "Free, all-ages indie comics festival from the Boston Comic Arts Foundation: small-press cartoonists in BU's 808 Gallery, plus panels and workshops. Sat 11\u20136, Sun 11\u20135.",
+    "start_date": "2026-12-05",
+    "expires": "2026-12-06"
+  },
+  {
     "id": "2026-12-05-extraordinary-nutcracker",
     "match": {
       "name_contains": "Extraordinary Nutcracker",
