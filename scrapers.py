@@ -7354,9 +7354,13 @@ def scrape_meetup_group(url, ua):
             continue
         if when > cutoff:
             continue
+        if v.get("eventType") not in (None, "PHYSICAL"):  # online-only (Zoom language exchanges...)
+            continue
         venue_ref = (v.get("venue") or {}).get("__ref")
         venue_obj = state.get(venue_ref, {}) if venue_ref else {}
         venue_name = venue_obj.get("name")
+        if (venue_name or "").strip().lower() in ("online event", "online", "zoom"):
+            continue
         if venue_obj.get("city"):
             venue_name = f"{venue_name} ({venue_obj['city']})" if venue_name else venue_obj["city"]
         ev = {
@@ -16866,6 +16870,32 @@ def load_discovered_sources(path=None):
     return out
 
 
+MEETUP_GROUPS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "meetup_groups.json")
+
+
+def _load_meetup_groups(path=MEETUP_GROUPS_FILE):
+    """(slug, category) for each group in meetup_groups.json (port of nyc_events#93)."""
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return []
+    return [(g["slug"], g.get("category") or "community") for g in data.get("groups") or []
+            if re.fullmatch(r"[A-Za-z0-9_.\-]+", str(g.get("slug") or ""))]
+
+
+def meetup_group_sources(listed):
+    """One source per group in meetup_groups.json that isn't already listed by hand."""
+    have = " ".join((x.get("url") or "").lower() for x in listed)
+    return [
+        {"name": f"Meetup group: {slug}", "url": f"https://www.meetup.com/{slug}/events/", "ua": UA_CHROME,
+         "scraper": scrape_meetup_group, "default_category": cat}
+        for slug, cat in _load_meetup_groups()
+        if f"meetup.com/{slug.lower()}/" not in have
+    ]
+
+
+_ALL_VENUES += meetup_group_sources(_ALL_VENUES)
 _ALL_VENUES += load_discovered_sources()
 
 
