@@ -9933,6 +9933,132 @@ def scrape_boston_jewish_film_festival(url, ua):
     return events
 
 
+# Annual conventions and expos: one small site each, read for the edition's dates and, when the
+# site lists them, each day's hours ("Saturday 11am - 6pm", "Wednesday-Friday: 12pm-8pm").
+# Keyed by the site's first page; "pages" are all read and their text joined.
+CONVENTION_SITES = {
+    "https://www.micexpo.org/": {
+        "name": "MICE: Massachusetts Independent Comics Expo",
+        "pages": ["https://www.micexpo.org/", "https://www.micexpo.org/attending"],
+        "venue": "808 Gallery at Boston University", "address": "808 Commonwealth Ave, Boston, MA 02215",
+        "category": "family", "free_re": r"admission is free",
+    },
+    "https://east.paxsite.com/": {
+        "name": "PAX East", "pages": ["https://east.paxsite.com/"],
+        "venue": "Thomas M. Menino Convention & Exhibition Center", "address": "415 Summer St, Boston, MA 02210",
+        "category": "gaming",
+    },
+    "https://boskone.org/": {
+        "name": "Boskone Science Fiction & Fantasy Convention", "pages": ["https://boskone.org/"],
+        "venue": "Westin Boston Seaport District", "address": "425 Summer St, Boston, MA 02210",
+        "category": "books",
+    },
+    "https://fanexpohq.com/fanexpoboston/": {
+        "name": "FAN EXPO Boston", "pages": ["https://fanexpohq.com/fanexpoboston/"],
+        "venue": "Thomas M. Menino Convention & Exhibition Center", "address": "415 Summer St, Boston, MA 02210",
+        "category": "art",
+    },
+    "https://www.newenglandboatshow.com/": {
+        "name": "New England Boat Show", "pages": ["https://www.newenglandboatshow.com/"],
+        "venue": "Thomas M. Menino Convention & Exhibition Center", "address": "415 Summer St, Boston, MA 02210",
+        "category": "other",
+    },
+}
+
+_CON_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+# "December 5 - 6, 2026", "Apr 22 - 25, 2027", "February 12-14, 2027", "March 30 - April 2, 2027"
+_CON_RANGE_RE = re.compile(
+    rf"\b({_CON_MONTH})\s+(\d{{1,2}})\s*(?:[-\u2013\u2014]|to|through|thru)\s*(?:({_CON_MONTH})\s+)?(\d{{1,2}}),?\s*(20\d\d)\b",
+    re.I)
+_CON_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+_CON_DAY = r"(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?"
+_CON_CLOCK = r"(\d{1,2})(?::(\d\d))?\s*([ap])\.?\s*m\.?"
+# "Saturday 11am - 6pm", "Sunday: 11am - 5pm", "Friday 4 PM \u2013 9 PM", "Wednesday-Friday: 12pm-8pm"
+_CON_HOURS_RE = re.compile(
+    rf"\b{_CON_DAY}(?:\s*(?:[-\u2013]|through|thru|to)\s*{_CON_DAY})?\s*:?\s*{_CON_CLOCK}\s*(?:[-\u2013\u2014]|to)\s*{_CON_CLOCK}",
+    re.I)
+
+
+def _con_month(word):
+    return ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"].index(word[:3].lower()) + 1
+
+
+def _con_minutes(h, m, ap):
+    return int(h) % 12 * 60 + (720 if ap.lower() == "p" else 0) + int(m or 0)
+
+
+def parse_convention_text(text, today=None):
+    """(first_day, last_day, {weekday: (open_min, close_min)}) for the next edition named in a
+    convention site's text, or None. The run is the first date range that hasn't ended yet."""
+    today = today or datetime.now(EASTERN).date()
+    run = None
+    for m in _CON_RANGE_RE.finditer(text):
+        mon1, d1, mon2, d2, yr = m.groups()
+        try:
+            start = date(int(yr), _con_month(mon1), int(d1))
+            end = date(int(yr), _con_month(mon2 or mon1), int(d2))
+        except ValueError:
+            continue
+        if end < start:
+            end = date(end.year + 1, end.month, end.day)
+        if end >= today and (end - start).days <= 10:
+            run = (start, end)
+            break
+    if not run:
+        return None
+    hours = {}
+    for m in _CON_HOURS_RE.finditer(text):
+        day1, day2, h1, m1, a1, h2, m2, a2 = m.groups()
+        i, j = _CON_DAYS.index(day1[:3].lower()), _CON_DAYS.index((day2 or day1)[:3].lower())
+        opens, closes = _con_minutes(h1, m1, a1), _con_minutes(h2, m2, a2)
+        if closes <= opens:
+            continue
+        for k in range(i, (j if j >= i else j + 7) + 1):
+            hours.setdefault(k % 7, (opens, closes))  # first listing wins (the page's main hours box)
+    return run[0], run[1], hours
+
+
+def scrape_convention_site(url, ua):
+    """One card per day of a convention's next edition, with that day's hours when the site lists
+    them (else a date-only card). Every card carries run_start/run_end so the page can say
+    "thru Sun" / "Final day"."""
+    conf = CONVENTION_SITES.get(url)
+    if not conf:
+        return []
+    texts = []
+    for page in conf["pages"]:
+        try:
+            texts.append(fetch_soup(page, ua).get_text(" "))
+        except Exception as err:
+            if page == url:
+                raise
+            print(f"  convention page skipped ({page}): {err}")
+    text = re.sub(r"\s+", " ", " ".join(texts))
+    parsed = parse_convention_text(text)
+    if not parsed:
+        return []
+    first, last, hours = parsed
+    price = "Free" if conf.get("free_re") and re.search(conf["free_re"], text, re.I) else None
+    events = []
+    day = first
+    while day <= last:
+        ev = {
+            "name": conf["name"], "venue": conf["venue"], "address": conf["address"], "url": url,
+            "category": conf["category"], "price": price,
+            "run_start": first.isoformat(), "run_end": last.isoformat(),
+        }
+        if day.weekday() in hours:
+            opens, closes = hours[day.weekday()]
+            start = datetime(day.year, day.month, day.day, tzinfo=EASTERN) + timedelta(minutes=opens)
+            ev["date"] = start.isoformat()
+            ev["end"] = (start + timedelta(minutes=closes - opens)).isoformat()
+        else:
+            ev["date"] = day.isoformat()
+        events.append(ev)
+        day += timedelta(days=1)
+    return events
+
+
 _IFPA_BOSTON_PLACE_RE = re.compile(
     r"\b(?:Boston|Cambridge|Somerville|Brookline|Watertown|Medford|Malden|Everett|"
     r"Chelsea|Revere|Arlington|Belmont|Newton|Waltham|Quincy|Allston|Brighton|"
@@ -16588,6 +16714,11 @@ _ALL_VENUES = [
     {"name": "Greek Cuisine Fall Fest", "url": "https://www.saintathanasius.org/news/greek-festival/", "ua": UA_CHROME, "scraper": scrape_arlington_greek_fall_fest, "default_category": "food"},
     {"name": "Rebel Rebel & Dear Annie (via Eventbrite)", "url": "https://www.eventbrite.com/o/rebel-rebel-wine-bar-17982652543", "ua": UA_CHROME, "scraper": scrape_eventbrite_org, "default_category": "community"},
     {"name": "Boston Jewish Film Festival", "url": "https://www.bostonjcc.org/program/boston-jewish-film-festival/", "ua": UA_CHROME, "scraper": scrape_boston_jewish_film_festival, "default_category": "film"},
+    {"name": "MICE (Massachusetts Independent Comics Expo)", "url": "https://www.micexpo.org/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "family"},
+    {"name": "PAX East", "url": "https://east.paxsite.com/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "gaming"},
+    {"name": "Boskone", "url": "https://boskone.org/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "books"},
+    {"name": "FAN EXPO Boston", "url": "https://fanexpohq.com/fanexpoboston/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "art"},
+    {"name": "New England Boat Show", "url": "https://www.newenglandboatshow.com/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "other"},
     {"name": "IFPA Pinball Tournaments (Boston)", "url": "https://www.ifpapinball.com/calendar/search.php?type=near&latitude=42.3601&longitude=-71.0589&distance=15&distance_type=m", "ua": UA_CHROME, "scraper": scrape_ifpa_nearby, "default_category": "gaming"},
 ]
 
@@ -16928,6 +17059,8 @@ def _load_community_events():
                 "_is_community": True,
                 "_source_venue": "Community Submission",
                 "address": e.get("address") or "",
+                # optional: a closing time, and run_start/run_end when each day of a run is its own entry
+                **{k: e[k] for k in ("end", "run_start", "run_end") if e.get(k)},
             })
         if not events:
             return []

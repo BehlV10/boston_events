@@ -2818,7 +2818,7 @@ def _render_market_sections(daily, dated, card_limit, today=None, kind_of=None, 
             cevs = by_city.get(city)
             if not cevs:
                 continue
-            cevs.sort(key=lambda ev: ev.get("_time") or datetime.max.replace(tzinfo=EASTERN))
+            cevs.sort(key=event_sort_key)
             out.append(f'<div class="mk-city" data-city="{city}" data-day="{day_iso}">'
                        f'<h3 class="mk-city-head"><span class="mk-city-pill mk-c-{city}">{_MARKET_CITY_LABELS[city]}</span></h3>'
                        '<div class="mk-grid">' + "".join(_render_market_card(e, day_iso, today, kind_of, label_of) for e in cevs) + "</div></div>")
@@ -6624,7 +6624,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                 city_events = by_city.get(cname) or []
                 if not city_events:
                     continue
-                city_events.sort(key=lambda ev: ev.get("_time") or datetime.max.replace(tzinfo=EASTERN))
+                city_events.sort(key=event_sort_key)
                 city_label = CITY_LABELS.get(cname, cname.title())
                 c_cards = "\n".join(_render_kid_card(e) for e in city_events)
                 cards_html.append(f'''<div class="kid-city-section" data-city="{escape(cname)}" data-day="{day_iso}">
@@ -6750,7 +6750,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                 city_events = by_city.get(cname) or []
                 if not city_events:
                     continue
-                city_events.sort(key=lambda ev: ev.get("_time") or datetime.max.replace(tzinfo=EASTERN))
+                city_events.sort(key=event_sort_key)
                 city_label = CITY_LABELS.get(cname, cname.title())
                 c_cards = "\n".join(_render_edm_card(e) for e in city_events)
                 cards_html.append(f'''<div class="edm-city-section" data-city="{escape(cname)}" data-day="{day_iso}">
@@ -6905,7 +6905,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                 city_events = by_city.get(cname) or []
                 if not city_events:
                     continue
-                city_events.sort(key=lambda ev: ev.get("_time") or datetime.max.replace(tzinfo=EASTERN))
+                city_events.sort(key=event_sort_key)
                 city_label = CITY_LABELS.get(cname, cname.title())
                 c_cards = "\n".join(_render_col_card(e, day_iso) for e in city_events)
                 cards_html.append(f'''<div class="col-city-section" data-city="{escape(cname)}" data-day="{day_iso}">
@@ -8151,12 +8151,21 @@ def format_when(e):
     if t_obj:
         raw_d = e.get("date") or ""
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw_d):
+            if e.get("_multiday_span"):  # a convention day whose hours aren't out yet
+                end_d = e["_multiday_span"][1]
+                if t_obj.date() < end_d:
+                    return f"Hours TBA · thru {end_d.strftime('%a %b %-d')}"
+                return "Hours TBA · Final day"
             return "Time TBA"  # the source gives the day but not the time yet
         if e.get("_multiday_span"):
             start_d, end_d = e["_multiday_span"]
             cur_d = t_obj.date()
             start = t_obj.astimezone(EASTERN) if t_obj.tzinfo else t_obj
             if cur_d < end_d:
+                end = trusted_end(e)
+                if end and end.date() == cur_d:  # this day's own hours (a con's Saturday)
+                    same_half = start.strftime("%p") == end.strftime("%p")
+                    return f"{_clock(start, not same_half)}–{_clock(end)} · thru {end_d.strftime('%a %b %-d')}"
                 return f"{_clock(start)} · thru {end_d.strftime('%a %b %-d')}"
             elif cur_d == end_d and (end_d - start_d).days >= 1:
                 end = trusted_end(e)
@@ -9297,6 +9306,26 @@ def _detect_event_date_span(entry, start_date):
     return None
 
 
+def _declared_run(e):
+    """(first_day, last_day) from a source that lists every day of a run itself (run_start/run_end), else None."""
+    try:
+        return (date.fromisoformat(str(e["run_start"])[:10]), date.fromisoformat(str(e["run_end"])[:10]))
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
+def date_only_listing(e):
+    """True for a listing with a day but no time ("2027-02-12"): shown as "Time TBA"."""
+    raw = str(e.get("date") or "")
+    return bool(raw) and "T" not in raw and " " not in raw
+
+
+def event_sort_key(ev):
+    """Order within a day: timed events by start, then "Time TBA" ones, then undated."""
+    t = ev.get("_time")
+    return (t is None, date_only_listing(ev), t or datetime.max.replace(tzinfo=EASTERN))
+
+
 def group_by_date(results):
     """Flatten venue results into events annotated with venue; group by Eastern calendar date.
 
@@ -9371,6 +9400,18 @@ def group_by_date(results):
                 tba.append(entry)
                 continue
 
+            run = _declared_run(entry)
+            if run and run[0] <= key <= run[1] and run[0] < run[1]:
+                # The source lists each day itself (a convention's Sat and Sun, each with its hours)
+                entry["_multiday_span"] = run
+                entry["_multiday_day"] = (key - run[0]).days + 1
+                entry["_multiday_total"] = (run[1] - run[0]).days + 1
+                if key < today:
+                    continue
+                if key <= horizon:
+                    buckets.setdefault(key, []).append(entry)
+                continue
+
             # A trip (a ski weekend) shows on the day it leaves, not every day away
             span_end = None if _TRIP_RE.search(name) else _detect_event_date_span(entry, key)
             if span_end and key < span_end:
@@ -9396,7 +9437,7 @@ def group_by_date(results):
     _drop_misdated_aggregator_listings(buckets)
     word_freq = title_word_freq([e for evs in buckets.values() for e in evs])
     for date_key, events in list(buckets.items()):
-        events.sort(key=lambda e: e["_time"])
+        events.sort(key=event_sort_key)
         buckets[date_key] = _merge_duplicates(events, word_freq)
     ongoing.sort(key=lambda e: e.get("_time") or datetime.min.replace(tzinfo=EASTERN), reverse=True)
     return sorted(buckets.items()), tba, ongoing
@@ -9742,6 +9783,14 @@ def render_page(results, weather=None, luckyseat_shows=None):
         end_dt = trusted_end(e) if t_obj else None
         if end_dt and end_dt - t_obj <= timedelta(hours=12):
             epoch_attr += f' data-end-epoch="{int(end_dt.timestamp())}"'
+        elif t_obj and (date_only_listing(e) or e.get("_multiday_span")):
+            # An all-day listing or one day of a multi-day run is on until the day ends (or the
+            # run's own end, on its last day), not two hours after it opens
+            local = t_obj.astimezone(EASTERN) if t_obj.tzinfo else t_obj.replace(tzinfo=EASTERN)
+            day_end = datetime.combine(local.date() + timedelta(days=1), datetime.min.time(), tzinfo=EASTERN)
+            if end_dt and local < end_dt < day_end:
+                day_end = end_dt
+            epoch_attr += f' data-end-epoch="{int(day_end.timestamp())}"'
         genre_attr = f' data-genre="{escape(genre)}"' if genre else ''
         v_prefix = f" · {venue_html}" if venue_html else ""
 
@@ -9778,7 +9827,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
             bucket_events = by_bucket.get(bname) or []
             if not bucket_events:
                 continue
-            bucket_events.sort(key=lambda ev: ev.get("_time") or datetime.max.replace(tzinfo=EASTERN))
+            bucket_events.sort(key=event_sort_key)
             cats = dict(CATEGORY_BUCKETS).get(bname, [])
             accent = CATEGORY_STYLES.get(cats[0], CATEGORY_STYLES["other"])[0] if cats else CATEGORY_STYLES["other"][0]
             items = "\n".join(render_event(e) for e in bucket_events)
