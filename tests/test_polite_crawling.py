@@ -134,6 +134,25 @@ class PoliteSessionTest(unittest.TestCase):
                 scrapers._SESSION.get("https://bostonchildrensmuseum.org/events/next")
 
 
+    def test_get_retries_once_on_transient_connection_error(self):
+        HOST_GATE.reset()
+        ok_resp = mock.Mock(status_code=200)
+        with mock.patch("requests.Session.request", side_effect=[requests.exceptions.ConnectionError("reset"), ok_resp]) as req, \
+                mock.patch("scrapers.time.sleep"):
+            got = scrapers._SESSION.get("https://retry.example/page", timeout=5)
+        self.assertIs(got, ok_resp)
+        self.assertEqual(req.call_count, 2)
+        HOST_GATE.reset()
+
+    def test_post_does_not_retry_on_connection_error(self):
+        HOST_GATE.reset()
+        with mock.patch("requests.Session.request", side_effect=requests.exceptions.ConnectionError("reset")) as req, \
+                mock.patch("scrapers.time.sleep"):
+            with self.assertRaises(requests.exceptions.ConnectionError):
+                scrapers._SESSION.post("https://retry.example/graphql", timeout=5)
+        self.assertEqual(req.call_count, 1)
+        HOST_GATE.reset()
+
 class RefusedSourceKeepsDataTest(unittest.TestCase):
     def tearDown(self):
         HOST_GATE.reset()
