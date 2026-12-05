@@ -10040,5 +10040,192 @@
     "start_date": "2026-12-06",
     "expires": "2026-12-06",
     "from_post": true
+  },
+  {
+    "id": "2026-12-07-annual-menorah-lighting",
+    "match": {
+      "name_contains": "annual menorah lighting"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville gathers on the City Hall steps to light the menorah during Hanukkah, a quick, warm community moment before dinner.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-07-astronomy-on-tap-boston-5-years-of-jwst",
+    "match": {
+      "name_contains": "astronomy on tap"
+    },
+    "badge": "Editor's Pick",
+    "note": "Real astronomers celebrate five years of the James Webb Space Telescope's jaw-dropping deep-space images, served with pints in a brewery.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-07-clown-town-feliz-clownidad",
+    "match": {
+      "name_contains": "clown town: feliz clownidad"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville's clown variety show goes festive with a holiday edition full of physical comedy, silliness and pratfalls with tinsel on top.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-07",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-08-author-talk-steven-levitsky-how-democrac",
+    "match": {
+      "name_contains": "author talk: steven levitsky \u2014 how democracies die"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Harvard political scientist behind the bestselling *How Democracies Die* talks guardrails, backsliding and what citizens can do, free under the BPL's grand roof.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-08-boston-open-screen",
+    "match": {
+      "name_contains": "boston open screen"
+    },
+    "badge": "Editor's Pick",
+    "note": "Local filmmakers bring their shorts and the Coolidge plays them on the big screen, a scrappy, surprising night where you might catch the next big Boston director first.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-08-charlestown-s-holiday-night-out",
+    "match": {
+      "name_contains": "holiday night out"
+    },
+    "badge": "Editor's Pick",
+    "note": "Charlestown's shops and restaurants stay open late with holiday cheer, so you can knock out gift shopping on gas-lamp-lit streets instead of online.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-08",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-09-boston-fleet-vs-ottawa-charge",
+    "match": {
+      "name_contains": "ottawa charge"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston's PWHL squad hits the ice against Ottawa, some of the fastest and most affordable pro hockey in town.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-09-boston-holiday-lights-walk",
+    "match": {
+      "name_contains": "boston holiday lights walk"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join a friendly sober-curious crew for a group stroll past the Common's glowing trees and the big Nova Scotia Christmas tree.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-09-the-material-culture-of-islamic-calligra",
+    "match": {
+      "name_contains": "the material culture of islamic calligraphy"
+    },
+    "badge": "Editor's Pick",
+    "note": "A free deep dive into the pens, inks, papers and gold that made Islamic calligraphy one of the world's great art forms.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-09-tcs-presents-dan-pulzello",
+    "match": {
+      "name_contains": "tcs presents: dan pulzello"
+    },
+    "badge": "Editor's Pick",
+    "note": "A headlining set at the Studio, the Harvard Square room where Boston's sharpest comics come to work out their best stuff.",
+    "start_date": "2026-12-09",
+    "expires": "2026-12-09",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-10-art-making-after-dark",
+    "match": {
+      "name_contains": "art-making after dark"
+    },
+    "badge": "Editor's Pick",
+    "note": "Get your hands messy with free art-making at the ICA after hours, with harbour views included.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-10-book-launch-author-talk-michelle-a-gabow",
+    "match": {
+      "name_contains": "book launch & author talk: michelle a. gabow & kate rushin"
+    },
+    "badge": "Editor's Pick",
+    "note": "Poet Kate Rushin, author of the landmark \"The Bridge Poem,\" joins Michelle A. Gabow for a free neighbourhood book launch.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-10-zero-summer-lorelei-ensemble",
+    "match": {
+      "name_contains": "zero summer"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston's acclaimed women's vocal ensemble fills First Church with luminous, shimmering harmonies for a midwinter program.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-10-pub-sing",
+    "match": {
+      "name_contains": "pub sing"
+    },
+    "badge": "Editor's Pick",
+    "note": "Belt out folk songs, sea shanties and drinking choruses with a room full of neighbours at the Armory's free monthly singalong.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-10-wreath-making-workshop",
+    "match": {
+      "name_contains": "wreath making workshop"
+    },
+    "badge": "Editor's Pick",
+    "note": "Build your own fresh evergreen wreath in Bow Market's courtyard and go home with the best-smelling door on your block.",
+    "start_date": "2026-12-10",
+    "expires": "2026-12-10",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-08-11th-annual-sowa-christmas-market",
+    "match": {
+      "name_contains": "11th annual sowa christmas market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Dozens of local artisans and food vendors pack a historic power station, the best one-stop spot for handmade gifts in Boston.",
+    "start_date": "2026-12-08",
+    "expires": "2026-12-10",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-07-snowport-holiday-market",
+    "match": {
+      "name_contains": "snowport holiday market"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Seaport's twinkly winter village of local vendors, cozy drinks and holiday lights is an easy, festive wander any night this week.",
+    "start_date": "2026-12-07",
+    "expires": "2026-12-10",
+    "from_post": true
   }
 ]
