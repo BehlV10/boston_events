@@ -7,18 +7,18 @@
     "closes": "2026-12-15T00:00:00Z"
   },
   {
-    "name": "Adia & Clora Snatch Joy",
-    "venue": "The Huntington Theatre",
-    "price": 30.0,
-    "url": "https://www.luckyseat.com/shows/adiaAndclorasnatchjoy-boston-2026Nov",
-    "closes": "2026-12-05T00:00:00Z"
-  },
-  {
     "name": "Anthony Williams' Urban Nutcracker",
     "venue": "Boch Center Shubert Theatre",
     "price": 49.0,
     "url": "https://www.luckyseat.com/shows/anthonywilliamsurbannutcracker-boston-2026Dec",
     "closes": "2026-12-11T00:00:00Z"
+  },
+  {
+    "name": "Blue Man Group \u2013 A New Holiday Surprise",
+    "venue": "Boch Center - Wang Theatre",
+    "price": 49.0,
+    "url": "https://www.luckyseat.com/shows/bluemangroup-boston-2026Dec",
+    "closes": "2027-05-30T17:49:38.056777Z"
   },
   {
     "name": "Sister's Christmas Catechism",
