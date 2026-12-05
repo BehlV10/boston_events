@@ -324,6 +324,13 @@ class _PoliteSession(requests.Session):
             HOST_GATE.acquire(host)
             try:
                 resp = super().request(method, url, *args, **kwargs)
+            except (requests.exceptions.ConnectionError, requests.exceptions.ReadTimeout):
+                # A dropped connection or slow answer is often transient: GETs get one more try
+                # (port of nyc_events#245); POSTs (GraphQL...) never repeat.
+                if attempt == 1 and str(method).upper() == "GET":
+                    time.sleep(2)
+                    continue
+                raise
             finally:
                 HOST_GATE.release(host)
             status = resp.status_code
