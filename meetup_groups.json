@@ -1,0 +1,145 @@
+{
+ "_doc": "Meetup groups read from their own event pages (scrape_meetup_group) on top of the Meetup searches, so each group's full upcoming list is included. Built from groups with 2+ upcoming Boston listings on 2026-12-05; edit freely. Groups already listed by hand in scrapers.py are skipped.",
+ "groups": [
+  {
+   "slug": "boston-random-acts-of-connection",
+   "category": "community"
+  },
+  {
+   "slug": "boston-japanese",
+   "category": "community"
+  },
+  {
+   "slug": "ultimate-tango-school-of-dance",
+   "category": "dance"
+  },
+  {
+   "slug": "sober-curious-circle-boston-south-shore",
+   "category": "community"
+  },
+  {
+   "slug": "somerville-movie-club",
+   "category": "film"
+  },
+  {
+   "slug": "50plus-loving-boston",
+   "category": "community"
+  },
+  {
+   "slug": "zenartcenter",
+   "category": "community"
+  },
+  {
+   "slug": "lifedrawingboston",
+   "category": "art"
+  },
+  {
+   "slug": "massgo",
+   "category": "gaming"
+  },
+  {
+   "slug": "meetup-group-hsjdlmnt",
+   "category": "community"
+  },
+  {
+   "slug": "ne-artists-models-group",
+   "category": "art"
+  },
+  {
+   "slug": "boston-mentor-discover-inspire",
+   "category": "community"
+  },
+  {
+   "slug": "bostongaymers",
+   "category": "gaming"
+  },
+  {
+   "slug": "bostonspanish",
+   "category": "community"
+  },
+  {
+   "slug": "boston-area-anime-contingent",
+   "category": "community"
+  },
+  {
+   "slug": "brighton-hand-craft-productions-meetup-group",
+   "category": "art"
+  },
+  {
+   "slug": "loungeasiaamericas",
+   "category": "food"
+  },
+  {
+   "slug": "bostonareaasl",
+   "category": "community"
+  },
+  {
+   "slug": "boston-connection-and-art",
+   "category": "community"
+  },
+  {
+   "slug": "soccerclubofcambridge",
+   "category": "sports"
+  },
+  {
+   "slug": "soccer-with-friends-belmont",
+   "category": "sports"
+  },
+  {
+   "slug": "the-beautiful-game",
+   "category": "sports"
+  },
+  {
+   "slug": "bostonfrisbee",
+   "category": "sports"
+  },
+  {
+   "slug": "rocco-ricci-s-life-drawing-studio-in-allston",
+   "category": "art"
+  },
+  {
+   "slug": "boston-brookline-cambridge-dining-meetup-group-women-over-45",
+   "category": "food"
+  },
+  {
+   "slug": "boston-walking",
+   "category": "outdoors"
+  },
+  {
+   "slug": "boston-ski-and-snowboarding-club",
+   "category": "outdoors"
+  },
+  {
+   "slug": "bostonuke",
+   "category": "music"
+  },
+  {
+   "slug": "shutupwritebostonarea",
+   "category": "books"
+  },
+  {
+   "slug": "jug-band-music-in-new-england",
+   "category": "music"
+  },
+  {
+   "slug": "game-makers-guild",
+   "category": "gaming"
+  },
+  {
+   "slug": "boston-poetry-meetup",
+   "category": "books"
+  },
+  {
+   "slug": "what-if-gen-x-went-clubbing",
+   "category": "music"
+  },
+  {
+   "slug": "walk-n-mass",
+   "category": "sports"
+  },
+  {
+   "slug": "bostonkaraoke",
+   "category": "music"
+  }
+ ]
+}
