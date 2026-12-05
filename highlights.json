@@ -10227,5 +10227,171 @@
     "start_date": "2026-12-07",
     "expires": "2026-12-10",
     "from_post": true
+  },
+  {
+    "id": "2026-12-11-the-weisstronauts-28th-annual-holiday-ju",
+    "match": {
+      "name_contains": "the weisstronauts' 28th annual holiday jubilee"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Weisstronauts host the 28th edition of their holiday party in Inman's cozy music room.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-11",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-12-destruction-of-the-tea-253rd-boston-tea",
+    "match": {
+      "name_contains": "destruction of the tea: 253rd boston tea party anniversary town meeting"
+    },
+    "badge": "Editor's Pick",
+    "note": "Sit in on a reenacted town meeting marking 253 years since the Boston Tea Party, a great free history outing for kids and adults.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-12-cobble-hill-speed-puzzle-competition",
+    "match": {
+      "name_contains": "cobble hill speed puzzle competition"
+    },
+    "badge": "Editor's Pick",
+    "note": "Race other puzzlers against the clock at Central Square's beloved game shop.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-12-the-history-of-concrete-with-director-jo",
+    "match": {
+      "name_contains": "the history of concrete with director john wilson in person at the brattle"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join the Somerville Movie Club for a screening with director John Wilson in person.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-12-founders-memorial-rink-opening-celebrati",
+    "match": {
+      "name_contains": "founders memorial rink opening celebration"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville kicks off skating season with a free celebration as its rink opens for the winter.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-12-janine-harouni-this-is-what-you-waited-f",
+    "match": {
+      "name_contains": "janine harouni"
+    },
+    "badge": "Editor's Pick",
+    "note": "An encore performance of Janine Harouni's show at Davis Square's intimate stage.",
+    "start_date": "2026-12-12",
+    "expires": "2026-12-12",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-13-winter-makers-market",
+    "match": {
+      "name_contains": "winter makers market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Holiday shopping straight from the makers at Boston's big community workshop.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-13-owl-prowl",
+    "match": {
+      "name_contains": "owl prowl"
+    },
+    "badge": "Editor's Pick",
+    "note": "A free dusk walk through the Arboretum listening and looking for owls.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-13-official-christmas-tree-lighting-encendi",
+    "match": {
+      "name_contains": "official christmas tree lighting \u00b7 encendida oficial del arbolito de navidad"
+    },
+    "badge": "Editor's Pick",
+    "note": "East Boston's bilingual neighborhood tree lighting, a warm community way to start the season.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-13-kiss-108-s-jingle-ball",
+    "match": {
+      "name_contains": "kiss 108's jingle ball presented by capital one"
+    },
+    "badge": "Editor's Pick",
+    "note": "Kiss 108's big pop-radio holiday arena show at the Garden.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-13-matt-rogers-this-time-it-s-really-christ",
+    "match": {
+      "name_contains": "matt rogers"
+    },
+    "badge": "Editor's Pick",
+    "note": "Comedian Matt Rogers brings his Christmas tour to the Wilbur for a night of holiday camp.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-13-june-and-jordo-mary-lou-lord-noah-britto",
+    "match": {
+      "name_contains": "june and jordo, mary lou lord, noah britton"
+    },
+    "badge": "Editor's Pick",
+    "note": "A cheap triple bill of songwriters, including Mary Lou Lord, in the basement bar under Redbones.",
+    "start_date": "2026-12-13",
+    "expires": "2026-12-13",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-11-snowport-holiday-market",
+    "match": {
+      "name_contains": "snowport"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Seaport's free holiday market village for gift shopping and snacks.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-13",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-11-11th-annual-sowa-christmas-market",
+    "match": {
+      "name_contains": "11th annual sowa christmas market"
+    },
+    "badge": "Editor's Pick",
+    "note": "The 11th edition of SoWa's indoor Christmas market inside the old Power Station.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-13",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-11-the-slutcracker",
+    "match": {
+      "name_contains": "the slutcracker",
+      "venue_contains": "Somerville Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville's own cheeky burlesque take on the Nutcracker, the alt-holiday ballet in town.",
+    "start_date": "2026-12-11",
+    "expires": "2026-12-13",
+    "from_post": true
   }
 ]
