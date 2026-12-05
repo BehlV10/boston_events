@@ -43,7 +43,9 @@ class TrustedEndTest(unittest.TestCase):
 
 class CardTest(unittest.TestCase):
     def test_card_carries_end_and_page_uses_it(self):
-        start = (datetime.now(timezone.utc) + timedelta(hours=1)).replace(minute=0, second=0, microsecond=0)
+        # 7 PM tomorrow Eastern: "an hour from now" plus six hours crossed midnight when CI ran after
+        # 6 PM, and the run became two day cards
+        start = (datetime.now(T.EASTERN) + timedelta(days=1)).replace(hour=19, minute=0, second=0, microsecond=0)
         venues = [{"venue": "V", "url": "https://v.example.org/", "error": None, "events": [
             {"name": "Snow Fest", "date": start.isoformat(), "end": (start + timedelta(hours=6)).isoformat(),
              "venue": "Club Passim", "url": "https://v.example.org/a", "category": "music"},
