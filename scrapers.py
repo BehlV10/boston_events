@@ -9933,6 +9933,9 @@ def scrape_boston_jewish_film_festival(url, ua):
     return events
 
 
+_CON_MONTH_WORD = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
+
+
 # Annual conventions and expos: one small site each, read for the edition's dates and, when the
 # site lists them, each day's hours ("Saturday 11am - 6pm", "Wednesday-Friday: 12pm-8pm").
 # Keyed by the site's first page; "pages" are all read and their text joined.
@@ -9963,19 +9966,57 @@ CONVENTION_SITES = {
         "venue": "Thomas M. Menino Convention & Exhibition Center", "address": "415 Summer St, Boston, MA 02210",
         "category": "other",
     },
+    "https://www.animeboston.com/": {
+        # Its <title> kept a stale "May 27-29, 2027" while the page says May 28-30 (Memorial Day weekend)
+        "name": "Anime Boston", "pages": ["https://www.animeboston.com/"], "body_only": True,
+        "venue": "Hynes Convention Center", "address": "900 Boylston St, Boston, MA 02115",
+        "category": "art",
+    },
+    "https://www.arisia.org/": {
+        # New England's largest SF/fantasy con; its hotel changes, so the page's "at the ..." names it
+        "name": "Arisia Science Fiction & Fantasy Convention", "pages": ["https://www.arisia.org/"],
+        "venue": "Hyatt Regency Boston", "address": "1 Avenue de Lafayette, Boston, MA 02111",
+        "venue_re": r"\b20\d\d at the ((?:Hyatt|Westin|Marriott|Sheraton|Hilton|Omni)[A-Za-z' ]{2,40}?)(?:/|,|\.|\s+(?:in|on)\b)",
+        "category": "books",
+    },
+    "https://www.baa.org/races/boston-marathon/bmweekend/boston-marathon-expo/": {
+        # The page writes the Expo's days without a year ("Friday, April 17th through Sunday, April
+        # 19th"); the race date in its header gives it. The Expo ends the day before the race, so a
+        # page still showing last year's days doesn't read as this year's.
+        "name": "Boston Marathon Expo",
+        "pages": ["https://www.baa.org/races/boston-marathon/bmweekend/boston-marathon-expo/"],
+        "venue": "Hynes Convention Center", "address": "900 Boylston St, Boston, MA 02115",
+        "category": "sports", "free_re": r"free and open to the public",
+        "anchor_re": r"Boston Marathon\s+(" + _CON_MONTH_WORD + r")\s+(\d{1,2})(?:st|nd|rd|th)?,?\s*(20\d\d)",
+    },
+    "https://bostontattooconvention.com/": {
+        "name": "Boston Tattoo Convention", "pages": ["https://bostontattooconvention.com/"],
+        "venue": "Shriners Auditorium", "address": "99 Fordham Rd, Wilmington, MA 01887",
+        "category": "art",
+    },
+    "https://bostonveg.org/": {
+        "name": "Boston Veg Food Fest", "pages": ["https://bostonveg.org/"],
+        "venue": "Reggie Lewis Athletic Center", "address": "1350 Tremont St, Boston, MA 02120",
+        "category": "food", "free_re": r"free admission",
+    },
 }
 
-_CON_MONTH = r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?"
-# "December 5 - 6, 2026", "Apr 22 - 25, 2027", "February 12-14, 2027", "March 30 - April 2, 2027"
+_CON_MONTH = _CON_MONTH_WORD
+_CON_ORD = r"(?:st|nd|rd|th)?"
+_CON_WEEKDAY_WORD = r"(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?\.?,?\s+)?"
+# "December 5 - 6, 2026", "Apr 22 - 25, 2027", "February 12-14, 2027", "March 30 - April 2, 2027",
+# "October 17 & 18, 2026", "April 16th through Sunday, April 18th, 2027"; the year is optional
+# here, and only a site with an anchor_re may use a range without one.
 _CON_RANGE_RE = re.compile(
-    rf"\b({_CON_MONTH})\s+(\d{{1,2}})\s*(?:[-\u2013\u2014]|to|through|thru)\s*(?:({_CON_MONTH})\s+)?(\d{{1,2}}),?\s*(20\d\d)\b",
+    rf"\b({_CON_MONTH})\s+(\d{{1,2}}){_CON_ORD}\s*(?:[-\u2013\u2014&]|and|to|through|thru)\s*{_CON_WEEKDAY_WORD}"
+    rf"(?:({_CON_MONTH})\s+)?(\d{{1,2}}){_CON_ORD}\b(?:,?\s*(20\d\d)\b)?",
     re.I)
 _CON_DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 _CON_DAY = r"(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?"
 _CON_CLOCK = r"(\d{1,2})(?::(\d\d))?\s*([ap])\.?\s*m\.?"
 # "Saturday 11am - 6pm", "Sunday: 11am - 5pm", "Friday 4 PM \u2013 9 PM", "Wednesday-Friday: 12pm-8pm"
 _CON_HOURS_RE = re.compile(
-    rf"\b{_CON_DAY}(?:\s*(?:[-\u2013]|through|thru|to)\s*{_CON_DAY})?\s*:?\s*{_CON_CLOCK}\s*(?:[-\u2013\u2014]|to)\s*{_CON_CLOCK}",
+    rf"\b{_CON_DAY}(?:\s*(?:[-\u2013]|through|thru|to)\s*{_CON_DAY})?(?:,?\s+{_CON_MONTH}\s+\d{{1,2}}{_CON_ORD})?\s*:?\s*{_CON_CLOCK}\s*(?:[-\u2013\u2014]|to)\s*{_CON_CLOCK}",
     re.I)
 
 
@@ -9987,13 +10028,27 @@ def _con_minutes(h, m, ap):
     return int(h) % 12 * 60 + (720 if ap.lower() == "p" else 0) + int(m or 0)
 
 
-def parse_convention_text(text, today=None):
+def parse_convention_text(text, today=None, anchor=None):
     """(first_day, last_day, {weekday: (open_min, close_min)}) for the next edition named in a
-    convention site's text, or None. The run is the first date range that hasn't ended yet."""
+    convention site's text, or None. The run is the first date range that hasn't ended yet.
+    A range without a year counts only with an anchor (the Marathon's race day): it takes the
+    anchor's year and must end the day before it."""
     today = today or datetime.now(EASTERN).date()
     run = None
     for m in _CON_RANGE_RE.finditer(text):
         mon1, d1, mon2, d2, yr = m.groups()
+        if not yr:
+            if not anchor:
+                continue
+            try:
+                start = date(anchor.year, _con_month(mon1), int(d1))
+                end = date(anchor.year, _con_month(mon2 or mon1), int(d2))
+            except ValueError:
+                continue
+            if end == anchor - timedelta(days=1) and start <= end and end >= today:
+                run = (start, end)
+                break
+            continue
         try:
             start = date(int(yr), _con_month(mon1), int(d1))
             end = date(int(yr), _con_month(mon2 or mon1), int(d2))
@@ -10028,22 +10083,37 @@ def scrape_convention_site(url, ua):
     texts = []
     for page in conf["pages"]:
         try:
-            texts.append(fetch_soup(page, ua).get_text(" "))
+            soup = fetch_soup(page, ua)
+            if conf.get("body_only") and soup.body is not None:
+                soup = soup.body
+            texts.append(soup.get_text(" "))
         except Exception as err:
             if page == url:
                 raise
             print(f"  convention page skipped ({page}): {err}")
     text = re.sub(r"\s+", " ", " ".join(texts))
-    parsed = parse_convention_text(text)
+    anchor = None
+    if conf.get("anchor_re"):
+        am = re.search(conf["anchor_re"], text, re.I)
+        if am:
+            try:
+                anchor = date(int(am.group(3)), _con_month(am.group(1)), int(am.group(2)))
+            except ValueError:
+                anchor = None
+    parsed = parse_convention_text(text, anchor=anchor)
     if not parsed:
         return []
     first, last, hours = parsed
     price = "Free" if conf.get("free_re") and re.search(conf["free_re"], text, re.I) else None
+    venue, address = conf["venue"], conf["address"]
+    vm = re.search(conf["venue_re"], text) if conf.get("venue_re") else None
+    if vm and vm.group(1).strip().lower() != venue.lower():
+        venue, address = vm.group(1).strip(), None  # moved hotels: name it, no stale address
     events = []
     day = first
     while day <= last:
         ev = {
-            "name": conf["name"], "venue": conf["venue"], "address": conf["address"], "url": url,
+            "name": conf["name"], "venue": venue, "address": address, "url": url,
             "category": conf["category"], "price": price,
             "run_start": first.isoformat(), "run_end": last.isoformat(),
         }
@@ -16719,6 +16789,11 @@ _ALL_VENUES = [
     {"name": "Boskone", "url": "https://boskone.org/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "books"},
     {"name": "FAN EXPO Boston", "url": "https://fanexpohq.com/fanexpoboston/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "art"},
     {"name": "New England Boat Show", "url": "https://www.newenglandboatshow.com/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "other"},
+    {"name": "Anime Boston", "url": "https://www.animeboston.com/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "art"},
+    {"name": "Arisia", "url": "https://www.arisia.org/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "books"},
+    {"name": "Boston Marathon Expo", "url": "https://www.baa.org/races/boston-marathon/bmweekend/boston-marathon-expo/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "sports"},
+    {"name": "Boston Tattoo Convention", "url": "https://bostontattooconvention.com/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "art"},
+    {"name": "Boston Veg Food Fest", "url": "https://bostonveg.org/", "ua": UA_CHROME, "scraper": scrape_convention_site, "default_category": "food"},
     {"name": "IFPA Pinball Tournaments (Boston)", "url": "https://www.ifpapinball.com/calendar/search.php?type=near&latitude=42.3601&longitude=-71.0589&distance=15&distance_type=m", "ua": UA_CHROME, "scraper": scrape_ifpa_nearby, "default_category": "gaming"},
 ]
 
