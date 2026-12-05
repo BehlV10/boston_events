@@ -67,8 +67,10 @@ class HubShowsJsonOnDiskTests(unittest.TestCase):
 
 class HubFiltersBrowserTests(unittest.TestCase):
     def _sample_edm_events(self):
-        now = _dt.datetime.now(_EST).replace(hour=21, minute=0, second=0, microsecond=0)
-        later = now + _dt.timedelta(days=3)
+        # Today's show at 11 PM: the page drops today's shows two hours after they start, so a
+        # 9 PM one was gone when CI ran after 11 PM Eastern
+        now = _dt.datetime.now(_EST).replace(hour=23, minute=0, second=0, microsecond=0)
+        later = now.replace(hour=21) + _dt.timedelta(days=3)
         return [
             {
                 "name": "ALLEYCVT with Lucky",
