@@ -139,6 +139,81 @@ class CommunityRuns(unittest.TestCase):
                 ev = scrapers._load_community_events()[0]["events"][0]
         self.assertEqual((ev["run_start"], ev["run_end"], ev["end"]), ("2099-05-28", "2099-05-30", "2099-05-28T18:00:00-04:00"))
 
+class PublicExpos(unittest.TestCase):
+    """Anime Boston, Arisia, the Marathon Expo, the Tattoo Convention and Veg Food Fest, from text
+    saved off each site on Dec 4 2026."""
+    TODAY = date(2026, 12, 4)
+    # boston-marathon-expo page: last year's days with no year, this year's race in the header
+    BAA = ("Boston Marathon Apr 19th, 2027 Info For Info for Athletes ... The Expo is free and open to the "
+           "public. Dates & Hours The 130th Bank of America Boston Marathon Expo will take place Friday, April "
+           "17th through Sunday, April 19th at the John B. Hynes Veterans Memorial Convention Center at 900 "
+           "Boylston St. in Boston. Friday, April 17: 10:00 a.m. – 7:00 p.m. Saturday, April 18: 9:00 a.m. – "
+           "7:00 p.m. Sunday, April 19: 9:00 a.m. – 6:00 p.m.")
+    BAA_URL = "https://www.baa.org/races/boston-marathon/bmweekend/boston-marathon-expo/"
+
+    def _scrape(self, url, text, body=None):
+        page = mock.Mock()
+        page.get_text.return_value = text
+        page.body = None
+        if body is not None:
+            page.body = mock.Mock()
+            page.body.get_text.return_value = body
+        with mock.patch.object(scrapers, "fetch_soup", return_value=page):
+            return scrapers.scrape_convention_site(url, "ua")
+
+    def test_anime_boston_reads_the_body_not_a_stale_title(self):
+        title = "Anime Boston 2027: Badges and Tickets, May 27-29, 2027, Boston MA "
+        body = ("Celebrate the 25th Anniversary of Anime Boston! May 28-30, 2027, Memorial Day Weekend. "
+                "Hynes Convention Center, Boston, MA. Badges on sale now.")
+        evs = self._scrape("https://www.animeboston.com/", title + body, body=body)
+        self.assertEqual([e["date"] for e in evs], ["2027-05-28", "2027-05-29", "2027-05-30"])
+        self.assertEqual(evs[0]["venue"], "Hynes Convention Center")
+
+    def test_marathon_expo_ignores_last_years_days(self):
+        # April 17-19 ends on race day (Apr 19, 2027), so it isn't read as the 2027 Expo
+        self.assertEqual(self._scrape(self.BAA_URL, self.BAA), [])
+
+    def test_marathon_expo_once_updated(self):
+        text = (self.BAA.replace("April 17th through Sunday, April 19th", "April 16th through Sunday, April 18th")
+                .replace("Friday, April 17:", "Friday, April 16:").replace("Saturday, April 18:", "Saturday, April 17:")
+                .replace("Sunday, April 19:", "Sunday, April 18:"))
+        first, last, hours = parse_convention_text(text, today=self.TODAY, anchor=date(2027, 4, 19))
+        self.assertEqual((first, last), (date(2027, 4, 16), date(2027, 4, 18)))
+        self.assertEqual(hours[4], (10 * 60, 19 * 60))  # Friday
+        self.assertEqual(hours[6], (9 * 60, 18 * 60))   # Sunday
+        evs = self._scrape(self.BAA_URL, text)
+        self.assertEqual(len(evs), 3)
+        self.assertTrue(evs[0]["date"].startswith("2027-04-16T10:00"))
+        self.assertEqual(evs[0]["price"], "Free")
+
+    def test_year_less_range_needs_an_anchor(self):
+        self.assertIsNone(parse_convention_text("Friday, April 16th through Sunday, April 18th", today=self.TODAY))
+
+    def test_veg_fest_ampersand_days(self):
+        text = "Boston Veg Food Fest 2027 FREE Admission! 32nd Annual Food Fest Weekend October 16 & 17, 2027 Reggie Lewis"
+        first, last, _ = parse_convention_text(text, today=self.TODAY)
+        self.assertEqual((first, last), (date(2027, 10, 16), date(2027, 10, 17)))
+        evs = self._scrape("https://bostonveg.org/", text)
+        self.assertEqual((evs[0]["price"], evs[0]["category"]), ("Free", "food"))
+
+    def test_past_editions_give_nothing(self):
+        for url, text in (
+            ("https://bostonveg.org/", "Food Fest Weekend October 17 & 18, 2026 Reggie Lewis Athletic Center"),
+            ("https://bostontattooconvention.com/", "Home | Boston Tattoo Convention September 18 – 20, 2026 shriners auditorium 99 Fordham Rd"),
+            ("https://www.arisia.org/", "Welcome | Arisia 2026 January 16 - 19, 2026 at the Hyatt Regency Boston/"),
+        ):
+            self.assertEqual(self._scrape(url, text), [], url)
+
+    def test_arisia_names_its_hotel(self):
+        evs = self._scrape("https://www.arisia.org/", "Arisia 2027 January 15 - 18, 2027 at the Westin Boston Seaport District, Boston")
+        self.assertEqual((evs[0]["venue"], evs[0]["address"]), ("Westin Boston Seaport District", None))
+        evs = self._scrape("https://www.arisia.org/", "Arisia 2027 January 15 - 18, 2027 at the Hyatt Regency Boston/Boston")
+        self.assertEqual((evs[0]["venue"], evs[0]["address"]), ("Hyatt Regency Boston", "1 Avenue de Lafayette, Boston, MA 02111"))
+
+    def test_member_and_saturday_words_are_not_dates(self):
+        self.assertIsNone(parse_convention_text("Market 19 & Under Babysitting", today=self.TODAY))
+
+
 
 if __name__ == "__main__":
     unittest.main()
