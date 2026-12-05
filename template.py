@@ -1581,7 +1581,10 @@ def filter_events_for_hub(hub, events):
 
     if hub.get("style") == "highlights":
         hl = _load_highlights()
-        filtered = [e for e in events if _get_event_highlight(e, hl)]
+        runs = compute_runs(events)
+        # A show that runs every day which a roundup post picked (Cirque Dreams, the Holiday Pops) isn't a
+        # highlight of that day or weekend. Hand-written picks and seasonal runs a post picked stay.
+        filtered = [e for e in events if (h := _get_event_highlight(e, hl)) and not is_dropped_run_pick(e, h, runs)]
         return filtered[:hub["limit"]] if hub.get("limit") else filtered
 
     if hub.get("style") == "college":
@@ -9441,6 +9444,39 @@ def group_by_date(results):
         buckets[date_key] = _merge_duplicates(events, word_freq)
     ongoing.sort(key=lambda e: e.get("_time") or datetime.min.replace(tzinfo=EASTERN), reverse=True)
     return sorted(buckets.items()), tba, ongoing
+
+
+RUN_MIN_DATES = 4
+RUN_WINDOW_DAYS = 14
+# Shows that play night after night: picked by a roundup post, they still aren't a highlight.
+SHOW_RUN_CATEGORIES = frozenset({"theater", "dance", "comedy", "music", "film", "clubbing", "party"})
+
+
+def run_key(e):
+    return ((e.get("name") or "").strip().lower(), (e.get("venue") or e.get("_source_venue") or "").strip().lower())
+
+
+def compute_runs(events, today=None, window_days=RUN_WINDOW_DAYS):
+    """run_key()s of events listed on RUN_MIN_DATES+ distinct dates in the next window_days."""
+    today = today or datetime.now(EASTERN).date()
+    end = today + timedelta(days=window_days)
+    dates = defaultdict(set)
+    for e in events:
+        d = _parse_event_eastern_date(e)
+        if d and today <= d < end:
+            dates[run_key(e)].add(d)
+    return {k for k, ds in dates.items() if k[0] and len(ds) >= RUN_MIN_DATES}
+
+
+def is_post_sync_highlight(h):
+    """A pick copied from a roundup post by scripts/sync_post_highlights.py, not one written by hand."""
+    return bool(h) and bool(h.get("from_post"))
+
+
+def is_dropped_run_pick(e, hl, runs):
+    """True for a post's pick of a show that runs every day: it stays off /highlights/."""
+    return (is_post_sync_highlight(hl) and run_key(e) in runs
+            and (e.get("category") or "").lower() in SHOW_RUN_CATEGORIES)
 
 
 def _load_highlights():
