@@ -343,8 +343,23 @@ def subject_and_preview(title, body):
     subject = re.sub(r":\s+[^:·]*,[^:·]*$", "", re.sub(r"\s+·\s+[^·]*$", "", title)) if title else NEWSLETTER
     intro = next((_plain(l) for l in body.split("\n") if l.strip() and not l.startswith(("*", "#", "-"))), "")
     intro = re.sub(r"^Hi [^!]+!\s*", "", intro)
-    preview = re.split(r"(?<=[.!?])\s", intro, maxsplit=1)[0]
+    preview = first_sentence(intro)
     return subject, preview
+
+
+# "Tito Puente Jr. brings mambo..." and "Matt Quinn (Mt. Joy)" aren't sentence ends.
+_ABBREVS = {"jr", "sr", "dr", "mr", "mrs", "ms", "st", "mt", "ft", "vs", "no", "vol", "feat", "co", "inc", "ave", "blvd"}
+
+
+def first_sentence(text):
+    """The text up to the first real sentence end, skipping abbreviations and initials (Jr., Mt., J.)."""
+    for m in re.finditer(r"[.!?](?=\s)", text):
+        word = re.search(r"([A-Za-z']+)$", text[:m.start()])
+        w = word.group(1) if word else ""
+        if m.group() == "." and (w.lower() in _ABBREVS or (len(w) == 1 and w.isupper())):
+            continue
+        return text[:m.end()]
+    return text
 
 
 def email_mode(md_path, title=""):
