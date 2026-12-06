@@ -150,10 +150,16 @@ def run(status_path, site, where, deployed, token, runs_db, failures_db, dry_run
 
     n = Notion(token, session=session)
     stamp = datetime.fromisoformat(ran_at.replace("Z", "+00:00")).strftime("%Y-%m-%d %H:%M UTC")
+    run_title = f"{site.split()[0]} — {stamp}"
+    # A deploy-only run (no fresh scrape) still finds the last scrape's status file: log each scrape once.
+    if n.query_all(runs_db, {"and": [{"property": "Site", "select": {"equals": site}},
+                                     {"property": "Run", "title": {"equals": run_title}}]}):
+        print(f"Notion: {run_title} is already logged; nothing to add")
+        return {"failing": len(failing), "created": 0, "updated": 0, "recovered": 0, "already_logged": True}
     run_page = n.call("POST", "/pages", {
         "parent": {"database_id": runs_db},
         "properties": {
-            "Run": {"title": _text(f"{site.split()[0]} — {stamp}")},
+            "Run": {"title": _text(run_title)},
             "Site": {"select": {"name": site}},
             "Ran at": {"date": {"start": ran_at}},
             "Sources": {"number": len(rows)},

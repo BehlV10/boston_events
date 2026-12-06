@@ -21,14 +21,15 @@ class FakeResp:
 class FakeNotion:
     """Records calls; serves a canned Scrape Failures query."""
 
-    def __init__(self, existing):
-        self.headers, self.calls, self.existing, self.n = {}, [], existing, 0
+    def __init__(self, existing, runs=()):
+        self.headers, self.calls, self.existing, self.runs, self.n = {}, [], existing, list(runs), 0
 
     def request(self, method, url, data=None, timeout=None):
         body = json.loads(data) if data else None
         self.calls.append((method, url.replace(nfl.API, ""), body))
         if url.endswith("/query"):
-            return FakeResp({"results": self.existing, "has_more": False})
+            rows = self.runs if "/databases/RUNS/" in url else self.existing
+            return FakeResp({"results": rows, "has_more": False})
         self.n += 1
         return FakeResp({"id": f"page-{self.n}"})
 
@@ -59,6 +60,12 @@ class NotionFailureLogTest(unittest.TestCase):
     def tearDown(self):
         os.remove(self.path)
 
+    def test_a_scrape_is_logged_once(self):
+        fake = FakeNotion([], runs=[{"id": "already"}])
+        out = nfl.run(self.path, "Wicked Boston Events", "Local Mac", True, "t", "RUNS", "FAILS", session=fake)
+        self.assertTrue(out["already_logged"])
+        self.assertEqual([c[0] for c in fake.calls], ["POST"])   # the one lookup, nothing written
+
     def test_failure_rules(self):
         s = self.report["sources"]
         self.assertEqual([nfl.is_failure(r) for r in s], [True, True, True, False, False])
@@ -74,7 +81,7 @@ class NotionFailureLogTest(unittest.TestCase):
         out = nfl.run(self.path, "Wicked Boston Events", "Local Mac", True, "t", "RUNS", "FAILS", session=fake)
         self.assertEqual(out, {"failing": 3, "created": 1, "updated": 2, "recovered": 1})
 
-        run_call = fake.calls[0]
+        run_call = [c for c in fake.calls if c[0] == "POST" and c[1] == "/pages"][0]
         self.assertEqual(run_call[2]["parent"], {"database_id": "RUNS"})
         self.assertEqual(run_call[2]["properties"]["Errors"], {"number": 1})
         self.assertTrue(run_call[2]["properties"]["Deployed"]["checkbox"])

@@ -56,6 +56,9 @@ jobs:
             venue-cache-${{ runner.os }}-
 
       - name: Scrape events (full on schedule/manual; reuse snapshot on push)
+        env:
+          # Reads the editor's desk in Notion (Site Overrides, Seasonal Displays, Event Suggestions).
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: |
           if [ "${{ github.event_name }}" = "push" ] && [ -s events.json ] && [ $(wc -c < events.json) -gt 100000 ]; then
             echo "Fast deploy on push: reusing existing events.json ($(wc -c < events.json) bytes)"
