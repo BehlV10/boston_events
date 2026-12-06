@@ -164,6 +164,22 @@ LIGHT_THEME_CSS = """
     color: var(--fg) !important;
     border-color: var(--border) !important;
   }
+  /* Vector (MapLibre) map popups: white card, dark text, matching tip */
+  [data-theme="light"] .gl-venue-popup .maplibregl-popup-content {
+    background: #ffffff;
+    color: var(--fg);
+    border-color: var(--border);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+  }
+  [data-theme="light"] .gl-venue-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+  [data-theme="light"] .gl-venue-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+  [data-theme="light"] .gl-venue-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: #ffffff; }
+  [data-theme="light"] .gl-venue-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+  [data-theme="light"] .gl-venue-popup.maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+  [data-theme="light"] .gl-venue-popup.maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: #ffffff; }
+  [data-theme="light"] .gl-venue-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: #ffffff; }
+  [data-theme="light"] .gl-venue-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: #ffffff; }
+  [data-theme="light"] .gl-venue-popup .maplibregl-popup-close-button:hover { color: var(--fg); }
   [data-theme="light"] .popup-head strong,
   [data-theme="light"] .map-venue-card-head h3 { color: var(--fg); }
 
