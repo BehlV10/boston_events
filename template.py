@@ -1673,6 +1673,9 @@ def filter_events_for_hub(hub, events):
     return filtered
 
 
+# Hubs that show travel_notes' "Before you go" box (rain on these days; T work on weekend hubs).
+TRAVEL_NOTE_HUBS = {"this-weekend", "free-this-weekend", "markets-festivals"}
+
 HUBS = {
     # Standalone page for parents: more cards, with ages/details.
     "kids-family": {
@@ -7477,6 +7480,16 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         if theater_board:
             import theater_deals
             kids_css += theater_deals.CSS
+    if hub_slug in TRAVEL_NOTE_HUBS:
+        # "Before you go": rain on these days, and the weekend's T work on weekend hubs (travel_notes.json)
+        import travel_notes
+        _today = datetime.now(EASTERN).date()
+        weekend = hub.get("time_filter") == "weekend"
+        days = travel_notes.weekend_dates(_today) if weekend else {_today + timedelta(days=i) for i in range(7)}
+        box = travel_notes.box_html(travel_notes.load(), days, subway=weekend, today=_today)
+        if box:
+            hero_html += box
+            kids_css += travel_notes.CSS
     nav_class = ("camps-nav" if is_camps else "kids-nav" if is_kids else "col-nav" if is_college
                  else "edm-nav" if is_edm else "")
     hub_nav_html = _main_hub_nav(hub_slug, nav_class)
