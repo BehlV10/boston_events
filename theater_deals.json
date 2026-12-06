@@ -195,7 +195,7 @@
   {
    "name": "The Wiz",
    "venue": "Emerson Colonial Theatre",
-   "price": 25,
+   "price": 65,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/boston/shows/48706-the-wiz"
@@ -233,5 +233,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-05T18:16:47+00:00"
+ "fetched_at": "2026-12-06T05:57:52+00:00"
 }
