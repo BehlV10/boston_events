@@ -18595,6 +18595,8 @@ def _do_scrape_all(force=False):
     if bs_fill:
         results.append(bs_fill)
     _run_pass("drop_overnight_starts", _drop_overnight_starts, results)
+    import travel_notes
+    _run_pass("travel_notes", travel_notes.refresh)   # rain + weekend T work for the hub pages
     desk_hits = _run_pass("notion_overrides", notion_desk.apply_overrides, results, desk, default={}) or {}
     if desk_hits:
         print(f"notion desk: {len(desk_hits)} rules, {sum(desk_hits.values())} listings matched")
