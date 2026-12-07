@@ -59,6 +59,10 @@
     "checked": "2026-12-04",
     "image": "https://dice-media.imgix.net/attachments/2026-12-03/41d2a02a-6cc1-4a56-b69c-7842f61db64a.jpg?rect=0%2C461%2C1024%2C614&w=1300&h=630&auto=compress"
   },
+  "https://link.dice.fm/s5349ed359b7": {
+    "checked": "2026-12-07",
+    "image": "https://dice-media.imgix.net/attachments/2026-12-07/d6a6fcca-4d72-487e-ada2-01fee4181794.jpg?rect=0%2C830%2C2379%2C1427&w=1300&h=630&auto=compress"
+  },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xDwTMAU": {
     "checked": "2026-12-04",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
@@ -69,6 +73,10 @@
   },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xE1JMAU": {
     "checked": "2026-12-05",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xE2vMAE": {
+    "checked": "2026-12-07",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEcPMAU": {
@@ -121,6 +129,10 @@
   },
   "https://seatgeek.com/holiday-pops-tickets/orchestral/2026-12-07-3-pm/18793711": {
     "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://seatgeek.com/holiday-pops-tickets/orchestral/2026-12-07-7-30-pm/18880973": {
+    "checked": "2026-12-07",
     "image": ""
   },
   "https://seatgeek.com/jeff-dye-tickets/comedy/2026-12-12-6-30-pm/18666683": {
@@ -195,6 +207,10 @@
     "checked": "2026-12-06",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
+  "https://ticket.americanrepertorytheater.org/7703/7784": {
+    "checked": "2026-12-07",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
   "https://tickets.citywinery.com/events/a-holiday-evening-with-marc-roberge-and-jon-lamp-1qeahy": {
     "checked": "2026-12-04",
     "image": "https://render.vivenu.com/image?url=https%3A%2F%2Fs3.eu-central-1.amazonaws.com%2Fyt-s3%2Face4bcdf-6384-4afa-9467-b070a739f168.jpg&forceWebP=true&objectFit=cover&width=1920&height=1080&upscale=false"
@@ -202,6 +218,10 @@
   "https://tockify.com/midwaycafejp/detail/45/1797296400000": {
     "checked": "2026-12-04",
     "image": "https://d3fd4e4oyqldw5.cloudfront.net/59165cffdf82fe3eeae45e7c/5977dcf8df82fe3119750fbc/scaled_768.jpg"
+  },
+  "https://us.atgtickets.com/events/carmen-suite/emerson-colonial-theatre/tickets/0E62D4DB-D834-4EDB-A0C2-392D77ADA9DB/": {
+    "checked": "2026-12-07",
+    "image": ""
   },
   "https://us.atgtickets.com/events/clifford-the-big-red-dog/emerson-colonial-theatre/tickets/C3A21720-DCDF-4407-9C03-2FC3D105E07B/": {
     "checked": "2026-12-04",
@@ -254,6 +274,10 @@
   "https://www.bostontheatrescene.com/shows-and-events/autocrat/": {
     "checked": "2026-12-04",
     "image": "https://images.bostontheatrescene.com/uploads/2026/10/Autocrat-Poster_900x900.png"
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/carlos-sanchez-en-espanol/": {
+    "checked": "2026-12-07",
+    "image": "https://images.bostontheatrescene.com/uploads/2026/12/Carlos.png"
   },
   "https://www.bostontheatrescene.com/shows-and-events/cartozians/": {
     "checked": "2026-12-04",
