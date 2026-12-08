@@ -1,47 +1,5 @@
 [
   {
-    "name": "Kulture Lounge Presents Friendsgiving: The Reunion (Thanksgiving Eve)",
-    "venue": "La Fabrica",
-    "date": "2026-11-25T21:00:00-05:00",
-    "url": "https://posh.vip/e/friendsgiving-144",
-    "category": "clubbing",
-    "price": "$33.99+",
-    "city": "cambridge",
-    "address": "450 Massachusetts Ave, Cambridge, MA 02139",
-    "description": "Grown & sexy Thanksgiving Eve party, 9 PM\u20132 AM: 90s & 2000s hip-hop, R&B and dancehall in two rooms with DJ Mez Wav and DJ Motivate Merren.",
-    "_is_community": true,
-    "_source_venue": "Community Submission",
-    "submitted_at": "2026-11-16T19:03:39.646430+00:00"
-  },
-  {
-    "name": "Blixxy Home Services Information Session",
-    "venue": "Goodwill Boston Career Center",
-    "date": "2026-12-01T10:00:00-05:00",
-    "url": "https://careercenter.goodwillmass.org/event/blixxy-home-services-information-session/",
-    "category": "books",
-    "price": null,
-    "city": "boston",
-    "address": "1010 Harrison Avenue, Boston, MA 02119",
-    "description": "Meet Blixxy and bring your questions. Join Blixxy Home Services for an in-person information session about requesting home services, coordinating property maintenance, and getting started as an independent service provider or affiliate. Homeowners, landlords, property managers, service providers, affiliates and others connected to home services are welcome. Tuesday, December 1, 2026, 10 a.m.\u2013noon Eastern at Goodwill Boston Career Center, 1010 Harrison Avenue, Boston, MA 02119. Registration is re",
-    "_is_community": true,
-    "_source_venue": "Community Submission",
-    "submitted_at": "2026-11-27T20:21:13.154281+00:00"
-  },
-  {
-    "name": "Contact High Album Release Celebration!",
-    "venue": "The Rockwell",
-    "date": "2026-12-02T20:00:00-05:00",
-    "url": "https://therockwell.org/calendar/hooly-j-chan/",
-    "category": "music",
-    "price": "$15-$20",
-    "city": "somerville",
-    "address": "255 Elm St, Somerville, MA 02144",
-    "description": "Album release celebration featuring Hooly J Chan & Band with giant paper mache puppetry from The Wicked Queer Puppet Theater, opening act Jessye DeSilva.",
-    "_is_community": true,
-    "_source_venue": "Community Submission",
-    "submitted_at": "2026-11-17T16:43:48.429608+00:00"
-  },
-  {
     "name": "Periods & Pints: Women's Health Trivia",
     "venue": "Tall Order",
     "date": "2026-12-06T17:00:00-05:00",
@@ -54,6 +12,20 @@
     "_is_community": true,
     "_source_venue": "Community Submission",
     "submitted_at": "2026-11-22T01:24:14.693249+00:00"
+  },
+  {
+    "name": "A Workout That Does Some Good",
+    "venue": "Retro Fitness Cambridge",
+    "date": "2026-12-13T11:00:00-05:00",
+    "url": "https://luma.com/d1uilfre",
+    "category": "fitness",
+    "price": "$20-40 suggested donation",
+    "city": "cambridge",
+    "address": "822 Somerville Ave",
+    "description": "A workout that does some good. HIIT at Retro Fitness Cambridge, for every level. Members and nonmembers welcome.",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-12-08T03:52:32.955347+00:00"
   },
   {
     "name": "Learn to Curl with the North End Curling Club!",
