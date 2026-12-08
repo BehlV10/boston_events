@@ -28,6 +28,13 @@
     "closes": "2026-12-30T00:00:00Z"
   },
   {
+    "name": "Steve Way",
+    "venue": "Calderwood Pavilion at the BCA",
+    "price": 35.0,
+    "url": "https://www.luckyseat.com/shows/steveway-boston-2026Dec",
+    "closes": "2026-12-11T00:00:00Z"
+  },
+  {
     "name": "The Notebook",
     "venue": "Emerson Colonial Theatre",
     "price": 47.0,

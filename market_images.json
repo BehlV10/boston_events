@@ -7,6 +7,10 @@
     "checked": "2026-12-05",
     "image": ""
   },
+  "http://www.ticketmaster.com/event/01006530B687775C": {
+    "checked": "2026-12-08",
+    "image": ""
+  },
   "https://artsatthearmory.org/events/somerville-winter-farmers-market-2026-11-07-2026-11-14-2026-11-21-2026-11-28-2026-12-05/": {
     "checked": "2026-12-04",
     "image": "https://artsatthearmory.org/wp-content/uploads/2023/10/somerville-winter-farmers-market.webp"
@@ -14,6 +18,10 @@
   "https://boston.broadway.com/shows/death-becomes-her/": {
     "checked": "2026-12-04",
     "image": ""
+  },
+  "https://boston.broadway.com/shows/til-death-do-us-part-late-nite-catechism/": {
+    "checked": "2026-12-08",
+    "image": "https://boston.broadway.com/wp-content/uploads/sites/2/2018/10/3301_Website_Redesign_FB_OG.jpg"
   },
   "https://camarotetickets.com/event/guilherme-silva,-muriel-alves-and-sergio-silva-boston-1772986447477x270102240822098340?hs=1772999771010x677832926979686400?hs=1790012962406x747440626125865100": {
     "checked": "2026-12-05",
@@ -222,6 +230,10 @@
   "https://us.atgtickets.com/events/carmen-suite/emerson-colonial-theatre/tickets/0E62D4DB-D834-4EDB-A0C2-392D77ADA9DB/": {
     "checked": "2026-12-07",
     "image": ""
+  },
+  "https://us.atgtickets.com/events/chris-tucker/emerson-colonial-theatre/": {
+    "checked": "2026-12-08",
+    "image": "https://res.cloudinary.com/dwzhqvxaz/image/upload/c_pad,w_1500,ar_2,q_auto,f_auto,b_auto/q_auto%2Cf_auto/umbraco-prod/wuoh5yi3/christucker_720x405.jpg"
   },
   "https://us.atgtickets.com/events/clifford-the-big-red-dog/emerson-colonial-theatre/tickets/C3A21720-DCDF-4407-9C03-2FC3D105E07B/": {
     "checked": "2026-12-04",
