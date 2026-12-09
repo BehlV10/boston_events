@@ -12325,8 +12325,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
     }}
     .layout {{
       grid-template-columns: minmax(0, 1fr);
-      padding: 12px;
-      gap: 12px;
+      padding: 8px 6px;
+      gap: 10px;
       width: 100%;
       max-width: 100vw;
       box-sizing: border-box;
@@ -12468,15 +12468,80 @@ def render_page(results, weather=None, luckyseat_shows=None):
       text-align: center;
     }}
 
+    /* Phones: no time column, so the title and venue get the full width. Cards are grouped
+       under hour chips (set by applyFilters on the first visible card of each hour); a card
+       on the hour with no other times hides its own time, the chip says it. */
+    .bucket {{
+      border-left: none;
+      padding: 0;
+    }}
+    .bucket-head {{
+      gap: 6px;
+      padding: 4px 4px 4px 8px;
+      border-left: 3px solid var(--accent);
+      margin-bottom: 6px;
+    }}
     .event {{
-      grid-template-columns: 66px minmax(0, 1fr);
-      gap: 8px;
-      padding: 8px 10px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 34px 8px 10px;
+      border-left: 3px solid var(--accent);
+      margin-bottom: 5px;
+    }}
+    .event[data-hour-head] {{
+      margin-top: 26px;
+    }}
+    .event[data-hour-head]::before {{
+      content: attr(data-hour-head);
+      position: absolute;
+      top: -21px;
+      left: -3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+      line-height: 1;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: rgba(127, 127, 127, 0.12);
+      border: 1px solid var(--border);
+    }}
+    .event.on-hour-only .when {{
+      display: none;
+    }}
+    .when {{
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      padding-top: 0;
+      line-height: 1.25;
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+    }}
+    .when-alt {{
+      display: inline;
+      font-size: 10.5px;
     }}
     .what {{
       min-width: 0;
       overflow-wrap: break-word;
       word-break: break-word;
+    }}
+    .what .star-btn {{
+      position: absolute;
+      top: 6px;
+      right: 4px;
+      margin: 0;
+      padding: 4px 6px;
+    }}
+    .cat-pill {{
+      font-size: 10px;
+      padding: 1px 5px;
     }}
     .venue-tag {{
       font-size: 11px;
@@ -12487,7 +12552,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       margin-top: 2px;
     }}
     .day {{
-      padding: 12px 14px 10px;
+      padding: 10px 8px 8px;
     }}
     .day h2 {{
       font-size: 15px;
@@ -16180,6 +16245,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
             }}
 
             let bucketVisible = 0;
+            let lastHourKey = null;
             const events = b._events || (b._events = Array.from(b.querySelectorAll('.event')));
             events.forEach(li => {{
               let m = li._meta;
@@ -16202,6 +16268,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
                   epoch: ep ? parseInt(ep, 10) : 0,
                   endEpoch: parseInt(li.getAttribute('data-end-epoch') || '0', 10),
                   featured: li.classList.contains('highlighted'),
+                  hasAltTime: !!li.querySelector('.when-alt, .also-on'),
+                  hourHead: '',
+                  onHourOnly: false,
                   text: null,
                   hidden: false,
                 }};
@@ -16276,6 +16345,24 @@ def render_page(results, weather=None, luckyseat_shows=None):
               if (isVisible) {{
                 bucketVisible++;
                 if (isToday && !isPast) visibleTonightCount++;
+                // Hour chip on the first visible card of each hour (shown on phones only)
+                const hKey = m.timeMins >= 0 ? Math.floor(m.timeMins / 60) : -1;
+                const onHourOnly = m.timeMins >= 0 && (m.timeMins % 60) === 0 && !m.hasAltTime;
+                if (hKey !== lastHourKey) {{
+                  lastHourKey = hKey;
+                  const hLabel = hKey < 0 ? 'All Day / TBA' : (hKey === 0 ? '12 AM' : hKey < 12 ? `${{hKey}} AM` : hKey === 12 ? '12 PM' : `${{hKey - 12}} PM`);
+                  if (m.hourHead !== hLabel) {{ m.hourHead = hLabel; li.setAttribute('data-hour-head', hLabel); }}
+                }} else if (m.hourHead) {{
+                  m.hourHead = '';
+                  li.removeAttribute('data-hour-head');
+                }}
+                if (m.onHourOnly !== onHourOnly) {{
+                  m.onHourOnly = onHourOnly;
+                  li.classList.toggle('on-hour-only', onHourOnly);
+                }}
+              }} else if (m.hourHead) {{
+                m.hourHead = '';
+                li.removeAttribute('data-hour-head');
               }}
             }});
 

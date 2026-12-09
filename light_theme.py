@@ -45,6 +45,10 @@ LIGHT_THEME_CSS = """
   /* Surfaces that were white-on-dark tints */
   [data-theme="light"] .event { background: transparent; border-color: rgba(15, 23, 42, 0.07); }
   [data-theme="light"] .event:hover { background: var(--card-hover); }
+  @media (max-width: 860px) {
+    [data-theme="light"] .bucket .event { border-left: 3px solid var(--accent); }
+    [data-theme="light"] .bucket .event.spotlight { border-left-color: #e0a800; }
+  }
   [data-theme="light"] .subgenre-container,
   [data-theme="light"] .subarea-chips-bar,
   [data-theme="light"] .past-events-banner,
