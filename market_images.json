@@ -63,6 +63,14 @@
     "checked": "2026-12-04",
     "image": ""
   },
+  "https://link.dice.fm/T0b4cc7ca4dd": {
+    "checked": "2026-12-09",
+    "image": "https://dice-media.imgix.net/attachments/2026-12-01/260f6568-8117-48cf-b595-fb8837f3d231.jpg?rect=0%2C513%2C1491%2C895&w=1300&h=630&auto=compress"
+  },
+  "https://link.dice.fm/db94fc5d0306": {
+    "checked": "2026-12-09",
+    "image": "https://dice-media.imgix.net/attachments/2026-11-12/b38ee721-e173-409e-90de-77bef7adb99f.jpg?rect=0%2C251%2C1254%2C752&w=1300&h=630&auto=compress"
+  },
   "https://link.dice.fm/mf4104d267cf": {
     "checked": "2026-12-04",
     "image": "https://dice-media.imgix.net/attachments/2026-12-03/41d2a02a-6cc1-4a56-b69c-7842f61db64a.jpg?rect=0%2C461%2C1024%2C614&w=1300&h=630&auto=compress"
@@ -70,6 +78,10 @@
   "https://link.dice.fm/s5349ed359b7": {
     "checked": "2026-12-07",
     "image": "https://dice-media.imgix.net/attachments/2026-12-07/d6a6fcca-4d72-487e-ada2-01fee4181794.jpg?rect=0%2C830%2C2379%2C1427&w=1300&h=630&auto=compress"
+  },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xDjaMAE": {
+    "checked": "2026-12-09",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xDwTMAU": {
     "checked": "2026-12-04",

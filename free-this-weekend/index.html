@@ -2674,6 +2674,17 @@
     .list-hub .hub-row { grid-template-columns: 1fr; gap: 4px; padding: 10px 12px; }
   }
 
+.before-you-go { border:1px solid var(--border, #d0d7de); border-radius:12px; padding:12px 16px; margin:12px auto 18px;
+  max-width:760px; text-align:left; background:var(--card, transparent); color:var(--fg, inherit);
+  font-size:.95rem; line-height:1.5; }
+.before-you-go h2 { font-size:1rem; margin:0 0 6px; }
+.before-you-go p { margin:6px 0 0; font-size:.95rem; color:inherit; }
+.before-you-go ul { margin:4px 0 0; padding-left:18px; }
+.before-you-go .byg-route { display:inline-block; text-align:center; font-weight:700; color:#fff;
+  border-radius:999px; padding:0 .5em; margin-right:4px; font-size:.8em; white-space:nowrap; }
+.before-you-go .byg-more { color:var(--muted, #57606a); font-size:.9rem; }
+.before-you-go .byg-more a { color:var(--accent, inherit); }
+
   .hub-theme-toggle { margin-left:4px; width:34px; height:34px; border-radius:999px; border:1px solid var(--border);
     background:var(--card); cursor:pointer; font-size:16px; line-height:1; display:inline-flex; align-items:center;
     justify-content:center; padding:0; flex:none; vertical-align:middle; }
@@ -2777,7 +2788,7 @@
     <h1>Free Events in Boston This Weekend</h1>
     <p>Curated list of completely free concerts, community markets, gallery openings, and comedy across Boston, Cambridge, and Somerville this weekend.</p>
     <a href="../#free=1" class="cta-btn">Open Full Interactive Calendar &amp; Filters →</a>
-  </div>
+  </div><aside class="before-you-go" aria-label="Before you go"><h2>Before you go</h2><p><strong>🚇 T changes this weekend</strong></p><ul><li><span class="byg-route" style="background:#003da5">Blue</span>Dec 12–20, No trains between Orient Heights &amp; Bowdoin. Shuttles buses service all stations from Orient Heights to Maverick and Haymarket for subway connections. No shuttle service to Aquarium, State, Govt Center or Bowdoin.</li><li><span class="byg-route" style="background:#00843d">Green C</span>C Branch: Kent Street station will close permanently on December 14. Riders can instead board/alight at Hawes Street or Saint Paul Street, which are each 0.2 miles away (about a 4 - 6 minute walk).</li><li><span class="byg-route" style="background:#00843d">Green C</span>Inbound trains are not stopping at Hawes St through December 12, while accessibility upgrades are being done. The closest stops with service is Saint Mary’s St, which is 0.2-0.3 miles away (about a 4 - 6 minute walk).</li><li><span class="byg-route" style="background:#00843d">Green C</span>Inbound trains are not stopping at Summit Ave through Dec 12, while accessibility upgrades are being done. The closest stops with service are Coolidge Corner and Brandon Hall, which are each 0.2 miles away (about a 4 - 6 minute walk).</li><li><span class="byg-route" style="background:#00843d">Green E</span>Symphony station is closed for major accessibility upgrades. Riders can use Prudential or Northeastern to access E Branch service. The station is expected to reopen in 2029.</li></ul><p class="byg-more">Times and details: <a href="https://www.mbta.com/alerts" rel="noopener">MBTA service alerts</a>.</p></aside>
   <div class="hub-city-chips" role="group" aria-label="Filter by city"><button type="button" class="hub-city-chip" data-city="all">All</button><button type="button" class="hub-city-chip" data-city="boston">Boston</button><button type="button" class="hub-city-chip" data-city="cambridge">Cambridge</button><button type="button" class="hub-city-chip" data-city="somerville">Somerville</button><button type="button" class="hub-city-chip" data-city="other">Nearby towns</button></div>
   <div class="hub-grid">
     <h2 class="hub-day" id="2026-12-11" data-day="2026-12-11">Friday, December 11</h2>
@@ -3900,8 +3911,22 @@
   </div>
 </div>
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-12">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">5</span></h3>
+  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">6</span></h3>
   <div class="hub-city-list">
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-12" data-venue="Somerville City Hall">
+  <time class="hub-date">9:00 AM</time>
+  <div class="hub-row-body">
+    <div class="hub-row-top">
+      <h3 class="hub-title"><a href="https://www.somervillema.gov/events/2026/12/12/book-sale-friends-somerville-public-library" target="_blank" rel="noopener">Book Sale (Friends of the Somerville Public Library)</a></h3>
+      <div class="hub-badges"><span class="badge badge-free">Free</span></div>
+    </div>
+    <div class="hub-meta">
+      <span class="hub-venue">📍 Somerville City Hall</span>
+      <span class="hub-city">(Spring &amp; Winter Hill, Somerville)</span>
+    </div>
+    
+  </div>
+</article>
 <article class="hub-card hub-row" data-city="somerville" data-day="2026-12-12" data-venue="Somerville Public Library (Central Library)">
   <time class="hub-date">9:00 AM</time>
   <div class="hub-row-body">
@@ -3934,7 +3959,7 @@
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://www.mudflat.org/event-details/mudflat-holiday-pottery-sale-2026-12-08-12-00" target="_blank" rel="noopener">Mudflat Holiday Pottery Sale</a></h3>
+      <h3 class="hub-title"><a href="https://www.mudflat.org/event-details/mudflat-holiday-pottery-sale-2026-12-09-12-00" target="_blank" rel="noopener">Mudflat Holiday Pottery Sale</a></h3>
       <div class="hub-badges"><span class="badge badge-free">Free</span></div>
     </div>
     <div class="hub-meta">
@@ -3975,7 +4000,7 @@
   </div>
 </div>
 <div class="hub-city-section" data-city="boston" data-day="2026-12-12">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">26</span></h3>
+  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">25</span></h3>
   <div class="hub-city-list">
 <article class="hub-card hub-row" data-city="boston" data-day="2026-12-12" data-venue="Boston Christmas Trees">
   <time class="hub-date">8:00 AM</time>
@@ -4327,20 +4352,6 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="boston" data-day="2026-12-12" data-venue="Arnold Arboretum (register to get info about specific meeting point!)">
-  <time class="hub-date">11:00 AM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://www.forestbathingfinder.com/product/arnold-arboretum-28/" target="_blank" rel="noopener">Befriending Winter Forest Bathing @ The Arnold Arboretum</a></h3>
-      <div class="hub-badges"><span class="badge badge-free">Free</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 Arnold Arboretum (register to get info about specific meeting point!)</span>
-      <span class="hub-city">(JP &amp; Dorchester, Boston)</span>
-    </div>
-    
-  </div>
-</article>
   </div>
 </div>
 <div class="hub-city-section" data-city="other" data-day="2026-12-12">
@@ -4672,7 +4683,7 @@
 </div>
 <h2 class="hub-day" id="2026-12-13" data-day="2026-12-13">Sunday, December 13</h2>
 <div class="hub-city-section" data-city="cambridge" data-day="2026-12-13">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">11</span></h3>
+  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">10</span></h3>
   <div class="hub-city-list">
 <article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-13" data-venue="Gallery 224">
   <time class="hub-date">10:00 AM</time>
@@ -4814,30 +4825,16 @@
     
   </div>
 </article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-13" data-venue="The Lilypad">
-  <time class="hub-date">1:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://www.lilypadinman.com/home/2026/11/1/nicholas-brust-birthday-show" target="_blank" rel="noopener">Nicholas Brust&#x27;s Birthday Show!</a></h3>
-      <div class="hub-badges"><span class="badge badge-free">Free</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 The Lilypad</span>
-      <span class="hub-city">(Inman Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
   </div>
 </div>
 <div class="hub-city-section" data-city="somerville" data-day="2026-12-13">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">4</span></h3>
+  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-somerville">Somerville</span> <span class="count">5</span></h3>
   <div class="hub-city-list">
 <article class="hub-card hub-row" data-city="somerville" data-day="2026-12-13" data-venue="Mudflat Studio">
   <time class="hub-date">10:00 AM</time>
   <div class="hub-row-body">
     <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://www.mudflat.org/event-details/mudflat-holiday-pottery-sale-2026-12-08-12-00" target="_blank" rel="noopener">Mudflat Holiday Pottery Sale</a></h3>
+      <h3 class="hub-title"><a href="https://www.mudflat.org/event-details/mudflat-holiday-pottery-sale-2026-12-09-12-00" target="_blank" rel="noopener">Mudflat Holiday Pottery Sale</a></h3>
       <div class="hub-badges"><span class="badge badge-free">Free</span></div>
     </div>
     <div class="hub-meta">
@@ -4875,6 +4872,20 @@
     
   </div>
 </article>
+<article class="hub-card hub-row" data-city="somerville" data-day="2026-12-13" data-venue="Somerville City Hall">
+  <time class="hub-date">1:00 PM</time>
+  <div class="hub-row-body">
+    <div class="hub-row-top">
+      <h3 class="hub-title"><a href="https://www.somervillema.gov/events/2026/12/13/book-sale-friends-somerville-public-library" target="_blank" rel="noopener">Book Sale (Friends of the Somerville Public Library)</a></h3>
+      <div class="hub-badges"><span class="badge badge-free">Free</span></div>
+    </div>
+    <div class="hub-meta">
+      <span class="hub-venue">📍 Somerville City Hall</span>
+      <span class="hub-city">(Spring &amp; Winter Hill, Somerville)</span>
+    </div>
+    
+  </div>
+</article>
 <article class="hub-card hub-row" data-city="somerville" data-day="2026-12-13" data-venue="Somerville Public Library (Central Library)">
   <time class="hub-date">1:00 PM</time>
   <div class="hub-row-body">
@@ -4892,7 +4903,7 @@
   </div>
 </div>
 <div class="hub-city-section" data-city="boston" data-day="2026-12-13">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">42</span></h3>
+  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">43</span></h3>
   <div class="hub-city-list">
 <article class="hub-card hub-row" data-city="boston" data-day="2026-12-13" data-venue="Boston Christmas Trees">
   <time class="hub-date">8:00 AM</time>
@@ -4946,6 +4957,20 @@
     <div class="hub-meta">
       <span class="hub-venue">📍 100 Arch Street, Boston MA 02110</span>
       <span class="hub-city">(Downtown &amp; Boston Common, Boston)</span>
+    </div>
+    
+  </div>
+</article>
+<article class="hub-card hub-row" data-city="boston" data-day="2026-12-13" data-venue="Brooks Running Back Bay">
+  <time class="hub-date">10:00 AM</time>
+  <div class="hub-row-body">
+    <div class="hub-row-top">
+      <h3 class="hub-title"><a href="https://partiful.com/e/DK9jEKzrvGajHGPlD9Kz" target="_blank" rel="noopener">Cafecito Run Club</a></h3>
+      <div class="hub-badges"><span class="badge badge-free">Free</span></div>
+    </div>
+    <div class="hub-meta">
+      <span class="hub-venue">📍 Brooks Running Back Bay</span>
+      <span class="hub-city">(Back Bay &amp; Copley, Boston)</span>
     </div>
     
   </div>
@@ -5485,7 +5510,7 @@
   </div>
 </div>
 <div class="hub-city-section" data-city="other" data-day="2026-12-13">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-other">Other</span> <span class="count">9</span></h3>
+  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-other">Other</span> <span class="count">8</span></h3>
   <div class="hub-city-list">
 <article class="hub-card hub-row" data-city="other" data-day="2026-12-13" data-venue="Emerald Square Mall">
   <time class="hub-date">10:00 AM</time>
@@ -5595,20 +5620,6 @@
     <div class="hub-meta">
       <span class="hub-venue">📍 Guild Hall</span>
       <span class="hub-city">(Natick)</span>
-    </div>
-    
-  </div>
-</article>
-<article class="hub-card hub-row" data-city="other" data-day="2026-12-13" data-venue="UU Wellesley Hills">
-  <time class="hub-date">1:30 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://www.uuwellesleyhills.org/event-details/community-messiah-sing" target="_blank" rel="noopener">Community Messiah Sing at UU Wellesley Hills</a></h3>
-      <div class="hub-badges"><span class="badge badge-free">Free</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 UU Wellesley Hills</span>
-      <span class="hub-city">(Wellesley)</span>
     </div>
     
   </div>
