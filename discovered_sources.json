@@ -1,6 +1,222 @@
 {
-  "_doc": "Sources the scrape reads: 'sources' (venue calendars found by scripts/discover_venues.py and moved here after a look, plus flyer probes). 'pending' are discovery finds not scraped yet; 'excluded' are never suggested again.",
-  "sources": [],
+  "sources": [
+    {
+      "name": "Break Rock Brewing (own calendar)",
+      "venue": "Break Rock Brewing",
+      "url": "https://breakrockbrewing.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {
+        "default_venue": "Break Rock Brewing"
+      },
+      "default_category": "food",
+      "from_website": "https://breakrockbrewing.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "10 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Coastal Mass Brewing (own calendar)",
+      "venue": "Coastal Mass Brewing",
+      "url": "https://coastalmassbrewing.com/our-events",
+      "scraper": "squarespace",
+      "kwargs": {},
+      "venue_name": "Coastal Mass Brewing",
+      "default_category": "food",
+      "from_website": "https://coastalmassbrewing.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "6 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "CouchDog Brewery (own calendar)",
+      "venue": "CouchDog Brewery",
+      "url": "https://www.couchdogbrewing.com/events",
+      "scraper": "squarespace",
+      "kwargs": {},
+      "venue_name": "CouchDog Brewery",
+      "default_category": "food",
+      "from_website": "https://www.couchdogbrewing.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "6 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "East Regiment Beer Company (own calendar)",
+      "venue": "East Regiment Beer Company",
+      "url": "https://eastregimentbeercompany.com/events",
+      "scraper": "squarespace",
+      "kwargs": {},
+      "venue_name": "East Regiment Beer Company",
+      "default_category": "food",
+      "from_website": "https://eastregimentbeercompany.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "20 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Farthest Star Sake (own calendar)",
+      "venue": "Farthest Star Sake",
+      "url": "https://www.fartheststarsake.com/events",
+      "scraper": "squarespace",
+      "kwargs": {},
+      "venue_name": "Farthest Star Sake",
+      "default_category": "food",
+      "from_website": "https://www.fartheststarsake.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "21 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Harpoon Brewery (own calendar)",
+      "venue": "Harpoon Brewery",
+      "url": "https://www.harpoonbrewery.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {
+        "default_venue": "Harpoon Brewery"
+      },
+      "default_category": "gaming",
+      "from_website": "https://www.harpoonbrewery.com/boston-brewery/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "12 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Bill's Bar (own calendar)",
+      "venue": "Bill's Bar",
+      "url": "https://www.billsbarboston.com/events",
+      "scraper": "jsonld",
+      "kwargs": {},
+      "venue_name": "Bill's Bar",
+      "default_category": "clubbing",
+      "from_website": "https://www.billsbarboston.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "5 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours|fenway nye all access)$"
+    },
+    {
+      "name": "Bleacher Bar (own calendar)",
+      "venue": "Bleacher Bar",
+      "url": "https://www.bleacherbarboston.com/",
+      "scraper": "jsonld",
+      "kwargs": {},
+      "venue_name": "Bleacher Bar",
+      "default_category": "clubbing",
+      "from_website": "https://www.bleacherbarboston.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "2 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours|fenway nye all access)$"
+    },
+    {
+      "name": "Community Music Center of Boston (own calendar)",
+      "venue": "Community Music Center of Boston",
+      "url": "https://cmcb.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {
+        "default_venue": "Community Music Center of Boston"
+      },
+      "default_category": "classical",
+      "from_website": "https://cmcb.org/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "9 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Game On! (own calendar)",
+      "venue": "Game On!",
+      "url": "https://gameonboston.com/events",
+      "scraper": "jsonld",
+      "kwargs": {},
+      "venue_name": "Game On!",
+      "default_category": "sports",
+      "from_website": "https://gameonboston.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "5 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours|fenway nye all access)$"
+    },
+    {
+      "name": "Skybokx 109 Sports Bar (own calendar)",
+      "venue": "Skybokx 109 Sports Bar",
+      "url": "https://www.skybokx109.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {
+        "default_venue": "Skybokx 109 Sports Bar"
+      },
+      "default_category": "music",
+      "from_website": "https://www.skybokx109.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "5 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "South Shore Art Center (own calendar)",
+      "venue": "South Shore Art Center",
+      "url": "https://www.ssac.org/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {
+        "default_venue": "South Shore Art Center"
+      },
+      "default_category": "art",
+      "from_website": "https://www.ssac.org/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "2 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "The Lansdowne Pub (own calendar)",
+      "venue": "The Lansdowne Pub",
+      "url": "https://www.lansdownepubboston.com/",
+      "scraper": "jsonld",
+      "kwargs": {},
+      "venue_name": "The Lansdowne Pub",
+      "default_category": "clubbing",
+      "from_website": "https://www.lansdownepubboston.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "8 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Western Avenue Studios (own calendar)",
+      "venue": "Western Avenue Studios",
+      "url": "https://westernavenuestudios.com/wp-json/tribe/events/v1/events",
+      "scraper": "tribe",
+      "kwargs": {
+        "default_venue": "Western Avenue Studios"
+      },
+      "default_category": "art",
+      "from_website": "https://westernavenuestudios.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "3 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "blend (own calendar)",
+      "venue": "blend",
+      "url": "https://www.eventbrite.com/o/29190026819",
+      "scraper": "eventbrite_org",
+      "kwargs": {},
+      "venue_name": "blend",
+      "default_category": "clubbing",
+      "from_website": "https://blenddorchester.com/",
+      "added": "2026-12-09",
+      "found_via": "OpenStreetMap",
+      "check": "2 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    }
+  ],
   "pending": [
     {
       "name": "Uptown Social (own calendar)",
@@ -43,6 +259,41 @@
       "url": "https://arlboston.org/wp-json/tribe/events/v1/events",
       "from_website": "https://arlboston.org/",
       "reason": "mostly fundraisers and promotions"
+    },
+    {
+      "url": "https://www.tdgarden.com/events",
+      "from_website": "https://www.tdgarden.com/plan-your-visit/food-drink/lounges-bars",
+      "reason": "OpenStreetMap gives it TD Garden's website; the hit is the arena calendar, not the taproom"
+    },
+    {
+      "url": "https://allstonbrightoncdc.org/wp-json/tribe/events/v1/events",
+      "from_website": "https://allstonbrightoncdc.org/renting/all-bright-community-center/",
+      "reason": "Allston Brighton CDC wellness classes"
+    },
+    {
+      "url": "https://selfhelpinc.org/wp-json/tribe/events/v1/events",
+      "from_website": "https://selfhelpinc.org/",
+      "reason": "OSM website is Self Help Inc.; board meetings only"
+    },
+    {
+      "url": "https://www.danisqueerbar.com/event-list",
+      "from_website": "https://www.danisqueerbar.com",
+      "reason": "already read (Dani's Queer Bar source)"
+    },
+    {
+      "url": "https://calendar.google.com/calendar/ical/vedantaboston%40gmail.com/public/basic.ics",
+      "from_website": "https://vedantasociety.net/",
+      "reason": "study groups and meditation sittings"
+    },
+    {
+      "url": "https://www.bc.edu/content/bc-web/resources/events-r.html",
+      "from_website": "https://www.bc.edu/bc-web/offices/studentaffairs/sites/robsham-theater/box-office.html",
+      "reason": "Boston College's campus-wide calendar (seminars, class days), not the theater's"
+    },
+    {
+      "url": "https://www.eventbrite.com/o/105910382141",
+      "from_website": "https://www.versusboston.com/",
+      "reason": "already read (Versus Boston source)"
     }
   ]
 }
