@@ -7,13 +7,24 @@ SRC = open(os.path.join(os.path.dirname(__file__), "..", "template.py"), encodin
 
 
 class StickyHourChipTest(unittest.TestCase):
+    def test_happening_now_group(self):
+        # Events already under way lead the list under one "Happening now" mark, and on phones show
+        # "until 8:00 PM" (or "started 7:30 PM" when there's no end time).
+        self.assertIn("const live = isToday && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;", SRC)
+        self.assertIn("setHourChip(li, m, 'Happening now', 'now')", SRC)
+        self.assertIn('content: "until ";', SRC)
+        self.assertIn('content: "started ";', SRC)
+        self.assertIn(".event.tchip.live.when-time-only:not(.past-time) .when", SRC)  # beats the hide rule
+
     def test_a_mark_for_every_start_time(self):
         # One mark per start time ("8 PM", then a lighter "8:30 PM"), so on phones no card repeats
         # its start time and none is left without one (port of nyc_events#328).
         self.assertNotIn("on-hour-only", SRC)
-        self.assertIn("setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0)", SRC)
+        self.assertIn("setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0 ? 'minor' : '')", SRC)
         self.assertIn(".event.tchip .wt {{", SRC)
-        self.assertNotIn('content: "until ";', SRC)  # no end time on phones either, so cards match
+        # Upcoming cards show no end time either; only events already under way say "until …".
+        until_rules = re.findall(r"([^\n]*)\{\{\n\s*content: \"until \";", SRC)
+        self.assertEqual(until_rules, ["    .event.tchip.live .wt-end::before "])
         self.assertIn(".event.tchip .wt-end {{", SRC)
         self.assertIn("clone.classList.remove('hidden', 'tchip')", SRC)  # distance list shows times
 
@@ -38,7 +49,7 @@ class StickyHourChipTest(unittest.TestCase):
         self.assertNotIn("data-hour-head", SRC)
 
     def test_filter_manages_chip_rows(self):
-        self.assertIn("const setHourChip = (li, m, label, minor) =>", SRC)
+        self.assertIn("const setHourChip = (li, m, label, kind) =>", SRC)
         self.assertIn("m.chip.className = 'hour-chip'", SRC)
 
 
