@@ -13,7 +13,8 @@ class StickyHourChipTest(unittest.TestCase):
         self.assertNotIn("on-hour-only", SRC)
         self.assertIn("setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0)", SRC)
         self.assertIn(".event.tchip .wt {{", SRC)
-        self.assertIn('content: "until ";', SRC)  # a range keeps its end time on phones
+        self.assertNotIn('content: "until ";', SRC)  # no end time on phones either, so cards match
+        self.assertIn(".event.tchip .wt-end {{", SRC)
         self.assertIn("clone.classList.remove('hidden', 'tchip')", SRC)  # distance list shows times
 
     def test_chip_is_a_sticky_row_on_phones_only(self):
