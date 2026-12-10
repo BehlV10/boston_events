@@ -12543,6 +12543,37 @@ def render_page(results, weather=None, luckyseat_shows=None):
     .event.tchip.when-time-only:not(.past-time) .when {{
       display: none;
     }}
+    /* Happening now: events already under way sit under one red mark at the top and show how
+       long they run ("until 8:00 PM"), or when they started if there's no end time. */
+    .hour-chip.now span {{
+      color: #fff;
+      background: #d93f3f;
+      border-color: transparent;
+      letter-spacing: 0.06em;
+    }}
+    .hour-chip.now span::before {{
+      content: "● ";
+      animation: live-dot 1.6s ease-in-out infinite;
+    }}
+    @keyframes live-dot {{ 50% {{ opacity: 0.35; }} }}
+    .event.tchip.live .when,
+    .event.tchip.live.when-time-only:not(.past-time) .when {{
+      display: flex;
+    }}
+    .event.tchip.live .wt-end {{
+      display: inline;
+    }}
+    .event.tchip.live .wt-end::before {{
+      content: "until ";
+      font-weight: 500;
+    }}
+    .event.tchip.live:not(:has(.wt-end)) .wt {{
+      display: inline;
+    }}
+    .event.tchip.live:not(:has(.wt-end)) .wt::before {{
+      content: "started ";
+      font-weight: 500;
+    }}
     .when {{
       font-size: 11px;
       font-weight: 600;
@@ -16279,7 +16310,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
             let lastStartKey = null;
             // The hour chip ("7 PM") is its own row before the hour's first card, so it can stay
             // pinned (position: sticky) while you scroll through that hour. Shown on phones only.
-            const setHourChip = (li, m, label, minor) => {{
+            const setHourChip = (li, m, label, kind) => {{
               if (m.hourHead === label) return;
               m.hourHead = label;
               if (!label) {{ if (m.chip) m.chip.hidden = true; return; }}
@@ -16291,7 +16322,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
               }}
               if (m.chip.nextSibling !== li) li.before(m.chip);
               m.chip.firstChild.textContent = label;
-              m.chip.classList.toggle('minor', !!minor);
+              m.chip.classList.toggle('minor', kind === 'minor');
+              m.chip.classList.toggle('now', kind === 'now');
               m.chip.hidden = false;
             }};
             const startLabel = (mins) => {{
@@ -16432,10 +16464,14 @@ def render_page(results, weather=None, luckyseat_shows=None):
                 if (isToday && !isPast) visibleTonightCount++;
                 // Hour chip on the first visible card of each hour (shown on phones only)
                 if (!m.wt) wrapCardTime(li, m);
-                const sKey = m.timeMins >= 0 ? m.timeMins : -1;
+                // Already under way (started, not ended): these lead the list, so one mark covers them.
+                const live = isToday && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;
+                if (m.live !== live) {{ m.live = live; li.classList.toggle('live', live); }}
+                const sKey = live ? -2 : (m.timeMins >= 0 ? m.timeMins : -1);
                 if (sKey !== lastStartKey) {{
                   lastStartKey = sKey;
-                  setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0);
+                  if (sKey === -2) setHourChip(li, m, 'Happening now', 'now');
+                  else setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0 ? 'minor' : '');
                 }} else if (m.hourHead) {{
                   setHourChip(li, m, '');
                 }}
