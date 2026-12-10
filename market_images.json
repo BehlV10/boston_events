@@ -99,6 +99,10 @@
     "checked": "2026-12-07",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xE4XMAU": {
+    "checked": "2026-12-10",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEcPMAU": {
     "checked": "2026-12-04",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
@@ -233,6 +237,10 @@
   },
   "https://ticket.americanrepertorytheater.org/7703/7785": {
     "checked": "2026-12-09",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7786": {
+    "checked": "2026-12-10",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
   "https://tickets.citywinery.com/events/a-holiday-evening-with-marc-roberge-and-jon-lamp-1qeahy": {
