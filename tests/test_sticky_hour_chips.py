@@ -7,10 +7,19 @@ SRC = open(os.path.join(os.path.dirname(__file__), "..", "template.py"), encodin
 
 
 class StickyHourChipTest(unittest.TestCase):
+    def test_a_mark_for_every_start_time(self):
+        # One mark per start time ("8 PM", then a lighter "8:30 PM"), so on phones no card repeats
+        # its start time and none is left without one (port of nyc_events#328).
+        self.assertNotIn("on-hour-only", SRC)
+        self.assertIn("setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0)", SRC)
+        self.assertIn(".event.tchip .wt {{", SRC)
+        self.assertIn('content: "until ";', SRC)  # a range keeps its end time on phones
+        self.assertIn("clone.classList.remove('hidden', 'tchip')", SRC)  # distance list shows times
+
     def test_chip_is_a_sticky_row_on_phones_only(self):
         self.assertIn(".hour-chip {{ display: none; }}", SRC)  # desktop has its time column
-        mobile = SRC[SRC.index("Hour chip: stays pinned"):]
-        self.assertIn("@media (max-width: 860px)", SRC[:SRC.index("Hour chip: stays pinned")])
+        mobile = SRC[SRC.index("Start-time marks: one per start time"):]
+        self.assertIn("@media (max-width: 860px)", SRC[:SRC.index("Start-time marks: one per start time")])
         chip = mobile[mobile.index(".hour-chip {{"):]
         chip = chip[:chip.index("}}")]
         self.assertIn("position: sticky;", chip)
@@ -28,7 +37,7 @@ class StickyHourChipTest(unittest.TestCase):
         self.assertNotIn("data-hour-head", SRC)
 
     def test_filter_manages_chip_rows(self):
-        self.assertIn("const setHourChip = (li, m, label) =>", SRC)
+        self.assertIn("const setHourChip = (li, m, label, minor) =>", SRC)
         self.assertIn("m.chip.className = 'hour-chip'", SRC)
 
 
