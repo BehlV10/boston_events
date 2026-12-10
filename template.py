@@ -12495,7 +12495,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
     }}
     /* Start-time marks: one per start time ("8 PM", then a lighter "8:30 PM"), pinned under
        the day heading until the next one slides up over it. Added by applyFilters. Cards
-       under a mark drop the start time (.tchip .wt) and keep an end time as "until 10:00 PM". */
+       under a mark drop their time, range included (.tchip .wt, .wt-end), so every card reads
+       the same way; "thru Sun" / "Final day" notes stay. Desktop keeps the full range. */
     .hour-chip {{
       display: block;
       position: sticky;
@@ -12536,9 +12537,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
     .event.tchip .wt {{
       display: none;
     }}
-    .event.tchip .wt-end::before {{
-      content: "until ";
-      font-weight: 500;
+    .event.tchip .wt-end {{
+      display: none;
     }}
     .event.tchip.when-time-only:not(.past-time) .when {{
       display: none;
@@ -16300,9 +16300,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
               const h12 = h % 12 || 12, ap = h < 12 ? 'AM' : 'PM';
               return mm ? `${{h12}}:${{String(mm).padStart(2, '0')}} ${{ap}}` : `${{h12}} ${{ap}}`;
             }};
-            // Once per card: wrap the leading start time of .when in span.wt so phones can hide it
-            // (the mark above says it). A range's end goes in span.wt-end ("until 10:00 PM" on
-            // phones); "thru Sun" / "Final day" stay. Text content is unchanged.
+            // Once per card: wrap the leading time of .when (span.wt, plus span.wt-end for a range's
+            // end) so phones can hide it; the mark above says when it starts. "thru Sun" /
+            // "Final day" stay. Text content is unchanged.
             const wrapCardTime = (li, m) => {{
               m.wt = true;
               if (m.timeMins < 0) return;
@@ -16318,9 +16318,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
                 sp.textContent = mt[1] + '–';
                 const end = document.createElement('span');
                 end.className = 'wt-end';
-                end.textContent = mt[2];
+                end.textContent = mt[2] + (mt[3] || '');
                 w.insertBefore(end, tn);
-                rest = txt.slice(mt[1].length + 1 + mt[2].length);
+                rest = txt.slice(mt[0].length);
               }} else {{
                 sp.textContent = mt[0];
                 rest = txt.slice(mt[0].length);
@@ -16328,7 +16328,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
               w.insertBefore(sp, w.firstChild);
               tn.nodeValue = rest;
               li.classList.add('tchip');
-              if (!mt[2] && !rest.trim()) li.classList.add('when-time-only');
+              if (!rest.trim()) li.classList.add('when-time-only');
             }};
             const events = b._events || (b._events = Array.from(b.querySelectorAll('.event')));
             events.forEach(li => {{
