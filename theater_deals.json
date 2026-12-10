@@ -137,6 +137,14 @@
    "url": "https://www.todaytix.com/boston/shows/48676-meet-the-cartozians"
   },
   {
+   "name": "Mexodus",
+   "venue": "Loeb Drama Center",
+   "price": null,
+   "lottery": 65,
+   "category": "Musicals",
+   "url": "https://www.todaytix.com/boston/shows/48808-mexodus"
+  },
+  {
    "name": "Michel Camilo Trio",
    "venue": "Berklee Performance Center",
    "price": 36,
@@ -225,5 +233,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-09T16:23:04+00:00"
+ "fetched_at": "2026-12-10T02:59:18+00:00"
 }
