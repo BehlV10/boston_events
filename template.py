@@ -10341,6 +10341,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     width: 100%;
     max-width: 100vw;
     overflow-x: hidden;
+    overflow-x: clip; /* clips like hidden without becoming a scroll box, so sticky headers still stick */
     -webkit-text-size-adjust: 100%;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: var(--bg);
@@ -11238,6 +11239,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     0%, 100% {{ box-shadow: 0 0 8px rgba(255, 216, 102, 0.4); transform: scale(1); }}
     50% {{ box-shadow: 0 0 16px rgba(255, 216, 102, 0.7); transform: scale(1.03); }}
   }}
+  .hour-chip {{ display: none; }}
   .when {{ color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 2px; font-weight: 500; }}
   .what {{ min-width: 0; overflow-wrap: break-word; word-break: break-word; }}
   .what a {{ color: #79aeff; text-decoration: none; font-weight: 500; }}
@@ -12331,6 +12333,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       max-width: 100vw;
       box-sizing: border-box;
       overflow-x: hidden;
+      overflow-x: clip;
     }}
     .mobile-filter-bar {{ display: block; margin-bottom: 8px; }}
     .view-switch-bar {{
@@ -12490,14 +12493,23 @@ def render_page(results, weather=None, luckyseat_shows=None):
       border-left: 3px solid var(--accent);
       margin-bottom: 5px;
     }}
-    .event[data-hour-head] {{
-      margin-top: 26px;
+    /* Hour chip: stays pinned under the day heading while you scroll through that hour;
+       the next hour's chip slides up over it. Added by applyFilters. */
+    .hour-chip {{
+      display: block;
+      position: sticky;
+      top: 35px; /* just under the sticky day heading */
+      z-index: 1;
+      list-style: none;
+      margin: 8px 0 5px;
+      padding: 3px 0;
+      background: var(--card);
     }}
-    .event[data-hour-head]::before {{
-      content: attr(data-hour-head);
-      position: absolute;
-      top: -21px;
-      left: -3px;
+    .hour-chip[hidden] {{
+      display: none;
+    }}
+    .hour-chip span {{
+      display: inline-block;
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -16246,6 +16258,22 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
             let bucketVisible = 0;
             let lastHourKey = null;
+            // The hour chip ("7 PM") is its own row before the hour's first card, so it can stay
+            // pinned (position: sticky) while you scroll through that hour. Shown on phones only.
+            const setHourChip = (li, m, label) => {{
+              if (m.hourHead === label) return;
+              m.hourHead = label;
+              if (!label) {{ if (m.chip) m.chip.hidden = true; return; }}
+              if (!m.chip) {{
+                m.chip = document.createElement('li');
+                m.chip.className = 'hour-chip';
+                m.chip.setAttribute('aria-hidden', 'true');
+                m.chip.appendChild(document.createElement('span'));
+              }}
+              if (m.chip.nextSibling !== li) li.before(m.chip);
+              m.chip.firstChild.textContent = label;
+              m.chip.hidden = false;
+            }};
             const events = b._events || (b._events = Array.from(b.querySelectorAll('.event')));
             events.forEach(li => {{
               let m = li._meta;
@@ -16268,8 +16296,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
                   epoch: ep ? parseInt(ep, 10) : 0,
                   endEpoch: parseInt(li.getAttribute('data-end-epoch') || '0', 10),
                   featured: li.classList.contains('highlighted'),
-                  hasAltTime: !!li.querySelector('.when-alt, .also-on'),
+                  hasAltTime: !!li.querySelector('.when .when-alt, .when .also-on'),  // other showtimes; .also-on in the venue line is 'also on <site>'
                   hourHead: '',
+                  chip: null,
                   onHourOnly: false,
                   text: null,
                   hidden: false,
@@ -16351,18 +16380,16 @@ def render_page(results, weather=None, luckyseat_shows=None):
                 if (hKey !== lastHourKey) {{
                   lastHourKey = hKey;
                   const hLabel = hKey < 0 ? 'All Day / TBA' : (hKey === 0 ? '12 AM' : hKey < 12 ? `${{hKey}} AM` : hKey === 12 ? '12 PM' : `${{hKey - 12}} PM`);
-                  if (m.hourHead !== hLabel) {{ m.hourHead = hLabel; li.setAttribute('data-hour-head', hLabel); }}
+                  setHourChip(li, m, hLabel);
                 }} else if (m.hourHead) {{
-                  m.hourHead = '';
-                  li.removeAttribute('data-hour-head');
+                  setHourChip(li, m, '');
                 }}
                 if (m.onHourOnly !== onHourOnly) {{
                   m.onHourOnly = onHourOnly;
                   li.classList.toggle('on-hour-only', onHourOnly);
                 }}
               }} else if (m.hourHead) {{
-                m.hourHead = '';
-                li.removeAttribute('data-hour-head');
+                setHourChip(li, m, '');
               }}
             }});
 
@@ -16459,7 +16486,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
               const frag = document.createDocumentFragment();
               near.items.forEach(item => {{
                 const clone = item.ev.cloneNode(true);
-                clone.classList.remove('hidden');
+                clone.classList.remove('hidden', 'on-hour-only'); // no hour chips in the distance list
                 if (item.dist < 9999) {{
                   const away = origin.kind === 'pin' ? 'from pin' : 'away';
                   const dStr = item.dist < 0.1 ? `< 0.1 mi ${{away}}` : `${{item.dist.toFixed(1)}} mi ${{away}}`;
