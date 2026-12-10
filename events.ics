@@ -7,8 +7,8 @@ X-WR-CALNAME:Boston Live Events & Shows
 X-WR-TIMEZONE:America/New_York
 X-WR-CALDESC:Curated live shows, concerts, and comedy across Boston, Cambridge, and Somerville.
 BEGIN:VEVENT
-UID:20261211_1411892965@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261211_3578691647@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:Felt Ornament Workshop @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -17,8 +17,8 @@ URL:https://thesubstation.space/events-all/felt-ornament-workshop
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_3874115783@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261211_2502511275@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:Artist Talk: Annie Weatherwax @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -27,8 +27,8 @@ URL:https://thesubstation.space/events-all/artist-talk-annie-weatherwax-1
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_1190859769@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261211_2445667146@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:Holiday Concert and Cookie Swap @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -37,8 +37,8 @@ URL:https://thesubstation.space/events-all/holiday-concert-and-cookie-swap
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261212_1713971846@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261212_5006423059@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261212
 SUMMARY:Listening Room: Stephanie McKay: A Soulful Holiday celebration with family and friends @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -47,8 +47,8 @@ URL:https://thesubstation.space/events-all/listening-room-stephanie-mckay-a-soul
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261216_4061300230@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261216_6076126754@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261216
 SUMMARY:Cardivalle: Trading Card Show @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -57,8 +57,8 @@ URL:https://thesubstation.space/events-all/cardivalle-trading-card-show-ft62f-4j
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261218_3469767843@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261218_4467766894@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261218
 SUMMARY:Team Higgi Fundraiser Comedy Night @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -67,8 +67,8 @@ URL:https://thesubstation.space/events-all/team-higgi-fundraiser-comedy-night
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261218_3609843816@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261218_2875365515@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261218
 SUMMARY:Thirdsday Night Karaoke! @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -77,8 +77,8 @@ URL:https://thesubstation.space/events-all/thirdsday-night-karaoke-xh4xc-sxlr8-f
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_7588757068@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270110_6472030387@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -87,8 +87,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-6rl67
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270214_7588757068@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270214_6472030387@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270214
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -97,8 +97,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-lktsb
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270314_7588757068@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270314_6472030387@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270314
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -107,8 +107,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-rygar
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270411_7588757068@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270411_6472030387@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270411
 SUMMARY:The Joy Party @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -117,8 +117,8 @@ URL:https://thesubstation.space/events-all/the-joy-party-1-tgdtg-rygar-8s93z
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20271007_7946845355@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20271007_1447296089@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20271007
 SUMMARY:Open Circuit: Special Event with AgeStrong and OYEA @ The Substation (Roslindale)
 LOCATION:The Substation (Roslindale), Boston MA
@@ -127,8 +127,8 @@ URL:https://thesubstation.space/events-all/open-circuit-special-event-with-agest
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261209_6841809674@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261209_4206685957@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261209
 SUMMARY:30-Minute SKY Reset @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -137,8 +137,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261210_7371856317@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261210_7129014143@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261210
 SUMMARY:R!SK @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -147,8 +147,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_6752422695@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261211_2240723523@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:The Magic Lab @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -157,8 +157,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_4370296994@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261211_1360117121@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:Moroccan Cooking Classes: A Different Dish Every Class @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -167,8 +167,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261212_3054875319@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261212_4957539496@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261212
 SUMMARY:"Sound in Air V" @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -177,8 +177,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261213_2490876006@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261213_5304928313@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261213
 SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -187,8 +187,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261213_6643471371@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261213_8592343965@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261213
 SUMMARY:Intro to Jewelry - Bangle Bracelets @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -197,8 +197,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=njznluwzpCD6Gl
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261213_2118528868@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261213_2961001388@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261213
 SUMMARY:Intro to Holiday Embroidery! @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -207,8 +207,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=bm6nSVtqaiSR8j
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261213_7331253736@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261213_3647248277@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261213
 SUMMARY:Brews n'Grooves @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -217,8 +217,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261213_8242027659@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261213_6639523083@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261213
 SUMMARY:Sewing FOR KIDS! Sew Your Own Ornament @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -227,8 +227,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=U7i1Qxx32P4ntf
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261214_7993408731@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261214_5918333858@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261214
 SUMMARY:Make Your Own Reusable Gift Bag @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -237,8 +237,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=FffdsSrNaTGrik
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261214_3490256923@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261214_6781307170@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261214
 SUMMARY:Intro to Jewelry - Personalized Earrings or Ring @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -247,8 +247,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=7bxCt97d0kFNWR
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261214_7565985854@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261214_8062615572@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261214
 SUMMARY:Make Your Own Spatula! @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -257,8 +257,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=6jF6sApnZaptMp
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261214_1919560537@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261214_5915860817@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261214
 SUMMARY:Zumba with Darren @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -267,8 +267,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261215_2775511541@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261215_1959518371@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261215
 SUMMARY:Indigenous Media: A Journey Through the Past\, Present\, & Futures @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -277,8 +277,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261216_5953726198@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261216_7241265261@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261216
 SUMMARY:CRA Regular Board Meeting @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -287,8 +287,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261217_6841809674@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261217_4206685957@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261217
 SUMMARY:30-Minute SKY Reset @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -297,8 +297,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261219_7448804808@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261219_3779352224@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261219
 SUMMARY:Tarot + Astrology Workshop: Holiday Edition @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -307,8 +307,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261219_8028173237@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261219_7044648392@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261219
 SUMMARY:Celebrate UN World Meditation Day 2026 @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -317,8 +317,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261219_3871729598@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261219_3065577913@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261219
 SUMMARY:10Cha Matcha House (cafe pop up) @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -327,8 +327,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=b88TWUiWVrIMmA
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261220_3871729598@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261220_3065577913@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261220
 SUMMARY:10Cha Matcha House (cafe pop up) @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -337,8 +337,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=qv9hd3tSDhoGId
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261220_2490876006@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261220_5304928313@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261220
 SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -347,8 +347,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261221_8716888083@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261221_3094722141@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261221
 SUMMARY:Yoga for Creativity @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -357,8 +357,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261221_1919560537@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261221_5915860817@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261221
 SUMMARY:Zumba with Darren @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -367,8 +367,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270104_8240231530@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270104_1335388218@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270104
 SUMMARY:IDOH Korean Speaking Club @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -377,8 +377,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270104_8716888083@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270104_3094722141@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270104
 SUMMARY:Yoga for Creativity @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -387,8 +387,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270104_1919560537@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270104_5915860817@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270104
 SUMMARY:Zumba with Darren @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -397,8 +397,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270107_6841809674@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270107_4206685957@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270107
 SUMMARY:30-Minute SKY Reset @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -407,8 +407,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270109_2709643407@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270109_5421885791@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Improv Gym with Nova Comedy @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -417,8 +417,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_2490876006@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270110_5304928313@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -427,8 +427,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270111_8240231530@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270111_1335388218@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270111
 SUMMARY:IDOH Korean Speaking Club @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -437,8 +437,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270111_7236854294@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270111_3848050353@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270111
 SUMMARY:Make Your Own Pocket Leather Journal @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -447,8 +447,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=iSpeZsXznAlXZj
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270111_8716888083@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270111_3094722141@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270111
 SUMMARY:Yoga for Creativity @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -457,8 +457,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270111_1919560537@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270111_5915860817@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270111
 SUMMARY:Zumba with Darren @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -467,8 +467,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270114_6841809674@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270114_4206685957@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270114
 SUMMARY:30-Minute SKY Reset @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -477,8 +477,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270115_4370296994@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270115_1360117121@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270115
 SUMMARY:Moroccan Cooking Classes: A Different Dish Every Class @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -487,8 +487,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270116_2709643407@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270116_5421885791@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270116
 SUMMARY:Improv Gym with Nova Comedy @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -497,8 +497,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_2490876006@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270117_5304928313@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -507,8 +507,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_8134683105@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270117_4965271450@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Make Your Own Tote Bag! @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -517,8 +517,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=UgAQxTBnWENgvQ
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_8017421718@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270117_5525393331@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Intro to Jewelry - Sterling Silver Band Ring @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -527,8 +527,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=73TIgsNIYTWfuy
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270118_8240231530@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270118_1335388218@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270118
 SUMMARY:IDOH Korean Speaking Club @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -537,8 +537,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270118_2885246192@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270118_1786821727@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270118
 SUMMARY:Intro to Jewelry - ReMatched Earrings @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -547,8 +547,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=E8SESMWwmqMTfT
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270118_8716888083@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270118_3094722141@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270118
 SUMMARY:Yoga for Creativity @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -557,8 +557,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270118_1919560537@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270118_5915860817@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270118
 SUMMARY:Zumba with Darren @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -567,8 +567,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270121_6841809674@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270121_4206685957@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270121
 SUMMARY:30-Minute SKY Reset @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -577,8 +577,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_2709643407@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270123_5421885791@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Improv Gym with Nova Comedy @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -587,8 +587,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270124_2490876006@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270124_5304928313@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270124
 SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -597,8 +597,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270124_7100451163@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270124_8116449066@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270124
 SUMMARY:Collage Your Own 2027 Calendar @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -607,8 +607,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=AExaZcnCNgTR1b
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270124_8293761178@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270124_4998516950@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270124
 SUMMARY:Intro to Woodworking - Upcycling Shipping Pallets @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -617,8 +617,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=cwkpZfehSII4jk
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270125_8240231530@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270125_1335388218@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270125
 SUMMARY:IDOH Korean Speaking Club @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -627,8 +627,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270125_4649367642@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270125_4059165456@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270125
 SUMMARY:Intro to Glass Fusing - Trinket Dish @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -637,8 +637,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=HhubuusS1v4nnk
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270125_8716888083@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270125_3094722141@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270125
 SUMMARY:Yoga for Creativity @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -647,8 +647,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270125_1919560537@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270125_5915860817@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270125
 SUMMARY:Zumba with Darren @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -657,8 +657,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270128_6841809674@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270128_4206685957@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270128
 SUMMARY:30-Minute SKY Reset @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -667,8 +667,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270129_4370296994@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270129_1360117121@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270129
 SUMMARY:Moroccan Cooking Classes: A Different Dish Every Class @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -677,8 +677,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270130_2709643407@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270130_5421885791@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270130
 SUMMARY:Improv Gym with Nova Comedy @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -687,8 +687,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270131_2490876006@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270131_5304928313@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270131
 SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -697,8 +697,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270131_9211070686@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270131_6782751253@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270131
 SUMMARY:Intro to Bookmaking: Hardcovers @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -707,8 +707,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=28sC6UZlj6RlfY
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270131_4970094561@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270131_3697034357@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270131
 SUMMARY:Intro to Sewing - Mini Quilt @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -717,8 +717,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=qiDxe7bvguP7Wt
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270131_5597652105@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270131_3650040706@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270131
 SUMMARY:Intro to Stained Glass @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -727,8 +727,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=B0M7JW1nYv9m3k
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270201_6892026055@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270201_4533736834@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270201
 SUMMARY:Musical Artmaking - Wind Chimes @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -737,8 +737,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=5pEJwzwI2sO5TQ
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270201_8716888083@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270201_3094722141@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270201
 SUMMARY:Yoga for Creativity @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -747,8 +747,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270201_1919560537@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270201_5915860817@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270201
 SUMMARY:Zumba with Darren @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -757,8 +757,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270204_6841809674@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270204_4206685957@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270204
 SUMMARY:30-Minute SKY Reset @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -767,8 +767,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270206_2709643407@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270206_5421885791@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270206
 SUMMARY:Improv Gym with Nova Comedy @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -777,8 +777,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270207_2490876006@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270207_5304928313@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270207
 SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -787,8 +787,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270208_8716888083@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270208_3094722141@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270208
 SUMMARY:Yoga for Creativity @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -797,8 +797,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270208_1919560537@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270208_5915860817@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270208
 SUMMARY:Zumba with Darren @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -807,8 +807,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270211_6841809674@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270211_4206685957@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270211
 SUMMARY:30-Minute SKY Reset @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -817,8 +817,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270213_7862362689@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270213_8087422450@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270213
 SUMMARY:Foundry Festival 2027! @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -827,8 +827,8 @@ URL:https://waldo49575.softr.app/foundry-led-details?recordId=dUuWQZWOfIY6FS
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270222_8716888083@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270222_3094722141@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270222
 SUMMARY:Yoga for Creativity @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -837,8 +837,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270225_6841809674@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270225_4206685957@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270225
 SUMMARY:30-Minute SKY Reset @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -847,8 +847,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270226_4370296994@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270226_1360117121@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270226
 SUMMARY:Moroccan Cooking Classes: A Different Dish Every Class @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -857,8 +857,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270228_2490876006@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270228_5304928313@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270228
 SUMMARY:Classical Fencing | Italian Dueling Saber & Dueling Sword @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -867,8 +867,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270403_5613375554@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270403_5467723202@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270403
 SUMMARY:Altered States 2027: An Interdisciplinary Conference on Psychedelic Research @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -877,8 +877,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270404_5613375554@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270404_5467723202@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270404
 SUMMARY:Altered States 2027: An Interdisciplinary Conference on Psychedelic Research @ The Foundry
 LOCATION:The Foundry, Boston MA
@@ -887,8 +887,8 @@ URL:https://cambridgefoundry.org/events
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270228_8625124552@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270228_7994013560@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270228
 SUMMARY:James Keelaghan @ Music on Centre
 LOCATION:Music on Centre, Boston MA
@@ -897,8 +897,8 @@ URL:https://bostoncoffeehouses.org/event/james-keelaghan-5/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270314_3095260748@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270314_1171057257@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270314
 SUMMARY:Kathleen Parks Trio @ Music on Centre
 LOCATION:Music on Centre, Boston MA
@@ -907,8 +907,8 @@ URL:https://bostoncoffeehouses.org/event/kathleen-parks-trio/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270410_3780433147@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270410_5966922324@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270410
 SUMMARY:Cliff Eberhardt with Louise Coombe opening @ Music on Centre
 LOCATION:Music on Centre, Boston MA
@@ -917,8 +917,8 @@ URL:https://bostoncoffeehouses.org/event/cliff-eberhardt-with-louise-coombe-open
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270508_1463829376@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20270508_5656620976@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20270508
 SUMMARY:Joe Crookston @ Music on Centre
 LOCATION:Music on Centre, Boston MA
@@ -927,8 +927,8 @@ URL:https://bostoncoffeehouses.org/event/joe-crookston-4/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261210_3323984059@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261210_5080882175@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261210
 SUMMARY:Pub Quiz @ Square Root
 LOCATION:Square Root, Boston MA
@@ -937,8 +937,8 @@ URL:https://tockify.com/sqrozzietester/detail/307/1796864400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261211_8089821254@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261211_2969184431@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261211
 SUMMARY:RFS presents Eyes Wide Shut @ Square Root
 LOCATION:Square Root, Boston MA
@@ -947,8 +947,8 @@ URL:https://tockify.com/sqrozzietester/detail/1152/1796947200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261212_6682868703@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261212_1298095751@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261212
 SUMMARY:Louder than Milk\, Emily Grogan and Rozbuds @ Square Root
 LOCATION:Square Root, Boston MA
@@ -957,8 +957,8 @@ URL:https://tockify.com/sqrozzietester/detail/1171/1797037200000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261212_1218706829@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261212_7719291738@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261212
 SUMMARY:A Charlie Brown Cristmas Concert @ Square Root
 LOCATION:Square Root, Boston MA
@@ -967,8 +967,8 @@ URL:https://tockify.com/sqrozzietester/detail/1253/1797107400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261213_4124552105@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261213_2656501866@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261213
 SUMMARY:Stop Calling Me Frank The New Frustrations and Galaxy Cake @ Square Root
 LOCATION:Square Root, Boston MA
@@ -977,8 +977,8 @@ URL:https://tockify.com/sqrozzietester/detail/1166/1797123600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261213_1391300397@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261213_1388381587@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261213
 SUMMARY:Sado Domestics @ Square Root
 LOCATION:Square Root, Boston MA
@@ -987,8 +987,8 @@ URL:https://tockify.com/sqrozzietester/detail/824/1797195600000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261214_7908672125@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261214_3083587344@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261214
 SUMMARY:Sunday Jazz: Xmas jam @ Square Root
 LOCATION:Square Root, Boston MA
@@ -997,8 +997,8 @@ URL:https://tockify.com/sqrozzietester/detail/993/1797206400000
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20261215_8616766170@wickedbostonevents.com
-DTSTAMP:20261210T003923Z
+UID:20261215_1882449346@wickedbostonevents.com
+DTSTAMP:20261210T012501Z
 DTSTART;VALUE=DATE:20261215
 SUMMARY:Trivia with Ticco and Matt @ Square Root
 LOCATION:Square Root, Boston MA
