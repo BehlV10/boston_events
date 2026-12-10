@@ -49,6 +49,14 @@
    "url": "https://www.todaytix.com/boston/shows/47579-by-any-other-name"
   },
   {
+   "name": "Compaq Big Band w/ special guest vocalist Anaïs Reno - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 17,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48792-compaq-big-band-w-special-guest-vocalist-anais-reno"
+  },
+  {
    "name": "Edgar Meyer, Mike Marshall & George Meyer",
    "venue": "Sanders Theatre",
    "price": 55,
@@ -185,6 +193,14 @@
    "url": "https://www.todaytix.com/boston/shows/48344-the-carlisle-project"
   },
   {
+   "name": "The Del Fuegos: Home For The Holidays 2026",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 38,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48791-the-del-fuegos-home-for-the-holidays-2026-8-30pm"
+  },
+  {
    "name": "The Importance of Being Earnest",
    "venue": "Central Square Theater",
    "price": 45,
@@ -233,5 +249,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-10T02:59:18+00:00"
+ "fetched_at": "2026-12-10T18:29:36+00:00"
 }
