@@ -153,9 +153,29 @@ class HomeLockPointerTest(unittest.TestCase):
         with mod.site_lock("posh"):
             pass
 
+    def test_no_overpass_query_without_the_nyc_client(self):
+        mod = self._load_pointer("/nonexistent/home_lock.py")
+        with mock.patch("requests.post") as post, mock.patch("requests.Session") as session:
+            self.assertIsNone(mod.overpass_query("[out:json];node(1);out;"))
+            self.assertIsNone(mod.overpass_query_tiled(lambda box: "q", "0,0,1,1"))
+        post.assert_not_called()
+        session.assert_not_called()
+
+    def test_overpass_goes_through_the_nyc_client(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "home_lock.py"), "w") as f:
+                f.write("import contextlib\nclass LockTimeout(RuntimeError): pass\n"
+                        "def site_lock(site, **kw): return contextlib.nullcontext()\n")
+            with open(os.path.join(tmp, "overpass_client.py"), "w") as f:
+                f.write("CALLS = []\ndef query(ql): CALLS.append(ql); return 'ok'\n"
+                        "def query_tiled(build, bbox): return build(bbox)\n")
+            mod = self._load_pointer(os.path.join(tmp, "home_lock.py"))
+            self.assertEqual(mod.overpass_query("Q"), "ok")
+            self.assertEqual(mod.overpass_query_tiled(lambda box: "B" + box, "0,0,1,1"), "B0,0,1,1")
+
     def test_scripts_take_their_lock(self):
         for script, call in {"snapshot_posh.py": '_site_lock("posh")', "discover_eventbrite.py": '_site_lock("eventbrite")',
-                             "discover_venues.py": '_site_lock("overpass")'}.items():
+                             "discover_venues.py": "home_lock.overpass_query"}.items():
             with open(os.path.join(ROOT, "scripts", script), encoding="utf-8") as f:
                 self.assertIn(call, f.read(), script)
 

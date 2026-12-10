@@ -77,7 +77,6 @@ EVENTS_FILE = os.path.join(ROOT, "events.json")
 DISCOVERED_FILE = os.path.join(ROOT, "discovered_sources.json")
 OSM_CACHE = os.path.join(ROOT, ".cache", OSM_CACHE_NAME)
 OSM_MAX_AGE = 30 * 86400
-OVERPASS = "https://overpass-api.de/api/interpreter"
 UA_TOOL = "events-venue-discovery/1.0"
 
 AGGREGATOR_MIN_VENUES = 15   # a source listing this many different venues is an aggregator
@@ -302,35 +301,24 @@ def _site_lock(site):
 # --- 2. website ------------------------------------------------------------------------------
 
 def _overpass(query):
-    """The Overpass answer as text, or None (one Overpass query from this Mac at a time)."""
-    with _site_lock("overpass"):
-        return _overpass_unlocked(query)
+    """The Overpass answer as text, or None. Only through nyc_events' scripts/overpass_client.py
+    (via home_lock): a stop switch, one query at a time, spaced, status-checked, backing off, capped."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import home_lock
+    return home_lock.overpass_query(query)
 
 
-def _overpass_unlocked(query):
-    """Falls back to curl: some Pythons' SSL can't reach Overpass."""
-    import subprocess
-    try:
-        import requests
-        resp = requests.post(OVERPASS, data={"data": query}, headers={"User-Agent": UA_TOOL}, timeout=200)
-        resp.raise_for_status()
-        return resp.text
-    except Exception:
-        pass
-    try:
-        out = subprocess.run(["curl", "-sf", "-m", "200", "-A", UA_TOOL, "--data-urlencode", f"data={query}", OVERPASS],
-                             capture_output=True, text=True, timeout=220)
-        return out.stdout if out.returncode == 0 and out.stdout.startswith("{") else None
-    except (OSError, subprocess.SubprocessError):
-        return None
+def _overpass_tiled(build):
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import home_lock
+    return home_lock.overpass_query_tiled(build, REGION_BBOX)
 
 
 def load_osm(path=OSM_CACHE, refresh=False):
     """{norm(name): [(website, (lat, lng))]} from OpenStreetMap, fetched once and cached."""
     if refresh or not os.path.exists(path) or time.time() - os.path.getmtime(path) > OSM_MAX_AGE:
-        q = (f'[out:json][timeout:170];(nwr["name"]["website"]({REGION_BBOX});'
-             f'nwr["name"]["contact:website"]({REGION_BBOX}););out center tags;')
-        text = _overpass(q)
+        text = _overpass_tiled(lambda box: f'[out:json][timeout:120];(nwr["name"]["website"]({box});'
+                                            f'nwr["name"]["contact:website"]({box}););out center tags;')
         if text is None:
             print("OpenStreetMap download failed; finding websites without it", flush=True)
             return {}
@@ -936,8 +924,9 @@ def osm_kind_places(kinds, refresh=False):
     for kind in kinds:  # one query per kind: a combined region-wide query times out
         path = os.path.join(ROOT, ".cache", f"osm_boston_{kind}.json")
         if refresh or not os.path.exists(path) or time.time() - os.path.getmtime(path) > OSM_MAX_AGE:
-            parts = "".join(f'{sel}["name"]({REGION_BBOX});' for sel in OSM_KINDS[kind])
-            text = _overpass(f"[out:json][timeout:170];({parts});out center tags;")
+            sels = OSM_KINDS[kind]
+            text = _overpass_tiled(lambda box: "[out:json][timeout:120];(" + "".join(
+                f'{sel}["name"]({box});' for sel in sels) + ");out center tags;")
             if text is None:
                 print(f"OpenStreetMap download failed for {kind}", flush=True)
                 continue
