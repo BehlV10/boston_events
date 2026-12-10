@@ -50,3 +50,42 @@ def site_lock(site, **kwargs):
         return _shared.site_lock(site, **kwargs)
     print(f"home_lock: no nyc_events clone found, running {site} without the shared lock", file=sys.stderr)
     return contextlib.nullcontext()
+
+
+# --- OpenStreetMap Overpass: the only way Boston's scripts query it --------------------------------
+# nyc_events/scripts/overpass_client.py (next to the shared home_lock.py) is the one polite client:
+# a stop switch after a ban notice, one query at a time, spaced out, status-checked, backing off,
+# capped per day. Without it, Boston's scripts send no Overpass queries at all.
+
+def _overpass_client():
+    if not SOURCE:
+        return None
+    path = os.path.join(os.path.dirname(SOURCE), "overpass_client.py")
+    if not os.path.isfile(path):
+        return None
+    sys.path.insert(0, os.path.dirname(SOURCE))   # it imports the shared home_lock beside it
+    spec = importlib.util.spec_from_file_location("nyc_overpass_client", path)
+    mod = importlib.util.module_from_spec(spec)
+    try:
+        spec.loader.exec_module(mod)
+    except Exception as exc:  # noqa: BLE001
+        print(f"home_lock: could not load {path}: {exc}", file=sys.stderr)
+        return None
+    return mod
+
+
+def overpass_query(ql):
+    """The Overpass answer as text, or None (always None without nyc_events' overpass_client.py)."""
+    client = _overpass_client()
+    if client is None:
+        print("overpass: nyc_events/scripts/overpass_client.py not found; not querying Overpass", file=sys.stderr)
+        return None
+    return client.query(ql)
+
+
+def overpass_query_tiled(build, bbox):
+    client = _overpass_client()
+    if client is None:
+        print("overpass: nyc_events/scripts/overpass_client.py not found; not querying Overpass", file=sys.stderr)
+        return None
+    return client.query_tiled(build, bbox)
