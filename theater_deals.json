@@ -83,7 +83,7 @@
   {
    "name": "Jeremy Denk, piano",
    "venue": "New England Conservatory - Jordan Hall",
-   "price": 47,
+   "price": null,
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48162-jeremy-denk-piano"
@@ -92,7 +92,7 @@
    "name": "Jody Nardone Trio \"A Charlie Brown Christmas\" - A Tribute to Vince Guaraldi - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 15,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48519-jody-nardone-trio-a-charlie-brown-christmas-a-tribute-to-vince-guaraldi"
   },
@@ -164,7 +164,7 @@
    "name": "Mickey Guyton & Friends Holiday Tour",
    "venue": "City Winery Boston",
    "price": 35,
-   "lottery": 32,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48511-mickey-guyton-and-friends-holiday-tour"
   },
@@ -185,6 +185,14 @@
    "url": "https://www.todaytix.com/boston/shows/48336-scott-silven-wonders"
   },
   {
+   "name": "T.3: Holiday Harmonies - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 14,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48793-t-3-holiday-harmonies"
+  },
+  {
    "name": "The Carlisle Project",
    "venue": "Emerson Paramount Center - Robert J. Orchard Stage",
    "price": 32,
@@ -193,7 +201,7 @@
    "url": "https://www.todaytix.com/boston/shows/48344-the-carlisle-project"
   },
   {
-   "name": "The Del Fuegos: Home For The Holidays 2026",
+   "name": "The Del Fuegos: Home For The Holidays 2026 - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
    "lottery": 38,
@@ -249,5 +257,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-10T18:29:36+00:00"
+ "fetched_at": "2026-12-11T16:02:14+00:00"
 }
