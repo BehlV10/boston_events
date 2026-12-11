@@ -14874,10 +14874,13 @@ POSH_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "p
 POSH_SNAPSHOT_MAX_AGE_DAYS = 7
 POSH_HORIZON_DAYS = 35
 POSH_PER_GROUP_DAY = 2
+_POSH_SECRET_PLACE_RE = re.compile(
+    r"^(?:tba|tbd|location (?:given|sent|revealed|tba)|secret location|private location|"
+    r"address (?:sent|given|after)|dm for)\b|"
+    r"\b(?:location given day of|sent (?:after|upon) (?:purchase|rsvp))\b", re.I)
 _POSH_NO_PLACE_RE = re.compile(
-    r"^\s*$|^(?:virtual|online|zoom|tba|tbd|no location|location (?:given|sent|revealed|tba)|secret location|"
-    r"private location|address (?:sent|given|after)|dm for|\d{1,2}:\d{2})\b|"
-    r"\b(?:location given day of|sent (?:after|upon) (?:purchase|rsvp)|premier venues?|various venues?|multiple venues?)\b|"
+    r"^\s*$|^(?:virtual|online|zoom|no location|\d{1,2}:\d{2})\b|"
+    r"\b(?:premier venues?|various venues?|multiple venues?)\b|"
     r"^(?:boston|cambridge|somerville|massachusetts|ma|boston,? ma)$", re.I)
 # Posh's "near Boston" reaches Providence, Worcester and New Hampshire
 _POSH_NOT_BOSTON_RE = re.compile(
@@ -14925,15 +14928,18 @@ def _posh_events_from_raw(raw, now=None, direct_venues=False):
         if (_POSH_NO_PLACE_RE.search(venue) or _POSH_NOT_BOSTON_RE.search(venue)
                 or bool(_POSH_DIRECT_VENUES_RE.search(venue)) != direct_venues or is_placeholder_or_closed_event(name)):
             continue
+        secret_loc = bool(_POSH_SECRET_PLACE_RE.search(venue))
+        if secret_loc:
+            venue = "Secret Location"
         group = (e.get("groupName") or "").strip()
         if _POSH_VENDOR_GROUP_RE.search(group):
             continue
         seen.add(slug)
-        by_group[group].append((start, slug, venue, name, e))
+        by_group[group].append((start, slug, venue, name, e, secret_loc))
     events = []
     for group, items in by_group.items():
         per_day = collections.Counter()
-        for start, slug, venue, name, e in sorted(items, key=lambda it: it[0]):
+        for start, slug, venue, name, e, secret_loc in sorted(items, key=lambda it: it[0]):
             day = start.astimezone(EASTERN).date()
             per_day[day] += 1
             if per_day[day] > POSH_PER_GROUP_DAY:
@@ -14947,7 +14953,7 @@ def _posh_events_from_raw(raw, now=None, direct_venues=False):
                 end = datetime.fromisoformat(str(e.get("endDate")).replace("Z", "+00:00")).isoformat()
             except ValueError:
                 pass
-            events.append({
+            ev = {
                 "name": name,
                 "date": start.isoformat(),
                 "end": end,
@@ -14955,7 +14961,11 @@ def _posh_events_from_raw(raw, now=None, direct_venues=False):
                 "venue": venue,
                 "price": f"${p:g}+" if p else None,
                 "category": "clubbing",
-            })
+            }
+            if secret_loc:
+                ev["venue_unknown"] = True
+                ev["locality"] = "Boston"
+            events.append(ev)
     events.sort(key=lambda ev: ev["date"])
     return events
 

@@ -108,20 +108,27 @@ class SnapshotReader(unittest.TestCase):
             return e
         events = [
             ev(1, title="Supreme Island", price=0),
-            ev(2, title="Secret Rave", venue="Location given day of"),
+            ev(2, title="Secret Rave", venue="Location given day of", group="Underground"),
             ev(3, title="Providence Night", venue="Fete Ballroom Providence RI"),
             ev(4, title="BIJOU SATURDAYS", venue="Bijou Nightclub & Lounge"),
             ev(5, title="Harbor Booze Cruise", group="Boston Party Cruises"),
             ev(6, title="Late One", group="Venu"), ev(7, title="Later One", group="Venu"),
             ev(8, title="Latest One", group="Venu"),
+            ev(9, title="Virtual Mixer", venue="Virtual"),
+            ev(10, title="Private Launch", venue="Private Location", group="RedEye Boston"),
         ]
         out = self._read(events)
         names = sorted(e["name"] for e in out)
-        self.assertEqual(names, ["Late One", "Later One", "Supreme Island"])
+        self.assertEqual(names, ["Late One", "Later One", "Private Launch", "Secret Rave", "Supreme Island"])
         island = next(e for e in out if e["name"] == "Supreme Island")
         self.assertEqual((island["url"], island["price"], island["category"]),
                          ("https://posh.vip/e/slug-1", None, "clubbing"))  # $0 RSVP isn't shown as free
         self.assertEqual(next(e for e in out if e["name"] == "Late One")["price"], "$20+")
+        for secret_name in ("Secret Rave", "Private Launch"):
+            sec = next(e for e in out if e["name"] == secret_name)
+            self.assertEqual(sec["venue"], "Secret Location")
+            self.assertTrue(sec["venue_unknown"])
+            self.assertEqual(sec["locality"], "Boston")
 
     def test_stale_snapshot_is_a_source_error(self):
         with self.assertRaises(RuntimeError):
