@@ -231,6 +231,10 @@
     "checked": "2026-12-06",
     "image": "https://therockwell.org/wp-content/uploads/2026/10/Janine-Harouni-This-Is-What-You-Waited-For.png"
   },
+  "https://therockwell.org/calendar/lectures-on-tap-conscious-machines/": {
+    "checked": "2026-12-11",
+    "image": "https://therockwell.org/wp-content/uploads/2026/06/lectures-on-tap-71.png"
+  },
   "https://therockwell.org/calendar/loudlands-holiday-showcase-2/": {
     "checked": "2026-12-04",
     "image": "https://therockwell.org/wp-content/uploads/2026/11/loudlands-holiday-showcase_SQUARE.png"
@@ -266,6 +270,14 @@
   "https://tickets.citywinery.com/events/a-holiday-evening-with-marc-roberge-and-jon-lamp-1qeahy": {
     "checked": "2026-12-04",
     "image": "https://render.vivenu.com/image?url=https%3A%2F%2Fs3.eu-central-1.amazonaws.com%2Fyt-s3%2Face4bcdf-6384-4afa-9467-b070a739f168.jpg&forceWebP=true&objectFit=cover&width=1920&height=1080&upscale=false"
+  },
+  "https://tickets.citywinery.com/events/jody-nardone-trio-a-charlie-brown-christmas-a-tr-1ucdvf": {
+    "checked": "2026-12-11",
+    "image": "https://render.vivenu.com/image?url=https%3A%2F%2Fs3.eu-central-1.amazonaws.com%2Fyt-s3%2Ff5f1ee27-838e-4e76-8245-d160d2b3cdc0.jpg&forceWebP=true&objectFit=cover&width=1920&height=1080&upscale=false"
+  },
+  "https://tickets.citywinery.com/events/safiya-leslie-presents-a-caribbean-christmas-552zi6": {
+    "checked": "2026-12-11",
+    "image": "https://render.vivenu.com/image?url=https%3A%2F%2Fs3.eu-central-1.amazonaws.com%2Fyt-s3%2F273606e5-81e3-40a4-980a-f4e161d64930.jpg&forceWebP=true&objectFit=cover&width=1920&height=1080&upscale=false"
   },
   "https://tockify.com/midwaycafejp/detail/45/1797296400000": {
     "checked": "2026-12-04",
@@ -414,6 +426,10 @@
   "https://www.meetup.com/sober-curious-circle-boston-south-shore/events/317381884/": {
     "checked": "2026-12-04",
     "image": "https://secure.meetupstatic.com/photos/event/7/6/3/2/600_537090258.jpeg"
+  },
+  "https://www.meetup.com/tag-the-art-gallery-460-harrison/events/317552099/": {
+    "checked": "2026-12-11",
+    "image": "https://secure.meetupstatic.com/photos/event/8/1/2/4/600_537273060.jpeg"
   },
   "https://www.meetup.com/the-breakfast-club-80s-music-meetup-group/events/316438020/": {
     "checked": "2026-12-04",
