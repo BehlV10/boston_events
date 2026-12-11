@@ -135,6 +135,7 @@ def _tm_event(name, day, time=None, seg="Music", genre="Rock"):
             "classifications": [{"segment": {"name": seg}, "genre": {"name": genre}}]}
 
 
+@patch.dict("os.environ", {"TICKETMASTER_API_KEY": "test"})
 class FenwayPark(unittest.TestCase):
     def _scrape(self, events, fn=None):
         resp = MagicMock()

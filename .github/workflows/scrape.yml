@@ -30,6 +30,8 @@ jobs:
       AMC_VENDOR_KEY: ${{ secrets.AMC_VENDOR_KEY }}
       GRACENOTE_API_KEY: ${{ secrets.GRACENOTE_API_KEY }}
       SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      # Ticketmaster Discovery API (venue calendars, prices, original-seller links).
+      TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 

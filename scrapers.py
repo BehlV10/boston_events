@@ -8556,8 +8556,17 @@ def _tm_time_unknown(start):
         not start.get("localTime") or bool(start.get("timeTBA")) or bool(start.get("noSpecificTime")))
 
 
+def _ticketmaster_key():
+    """The Ticketmaster Discovery API key, from the TICKETMASTER_API_KEY secret (never in the repo).
+    Without it the source raises, so it keeps its last good events and source health shows why."""
+    key = (os.environ.get("TICKETMASTER_API_KEY") or "").strip()
+    if not key:
+        raise RuntimeError("TICKETMASTER_API_KEY is not set")
+    return key
+
+
 def scrape_ticketmaster(_url, _ua):
-    key = os.environ.get("TICKETMASTER_API_KEY") or "oo1qd0wzLe7WJpm61ALQuUCTMXGK7U5z"
+    key = _ticketmaster_key()
     events = []
     for ev in _ticketmaster_pages(key):
         start = ev.get("dates", {}).get("start", {})
@@ -13470,7 +13479,7 @@ def scrape_ticketmaster_discovery(url, ua):
     api_url = url
     if "apikey=" not in api_url:
         sep = "&" if "?" in api_url else "?"
-        api_url = f"{api_url}{sep}apikey=oo1qd0wzLe7WJpm61ALQuUCTMXGK7U5z"
+        api_url = f"{api_url}{sep}apikey={_ticketmaster_key()}"
 
     try:
         resp = _SESSION.get(
