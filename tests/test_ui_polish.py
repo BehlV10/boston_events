@@ -64,7 +64,8 @@ class FeaturedGuides(unittest.TestCase):
 
     def test_only_curated_pages_are_featured(self):
         import comedy_hub
-        curated = set(comedy_hub.PROFILES) | {"film", "things-to-do", "summer-camps", "holiday", "markets-festivals", "kids-family"}
+        curated = set(comedy_hub.PROFILES) | {"film", "things-to-do", "summer-camps", "holiday", "markets-festivals", "kids-family",
+                                                  "free-museum-days"}
         hrefs = [h.split("/")[0] for g in template.FEATURED_GUIDES for h, _ in g[3]]
         self.assertEqual([h for h in hrefs if h not in curated], [])
         for plain in ("jazz", "art", "talks", "food-drink", "trivia", "board-games", "fitness", "tech"):
@@ -75,7 +76,7 @@ class FeaturedGuides(unittest.TestCase):
 
     def test_every_guide_link_is_a_page_we_build(self):
         from datetime import date
-        pages = set(template.HUBS) | {"highlights", "summer-camps", "things-to-do"}
+        pages = set(template.HUBS) | {"highlights", "summer-camps", "things-to-do", "free-museum-days"}
         for _icon, _label, _color, links in template._featured_guides(date(2026, 12, 1)):
             for href, _text in links:
                 self.assertIn(href.split("/")[0], pages, href)

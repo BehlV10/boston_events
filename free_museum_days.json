@@ -1,0 +1,82 @@
+{
+ "_about": "Hand-maintained free and pay-what-you-wish museum hours for /free-museum-days/. Each entry was read on the museum's own page on the date in 'checked'. When a rule changes, edit it here and update 'checked'. scripts/check_free_museum_days.py lists entries older than 90 days and holiday date lists about to run out. Not listed: the Museum of Science and Boston Children's Museum have no free days (their pages, 2026-12-11).",
+ "always_closed": ["12-25"],
+ "museums": [
+  {
+   "id": "gardner", "name": "Isabella Stewart Gardner Museum", "area": "Fenway", "url": "https://www.gardnermuseum.org/visit",
+   "checked": "2026-12-11", "closed": ["2026-12-24", "2026-12-31", "2027-01-01"],
+   "programs": [
+    {"name": "Free Thursday Nights", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["thu"]},
+     "time": "5–9 PM", "book": "Free tickets open two days before."},
+    {"name": "Free Day", "kind": "free", "who": ["everyone"], "when": {"type": "dates", "dates": ["2027-01-18", "2027-10-11"]},
+     "time": "Museum hours", "book": "Tickets open two weeks before.",
+     "detail": "Martin Luther King Jr. Day, Juneteenth and Indigenous Peoples' Day."}
+   ],
+   "free_for": {"military": "U.S. military and up to four family members (valid ID)",
+                "everyone": "anyone named Isabella, for life (reserve by phone 24 hours ahead)"}
+  },
+  {
+   "id": "ica", "name": "ICA Boston", "area": "Seaport", "url": "https://www.icaboston.org/visit/",
+   "checked": "2026-12-11", "closed": ["2026-11-26", "2027-01-01"],
+   "programs": [
+    {"name": "Free Thursday Nights", "kind": "free", "who": ["everyone"], "when": {"type": "weekly", "days": ["thu"]},
+     "time": "5 PM–close", "book": "Advance tickets are required."},
+    {"name": "Free holiday", "kind": "free", "who": ["everyone"],
+     "when": {"type": "dates", "dates": ["2027-01-18", "2027-02-15", "2027-05-31", "2027-09-06", "2027-10-11"]},
+     "time": "Museum hours",
+     "detail": "Free for all on Martin Luther King Jr. Day, Presidents' Day, Memorial Day, Juneteenth, Labor Day and Indigenous Peoples' Day."}
+   ],
+   "free_for": {"kids": "18 and under"}
+  },
+  {
+   "id": "mfa", "name": "Museum of Fine Arts", "area": "Fenway", "url": "https://www.mfa.org/visit/free-and-discounted-admission",
+   "checked": "2026-12-11", "closed": ["2026-11-26"],
+   "programs": [
+    {"name": "Third Thursdays", "kind": "pwyw", "who": ["everyone"], "when": {"type": "monthly", "nth": 3, "day": "thu"},
+     "time": "After 5 PM", "book": "Tickets in person that day, from 5 PM.",
+     "detail": "$5 minimum."},
+    {"name": "Open House", "kind": "free", "who": ["ma"], "when": {"type": "dates", "dates": ["2027-01-18", "2027-05-31", "2027-06-18"]},
+     "time": "Museum hours", "book": "No advance tickets: first come, first served at the desk.",
+     "detail": "Massachusetts residents; give a Massachusetts zip code. MLK Day, Memorial Day and Juneteenth."}
+   ],
+   "free_for": {"kids": "6 and under",
+                "military": "U.S. active-duty military and veterans plus up to 5 guests (in person, with ID)",
+                "students": "students, faculty and staff of participating colleges (in person, with ID)",
+                "ebt": "$3 adult tickets (up to four) and free youth tickets (7–17) with a Massachusetts EBT, WIC or ConnectorCare card"}
+  },
+  {
+   "id": "harvard-art", "name": "Harvard Art Museums", "area": "Cambridge", "url": "https://harvardartmuseums.org/visit",
+   "checked": "2026-12-11",
+   "programs": [
+    {"name": "Always free", "kind": "free", "who": ["everyone"], "when": {"type": "anytime"},
+     "detail": "Free every day. Open Tuesday–Sunday, 10 AM–5 PM; closed Mondays and major holidays."},
+    {"name": "Harvard Art Museums at Night", "kind": "free", "who": ["everyone"], "when": {"type": "monthly", "nth": -1, "day": "thu"},
+     "time": "Evening", "detail": "Music, food and drink, and art activities on the last Thursday evening of the month."}
+   ]
+  },
+  {
+   "id": "mit-museum", "name": "MIT Museum", "area": "Cambridge", "url": "https://mitmuseum.mit.edu/visit/hours-admission-directions",
+   "checked": "2026-12-11", "programs": [],
+   "free_for": {"cambridge": "Cambridge residents", "kids": "5 and under",
+                "ebt": "Massachusetts EBT cardholders plus 3 family members",
+                "military": "active military plus up to five family members (Blue Star Museums)",
+                "students": "the MIT community (plus one guest) and Massachusetts Teachers Association members"}
+  }
+ ],
+ "programs": [
+  {"id": "boston-family-days", "name": "Boston Family Days", "who": ["bostonkids"], "checked": "2026-12-11",
+   "url": "https://www.boston.gov/departments/arts-and-culture/boston-family-days",
+   "when": {"type": "monthly", "nth": [1, 2], "day": "sun"},
+   "entry_name": "Free with a Program Pass", "entry_time": "Sunday hours",
+   "entry_detail": "Boston students and two guests, at 26 places including the ICA, the Gardner, the Children's Museum and the Franklin Park Zoo.",
+   "detail": "Students who live in Boston (K–12 and Boston Pre-K) and two guests get in free on the first and second Sunday of each month at 26 places, including the ICA, the Gardner, Boston Children's Museum, the Franklin Park Zoo and the JFK Library. Register with the City for a Program Pass."},
+  {"id": "card-to-culture", "name": "Card to Culture", "who": ["ebt"], "url": "https://massculturalcouncil.org/", "checked": "2026-12-11",
+   "detail": "Massachusetts EBT, WIC and ConnectorCare cardholders get free or reduced admission at cultural places across the state. The museums below list what they offer."},
+  {"id": "museums-on-us", "name": "Bank of America Museums on Us", "who": ["bofa"], "checked": "2026-12-11",
+   "url": "https://about.bankofamerica.com/en/making-an-impact/museums-on-us-find-locations-map",
+   "when": {"type": "first_full_weekend"},
+   "detail": "One free general admission per Bank of America or Merrill cardholder on the first full weekend of every month, including at the MFA. Bring the card and photo ID."},
+  {"id": "blue-star", "name": "Blue Star Museums", "who": ["military"], "url": "https://www.arts.gov/initiatives/blue-star-museums", "checked": "2026-12-11",
+   "detail": "Free admission for active-duty military and their families at participating museums, from Armed Forces Day in May to Labor Day."}
+ ]
+}
