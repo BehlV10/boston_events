@@ -1071,6 +1071,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
         <h3 style="margin-top:18px;">🔥 Programmatic Event Guides</h3>
         <ul>
           <li><a href="things-to-do/">Things to Do in Boston: Visitor's Guide</a></li>
+          <li><a href="free-museum-days/">Free Museum Days in Boston</a></li>
           <li><a href="highlights/">Event Highlights: Best Picks Each Day</a></li>
           <li><a href="free-this-weekend/">Free Events This Weekend</a></li>
           <li><a href="cambridge-events-tonight/">Cambridge Events Tonight</a></li>
@@ -6365,7 +6366,7 @@ _MAIN_NAV = (("../", "All Events", None),
 
 
 _NAV_CURRENT_LABELS = {
-    "tech": "Tech", "free": "Free", "privacy": "Privacy", "terms": "Terms", "support": "Help",
+    "tech": "Tech", "free": "Free", "free-museum-days": "Free Museum Days", "privacy": "Privacy", "terms": "Terms", "support": "Help",
 }
 
 
@@ -7564,6 +7565,17 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
   </div>
 </nav>"""
 
+    fm_css = ""
+    if hub_slug in ("free", "kids-family"):   # free museum days in the next week, linking /free-museum-days/
+        try:
+            import free_museum_days as _fmd
+            _box = _fmd.teaser_html(datetime.now(EASTERN).date())
+        except Exception as e:  # noqa: BLE001 - the hub still works without the box
+            print(f"Warning: free museum days box failed: {e}")
+            _box = ""
+        if _box:
+            hero_html += _box
+            fm_css = _fmd.CSS
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -7854,7 +7866,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     display: inline;
   }}
   .footer-pwa-btn:hover {{ color: var(--accent); }}
-{kids_css}
+{kids_css}{fm_css}
 </style>
 </head>
 <body{body_class}>
@@ -9569,7 +9581,8 @@ FEATURED_GUIDES = [
         ("highlights/", "Highlights: the best picks each day"),
         ("things-to-do/", "Things to do in Boston this week"),
     ]),
-    ("💛", "Free", "#e3b23c", [("free/", "Free events this week")]),
+    ("💛", "Free", "#e3b23c", [("free/", "Free events this week"),
+                              ("free-museum-days/", "Free museum days, by who gets in free")]),
     ("🎵", "Music & shows", "#a78bfa", [
         ("music/", "Live music & concerts"),
         ("theater/", "Theater, Broadway tours & musicals"),
