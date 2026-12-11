@@ -184,10 +184,26 @@ def any_day(data, today=None):
     return {k: v for k, v in groups.items() if v}
 
 
+ICONS = {"everyone": "🎟️", "nyc": "🗽", "nys": "🗺️", "sf": "🌉", "bay": "🗺️", "boston": "🏙️", "ma": "🗺️",
+         "cambridge": "🏛️", "bostonkids": "🎒", "students": "🎓", "kids": "🧒", "library": "📚", "bofa": "💳",
+         "ebt": "🍎", "military": "🎖️"}
+
+
+def _hue(name):
+    """A stable colour per museum for its monogram."""
+    return sum(ord(c) * (i + 1) for i, c in enumerate(name)) % 360
+
+
+def _monogram(name):
+    words = [w for w in name.replace("&", " ").split() if w[0].isalnum() and w.lower() not in ("the", "of", "and", "for")]
+    letters = "".join(w[0] for w in words[:2]).upper() if len(words) > 1 else name[:2].title()
+    return f'<span class="fm-mono" style="--h:{_hue(name)}" aria-hidden="true">{escape(letters)}</span>'
+
+
 def _badges(who, kind, labels=None):
     labels = labels or AUDIENCE_LABEL
     tag = '<span class="fm-kind fm-free">Free</span>' if kind == "free" else '<span class="fm-kind fm-pwyw">Pay what you wish</span>'
-    return tag + "".join(f'<span class="fm-who fm-who-{w}">{escape(labels[w])}</span>' for w in who)
+    return tag + "".join(f'<span class="fm-who fm-who-{w}">{ICONS.get(w, "")} {escape(labels[w])}</span>' for w in who)
 
 
 def _card(e, labels=None):
@@ -197,11 +213,12 @@ def _card(e, labels=None):
     if e["book"]:
         lines.append(f'<p class="fm-line fm-book">{escape(e["book"])}</p>')
     # "Pay what you wish" as a name would repeat its own badge
-    name = "" if e["name"].lower().startswith("pay ") else f'<strong>{escape(e["name"])}</strong> '
-    area = f' <span class="fm-area">· {escape(e["area"])}</span>' if e["area"] else ""
-    return (f'<li class="fm-card" data-who="{" ".join(e["who"])}">'
-            f'<div class="fm-time">{escape(e["time"])}</div>'
-            f'<div class="fm-body"><h4><a href="{escape(e["url"])}" target="_blank" rel="noopener">{escape(e["museum"])}</a>{area}</h4>'
+    name = "" if e["name"].lower().startswith("pay ") else f'<span class="fm-prog">{escape(e["name"])}</span>'
+    area = f'<span class="fm-area">{escape(e["area"])}</span>' if e["area"] else ""
+    time = f'<span class="fm-time">{escape(e["time"])}</span>' if e["time"] else ""
+    return (f'<li class="fm-card fm-k-{e["kind"]}" data-who="{" ".join(e["who"])}">{_monogram(e["museum"])}'
+            f'<div class="fm-body"><div class="fm-head"><h4><a href="{escape(e["url"])}" target="_blank" rel="noopener">'
+            f'{escape(e["museum"])}</a></h4>{time}</div>{area}'
             f'<div class="fm-tags">{name}{_badges(e["who"], e["kind"], labels)}</div>'
             f'{"".join(lines)}</div></li>')
 
@@ -216,13 +233,39 @@ def calendar_html(entries, today, labels=None):
             if month:
                 parts.append("</div>")
             month = (d.year, d.month)
-            parts.append(f'<div class="fm-month"><h2 id="m-{d:%Y-%m}">{d:%B %Y}</h2>')
-        label = "Today" if d == today else ("Tomorrow" if d == today + timedelta(days=1) else d.strftime("%A"))
-        parts.append(f'<section class="fm-day" id="d-{d.isoformat()}"><h3>{escape(label)} <span>{d:%b %-d}</span></h3>'
+            parts.append(f'<div class="fm-month"><h2 class="fm-mhead" id="m-{d:%Y-%m}">{d:%B} <span>{d:%Y}</span></h2>')
+        rel = "Today" if d == today else ("Tomorrow" if d == today + timedelta(days=1) else "")
+        parts.append(f'<section class="fm-day{" fm-today" if d == today else ""}" id="d-{d.isoformat()}" '
+                     f'data-label="{escape(rel or d.strftime("%a %b %-d"))}">'
+                     f'<h3 class="fm-date"><span class="fm-dow">{"Today" if d == today else d.strftime("%a")}</span>'
+                     f'<span class="fm-dnum">{d.day}</span><span class="fm-mon">{d:%b}</span></h3>'
                      f'<ul class="fm-list">{"".join(_card(e, labels) for e in items)}</ul></section>')
     if month:
         parts.append("</div>")
     return "".join(parts)
+
+
+def grid_html(entries, today):
+    """Small month calendars with the free days marked; each marked day links to its entries below."""
+    start, end = window(today)
+    who_by_day = {}
+    for e in entries:
+        who_by_day.setdefault(e["date"], set()).update(e["who"])
+    out = []
+    for y, m in _months(start, end):
+        cells = ['<span class="fm-g-dow">%s</span>' % w for w in ("S", "M", "T", "W", "T", "F", "S")]
+        first = date(y, m, 1)
+        cells += ['<span class="fm-g-pad"></span>'] * ((first.weekday() + 1) % 7)
+        for n in range(1, calendar.monthrange(y, m)[1] + 1):
+            d = date(y, m, n)
+            cls = "fm-g" + (" fm-g-today" if d == today else "") + (" fm-g-past" if d < today else "")
+            if d in who_by_day and d >= today:
+                cells.append(f'<a class="{cls} fm-g-on" href="#d-{d.isoformat()}" data-who="{" ".join(sorted(who_by_day[d]))}" '
+                             f'aria-label="{d:%B %-d}: free museum day">{n}</a>')
+            else:
+                cells.append(f'<span class="{cls}">{n}</span>')
+        out.append(f'<div class="fm-gmonth"><h3>{first:%B %Y}</h3><div class="fm-grid">{"".join(cells)}</div></div>')
+    return f'<div class="fm-grids">{"".join(out)}</div>'
 
 
 def any_day_html(groups, audiences=AUDIENCES):
@@ -233,14 +276,18 @@ def any_day_html(groups, audiences=AUDIENCES):
             continue
         lis = "".join(f'<li><a href="{escape(u)}" target="_blank" rel="noopener">{escape(n)}</a>'
                       f'<span class="fm-line">{escape(t)}</span></li>' for n, u, t in items)
-        out.append(f'<section class="fm-any" data-who="{key}"><h3>{escape(chip)}</h3><ul class="fm-anylist">{lis}</ul></section>')
-    return "".join(out)
+        out.append(f'<section class="fm-any" data-who="{key}"><h3><span class="fm-any-ico" aria-hidden="true">'
+                   f'{ICONS.get(key, "")}</span>{escape(chip)} <span class="fm-count">{len(items)}</span></h3>'
+                   f'<ul class="fm-anylist">{lis}</ul></section>')
+    return f'<div class="fm-anygrid">{"".join(out)}</div>'
 
 
 def chips_html(audiences=AUDIENCES):
-    chips = ['<button type="button" class="fm-chip active" data-who="">All</button>']
-    chips += [f'<button type="button" class="fm-chip" data-who="{k}">{escape(label)}</button>' for k, label, _ in audiences]
-    return f'<div class="fm-chips" role="group" aria-label="Free for">{"".join(chips)}</div>'
+    chips = ['<button type="button" class="fm-chip active" data-ico="✨" data-who="">Everything</button>']
+    chips += [f'<button type="button" class="fm-chip" data-ico="{ICONS.get(k, "")}" data-who="{k}">{escape(label)}</button>'
+              for k, label, _ in audiences]
+    return (f'<div class="fm-picker"><span class="fm-picker-label">Who\'s going?</span>'
+            f'<div class="fm-chips" role="group" aria-label="Free for">{"".join(chips)}</div></div>')
 
 
 def body_html(today, data=None, city="boston"):
@@ -253,13 +300,29 @@ def body_html(today, data=None, city="boston"):
     entries = occurrences(data, start, end)
     checked = max(m["checked"] for m in data["museums"])
     checked_label = date.fromisoformat(checked).strftime("%B %-d, %Y")
-    return f"""<h1>Free Museum Days in {escape(cfg["place"])}</h1>
-  <p class="fm-lede">Every {kinds} museum day in {escape(cfg["place_long"])} for {escape(month_title(today))}, and who each one is free for.
-  Some are free for everyone; others need {escape(cfg["needs"])}.
-  Pick who you are to see what you can get into.</p>
+    n_days = len({e["date"] for e in entries})
+    n_places = len({e["museum"] for e in entries})
+    nxt = entries[0] if entries else None
+    next_html = (f'{escape("Today" if nxt["date"] == today else "Tomorrow" if nxt["date"] == today + timedelta(days=1) else nxt["date"].strftime("%a %b %-d"))}'
+                 f' · {escape(nxt["museum"])}') if nxt else "—"
+    return f"""<div class="fm-hero">
+  <p class="fm-eyebrow">🏛️ {escape(month_title(today))}</p>
+  <h1>Free Museum Days in {escape(cfg["place"])}</h1>
+  <p class="fm-lede">Every {kinds} museum day in {escape(cfg["place_long"])}, and who each one is free for.
+  Some are open to everyone; others need {escape(cfg["needs"])}.</p>
+  <div class="fm-stats">
+    <div class="fm-stat"><b class="fm-n-days">{n_days}</b><span>days with free entry</span></div>
+    <div class="fm-stat"><b class="fm-n-places">{n_places}</b><span>places</span></div>
+    <div class="fm-stat fm-stat-next"><b class="fm-next">{next_html}</b><span>next up</span></div>
+  </div>
+  </div>
   {chips_html(cfg["audiences"])}
   <p class="fm-empty" hidden>Nothing dated for this group in these months. See <a href="#any-day">any-day deals</a> below.</p>
-  <div class="fm-calendar">{calendar_html(entries, today, labels)}</div>
+  <div class="fm-layout">
+    <aside class="fm-side">{grid_html(entries, today)}
+      <p class="fm-legend"><span class="fm-g fm-g-on">7</span> free museum day · tap to jump</p></aside>
+    <div class="fm-calendar">{calendar_html(entries, today, labels)}</div>
+  </div>
   <section id="any-day" class="fm-anyday">
     <h2>{"Free or pay-what-you-wish" if has_pwyw else "Free"} any day, if you qualify</h2>
     <p class="fm-lede">No date to wait for: these hold every day the museum is open.</p>
@@ -288,43 +351,127 @@ def teaser_html(today, days=7, limit=6, data=None, city="boston"):
 
 
 CSS = """
-  .fm-main { max-width: 860px; margin: 0 auto; padding: 16px 16px 40px; }
-  .fm-main h1 { font-size: 2rem; margin: 12px 0 8px; }
+  .fm-main { max-width: 1080px; margin: 0 auto; padding: 16px 16px 48px; }
+  .fm-hero { margin: 10px 0 6px; padding: 26px 26px 22px; border-radius: 22px; color: #fff; position: relative; overflow: hidden;
+             background: radial-gradient(120% 140% at 100% 0%, #f7b267 0%, rgba(247,178,103,0) 55%),
+                         radial-gradient(90% 120% at 0% 100%, #4cc9a5 0%, rgba(76,201,165,0) 60%),
+                         linear-gradient(135deg, #2b2d6e 0%, #6a3fa0 100%); }
+  .fm-hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
+                    border: 28px solid rgba(255,255,255,.08); pointer-events: none; }
+  .fm-eyebrow { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+  .fm-hero h1 { font-size: clamp(1.7rem, 4.4vw, 2.6rem); line-height: 1.1; margin: 0 0 10px; color: #fff; letter-spacing: -.01em; }
+  .fm-hero .fm-lede { color: rgba(255,255,255,.9); max-width: 640px; margin: 0; }
   .fm-lede { color: var(--muted); font-size: 1.02rem; line-height: 1.55; }
-  .fm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 6px; position: sticky; top: 0; z-index: 5;
-              background: var(--bg); padding: 8px 0; }
-  .fm-chip { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--fg);
-             font: inherit; font-size: 13.5px; cursor: pointer; }
-  .fm-chip.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-  .fm-month h2 { font-size: 24px; margin: 28px 0 4px; }
-  .fm-day { margin: 14px 0 0; scroll-margin-top: 70px; }
-  .fm-day h3 { font-size: 16px; margin: 0 0 6px; }
-  .fm-day h3 span { color: var(--muted); font-weight: 500; }
-  .fm-list, .fm-anylist { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--border);
-                          border-radius: 12px; overflow: hidden; }
-  .fm-card { display: flex; gap: 14px; padding: 11px 14px; border-top: 1px solid var(--border); }
-  .fm-card:first-child, .fm-anylist li:first-child { border-top: 0; }
-  .fm-time { flex: 0 0 112px; font-weight: 700; font-size: 14px; }
-  .fm-body { min-width: 0; }
-  .fm-body h4 { margin: 0; font-size: 15.5px; }
-  .fm-body h4 a { color: var(--fg); text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
-  .fm-area { color: var(--muted); font-weight: 400; font-size: 13.5px; }
-  .fm-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 4px; font-size: 14px; }
+  .fm-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .fm-stat { background: rgba(255,255,255,.14); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,.22);
+             border-radius: 14px; padding: 9px 14px; min-width: 96px; }
+  .fm-stat b { display: block; font-size: 22px; line-height: 1.1; }
+  .fm-stat-next b { font-size: 15px; padding-top: 4px; }
+  .fm-stat span { font-size: 12px; opacity: .85; }
+  .fm-picker { position: sticky; top: 0; z-index: 6; background: var(--bg); padding: 10px 0 8px; margin: 6px 0 0;
+               display: flex; align-items: flex-start; gap: 10px; }
+  .fm-picker-label { padding-top: 8px; font-weight: 800; font-size: 13px; white-space: nowrap; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .fm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px 7px 10px; border-radius: 999px;
+             border: 1px solid var(--border); background: var(--card); color: var(--fg); font: inherit; font-size: 13.5px;
+             cursor: pointer; transition: transform .12s, background .12s, border-color .12s; }
+  .fm-chip::before { content: attr(data-ico); font-size: 15px; }
+  .fm-chip:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .fm-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
+  .fm-layout { display: grid; grid-template-columns: 262px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 14px; }
+  .fm-side { position: sticky; top: 64px; }
+  .fm-grids { display: grid; gap: 14px; }
+  .fm-gmonth { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 12px 10px; }
+  .fm-gmonth h3 { margin: 0 0 8px; font-size: 14px; }
+  .fm-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 12.5px; }
+  .fm-g-dow { color: var(--muted); font-size: 10.5px; font-weight: 700; padding-bottom: 2px; }
+  .fm-g { display: grid; place-items: center; aspect-ratio: 1; border-radius: 9px; color: var(--muted); text-decoration: none; }
+  .fm-g-past { opacity: .4; }
+  .fm-g-on { background: #1f8a4c; color: #fff; font-weight: 800; transition: transform .12s, opacity .12s; }
+  a.fm-g-on:hover { transform: scale(1.12); }
+  .fm-g-today { box-shadow: inset 0 0 0 2px var(--accent); color: var(--fg); font-weight: 800; }
+  .fm-g-on.fm-g-off { background: transparent; color: var(--muted); font-weight: 400; pointer-events: none; }
+  .fm-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 10px 2px 0; }
+  .fm-legend .fm-g { width: 22px; }
+  .fm-mhead { font-size: 28px; margin: 6px 0 6px; letter-spacing: -.01em; }
+  .fm-mhead span { color: var(--muted); font-weight: 500; }
+  .fm-month + .fm-month .fm-mhead { margin-top: 30px; }
+  .fm-day { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; padding: 12px 0; scroll-margin-top: 72px;
+            border-top: 1px dashed var(--border); }
+  .fm-month .fm-day:first-of-type { border-top: 0; }
+  .fm-day:target .fm-list { box-shadow: 0 0 0 3px var(--accent); }
+  .fm-date { margin: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 14px;
+             background: var(--card); border: 1px solid var(--border); position: sticky; top: 70px; text-align: center; align-self: start; }
+  .fm-dow { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .fm-dnum { font-size: 28px; font-weight: 800; line-height: 1.05; }
+  .fm-mon { font-size: 12px; color: var(--muted); }
+  .fm-today .fm-date { background: var(--fg); border-color: var(--fg); }
+  .fm-today .fm-date span { color: var(--bg); }
+  .fm-list, .fm-anylist { list-style: none; margin: 0; padding: 0; }
+  .fm-list { display: grid; gap: 8px; border-radius: 16px; transition: box-shadow .2s; }
+  .fm-card { display: flex; gap: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border);
+             border-left: 4px solid var(--green, #2e7d32); border-radius: 14px; }
+  .fm-k-pwyw { border-left-color: #e0a030; }
+  .fm-mono { flex: 0 0 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 13.5px;
+             color: hsl(var(--h) 55% 28%); background: hsl(var(--h) 70% 88%); letter-spacing: .02em; }
+  .fm-body { min-width: 0; flex: 1; }
+  .fm-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .fm-body h4 { margin: 0; font-size: 16px; line-height: 1.3; }
+  .fm-body h4 a { color: var(--fg); text-decoration: none; }
+  .fm-body h4 a:hover { text-decoration: underline; }
+  .fm-time { flex: 0 0 auto; font-size: 12.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: var(--bg);
+             border: 1px solid var(--border); white-space: nowrap; }
+  .fm-area { display: block; color: var(--muted); font-size: 13px; margin-top: 1px; }
+  .fm-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; font-size: 14px; }
+  .fm-prog { font-weight: 700; margin-right: 2px; }
   .fm-kind, .fm-who { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
-  .fm-free { background: var(--green, #2e7d32); color: #fff; border-color: transparent; font-weight: 700; }
+  .fm-free { background: #1f8a4c; color: #fff; border-color: transparent; font-weight: 700; }
   .fm-pwyw { background: var(--amber-bg, #fdecc8); color: var(--amber-fg, #7a4b00); border-color: transparent; font-weight: 700; }
-  .fm-line { display: block; color: var(--muted); font-size: 14px; margin: 3px 0 0; }
-  .fm-book::before { content: "Tickets: "; font-weight: 600; }
-  .fm-anyday { margin-top: 40px; }
-  .fm-anyday > h2 { font-size: 24px; margin: 0 0 4px; }
-  .fm-any h3 { font-size: 17px; margin: 18px 0 6px; }
-  .fm-anylist li { padding: 10px 14px; border-top: 1px solid var(--border); }
-  .fm-anylist a { font-weight: 650; color: var(--fg); }
+  .fm-line { display: block; color: var(--muted); font-size: 14px; line-height: 1.45; margin: 5px 0 0; }
+  .fm-book::before { content: "🎟️ "; }
+  .fm-anyday { margin-top: 44px; }
+  .fm-anyday > h2 { font-size: 28px; margin: 0 0 2px; letter-spacing: -.01em; }
+  .fm-anygrid { columns: 2 340px; column-gap: 16px; margin-top: 14px; }
+  .fm-any { break-inside: avoid; margin: 0 0 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+            padding: 6px 0 4px; }
+  .fm-any h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; margin: 6px 14px 4px; }
+  .fm-any-ico { font-size: 18px; }
+  .fm-count { margin-left: auto; font-size: 12px; color: var(--muted); font-weight: 600; background: var(--bg);
+              border: 1px solid var(--border); border-radius: 999px; padding: 1px 8px; }
+  .fm-anylist li { padding: 9px 14px; border-top: 1px solid var(--border); }
+  .fm-anylist li:first-child { border-top: 0; }
+  .fm-anylist a { font-weight: 700; color: var(--fg); text-decoration: none; }
+  .fm-anylist a:hover { text-decoration: underline; }
   .fm-checked { color: var(--muted); font-size: 13.5px; margin-top: 28px; }
   [hidden] { display: none !important; }
-  @media (max-width: 560px) { .fm-card { flex-direction: column; gap: 2px; } .fm-time { flex-basis: auto; }
-    .fm-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 8px 16px; }
-    .fm-chip { flex: 0 0 auto; } }
+  @media (max-width: 820px) {
+    .fm-layout { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+    .fm-side { position: static; }
+    .fm-grids { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+    .fm-legend { display: none; }
+  }
+  @media (max-width: 560px) {
+    .fm-hero { padding: 18px 16px 16px; border-radius: 18px; }
+    .fm-hero .fm-lede { font-size: .95rem; line-height: 1.45; }
+    .fm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
+    .fm-stat-next { grid-column: 1 / -1; }
+    .fm-stat { padding: 6px 10px; min-width: 0; }
+    .fm-stat b { font-size: 17px; }
+    .fm-stat-next b { font-size: 14px; padding-top: 2px; }
+    .fm-stat span { font-size: 11px; }
+    .fm-picker { margin-left: -16px; margin-right: -16px; padding: 8px 16px; }
+    .fm-picker-label { display: none; }
+    .fm-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .fm-chips::-webkit-scrollbar { display: none; }
+    .fm-chip { flex: 0 0 auto; }
+    .fm-grids { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; margin: 0 -16px; padding: 0 16px; }
+    .fm-gmonth { flex: 0 0 82%; scroll-snap-align: start; }
+    .fm-day { grid-template-columns: 54px minmax(0, 1fr); gap: 10px; }
+    .fm-dnum { font-size: 22px; }
+    .fm-card { padding: 11px 12px; gap: 10px; }
+    .fm-mono { flex-basis: 32px; height: 32px; font-size: 12px; border-radius: 10px; }
+    .fm-head { flex-direction: column; gap: 4px; align-items: flex-start; }
+  }
   .fm-teaser { margin: 18px 0 22px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
   .fm-teaser h2 { margin: 0 0 8px; font-size: 18px; }
   .fm-teaser ul { list-style: none; margin: 0 0 8px; padding: 0; }
@@ -333,6 +480,7 @@ CSS = """
   .fm-teaser li span { color: var(--muted); }
   .fm-teaser-all { font-weight: 700; }
 """
+
 
 def js(city="boston"):
     """The chip filter script, with this city's 'a wider group too' rules."""
@@ -354,14 +502,20 @@ _JS_TEMPLATE = """<script>
       if (c.dataset.who === who && c.parentNode.scrollWidth > c.parentNode.clientWidth)
         c.parentNode.scrollLeft = c.offsetLeft - (c.parentNode.clientWidth - c.offsetWidth) / 2;
     });
-    var shown = 0;
+    var shown = 0, first = null, places = {};
     document.querySelectorAll('.fm-card').forEach(function (el) {
       el.hidden = !fits(el.dataset.who, who);
+      if (!el.hidden) places[el.querySelector('h4').textContent] = 1;
     });
     document.querySelectorAll('.fm-day').forEach(function (d) {
       var any = d.querySelector('.fm-card:not([hidden])');
-      d.hidden = !any; if (any) shown++;
+      d.hidden = !any; if (any) { shown++; first = first || [d, any]; }
     });
+    document.querySelectorAll('a.fm-g-on').forEach(function (g) { g.classList.toggle('fm-g-off', !fits(g.dataset.who, who)); });
+    var set = function (sel, v) { var el = document.querySelector(sel); if (el) el.textContent = v; };
+    set('.fm-n-days', shown);
+    set('.fm-n-places', Object.keys(places).length);
+    set('.fm-next', first ? first[0].dataset.label + ' · ' + first[1].querySelector('h4').textContent : '—');
     document.querySelectorAll('.fm-month').forEach(function (m) { m.hidden = !m.querySelector('.fm-day:not([hidden])'); });
     document.querySelectorAll('.fm-any').forEach(function (s) { s.hidden = !fits(s.dataset.who, who); });
     document.querySelector('.fm-empty').hidden = shown > 0;
@@ -372,7 +526,10 @@ _JS_TEMPLATE = """<script>
       history.replaceState(null, '', c.dataset.who ? '#who=' + c.dataset.who : location.pathname + location.search);
     });
   });
-  function fromHash() { var m = location.hash.match(/who=([a-z]+)/); apply(m ? m[1] : ''); }
+  function fromHash() {   // a day link (#d-2026-12-17) keeps the current filter
+    if (/^#d-/.test(location.hash)) return;
+    var m = location.hash.match(/who=([a-z]+)/); apply(m ? m[1] : '');
+  }
   window.addEventListener('hashchange', fromHash);
   if (/who=/.test(location.hash)) fromHash();
 })();
