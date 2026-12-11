@@ -7455,7 +7455,7 @@
     "badge": "\ud83c\udfad Theater Pick",
     "note": "Play opening at the Calderwood Pavilion in the South End.",
     "start_date": "2026-12-11",
-    "expires": "2026-12-14"
+    "expires": "2026-12-17"
   },
   {
     "id": "2026-12-04-dresden-dolls",
@@ -10414,6 +10414,361 @@
     "note": "The improv troupe Fruit Basket does a one-night holiday special edition in the North End.",
     "start_date": "2026-12-13",
     "expires": "2026-12-13",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-half-hour-messiah",
+    "match": {
+      "name_contains": "half-hour messiah"
+    },
+    "badge": "Editor's Pick",
+    "note": "A half-hour lunchtime Messiah in a historic downtown chapel, the most festive use of a Tuesday lunch break.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-dune-part-three-advance-screening",
+    "match": {
+      "name_contains": "dune: part three \u2014 advance screenings"
+    },
+    "badge": "Editor's Pick",
+    "note": "See the final chapter of Villeneuve's Dune saga early in an HDR advance screening before the rest of the city.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-boston-bruins-vs-florida-panthers",
+    "match": {
+      "name_contains": "florida panthers"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Bruins take on the Florida Panthers at the Garden.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-jody-nardone-trio-a-charlie-brown-christ",
+    "match": {
+      "name_contains": "jody nardone trio"
+    },
+    "badge": "Editor's Pick",
+    "note": "A jazz trio plays tribute to Vince Guaraldi's Charlie Brown Christmas, the cosiest holiday music there is.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-safiya-presents-a-caribbean-christmas",
+    "match": {
+      "name_contains": "safiya presents \"a caribbean christmas\""
+    },
+    "badge": "Editor's Pick",
+    "note": "Safiya gives the holidays a Caribbean spin in City Winery's lounge, a warm break from the usual carol rotation.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-marketa-lazarova",
+    "match": {
+      "name_contains": "marketa lazarov\u00e1"
+    },
+    "badge": "Editor's Pick",
+    "note": "Franti\u0161ek Vl\u00e1\u010dil's epic medieval Czech classic, a rare big-screen chance at a film often called one of the greatest ever made.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-wintery-songs-in-eleventy-part-harmony",
+    "match": {
+      "name_contains": "wintery songs in eleventy part harmony"
+    },
+    "badge": "Editor's Pick",
+    "note": "A seasonal night of wintery songs sung in many-part harmony, the kind of vocal show Passim's small room is built for.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-longy-s-ensemble-uncaged-presents-ecstat",
+    "match": {
+      "name_contains": "longy's ensemble uncaged presents: ecstatic"
+    },
+    "badge": "Editor's Pick",
+    "note": "Longy's Ensemble Uncaged brings a free new-music program to Inman's adventurous little venue.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-which-side-a-protest-music-teach-out",
+    "match": {
+      "name_contains": "which side?: a protest music teach-out"
+    },
+    "badge": "Editor's Pick",
+    "note": "A night of protest songs presented as a teach-out at the Burren, for anyone curious about the music behind the movements.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-ma250-boston-tea-party-special-anniversa",
+    "match": {
+      "name_contains": "ma250: boston tea party special anniversary walking tour"
+    },
+    "badge": "Editor's Pick",
+    "note": "A special anniversary-day walking tour of Tea Party Boston, starting from the Common.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-boston-tea-party-253rd-anniversary-comme",
+    "match": {
+      "name_contains": "boston tea party 253rd anniversary"
+    },
+    "badge": "Editor's Pick",
+    "note": "Mark the Tea Party's anniversary in the meeting house where the night began, an essential bit of Boston history in the 250th era.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-boston-fleet-vs-montreal-victoire",
+    "match": {
+      "name_contains": "boston fleet"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston's PWHL team hosts Montr\u00e9al in a pro women's hockey matchup.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-total-recall-presents-lost-in-time",
+    "match": {
+      "name_contains": "total recall presents: lost in time (a time-traveling drag revue"
+    },
+    "badge": "Editor's Pick",
+    "note": "A time-traveling drag revue at the Midway, as campy and fun as it sounds.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-preview-list-projects-36-will-stovall",
+    "match": {
+      "name_contains": "preview | list projects 36: will stovall"
+    },
+    "badge": "Editor's Pick",
+    "note": "Get a first look at Will Stovall's new List Projects show at MIT's contemporary art center.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-calvin-limuel-album-release-party",
+    "match": {
+      "name_contains": "live jazz: calvin limuel (album release party) (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "Jazz artist Calvin Limuel celebrates a new album live as part of the Mad Monkfish concert series.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-logan-o-brien-live-at-the-comedy-studio",
+    "match": {
+      "name_contains": "logan o'brien"
+    },
+    "badge": "Editor's Pick",
+    "note": "Comedian Logan O'Brien headlines a one-night set at Harvard Square's home for standup.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-lunasa-s-irish-solstice-celebration-with",
+    "match": {
+      "name_contains": "brian o'donovan legacy series: l\u00fanasa's \"irish solstice celebration\" with special guest singer dave curley - two shows"
+    },
+    "badge": "Editor's Pick",
+    "note": "Celebrated Irish band L\u00fanasa plays two shows in the Brian O'Donovan Legacy Series with special guest singer Dave Curley, a winter tradition in the making.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-bluegrass-night-max-wareham-second-cousi",
+    "match": {
+      "name_contains": "bluegrass night: max wareham & second cousin, rachel sumner"
+    },
+    "badge": "Editor's Pick",
+    "note": "Max Wareham & Second Cousin and Rachel Sumner share a bluegrass double bill in the basement bar under Redbones.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-holiday-pop-up-market-at-tag-gallery",
+    "match": {
+      "name_contains": "holiday pop-up market at tag gallery"
+    },
+    "badge": "Editor's Pick",
+    "note": "A one-day holiday market at an artist-run gallery in SoWa, perfect for gifts that didn't come from a warehouse.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-gardner-museum-third-thursdays",
+    "match": {
+      "name_contains": "gardner museum third thursdays: music, drinks & galleries"
+    },
+    "badge": "Editor's Pick",
+    "note": "Music, drinks and after-hours galleries at the Gardner, the best way to see the palace with a little buzz.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-jazz-night-john-lockwood",
+    "match": {
+      "name_contains": "jazz night: john lockwood'"
+    },
+    "badge": "Editor's Pick",
+    "note": "Veteran Boston bassist John Lockwood plays a free jazz night at the Roxbury brewery.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-handel-haydn-society-baroque-christmas",
+    "match": {
+      "name_contains": "handel + haydn society presents: baroque christmas"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston's period-instrument pioneers play their Baroque Christmas program in Jordan Hall.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-christmas-with-the-celts",
+    "match": {
+      "name_contains": "christmas with the celts"
+    },
+    "badge": "Editor's Pick",
+    "note": "A Celtic-flavoured Christmas show at the Wilbur for anyone whose ideal carol has a fiddle in it.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-super-drag-sis-a-smash-ultimate-drag-sho",
+    "match": {
+      "name_contains": "super drag sis! - a smash ultimate drag show fundraiser"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston Gaymers combine a drag show with Smash Ultimate for a fundraiser, an unusual crossover night.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-water-lines-architecture-at-the-edge-exh",
+    "match": {
+      "name_contains": "water lines: architecture at the edge exhibition opens"
+    },
+    "badge": "Editor's Pick",
+    "note": "Opening day for the MIT Museum's new exhibition on architecture at the water's edge.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-the-voyager-golden-record-and-its-images",
+    "match": {
+      "name_contains": "the voyager golden record and its images | binge thinking bos"
+    },
+    "badge": "Editor's Pick",
+    "note": "A talk over beers on the Voyager Golden Record and the images NASA sent into deep space.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-lectures-on-tap-conscious-machines-scien",
+    "match": {
+      "name_contains": "lectures on tap: \"conscious machines: science, fiction, or future?\""
+    },
+    "badge": "Editor's Pick",
+    "note": "An expert talk on whether machines can be conscious, with a drink in hand at Davis Square's arts venue.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-the-spirit-of-christmas-past-four-centur",
+    "match": {
+      "name_contains": "the spirit of christmas past: four centuries of christmas in america with ken turino"
+    },
+    "badge": "Editor's Pick",
+    "note": "Historian Ken Turino traces four centuries of American Christmas, holiday trivia you'll repeat at every party this month.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-girl-with-a-hawk-linnea-s-garden-carissa",
+    "match": {
+      "name_contains": "girl with a hawk, linnea's garden, carissa johnson"
+    },
+    "badge": "Editor's Pick",
+    "note": "Girl With A Hawk, Linnea's Garden and Carissa Johnson share a $10 triple bill at Sally O'Brien's in Union Square.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-holiday-pops-2026",
+    "match": {
+      "name_contains": "holiday pops 2026",
+      "venue_contains": "Symphony Hall"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Boston Pops' annual holiday concerts at Symphony Hall, Boston's most classic seasonal night out.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-11th-annual-sowa-christmas-market",
+    "match": {
+      "name_contains": "11th annual sowa christmas market"
+    },
+    "badge": "Editor's Pick",
+    "note": "The 11th edition of SoWa's indoor holiday market, a one-stop shop for local vendors and gifts.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-the-slutcracker",
+    "match": {
+      "name_contains": "the slutcracker",
+      "venue_contains": "Somerville Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville's grown-up burlesque take on The Nutcracker returns for its December run.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-17",
     "from_post": true
   }
 ]
