@@ -67,6 +67,10 @@
     "checked": "2026-12-10",
     "image": ""
   },
+  "https://joonbug.com": {
+    "checked": "2026-12-11",
+    "image": "https://joonbug.com/joonbug-logo.png"
+  },
   "https://link.dice.fm/T0b4cc7ca4dd": {
     "checked": "2026-12-09",
     "image": "https://dice-media.imgix.net/attachments/2026-12-01/260f6568-8117-48cf-b595-fb8837f3d231.jpg?rect=0%2C513%2C1491%2C895&w=1300&h=630&auto=compress"
@@ -105,6 +109,10 @@
   },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xE4XMAU": {
     "checked": "2026-12-10",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xE69MAE": {
+    "checked": "2026-12-11",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEcPMAU": {
@@ -245,6 +253,10 @@
   },
   "https://ticket.americanrepertorytheater.org/7703/7786": {
     "checked": "2026-12-10",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7787": {
+    "checked": "2026-12-11",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
   "https://tickets.citywinery.com/events/a-holiday-evening-with-marc-roberge-and-jon-lamp-1qeahy": {
