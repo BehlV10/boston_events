@@ -92,7 +92,7 @@
    "name": "Jody Nardone Trio \"A Charlie Brown Christmas\" - A Tribute to Vince Guaraldi - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": null,
+   "lottery": 15,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48519-jody-nardone-trio-a-charlie-brown-christmas-a-tribute-to-vince-guaraldi"
   },
@@ -257,5 +257,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-11T16:02:14+00:00"
+ "fetched_at": "2026-12-12T03:01:36+00:00"
 }
