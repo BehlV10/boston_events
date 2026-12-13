@@ -10770,5 +10770,94 @@
     "start_date": "2026-12-16",
     "expires": "2026-12-17",
     "from_post": true
+  },
+  {
+    "id": "2026-12-15-nibble-holiday-cooking-class-puerto-rica",
+    "match": {
+      "name_contains": "nibble holiday cooking class: puerto rican holiday staples"
+    },
+    "badge": "Editor's Pick",
+    "note": "A free holiday edition of Somerville's Nibble culinary series spotlighting classic Puerto Rican festive dishes.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-boston-in-12-massacres-part-iv",
+    "match": {
+      "name_contains": "boston in 12 massacres part iv"
+    },
+    "badge": "Editor's Pick",
+    "note": "A live stage dive into the darker chapters of local history at Davis Square's neighborhood theater.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-free-admission-to-the-boston-tea-party-s",
+    "match": {
+      "name_contains": "free admission to the boston tea party ships & museum on the 253rd anniversary of the boston tea party"
+    },
+    "badge": "Editor's Pick",
+    "note": "Tour the museum and replica ships for free on the actual anniversary of the 1773 Boston Tea Party.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-live-jazz-calvin-limuel-album-release-pa",
+    "match": {
+      "name_contains": "live jazz: calvin limuel (album release party) (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "Jazz musician Calvin Limuel celebrates his new album with a live release show as part of the Mad Monkfish Concert Series.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-mfa-5-third-thursday",
+    "match": {
+      "name_contains": "mfa: $5 third thursday"
+    },
+    "badge": "Editor's Pick",
+    "note": "Explore the MFA's galleries after hours for just $5 on the museum's monthly Third Thursday evening.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-amtrac-with-bad-tuner",
+    "match": {
+      "name_contains": "amtrac with bad tuner"
+    },
+    "badge": "Editor's Pick",
+    "note": "Electronic producer Amtrac brings his melodic house set to The Sinclair with support from Bad Tuner.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-somerville-lantern-parade",
+    "match": {
+      "name_contains": "somerville lantern parade"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join neighbors for a free glowing evening procession along the Community Path celebrating light in mid-December.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-mexodus",
+    "match": {
+      "name_contains": "mexodus"
+    },
+    "badge": "Editor's Pick",
+    "note": "A.R.T. stages this acclaimed live-looping hip-hop musical exploring the history of the underground railroad that led south into Mexico.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-17",
+    "from_post": true
   }
 ]
