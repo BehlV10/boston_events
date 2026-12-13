@@ -9354,13 +9354,28 @@ def event_sort_key(ev):
     return (t is None, date_only_listing(ev), t or datetime.max.replace(tzinfo=EASTERN))
 
 
+def _still_live_past_midnight(entry, now_local):
+    """True if a single-night event from yesterday is still live right after midnight
+    (either before its trusted end time, or within 2 hours of start when no end time is known)."""
+    t = entry.get("_time")
+    if not isinstance(t, datetime) or date_only_listing(entry):
+        return False
+    if t.date() != now_local.date() - timedelta(days=1):
+        return False
+    end_dt = trusted_end(entry)
+    if end_dt and end_dt - t <= timedelta(hours=12):
+        return end_dt > now_local
+    return t >= now_local - timedelta(hours=2)
+
+
 def group_by_date(results):
     """Flatten venue results into events annotated with venue; group by Eastern calendar date.
 
     Returns (dated_from_today, tba, ongoing). `ongoing` is events whose date is before today
     (useful long-running or evergreen listings that sources flag as upcoming/pinned).
     """
-    today = datetime.now(EASTERN).date()
+    now_local = datetime.now(EASTERN)
+    today = now_local.date()
     horizon = today + timedelta(days=120)
     buckets = {}
     tba = []
@@ -9459,7 +9474,10 @@ def group_by_date(results):
                 if span_end < today:
                     ongoing.append(entry)
             elif key < today:
-                ongoing.append(entry)
+                if _still_live_past_midnight(entry, now_local):
+                    buckets.setdefault(key, []).append(entry)
+                else:
+                    ongoing.append(entry)
             elif key <= horizon:
                 buckets.setdefault(key, []).append(entry)
     _drop_misdated_aggregator_listings(buckets)
@@ -16226,6 +16244,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       if (dayOfWeek === 0) daysToSat = -1;
       const satISO = fmtISO(addDays(todayDate, daysToSat));
       const sunISO = fmtISO(addDays(todayDate, daysToSat + 1));
+      const yesterdayISO = fmtISO(addDays(todayDate, -1));
       const tomorrowISO = fmtISO(addDays(todayDate, 1));
       const anchorISO = fmtISO(anchor);
 
@@ -16241,7 +16260,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
           viewLoading = true;
         }}
       }} else if (!deferredHydrated) {{
-        let viewDates = [todayISO];
+        let viewDates = [yesterdayISO, todayISO];
         if (timeFilter === 'week') viewDates = Array.from(week);
         else if (timeFilter === 'day') viewDates = [anchorISO];
         else if (timeFilter === 'tomorrow') viewDates = [tomorrowISO];
@@ -16271,7 +16290,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         const date = day.dataset.date;
         let inTime = true;
         if (timeFilter === 'today') {{
-          inTime = (date === todayISO);
+          inTime = (date === todayISO || date === yesterdayISO);
         }} else if (timeFilter === 'tomorrow') {{
           inTime = (date === tomorrowISO);
         }} else if (timeFilter === 'weekend') {{
@@ -16295,6 +16314,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       activeDays.forEach(day => {{
         const dayDate = day.dataset.date || '';
         const isToday = dayDate === todayISO;
+        const isYesterday = dayDate === yesterdayISO;
         const isPastDay = dayDate && dayDate !== 'tba' && dayDate < todayISO;
         let dayVisible = 0;
 
@@ -16446,9 +16466,12 @@ def render_page(results, weather=None, luckyseat_shows=None):
               }}
 
               // Over once it ends; with no (believable) end time, two hours after it starts.
+              // Carry over still-live events from yesterday across midnight (10-11 PM starts or events with an end time past midnight).
+              const stillLiveFromYesterday = isYesterday && m.epoch > 0 &&
+                (m.endEpoch > 0 ? m.endEpoch > nowEpoch : m.epoch >= twoHoursAgoEpoch);
               const isPastTime = isToday && m.epoch > 0 &&
                 (m.endEpoch > 0 ? m.endEpoch <= nowEpoch : m.epoch < twoHoursAgoEpoch);
-              const isPast = isPastDay || isPastTime;
+              const isPast = (isPastDay && !stillLiveFromYesterday) || isPastTime;
 
               if (isToday && m.epoch > 0) {{
                 totalTodayEventsCount++;
@@ -16456,7 +16479,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
               let timePastOk = true;
               if (isPast) {{
-                if (!showPastToday) {{
+                if (isPastDay) {{
+                  timePastOk = false;
+                }} else if (!showPastToday) {{
                   timePastOk = false;
                   hiddenPastCount++;
                 }}
@@ -16474,11 +16499,11 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
               if (isVisible) {{
                 bucketVisible++;
-                if (isToday && !isPast) visibleTonightCount++;
+                if ((isToday || stillLiveFromYesterday) && !isPast) visibleTonightCount++;
                 // Hour chip on the first visible card of each hour (shown on phones only)
                 if (!m.wt) wrapCardTime(li, m);
                 // Already under way (started, not ended): these lead the list, so one mark covers them.
-                const live = isToday && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;
+                const live = (isToday || stillLiveFromYesterday) && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;
                 if (m.live !== live) {{ m.live = live; li.classList.toggle('live', live); }}
                 const sKey = live ? -2 : (m.timeMins >= 0 ? m.timeMins : -1);
                 if (sKey !== lastStartKey) {{
