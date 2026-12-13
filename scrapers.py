@@ -11269,6 +11269,142 @@ def scrape_assembly_row(url, ua):
     return scrape_tribe_rest_paged(url, ua, default_venue="Assembly Row", skip_re=_DISTRICT_NOISE_RE)
 
 
+_TT_TIME_RE = re.compile(r"(\d{1,2}):(\d{2})\s*(AM|PM)", re.I)
+
+
+def _ticket_tailor_price(text):
+    """'Tickets: $18-$20 online, $25 door' -> '$18 - $25'."""
+    prices = [float(x) for x in re.findall(r"\$\s?(\d+(?:\.\d{2})?)", text or "")]
+    if not prices or not max(prices):
+        return None
+    low, high = min(prices), max(prices)
+    return f"${low:g}" if low == high else f"${low:g} - ${high:g}"
+
+
+def _ticket_tailor_rows(soup, base="https://www.tickettailor.com"):
+    """Every event on a Ticket Tailor box office page: name, url, start, end, place, image, price.
+    `start` is noon when the page gives no time."""
+    rows = []
+    for item in soup.select("li.main-events-listing__event, li.events-listing__item"):
+        title_el = item.select_one("h3.event__title a.event__link, a.event__link")
+        date_el = item.select_one(".event-meta__date")
+        name = html.unescape(title_el.get_text(" ", strip=True)) if title_el else ""
+        if not name or not date_el:
+            continue
+        date_text = date_el.get_text(" ", strip=True)
+        days = re.findall(r"([A-Za-z]{3,})\s+(\d{1,2})\s*,?\s*(\d{4})", date_text)
+        month = _SHORT_MONTHS.get(days[0][0][:3].lower()) if days else None
+        if not month:
+            continue
+        times = [(int(h) % 12 + (12 if mer.upper() == "PM" else 0), int(mi))
+                 for h, mi, mer in _TT_TIME_RE.findall(date_text)]
+        try:
+            start = datetime(int(days[0][2]), month, int(days[0][1]), *(times[0] if times else (12, 0)), tzinfo=EASTERN)
+        except ValueError:
+            continue
+        end = None
+        if len(times) == 2 and len(days) == 1:  # "Wed Dec 16, 2026 8:00 PM - 9:45 PM"
+            end = start.replace(hour=times[1][0], minute=times[1][1])
+            if end <= start:
+                end += timedelta(days=1)
+        loc_el = item.select_one(".event-meta__location")
+        img_el = item.select_one(".event__image img")
+        buy_el = item.select_one("a.event__cta--book")
+        rows.append({
+            "name": name,
+            "url": urljoin(base, title_el.get("href") or "") if title_el.get("href") else None,
+            "start": start,
+            "end": end,
+            "place": loc_el.get_text(" ", strip=True) if loc_el else "",
+            "image": img_el.get("src") if img_el else None,
+            "price": _ticket_tailor_price(buy_el.get_text(" ", strip=True)) if buy_el else None,
+        })
+    return rows
+
+
+def scrape_ticket_tailor(url, ua):
+    """One organizer's Ticket Tailor page. Shows move between venues, so each one's place is its venue."""
+    now = datetime.now(timezone.utc)
+    events = []
+    for row in _ticket_tailor_rows(fetch_soup(url, ua)):
+        venue = re.sub(r",?\s*(?:[A-Z]{2}\s+)?\d{5}$", "", row["place"]).strip()  # "Cloud & Spirits, 02139"
+        if row["start"] < now or not venue:
+            continue
+        ev = {"name": row["name"], "date": row["start"].astimezone(timezone.utc).isoformat(), "url": row["url"] or url,
+              "venue": venue, "price": row["price"]}
+        if row["end"]:
+            ev["end"] = row["end"].astimezone(timezone.utc).isoformat()
+        if row["image"]:
+            ev["image"] = row["image"]
+        events.append(ev)
+    return events
+
+
+def _next_flight_text(page):
+    """The data a Next.js page ships in its self.__next_f.push([1,"..."]) script tags, joined."""
+    parts = []
+    for raw in _NEXT_FLIGHT_RE.findall(page):
+        try:
+            parts.append(json.loads(f'"{raw}"'))
+        except ValueError:
+            continue
+    return "".join(parts)
+
+
+def _acquired_taste_site_events(page):
+    """Upcoming shows from acquiredtastecomedy.com, which embeds its whole Ticket Tailor list (past shows too)."""
+    flight = _next_flight_text(page)
+    shows = None
+    for m in re.finditer(r'"events":(?=\[\{"id":"ev_)', flight):
+        shows = json.JSONDecoder().raw_decode(flight, m.end())[0]
+        break
+    if shows is None:
+        raise ValueError("no show list in the page")
+    data, now, events = flight.encode("utf-8"), datetime.now(timezone.utc), []
+    for show in shows:
+        flags = {k: str(show.get(k)).lower() == "true" for k in ("private", "hidden", "unavailable")}
+        venue = ((show.get("venue") or {}).get("name") or "").strip()
+        start = datetime.fromisoformat(show["start"]["iso"])
+        if start < now or show.get("status") != "published" or flags["private"] or flags["hidden"] or not venue:
+            continue
+        ev = {"name": show["name"].strip(), "date": start.astimezone(timezone.utc).isoformat(), "url": show["url"],
+              "venue": venue, "price": _ticket_tailor_price(show.get("call_to_action"))}
+        if flags["unavailable"] or str(show.get("tickets_available")).lower() == "false":
+            ev["price"] = f"{ev['price']} (sold out)" if ev["price"] else "Sold out"
+        end = (show.get("end") or {}).get("iso")
+        if end:
+            ev["end"] = datetime.fromisoformat(end).astimezone(timezone.utc).isoformat()
+        image = (show.get("images") or {}).get("thumbnail")
+        if image:
+            ev["image"] = image
+        text = show.get("description") or ""
+        ref = re.fullmatch(r"\$([0-9a-f]+)", text)
+        if ref:  # long text is stored apart: "1d:T1a9f,<html>", its length in bytes as hex
+            m = re.search(rb"(?:^|[^0-9a-f])" + ref.group(1).encode() + rb":T([0-9a-f]+),", data)
+            text = data[m.end():m.end() + int(m.group(1), 16)].decode("utf-8", "ignore") if m else ""
+        paras = [p.get_text(" ", strip=True) for p in BeautifulSoup(text, "html.parser").select("p")]
+        desc = re.sub(r"\s+", " ", next((p for p in paras if len(p) > 40), ""))
+        if desc:
+            ev["description"] = re.sub(r"\s+([,.!?])", r"\1", desc)[:300]
+        events.append(ev)
+    return events
+
+
+ACQUIRED_TASTE_TICKETS = "https://www.tickettailor.com/events/acquiredtastecomedy"
+
+
+def scrape_acquired_taste(url, ua):
+    """Acquired Taste Comedy's own site; their Ticket Tailor page when the site's data can't be read."""
+    try:
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+        resp.raise_for_status()
+        resp.encoding = "utf-8"
+        return _acquired_taste_site_events(resp.text)
+    except Exception as exc:
+        print(f"Acquired Taste Comedy: site unreadable ({exc}); using the Ticket Tailor page")
+        return scrape_ticket_tailor(ACQUIRED_TASTE_TICKETS, ua)
+
+
 def scrape_bow_market(url, ua):
     """Bow Market in Union Square Somerville via official Upstairs at Bow listings and Ticket Tailor."""
     now = datetime.now(timezone.utc)
@@ -11321,56 +11457,13 @@ def scrape_bow_market(url, ua):
     # 2. Ticket Tailor listings for courtyard / general Bow Market
     try:
         soup = fetch_soup(url, ua)
-        for item in soup.select("li.main-events-listing__event, li.events-listing__item"):
-            title_el = item.select_one("h3.event__title a.event__link, a.event__link")
-            if not title_el:
-                continue
-            name = html.unescape(title_el.get_text(" ", strip=True))
-            if not name:
-                continue
-
-            href = title_el.get("href")
-            if href and href.startswith("/"):
-                href = "https://tickettailor.com" + href
-            elif not href:
-                href = url
-
-            date_el = item.select_one(".event-meta__date")
-            if not date_el:
-                continue
-
-            date_text = date_el.get_text(" ", strip=True)
-            m = re.search(r"([A-Za-z]{3,})\s+(\d{1,2})\s*,?\s*(\d{4})", date_text)
-            if not m:
-                continue
-            m_str = m.group(1)[:3].lower()
-            month = _SHORT_MONTHS.get(m_str)
-            if not month:
-                continue
-            day = int(m.group(2))
-            year = int(m.group(3))
-
-            hour, minute = 12, 0
-            tm = re.search(r"(\d{1,2}):(\d{2})\s*(AM|PM)", date_text, re.I)
-            if tm:
-                hour = int(tm.group(1))
-                minute = int(tm.group(2))
-                mer = tm.group(3).upper()
-                if mer == "PM" and hour < 12:
-                    hour += 12
-                elif mer == "AM" and hour == 12:
-                    hour = 0
-
-            try:
-                dt = datetime(year, month, day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc)
-            except Exception:
-                continue
-
+        for row in _ticket_tailor_rows(soup):
+            name, href = row["name"], row["url"] or url
+            dt = row["start"].astimezone(timezone.utc)
             if dt < now:
                 continue
 
-            loc_el = item.select_one(".event-meta__location")
-            loc_text = loc_el.get_text(" ", strip=True) if loc_el else "Bow Market"
+            loc_text = row["place"] or "Bow Market"
             venue = "Bow Market"
             if "upstairs" in loc_text.lower():
                 venue = "Upstairs at Bow"
@@ -16696,6 +16789,7 @@ _ALL_VENUES = [
     {"name": "Remnant Brewing", "url": "https://www.remnantsomerville.com/live", "ua": UA_CHROME, "scraper": scrape_remnant, "default_category": "music"},
     {"name": "The Burren", "url": "https://burren.com/music.html", "ua": UA_CHROME, "scraper": scrape_burren, "default_category": "music"},
     {"name": "Lovestruck Books (via Eventbrite)", "url": "https://www.eventbrite.com/o/lovestruck-books-92052235443", "ua": UA_CHROME, "scraper": scrape_eventbrite_org, "default_category": "books"},
+    {"name": "Acquired Taste Comedy", "url": "https://acquiredtastecomedy.com/", "ua": UA_CHROME, "scraper": scrape_acquired_taste, "default_category": "comedy"},
     {"name": "The Comedy Studio", "url": "https://www.thecomedystudio.com/calendar", "ua": UA_CHROME, "scraper": scrape_comedy_studio, "default_category": "comedy"},
     {"name": "Salsa Vida Boston", "url": "https://www.salsavida.com/guides/massachusetts/", "ua": UA_CHROME, "scraper": scrape_salsavida, "default_category": "dance"},
     {"name": "Laugh Boston", "url": "https://laughboston.com", "ua": UA_CHROME, "scraper": scrape_laugh_boston, "default_category": "comedy"},
