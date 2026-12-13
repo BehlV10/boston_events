@@ -18561,6 +18561,59 @@ def _drop_overnight_starts(results):
         result["events"] = kept
 
 
+_TM_EVENT_ID_RE = re.compile(r"ticketmaster\.com/(?:[^?#]*/)?event/([0-9A-Za-z]{10,})", re.I)
+
+
+def _drop_moved_ticketmaster_copies(results):
+    """Drop other sources' old dates for a show Ticketmaster has moved. Ticketmaster keeps the event id when a
+    show moves: "Blade Rave" went from Dec 19 to Feb 12, but Do617 still linked that id on Dec 19 and SeatGeek
+    still listed it then. Only Ticketmaster's own feeds count as the right date. Once an id shows the old date,
+    every other source's listing of that show, venue and day goes too. Returns how many were dropped."""
+    def start(e):
+        try:
+            dt = datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return (dt if dt.tzinfo else dt.replace(tzinfo=EASTERN)).astimezone(EASTERN)
+
+    def key(text):
+        return re.sub(r"[^a-z0-9]+", "", re.sub(r"\(.*?\)", "", (text or "").lower()))
+
+    def same(a, b):
+        return bool(a and b) and (a == b or (min(len(a), len(b)) >= 8 and (a in b or b in a)))
+
+    official, rows = {}, []
+    for r in results:
+        is_tm = "app.ticketmaster.com" in (r.get("url") or "")
+        for e in r.get("events") or []:
+            m, when = _TM_EVENT_ID_RE.search(e.get("url") or ""), start(e)
+            if not when:
+                continue
+            if is_tm:
+                if m:
+                    official.setdefault(m.group(1).upper(), []).append(when)
+            else:
+                rows.append((e, m.group(1).upper() if m else None, when))
+
+    # 18 hours, so a midnight show filed under the night before isn't taken for a move
+    stale = [(key(e.get("name")), key(e.get("venue")), when.date()) for e, tm_id, when in rows
+             if tm_id in official and all(abs(when - o) > timedelta(hours=18) for o in official[tm_id])]
+    if not stale:
+        return 0
+    official_days = {(tm_id, o.date()) for tm_id, days in official.items() for o in days}
+    gone = set()
+    for e, tm_id, when in rows:
+        if (tm_id, when.date()) in official_days:
+            continue
+        if any(when.date() == day and key(e.get("name")) == name and same(key(e.get("venue")), venue)
+               for name, venue, day in stale):
+            gone.add(id(e))
+    for r in results:
+        if r.get("events"):
+            r["events"] = [e for e in r["events"] if id(e) not in gone]
+    return len(gone)
+
+
 RUN_FAILURES = []  # post-scrape pass exceptions logged so partial results still deploy
 
 
@@ -18605,6 +18658,9 @@ def _do_scrape_all(force=False):
     if bs_fill:
         results.append(bs_fill)
     _run_pass("drop_overnight_starts", _drop_overnight_starts, results)
+    moved = _run_pass("drop_moved_ticketmaster_copies", _drop_moved_ticketmaster_copies, results, default=0)
+    if moved:
+        print(f"moved shows: dropped {moved} listings still on the old date")
     import travel_notes
     _run_pass("travel_notes", travel_notes.refresh)   # rain + weekend T work for the hub pages
     desk_hits = _run_pass("notion_overrides", notion_desk.apply_overrides, results, desk, default={}) or {}
