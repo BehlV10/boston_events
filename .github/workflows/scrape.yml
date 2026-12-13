@@ -5,6 +5,11 @@ on:
     # Daily at 10:00 UTC (5am EST / 6am EDT), so "today"/"this weekend" pages are fresh each morning
     - cron: "0 10 * * *"
   workflow_dispatch:
+    inputs:
+      reuse_listings:
+        description: "Rebuild and deploy from the saved events.json, without scraping"
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -57,13 +62,14 @@ jobs:
           restore-keys: |
             venue-cache-${{ runner.os }}-
 
-      - name: Scrape events (full on schedule/manual; reuse snapshot on push)
+      - name: Scrape events (full on schedule/manual; reuse snapshot on push or when asked)
         env:
+          REUSE: ${{ github.event_name == 'push' || inputs.reuse_listings == true }}
           # Reads the editor's desk in Notion (Site Overrides, Seasonal Displays, Event Suggestions).
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && [ -s events.json ] && [ $(wc -c < events.json) -gt 100000 ]; then
-            echo "Fast deploy on push: reusing existing events.json ($(wc -c < events.json) bytes)"
+          if [ "$REUSE" = "true" ] && [ -s events.json ] && [ $(wc -c < events.json) -gt 100000 ]; then
+            echo "Fast deploy: reusing existing events.json ($(wc -c < events.json) bytes)"
           else
             python server.py export events.json
           fi
@@ -71,7 +77,7 @@ jobs:
       # Resident Advisor and the Posh snapshot fail quietly (the site keeps their last good list),
       # so open an issue, which emails the repo owner, while one is failing; close it once it works.
       - name: Alert on failing watched sources
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && inputs.reuse_listings != true
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
