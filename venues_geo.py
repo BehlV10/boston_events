@@ -25,6 +25,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "pandemonium books & games": (42.3651, -71.1035, "Central Square", "4 Pleasant St, Cambridge", "Pandemonium Books & Games"),
     "pandemonium books": (42.3651, -71.1035, "Central Square", "4 Pleasant St, Cambridge", "Pandemonium Books & Games"),
     "pandemonium": (42.3651, -71.1035, "Central Square", "4 Pleasant St, Cambridge", "Pandemonium Books & Games"),
+    "cloud & spirits": (42.3633, -71.0973, "Central Square", "795 Main St, Cambridge", "Cloud & Spirits"),
+    "cloud and spirits": (42.3633, -71.0973, "Central Square", "795 Main St, Cambridge", "Cloud & Spirits"),
     "the smoot standard": (42.3625, -71.0985, "Central Square", "313 Massachusetts Ave, Cambridge", "The Smoot Standard"),
     "union tavern": (42.3809, -71.0982, "Union Square", "345 Somerville Ave, Somerville", "Union Tavern"),
     "naicob": (42.3294, -71.1111, "Jamaica Plain", "105 S Huntington Ave, Boston", "NAICOB"),
