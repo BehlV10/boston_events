@@ -11,6 +11,10 @@
     "checked": "2026-12-08",
     "image": ""
   },
+  "https://artsatthearmory.org/events/somerville-flea-holiday-market-2026-2/": {
+    "checked": "2026-12-13",
+    "image": "https://artsatthearmory.org/wp-content/uploads/2023/10/somerville-flea-market.webp"
+  },
   "https://artsatthearmory.org/events/somerville-winter-farmers-market-2026-11-07-2026-11-14-2026-11-21-2026-11-28-2026-12-05/": {
     "checked": "2026-12-04",
     "image": "https://artsatthearmory.org/wp-content/uploads/2023/10/somerville-winter-farmers-market.webp"
@@ -263,9 +267,17 @@
     "checked": "2026-12-05",
     "image": "https://therockwell.org/wp-content/uploads/2026/12/Clownidad-.png"
   },
+  "https://therockwell.org/calendar/gladdy8rs-12-18/": {
+    "checked": "2026-12-13",
+    "image": "https://therockwell.org/wp-content/uploads/2026/08/gladdy8rs-Fall-2026.png"
+  },
   "https://therockwell.org/calendar/homeboy-sandman-nahreally-loman-jesse-the-tree/": {
     "checked": "2026-12-04",
     "image": "https://therockwell.org/wp-content/uploads/2026/10/Homeboy-Sandman.png"
+  },
+  "https://therockwell.org/calendar/its-goes-on-and-on-telethon/": {
+    "checked": "2026-12-13",
+    "image": "https://therockwell.org/wp-content/uploads/2026/10/BRIAR-TELETHON-1080X1080.png"
   },
   "https://therockwell.org/calendar/janine-harouni/": {
     "checked": "2026-12-06",
@@ -451,6 +463,10 @@
     "checked": "2026-12-13",
     "image": "https://cdn.bso.org/uploads/Performance-Images/Holiday-Pops/12.6.25-Kids-by-tree-at-Sensory-Friendly-Concert-Hilary-Scott.jpeg?fit=cover&gravity%5Bx%5D=0.5&gravity%5By%5D=0&quality=82&height=750&width=1200&s=mPKN_hIjHrX1KnaSkxtUnPjQwW_9c1b8xK4rf8hjU94"
   },
+  "https://www.bso.org/events/kids-matinee-2026?performance=2026-12-19-11:00": {
+    "checked": "2026-12-13",
+    "image": "https://cdn.bso.org/uploads/Performance-Images/Holiday-Pops/12.6.25-Kids-by-tree-at-Sensory-Friendly-Concert-Hilary-Scott.jpeg?fit=cover&gravity%5Bx%5D=0.5&gravity%5By%5D=0&quality=82&height=750&width=1200&s=mPKN_hIjHrX1KnaSkxtUnPjQwW_9c1b8xK4rf8hjU94"
+  },
   "https://www.centralsquaretheater.org/shows/arcadia-2027/": {
     "checked": "2026-12-04",
     "image": "https://www.centralsquaretheater.org/wp-content/uploads/2026/05/2026-arcadia-1500x550-1.jpg"
@@ -541,6 +557,10 @@
   },
   "https://www.trumba.com/eventactions/nec#/actions/gpcw5r3w2s2saadwj0n0by7dg5": {
     "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://www.trumba.com/eventactions/nec#/actions/mn68e6mcxm8suv0y7cy425bkbh": {
+    "checked": "2026-12-13",
     "image": ""
   },
   "https://www.trumba.com/eventactions/nec#/actions/shc8us2ste3e465uxaky46t388": {
