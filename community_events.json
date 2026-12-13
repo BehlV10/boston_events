@@ -1,19 +1,5 @@
 [
   {
-    "name": "Periods & Pints: Women's Health Trivia",
-    "venue": "Tall Order",
-    "date": "2026-12-06T17:00:00-05:00",
-    "url": "https://partiful.com/e/o9yqsvSEzZKaiNYiJPef",
-    "category": "gaming",
-    "price": "Free to attend",
-    "city": "somerville",
-    "address": "70 Beacon St",
-    "description": "Join us at Tall Order for a Sunday night of women\u2019s health trivia, raffles, and community in support of two Boston Marathon runners.\n\nSharon is running for Dana-Farber in memory of her cousin Sudi, who died of breast cancer this summer. Emily is running for Tufts Medical Center, where she had endometriosis surgery this year.\n\nThe event is free to attend; donations are encouraged and appreciated.",
-    "_is_community": true,
-    "_source_venue": "Community Submission",
-    "submitted_at": "2026-11-22T01:24:14.693249+00:00"
-  },
-  {
     "name": "A Workout That Does Some Good",
     "venue": "Retro Fitness Cambridge",
     "date": "2026-12-13T11:00:00-05:00",
@@ -26,6 +12,35 @@
     "_is_community": true,
     "_source_venue": "Community Submission",
     "submitted_at": "2026-12-08T03:52:32.955347+00:00"
+  },
+  {
+    "name": "Kendall Square Annual Holiday On Ice Show 2026",
+    "venue": "Skate at Canal District Kendall",
+    "date": "2026-12-13T14:00:00-05:00",
+    "end": "2026-12-13T14:45:00-05:00",
+    "url": "https://www.skatekendall.com/holiday",
+    "category": "other",
+    "price": "Free",
+    "city": "cambridge",
+    "address": "300 Athenaeum St, Cambridge",
+    "description": "Second performance of the free holiday ice show at the Kendall Square rink (also Sat 12/12 at 2pm). About 45 minutes; free skating all day, rentals at regular rates. The Boston Calendar lists only Saturday; Sunday is from the rink's own page.",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-12-10T22:20:00+00:00"
+  },
+  {
+    "name": "\"Above the Clouds\" (A Standup Comedy Event)",
+    "venue": "CLOUD & SPIRITS",
+    "date": "2026-12-16T20:00:00-05:00",
+    "url": "https://buytickets.at/acquiredtastecomedy/2570599/r/wbe",
+    "category": "comedy",
+    "price": "$18-$25",
+    "city": "cambridge",
+    "address": "795 Main St, Cambridge, MA",
+    "description": "\ud83c\udfad This Wednesday, December 16th, catch a carefully curated selection of the area's funniest comics as Acquired Taste Comedy returns to Cloud & Spirits, the most exotic cocktail bar in Central Square!\n==========================================\n\n\ud83c\udf7f This week, we\u2019re shining a spotlight on local talent with a stacked lineup showcasing an eclectic mix of Boston's best comics!",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-12-13T19:23:27.837523+00:00"
   },
   {
     "name": "Learn to Curl with the North End Curling Club!",
@@ -102,20 +117,5 @@
     "submitted_at": "2026-12-04T20:06:30.333783+00:00",
     "run_start": "2027-05-28",
     "run_end": "2027-05-30"
-  },
-  {
-    "name": "Kendall Square Annual Holiday On Ice Show 2026",
-    "venue": "Skate at Canal District Kendall",
-    "date": "2026-12-13T14:00:00-05:00",
-    "end": "2026-12-13T14:45:00-05:00",
-    "url": "https://www.skatekendall.com/holiday",
-    "category": "other",
-    "price": "Free",
-    "city": "cambridge",
-    "address": "300 Athenaeum St, Cambridge",
-    "description": "Second performance of the free holiday ice show at the Kendall Square rink (also Sat 12/12 at 2pm). About 45 minutes; free skating all day, rentals at regular rates. The Boston Calendar lists only Saturday; Sunday is from the rink's own page.",
-    "_is_community": true,
-    "_source_venue": "Community Submission",
-    "submitted_at": "2026-12-10T22:20:00+00:00"
   }
 ]
