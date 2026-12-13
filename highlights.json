@@ -11372,5 +11372,17 @@
     "start_date": "2026-12-18",
     "expires": "2026-12-20",
     "from_post": true
+  },
+  {
+    "id": "2026-12-16-live-jazz-calvin-limuel-album-release-pa-2",
+    "match": {
+      "name_contains": "live jazz: calvin limuel (album release party) (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "Jazz musician Calvin Limuel celebrates his new album with a live release show as part of the Mad Monkfish Concert Series.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
   }
 ]
