@@ -23,6 +23,8 @@ jobs:
   scrape:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      pages_artifact: ${{ steps.pages_artifact.outcome }}
     env:
       # The submission worker's URL (Settings → Secrets and variables → Actions → Variables).
       EVENT_SUBMISSION_ENDPOINT: ${{ vars.EVENT_SUBMISSION_ENDPOINT }}
@@ -105,10 +107,6 @@ jobs:
             done
           fi
 
-      - name: Ping Search Engines (IndexNow)
-        continue-on-error: true
-        run: python scripts/ping_indexnow.py
-
       - name: Keep the per-source status for the Notion failure log
         if: always()
         continue-on-error: true
@@ -118,20 +116,28 @@ jobs:
           path: .cache/source_status.json
           retention-days: 7
 
-      # The domains are served by Cloudflare Pages (project wicked-boston-events). Upload the same built site
-      # there, minus code/tests/repo-only files. Skipped until the CLOUDFLARE_API_TOKEN secret exists
-      # (an API token with "Cloudflare Pages: Edit"; set CLOUDFLARE_ACCOUNT_ID too).
-      - name: Deploy to Cloudflare Pages
+      # Backup copy on GitHub Pages (docs/FAILOVER_GITHUB_PAGES.md). Uploaded before the Cloudflare step so
+      # the backup is refreshed even when publishing there fails.
+      - name: Upload Pages artifact
+        id: pages_artifact
         continue-on-error: true
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
+
+      # The domains are served by Cloudflare Pages (project wicked-boston-events). Upload the same built site
+      # there, minus code/tests/repo-only files. This is the live site, so the run fails when it doesn't
+      # publish. Needs the CLOUDFLARE_API_TOKEN secret ("Cloudflare Pages: Edit") and CLOUDFLARE_ACCOUNT_ID.
+      - name: Deploy to Cloudflare Pages
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "No CLOUDFLARE_API_TOKEN secret; skipping."; exit 0; fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then echo "::error::No CLOUDFLARE_API_TOKEN secret; the site was not published."; exit 1; fi
           # Daily scrapes run every 24h and push-to-main runs reuse events.json, so allow up to 36h
           # before treating data as stale (still prevents accidentally deploying a multi-day-old snapshot).
           age_h=$(python -c "import json,datetime as d; g=json.load(open('events.json'))['generated_at']; print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(g)).total_seconds()//3600))")
-          if [ "$age_h" -ge 36 ]; then echo "events.json is ${age_h}h old; not deploying stale data to Cloudflare Pages."; exit 0; fi
+          if [ "$age_h" -ge 36 ]; then echo "::error::events.json is ${age_h}h old; not publishing stale data."; exit 1; fi
           out="$RUNNER_TEMP/cf-site"; rm -rf "$out"; mkdir -p "$out"
           rsync -a --exclude='.*' --exclude='*.py' --exclude='*.pyc' --exclude='__pycache__' \
             --exclude='tests/' --exclude='scripts/' --exclude='connector/' --exclude='notion-worker/' --exclude='monitoring/' \
@@ -139,15 +145,19 @@ jobs:
             --exclude='fly.toml' --exclude='requirements.txt' --exclude='geocode_cache.json' ./ "$out/"
           # Pages caps a file at 25 MB.
           python -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); json.dump(d, open(p,'w'), separators=(',',':'))" "$out/events.json"
-          npx --yes wrangler@4 pages deploy "$out" --project-name wicked-boston-events --branch main --commit-dirty=true
+          deploy() { npx --yes wrangler@4 pages deploy "$out" --project-name wicked-boston-events --branch main --commit-dirty=true; }
+          # Uploads sometimes drop mid-way; files already sent are skipped on the retry.
+          deploy || { echo "Upload failed; retrying in 30s..."; sleep 30; deploy; }
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
+      - name: Ping Search Engines (IndexNow)
+        continue-on-error: true
+        run: python scripts/ping_indexnow.py
 
+  # The backup copy. GitHub Pages is sometimes slow enough to time out, which must not fail the run.
   deploy:
     needs: scrape
+    if: ${{ !cancelled() && needs.scrape.outputs.pages_artifact == 'success' }}
+    continue-on-error: true
     permissions:
       pages: write
       id-token: write
@@ -161,10 +171,10 @@ jobs:
         uses: actions/deploy-pages@v4
 
   # Each failing source becomes a "To do" row in the Notion "Scrape Failures" database (linked to
-  # its row in "Scrape Runs"). This never fails the run: the site has already deployed.
+  # its row in "Scrape Runs"). This never fails the run.
   log-failures:
-    needs: [scrape, deploy]
-    if: always() && needs.scrape.result == 'success'
+    needs: scrape
+    if: ${{ !cancelled() }}   # also when the publish failed; without a status file it logs nothing
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -186,4 +196,4 @@ jobs:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: >
           python scripts/notion_failure_log.py --site "Wicked Boston Events" --where "GitHub Actions"
-          ${{ needs.deploy.result == 'success' && '--deployed' || '' }}
+          ${{ needs.scrape.result == 'success' && '--deployed' || '' }}
