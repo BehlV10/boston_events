@@ -11,7 +11,7 @@
   {
    "name": "Adia & Clora Snatch Joy",
    "venue": "The Huntington Theatre",
-   "price": 47,
+   "price": null,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/boston/shows/47791-adia-and-clora-snatch-joy"
@@ -52,7 +52,7 @@
    "name": "Compaq Big Band w/ special guest vocalist Anaïs Reno - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 17,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48792-compaq-big-band-w-special-guest-vocalist-anais-reno"
   },
@@ -156,7 +156,7 @@
    "name": "Mickey Guyton & Friends Holiday Tour",
    "venue": "City Winery Boston",
    "price": 35,
-   "lottery": null,
+   "lottery": 32,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48511-mickey-guyton-and-friends-holiday-tour"
   },
@@ -211,7 +211,7 @@
   {
    "name": "The Wiz",
    "venue": "Emerson Colonial Theatre",
-   "price": 65,
+   "price": 25,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/boston/shows/48706-the-wiz"
@@ -249,5 +249,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-13T01:47:45+00:00"
+ "fetched_at": "2026-12-13T17:54:28+00:00"
 }
