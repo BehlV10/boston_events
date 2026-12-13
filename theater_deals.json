@@ -11,7 +11,7 @@
   {
    "name": "Adia & Clora Snatch Joy",
    "venue": "The Huntington Theatre",
-   "price": 22,
+   "price": 47,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/boston/shows/47791-adia-and-clora-snatch-joy"
@@ -81,18 +81,10 @@
    "url": "https://www.todaytix.com/boston/shows/48227-isidore-string-quartet-with-jeremy-denk"
   },
   {
-   "name": "Jeremy Denk, piano",
-   "venue": "New England Conservatory - Jordan Hall",
-   "price": null,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48162-jeremy-denk-piano"
-  },
-  {
    "name": "Jody Nardone Trio \"A Charlie Brown Christmas\" - A Tribute to Vince Guaraldi - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 15,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48519-jody-nardone-trio-a-charlie-brown-christmas-a-tribute-to-vince-guaraldi"
   },
@@ -257,5 +249,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-12T03:01:36+00:00"
+ "fetched_at": "2026-12-13T01:47:45+00:00"
 }

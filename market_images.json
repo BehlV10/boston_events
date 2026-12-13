@@ -27,9 +27,17 @@
     "checked": "2026-12-05",
     "image": "https://65cefd08ceedfe4bff5ebe8d83da86b7.cdn.bubble.io/cdn-cgi/image/f=auto,fit=contain,dpr=1/f1716842158816x273266605554425300/new-logo-icon.png"
   },
+  "https://cart.bostonballet.org/41278/41294": {
+    "checked": "2026-12-13",
+    "image": ""
+  },
   "https://charlesriverspeedway.com/event/brighton-bazaar-21/": {
     "checked": "2026-12-04",
     "image": ""
+  },
+  "https://csbbnholiday2026.eventbrite.com": {
+    "checked": "2026-12-13",
+    "image": "https://www.eventbrite.com/_next/image?url=https%3A%2F%2Fimg.evbuc.com%2Fhttps%253A%252F%252Fcdn.evbuc.com%252Fimages%252F1196703377%252F87000712587%252F1%252Foriginal.20261027-174623%3Fcrop%3Dfocalpoint%26fit%3Dcrop%26w%3D940%26auto%3Dformat%252Ccompress%26q%3D75%26sharp%3D10%26fp-x%3D0.497%26fp-y%3D0.145%26s%3De42407f627bdb9edc940e6f5c98ed978&w=940&q=75"
   },
   "https://do617.com/events/weekly/fri/holiday-market-at-faneuil-hall-marketplace-tickets": {
     "checked": "2026-12-01",
@@ -79,6 +87,10 @@
     "checked": "2026-12-09",
     "image": "https://dice-media.imgix.net/attachments/2026-11-12/b38ee721-e173-409e-90de-77bef7adb99f.jpg?rect=0%2C251%2C1254%2C752&w=1300&h=630&auto=compress"
   },
+  "https://link.dice.fm/dc7b76d7499c": {
+    "checked": "2026-12-13",
+    "image": "https://dice-media.imgix.net/attachments/2026-07-20/17eb473f-e5e7-45e5-b255-1b6b3ec59204.jpg?rect=0%2C351%2C1080%2C648&w=1300&h=630&auto=compress"
+  },
   "https://link.dice.fm/mf4104d267cf": {
     "checked": "2026-12-04",
     "image": "https://dice-media.imgix.net/attachments/2026-12-03/41d2a02a-6cc1-4a56-b69c-7842f61db64a.jpg?rect=0%2C461%2C1024%2C614&w=1300&h=630&auto=compress"
@@ -117,6 +129,10 @@
   },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xE7lMAE": {
     "checked": "2026-12-12",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEAzMAM": {
+    "checked": "2026-12-13",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEcPMAU": {
@@ -165,6 +181,10 @@
   },
   "https://seatgeek.com/boston-symphony-orchestra-tickets/orchestral/2026-12-12-11-am/18793713": {
     "checked": "2026-12-06",
+    "image": ""
+  },
+  "https://seatgeek.com/boston-symphony-orchestra-tickets/orchestral/2026-12-13-11-am/18793722": {
+    "checked": "2026-12-13",
     "image": ""
   },
   "https://seatgeek.com/gabby-bryan-tickets/comedy/2026-12-05-4-pm/18918389": {
@@ -273,6 +293,10 @@
   },
   "https://ticket.americanrepertorytheater.org/7703/7806": {
     "checked": "2026-12-12",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7807": {
+    "checked": "2026-12-13",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
   "https://tickets.citywinery.com/events/a-holiday-evening-with-marc-roberge-and-jon-lamp-1qeahy": {
@@ -407,9 +431,17 @@
     "checked": "2026-12-06",
     "image": "https://cdn.bso.org/uploads/Performance-Images/Holiday-Pops/12.6.25-Kids-by-tree-at-Sensory-Friendly-Concert-Hilary-Scott.jpeg?fit=cover&gravity%5Bx%5D=0.5&gravity%5By%5D=0&quality=82&height=750&width=1200&s=mPKN_hIjHrX1KnaSkxtUnPjQwW_9c1b8xK4rf8hjU94"
   },
+  "https://www.bso.org/events/kids-matinee-2026?performance=2026-12-13-11:00": {
+    "checked": "2026-12-13",
+    "image": "https://cdn.bso.org/uploads/Performance-Images/Holiday-Pops/12.6.25-Kids-by-tree-at-Sensory-Friendly-Concert-Hilary-Scott.jpeg?fit=cover&gravity%5Bx%5D=0.5&gravity%5By%5D=0&quality=82&height=750&width=1200&s=mPKN_hIjHrX1KnaSkxtUnPjQwW_9c1b8xK4rf8hjU94"
+  },
   "https://www.centralsquaretheater.org/shows/arcadia-2027/": {
     "checked": "2026-12-04",
     "image": "https://www.centralsquaretheater.org/wp-content/uploads/2026/05/2026-arcadia-1500x550-1.jpg"
+  },
+  "https://www.emmanuelmusic.org/bach-notes/bwv-132": {
+    "checked": "2026-12-13",
+    "image": ""
   },
   "https://www.eventbrite.com/e/seaport-holiday-stroll-tickets-2004911749012": {
     "checked": "2026-12-01",
@@ -450,6 +482,10 @@
   "https://www.meetup.com/the-breakfast-club-80s-music-meetup-group/events/316438020/": {
     "checked": "2026-12-04",
     "image": "https://secure.meetupstatic.com/photos/event/6/7/c/c/600_536006572.jpeg"
+  },
+  "https://www.passim.org/live-music/events/under-the-covers/": {
+    "checked": "2026-12-13",
+    "image": "https://www.passim.org/wp-content/uploads/2025/09/under-the-covers-2025.jpg"
   },
   "https://www.sowaboston.com/first-fridays": {
     "checked": "2026-12-01",
