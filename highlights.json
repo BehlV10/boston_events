@@ -11082,17 +11082,6 @@
     "from_post": true
   },
   {
-    "id": "2026-12-19-blade-rave",
-    "match": {
-      "name_contains": "blade rave"
-    },
-    "badge": "Editor's Pick",
-    "note": "Step into a vampire-themed late-night dance party soundtracked by house, industrial, techno, and darkwave sets.",
-    "start_date": "2026-12-19",
-    "expires": "2026-12-19",
-    "from_post": true
-  },
-  {
     "id": "2026-12-19-black-christmas-1974",
     "match": {
       "name_contains": "black christmas (1974"
