@@ -56,6 +56,7 @@ class GroupByDateAndClientTests(unittest.TestCase):
             "events": [
                 {"name": "Late 11PM Set", "date": "2027-01-23T23:00:00-05:00", "category": "clubbing"},
                 {"name": "Club Night Until 2AM", "date": "2027-01-23T21:00:00-05:00", "end": "2027-01-24T02:00:00-05:00", "category": "clubbing"},
+                {"name": "After Hours Until 6AM", "date": "2027-01-23T22:00:00-05:00", "end": "2027-01-24T06:00:00-05:00", "category": "clubbing"},
                 {"name": "Early 8PM Show", "date": "2027-01-23T20:00:00-05:00", "category": "music"},
                 {"name": "Sunday Afternoon", "date": "2027-01-24T14:00:00-05:00", "category": "music"},
             ],
@@ -67,6 +68,9 @@ class GroupByDateAndClientTests(unittest.TestCase):
         yday_names = [e["name"] for e in by_date.get(fake_now.date() - timedelta(days=1), [])]
         self.assertIn("Late 11PM Set", yday_names)
         self.assertIn("Club Night Until 2AM", yday_names)
+        # One night, not a two-day event: kept under yesterday and not repeated this evening
+        self.assertIn("After Hours Until 6AM", yday_names)
+        self.assertNotIn("After Hours Until 6AM", [e["name"] for e in by_date.get(fake_now.date(), [])])
         self.assertNotIn("Early 8PM Show", yday_names)
         self.assertIn("Early 8PM Show", [e["name"] for e in ongoing])
 

@@ -9264,8 +9264,12 @@ def _detect_event_date_span(entry, start_date):
             if "T" in clean_end or " " in clean_end:
                 dt_end = datetime.fromisoformat(clean_end)
                 dt_end = (dt_end if dt_end.tzinfo else dt_end.replace(tzinfo=EASTERN)).astimezone(EASTERN)
-                # Overnight single-night shows ending before 5 AM the next morning stay on start_date
+                # A night that runs past midnight is one night, not two days: anything ending before
+                # 5 AM the next morning, or under 16 hours long (a party until 6 AM), stays on start_date
+                t0 = entry.get("_time")
                 if dt_end.date() == start_date + timedelta(days=1) and dt_end.hour < 5:
+                    pass
+                elif isinstance(t0, datetime) and dt_end - t0 < timedelta(hours=16):
                     pass
                 elif dt_end.date() > start_date:
                     end_date = dt_end.date()
