@@ -1006,4 +1006,64 @@ DESCRIPTION:Jinxland\, The Pilgrim Tape Loop Ministry and the Ruby Grove Band li
 URL:https://tockify.com/sqrozzietester/detail/1222/1799456400000
 STATUS:CONFIRMED
 END:VEVENT
+BEGIN:VEVENT
+UID:20270110_3230007401@wickedbostonevents.com
+DTSTAMP:20261214T000833Z
+DTSTART;VALUE=DATE:20270110
+SUMMARY:DS Scrolls\, Highway Hosiery and Louder Than Milk @ Square Root
+LOCATION:Square Root, Boston MA
+DESCRIPTION:DS Scrolls\, Highway Hosiery and Louder Than Milk live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1242/1799542800000
+URL:https://tockify.com/sqrozzietester/detail/1242/1799542800000
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270110_8522450083@wickedbostonevents.com
+DTSTAMP:20261214T000833Z
+DTSTART;VALUE=DATE:20270110
+SUMMARY:Sado Domestics @ Square Root
+LOCATION:Square Root, Boston MA
+DESCRIPTION:Sado Domestics live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1212/1799611200000
+URL:https://tockify.com/sqrozzietester/detail/1212/1799611200000
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270111_8624123541@wickedbostonevents.com
+DTSTAMP:20261214T000833Z
+DTSTART;VALUE=DATE:20270111
+SUMMARY:Sunday Jazz Series @ Square Root
+LOCATION:Square Root, Boston MA
+DESCRIPTION:Sunday Jazz Series live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1191/1799625600000
+URL:https://tockify.com/sqrozzietester/detail/1191/1799625600000
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270112_2639764154@wickedbostonevents.com
+DTSTAMP:20261214T000833Z
+DTSTART;VALUE=DATE:20270112
+SUMMARY:Trivia with Ticco and Matt @ Square Root
+LOCATION:Square Root, Boston MA
+DESCRIPTION:Trivia with Ticco and Matt live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/434/1799712000000
+URL:https://tockify.com/sqrozzietester/detail/434/1799712000000
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270114_3912910353@wickedbostonevents.com
+DTSTAMP:20261214T000833Z
+DTSTART;VALUE=DATE:20270114
+SUMMARY:Jazz with Hellbender @ Square Root
+LOCATION:Square Root, Boston MA
+DESCRIPTION:Jazz with Hellbender live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1182/1799888400000
+URL:https://tockify.com/sqrozzietester/detail/1182/1799888400000
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270115_4022776292@wickedbostonevents.com
+DTSTAMP:20261214T000833Z
+DTSTART;VALUE=DATE:20270115
+SUMMARY:RFS presents Children on Men (2006) @ Square Root
+LOCATION:Square Root, Boston MA
+DESCRIPTION:RFS presents Children on Men (2006) live at Square Root. Zero ticket broker fees. Details: https://tockify.com/sqrozzietester/detail/1220/1799974800000
+URL:https://tockify.com/sqrozzietester/detail/1220/1799974800000
+STATUS:CONFIRMED
+END:VEVENT
 END:VCALENDAR

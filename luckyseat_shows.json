@@ -7,13 +7,6 @@
     "closes": "2026-12-15T00:00:00Z"
   },
   {
-    "name": "Anthony Williams' Urban Nutcracker",
-    "venue": "Boch Center Shubert Theatre",
-    "price": 49.0,
-    "url": "https://www.luckyseat.com/shows/anthonywilliamsurbannutcracker-boston-2026Dec",
-    "closes": "2026-12-11T00:00:00Z"
-  },
-  {
     "name": "Blue Man Group \u2013 A New Holiday Surprise",
     "venue": "Boch Center - Wang Theatre",
     "price": 49.0,
@@ -21,24 +14,17 @@
     "closes": "2027-05-30T17:49:38.056777Z"
   },
   {
+    "name": "Disney On Ice presents Find Your Hero",
+    "venue": "Agganis Arena",
+    "price": 29.0,
+    "url": "https://www.luckyseat.com/shows/disneyonicepresentsfindyourhero-boston-2026Nov",
+    "closes": "2027-05-29T17:25:33.409638Z"
+  },
+  {
     "name": "Sister's Christmas Catechism",
     "venue": "Charles Playhouse",
     "price": 35.0,
     "url": "https://www.luckyseat.com/shows/sisterschristmascatechism-boston-2026Oct",
     "closes": "2026-12-30T00:00:00Z"
-  },
-  {
-    "name": "Steve Way",
-    "venue": "Calderwood Pavilion at the BCA",
-    "price": 35.0,
-    "url": "https://www.luckyseat.com/shows/steveway-boston-2026Dec",
-    "closes": "2026-12-11T00:00:00Z"
-  },
-  {
-    "name": "The Notebook",
-    "venue": "Emerson Colonial Theatre",
-    "price": 47.0,
-    "url": "https://www.luckyseat.com/shows/thenotebook-boston-2026Nov",
-    "closes": "2026-12-12T00:00:00Z"
   }
 ]
