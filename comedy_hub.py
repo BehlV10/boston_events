@@ -266,6 +266,9 @@ PROFILES = {
         "styles": _MUSIC_STYLES, "style_title": "Genre",
         "eyebrow": "Big Concerts · Next Three Weeks", "feat_label": "big concerts",
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
+        # The listing runs for months, so the row needs its own cutoff to match its title. A pick at a
+        # small room (Yellowcard at Off the Rails) ranks with the headline rooms, above a routine big-club night.
+        "feat_window_days": 21, "feat_pick_pts": 4,
         "search_ph": "Artists, venues, genres…", "venue_title": "Venue", "map_title": "Venue Map",
         "mob": "Filter Concerts", "fallback_venue": "Boston Venue", "more": "Load More Shows",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
@@ -930,7 +933,7 @@ def _build_featured_cards(rows, prof=None):
             room_pts = 5 if is_concert else (4 if is_headline else (3 if r["major"] else 0))
             if not r.get("image") and (prof.get("img_by_title") or _HAND_IMAGES):
                 r = dict(r, image=_hand_image(r["title"]) or (prof.get("img_by_title") or {}).get(_feat_key(r["title"]), ""))
-            score = room_pts + (2 if r["pick"] else 0) + (1 if pricey else 0) \
+            score = room_pts + (prof.get("feat_pick_pts", 2) if r["pick"] else 0) + (1 if pricey else 0) \
                 + (1 if prof.get("feat_prefer_image") and r.get("image") else 0)
             candidates.append((score, r))
     # Ties go to a title hash, not the alphabet, so a capped row isn't filled from the A's.
@@ -1200,6 +1203,9 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         feat_rows = rows + [fr for fr in (_feat_row(e, prof, lambda x: _get_event_highlight(x, highlights), style_keys)
                                                        for e in events[limit:])
                             if fr and fr["date"] <= last.isoformat()]
+    if prof.get("feat_window_days"):
+        feat_end = (today + timedelta(days=prof["feat_window_days"])).isoformat()
+        feat_rows = [r for r in feat_rows if r["date"] <= feat_end]
     feat_html, feat_count = _build_featured_cards(feat_rows, prof)
     style_counts = {}
     for r in rows:
