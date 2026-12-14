@@ -47,6 +47,29 @@ class FeaturedRowTests(unittest.TestCase):
         hero, _f, _b = ch.render_body(evs, kind="theater", limit=1)
         self.assertIn("https://img/dbh.jpg", hero)
 
+    def test_music_row_keeps_to_its_three_weeks(self):
+        evs = [_ev("Samara Joy", "Symphony Hall", 17), _ev("Boyz II Men", "MGM Music Hall at Fenway", 53)]
+        hero, _f, _b = ch.render_body(evs, kind="music", limit=3000)
+        self.assertIn("Samara Joy", hero)
+        self.assertNotIn("Boyz II Men", hero)
+
+    def test_music_pick_at_a_small_room_beats_big_club_nights(self):
+        # 60 big-club nights, no more than 10 a room, all sooner than the pick: enough to fill the row
+        rooms = ("The Sinclair", "Royale", "Scullers Jazz Club", "Regattabar", "Big Night Live", "Paradise Rock Club")
+        evs = [_ev(f"Band{i} {room}", room, 1 + i) for room in rooms for i in range(10)]
+        show = _ev("Ryan Key and Sean Mackin of Yellowcard", "Off the Rails Boston", 15)
+        pick = {"note": "Acoustic.", "badge": "Big Show"}
+        with mock.patch("template._get_event_highlight",
+                        side_effect=lambda e, _h: pick if "Yellowcard" in e["name"] else None):
+            hero, _f, _b = ch.render_body(evs + [show], kind="music", limit=3000)
+        self.assertIn("Yellowcard", hero)
+
+    def test_ticket_system_test_listing_is_dropped(self):
+        from scrapers import is_placeholder_or_closed_event as gone
+        self.assertTrue(gone("Test - EventFlow 1"))
+        for real in ("Test Print Tuesday 2026", "Test Driving Code with the Help of AI", "Testament"):
+            self.assertFalse(gone(real), real)
+
     def test_hand_entered_pictures(self):
         with mock.patch.dict(ch._HAND_IMAGES, {"the wiz": "https://img/wiz.jpg",
                                                "an evening with shoshana bean": "https://img/bean.jpg"}):

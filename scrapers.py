@@ -392,6 +392,11 @@ def is_placeholder_or_closed_event(title: str) -> bool:
     if re.search(r"\bseason\s+(tickets?|seats?|passes?|memberships?)\b.*\b(wait\s*-?list|deposits?)\b", t, re.I):
         return True
 
+    # 2d. A ticket system's own test listing: "Test - EventFlow 1" (Ticketmaster, TD Garden, Dec 31).
+    # Not "Test Print Tuesday" or "Test Driving Code", which are real events.
+    if re.search(r"^\W*test\W+eventflow\b|^\W*test\s+event\s*\d*\W*$", t, re.I):
+        return True
+
     # 3. Check calendar placeholder
     if re.search(r"\bcheck\s+(our\s+)?calendar\b", t, re.I):
         return True
