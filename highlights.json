@@ -11373,5 +11373,16 @@
     "start_date": "2026-12-16",
     "expires": "2026-12-16",
     "from_post": true
+  },
+  {
+    "id": "2026-12-16-above-the-clouds",
+    "match": {
+      "name_contains": "Above the Clouds",
+      "venue_contains": "Cloud & Spirits"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "A fun night of stand-up from local Boston comics at a Central Square cocktail bar, from Acquired Taste Comedy.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16"
   }
 ]
