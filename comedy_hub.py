@@ -310,8 +310,11 @@ PROFILES = {
     "theater": {
         "h1": "Broadway, Off-Broadway &amp; Theater", "noun": "shows", "unit": "shows", "place": "theater",
         "styles": _THEATER_STYLES, "style_title": "Type",
-        "eyebrow": "On Stage · Next Three Weeks", "feat_label": "featured shows",
+        "eyebrow": "On Stage Now &amp; Worth Booking Ahead", "feat_label": "featured shows",
         "big_rooms": None, "big_tag": "Stage", "feat_price": None, "feat_skip_style": None,
+        # Shows in the next three weeks get first claim on the row; the remaining cards (15 at least)
+        # go to later shows people may want to book before they sell out.
+        "feat_soon_days": 21, "feat_soon_max": 35,
         "feat_prefer_image": True,
         "search_ph": "Shows, musicals, theaters…", "venue_title": "Theater / Venue", "map_title": "Theater Map",
         "mob": "Filter Theater Shows", "fallback_venue": "Boston Theater", "more": "Load More Shows",
@@ -938,7 +941,11 @@ def _build_featured_cards(rows, prof=None):
             candidates.append((score, r))
     # Ties go to a title hash, not the alphabet, so a capped row isn't filled from the A's.
     candidates.sort(key=lambda x: (-x[0], x[1]["date"], x[1]["hour"], zlib.crc32(x[1]["title"].encode())))
-    grouped, order, per_venue, per_act = {}, [], {}, {}
+    soon_end, soon_max = "", prof.get("feat_soon_max", _FEAT_MAX)
+    if prof.get("feat_soon_days"):
+        soon_end = (datetime.now(EASTERN).date() + timedelta(days=prof["feat_soon_days"])).isoformat()
+        candidates.sort(key=lambda x: x[1]["date"] > soon_end)   # stable: best first within each half
+    grouped, order, per_venue, per_act, passed_over = {}, [], {}, {}, set()
     for _score, r in candidates:
         # One card per act and room: "LCD Soundsystem | Live @ Brooklyn Steel" and "LCD Soundsystem w/ ..." match.
         vlow = _room_key(r["venue"], prof)
@@ -948,6 +955,11 @@ def _build_featured_cards(rows, prof=None):
             if twin:
                 key = twin
         if key not in grouped:
+            if key in passed_over:   # a run that missed the sooner half shouldn't return as a later date
+                continue
+            if r["date"] <= soon_end and len(order) >= soon_max:
+                passed_over.add(key)
+                continue
             if len(order) >= _FEAT_MAX or per_venue.get(vlow, 0) >= _FEAT_PER_ROOM \
                     or per_act.get(key[0], 0) >= _FEAT_PER_ACT:
                 continue
