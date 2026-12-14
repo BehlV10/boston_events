@@ -175,6 +175,13 @@
    "category": "community",
    "added": "2026-12-03",
    "upcoming_when_added": 2
+  },
+  {
+   "id": "77065024233",
+   "name": "Popcorn Comedy",
+   "category": "comedy",
+   "added": "2026-12-14",
+   "upcoming_when_added": 1
   }
  ],
  "excluded": [
