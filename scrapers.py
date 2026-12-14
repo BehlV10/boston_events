@@ -1094,17 +1094,35 @@ def scrape_bibliocommons(library, ua, weeks=4, max_pages=25):
     now = datetime.now(EASTERN)
     horizon = now + timedelta(weeks=weeks)
     defs, locations, audiences = {}, {}, {}
-    for page in range(1, max_pages + 1):
-        resp = _SESSION.get(base, params={"page": page, "limit": 200}, headers=headers, timeout=30)
-        resp.raise_for_status()
-        data = resp.json()
+
+    def _merge(data):
         ents = data.get("entities") or {}
         for eid, ev in (ents.get("events") or {}).items():
             defs[eid] = ev.get("definition") or {}
         locations.update(ents.get("locations") or {})
         audiences.update(ents.get("eventAudiences") or {})
+
+    total_pages = None
+    for page in range(1, max_pages + 1):
+        resp = _SESSION.get(base, params={"page": page, "limit": 200}, headers=headers, timeout=30)
+        if isinstance(resp.status_code, int) and resp.status_code >= 500 and page > 1:
+            # BiblioCommons occasionally 500s on dense 200-item pages; split into 4x50 sub-pages.
+            for sub in range((page - 1) * 4 + 1, page * 4 + 1):
+                sub_resp = _SESSION.get(base, params={"page": sub, "limit": 50}, headers=headers, timeout=30)
+                if isinstance(sub_resp.status_code, int) and sub_resp.status_code >= 500:
+                    continue
+                sub_resp.raise_for_status()
+                _merge(sub_resp.json())
+            if total_pages and page >= total_pages:
+                break
+            continue
+        resp.raise_for_status()
+        data = resp.json()
+        _merge(data)
         pag = (data.get("events") or {}).get("pagination") or {}
-        if page >= (pag.get("pages") or 0):
+        if pag.get("pages"):
+            total_pages = pag["pages"]
+        if page >= (total_pages or 0):
             break
     events = []
     for eid, d in defs.items():
@@ -6246,42 +6264,115 @@ def scrape_balance_patch(url, ua):
 
 def scrape_westie617(url, ua):
     """Westie 617 (West Coast Swing, 351 Summer St, Somerville): weekly Wednesday drop-in class + social
-    dance. Each week is a dated Squarespace store product ("11/11/26 Drop-In Class & Dance"), so a week
-    with no product for sale isn't happening. The class and the social dance are listed as one event at
-    the class time from the product text (8:15pm), falling back to 8:15pm."""
-    r = _SESSION.get(url, params={"format": "json-pretty"}, timeout=15,
-                     headers={"User-Agent": ua, "Accept": "application/json"})
+    dance. The /classes page embeds the active month's schedule JSON on its <add-to-calendar data-schedule>
+    elements (with each Wednesday's date, teachers, topic, DJs, and any special social theme), plus
+    weekly schedule cards as a fallback."""
+    r = _SESSION.get(url, timeout=15, headers={"User-Agent": ua})
     r.raise_for_status()
+    soup = BeautifulSoup(r.text, "html.parser")
     today = datetime.now(EASTERN).date()
-    events = []
-    for item in (r.json() or {}).get("items", []) or []:
-        title = (item.get("title") or "").strip()
-        m = re.match(r"(\d{1,2})/(\d{1,2})/(\d{2,4})\s+(.*)", title)
-        if not m:
-            continue
-        mo, d, y, label = int(m.group(1)), int(m.group(2)), int(m.group(3)), m.group(4).strip()
-        y += 2000 if y < 100 else 0
-        text = BeautifulSoup(item.get("excerpt") or "", "html.parser").get_text(" ", strip=True)
-        tm = re.search(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\b", text, re.I)
-        hour, minute = (int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0), int(tm.group(2) or 0)) if tm else (20, 15)
+
+    # Extract drop-in time and price from the #classes section (or full page)
+    classes_sec = soup.find(id="classes") or soup
+    page_text = classes_sec.get_text(" ", strip=True)
+    tm = re.search(r"(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?\s*[·\-–]\s*Drop-?in", page_text, re.I)
+    if tm:
+        hour = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "p" else 0)
+        minute = int(tm.group(2) or 0)
+    else:
+        hour, minute = 20, 15
+
+    prices = set()
+    m_gen = re.search(r"\$(\d+)\s*/\s*(?:night|week)", page_text, re.I)
+    if m_gen:
+        prices.add(int(m_gen.group(1)))
+    m_stu = re.search(r"Students[^.]*?pay\s*\$(\d+)\s*for\s*drop-?in", page_text, re.I)
+    if m_stu:
+        prices.add(int(m_stu.group(1)))
+    sorted_prices = sorted(prices)
+    price = (f"${sorted_prices[0]}" if len(sorted_prices) == 1
+             else f"${sorted_prices[0]} - ${sorted_prices[-1]}") if sorted_prices else "$12"
+
+    # Prefer the structured JSON embedded in <add-to-calendar data-schedule="...">
+    schedule = None
+    for el in soup.find_all("add-to-calendar", attrs={"data-schedule": True}):
         try:
-            dt = datetime(y, mo, d, hour, minute, tzinfo=EASTERN)
+            cand = json.loads(el["data-schedule"])
+        except (TypeError, ValueError):
+            continue
+        if isinstance(cand, dict) and cand.get("weeks"):
+            schedule = cand
+            break
+
+    weeks = []
+    sched_year = None
+    if schedule:
+        try:
+            sched_year = int(schedule.get("year") or str(schedule.get("id") or "")[:4])
+        except (TypeError, ValueError):
+            sched_year = None
+        weeks = [w for w in (schedule.get("weeks") or []) if isinstance(w, dict) and w.get("date")]
+    else:
+        # Fallback: parse visible weekly schedule cards
+        region = soup.find(attrs={"aria-label": re.compile(r"weekly schedule", re.I)})
+        if region:
+            for art in region.find_all("article"):
+                txt = art.get_text(" ", strip=True)
+                dm = re.search(r"\b([A-Z][a-z]{2,8})\s+(\d{1,2})\b", txt)
+                if dm:
+                    weeks.append({"date": f"{dm.group(1)} {dm.group(2)}"})
+
+    events = []
+    seen = set()
+    for w in weeks:
+        dm = re.match(r"([A-Za-z]+)\.?\s+(\d{1,2})(?:,\s*(\d{4}))?", str(w.get("date") or "").strip())
+        if not dm:
+            continue
+        mon = next((v for k, v in _MONTHS.items() if k.startswith(dm.group(1).lower()[:3])), None)
+        if not mon:
+            continue
+        day_num = int(dm.group(2))
+        if dm.group(3):
+            y = int(dm.group(3))
+        elif sched_year:
+            y = sched_year
+        else:
+            d_rolled = _roll_year(mon, day_num, today)
+            y = d_rolled.year if d_rolled else today.year
+        try:
+            dt = datetime(y, mon, day_num, hour, minute, tzinfo=EASTERN)
+            end_dt = datetime(y, mon, day_num, 23, 45, tzinfo=EASTERN)
         except ValueError:
             continue
-        if dt.date() < today:
+        if dt.date() < today or dt.date() in seen:
             continue
-        variants = (item.get("structuredContent") or {}).get("variants") or []
-        if variants and all(not v.get("unlimited") and (v.get("stock") or {}).get("quantity", 1) <= 0 for v in variants):
-            continue
-        prices = sorted({int(p) for v in variants for p in re.findall(r"\$(\d+)", json.dumps(v.get("attributes") or {}))})
+        seen.add(dt.date())
+
+        social = (w.get("social") or "").strip()
+        title = (f"West Coast Swing Drop-In Class & Dance ({social}) — Westie 617"
+                 if social else "West Coast Swing Drop-In Class & Dance — Westie 617")
+        parts = []
+        if w.get("basics"):
+            parts.append(f"Basics with {w['basics']}")
+        if w.get("beyond"):
+            topic = f" ({w['beyondTopic']})" if w.get("beyondTopic") else ""
+            parts.append(f"Beyond{topic} with {w['beyond']}")
+        desc_time = f"{hour % 12 or 12}:{minute:02d}{'pm' if hour >= 12 else 'am'}"
+        if parts:
+            dj_note = f" (DJs: {w['djs']})" if w.get("djs") else ""
+            desc = f"{desc_time} drop-in class ({'; '.join(parts)}) followed by DJ'd social dancing until 11:45pm{dj_note}."
+        else:
+            desc = f"{desc_time} drop-in class (Basics or Beyond) followed by DJ'd social dancing until 11:45pm."
+
         events.append({
-            "name": f"West Coast Swing {label} — Westie 617",
+            "name": title,
             "date": dt.astimezone(timezone.utc).isoformat(),
-            "url": urljoin(url, item.get("fullUrl") or ""),
+            "end": end_dt.astimezone(timezone.utc).isoformat(),
+            "url": url,
             "venue": "Westie 617",
-            "address": "351 Summer St, Somerville, MA",
-            "price": (f"${prices[0]}" if len(prices) == 1 else f"${prices[0]} - ${prices[-1]}") if prices else None,
-            "description": "8:15pm drop-in class (Basic, West Coast Swing, or Beyond) followed by social dancing from ~9:15pm.",
+            "address": "351 Summer St, Somerville, MA 02144",
+            "price": price,
+            "description": desc,
             "category": "dance",
         })
     return events
@@ -14705,16 +14796,23 @@ _NEXT_FLIGHT_RE = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)
 def _posh_event(html_text, page_url):
     """The schema.org Event on a posh.vip event page. Posh renders its JSON-LD inside the
     Next.js payload (self.__next_f.push strings), not a <script type="application/ld+json">."""
+    dec = json.JSONDecoder()
     for raw in _NEXT_FLIGHT_RE.findall(html_text or ""):
         if "schema.org" not in raw:
             continue
         try:
             text = json.loads('"' + raw + '"')
-            ld = json.loads(text[text.index("{"):]) if '"@type": "Event"' in text or '"@type":"Event"' in text else None
         except (ValueError, json.JSONDecodeError):
             continue
-        if isinstance(ld, dict) and ld.get("@type") == "Event" and ld.get("startDate"):
-            return _jsonld_event_to_entry(ld, page_url)
+        if '"@type": "Event"' not in text and '"@type":"Event"' not in text:
+            continue
+        for m in re.finditer(r'\{\s*"@context"\s*:', text):
+            try:
+                ld, _ = dec.raw_decode(text, m.start())
+            except (ValueError, json.JSONDecodeError):
+                continue
+            if isinstance(ld, dict) and ld.get("@type") == "Event" and ld.get("startDate"):
+                return _jsonld_event_to_entry(ld, page_url)
     return None
 
 
@@ -16785,7 +16883,7 @@ _ALL_VENUES = [
     {"name": "Harvard Book Store", "url": "https://www.harvard.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
     {"name": "Porter Square Books", "url": "https://portersquarebooks.com/events/calendar", "ua": UA_SAFARI, "scraper": scrape_porter_square_books, "default_category": "books"},
     {"name": "Have To Dance", "url": "http://www.havetodance.com/calendar.html", "ua": UA_CHROME, "scraper": scrape_havetodance, "default_category": "dance"},
-    {"name": "Westie 617", "url": "https://www.westie617.com/store", "ua": UA_CHROME, "scraper": scrape_westie617, "default_category": "dance"},
+    {"name": "Westie 617", "url": "https://westie617.com/classes", "ua": UA_CHROME, "scraper": scrape_westie617, "default_category": "dance"},
     {"name": "Boston Adventure Club", "url": "https://bostonadventureclub.com/events", "ua": UA_CHROME, "scraper": scrape_boston_adventure_club, "default_category": "outdoors"},
     {"name": "Somerville Theatre", "url": "https://www.somervilletheatre.com/events/", "ua": UA_CHROME, "scraper": scrape_somerville_theatre, "default_category": "film"},
     {"name": "The Sinclair", "url": "https://www.sinclaircambridge.com/events", "ua": UA_CHROME, "scraper": scrape_sinclair, "default_category": "music"},
