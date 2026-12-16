@@ -177,14 +177,6 @@
    "url": "https://www.todaytix.com/boston/shows/48228-michel-camilo-trio"
   },
   {
-   "name": "Mickey Guyton & Friends Holiday Tour",
-   "venue": "City Winery Boston",
-   "price": 35,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48511-mickey-guyton-and-friends-holiday-tour"
-  },
-  {
    "name": "Mitsuko Uchida",
    "venue": "Symphony Hall",
    "price": 46,
@@ -228,7 +220,7 @@
    "name": "The Del Fuegos: Home For The Holidays 2026 - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": null,
+   "lottery": 38,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48791-the-del-fuegos-home-for-the-holidays-2026-8-30pm"
   },
@@ -281,5 +273,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-14T21:46:58+00:00"
+ "fetched_at": "2026-12-16T04:39:36+00:00"
 }
