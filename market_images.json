@@ -175,6 +175,10 @@
     "checked": "2026-12-13",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xECbMAM": {
+    "checked": "2026-12-16",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEcPMAU": {
     "checked": "2026-12-04",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
@@ -355,6 +359,10 @@
     "checked": "2026-12-14",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
+  "https://ticket.americanrepertorytheater.org/7703/7790": {
+    "checked": "2026-12-16",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
   "https://ticket.americanrepertorytheater.org/7703/7806": {
     "checked": "2026-12-12",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
@@ -382,6 +390,10 @@
   "https://tickets.citywinery.com/events/safiya-leslie-presents-a-caribbean-christmas-552zi6": {
     "checked": "2026-12-11",
     "image": "https://render.vivenu.com/image?url=https%3A%2F%2Fs3.eu-central-1.amazonaws.com%2Fyt-s3%2F273606e5-81e3-40a4-980a-f4e161d64930.jpg&forceWebP=true&objectFit=cover&width=1920&height=1080&upscale=false"
+  },
+  "https://tockify.com/midwaycafejp/detail/2765/1797469200000": {
+    "checked": "2026-12-16",
+    "image": "https://d3fd4e4oyqldw5.cloudfront.net/59165cffdf82fe3eeae45e7c/6b198e9459c0365d54bdfdcf/scaled_896.jpg"
   },
   "https://tockify.com/midwaycafejp/detail/45/1797296400000": {
     "checked": "2026-12-04",
@@ -426,6 +438,10 @@
   "https://us.atgtickets.com/events/tour-the-historic-colonial/emerson-colonial-theatre/": {
     "checked": "2026-12-14",
     "image": "https://res.cloudinary.com/dwzhqvxaz/image/upload/c_pad,w_1500,ar_2,q_auto,f_auto,b_auto/q_auto%2Cf_auto/umbraco-prod/of2fiyqc/historical-tours-showcard-720x405.jpg"
+  },
+  "https://westie617.com/classes": {
+    "checked": "2026-12-16",
+    "image": "https://westie617.com/og.png"
   },
   "https://www.axs.com/events/1449348/shakey-graves-tickets?skin=roadrunner": {
     "checked": "2026-12-04",

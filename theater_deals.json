@@ -44,7 +44,7 @@
    "name": "Compaq Big Band w/ special guest vocalist Anaïs Reno - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": null,
+   "lottery": 17,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48792-compaq-big-band-w-special-guest-vocalist-anais-reno"
   },
@@ -87,14 +87,6 @@
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48227-isidore-string-quartet-with-jeremy-denk"
-  },
-  {
-   "name": "Jody Nardone Trio \"A Charlie Brown Christmas\" - A Tribute to Vince Guaraldi - In-app Lottery",
-   "venue": "City Winery Boston",
-   "price": null,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48519-jody-nardone-trio-a-charlie-brown-christmas-a-tribute-to-vince-guaraldi"
   },
   {
    "name": "Junction Trio",
@@ -220,7 +212,7 @@
    "name": "The Del Fuegos: Home For The Holidays 2026 - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 38,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48791-the-del-fuegos-home-for-the-holidays-2026-8-30pm"
   },
@@ -273,5 +265,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-16T04:39:36+00:00"
+ "fetched_at": "2026-12-16T19:46:20+00:00"
 }
