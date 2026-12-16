@@ -1,0 +1,8 @@
+{
+  "_about": "Made-up weekly listings planted (hidden) in the built pages by scripts/prepare_deploy.py. None of them exists. If one turns up on another site or app, it was copied from our pages: check with scripts/check_canaries.py. Never shown to visitors, never in feeds, the API or the connector, and kept out of the deploy itself.",
+  "canaries": [
+    {"token": "hx3m8", "title": "Halloran Wharf Lantern Folk Night", "venue": "The Thistlecombe Room", "city": "boston", "weekday": 2, "time": "19:30", "price": "$15"},
+    {"token": "pk6t2", "title": "Ostrander Candlelit Harp Hour", "venue": "Wendemere Studio", "city": "cambridge", "weekday": 5, "time": "18:00", "price": "$20"},
+    {"token": "zv9c4", "title": "Teaberry Lane Map Swap & Social", "venue": "Corliss Fenn Hall", "city": "somerville", "weekday": 0, "time": "19:00", "price": "Free"}
+  ]
+}

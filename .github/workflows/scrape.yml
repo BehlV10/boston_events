@@ -149,8 +149,8 @@ jobs:
             --exclude='tests/' --exclude='scripts/' --exclude='connector/' --exclude='notion-worker/' --exclude='monitoring/' \
             --exclude='cloudflare-worker/' --exclude='node_modules/' --exclude='reddit/' --exclude='CNAME' --exclude='Dockerfile' \
             --exclude='fly.toml' --exclude='requirements.txt' --exclude='geocode_cache.json' ./ "$out/"
-          # Pages caps a file at 25 MB.
-          python -c "import json,sys; p=sys.argv[1]; d=json.load(open(p)); json.dump(d, open(p,'w'), separators=(',',':'))" "$out/events.json"
+          # The full dataset and the source lists stay private (the connector serves the day files).
+          python scripts/prepare_deploy.py "$out"
           deploy() { npx --yes wrangler@4 pages deploy "$out" --project-name wicked-boston-events --branch main --commit-dirty=true; }
           # Uploads sometimes drop mid-way; files already sent are skipped on the retry.
           deploy || { echo "Upload failed; retrying in 30s..."; sleep 30; deploy; }

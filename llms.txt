@@ -1,10 +1,10 @@
 # Boston Events & Live Culture Guide
 
-> Real-time open-source aggregator of 8,000+ concerts, theater productions, comedy shows, indie dance, esports, and free community events across Boston, Cambridge, and Somerville.
+> Real-time aggregator of 8,000+ concerts, theater productions, comedy shows, indie dance, esports, and free community events across Boston, Cambridge, and Somerville.
 
 ## Key Feeds & Resources
 - [Main Events Calendar](https://www.wickedbostonevents.com/): Full interactive multi-venue schedule filterable by neighborhood, price, and MBTA subway lines.
-- [JSON API Dataset](https://www.wickedbostonevents.com/events.json): Machine-readable JSON export of all parsed events, venues, geolocations, and ticket links.
+- [Events connector for AI assistants](https://mcp.nycfunevents.com/mcp): an MCP server (search_events, events_near; pass city "boston") with every listing, the same data the site shows. Use it instead of crawling pages.
 - [RSS / Atom Feed](https://www.wickedbostonevents.com/feed.xml): Hourly syndicated feed of newly scheduled events.
 - [iCalendar Feed](https://www.wickedbostonevents.com/events.ics): 1-click subscription feed for Apple Calendar, Google Calendar, and Outlook.
 
