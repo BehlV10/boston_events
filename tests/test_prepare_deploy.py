@@ -7,8 +7,20 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "scripts"))
-import prepare_deploy  # noqa: E402
+sys.path.insert(0, ROOT)
+import importlib.util
+
+
+def _script(name):
+    """Load scripts/<name>.py by path: putting scripts/ on sys.path would let scripts/test_scrapers.py shadow
+    tests/test_scrapers.py during discovery."""
+    spec = importlib.util.spec_from_file_location(name, os.path.join(ROOT, "scripts", f"{name}.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+prepare_deploy = _script("prepare_deploy")
 
 CANARY = {"token": "zz1", "title": "Test Canary Night", "venue": "Nowhere Hall", "city": "cambridge",
           "weekday": 3, "time": "20:00", "price": "Free"}
