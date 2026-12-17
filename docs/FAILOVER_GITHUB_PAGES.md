@@ -3,6 +3,7 @@
 ## Current Setup
 - **Primary host:** **Cloudflare Pages** (project `wicked-boston-events`), deployed automatically by `.github/workflows/scrape.yml` on every scheduled scrape and `main` push.
 - **Warm standby:** **GitHub Pages** (`BehlV10/boston_events`, `CNAME` = `www.wickedbostonevents.com`) is also updated on every `scrape.yml` run via `actions/deploy-pages@v4`.
+- **What fails a run:** only the Cloudflare publish (retried once). The GitHub Pages copy updates even when Cloudflare fails, but a slow or failed Pages deploy doesn't fail the run. Before failing over, check that the latest run's `deploy` job succeeded.
 - **Why Cloudflare Pages is primary:** It serves the 301 SEO redirects in `_redirects` (e.g., `/boston-edm/` → `/edm/`, `/kids-family-events-boston/` → `/kids-family/`) and insulates the site if GitHub ever restricts or privatizes the repo/account.
 
 ---

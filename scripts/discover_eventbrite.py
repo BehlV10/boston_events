@@ -10,6 +10,11 @@ search page, so this finds them, slowly, from a home connection (run it now and 
   3. Verify each new organizer once through Eventbrite's public organizer feed (one request, 3s
      apart): keep it when it has 2+ upcoming in-person events here, and at least LOCAL_SHARE of its
      in-person events are here (touring promoters list other cities' shows on the same page).
+  Also (nyc_events #385): Do617, The Boston Calendar and venue calendars link plenty of Eventbrite events
+     whose organizers never reach a search page. Each such upcoming event is looked up once
+     (api/v3/events/<id>, API_GAP apart, at most GUIDE_PER_VENUE shows per venue a source lists, so a
+     club with a page per night costs one lookup, not sixty) and its organizer joins the candidates,
+     verified like the rest. --guides-only skips the search crawl; --no-guides skips this step.
   4. Append the keepers to eventbrite_organizers.json. Ones that look like vendors (tour operators,
      cruises, daily promos: vendor_signals) go to "pending" instead, which the scrape doesn't read;
      move each to "sources" or "excluded" after a look. Move anything unwanted to "excluded" with a
@@ -197,6 +202,80 @@ def tally(rows):
     return orgs
 
 
+GUIDE_PER_VENUE = 3
+GUIDE_LIMIT = 60
+_EB_EVENT_ID_RE = re.compile(r"eventbrite\.[a-z.]+/e/(?:[^/?#]*-)?(\d{9,})")
+
+
+def _title_key(title):
+    return re.sub(r"[^a-z0-9]+", "", (title or "").lower())
+
+
+def guide_shows(results, today=None):
+    """[(when, event id, (source, venue), title key, category)] for upcoming Eventbrite events that other sources
+    link to (guides, venue calendars), soonest first. Sources that are Eventbrite feeds themselves are skipped:
+    their organizers are known."""
+    today = today or date.today()
+    out = []
+    for r in results:
+        source = str(r.get("venue") or "")
+        if "eventbrite." in str(r.get("url") or "").lower() or "eventbrite" in source.lower():
+            continue
+        for e in r.get("events") or []:
+            m = _EB_EVENT_ID_RE.search(e.get("url") or "")
+            if not m or not e.get("date"):
+                continue
+            when = str(e["date"])
+            if when[:10] < today.isoformat():
+                continue
+            out.append((when, m.group(1), (source, (e.get("venue") or "").lower()), _title_key(e.get("name")),
+                        e.get("category") or ""))
+    return sorted(out)
+
+
+def event_organizer(event_id):
+    """(organizer id, organizer name) of one Eventbrite event, or None if Eventbrite refused."""
+    r = requests.get(f"https://www.eventbrite.com/api/v3/events/{event_id}/?expand=organizer",
+                     headers={"User-Agent": scrapers.UA_CHROME, "Accept": "application/json"}, timeout=15)
+    if r.status_code in (403, 405, 429):
+        return None
+    if r.status_code != 200:
+        return "", ""
+    ev = r.json()
+    return str(ev.get("organizer_id") or ""), ((ev.get("organizer") or {}).get("name") or "").strip()
+
+
+def lookup_guide_organizers(shows, have, lookup=event_organizer, limit=GUIDE_LIMIT, per_venue=GUIDE_PER_VENUE,
+                            gap=API_GAP, sleep=time.sleep):
+    """{organizer id: {"eids", "tags", "guide"}} for the organizers behind guide-linked events, one request per
+    show, at most per_venue different shows per (source, venue). Stops at the first refusal."""
+    orgs = collections.defaultdict(lambda: {"eids": set(), "tags": collections.Counter(), "guide": True})
+    done, asked = collections.defaultdict(set), 0
+    for _when, eid, place, title, category in shows:
+        if title in done[place] or len(done[place]) >= per_venue:
+            continue
+        if asked >= limit:
+            break
+        if asked:
+            sleep(gap)
+        asked += 1
+        try:
+            found = lookup(eid)
+        except (requests.RequestException, ValueError):
+            continue
+        if found is None:
+            print("Eventbrite refused an event lookup; stopping the guide step.", flush=True)
+            break
+        done[place].add(title)
+        oid = found[0]
+        if oid and oid not in have:
+            orgs[oid]["eids"].add(eid)
+            if category:
+                orgs[oid]["tags"][category] += 1
+    print(f"Guide-linked Eventbrite events: {asked} looked up -> {len(orgs)} organizers not listed yet", flush=True)
+    return orgs
+
+
 def known_ids(data):
     """Organizers already listed, excluded or pending, or read by a hand-written source or a
     discovered_sources.json entry."""
@@ -246,6 +325,9 @@ def main():
     ap.add_argument("--max-pages", type=int, default=0, help="crawl at most this many search pages")
     ap.add_argument("--min-seen", type=int, default=2, help="organizer must appear on 2+ listed events")
     ap.add_argument("--dry-run", action="store_true", help="print what would be added; don't write")
+    ap.add_argument("--guides-only", action="store_true", help="skip the search crawl; only look up guide-linked events")
+    ap.add_argument("--no-guides", action="store_true", help="skip looking up guide-linked events")
+    ap.add_argument("--guide-limit", type=int, default=GUIDE_LIMIT, help=f"event lookups (default {GUIDE_LIMIT})")
     args = ap.parse_args()
     path = scrapers.EVENTBRITE_ORGANIZERS_FILE
     with open(path, encoding="utf-8") as f:
@@ -265,6 +347,8 @@ def discover(args, data, path):
     """Crawl (or reuse --rows), verify new candidates through their feeds, and save the keepers."""
     if args.rows:
         rows = [json.loads(line) for line in open(args.rows, encoding="utf-8") if line.strip()]
+    elif getattr(args, "guides_only", False):
+        rows = []
     else:
         urls = search_urls()
         if args.max_pages:
@@ -277,8 +361,21 @@ def discover(args, data, path):
 
     orgs = tally(rows)
     have = known_ids(data)
+    if not getattr(args, "no_guides", True):  # main() sets it; older callers (tests) skip the guide step
+        try:
+            with open(os.path.join(ROOT, "events.json"), encoding="utf-8") as f:
+                results = json.load(f).get("venues") or []
+        except (OSError, ValueError):
+            results = []
+        for oid, o in lookup_guide_organizers(guide_shows(results), have,
+                                              limit=getattr(args, "guide_limit", GUIDE_LIMIT)).items():
+            orgs.setdefault(oid, {"eids": set(), "tags": collections.Counter()})
+            orgs[oid]["eids"] |= o["eids"]
+            orgs[oid]["tags"].update(o["tags"])
+            orgs[oid]["guide"] = True
+    # A guide-linked organizer needs only one sighting: a guide lists a venue's show, not all of them.
     cands = sorted(((oid, len(o["eids"]), o["tags"]) for oid, o in orgs.items()
-                    if len(o["eids"]) >= args.min_seen and oid not in have), key=lambda c: -c[1])
+                    if (len(o["eids"]) >= args.min_seen or o.get("guide")) and oid not in have), key=lambda c: -c[1])
     print(f"{len(rows)} listed events -> {len(orgs)} Greater Boston organizers; {len(cands)} new candidates to verify",
           flush=True)
 
@@ -304,6 +401,8 @@ def discover(args, data, path):
             if upcoming >= 2 and name and share >= LOCAL_SHARE:
                 entry = {"id": oid, "name": name, "category": category_for(list(tags.elements())),
                          "added": date.today().isoformat(), "upcoming_when_added": upcoming}
+                if orgs.get(oid, {}).get("guide"):
+                    entry["found_via"] = "an Eventbrite link in a guide or venue listing"
                 reasons = vendor_signals(name, titles)
                 if reasons:
                     entry["reasons"] = reasons

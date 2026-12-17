@@ -9,14 +9,6 @@
    "url": "https://www.todaytix.com/boston/shows/48340-2021"
   },
   {
-   "name": "Adia & Clora Snatch Joy",
-   "venue": "The Huntington Theatre",
-   "price": 47,
-   "lottery": null,
-   "category": "Musicals",
-   "url": "https://www.todaytix.com/boston/shows/47791-adia-and-clora-snatch-joy"
-  },
-  {
    "name": "Alfred Hitchcock's North by Northwest",
    "venue": "The Huntington Theatre",
    "price": 42,
@@ -57,12 +49,28 @@
    "url": "https://www.todaytix.com/boston/shows/48792-compaq-big-band-w-special-guest-vocalist-anais-reno"
   },
   {
+   "name": "Dar Williams - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 34,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48794-dar-williams"
+  },
+  {
    "name": "Edgar Meyer, Mike Marshall & George Meyer",
    "venue": "Sanders Theatre",
    "price": 55,
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48237-edgar-meyer-mike-marshall-and-george-meyer"
+  },
+  {
+   "name": "Either/Orchestra - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 17,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48798-either-orchestra"
   },
   {
    "name": "Emmet Cohen Trio with Georgia Heers",
@@ -81,14 +89,6 @@
    "url": "https://www.todaytix.com/boston/shows/48227-isidore-string-quartet-with-jeremy-denk"
   },
   {
-   "name": "Jody Nardone Trio \"A Charlie Brown Christmas\" - A Tribute to Vince Guaraldi - In-app Lottery",
-   "venue": "City Winery Boston",
-   "price": null,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48519-jody-nardone-trio-a-charlie-brown-christmas-a-tribute-to-vince-guaraldi"
-  },
-  {
    "name": "Junction Trio",
    "venue": "New England Conservatory - Jordan Hall",
    "price": 25,
@@ -105,6 +105,14 @@
    "url": "https://www.todaytix.com/boston/shows/48338-kunene-and-the-king"
   },
   {
+   "name": "LaRoyce Hawkins & Friends - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 21,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48795-laroyce-hawkins-and-friends"
+  },
+  {
    "name": "Limón Dance Company",
    "venue": "Boston Arts Academy Theatre",
    "price": 46,
@@ -119,6 +127,14 @@
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/boston/shows/47580-little-bear-ridge-road"
+  },
+  {
+   "name": "LoVeSeXy tribute 2 the Music of Prince - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 17,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48796-lovesexy-tribute-2-the-music-of-prince"
   },
   {
    "name": "Mamma Mia! ABBA Fabulous Brunch - Holiday Edition! - In-app Lottery",
@@ -153,14 +169,6 @@
    "url": "https://www.todaytix.com/boston/shows/48228-michel-camilo-trio"
   },
   {
-   "name": "Mickey Guyton & Friends Holiday Tour",
-   "venue": "City Winery Boston",
-   "price": 35,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48511-mickey-guyton-and-friends-holiday-tour"
-  },
-  {
    "name": "Mitsuko Uchida",
    "venue": "Symphony Hall",
    "price": 46,
@@ -175,6 +183,14 @@
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48336-scott-silven-wonders"
+  },
+  {
+   "name": "Starman: The Bowie Tribute - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 14,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48797-starman-the-bowie-tribute"
   },
   {
    "name": "T.3: Holiday Harmonies - In-app Lottery",
@@ -211,7 +227,7 @@
   {
    "name": "The Wiz",
    "venue": "Emerson Colonial Theatre",
-   "price": 65,
+   "price": 25,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/boston/shows/48706-the-wiz"
@@ -249,5 +265,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-13T01:47:45+00:00"
+ "fetched_at": "2026-12-17T06:02:23+00:00"
 }

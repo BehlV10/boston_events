@@ -45,6 +45,18 @@ class Posh(unittest.TestCase):
     def test_page_without_an_event(self):
         self.assertIsNone(S._posh_event("<html>nothing</html>", "https://posh.vip/e/x"))
 
+    def test_reads_event_from_bundled_nextjs_flight_chunk(self):
+        ld = {"@context": "https://schema.org", "@type": "Event", "name": "Bijou Saturday: Ugly Sweater Party",
+              "startDate": "2026-12-19T22:00:00-05:00", "url": "https://posh.vip/e/bijou-ugly-sweater",
+              "location": {"@type": "Place", "name": "Bijou"}}
+        chunk = '0:{"P":null}\n92:T778,' + json.dumps(ld, indent=2) + '\n93:null'
+        pushed = json.dumps(chunk)[1:-1]
+        html = f'<html><script>self.__next_f.push([1,"{pushed}"])</script></html>'
+        e = S._posh_event(html, "https://posh.vip/e/bijou-ugly-sweater")
+        self.assertIsNotNone(e)
+        self.assertEqual(e["name"], "Bijou Saturday: Ugly Sweater Party")
+        self.assertEqual(e["date"], "2026-12-20T03:00:00+00:00")
+
 
 class Bijou(unittest.TestCase):
     def test_real_times_and_prices_from_each_posh_page(self):

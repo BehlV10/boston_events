@@ -15,8 +15,7 @@ on:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
+  actions: write   # starts scrape.yml
   pull-requests: write
 
 concurrency:
@@ -71,6 +70,7 @@ jobs:
           python scripts/add_suggested_venue.py "$VENUE_PAYLOAD"
 
       - name: Commit updated files and site
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -80,7 +80,17 @@ jobs:
           else
             git commit -m "Process community submission: $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
             git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # scrape.yml publishes the live site (Cloudflare) and the GitHub Pages backup. A push made with
+      # GITHUB_TOKEN doesn't trigger workflows, so start it explicitly. The event is already in the
+      # events.json committed above, so there's no need to scrape again. It waits for this run to finish.
+      - name: Rebuild and deploy the site
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run scrape.yml --ref main -f reuse_listings=true
 
       # If the submission (e.g. read off a flyer) names the venue's or organizer's website, try the
       # generic scrapers on it. A hit opens a PR adding it to discovered_sources.json for review.
@@ -111,22 +121,3 @@ jobs:
           git push -u origin "$BRANCH"
           gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/probe_pr.md"
           git switch --detach "$main_sha"
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-
-  deploy:
-    needs: process_submission
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4

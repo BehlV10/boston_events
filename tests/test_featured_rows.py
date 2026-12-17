@@ -47,6 +47,43 @@ class FeaturedRowTests(unittest.TestCase):
         hero, _f, _b = ch.render_body(evs, kind="theater", limit=1)
         self.assertIn("https://img/dbh.jpg", hero)
 
+    def test_theater_row_puts_sooner_shows_first_and_keeps_later_ones(self):
+        rooms = ("Huntington Theatre", "Lyric Stage", "Emerson Colonial Theatre", "Cutler Majestic Theatre",
+                 "Boch Center Wang Theatre", "Chevalier Theatre")
+        later = [_ev(f"Later{i} {v}", v, 40 + i, image="https://img/l.jpg") for v in rooms for i in range(10)]
+        few = [_ev("Small Soon Play", "Community Hall", 3), _ev("Plain Soon Play", "Lyric Stage", 4)]
+        hero, _f, _b = ch.render_body(few + later, kind="theater", limit=2000)
+        self.assertIn("Plain Soon Play", hero)         # no picture, so it scores below every later show
+        self.assertNotIn("Small Soon Play", hero)      # sooner doesn't waive the quality bar
+        self.assertEqual(hero.count('class="ch-feat"'), 50)
+        many = [_ev(f"Soon{i} {v}", v, 1 + i) for v in rooms for i in range(10)]
+        hero, _f, _b = ch.render_body(many + [_ev("Sellout Musical", "Shubert Theatre", 90)], kind="theater", limit=2000)
+        self.assertEqual(len(re.findall(r'class="ch-feat-title"><a[^>]*>Soon', hero)), 35)
+        self.assertIn("Sellout Musical", hero)
+
+    def test_music_row_keeps_to_its_three_weeks(self):
+        evs = [_ev("Samara Joy", "Symphony Hall", 17), _ev("Boyz II Men", "MGM Music Hall at Fenway", 53)]
+        hero, _f, _b = ch.render_body(evs, kind="music", limit=3000)
+        self.assertIn("Samara Joy", hero)
+        self.assertNotIn("Boyz II Men", hero)
+
+    def test_music_pick_at_a_small_room_beats_big_club_nights(self):
+        # 60 big-club nights, no more than 10 a room, all sooner than the pick: enough to fill the row
+        rooms = ("The Sinclair", "Royale", "Scullers Jazz Club", "Regattabar", "Big Night Live", "Paradise Rock Club")
+        evs = [_ev(f"Band{i} {room}", room, 1 + i) for room in rooms for i in range(10)]
+        show = _ev("Ryan Key and Sean Mackin of Yellowcard", "Off the Rails Boston", 15)
+        pick = {"note": "Acoustic.", "badge": "Big Show"}
+        with mock.patch("template._get_event_highlight",
+                        side_effect=lambda e, _h: pick if "Yellowcard" in e["name"] else None):
+            hero, _f, _b = ch.render_body(evs + [show], kind="music", limit=3000)
+        self.assertIn("Yellowcard", hero)
+
+    def test_ticket_system_test_listing_is_dropped(self):
+        from scrapers import is_placeholder_or_closed_event as gone
+        self.assertTrue(gone("Test - EventFlow 1"))
+        for real in ("Test Print Tuesday 2026", "Test Driving Code with the Help of AI", "Testament"):
+            self.assertFalse(gone(real), real)
+
     def test_hand_entered_pictures(self):
         with mock.patch.dict(ch._HAND_IMAGES, {"the wiz": "https://img/wiz.jpg",
                                                "an evening with shoshana bean": "https://img/bean.jpg"}):

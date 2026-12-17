@@ -2103,6 +2103,48 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(evs["Baby Lapsit"]["address"], "30 South St, Jamaica Plain")
         self.assertEqual(evs["ESL Conversation"]["neighborhood"], "West Roxbury")  # not plain "Roxbury"
 
+    def test_bibliocommons_splits_500_page_into_subpages(self):
+        from unittest.mock import patch, MagicMock
+        import scrapers
+        soon = (datetime.now(scrapers.EASTERN) + timedelta(days=2)).strftime("%Y-%m-%dT10:30")
+        p1 = {
+            "events": {"items": ["a"], "pagination": {"pages": 2}},
+            "entities": {
+                "events": {"a": {"definition": {"title": "Page 1 Event", "start": soon}}},
+                "locations": {}, "eventAudiences": {},
+            },
+        }
+        sub_ok = {
+            "events": {"items": ["b"], "pagination": {"pages": 8}},
+            "entities": {
+                "events": {"b": {"definition": {"title": "Subpage Event", "start": soon}}},
+                "locations": {}, "eventAudiences": {},
+            },
+        }
+        calls = []
+
+        def fake_get(url, params=None, **kw):
+            calls.append((params["page"], params["limit"]))
+            r = MagicMock()
+            r.raise_for_status = MagicMock()
+            if params["limit"] == 200 and params["page"] == 1:
+                r.status_code = 200
+                r.json.return_value = p1
+            elif params["limit"] == 200 and params["page"] == 2:
+                r.status_code = 500
+            elif params["limit"] == 50 and params["page"] == 6:
+                r.status_code = 200
+                r.json.return_value = sub_ok
+            else:
+                r.status_code = 200
+                r.json.return_value = {"events": {}, "entities": {}}
+            return r
+
+        with patch("scrapers._SESSION.get", side_effect=fake_get):
+            evs = {e["name"]: e for e in scrapers.scrape_bpl("https://bpl.bibliocommons.com/events/search/index", "ua")}
+        self.assertEqual(set(evs), {"Page 1 Event", "Subpage Event"})
+        self.assertEqual(calls, [(1, 200), (2, 200), (5, 50), (6, 50), (7, 50), (8, 50)])
+
     def test_little_muse_listing_parsing(self):
         from unittest.mock import patch, MagicMock
         # (uses the module's frozen clock; see setUpModule)

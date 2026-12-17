@@ -10770,5 +10770,663 @@
     "start_date": "2026-12-16",
     "expires": "2026-12-17",
     "from_post": true
+  },
+  {
+    "id": "2026-12-15-nibble-holiday-cooking-class-puerto-rica",
+    "match": {
+      "name_contains": "nibble holiday cooking class: puerto rican holiday staples"
+    },
+    "badge": "Editor's Pick",
+    "note": "A free holiday edition of Somerville's Nibble culinary series spotlighting classic Puerto Rican festive dishes.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-boston-in-12-massacres-part-iv",
+    "match": {
+      "name_contains": "boston in 12 massacres part iv"
+    },
+    "badge": "Editor's Pick",
+    "note": "A live stage dive into the darker chapters of local history at Davis Square's neighborhood theater.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-15",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-free-admission-to-the-boston-tea-party-s",
+    "match": {
+      "name_contains": "free admission to the boston tea party ships & museum on the 253rd anniversary of the boston tea party"
+    },
+    "badge": "Editor's Pick",
+    "note": "Tour the museum and replica ships for free on the actual anniversary of the 1773 Boston Tea Party.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-live-jazz-calvin-limuel-album-release-pa",
+    "match": {
+      "name_contains": "live jazz: calvin limuel (album release party) (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "Jazz musician Calvin Limuel celebrates his new album with a live release show as part of the Mad Monkfish Concert Series.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-mfa-5-third-thursday",
+    "match": {
+      "name_contains": "mfa: $5 third thursday"
+    },
+    "badge": "Editor's Pick",
+    "note": "Explore the MFA's galleries after hours for just $5 on the museum's monthly Third Thursday evening.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-amtrac-with-bad-tuner",
+    "match": {
+      "name_contains": "amtrac with bad tuner"
+    },
+    "badge": "Editor's Pick",
+    "note": "Electronic producer Amtrac brings his melodic house set to The Sinclair with support from Bad Tuner.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-17-somerville-lantern-parade",
+    "match": {
+      "name_contains": "somerville lantern parade"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join neighbors for a free glowing evening procession along the Community Path celebrating light in mid-December.",
+    "start_date": "2026-12-17",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-15-mexodus",
+    "match": {
+      "name_contains": "mexodus"
+    },
+    "badge": "Editor's Pick",
+    "note": "A.R.T. stages this acclaimed live-looping hip-hop musical exploring the history of the underground railroad that led south into Mexico.",
+    "start_date": "2026-12-15",
+    "expires": "2026-12-17",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-street-dogs-gang-green-liberty-justice",
+    "match": {
+      "name_contains": "street dogs, gang green, liberty & justice"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston punk veterans Street Dogs bring their Wreck the Halls holiday bill to the Paradise alongside hardcore legends Gang Green and Liberty & Justice.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-dune-part-three-dress-up-screening",
+    "match": {
+      "name_contains": "dune: part three \u2014 dress-up screening"
+    },
+    "badge": "Editor's Pick",
+    "note": "Celebrate opening night of Denis Villeneuve's sci-fi finale at a themed costume screening with food and drink service right at your seat.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-boston-celtics-vs-utah-jazz",
+    "match": {
+      "name_contains": "utah jazz"
+    },
+    "badge": "Editor's Pick",
+    "note": "Kick off the weekend under the Garden rafters as the Celtics host the Utah Jazz for a Friday night matchup.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-jacques-ze-whipper-circus-kid-and-the-se",
+    "match": {
+      "name_contains": "jacques ze whipper"
+    },
+    "badge": "Editor's Pick",
+    "note": "The viral whip-cracking Renaissance faire performer brings his high-energy comedy and stunt variety show to the Wilbur stage.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-pink-martini-all-stars-a-season-of-stars",
+    "match": {
+      "name_contains": "pink martini"
+    },
+    "badge": "Editor's Pick",
+    "note": "Members of the genre-hopping \"little orchestra\" deliver a globe-trotting holiday concert blending vintage jazz, classical, and pop.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-boston-gay-men-s-chorus-holigays",
+    "match": {
+      "name_contains": "holigays"
+    },
+    "badge": "Editor's Pick",
+    "note": "One of Boston's most joyful seasonal concerts pairs rich choral arrangements with campy, high-energy pop numbers inside historic Jordan Hall.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-dial-code-santa-claus",
+    "match": {
+      "name_contains": "dial code santa claus"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch a midnight screening of the wild 1989 French cult holiday thriller about a gadget-obsessed kid defending his home from a deranged Santa.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-rare-exports",
+    "match": {
+      "name_contains": "rare exports"
+    },
+    "badge": "Editor's Pick",
+    "note": "Ease into the weekend with this darkly funny Finnish fantasy-horror take on Santa Claus mythology at Cambridge's favorite repertory cinema.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-solstice-2026-reflections-on-winter-ligh",
+    "match": {
+      "name_contains": "solstice 2026: reflections on winter light at mount auburn"
+    },
+    "badge": "Editor's Pick",
+    "note": "Stroll through Mount Auburn Cemetery's glowing winter light and sound installations with a friendly local group.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-weird-phishes-with-the-rupert-selection",
+    "match": {
+      "name_contains": "weird phishes with the rupert selection"
+    },
+    "badge": "Editor's Pick",
+    "note": "The inventive mashup band reimagines Radiohead's catalog through the improvisational jam-band lens of Phish.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-movie-mayhem-presents-the-muppet-christm",
+    "match": {
+      "name_contains": "movie mayhem presents: the muppet christmas carol"
+    },
+    "badge": "Editor's Pick",
+    "note": "Revisit the beloved Muppets holiday classic in Bow Market's cozy upstairs space surrounded by local food and drink spots.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-trace-mountains",
+    "match": {
+      "name_contains": "trace mountains"
+    },
+    "badge": "Editor's Pick",
+    "note": "Indie songwriter Dave Benton brings his warm, introspective guitar rock to Union Square's intimate brick-walled venue.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-gladdy8rs-standup-comedy-death-battle",
+    "match": {
+      "name_contains": "gladdy8rs: standup comedy death battle"
+    },
+    "badge": "Editor's Pick",
+    "note": "Comics face off in a fast-paced, gladiatorial standup showdown inside Davis Square's subterranean theater.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-amica-insurance-hall-of-fame-boston-syra",
+    "match": {
+      "name_contains": "hall of fame boston: syracuse"
+    },
+    "badge": "Editor's Pick",
+    "note": "Classic Big East rivals Syracuse and Providence renew their hoops matchup for the first time since 2013 in a noon showcase at TD Garden.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-the-del-fuegos-home-for-the-holidays-202",
+    "match": {
+      "name_contains": "the del fuegos: home for the holidays 2026",
+      "venue_contains": "City Winery Boston"
+    },
+    "badge": "Editor's Pick",
+    "note": "The beloved Boston roots-rock band returns home for an intimate seated holiday show in the West End.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-2026-holiday-drone-shows-on-boston-commo",
+    "match": {
+      "name_contains": "2026 holiday drone shows on boston common"
+    },
+    "badge": "Editor's Pick",
+    "note": "Hundreds of synchronized drones light up the sky above the Common with choreographed holiday animations at 6:00 PM and 8:00 PM.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-ernie-isley-and-the-five-guitar-brothers",
+    "match": {
+      "name_contains": "ernie isley and the five guitar brothers"
+    },
+    "badge": "Editor's Pick",
+    "note": "Rock & Roll Hall of Famer Ernie Isley teams up with five Boston-rooted guitar virtuosos for an intimate evening of six-string mastery in Roxbury.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-showcase-showdown-new-bomb-turks-the-kon",
+    "match": {
+      "name_contains": "showcase showdown"
+    },
+    "badge": "Editor's Pick",
+    "note": "A stacked night of garage-punk energy pairs Boston cult favorites Showcase Showdown and The Konks with Ohio legends New Bomb Turks.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-godfrey",
+    "match": {
+      "name_contains": "godfrey"
+    },
+    "badge": "Editor's Pick",
+    "note": "Veteran standup and master impressionist Godfrey brings his sharp, high-octane set to Boston's premier comedy theater.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-non-event-year-end-party-fundraiser",
+    "match": {
+      "name_contains": "non-event year-end party & fundraiser"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston's premier experimental sound series closes out its year with a celebratory benefit gathering in Back Bay.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-black-christmas-1974",
+    "match": {
+      "name_contains": "black christmas (1974"
+    },
+    "badge": "Editor's Pick",
+    "note": "Experience the atmospheric 1974 Canadian slasher classic that helped invent the genre on the big screen at midnight.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-blue-heron-christmas-in-medieval-england",
+    "match": {
+      "name_contains": "blue heron presents: christmas in medieval england"
+    },
+    "badge": "Editor's Pick",
+    "note": "Acclaimed Boston vocal ensemble Blue Heron performs luminous medieval English carols and sacred polyphony in a resonant sanctuary.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-binge-thinking-x-powerpoint-night-round",
+    "match": {
+      "name_contains": "binge thinking x powerpoint night (round 4"
+    },
+    "badge": "Editor's Pick",
+    "note": "Watch locals deliver hilarious, unhinged slide-deck presentations on niche obsessions over food and drinks in East Cambridge.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-start-making-sense-talking-heads-tribute",
+    "match": {
+      "name_contains": "start making sense"
+    },
+    "badge": "Editor's Pick",
+    "note": "Dance through the Talking Heads' funk-driven catalog with one of the tightest, highest-energy tribute acts on the circuit.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-small-mart-holiday-market",
+    "match": {
+      "name_contains": "small",
+      "venue_contains": "Crystal Ballroom"
+    },
+    "badge": "Editor's Pick",
+    "note": "Browse dozens of local indie makers, vintage sellers, and artists inside Davis Square's historic ballroom for last-minute gifts.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-illuminations-bike-tour",
+    "match": {
+      "name_contains": "illuminations bike tour",
+      "venue_contains": "Somerville City Hall"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join fellow cyclists for Somerville's annual guided group ride past the city's most elaborately decorated holiday houses.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-made-in-mass-holiday-movie-night",
+    "match": {
+      "name_contains": "made in mass: holiday movie night at arts at the armory"
+    },
+    "badge": "Editor's Pick",
+    "note": "Settle in at the Armory for a free community holiday screening celebrating Massachusetts film culture.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-the-nervous-eaters-with-geoff-abraham-ba",
+    "match": {
+      "name_contains": "the nervous eaters with special guest geoff abraham band"
+    },
+    "badge": "Editor's Pick",
+    "note": "Classic Boston punk and garage-rock pioneers The Nervous Eaters headline an early-evening set in The Burren's Back Room.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-the-sweetback-sisters-xmas-sing-along-sp",
+    "match": {
+      "name_contains": "the sweetback sisters"
+    },
+    "badge": "Editor's Pick",
+    "note": "Honky-tonk harmonies, holiday trivia, and crowd sing-alongs fuel this beloved country-swing Christmas party's 20th anniversary tour.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-boston-women-s-holiday-market",
+    "match": {
+      "name_contains": "boston women\u2019s holiday market at time out market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Shop handmade jewelry, art, apparel, and treats from women-owned local businesses while grabbing lunch from the food hall.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-holidays-on-the-square",
+    "match": {
+      "name_contains": "holidays on the square at copley square park"
+    },
+    "badge": "Editor's Pick",
+    "note": "Swing by Back Bay's newly renovated Copley Square Park for a free afternoon of festive neighborhood programming.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-boston-bruins-vs-philadelphia-flyers",
+    "match": {
+      "name_contains": "philadelphia flyers"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch a classic Sunday afternoon rivalry tilt on the ice as the Bruins take on the Flyers at the Garden.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-anthony-williams-urban-nutcracker-closin",
+    "match": {
+      "name_contains": "anthony williams' urban nutcracker",
+      "venue_contains": "Boch Center Shubert Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Don't miss the final day of Boston's homegrown holiday classic blending Tchaikovsky and Duke Ellington with ballet, hip-hop, tap, and flamenco.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-a-christmas-carol-closing-day",
+    "match": {
+      "name_contains": "a christmas carol"
+    },
+    "badge": "Editor's Pick",
+    "note": "Commonwealth Shakespeare Company wraps up its theatrical retelling of Dickens' ghost story, starring Boston favorite Will Lyman as Scrooge.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-handel-haydn-society-baroque-christmas",
+    "match": {
+      "name_contains": "handel + haydn society presents: baroque christmas"
+    },
+    "badge": "Editor's Pick",
+    "note": "The period-instrument orchestra and chorus perform Heinrich Sch\u00fctz's *The Christmas Story* and festive German Baroque masterworks.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-girl-crime-closing-day",
+    "match": {
+      "name_contains": "girl crime"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch the closing night performance of this local stage production at the South End's Calderwood Pavilion.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-inman-square-holiday-market",
+    "match": {
+      "name_contains": "holiday market",
+      "venue_contains": "Inman Square"
+    },
+    "badge": "Editor's Pick",
+    "note": "Stroll Inman Square for a neighborhood holiday market showcasing local artisans, makers, and small businesses.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-it-s-a-wonderful-life",
+    "match": {
+      "name_contains": "it\u2019s a wonderful life",
+      "venue_contains": "Brattle Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Watch Frank Capra's timeless holiday tearjerker the way it's meant to be seen\u2014on the big screen with a packed Harvard Square crowd.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-a-far-cry-a-baroque-holiday",
+    "match": {
+      "name_contains": "a far cry presents: a baroque holiday at first church cambridge"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston's Grammy-nominated, self-conducted chamber orchestra brings sparkling Baroque concertos to Harvard Square for an afternoon matinee.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-somerville-flea-holiday-market",
+    "match": {
+      "name_contains": "somerville flea holiday market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Hunt through vintage finds, vinyl, handmade crafts, and quirky gifts from Somerville's favorite flea market crew indoors for winter.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-it-goes-on-and-on-telethon",
+    "match": {
+      "name_contains": "it goes on and on telethon"
+    },
+    "badge": "Editor's Pick",
+    "note": "Cap off Sunday night with a live, telethon-style variety and comedy showcase at Davis Square's Rockwell Theater.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-holiday-pops",
+    "match": {
+      "name_contains": "holiday pops"
+    },
+    "badge": "Editor's Pick",
+    "note": "Keith Lockhart leads the Boston Pops in their signature seasonal concert complete with sing-alongs, \"Sleigh Ride,\" and a decorated Symphony Hall.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-11th-annual-sowa-christmas-market",
+    "match": {
+      "name_contains": "11th annual sowa christmas market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Explore over a hundred local makers, specialty food vendors, and festive cocktails inside the soaring historic Power Station.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-mexodus",
+    "match": {
+      "name_contains": "mexodus"
+    },
+    "badge": "Editor's Pick",
+    "note": "Brian Quijada and Nygel D. Robinson's acclaimed live-looped hip-hop musical illuminates the lesser-known Underground Railroad that led south into Mexico.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-18-the-slutcracker",
+    "match": {
+      "name_contains": "the slutcracker",
+      "venue_contains": "Somerville Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville's long-running, adults-only burlesque parody of *The Nutcracker* delivers glitter, comedy, and exuberant choreography all weekend.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-20",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-live-jazz-calvin-limuel-album-release-pa-2",
+    "match": {
+      "name_contains": "live jazz: calvin limuel (album release party) (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "Jazz musician Calvin Limuel celebrates his new album with a live release show as part of the Mad Monkfish Concert Series.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-16-above-the-clouds",
+    "match": {
+      "name_contains": "Above the Clouds",
+      "venue_contains": "Cloud & Spirits"
+    },
+    "badge": "\ud83d\ude02 Comedy Pick",
+    "note": "A fun night of stand-up from local Boston comics at a Central Square cocktail bar, from Acquired Taste Comedy.",
+    "start_date": "2026-12-16",
+    "expires": "2026-12-16"
+  },
+  {
+    "id": "2026-12-18-blitzkid-modern-hel-tour-w-gravedancers",
+    "match": {
+      "name_contains": "blitzkid: modern hel tour w/ gravedancers, diabolus"
+    },
+    "badge": "Editor's Pick",
+    "note": "Horror-punk stalwarts Blitzkid bring their Modern Hel Tour to Central Square with support from Gravedancers and Diabolus.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-holidays-on-the-square-free-outdoor-movi",
+    "match": {
+      "name_contains": "holidays on the square: free outdoor movie night (elf & the grinch"
+    },
+    "badge": "Editor's Pick",
+    "note": "Bundle up in Back Bay for a free outdoor holiday double feature of *Elf* and *The Grinch* in Copley Square Park.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-pilfers-nick-and-the-adversaries-the-tin",
+    "match": {
+      "name_contains": "pilfers"
+    },
+    "badge": "Editor's Pick",
+    "note": "NYC ska-punk favorites Pilfers headline a four-band Central Square bill with Nick And The Adversaries, The Tino Valpa Orchestra, and El Grande.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-here-there-short-films-by-refugee-displa",
+    "match": {
+      "name_contains": "here & there: short films by refugee / displaced communities"
+    },
+    "badge": "Editor's Pick",
+    "note": "Spend a Sunday afternoon at a free community screening highlighting short films created by refugee and displaced storytellers.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
   }
 ]

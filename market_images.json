@@ -11,6 +11,14 @@
     "checked": "2026-12-08",
     "image": ""
   },
+  "http://www.ticketmaster.com/event/0100653B008610DA": {
+    "checked": "2026-12-14",
+    "image": ""
+  },
+  "https://artsatthearmory.org/events/somerville-flea-holiday-market-2026-2/": {
+    "checked": "2026-12-13",
+    "image": "https://artsatthearmory.org/wp-content/uploads/2023/10/somerville-flea-market.webp"
+  },
   "https://artsatthearmory.org/events/somerville-winter-farmers-market-2026-11-07-2026-11-14-2026-11-21-2026-11-28-2026-12-05/": {
     "checked": "2026-12-04",
     "image": "https://artsatthearmory.org/wp-content/uploads/2023/10/somerville-winter-farmers-market.webp"
@@ -23,12 +31,36 @@
     "checked": "2026-12-08",
     "image": "https://boston.broadway.com/wp-content/uploads/sites/2/2018/10/3301_Website_Redesign_FB_OG.jpg"
   },
+  "https://burren.com/music.html": {
+    "checked": "2026-12-16",
+    "image": ""
+  },
+  "https://calendar.mit.edu/event/water-lines-architecture-at-the-edge-exhibition-opens": {
+    "checked": "2026-12-17",
+    "image": "https://localist-images.azureedge.net/platform/logo/scaled/183/c235a595153426b723bb1f161f6b2c0c5dc63660.png"
+  },
   "https://camarotetickets.com/event/guilherme-silva,-muriel-alves-and-sergio-silva-boston-1772986447477x270102240822098340?hs=1772999771010x677832926979686400?hs=1790012962406x747440626125865100": {
     "checked": "2026-12-05",
     "image": "https://65cefd08ceedfe4bff5ebe8d83da86b7.cdn.bubble.io/cdn-cgi/image/f=auto,fit=contain,dpr=1/f1716842158816x273266605554425300/new-logo-icon.png"
   },
   "https://cart.bostonballet.org/41278/41294": {
     "checked": "2026-12-13",
+    "image": ""
+  },
+  "https://cart.bostonballet.org/41278/41295": {
+    "checked": "2026-12-13",
+    "image": ""
+  },
+  "https://cart.bostonballet.org/41278/41296": {
+    "checked": "2026-12-14",
+    "image": ""
+  },
+  "https://cart.bostonballet.org/41278/41297": {
+    "checked": "2026-12-16",
+    "image": ""
+  },
+  "https://cart.bostonballet.org/41278/41334": {
+    "checked": "2026-12-17",
     "image": ""
   },
   "https://charlesriverspeedway.com/event/brighton-bazaar-21/": {
@@ -48,15 +80,15 @@
     "image": ""
   },
   "https://example.com/Central-Square-Flea": {
-    "checked": "2026-12-01",
+    "checked": "2026-12-16",
     "image": ""
   },
   "https://example.com/Snowport-Holiday-Market": {
-    "checked": "2026-12-01",
+    "checked": "2026-12-16",
     "image": ""
   },
   "https://example.com/Tomorrow-Farmers-Market": {
-    "checked": "2026-12-01",
+    "checked": "2026-12-16",
     "image": ""
   },
   "https://example.com/alleycvt": {
@@ -75,9 +107,17 @@
     "checked": "2026-12-10",
     "image": ""
   },
+  "https://harvardsquare.com/event/christmas-in-harvard-square-2/": {
+    "checked": "2026-12-13",
+    "image": "https://harvardsquare.com/wp-content/uploads/2026/11/2026_christmas_concert_socials-1024x1024.png"
+  },
   "https://joonbug.com": {
     "checked": "2026-12-11",
     "image": "https://joonbug.com/joonbug-logo.png"
+  },
+  "https://kendallsquare.org/event/preview-list-projects-36-will-stovall/": {
+    "checked": "2026-12-16",
+    "image": ""
   },
   "https://link.dice.fm/T0b4cc7ca4dd": {
     "checked": "2026-12-09",
@@ -95,9 +135,17 @@
     "checked": "2026-12-04",
     "image": "https://dice-media.imgix.net/attachments/2026-12-03/41d2a02a-6cc1-4a56-b69c-7842f61db64a.jpg?rect=0%2C461%2C1024%2C614&w=1300&h=630&auto=compress"
   },
+  "https://link.dice.fm/p931ed05aee8": {
+    "checked": "2026-12-15",
+    "image": "https://dice-media.imgix.net/attachments/2026-12-13/ff123ddd-bfcf-4372-89ee-522de29566a5.jpg?rect=0%2C396%2C1080%2C648&w=1300&h=630&auto=compress"
+  },
   "https://link.dice.fm/s5349ed359b7": {
     "checked": "2026-12-07",
     "image": "https://dice-media.imgix.net/attachments/2026-12-07/d6a6fcca-4d72-487e-ada2-01fee4181794.jpg?rect=0%2C830%2C2379%2C1427&w=1300&h=630&auto=compress"
+  },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xDRqMAM": {
+    "checked": "2026-12-13",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xDjaMAE": {
     "checked": "2026-12-09",
@@ -135,6 +183,14 @@
     "checked": "2026-12-13",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xECbMAM": {
+    "checked": "2026-12-16",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEEDMA2": {
+    "checked": "2026-12-17",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEcPMAU": {
     "checked": "2026-12-04",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
@@ -163,6 +219,10 @@
     "checked": "2026-12-04",
     "image": ""
   },
+  "https://redbones.com/happenings/": {
+    "checked": "2026-12-16",
+    "image": ""
+  },
   "https://seatgeek.com/a-v-d-r-e-y-tickets/boston-massachusetts-the-grand-boston-2026-12-31-9-pm/concert/18759410": {
     "checked": "2026-12-11",
     "image": ""
@@ -184,6 +244,10 @@
     "image": ""
   },
   "https://seatgeek.com/boston-symphony-orchestra-tickets/orchestral/2026-12-13-11-am/18793722": {
+    "checked": "2026-12-13",
+    "image": ""
+  },
+  "https://seatgeek.com/boston-symphony-orchestra-tickets/orchestral/2026-12-19-11-am/18793725": {
     "checked": "2026-12-13",
     "image": ""
   },
@@ -243,13 +307,25 @@
     "checked": "2026-12-06",
     "image": "https://therockwell.org/wp-content/uploads/2026/11/angela-autumn-1213.png"
   },
+  "https://therockwell.org/calendar/boston-in-12-massacres-part-iv/": {
+    "checked": "2026-12-13",
+    "image": "https://therockwell.org/wp-content/uploads/2026/11/Presentation-10.001.jpeg"
+  },
   "https://therockwell.org/calendar/clown-town-feliz-clownidad/": {
     "checked": "2026-12-05",
     "image": "https://therockwell.org/wp-content/uploads/2026/12/Clownidad-.png"
   },
+  "https://therockwell.org/calendar/gladdy8rs-12-18/": {
+    "checked": "2026-12-13",
+    "image": "https://therockwell.org/wp-content/uploads/2026/08/gladdy8rs-Fall-2026.png"
+  },
   "https://therockwell.org/calendar/homeboy-sandman-nahreally-loman-jesse-the-tree/": {
     "checked": "2026-12-04",
     "image": "https://therockwell.org/wp-content/uploads/2026/10/Homeboy-Sandman.png"
+  },
+  "https://therockwell.org/calendar/its-goes-on-and-on-telethon/": {
+    "checked": "2026-12-13",
+    "image": "https://therockwell.org/wp-content/uploads/2026/10/BRIAR-TELETHON-1080X1080.png"
   },
   "https://therockwell.org/calendar/janine-harouni/": {
     "checked": "2026-12-06",
@@ -291,11 +367,31 @@
     "checked": "2026-12-11",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
+  "https://ticket.americanrepertorytheater.org/7703/7789": {
+    "checked": "2026-12-14",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7790": {
+    "checked": "2026-12-16",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7791": {
+    "checked": "2026-12-17",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
   "https://ticket.americanrepertorytheater.org/7703/7806": {
     "checked": "2026-12-12",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
   "https://ticket.americanrepertorytheater.org/7703/7807": {
+    "checked": "2026-12-13",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7808": {
+    "checked": "2026-12-16",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7877": {
     "checked": "2026-12-13",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
@@ -310,6 +406,10 @@
   "https://tickets.citywinery.com/events/safiya-leslie-presents-a-caribbean-christmas-552zi6": {
     "checked": "2026-12-11",
     "image": "https://render.vivenu.com/image?url=https%3A%2F%2Fs3.eu-central-1.amazonaws.com%2Fyt-s3%2F273606e5-81e3-40a4-980a-f4e161d64930.jpg&forceWebP=true&objectFit=cover&width=1920&height=1080&upscale=false"
+  },
+  "https://tockify.com/midwaycafejp/detail/2765/1797469200000": {
+    "checked": "2026-12-16",
+    "image": "https://d3fd4e4oyqldw5.cloudfront.net/59165cffdf82fe3eeae45e7c/6b198e9459c0365d54bdfdcf/scaled_896.jpg"
   },
   "https://tockify.com/midwaycafejp/detail/45/1797296400000": {
     "checked": "2026-12-04",
@@ -351,6 +451,14 @@
     "checked": "2026-12-04",
     "image": ""
   },
+  "https://us.atgtickets.com/events/tour-the-historic-colonial/emerson-colonial-theatre/": {
+    "checked": "2026-12-14",
+    "image": "https://res.cloudinary.com/dwzhqvxaz/image/upload/c_pad,w_1500,ar_2,q_auto,f_auto,b_auto/q_auto%2Cf_auto/umbraco-prod/of2fiyqc/historical-tours-showcard-720x405.jpg"
+  },
+  "https://westie617.com/classes": {
+    "checked": "2026-12-16",
+    "image": "https://westie617.com/og.png"
+  },
   "https://www.axs.com/events/1449348/shakey-graves-tickets?skin=roadrunner": {
     "checked": "2026-12-04",
     "image": ""
@@ -369,6 +477,10 @@
   },
   "https://www.axs.com/events/1686634/lsdream-tickets?skin=roadrunner": {
     "checked": "2026-12-06",
+    "image": ""
+  },
+  "https://www.bostonballet.org/performances/the-nutcracker/": {
+    "checked": "2026-12-14",
     "image": ""
   },
   "https://www.bostonseaport.xyz/holidaymarket": {
@@ -390,6 +502,10 @@
   "https://www.bostontheatrescene.com/shows-and-events/cartozians/": {
     "checked": "2026-12-04",
     "image": "https://images.bostontheatrescene.com/uploads/2026/03/Updated-7.15.26-TheHuntington_26-27-Season-MTC.jpg"
+  },
+  "https://www.bostontheatrescene.com/shows-and-events/choose-celebrate/": {
+    "checked": "2026-12-16",
+    "image": "https://images.bostontheatrescene.com/uploads/2026/12/Choose-Celebrate-BTS.png"
   },
   "https://www.bostontheatrescene.com/shows-and-events/girl-crime/": {
     "checked": "2026-12-04",
@@ -435,6 +551,10 @@
     "checked": "2026-12-13",
     "image": "https://cdn.bso.org/uploads/Performance-Images/Holiday-Pops/12.6.25-Kids-by-tree-at-Sensory-Friendly-Concert-Hilary-Scott.jpeg?fit=cover&gravity%5Bx%5D=0.5&gravity%5By%5D=0&quality=82&height=750&width=1200&s=mPKN_hIjHrX1KnaSkxtUnPjQwW_9c1b8xK4rf8hjU94"
   },
+  "https://www.bso.org/events/kids-matinee-2026?performance=2026-12-19-11:00": {
+    "checked": "2026-12-13",
+    "image": "https://cdn.bso.org/uploads/Performance-Images/Holiday-Pops/12.6.25-Kids-by-tree-at-Sensory-Friendly-Concert-Hilary-Scott.jpeg?fit=cover&gravity%5Bx%5D=0.5&gravity%5By%5D=0&quality=82&height=750&width=1200&s=mPKN_hIjHrX1KnaSkxtUnPjQwW_9c1b8xK4rf8hjU94"
+  },
   "https://www.centralsquaretheater.org/shows/arcadia-2027/": {
     "checked": "2026-12-04",
     "image": "https://www.centralsquaretheater.org/wp-content/uploads/2026/05/2026-arcadia-1500x550-1.jpg"
@@ -467,6 +587,10 @@
     "checked": "2026-12-04",
     "image": ""
   },
+  "https://www.longlivebeerworks.com/boston": {
+    "checked": "2026-12-17",
+    "image": ""
+  },
   "https://www.meetup.com/meetup-com-its-a-vibe-tribe/events/317352571/": {
     "checked": "2026-12-04",
     "image": "https://secure.meetupstatic.com/photos/event/e/4/4/b/600_537058443.jpeg"
@@ -483,9 +607,21 @@
     "checked": "2026-12-04",
     "image": "https://secure.meetupstatic.com/photos/event/6/7/c/c/600_536006572.jpeg"
   },
+  "https://www.mfa.org/event/special-event/5-third-thursday-december-2026?event=182531": {
+    "checked": "2026-12-17",
+    "image": "https://d1nn9x4fgzyvn4.cloudfront.net/2026-11/_DSC0213_4x3.jpg"
+  },
   "https://www.passim.org/live-music/events/under-the-covers/": {
     "checked": "2026-12-13",
     "image": "https://www.passim.org/wp-content/uploads/2025/09/under-the-covers-2025.jpg"
+  },
+  "https://www.skatekendall.com/holiday": {
+    "checked": "2026-12-13",
+    "image": ""
+  },
+  "https://www.somervillema.gov/events/2026/12/17/somerville-lantern-parade": {
+    "checked": "2026-12-17",
+    "image": ""
   },
   "https://www.sowaboston.com/first-fridays": {
     "checked": "2026-12-01",
@@ -521,6 +657,10 @@
   },
   "https://www.trumba.com/eventactions/nec#/actions/gpcw5r3w2s2saadwj0n0by7dg5": {
     "checked": "2026-12-04",
+    "image": ""
+  },
+  "https://www.trumba.com/eventactions/nec#/actions/mn68e6mcxm8suv0y7cy425bkbh": {
+    "checked": "2026-12-13",
     "image": ""
   },
   "https://www.trumba.com/eventactions/nec#/actions/shc8us2ste3e465uxaky46t388": {
