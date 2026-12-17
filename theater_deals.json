@@ -212,7 +212,7 @@
    "name": "The Del Fuegos: Home For The Holidays 2026 - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": null,
+   "lottery": 38,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48791-the-del-fuegos-home-for-the-holidays-2026-8-30pm"
   },
@@ -265,5 +265,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-16T19:46:20+00:00"
+ "fetched_at": "2026-12-17T06:02:23+00:00"
 }
