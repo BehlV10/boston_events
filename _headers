@@ -1,0 +1,5 @@
+# /events is the homepage copied to events.html for old links: keep it out of search (Search Console "Duplicate").
+/events
+  X-Robots-Tag: noindex
+/events.html
+  X-Robots-Tag: noindex

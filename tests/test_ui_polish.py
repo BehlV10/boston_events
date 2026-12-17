@@ -50,11 +50,21 @@ class OldGuideUrlsRedirect(unittest.TestCase):
     def test_weekend_and_weekday_guides_go_to_highlights(self):
         import os, tempfile
         with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "weekend"))  # a leftover stub from an older build goes away
             roundup_guide.write_roundup_guides(d, "https://example.com")
+            rules = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_redirects")).read()
             for slug in ("event-highlights", "weekend-guide", "weekday-guide", "weekend", "weekdays"):
-                html = open(os.path.join(d, slug, "index.html")).read()
-                self.assertIn('location.replace("../highlights/")', html, slug)
+                # real 301s (Search Console listed the stub pages as excluded), so no stub page is written
+                self.assertIn(f"/{slug}/ /highlights/ 301", rules, slug)
+                self.assertIn(slug, roundup_guide.redirected_slugs())
+                self.assertFalse(os.path.exists(os.path.join(d, slug)), slug)
         self.assertEqual(roundup_guide.roundup_guide_paths(), [])
+
+    def test_homepage_copy_is_noindex(self):
+        import os
+        headers = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "_headers")).read()
+        for path in ("/events", "/events.html"):
+            self.assertIn(f"{path}\n  X-Robots-Tag: noindex", headers)
         self.assertIn("highlights", template.HUBS)
 
 
