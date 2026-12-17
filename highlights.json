@@ -11384,5 +11384,49 @@
     "note": "A fun night of stand-up from local Boston comics at a Central Square cocktail bar, from Acquired Taste Comedy.",
     "start_date": "2026-12-16",
     "expires": "2026-12-16"
+  },
+  {
+    "id": "2026-12-18-blitzkid-modern-hel-tour-w-gravedancers",
+    "match": {
+      "name_contains": "blitzkid: modern hel tour w/ gravedancers, diabolus"
+    },
+    "badge": "Editor's Pick",
+    "note": "Horror-punk stalwarts Blitzkid bring their Modern Hel Tour to Central Square with support from Gravedancers and Diabolus.",
+    "start_date": "2026-12-18",
+    "expires": "2026-12-18",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-holidays-on-the-square-free-outdoor-movi",
+    "match": {
+      "name_contains": "holidays on the square: free outdoor movie night (elf & the grinch"
+    },
+    "badge": "Editor's Pick",
+    "note": "Bundle up in Back Bay for a free outdoor holiday double feature of *Elf* and *The Grinch* in Copley Square Park.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-19-pilfers-nick-and-the-adversaries-the-tin",
+    "match": {
+      "name_contains": "pilfers"
+    },
+    "badge": "Editor's Pick",
+    "note": "NYC ska-punk favorites Pilfers headline a four-band Central Square bill with Nick And The Adversaries, The Tino Valpa Orchestra, and El Grande.",
+    "start_date": "2026-12-19",
+    "expires": "2026-12-19",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-20-here-there-short-films-by-refugee-displa",
+    "match": {
+      "name_contains": "here & there: short films by refugee / displaced communities"
+    },
+    "badge": "Editor's Pick",
+    "note": "Spend a Sunday afternoon at a free community screening highlighting short films created by refugee and displaced storytellers.",
+    "start_date": "2026-12-20",
+    "expires": "2026-12-20",
+    "from_post": true
   }
 ]
