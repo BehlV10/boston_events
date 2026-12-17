@@ -7,10 +7,11 @@
 //
 // It alerts only when a site's state changes (ok -> down/stale, or back to ok):
 //   - a push notification via ntfy (subscribe to NTFY_TOPIC in the ntfy app),
-//   - a row in the Notion "Site Health" database (when the NOTION_TOKEN secret is set).
+//   - an entry in the change history kept in KV (key "history", newest first).
 // The last state per site is kept in KV (binding STATE), so a long outage alerts once, not every run.
 //
 // GET  /         -> the last stored state of every site, as JSON (read-only)
+// GET  /history  -> the last state changes, newest first, as JSON (read-only)
 // POST /run      -> run the checks now (header "x-run-key" must equal the RUN_KEY secret)
 
 const SITES = [
@@ -122,28 +123,21 @@ async function notifyPush(env, r, previous) {
   });
 }
 
-async function logNotion(env, r, previous) {
-  if (!env.NOTION_TOKEN || !env.NOTION_HEALTH_DB) return;
-  const state = r.state === "ok" ? "Recovered" : r.state === "down" ? "Down" : "Stale";
-  const props = {
-    Event: { title: [{ text: { content: `${r.site}: ${state.toLowerCase()}${r.state === "ok" ? ` (was ${previous})` : ""}` } }] },
-    Site: { select: { name: r.site } },
-    State: { select: { name: state } },
-    "Checked at": { date: { start: r.checkedAt } },
-    Detail: { rich_text: r.detail ? [{ text: { content: r.detail.slice(0, 1900) } }] : [] },
-  };
-  if (r.http != null) props["HTTP status"] = { number: r.http };
-  if (r.lastBuild) props["Last build"] = { date: { start: r.lastBuild } };
-  const resp = await fetch("https://api.notion.com/v1/pages", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.NOTION_TOKEN}`,
-      "Notion-Version": "2022-06-28",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ parent: { database_id: env.NOTION_HEALTH_DB }, properties: props }),
+// The last HISTORY_MAX state changes, newest first, in KV (replaced the Notion "Site Health" database).
+const HISTORY_MAX = 200;
+
+async function logHistory(env, r, previous) {
+  const history = JSON.parse((await env.STATE.get("history")) || "[]");
+  history.unshift({
+    site: r.site,
+    state: r.state === "ok" ? "recovered" : r.state,
+    was: previous,
+    checkedAt: r.checkedAt,
+    http: r.http ?? null,
+    lastBuild: r.lastBuild || null,
+    detail: (r.detail || "").slice(0, 500),
   });
-  if (!resp.ok) console.log("Notion log failed", resp.status, (await resp.text()).slice(0, 300));
+  await env.STATE.put("history", JSON.stringify(history.slice(0, HISTORY_MAX)));
 }
 
 async function runChecks(env) {
@@ -154,7 +148,7 @@ async function runChecks(env) {
     const prev = JSON.parse((await env.STATE.get(key)) || "null");
     const previous = prev ? prev.state : "ok"; // first run: only alert if something is wrong
     if (r.state !== previous) {
-      await Promise.allSettled([notifyPush(env, r, previous), logNotion(env, r, previous)]);
+      await Promise.allSettled([notifyPush(env, r, previous), logHistory(env, r, previous)]);
     }
     // KV writes are limited on the free plan: only write when something changed, or twice a day.
     const changed = !prev || prev.state !== r.state || prev.detail !== r.detail;
@@ -180,6 +174,9 @@ export default {
     if (request.method === "GET" && url.pathname === "/") {
       const states = await Promise.all(SITES.map(async (s) => JSON.parse((await env.STATE.get(`state:${s.name}`)) || "null")));
       return Response.json({ sites: states.filter(Boolean) });
+    }
+    if (request.method === "GET" && url.pathname === "/history") {
+      return Response.json({ history: JSON.parse((await env.STATE.get("history")) || "[]") });
     }
     return new Response("not found", { status: 404 });
   },
