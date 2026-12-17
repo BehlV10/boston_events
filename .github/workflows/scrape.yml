@@ -111,7 +111,7 @@ jobs:
             done
           fi
 
-      - name: Keep the per-source status for the Notion failure log
+      - name: Keep the per-source status for the failure log
         if: always()
         continue-on-error: true
         uses: actions/upload-artifact@v4
@@ -174,8 +174,8 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-  # Each failing source becomes a "To do" row in the Notion "Scrape Failures" database (linked to
-  # its row in "Scrape Runs"). This never fails the run.
+  # Lists the failing sources in the job log (the Mac's daily.sh keeps the to-do CSVs in
+  # ~/sites-ops/logs). This never fails the run.
   log-failures:
     needs: scrape
     if: ${{ !cancelled() }}   # also when the publish failed; without a status file it logs nothing
@@ -193,11 +193,7 @@ jobs:
         with:
           name: source-status
           path: .cache
-      - name: Log scrape failures to Notion
+      - name: List scrape failures
         if: steps.status.outcome == 'success'
         continue-on-error: true
-        env:
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-        run: >
-          python scripts/notion_failure_log.py --site "Wicked Boston Events" --where "GitHub Actions"
-          ${{ needs.scrape.result == 'success' && '--deployed' || '' }}
+        run: python scripts/failure_log.py --site "Wicked Boston Events" --where "GitHub Actions" --dry-run
