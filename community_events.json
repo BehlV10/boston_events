@@ -102,5 +102,19 @@
     "submitted_at": "2026-12-04T20:06:30.333783+00:00",
     "run_start": "2027-05-28",
     "run_end": "2027-05-30"
+  },
+  {
+    "name": "FC Barcelona Soccer Camp Boston 2027",
+    "venue": "Harvard University",
+    "date": "2027-07-19T20:00:00-04:00",
+    "url": "https://fcbarcelona.us/camps/dates-locations/?utm_source=wicked_boston_events&utm_medium=flyer&utm_campaign=fcb27_digital_flyers_all&utm_content=fcb27_alb_fw_a1585_l01&utm_term=event_audience&tracking_id=FCB27_ALB_FW_A1585_L01&scope_id=ALL",
+    "category": "fitness",
+    "price": "$599",
+    "city": "boston",
+    "address": "65 N Harvard St, Boston, MA 02134",
+    "description": "Use promo code FCBWICKBOST50 to get $50 off. Bar\u00e7a Academy camp, ages born 2010-2021, Mon-Fri 8am-2pm, Harvard University, Boston. Register: https://fcbarcelona.us/camps/dates-locations/?utm_source=wicked_boston_events&utm_medium=flyer&utm_campaign=fcb27_digital_flyers_all&utm_content=fcb27_alb_fw_a1585_l01&utm_term=event_audience&tracking_id=FCB27_ALB_FW_A1585_L01&scope_id=ALL",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-12-17T13:32:41.656756+00:00"
   }
 ]
