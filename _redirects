@@ -26,3 +26,16 @@
 /event-highlights /highlights/ 301
 /event-highlights/ /highlights/ 301
 /event-highlights/* /highlights/:splat 301
+# The weekend/weekday guides were folded into Highlights (roundup_guide.py): real 301s, not stub pages.
+/weekend /highlights/ 301
+/weekend/ /highlights/ 301
+/weekend/* /highlights/ 301
+/weekdays /highlights/ 301
+/weekdays/ /highlights/ 301
+/weekdays/* /highlights/ 301
+/weekend-guide /highlights/ 301
+/weekend-guide/ /highlights/ 301
+/weekend-guide/* /highlights/ 301
+/weekday-guide /highlights/ 301
+/weekday-guide/ /highlights/ 301
+/weekday-guide/* /highlights/ 301
