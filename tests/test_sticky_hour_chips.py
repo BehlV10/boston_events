@@ -10,7 +10,7 @@ class StickyHourChipTest(unittest.TestCase):
     def test_happening_now_group(self):
         # Events already under way lead the list under one "Happening now" mark, and on phones show
         # "until 8:00 PM" (or "started 7:30 PM" when there's no end time).
-        self.assertIn("const live = isToday && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;", SRC)
+        self.assertIn("const live = (isToday || stillLiveFromYesterday) && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;", SRC)
         self.assertIn("setHourChip(li, m, 'Happening now', 'now')", SRC)
         self.assertIn('content: "until ";', SRC)
         self.assertIn('content: "started ";', SRC)
