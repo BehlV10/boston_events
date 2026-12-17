@@ -11428,5 +11428,475 @@
     "start_date": "2026-12-20",
     "expires": "2026-12-20",
     "from_post": true
+  },
+  {
+    "id": "2026-12-21-winter-solstice-night-at-marzae-cellar-p",
+    "match": {
+      "name_contains": "winter solstice night at marzae cellar + provisions"
+    },
+    "badge": "Editor's Pick",
+    "note": "Mark the longest night of the year at Massachusetts' natural winery tasting room with mulled wine, melted raclette, and cozy winter vibes.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-christmas-in-connecticut",
+    "match": {
+      "name_contains": "christmas in connecticut"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch Barbara Stanwyck's beloved 1945 holiday screwball comedy on the big screen at the historic art house theater.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-red-rocket-alamo-drafthouse-x-a24-cinema",
+    "match": {
+      "name_contains": "red rocket (alamo drafthouse x a24 cinema club"
+    },
+    "badge": "Editor's Pick",
+    "note": "Take a break from saccharine seasonal fare with Sean Baker's sharp Texas-set dark comedy, paired with a themed menu and collectible pint glass.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-captain-easychord-american-ocelot-robert",
+    "match": {
+      "name_contains": "captain easychord / american ocelot / robert bushinsky / red glare"
+    },
+    "badge": "Editor's Pick",
+    "note": "Kick off the week with a four-band local rock bill at Allston's go-to dive bar venue.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-la-estrella-a-hispanic-christmas",
+    "match": {
+      "name_contains": "la estrella: a hispanic christmas"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston Camerata presents a festive early-music program celebrating Hispanic Christmas traditions in the resonant sanctuary of First Church.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-solstice-teahouse",
+    "match": {
+      "name_contains": "solstice teahouse",
+      "venue_contains": "520 Kendall St"
+    },
+    "badge": "Editor's Pick",
+    "note": "Unwind on the winter solstice with a warm, community-focused tea gathering designed to slow down the holiday rush.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-its-a-wonderful-life-benefit-screening",
+    "match": {
+      "name_contains": "it\u2019s a wonderful life benefit screening"
+    },
+    "badge": "Editor's Pick",
+    "note": "Watch Frank Capra's timeless holiday classic at Harvard Square's repertory cinema for a special benefit night.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-abolitionist-mail-project-winter-card-pa",
+    "match": {
+      "name_contains": "abolitionist mail project winter card party"
+    },
+    "badge": "Editor's Pick",
+    "note": "Gather with neighbors to write winter holiday cards for incarcerated community members at this free, hands-on evening.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-the-slutcracker",
+    "match": {
+      "name_contains": "the slutcracker",
+      "venue_contains": "Somerville Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville's beloved 18+ burlesque, pole, and ballet parody of *The Nutcracker* plays its sole Mon\u2013Thu performance of the week.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-21",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-a-no-ne-christmas",
+    "match": {
+      "name_contains": "a-no-ne christmas"
+    },
+    "badge": "Editor's Pick",
+    "note": "Take a midday break for jazzy, Brazilian-infused arrangements of holiday favorites led by flutist Hiroaki Honshuku in historic King's Chapel.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-elf",
+    "match": {
+      "name_contains": "elf"
+    },
+    "badge": "Editor's Pick",
+    "note": "See Will Ferrell's modern Christmas classic projected across the towering, five-story domed screen of the Mugar Omni Theater.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-national-lampoon-s-christmas-vacation-mo",
+    "match": {
+      "name_contains": "national lampoon's christmas vacation (movie party"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join an interactive screening of the Griswolds' holiday meltdown complete with themed props and crowd participation.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-learn-to-curl-with-the-north-end-curling",
+    "match": {
+      "name_contains": "learn to curl with the north end curling club!"
+    },
+    "badge": "Editor's Pick",
+    "note": "Step onto the ice for a hands-on introduction to throwing stones and sweeping with Boston's local curling club.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-boston-college-men-s-basketball-vs-stone",
+    "match": {
+      "name_contains": "boston college men's basketball vs stonehill - $2 tuesday"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch a local Division I college hoops matchup between the Eagles and the Skyhawks with $2 Tuesday promotions.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-holdovers-movie-screening",
+    "match": {
+      "name_contains": "movie screening"
+    },
+    "badge": "Editor's Pick",
+    "note": "Settle in with dinner or a warm drink from Trident's cafe for a free screening of the Massachusetts-filmed holiday favorite *The Holdovers*.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-anything-but-christmas-drag-event",
+    "match": {
+      "name_contains": "anything but christmas drag event"
+    },
+    "badge": "Editor's Pick",
+    "note": "Escape the jingle bells with a rowdy, strictly non-Christmas drag night at Allston's intimate rock club.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-sons-of-serendip-christmas-beyond-the-li",
+    "match": {
+      "name_contains": "sons of serendip"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Boston-bred classical-crossover quartet brings harp, cello, piano, and soulful vocals to a lush holiday concert.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-tokyo-godfathers",
+    "match": {
+      "name_contains": "tokyo godfathers",
+      "venue_contains": "Brattle Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Satoshi Kon's acclaimed, deeply moving anime Christmas tale about three unhoused friends who find an abandoned baby returns to the Brattle.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-alisa-amador",
+    "match": {
+      "name_contains": "alisa amador"
+    },
+    "badge": "Editor's Pick",
+    "note": "The NPR Tiny Desk Contest-winning singer-songwriter returns home to Club Passim for a warm, bilingual folk-soul set with special guests.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-nibble-holiday-cooking-class-tastes-of-m",
+    "match": {
+      "name_contains": "nibble holiday cooking class - tastes of memory: an interactive culinary art experience"
+    },
+    "badge": "Editor's Pick",
+    "note": "Explore holiday food traditions through an interactive, free culinary art experience hosted by Somerville's Nibble Kitchen program.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-the-strummerville-ukulele-club-holiday-s",
+    "match": {
+      "name_contains": "the strummerville ukulele club at the armory cafe, somerville! holiday songs"
+    },
+    "badge": "Editor's Pick",
+    "note": "Bring a ukulele or just sing along with this friendly neighborhood club's annual holiday song session.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-adina-aphrodite-cyanide",
+    "match": {
+      "name_contains": "adina, aphrodite, cyanide"
+    },
+    "badge": "Editor's Pick",
+    "note": "Head to the Burren's cozy Back Room for a three-act live music showcase right in Davis Square.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-22",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-23-blue-man-group-a-new-holiday-surprise-fi",
+    "match": {
+      "name_contains": "blue man group - a new holiday surprise",
+      "venue_contains": "Boch Center Wang Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch the final performance of Blue Man Group's limited Boston holiday run blending custom percussion, comedy, and festive spectacle.",
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-23-boston-celtics-vs-portland-trail-blazers",
+    "match": {
+      "name_contains": "portland trail blazers"
+    },
+    "badge": "Editor's Pick",
+    "note": "Watch the Celtics take on the visiting Trail Blazers at the Garden on the night before Christmas Eve.",
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-23-rotimi",
+    "match": {
+      "name_contains": "rotimi"
+    },
+    "badge": "Editor's Pick",
+    "note": "The R&B singer and *Power* actor brings his smooth Afrobeats-inflected sound to City Winery's main stage.",
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-23-diamond-blues-jam-jerry-garcia-band-trib",
+    "match": {
+      "name_contains": "diamond blues jam (jerry garcia band tribute"
+    },
+    "badge": "Editor's Pick",
+    "note": "Unwind with a night of classic Jerry Garcia Band grooves at Jamaica Plain's no-frills neighborhood music hall.",
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-23-the-nightmare-before-christmas",
+    "match": {
+      "name_contains": "the nightmare before christmas",
+      "venue_contains": "Brattle Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "See Tim Burton and Henry Selick's stop-motion classic on the big screen right before Christmas Eve.",
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-23-sol-fyah-christmas-a-jazzy-reggae-night",
+    "match": {
+      "name_contains": "sol fyah christmas : a jazzy reggae night with safiya",
+      "venue_contains": "Lizard Lounge"
+    },
+    "badge": "Editor's Pick",
+    "note": "Local vocalist Safiya reimagines seasonal classics with neo-soul, jazz, reggae, and Caribbean rhythms in Cambridge's subterranean club.",
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-23-lous-underground-rooftops",
+    "match": {
+      "name_contains": "lou\u2019s underground \u2013 rooftops \u2013 in the performance space"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch a late-evening live set in the performance space at Harvard Square's supper-club-meets-music-venue.",
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-23-2026-festivus-in-somerville",
+    "match": {
+      "name_contains": "festivus",
+      "venue_contains": "Statue Park"
+    },
+    "badge": "Editor's Pick",
+    "note": "Celebrate the *Seinfeld*-inspired holiday for the rest of us around Davis Square's mystery metal pole with an Airing of Grievances, Feats of Strength, and intentionally zero refreshments.",
+    "start_date": "2026-12-23",
+    "expires": "2026-12-23",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-24-emmanuel-music-cantata-bach-bwv-121",
+    "match": {
+      "name_contains": "emmanuel music cantata: bach christum wir sollen loben schon, bwv 121"
+    },
+    "badge": "Editor's Pick",
+    "note": "Hear conductor Ryan Turner lead Emmanuel Music in J.S. Bach's Christmas cantata *Christum wir sollen loben schon* during the free Christmas Eve service.",
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-24-christmas-eve-balcony-carols",
+    "match": {
+      "name_contains": "christmas eve balcony carols at the old state house"
+    },
+    "badge": "Editor's Pick",
+    "note": "Gather on State Street for a revived 1913 Boston tradition featuring live trumpet carols played straight from the historic Old State House balcony.",
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-24-book-flood",
+    "match": {
+      "name_contains": "book flood"
+    },
+    "badge": "Editor's Pick",
+    "note": "Embrace Iceland's *J\u00f3lab\u00f3kafl\u00f3\u00f0* (\"Christmas Book Flood\") tradition with a free, cozy afternoon celebrating books and reading at the Central Library.",
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-24-holiday-pops-final-day",
+    "match": {
+      "name_contains": "holiday pops",
+      "venue_contains": "Symphony Hall"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch the grand finale of the Boston Pops' 2026 holiday season with seasonal classics, the Tanglewood Festival Chorus, and a visit from Santa.",
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-24-sapphic-board-game-social-21",
+    "match": {
+      "name_contains": "sapphic board game social - in person - 21+"
+    },
+    "badge": "Editor's Pick",
+    "note": "Spend a laid-back Christmas Eve playing board games and grabbing craft beers at Boston's queer- and woman-owned taproom.",
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-24-matzoball-boston-xmas-eve-21",
+    "match": {
+      "name_contains": "matzoball\u00ae boston"
+    },
+    "badge": "Editor's Pick",
+    "note": "The annual Christmas Eve nightlife tradition returns to the Seaport for a packed night of DJs and dancing.",
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-24-the-chosen-show-w-host-dan-crohn",
+    "match": {
+      "name_contains": "the chosen show w/ host dan crohn"
+    },
+    "badge": "Editor's Pick",
+    "note": "Pair a standout Christmas Eve stand-up comedy lineup with Chinese food from The Hong Kong at Harvard Square's beloved annual tradition.",
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-oh-mary",
+    "match": {
+      "name_contains": "oh, mary!"
+    },
+    "badge": "Editor's Pick",
+    "note": "Cole Escola's hilariously unhinged, Tony-winning dark comedy about a cabaret-obsessed Mary Todd Lincoln kicks off its Boston tour stop this week.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-mexodus",
+    "match": {
+      "name_contains": "mexodus"
+    },
+    "badge": "Editor's Pick",
+    "note": "Brian Quijada and Nygel D. Robinson's acclaimed two-person, live-looped hip-hop musical tells the little-known story of the Underground Railroad that ran south into Mexico.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-22-11th-annual-sowa-christmas-market",
+    "match": {
+      "name_contains": "11th annual sowa christmas market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Browse over a hundred local makers, specialty food vendors, and craft cocktails inside the historic, festively lit South End power station.",
+    "start_date": "2026-12-22",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-24-the-frostival-ferris-wheel",
+    "match": {
+      "name_contains": "the frostival ferris wheel"
+    },
+    "badge": "Editor's Pick",
+    "note": "Take a free spin high above the Greenway for winter skyline views right in the heart of downtown.",
+    "start_date": "2026-12-24",
+    "expires": "2026-12-24",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-21-snowport-holiday-market",
+    "match": {
+      "name_contains": "snowport holiday market"
+    },
+    "badge": "Editor's Pick",
+    "note": "Stroll through dozens of small-business gift booths, festive food stalls, and outdoor winter decor for last-minute shopping in the Seaport.",
+    "start_date": "2026-12-21",
+    "expires": "2026-12-24",
+    "from_post": true
   }
 ]
