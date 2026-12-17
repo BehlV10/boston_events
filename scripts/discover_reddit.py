@@ -26,11 +26,12 @@ usage:
   python3 scripts/discover_reddit.py                       # read the API, write the report
   python3 scripts/discover_reddit.py --probe 20            # ...and try readers on the top 20 sites
   python3 scripts/discover_reddit.py --from-json dump.json # read saved API responses instead (offline)
-  python3 scripts/discover_reddit.py --notion              # also add/update rows in Notion "Reddit Leads"
+  python3 scripts/discover_reddit.py --leads               # also add/update rows in the leads CSV
   python3 scripts/discover_reddit.py --subreddits bostonsocialclub,boston   # read other subreddits this run
 
---notion needs NOTION_TOKEN (the Sites Ops integration); rows are matched on their Key, so
-reruns update "Last seen", post counts and Reddit links, and never touch Status or Notes.
+--leads keeps ~/sites-ops/logs/<site>-reddit-leads.csv (it replaced the Notion "Reddit Leads"
+database); rows are matched on their Key, so reruns update "Last seen", post counts and Reddit links,
+and never touch Status or Notes.
 
 The report (.cache/reddit_discovery.md and .json) is rebuilt on every run and never committed,
 so links from deleted posts don't linger.
@@ -52,7 +53,7 @@ sys.path.append(os.path.join(ROOT, "scripts"))  # after the repo, so scripts/ ne
 import discover_venues as dv  # noqa: E402
 
 # --- Per-site settings (the Boston copy of this file differs only here) ---------------------
-SITE_NAME = "Wicked Boston Events"   # the "Site" option in the Notion Reddit Leads database
+SITE_NAME = "Wicked Boston Events"   # the "Site" column in the leads CSV
 SUBREDDITS = ("bostonsocialclub", "bostonevents")   # event-focused subreddits first
 # ---------------------------------------------------------------------------------------------
 
@@ -331,10 +332,13 @@ def report(leads, n_links, n_posts, probed=None, errors=()):
     return "\n".join(lines)
 
 
-# --- 5. Notion ------------------------------------------------------------------------------
+# --- 5. Leads file ---------------------------------------------------------------------------
 
-NOTION_LEADS_DB = "42856156924f81559210ebe10f1f4acb"   # Sites Ops -> Reddit Leads
-NOTION_MAX_NEW = 100                                    # new rows per run, most-mentioned first
+LEADS_PATH = os.path.join(os.environ.get("SITES_OPS_LOGS") or os.path.expanduser("~/sites-ops/logs"),
+                          SITE_NAME.split()[0].lower() + "-reddit-leads.csv")
+MAX_NEW = 100                                           # new rows per run, most-mentioned first
+LEAD_FIELDS = ["Lead", "Key", "Site", "Kind", "Status", "Notes", "Link", "Posts", "Subreddits", "Calendar check",
+               "First seen", "Last seen", "Reddit post 1", "Reddit post 2", "Reddit post 3"]
 _KIND_LABEL = {"site": "Website", "eventbrite_organizer": "Eventbrite organizer",
                "eventbrite_event": "Eventbrite event", "dice_venue": "DICE venue", "ra_club": "RA club",
                "luma_calendar": "Luma calendar", "partiful_host": "Partiful host"}
@@ -347,53 +351,58 @@ def _check_text(p, probed_here):
     return "no reader found events" if probed_here else ""
 
 
-def notion_properties(L, today, probe_result=None, probed_here=False, new=True):
-    """Notion property values for one lead (a new row also gets First seen and Status New)."""
-    from notion_failure_log import _text
-    props = {
-        "Lead": {"title": _text(L["key"] if L["kind"] == "site" else f"{_KIND_LABEL[L['kind']]} {L['key']}")},
-        "Key": {"rich_text": _text(f"{L['kind']}:{L['key']}")},
-        "Site": {"select": {"name": SITE_NAME}},
-        "Kind": {"select": {"name": _KIND_LABEL[L["kind"]]}},
-        "Link": {"url": L["url"]},
-        "Posts": {"number": L["posts"]},
-        "Subreddits": {"multi_select": [{"name": f"r/{s}"} for s in L["subs"]][:10]},
-        "Last seen": {"date": {"start": today}},
+def lead_row(L, today, probe_result=None, probed_here=False, new=True):
+    """CSV values for one lead (a new row also gets First seen and Status New)."""
+    row = {
+        "Lead": L["key"] if L["kind"] == "site" else f"{_KIND_LABEL[L['kind']]} {L['key']}",
+        "Key": f"{L['kind']}:{L['key']}",
+        "Site": SITE_NAME,
+        "Kind": _KIND_LABEL[L["kind"]],
+        "Link": L["url"],
+        "Posts": L["posts"],
+        "Subreddits": ", ".join(f"r/{s}" for s in L["subs"][:10]),
+        "Last seen": today,
     }
     for i in range(3):
-        props[f"Reddit post {i + 1}"] = {"url": L["permalinks"][i] if i < len(L["permalinks"]) else None}
+        row[f"Reddit post {i + 1}"] = L["permalinks"][i] if i < len(L["permalinks"]) else ""
     check = _check_text(probe_result, probed_here)
     if check:
-        props["Calendar check"] = {"rich_text": _text(check)}
+        row["Calendar check"] = check
     if new:
-        props["First seen"] = {"date": {"start": today}}
-        props["Status"] = {"select": {"name": "New"}}
-    return props
+        row["First seen"] = today
+        row["Status"] = "New"
+    return row
 
 
-def to_notion(leads, token, database_id=NOTION_LEADS_DB, probed=None, session=None, today=None,
-              max_new=NOTION_MAX_NEW):
-    """Add new leads and refresh ones already in the database. Returns (added, updated)."""
-    from notion_failure_log import Notion
+def to_leads_file(leads, path=LEADS_PATH, probed=None, today=None, max_new=MAX_NEW):
+    """Add new leads and refresh ones already in the CSV (Status and Notes are never touched).
+    Returns (added, updated)."""
+    import csv
     probed = probed or {}
     today = today or datetime.now(timezone.utc).date().isoformat()
-    n = Notion(token, session=session)
-    existing = {}
-    for page in n.query_all(database_id, {"property": "Site", "select": {"equals": SITE_NAME}}):
-        key = "".join(t.get("plain_text", "") for t in page["properties"].get("Key", {}).get("rich_text", []))
-        if key:
-            existing[key] = page["id"]
+    try:
+        with open(path, newline="", encoding="utf-8") as f:
+            table = list(csv.DictReader(f))
+    except FileNotFoundError:
+        table = []
+    existing = {r.get("Key"): r for r in table if r.get("Key")}
     added = updated = 0
     for L in leads:
         ident = (L["kind"], L["key"])
-        page_id = existing.get(f"{L['kind']}:{L['key']}")
-        props = notion_properties(L, today, probed.get(ident), ident in probed, new=page_id is None)
-        if page_id:
-            n.call("PATCH", f"/pages/{page_id}", {"properties": props})
+        row = existing.get(f"{L['kind']}:{L['key']}")
+        values = lead_row(L, today, probed.get(ident), ident in probed, new=row is None)
+        if row is not None:
+            row.update(values)
             updated += 1
         elif added < max_new:
-            n.call("POST", "/pages", {"parent": {"database_id": database_id}, "properties": props})
+            table.append(values)
             added += 1
+    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
+    with open(path + ".tmp", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=LEAD_FIELDS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(table)
+    os.replace(path + ".tmp", path)
     return added, updated
 
 
@@ -404,7 +413,8 @@ def main(argv=None):
     ap.add_argument("--probe", type=int, default=0, metavar="N", help="try calendar readers on the top N new sites")
     ap.add_argument("--min-posts", type=int, default=MIN_POSTS)
     ap.add_argument("--subreddits", help="comma-separated subreddits to read instead of SUBREDDITS")
-    ap.add_argument("--notion", action="store_true", help="add/update rows in the Notion Reddit Leads database")
+    ap.add_argument("--leads", nargs="?", const=LEADS_PATH, metavar="CSV",
+                    help=f"add/update rows in the leads CSV (default {LEADS_PATH})")
     ap.add_argument("--report", default=os.path.join(ROOT, ".cache", "reddit_discovery.md"))
     ap.add_argument("--json-out", default=os.path.join(ROOT, ".cache", "reddit_discovery.json"))
     args = ap.parse_args(argv)
@@ -442,14 +452,9 @@ def main(argv=None):
     print(f"{len(leads)} leads from {len(found)} links in {n_posts} posts -> {args.report}")
     if dump.get("errors"):
         print("Couldn't read: " + "; ".join(dump["errors"]))
-    if args.notion:
-        token = os.environ.get("NOTION_TOKEN")
-        if not token:
-            print("--notion needs NOTION_TOKEN", file=sys.stderr)
-            return 2
-        added, updated = to_notion(leads, token, os.environ.get("NOTION_REDDIT_LEADS_DB") or NOTION_LEADS_DB,
-                                   probed)
-        print(f"Notion Reddit Leads: {added} added, {updated} updated")
+    if args.leads:
+        added, updated = to_leads_file(leads, args.leads, probed)
+        print(f"Reddit leads: {added} added, {updated} updated -> {args.leads}")
     return 0
 
 
