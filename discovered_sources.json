@@ -215,6 +215,18 @@
       "found_via": "OpenStreetMap",
       "check": "2 upcoming",
       "drop_re": "(?i)^(?:closed|private (?:party|event)|.*\\bbooked\\b.*|thanksgiving|christmas(?: eve| day)?|holiday hours)$"
+    },
+    {
+      "name": "Blue Heron (own calendar)",
+      "venue": "Blue Heron",
+      "url": "https://www.blueheron.org/",
+      "scraper": "tribe",
+      "kwargs": {},
+      "default_category": "music",
+      "from_website": "https://www.blueheron.org/",
+      "added": "2026-12-16",
+      "found_via": "nyc_events engine parity sweep",
+      "check": "12 upcoming"
     }
   ],
   "pending": [

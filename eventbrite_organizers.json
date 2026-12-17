@@ -182,6 +182,118 @@
    "category": "comedy",
    "added": "2026-12-14",
    "upcoming_when_added": 1
+  },
+  {
+   "id": "64824083283",
+   "name": "Reunion BBQ",
+   "category": "music",
+   "added": "2026-12-16",
+   "upcoming_when_added": 33,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "10827184447",
+   "name": "Boston Public Market Association",
+   "category": "family",
+   "added": "2026-12-16",
+   "upcoming_when_added": 37,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "121535817867",
+   "name": "Maison Green",
+   "category": "community",
+   "added": "2026-12-16",
+   "upcoming_when_added": 3,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "86352756423",
+   "name": "wesleaf",
+   "category": "community",
+   "added": "2026-12-16",
+   "upcoming_when_added": 2,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "120854582367",
+   "name": "Mayor's Office of Arts and Culture",
+   "category": "art",
+   "added": "2026-12-16",
+   "upcoming_when_added": 2,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "65194256483",
+   "name": "The Anchor Boston (Eventbrite)",
+   "category": "art",
+   "added": "2026-12-16",
+   "upcoming_when_added": 6,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "78094349423",
+   "name": "Long Live Roxbury (Eventbrite)",
+   "category": "music",
+   "added": "2026-12-16",
+   "upcoming_when_added": 2,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "24489943942",
+   "name": "Impeccable Scoop",
+   "category": "art",
+   "added": "2026-12-16",
+   "upcoming_when_added": 6,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "8215794788",
+   "name": "Short Path Distillery",
+   "category": "community",
+   "added": "2026-12-16",
+   "upcoming_when_added": 7,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "7016120443",
+   "name": "The West End Museum",
+   "category": "film",
+   "added": "2026-12-16",
+   "upcoming_when_added": 5,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "71558486413",
+   "name": "Carriage House Violins",
+   "category": "music",
+   "added": "2026-12-16",
+   "upcoming_when_added": 4,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "16050866037",
+   "name": "Comedy Party",
+   "category": "comedy",
+   "added": "2026-12-16",
+   "upcoming_when_added": 4,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "426132190",
+   "name": "Moves & Vibes Dance Co.",
+   "category": "dance",
+   "added": "2026-12-16",
+   "upcoming_when_added": 6,
+   "found_via": "an Eventbrite link in a guide or venue listing"
+  },
+  {
+   "id": "13904506964",
+   "name": "Mei Mei Dumplings",
+   "category": "food",
+   "added": "2026-12-16",
+   "upcoming_when_added": 4,
+   "found_via": "an Eventbrite link in a guide or venue listing"
   }
  ],
  "excluded": [
@@ -214,7 +326,29 @@
    "name": "Boston Harbor Distillery",
    "reason": "repeating tours, tastings and classes (86% the same 1-2 listings); held by vendor check, rejected on review",
    "added": "2026-11-27"
+  },
+  {
+   "id": "29733760497",
+   "name": "Sam Adams Boston Brewery",
+   "reason": "heated igloo reservations and $1 wing deals, not events (checked 2026-12-16)"
+  },
+  {
+   "id": "114681211161",
+   "name": "Legendary Adventures",
+   "reason": "one mall attraction (Merlin's Academy at CambridgeSide) repeated daily (checked 2026-12-16)"
   }
  ],
- "pending": []
+ "pending": [
+  {
+   "id": "108539608791",
+   "name": "Art & Soul Clinic",
+   "category": "art",
+   "added": "2026-12-16",
+   "upcoming_when_added": 15,
+   "found_via": "an Eventbrite link in a guide or venue listing",
+   "reasons": [
+    "mostly repeated tarot-reading slots at Parkside Bookshop; a few zine/art workshops (checked 2026-12-16)"
+   ]
+  }
+ ]
 }
