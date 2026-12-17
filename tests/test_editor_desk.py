@@ -8,43 +8,13 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import notion_desk as D  # noqa: E402
+import editor_desk as D  # noqa: E402
 import scrapers  # noqa: E402
 
 
-def _t(v):
-    return {"type": "rich_text", "rich_text": [{"plain_text": v}]} if v else {"type": "rich_text", "rich_text": []}
-
-
 def _page(pid, **props):
-    out = {}
-    for k, v in props.items():
-        if k in ("Rule", "Display", "Event"):
-            out[k] = {"type": "title", "title": [{"plain_text": v}]}
-        elif k in ("Site", "Action", "Category", "Status"):
-            out[k] = {"type": "select", "select": {"name": v}}
-        elif k in ("Active",):
-            out[k] = {"type": "checkbox", "checkbox": v}
-        elif k in ("On date", "New start", "Expires", "Opens", "Closes", "Starts"):
-            out[k] = {"type": "date", "date": {"start": v}}
-        elif k in ("New URL", "Link"):
-            out[k] = {"type": "url", "url": v}
-        else:
-            out[k] = _t(v)
-    return {"id": pid, "properties": out}
-
-
-class FakeNotion:
-    def __init__(self, tables):
-        self.tables, self.calls = tables, []
-
-    def query_all(self, database_id, filter_=None):
-        self.calls.append(("query", database_id, filter_))
-        return self.tables.get(database_id, [])
-
-    def call(self, method, path, body=None):
-        self.calls.append((method, path, body))
-        return {}
+    """One desk row as it sits in editor_desk.json (plus the id load() gives it)."""
+    return dict(props, id=pid)
 
 
 def _ev(name, when, **kw):
@@ -57,32 +27,41 @@ AT_8PM = datetime(2026, 12, 8, 20, 0, tzinfo=D.EASTERN)
 
 
 def _desk(*rules):
-    return {"overrides": [D._row(p) for p in rules]}
+    return {"overrides": list(rules)}
 
 
 class LoadTests(unittest.TestCase):
-    def test_reads_notion_and_saves_a_copy_then_falls_back_to_it(self):
-        fake = FakeNotion({D.DATABASES["overrides"]: [_page("r1", Rule="x", Action="Hide", Active=True,
-                                                             **{"Match name": "Spam"})]})
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "desk.json")
-            desk = D.load(site="Wicked Boston Events", token="tok", cache_path=path, client=fake)
-            self.assertEqual(desk["source"], "notion")
-            self.assertEqual(desk["overrides"][0]["Match name"], "Spam")
-            suggestions_filter = [c for c in fake.calls if c[1] == D.DATABASES["suggestions"]][0][2]
-            self.assertIn({"property": "Status", "select": {"equals": "Approved"}}, suggestions_filter["and"])
+    def _write(self, d, data):
+        path = os.path.join(d, "editor_desk.json")
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(data if isinstance(data, str) else json.dumps(data))
+        return path
 
-            broken = mock.Mock(query_all=mock.Mock(side_effect=RuntimeError("Notion down")))
-            desk = D.load(site="Wicked Boston Events", token="tok", cache_path=path, client=broken)
-            self.assertEqual(desk["source"], "cache")
-            self.assertEqual(desk["overrides"][0]["Match name"], "Spam")
-            self.assertEqual(D.load(site="NYC Fun Events", token="", cache_path=path)["source"], "none")
-
-    def test_no_token_no_cache_is_none(self):
+    def test_reads_the_file_gives_ids_and_keeps_only_approved_suggestions(self):
         with tempfile.TemporaryDirectory() as d:
-            desk = D.load(token="", cache_path=os.path.join(d, "missing.json"))
+            desk = D.load(self._write(d, {
+                "overrides": [{"Rule": "spam", "Action": "Hide", "Active": True, "Match name": "Spam"},
+                              {"Rule": "spam", "Action": "Hide", "Active": True, "Match name": "Promo"},
+                              {"Action": "Hide"}],
+                "displays": [{"Display": "Tree"}],
+                "suggestions": [{"Event": "Yes", "Status": "Approved"}, {"Event": "No", "Status": "New"}]}))
+        self.assertEqual(desk["source"], "file")
+        self.assertEqual([r["id"] for r in desk["overrides"]], ["spam", "spam #2", "overrides-3"])
+        self.assertEqual(desk["displays"][0]["id"], "Tree")
+        self.assertEqual([r["Event"] for r in desk["suggestions"]], ["Yes"])
+
+    def test_missing_or_broken_file_is_none(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(D.load(os.path.join(d, "missing.json"))["source"], "none")
+            desk = D.load(self._write(d, "{not json"))
         self.assertEqual(desk["source"], "none")
         self.assertEqual(desk["overrides"], [])
+
+    def test_repo_desk_file_loads(self):
+        desk = D.load()
+        self.assertEqual(desk["source"], "file")
+        for kw in D.display_kwargs(desk):
+            self.assertTrue(kw["name"] and kw["venue"] and kw["start"] <= kw["end"])
 
 
 class OverrideTests(unittest.TestCase):
@@ -126,24 +105,25 @@ class OverrideTests(unittest.TestCase):
         when = datetime.fromisoformat(results[0]["events"][0]["date"]).astimezone(D.EASTERN)
         self.assertEqual((when.date(), when.hour), (date(2026, 12, 10), 20))
 
-    def test_report_writes_counts_and_never_raises(self):
-        fake = FakeNotion({})
-        self.assertEqual(D.report_matches({"a": 3, "b": 0}, client=fake, today=TODAY), 2)
-        self.assertEqual(fake.calls[0][2]["properties"]["Matched"], {"number": 3})
-        broken = mock.Mock(call=mock.Mock(side_effect=RuntimeError("down")))
-        self.assertEqual(D.report_matches({"a": 1}, client=broken), 0)
+    def test_report_prints_each_rule_and_flags_dead_ones(self):
+        desk = _desk(_page("a", Rule="Hide promo"), _page("b", Rule="Old fix"))
+        with mock.patch("builtins.print") as p:
+            self.assertEqual(D.report_matches({"a": 3, "b": 0}, desk), 2)
+        lines = [c.args[0] for c in p.call_args_list]
+        self.assertTrue(any("Old fix: 0 listings" in l and "matched nothing" in l for l in lines))
+        self.assertTrue(any("Hide promo: 3 listings" in l for l in lines))
 
 
 class DisplaysAndSuggestionsTests(unittest.TestCase):
     def test_displays_become_holiday_display_sources(self):
         today = datetime.now(D.EASTERN).date()
         desk = {"displays": [
-            D._row(_page("d1", Display="Tree", Venue="The Met", Active=True, Category="art",
+            (_page("d1", Display="Tree", Venue="The Met", Active=True, Category="art",
                          Opens=(today - timedelta(days=3)).isoformat(), Closes=(today + timedelta(days=30)).isoformat(),
                          Link="https://met.test/tree")),
-            D._row(_page("d2", Display="Off", Venue="The Met", Active=False,
+            (_page("d2", Display="Off", Venue="The Met", Active=False,
                          Opens=today.isoformat(), Closes=today.isoformat())),
-            D._row(_page("d3", Display="No dates", Venue="The Met", Active=True)),
+            (_page("d3", Display="No dates", Venue="The Met", Active=True)),
         ], "suggestions": []}
         out = scrapers._desk_results(desk)
         self.assertEqual(len(out), 1)
@@ -154,10 +134,10 @@ class DisplaysAndSuggestionsTests(unittest.TestCase):
     def test_approved_future_suggestions_listed(self):
         today = datetime.now(D.EASTERN).date()
         desk = {"displays": [], "suggestions": [
-            D._row(_page("s1", Event="Block party", Venue="Fort Greene Park", Starts=(today + timedelta(days=2)).isoformat())),
-            D._row(_page("s2", Event="Talk", Venue="Library", Category="community",
+            (_page("s1", Event="Block party", Venue="Fort Greene Park", Starts=(today + timedelta(days=2)).isoformat())),
+            (_page("s2", Event="Talk", Venue="Library", Category="community",
                          Starts=f"{(today + timedelta(days=1)).isoformat()}T18:30:00.000-05:00")),
-            D._row(_page("s3", Event="Past", Venue="X", Starts=(today - timedelta(days=1)).isoformat())),
+            (_page("s3", Event="Past", Venue="X", Starts=(today - timedelta(days=1)).isoformat())),
         ]}
         (res,) = scrapers._desk_results(desk)
         by = {e["name"]: e for e in res["events"]}

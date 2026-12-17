@@ -40,6 +40,7 @@ PRIVATE_DIRS = ["api"]
 # Root-level files only (a hub's shows.json is not touched).
 PRIVATE_FILES = [
     "events.json",
+    "editor_desk.json",
     "*discovered_sources.json",
     "*eventbrite_organizers.json",
     "*meetup_groups.json",
