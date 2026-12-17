@@ -1,0 +1,6 @@
+{
+ "_help": "Hand fixes applied on every scrape (see editor_desk.py). overrides: {Rule, Action: Hide|Fix|Add note, Active, Match name/Match URL/Match venue, On date, Expires, New name/New URL/New price/New venue/New start, Note}. displays: {Display, Venue, Address, Link, Opens, Closes, Price, Category, Active, Description}. suggestions: {Event, Venue, Address, Link, Starts, Price, Category, Details, Status: Approved}.",
+ "overrides": [],
+ "displays": [],
+ "suggestions": []
+}

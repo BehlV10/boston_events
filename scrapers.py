@@ -24,7 +24,7 @@ from bs4 import BeautifulSoup
 from dateutil.rrule import rrulestr
 from dateutil import parser
 
-import notion_desk
+import editor_desk
 
 
 CACHE_SECONDS = 15 * 60
@@ -17849,13 +17849,13 @@ def _expand_manual_recurring(weeks=8):
 
 
 def _desk_results(desk):
-    """Source results for the Notion desk's Seasonal Displays and approved Event Suggestions."""
+    """Source results for the editor desk's Seasonal Displays and approved Event Suggestions."""
     out = []
-    for kw in notion_desk.display_kwargs(desk):
+    for kw in editor_desk.display_kwargs(desk):
         out.append({"venue": f"Seasonal display: {kw['name']}", "url": kw["url"], "error": None,
-                    "events": notion_desk.display_events(kw)})
+                    "events": editor_desk.display_events(kw)})
     events = []
-    for e in notion_desk.suggestion_events(desk):
+    for e in editor_desk.suggestion_events(desk):
         if is_placeholder_or_closed_event(e["name"]):
             continue
         e["category"] = e.get("category") or infer_category(e["name"], e["venue"])
@@ -19332,9 +19332,9 @@ def _run_pass(name, fn, *args, default=None, **kwargs):
 def _do_scrape_all(force=False):
     HOST_GATE.reset()  # a site that refused us yesterday gets asked again, once
     RUN_FAILURES.clear()
-    # The editor's desk in Notion: overrides, seasonal displays and approved reader suggestions.
-    desk = _run_pass("notion_desk", notion_desk.load) or {"source": "none"}
-    print(f"notion desk: {desk.get('source')} ({len(desk.get('overrides') or [])} overrides, "
+    # The editor's desk (editor_desk.json): overrides, seasonal displays and approved reader suggestions.
+    desk = _run_pass("editor_desk", editor_desk.load) or {"source": "none"}
+    print(f"editor desk: {desk.get('source')} ({len(desk.get('overrides') or [])} overrides, "
           f"{len(desk.get('displays') or [])} displays, {len(desk.get('suggestions') or [])} approved suggestions)")
 
     def _worker(v):
@@ -19346,7 +19346,7 @@ def _do_scrape_all(force=False):
     results.sort(key=lambda r: order.get(r["venue"], 999))
     results.extend(_run_pass("manual_recurring", _expand_manual_recurring, default=[]) or [])
     results.extend(_run_pass("community_events", _load_community_events, default=[]) or [])
-    results.extend(_run_pass("notion_desk_events", _desk_results, desk, default=[]) or [])
+    results.extend(_run_pass("editor_desk_events", _desk_results, desk, default=[]) or [])
     _run_pass("fix_listings", _fix_listings, results)
     _run_pass("use_show_times", _use_show_times, results)
     bs_fill = _run_pass("boston_shows_fill_in", _boston_shows_fill_in, results)
@@ -19359,11 +19359,10 @@ def _do_scrape_all(force=False):
         print(f"moved shows: dropped {moved} listings still on the old date")
     import travel_notes
     _run_pass("travel_notes", travel_notes.refresh)   # rain + weekend T work for the hub pages
-    desk_hits = _run_pass("notion_overrides", notion_desk.apply_overrides, results, desk, default={}) or {}
+    desk_hits = _run_pass("editor_overrides", editor_desk.apply_overrides, results, desk, default={}) or {}
     if desk_hits:
-        print(f"notion desk: {len(desk_hits)} rules, {sum(desk_hits.values())} listings matched")
-        if desk.get("source") == "notion":
-            _run_pass("notion_overrides_report", notion_desk.report_matches, desk_hits)
+        print(f"editor desk: {len(desk_hits)} rules, {sum(desk_hits.values())} listings matched")
+        editor_desk.report_matches(desk_hits, desk)
     with _cache_lock:
         _cache["data"] = results
         _cache["ts"] = time.time()
