@@ -418,6 +418,32 @@ class ScraperAcceptance(unittest.TestCase):
         self.assertTrue(get.call_args_list[0][0][0].endswith("/feed"))
 
 
+
+class AddEventFormAcceptance(unittest.TestCase):
+    """Dec 17, 2026: an organizer's Add Event submission showed on the page, then vanished. The form
+    showed the event in her own browser and said it was live whatever the server answered, so a
+    submission that never reached the site looked added."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(ROOT, "template.py"), encoding="utf-8") as f:
+            src = f.read()
+        start = src.index("communityForm.addEventListener('submit'")
+        cls.handler = src[start:src.index("function showFormStatus", start)]
+
+    def test_success_shown_only_after_the_server_accepts(self):
+        h = self.handler
+        self.assertIn("resp.ok", h)
+        self.assertNotIn("now live in your feed", h)
+        self.assertLess(h.index("await fetch(submitEndpoint"), h.index("injectUserEventIntoDOM(newEvent)"))
+        self.assertLess(h.index("if (!sent)"), h.index("showFormStatus('🎉"))
+        self.assertIn("was not added", h)
+
+    def test_cambridge_dev_lab_meetup_is_a_source(self):
+        import scrapers
+        self.assertIn(("boston-web-dev-class", "tech"), scrapers._load_meetup_groups())
+
+
 class RedditPostAcceptance(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

@@ -18447,6 +18447,41 @@ def render_page(results, weather=None, luckyseat_shows=None):
           if (btnSpinner) btnSpinner.style.display = 'inline';
         }}
 
+        // Send it first and say it's added only once the server accepted it. The form used to
+        // show the event in the visitor's own browser and report success whatever the server
+        // answered, so a submission that never reached the site looked added (Dec 2026).
+        const submitEndpoint = window.EVENT_SUBMISSION_ENDPOINT || {SUBMISSION_ENDPOINT_JS};
+        let sent = !submitEndpoint;
+        let failMsg = '';
+        if (submitEndpoint) {{
+          try {{
+            const resp = await fetch(submitEndpoint, {{
+              method: 'POST',
+              headers: {{ 'Content-Type': 'application/json' }},
+              body: JSON.stringify(newEvent),
+            }});
+            let data = {{}};
+            try {{ data = await resp.json(); }} catch (_) {{}}
+            sent = resp.ok && data.success !== false;
+            if (!sent) failMsg = (data && data.error) || `The server answered ${{resp.status}}.`;
+          }} catch (err) {{
+            console.warn('Event submission failed:', err);
+            failMsg = 'We could not reach the server. Check your connection.';
+          }}
+        }}
+
+        if (!sent) {{
+          showFormStatus(`Your event was not added. ${{failMsg}} Please try again.`, 'error');
+          if (btnSubmitAction) {{
+            btnSubmitAction.disabled = false;
+            const btnText = btnSubmitAction.querySelector('.btn-text');
+            const btnSpinner = btnSubmitAction.querySelector('.btn-spinner');
+            if (btnText) btnText.style.display = 'inline';
+            if (btnSpinner) btnSpinner.style.display = 'none';
+          }}
+          return;
+        }}
+
         try {{
           const stored = JSON.parse(localStorage.getItem('boston_community_events') || '[]');
           stored.push(newEvent);
@@ -18456,20 +18491,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         injectUserEventIntoDOM(newEvent);
         apply();
 
-        const submitEndpoint = window.EVENT_SUBMISSION_ENDPOINT || {SUBMISSION_ENDPOINT_JS};
-        if (submitEndpoint) {{
-          try {{
-            await fetch(submitEndpoint, {{
-              method: 'POST',
-              headers: {{ 'Content-Type': 'application/json' }},
-              body: JSON.stringify(newEvent),
-            }});
-          }} catch (err) {{
-            console.warn('Backend submission failed, kept locally:', err);
-          }}
-        }}
-
-        showFormStatus('🎉 Event successfully added! It is now live in your feed.', 'success');
+        showFormStatus('🎉 Thanks! Your event is in the queue and will be on the site for everyone within about 15 minutes.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();
