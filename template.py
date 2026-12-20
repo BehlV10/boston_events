@@ -1105,6 +1105,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
         <ul>
           <li><a href="things-to-do/">Things to Do in Boston: Visitor's Guide</a></li>
           <li><a href="free-museum-days/">Free Museum Days in Boston</a></li>
+          <li><a href="exhibitions/">Art Exhibitions in Boston: Museums &amp; Galleries</a></li>
           <li><a href="highlights/">Event Highlights: Best Picks Each Day</a></li>
           <li><a href="free-this-weekend/">Free Events This Weekend</a></li>
           <li><a href="cambridge-events-tonight/">Cambridge Events Tonight</a></li>
@@ -6399,7 +6400,8 @@ _MAIN_NAV = (("../", "All Events", None),
 
 
 _NAV_CURRENT_LABELS = {
-    "tech": "Tech", "free": "Free", "free-museum-days": "Free Museum Days", "privacy": "Privacy", "terms": "Terms", "support": "Help",
+    "tech": "Tech", "free": "Free", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions",
+    "privacy": "Privacy", "terms": "Terms", "support": "Help",
 }
 
 
@@ -9642,6 +9644,7 @@ FEATURED_GUIDES = [
     ]),
     ("💛", "Free", "#e3b23c", [("free/", "Free events this week"),
                               ("free-museum-days/", "Free museum days, by who gets in free")]),
+    ("🖼️", "Art", "#f472b6", [("exhibitions/", "Art exhibitions on view: museums, SoWa & Newbury galleries")]),
     ("🎵", "Music & shows", "#a78bfa", [
         ("music/", "Live music & concerts"),
         ("theater/", "Theater, Broadway tours & musicals"),

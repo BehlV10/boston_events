@@ -1,0 +1,408 @@
+{
+ "_doc": "Venues read for /exhibitions/ (exhibitions.py). kind: museum | gallery. hours: OSM-style ('Tu-Sa 10:00-18:00; Th 10:00-20:00'); galleries without hours show 'usually Tue-Sat'. admission: shown on the card. shows: hand-kept listings for museums whose pages can't be read; they drop off after their end date. strip: a regex taken off the venue's titles. only_nyc: a gallery in several cities whose cards name the city; keep only New York ones. skip: a regex for cards to leave out. mode: \"text\" for a small gallery that prints its show on the page with no link to a show page; title_after: its title comes after the dates.",
+ "venues": [
+  {
+   "name": "Museum of Fine Arts, Boston",
+   "kind": "museum",
+   "page": "https://www.mfa.org/exhibitions",
+   "address": "465 Huntington Ave, Boston, MA 02115",
+   "hood": "Fenway"
+  },
+  {
+   "name": "ICA Boston",
+   "kind": "museum",
+   "page": "https://www.icaboston.org/exhibitions/",
+   "address": "25 Harbor Shore Dr, Boston, MA 02210",
+   "hood": "Seaport"
+  },
+  {
+   "name": "Isabella Stewart Gardner Museum",
+   "kind": "museum",
+   "page": "https://www.gardnermuseum.org/experience/exhibitions",
+   "address": "25 Evans Way, Boston, MA 02115",
+   "hood": "Fenway"
+  },
+  {
+   "name": "Harvard Art Museums",
+   "kind": "museum",
+   "page": "https://harvardartmuseums.org/visit/exhibitions",
+   "address": "32 Quincy St, Cambridge, MA 02138",
+   "hood": "Harvard Square"
+  },
+  {
+   "name": "MIT List Visual Arts Center",
+   "kind": "museum",
+   "page": "https://listart.mit.edu/exhibitions",
+   "address": "20 Ames St, Cambridge, MA 02142",
+   "hood": "Kendall Square",
+   "free": true
+  },
+  {
+   "name": "MassArt Art Museum",
+   "kind": "museum",
+   "page": "https://maam.massart.edu/exhibitions",
+   "address": "621 Huntington Ave, Boston, MA 02115",
+   "hood": "Fenway",
+   "free": true
+  },
+  {
+   "name": "Tufts University Art Galleries",
+   "kind": "museum",
+   "page": "https://artgalleries.tufts.edu/exhibitions",
+   "free": true
+  },
+  {
+   "name": "Boston University Art Galleries",
+   "kind": "museum",
+   "page": "https://www.bu.edu/art/",
+   "address": "808 Commonwealth Ave, Boston, MA 02215",
+   "hood": "Allston",
+   "free": true,
+   "link": "^/cfa/featured-work/[^/]+/?$"
+  },
+  {
+   "name": "Northeastern Gallery 360",
+   "kind": "museum",
+   "page": "https://camd.northeastern.edu/gallery-360/",
+   "address": "360 Huntington Ave, Boston, MA 02115",
+   "hood": "Fenway",
+   "free": true,
+   "link": "^/featured-work/[^/]+/?$",
+   "strip": ":?\\s*(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day$"
+  },
+  {
+   "name": "Carpenter Center for the Visual Arts",
+   "kind": "museum",
+   "page": "https://carpenter.center/",
+   "address": "24 Quincy St, Cambridge, MA 02138",
+   "hood": "Harvard Square",
+   "free": true,
+   "strip": "\\s+will be$"
+  },
+  {
+   "name": "Harvard Graduate School of Design",
+   "kind": "museum",
+   "page": "https://www.gsd.harvard.edu/exhibitions/",
+   "address": "48 Quincy St, Cambridge, MA 02138",
+   "hood": "Harvard Square",
+   "free": true
+  },
+  {
+   "name": "Harvard Library",
+   "kind": "museum",
+   "page": "https://library.harvard.edu/visit/exhibitions",
+   "address": "Harvard Yard, Cambridge, MA 02138",
+   "hood": "Harvard Square",
+   "free": true,
+   "link": "/exhibits/[^/?#]*[a-z0-9]/?$",
+   "skip": "\\bVirtual:"
+  },
+  {
+   "name": "McMullen Museum of Art",
+   "kind": "museum",
+   "page": "https://mcmullenmuseum.bc.edu/exhibitions",
+   "address": "2101 Commonwealth Ave, Brighton, MA 02135",
+   "hood": "Brighton",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Rose Art Museum",
+   "kind": "museum",
+   "page": "https://www.brandeis.edu/rose/exhibitions/",
+   "address": "415 South St, Waltham, MA 02453",
+   "hood": "Waltham",
+   "free": true
+  },
+  {
+   "name": "Peabody Essex Museum",
+   "kind": "museum",
+   "page": "https://www.pem.org/exhibitions",
+   "address": "161 Essex St, Salem, MA 01970",
+   "hood": "Salem"
+  },
+  {
+   "name": "Somerville Museum",
+   "kind": "museum",
+   "page": "https://somervillemuseum.org/exhibitions",
+   "address": "1 Westwood Rd, Somerville, MA 02143",
+   "hood": "Somerville",
+   "mode": "text"
+  },
+  {
+   "name": "Fort Point Arts Community",
+   "kind": "gallery",
+   "page": "https://fortpointarts.org/exhibitions/",
+   "hood": "Fort Point",
+   "free": true,
+   "mode": "text",
+   "strip": "\\s*FPAC Art Space.*$"
+  },
+  {
+   "name": "Piano Craft Gallery",
+   "kind": "gallery",
+   "page": "https://www.pianocraftgallery.com/",
+   "address": "793 Tremont St, Boston, MA 02118",
+   "hood": "South End",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Kingston Gallery",
+   "kind": "gallery",
+   "page": "https://kingstongallery.com/",
+   "address": "450 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text",
+   "title_after": true
+  },
+  {
+   "name": "Galatea Fine Art",
+   "kind": "gallery",
+   "page": "https://galateafineart.com/",
+   "address": "460 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text",
+   "title_after": true
+  },
+  {
+   "name": "Bromfield Gallery",
+   "kind": "gallery",
+   "page": "https://bromfieldgallery.com/current-exhibitions",
+   "address": "450 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text",
+   "title_after": true
+  },
+  {
+   "name": "Boston Sculptors Gallery",
+   "kind": "gallery",
+   "page": "https://www.bostonsculptors.com/",
+   "address": "486 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text",
+   "title_after": true
+  },
+  {
+   "name": "Alpha Gallery",
+   "kind": "gallery",
+   "page": "https://www.alphagallery.com/",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Chase Young Gallery",
+   "kind": "gallery",
+   "page": "https://www.chaseyounggallery.com/",
+   "address": "450 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "MassArt x SoWa",
+   "kind": "gallery",
+   "page": "https://sowa.massart.edu/",
+   "address": "460 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "LaMontagne Gallery",
+   "kind": "gallery",
+   "page": "https://www.lamontagnegallery.com/",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Anderson Yezerski Gallery",
+   "kind": "gallery",
+   "page": "https://andersonyezerski.com/",
+   "address": "460 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "LaiSun Keane",
+   "kind": "gallery",
+   "page": "https://www.laisunkeane.com/exhibitions/",
+   "address": "460 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Lanoue Gallery",
+   "kind": "gallery",
+   "page": "https://www.lanouefineart.com/exhibitions",
+   "address": "450 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true
+  },
+  {
+   "name": "Claire Carino Contemporary",
+   "kind": "gallery",
+   "page": "https://www.clairecarino.com/exhibitions",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Abakus Projects",
+   "kind": "gallery",
+   "page": "https://www.abakusprojects.com/exhibitions",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "M Fine Arts Galerie",
+   "kind": "gallery",
+   "page": "https://www.mfinearts.com/exhibitions",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Gurari Collections",
+   "kind": "gallery",
+   "page": "https://www.gurari.com/future-exhibitions",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Ellen Miller Gallery",
+   "kind": "gallery",
+   "page": "https://www.ellenmillergallery.com/",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "New England Art Center",
+   "kind": "gallery",
+   "page": "https://newenglandartcenter.com/",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Gallery Kayafas",
+   "kind": "gallery",
+   "page": "https://www.gallerykayafas.com/",
+   "address": "450 Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Gallery NAGA",
+   "kind": "gallery",
+   "page": "https://www.gallerynaga.com/exhibitions",
+   "address": "67 Newbury St, Boston, MA 02116",
+   "hood": "Newbury Street",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Vose Galleries",
+   "kind": "gallery",
+   "page": "https://www.vosegalleries.com/exhibitions",
+   "address": "238 Newbury St, Boston, MA 02116",
+   "hood": "Newbury Street",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Krakow Witkin Gallery",
+   "kind": "gallery",
+   "page": "https://www.krakowwitkingallery.com/exhibitions",
+   "address": "10 Newbury St, Boston, MA 02116",
+   "hood": "Newbury Street",
+   "free": true
+  },
+  {
+   "name": "Copley Society of Art",
+   "kind": "gallery",
+   "page": "https://www.copleysociety.org/exhibitions",
+   "address": "158 Newbury St, Boston, MA 02116",
+   "hood": "Newbury Street",
+   "free": true
+  },
+  {
+   "name": "Guild of Boston Artists",
+   "kind": "gallery",
+   "page": "https://www.guildofbostonartists.org/",
+   "address": "162 Newbury St, Boston, MA 02116",
+   "hood": "Newbury Street",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Pucker Gallery",
+   "kind": "gallery",
+   "page": "https://www.puckergallery.com/exhibitions",
+   "hood": "Newbury Street",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "International Poster Gallery",
+   "kind": "gallery",
+   "page": "https://www.internationalposter.com/exhibitions/",
+   "address": "205 Newbury St, Boston, MA 02116",
+   "hood": "Newbury Street",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Galerie d'Orsay",
+   "kind": "gallery",
+   "page": "https://www.galerie-dorsay.com/exhibitions",
+   "address": "33 Newbury St, Boston, MA 02116",
+   "hood": "Newbury Street",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Arden Gallery",
+   "kind": "gallery",
+   "page": "https://www.ardengallery.com/upcoming-exhibitions",
+   "hood": "Newbury Street",
+   "free": true,
+   "mode": "text"
+  },
+  {
+   "name": "Praise Shadows Art Gallery",
+   "kind": "gallery",
+   "page": "https://www.praiseshadows.com/exhibitions",
+   "hood": "Brookline",
+   "free": true
+  },
+  {
+   "name": "Beth Urdang Gallery",
+   "kind": "gallery",
+   "page": "https://www.bethurdanggallery.com/",
+   "free": true
+  },
+  {
+   "name": "Gallery 263",
+   "kind": "gallery",
+   "page": "https://gallery263.org/exhibitions",
+   "address": "263 Pearl St, Cambridge, MA 02139",
+   "hood": "Cambridgeport",
+   "free": true
+  }
+ ],
+ "shows": [],
+ "shows_checked": "2026-12-20",
+ "hours_checked": "2026-12-20"
+}

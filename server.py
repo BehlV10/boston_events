@@ -345,6 +345,15 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write free museum days page: {e}")
 
+        # /exhibitions/: museum and gallery shows read from each venue's own page (exhibitions.py)
+        try:
+            import exhibitions_page
+            from template import group_by_date
+            ex_dated, _, _ = group_by_date(copy.deepcopy(venues or []))
+            exhibitions_page.write(base_dir, site_url, ex_dated)
+        except Exception as e:
+            print(f"Warning: failed to write exhibitions page: {e}")
+
         # /highlights/ plus redirects from the old /weekend(-guide)/ and /weekday(s)(-guide)/ URLs
         try:
             from roundup_guide import write_roundup_guides
@@ -413,6 +422,7 @@ def write_sitemap(path, site_url=None):
     rows += [(f"{base}/{p}", today) for p in roundup_guide_paths()]
     rows += [(f"{base}/{p}", today) for p in guide_paths()]
     rows.append((f"{base}/free-museum-days/", today))
+    rows.append((f"{base}/exhibitions/", today))
     from policy_pages import PAGES as policy_paths
     rows += [(f"{base}/{p}/", today) for p in policy_paths]
     for slug in HUBS:
