@@ -7,6 +7,7 @@
 - Saved category preferences & honest free badges in template.py
 """
 import os
+import re
 import unittest
 from datetime import datetime, timedelta
 from unittest import mock
@@ -130,6 +131,18 @@ class ScrapeWorkflowTest(unittest.TestCase):
         for slug in ("goth/", "lgbtq/", "jazz/", "film/", "theater/", "dance/", "book/",
                      "classical/", "metal/", "crafts/", "karaoke/", "fitness/", "latin/"):
             self.assertIn(slug, src)
+
+    def test_commit_step_stages_only_paths_that_exist(self):
+        """Dec 17-20, 2026: event-highlights/ was retired but stayed in the commit step's git add
+        list, so git add failed ("pathspec did not match") and no build was saved or deployed."""
+        root = os.path.dirname(os.path.dirname(__file__))
+        src = open(os.path.join(root, ".github", "workflows", "scrape.yml"), encoding="utf-8").read()
+        loop = re.search(r"for p in (.+?); do", src)
+        self.assertIsNotNone(loop, "the commit step should filter its path list before git add")
+        self.assertIn('git ls-files --error-unmatch "$p"', src)
+        dirs = [p for p in loop.group(1).split() if p.endswith("/")]
+        missing = [d for d in dirs if not os.path.isdir(os.path.join(root, d))]
+        self.assertEqual(missing, [], "folders listed for git add that no longer exist; drop them from scrape.yml")
 
 
 if __name__ == "__main__":
