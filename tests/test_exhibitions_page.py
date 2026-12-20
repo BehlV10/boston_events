@@ -1,0 +1,216 @@
+"""/exhibitions/: museum and gallery shows read from each venue's own page (exhibitions.py, shared with nyc_events)."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import date, datetime, timezone
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from bs4 import BeautifulSoup  # noqa: E402
+
+import exhibitions as ex  # noqa: E402
+
+TODAY = date(2026, 12, 20)
+
+
+class ParseRunTests(unittest.TestCase):
+    CASES = {
+        "Oct 4, 2026 – Jan 31, 2027": (date(2026, 10, 4), date(2027, 1, 31)),
+        "12 November – 16 January 2027": (date(2026, 11, 12), date(2027, 1, 16)),
+        "October 4–31, 2026": (date(2026, 10, 4), date(2026, 10, 31)),
+        "8 Nov - 20 Dec 2026": (date(2026, 11, 8), date(2026, 12, 20)),
+        "Thursday, November 12 – Saturday, January 16, 2027": (date(2026, 11, 12), date(2027, 1, 16)),
+        "11.12.26 – 01.16.27": (date(2026, 11, 12), date(2027, 1, 16)),
+        "November 12, 2026 to February 22, 2027": (date(2026, 11, 12), date(2027, 2, 22)),
+        "Through January 24": (None, date(2027, 1, 24)),
+        "Extended through January 30, 2027 Friends November 14, 2026 – January 30, 2027": (date(2026, 11, 14), date(2027, 1, 30)),
+        "Opens March 12, 2027": (date(2027, 3, 12), None),
+        "Jul 31, 2026–Summer 2027": (date(2026, 7, 31), date(2027, 8, 31)),
+        "Through February 2027": (None, None),  # no day: never read the "20" of 2027 as one
+        "Ongoing": (None, None),
+    }
+
+    def test_cases(self):
+        for text, want in self.CASES.items():
+            with self.subTest(text=text):
+                self.assertEqual(ex.parse_run(text, TODAY), want)
+
+
+class ExtractTests(unittest.TestCase):
+    PAGE = """<html><body><header><nav><a href="/exhibitions/nav">Nav Through Jan 1, 2027</a></nav></header>
+      <article><a href="/exhibitions/palace"><header class="thumb_header"><h1>Palace of Desire</h1>
+        <h2><span>Ground Floor</span> <time>Through February 20, 2027</time></h2></header>
+        <img src="/img/palace.jpg"></a></article>
+      <article><a href="/exhibitions/wade"><h3>WADE GUYTON</h3><h4>Sculpture</h4><p>through January 23, 2027</p>
+        <p>450 Harrison Ave Boston</p></a></article>
+      <article><a href="/exhibitions/la"><h3>Her Trail</h3><p>through January 30, 2027</p><p>Santa Monica Boulevard Los Angeles</p></a></article>
+      <article><a href="/exhibitions/old"><h3>Old Show</h3><p>March 1 – April 2, 2026</p></a></article>
+      <article><a href="/exhibitions/next"><h3>Next Show</h3><p>January 8 – February 13, 2027</p></a></article>
+      <article><a href="/exhibitions/far"><h3>Far Show</h3><p>May 8 – June 19, 2027</p></a></article>
+      <article><a href="https://othermuseum.org/exhibitions/x"><h3>Elsewhere</h3><p>Through March 1, 2027</p></a></article>
+      <article><a href="/exhibitions/dated"><h3>Nora Kapfer</h3><h4>January 7</h4><p>January 7 – February 6, 2027</p></a></article>
+    </body></html>"""
+
+    def setUp(self):
+        self.cards = ex.extract(BeautifulSoup(self.PAGE, "html.parser"), "https://g.example/exhibitions", today=TODAY)
+        self.by_url = {c["url"].rsplit("/", 1)[1]: c for c in self.cards}
+
+    def test_cards_in_headers_are_read_and_nav_is_not(self):
+        self.assertIn("palace", self.by_url)
+        self.assertNotIn("nav", self.by_url)
+        self.assertEqual(self.by_url["palace"]["title"], "Palace of Desire")
+        self.assertEqual(self.by_url["palace"]["end"], "2027-02-20")
+        self.assertEqual(self.by_url["palace"]["image"], "https://g.example/img/palace.jpg")
+
+    def test_two_headings_make_artist_and_title(self):
+        self.assertEqual(self.by_url["wade"]["title"], "WADE GUYTON: Sculpture")
+
+    def test_a_date_heading_is_not_part_of_the_title(self):
+        self.assertEqual(self.by_url["dated"]["title"], "Nora Kapfer")
+
+    def test_links_to_other_sites_are_skipped(self):
+        self.assertNotIn("x", self.by_url)
+
+    def test_keep(self):
+        kept = {k for k, c in self.by_url.items() if ex.keep(c, TODAY)}
+        self.assertEqual(kept, {"palace", "wade", "la", "next", "dated"})
+
+    def test_archive_dates_are_not_read_as_this_year(self):
+        old = {"url": "https://g.example/uta-barth", "start": "2027-01-21", "end": "2027-02-28",
+               "text": "Uta Barth January 21 - February 28, 1995"}
+        self.assertEqual(ex.parse_run(old["text"], TODAY), (date(1995, 1, 21), date(1995, 2, 28)))
+        self.assertFalse(ex.keep(old, TODAY))  # an older snapshot read it as 2027
+        yearless = {"url": "https://g.example/erika-somogyi-verdant-dream-2025", "start": "2026-11-01",
+                    "end": "2026-12-20", "text": "Verdant Dream November 1 - December 20"}
+        self.assertFalse(ex.keep(yearless, TODAY))
+
+    def test_only_nyc_and_skip(self):
+        venue = {"name": "G", "only_nyc": True}
+        self.assertTrue(ex.in_town({"text": "Eunnam Hong Nov 11, 2026 – Jan 9, 2027 Boston"}, venue))
+        self.assertFalse(ex.in_town({"text": "Shota Nakamura Oct 30, 2026 – Jan 9, 2027 Brussels"}, venue))
+        self.assertFalse(ex.in_town({"text": "Wilfrid Almendra December 11, 2026 Saint-Étienne"}, venue))
+        self.assertFalse(ex.in_town({"text": "Touring Exhibitions Nov. 28, 2026"}, {"skip": "Touring"}))
+
+    def test_shows_in_other_cities_are_dropped(self):
+        venue = {"name": "G", "address": "450 Harrison Ave, Boston, MA 02118"}
+        self.assertFalse(ex.in_town(self.by_url["la"], venue))
+        self.assertTrue(ex.in_town(self.by_url["wade"], venue))
+        self.assertTrue(ex.in_town(self.by_url["palace"], venue))
+        self.assertFalse(ex.in_town({"text": "Pedro Reyes MoMA PS1, New York, USA"}, venue))
+        self.assertFalse(ex.in_town({"text": "Her Trail through January 30, 2027 Chelsea, NY"}, venue))
+
+
+class HoursTests(unittest.TestCase):
+    def test_parse_and_text(self):
+        spec = "Mo,Tu,Th,Su 10:00-17:00; Fr,Sa 10:00-21:00"
+        h = ex.parse_hours(spec)
+        self.assertEqual(h[0], [(600, 1020)])
+        self.assertEqual(h[4], [(600, 1260)])
+        self.assertNotIn(2, h)
+        self.assertEqual(ex.hours_text(spec), "Mon–Tue, Thu, Sun 10am–5pm · Fri–Sat 10am–9pm")
+        self.assertEqual(ex.hours_text(ex.TYPICAL_GALLERY_HOURS), "Tue–Sat 10am–6pm")
+
+
+class CollectAndEventsTests(unittest.TestCase):
+    def setUp(self):
+        self.venues = {"venues": [
+            {"name": "Gallery A", "kind": "gallery", "page": "https://a.example/exhibitions", "hood": "SoWa",
+             "address": "450 Harrison Ave, Boston, MA 02118", "free": True},
+            {"name": "Big Museum", "kind": "museum", "page": "https://m.example/ex", "manual": True,
+             "hours": "Mo-Su 10:00-17:00", "hood": "Upper East Side"},
+        ], "shows": [
+            {"venue": "Big Museum", "title": "Old Masters", "url": "https://m.example/ex/old", "start": None, "end": "2027-02-01"},
+            {"venue": "Big Museum", "title": "Closed Show", "url": "https://m.example/ex/c", "start": None, "end": "2026-12-01"},
+        ]}
+        self.snap = {"venues": {"Gallery A": {"shows": [
+            {"title": "Jane Doe: Paintings", "url": "https://a.example/exhibitions/jane", "start": "2027-01-08", "end": "2027-02-13"},
+            {"title": "Jane Doe: Paintings", "url": "https://a.example/exhibitions/jane-2", "start": "2027-01-08", "end": "2027-02-13"},
+        ]}}}
+
+    def test_collect_merges_dedupes_and_drops_closed(self):
+        shows = ex.collect(self.snap, self.venues, TODAY)
+        self.assertEqual([s["title"] for s in shows], ["Jane Doe: Paintings", "Old Masters"])
+        self.assertEqual(shows[0]["hood"], "SoWa")
+        self.assertTrue(shows[0]["free"])
+        self.assertEqual(shows[1]["hours"], "Mo-Su 10:00-17:00")
+
+    def test_openings_attach_to_their_show(self):
+        shows = ex.collect(self.snap, self.venues, TODAY)
+        t = datetime(2027, 1, 8, 18, 0)
+        dated = [(date(2027, 1, 8), [
+            {"name": "Opening reception", "venue": "Gallery A", "url": "https://a.example/o", "_time": t},
+            {"name": "Trivia night", "venue": "Gallery A", "url": "https://a.example/t", "_time": t},
+        ]), (date(2027, 1, 10), [{"name": "Curator tour: Old Masters", "venue": "The Big Museum", "_time": t}])]
+        ex.attach_events(shows, dated, TODAY)
+        jane, old = shows
+        self.assertEqual([e["name"] for e in jane["events"]], ["Opening reception"])
+        self.assertEqual(jane["events"][0]["when"], "Fri, Jan 8, 6pm")
+        self.assertEqual([e["name"] for e in old["events"]], ["Curator tour: Old Masters"])
+
+    def test_status_and_run_text(self):
+        self.assertEqual(ex.status({"start": "2027-01-08", "end": "2027-02-13"}, TODAY), ("soon", "Opens Jan 8"))
+        self.assertEqual(ex.status({"start": None, "end": "2026-12-23"}, TODAY), ("closing", "Closes in 3 days"))
+        self.assertEqual(ex.status({"start": "2026-12-18", "end": "2027-06-06"}, TODAY), ("new", "Just opened"))
+        self.assertEqual(ex.run_text({"start": "2026-10-04", "end": "2027-01-31"}), "Oct 4, 2026 – Jan 31, 2027")
+        self.assertEqual(ex.run_text({"start": None, "end": "2027-02-28", "end_label": "February 2027"}), "Through February 2027")
+
+    def test_refresh_keeps_last_good_list_when_a_page_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            snap_path, venues_path = os.path.join(d, "snap.json"), os.path.join(d, "venues.json")
+            with open(venues_path, "w") as f:
+                json.dump(self.venues, f)
+            with open(snap_path, "w") as f:
+                json.dump({"fetched_at": "2026-12-01T00:00:00+00:00", "venues": self.snap["venues"]}, f)
+
+            def boom(url):
+                raise OSError("403")
+
+            now = datetime(2026, 12, 20, 15, tzinfo=timezone.utc)
+            snap = ex.refresh(snap_path, venues_path, now=now, fetch=boom)
+            self.assertEqual(len(snap["venues"]["Gallery A"]["shows"]), 2)
+            self.assertIn("Gallery A", snap["errors"])
+            # fresh enough: not read again
+            self.assertEqual(ex.refresh(snap_path, venues_path, now=now, fetch=boom)["fetched_at"], snap["fetched_at"])
+
+    def test_page_renders(self):
+        shows = ex.collect(self.snap, self.venues, TODAY)
+        html = ex.body_html(shows, TODAY)
+        self.assertIn("Jane Doe: Paintings", html)
+        self.assertIn('data-kind="gallery"', html)
+        self.assertIn("Usually Tue–Sat 10am–6pm", html)
+        self.assertIn('"@type": "ExhibitionEvent"', ex.json_ld(shows, "https://x.example"))
+
+
+class TextModeTests(unittest.TestCase):
+    def test_small_gallery_page(self):
+        page = """<html><body><h2>Current Exhibition</h2><p>December 3-27, 2026</p>
+          <p>Opening Reception: Friday, December 4, 5-8pm</p><p>Mira Cantor</p>
+          <p>We will be closed December 24 - January 1, 2027</p></body></html>"""
+        shows = ex.extract_text(BeautifulSoup(page, "html.parser"), "https://k.example/", TODAY, title_after=True)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in shows], [("Mira Cantor", "2026-12-03", "2026-12-27")])
+
+    def test_title_on_the_same_line(self):
+        page = "<html><body><p>Todd Pavlisko | November 6, 2026 - January 19, 2027</p></body></html>"
+        shows = ex.extract_text(BeautifulSoup(page, "html.parser"), "https://l.example/", TODAY)
+        self.assertEqual(shows[0]["title"], "Todd Pavlisko")
+
+
+class VenueFileTests(unittest.TestCase):
+    def test_venue_file_is_consistent(self):
+        data = ex.load_venues()
+        names = [v["name"] for v in data["venues"]]
+        self.assertEqual(len(names), len(set(names)), "duplicate venue names")
+        for v in data["venues"]:
+            self.assertIn(v["kind"], ("museum", "gallery"), v["name"])
+            self.assertTrue(v["page"].startswith("https://"), v["name"])
+            if v.get("hours"):
+                self.assertTrue(ex.parse_hours(v["hours"]), v["name"])
+        for s in data["shows"]:
+            self.assertIn(s["venue"], names)
+            self.assertTrue(s.get("end"), s["title"])
+
+
+if __name__ == "__main__":
+    unittest.main()
