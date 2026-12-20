@@ -68,6 +68,8 @@ jobs:
         run: |
           if [ "$REUSE" = "true" ] && [ -s events.json ] && [ $(wc -c < events.json) -gt 100000 ]; then
             echo "Fast deploy: reusing existing events.json ($(wc -c < events.json) bytes)"
+            # Pick up community events approved since the last scrape (a merged submission PR).
+            python scripts/add_community_event.py --refresh-json
           else
             python server.py export events.json
           fi

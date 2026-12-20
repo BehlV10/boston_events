@@ -18482,16 +18482,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
           return;
         }}
 
-        try {{
-          const stored = JSON.parse(localStorage.getItem('boston_community_events') || '[]');
-          stored.push(newEvent);
-          localStorage.setItem('boston_community_events', JSON.stringify(stored.slice(-20)));
-        }} catch (_) {{}}
-
-        injectUserEventIntoDOM(newEvent);
-        apply();
-
-        showFormStatus('🎉 Thanks! Your event is in the queue and will be on the site for everyone within about 15 minutes.', 'success');
+        // Submissions are checked by hand before they're published, so the event isn't shown here yet.
+        showFormStatus('🎉 Thanks! We got your event. We check each one by hand, and it will be on the site once it’s approved, usually within a day.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();

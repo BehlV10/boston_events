@@ -114,5 +114,62 @@ class PageTest(unittest.TestCase):
         self.assertNotIn(":00-04:00`", html)
 
 
+
+class ReviewedSubmissionTest(unittest.TestCase):
+    """Dec 20, 2026: submissions are checked by hand. A submission opens a pull request and goes live
+    only when it's merged; then it's kept with the other listings until its date passes."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.community = os.path.join(self.tmp, "community_events.json")
+        with open(self.community, "w") as f:
+            json.dump([], f)
+
+    def test_for_review_saves_event_and_writes_pr_files(self):
+        when = _future(5).strftime("%Y-%m-%d") + "T17:30:00"
+        out = os.path.join(self.tmp, "review")
+        with mock.patch.object(ace, "COMMUNITY_FILE", self.community), \
+                mock.patch.object(ace, "rebuild") as rebuild:
+            ace.prepare_review({"name": "Free Coding Meetup", "venue": "Cambridge Public Library",
+                                "date": when, "url": "https://example.org/events", "price": "Free"}, out)
+        rebuild.assert_not_called()   # nothing is published before review
+        with open(self.community) as f:
+            saved = json.load(f)
+        self.assertEqual([e["name"] for e in saved], ["Free Coding Meetup"])
+        branch = open(os.path.join(out, "branch.txt")).read().strip()
+        self.assertTrue(branch.startswith("event-submission/"))
+        self.assertRegex(branch, r"^[A-Za-z0-9/_.-]+$")
+        body = open(os.path.join(out, "body.md")).read()
+        self.assertIn("Cambridge Public Library", body)
+        self.assertIn("To approve", body)
+        self.assertIn("5:30 PM", body)
+
+    def test_refresh_json_puts_approved_events_into_events_json(self):
+        events_json = os.path.join(self.tmp, "events.json")
+        with open(events_json, "w") as f:
+            json.dump({"generated_at": "x", "venues": [
+                {"venue": "Somewhere", "events": [{"name": "Scraped"}]},
+                {"venue": "Community Submissions", "events": [{"name": "Old"}]}]}, f)
+        with open(self.community, "w") as f:
+            json.dump([{"name": "Approved Meetup", "venue": "Library", "date": _future(3).isoformat()}], f)
+        with mock.patch.object(ace, "BASE_DIR", self.tmp), \
+                mock.patch.object(scrapers, "__file__", os.path.join(self.tmp, "scrapers.py")):
+            ace.refresh_events_json()
+        with open(events_json) as f:
+            data = json.load(f)
+        names = {v["venue"]: [e["name"] for e in v["events"]] for v in data["venues"]}
+        self.assertEqual(names["Somewhere"], ["Scraped"])
+        self.assertEqual(names["Community Submissions"], ["Approved Meetup"])
+        self.assertEqual(data["generated_at"], "x")
+
+    def test_workflows_review_before_publishing(self):
+        with open(os.path.join(ROOT, ".github", "workflows", "community-event.yml"), encoding="utf-8") as f:
+            wf = f.read()
+        self.assertIn("--for-review", wf)
+        self.assertIn("gh pr create", wf)
+        self.assertNotIn("git add community_events.json suggested_venues.json events.json", wf)
+        with open(os.path.join(ROOT, ".github", "workflows", "scrape.yml"), encoding="utf-8") as f:
+            self.assertIn("add_community_event.py --refresh-json", f.read())
+
 if __name__ == "__main__":
     unittest.main()

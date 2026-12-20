@@ -160,35 +160,44 @@ def add_event(raw_event: dict, rebuild_site: bool = True) -> dict:
     return event
 
 
-def rebuild():
-    """Trigger site re-render with the newly added event."""
-    sys.path.insert(0, BASE_DIR)
-    from template import render_page
+def refresh_events_json():
+    """Put community_events.json's events into events.json's "Community Submissions" group.
 
+    The deploy that follows a merged submission reuses events.json instead of scraping again, so
+    without this an approved event would wait for the next full scrape. Returns the venue list, or
+    None when there is no events.json."""
+    sys.path.insert(0, BASE_DIR)
     events_json_path = os.path.join(BASE_DIR, "events.json")
     if not os.path.exists(events_json_path):
-        print(f"Warning: {events_json_path} not found, skipping HTML render")
-        return
+        print(f"Warning: {events_json_path} not found, skipping")
+        return None
 
     with open(events_json_path) as f:
         data = json.load(f)
 
     venues = data.get("venues") or []
 
-    # Import community events loader
     from scrapers import _load_community_events
     comm_venue = _load_community_events()
 
-    # Merge or replace existing Community Submissions
     filtered_venues = [v for v in venues if v.get("venue") != "Community Submissions"]
     if comm_venue:
         filtered_venues.extend(comm_venue)
 
     data["venues"] = filtered_venues
-
-    # Save updated events.json
     with open(events_json_path, "w") as f:
         json.dump(data, f, separators=(",", ":"))
+    n = sum(len(v.get("events") or []) for v in comm_venue or [])
+    print(f"events.json: {n} community events")
+    return filtered_venues
+
+
+def rebuild():
+    """Trigger site re-render with the newly added event."""
+    filtered_venues = refresh_events_json()
+    if filtered_venues is None:
+        return
+    from template import render_page
 
     # Render HTML
     html = render_page(filtered_venues)
@@ -200,11 +209,59 @@ def rebuild():
     print(f"Re-rendered index.html & events.html ({len(html):,} bytes)")
 
 
+def prepare_review(raw_event: dict, out_dir: str) -> dict:
+    """Add a submission to community_events.json without publishing it, and write what the review
+    pull request needs to out_dir: branch.txt, title.txt and body.md. Nothing goes live until that
+    pull request is merged (Dec 2026: submissions are checked by hand before they're shown)."""
+    event = add_event(raw_event, rebuild_site=False)
+    os.makedirs(out_dir, exist_ok=True)
+    day = event["date"][:10]
+    try:
+        when = datetime.fromisoformat(event["date"]).astimezone(EASTERN)
+        when_txt = when.strftime("%a %b %-d, %Y") + ("" if len(event["date"]) <= 10 else when.strftime(", %-I:%M %p"))
+    except ValueError:
+        when_txt = day
+    slug = re.sub(r"[^a-z0-9]+", "-", event["name"].lower()).strip("-")[:40] or "event"
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    title = f"Event submission: {event['name'][:80]} ({day})"
+
+    def cell(v):
+        return str(v or "").replace("|", "/").replace("\n", " ") or "(none)"
+
+    rows = [("Event", event["name"]), ("When", when_txt), ("Venue", event["venue"]),
+            ("Address", event.get("address")), ("City", event.get("city")), ("Category", event["category"]),
+            ("Price", event.get("price")), ("Link", event.get("url")), ("Website", event.get("website")),
+            ("Description", event.get("description"))]
+    body = "\n".join([
+        "Someone submitted this event through the site's Add Event form. It isn't on the site yet.",
+        "",
+        "| | |", "|---|---|",
+        *[f"| {k} | {cell(v)} |" for k, v in rows],
+        "",
+        "**To approve:** check the details and the link, edit `community_events.json` in this pull request if anything "
+        "needs fixing, then merge. The site republishes with the event a few minutes later, and it stays listed "
+        "until its date has passed.",
+        "",
+        "**To reject:** close this pull request. Nothing is published.",
+    ])
+    for name, text in (("branch.txt", f"event-submission/{stamp}-{slug}"), ("title.txt", title), ("body.md", body)):
+        with open(os.path.join(out_dir, name), "w") as f:
+            f.write(text + "\n")
+    return event
+
+
 if __name__ == "__main__":
     if len(sys.argv) > 1:
         arg = sys.argv[1]
         if arg == "--rebuild":
             rebuild()
+            sys.exit(0)
+        if arg == "--refresh-json":
+            refresh_events_json()
+            sys.exit(0)
+        if arg == "--for-review":
+            # --for-review OUT_DIR PAYLOAD: save the event for a review pull request, publish nothing
+            prepare_review(json.loads(sys.argv[3]), sys.argv[2])
             sys.exit(0)
         try:
             payload = json.loads(arg)
