@@ -2,6 +2,7 @@
 """Submit updated URLs to IndexNow (Bing, Yandex, Seznam, Naver) for instant crawl/index."""
 
 import json
+import os
 import sys
 import requests
 
@@ -26,13 +27,32 @@ URLS = [
 ]
 
 
-def ping_indexnow():
-    payload = {
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MAX_URLS = 10000  # IndexNow's limit for one request
+
+
+def new_event_urls(limit):
+    """Event pages that weren't in the live sitemap before this deploy (event_pages writes the list
+    during the build), so search engines hear about new events within hours."""
+    try:
+        with open(os.path.join(ROOT, ".cache", "indexnow_new_urls.txt"), encoding="utf-8") as f:
+            urls = [u.strip() for u in f if u.strip()]
+    except OSError:
+        return []
+    return [u for u in urls if u.startswith(f"https://{HOST}/")][:max(limit, 0)]
+
+
+def build_payload():
+    return {
         "host": HOST,
         "key": INDEXNOW_KEY,
         "keyLocation": KEY_LOCATION,
-        "urlList": URLS,
+        "urlList": URLS + new_event_urls(MAX_URLS - len(URLS)),
     }
+
+
+def ping_indexnow():
+    payload = build_payload()
     headers = {"Content-Type": "application/json; charset=utf-8"}
 
     endpoints = [
