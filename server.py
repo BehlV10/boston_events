@@ -362,7 +362,15 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write 404.html: {e}")
 
-        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url)
+        # One page per event for Google's event results (the cards still link to each source)
+        event_paths = []
+        try:
+            import event_pages
+            event_paths = event_pages.write_event_pages(base_dir, hub_events, site_url)
+        except Exception as e:
+            print(f"Warning: failed to write event pages: {e}")
+
+        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=event_paths)
 
         # Generate dynamic OpenGraph cards for programmatic landing pages
         generate_all_og_cards(base_dir, flat_events, HUBS)
@@ -401,7 +409,7 @@ def _camps_checked_date():
         return None
 
 
-def write_sitemap(path, site_url=None):
+def write_sitemap(path, site_url=None, extra_paths=()):
     """sitemap.xml with a real lastmod for every public page (the home page and each hub in HUBS).
     Google uses lastmod and ignores changefreq/priority. The hidden roundup/ pages are left out."""
     from template import HUBS
@@ -419,6 +427,7 @@ def write_sitemap(path, site_url=None):
         # Event pages are rebuilt from fresh events daily; the camps guide changes when camps.json is rechecked
         mod = (_camps_checked_date() if slug == "summer-camps" else None) or today
         rows.append((f"{base}/{slug}/", mod))
+    rows += [(f"{base}/{p}", today) for p in extra_paths]  # event pages (event_pages.py)
     body = "".join(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{mod}</lastmod>\n  </url>\n" for loc, mod in rows)
     with open(path, "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
