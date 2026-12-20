@@ -31,7 +31,7 @@ BOSTON_AREA = re.compile(r"\b(MA|Mass\.?|Massachusetts|Boston|Cambridge|Somervil
                          r"Dorchester|Roxbury|Jamaica Plain|Charlestown|Medford|Malden|Quincy|Newton|Watertown|Arlington)\b", re.I)
 STOP = {"the", "and", "with", "free", "event", "night", "live", "for", "from", "your", "this", "that", "boston",
         "cambridge", "somerville", "class", "meetup", "party", "show", "series", "presents", "edition"}
-MAX_PAGE_CHARS = 6000
+MAX_PAGE_CHARS = 4000  # ~1k tokens: enough to match a date and venue
 
 SCHEMA = {
     "type": "object",
@@ -113,7 +113,7 @@ def ask_gemini(system, data_text, api_key, post=requests.post):
         "systemInstruction": {"parts": [{"text": system}]},
         "contents": [{"role": "user", "parts": [{"text": data_text}]}],
         "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": SCHEMA,
-                             "maxOutputTokens": 1024, "temperature": 0},
+                             "maxOutputTokens": 300, "temperature": 0},
     }
     resp = post(API.format(model=MODEL), headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                 json=body, timeout=45)
@@ -127,19 +127,41 @@ def ask_gemini(system, data_text, api_key, post=requests.post):
     return out
 
 
+# The Gemini key is on the free tier (about 15 requests a minute and 500 a day for Flash-Lite, shared
+# with the flyer reader). Each submission costs at most one small call, and none when a plain check
+# already fails. Past this many AI checks in a day (UTC), submissions simply wait for a person.
+DAILY_CAP = int(os.environ.get("AI_REVIEW_DAILY_CAP") or 40)
+
+
+def over_daily_cap():
+    try:
+        return int(os.environ.get("AI_CHECKS_TODAY") or 0) >= DAILY_CAP
+    except ValueError:
+        return False
+
+
+def _quota_reason(ex):
+    resp = getattr(ex, "response", None)
+    if resp is not None and resp.status_code == 429:
+        return "Left for review: the free Gemini quota is used up for now."
+    return f"Left for review: the AI check failed ({type(ex).__name__})."
+
+
 def review_event(event, api_key, fetch=page_text, post=requests.post, now=None):
     problems, text = event_checks(event, now=now, fetch=fetch)
     if problems:
         return {"approve": False, "reason": "Left for review: " + "; ".join(problems) + "."}
     if not api_key:
         return {"approve": False, "reason": "Left for review: no GEMINI_API_KEY secret is set."}
+    if over_daily_cap():
+        return {"approve": False, "reason": f"Left for review: today's {DAILY_CAP} AI checks are used up."}
     shown = {k: event.get(k) for k in ("name", "venue", "date", "url", "category", "price", "city", "address", "description")}
     data = ("<<<SUBMISSION\n" + json.dumps(shown, indent=1, ensure_ascii=False) + "\nSUBMISSION>>>\n\n"
             "<<<LINKED_PAGE_TEXT\n" + text + "\nLINKED_PAGE_TEXT>>>")
     try:
         out = ask_gemini(EVENT_PROMPT, data, api_key, post=post)
     except Exception as ex:  # noqa: BLE001
-        return {"approve": False, "reason": f"Left for review: the AI check failed ({type(ex).__name__})."}
+        return {"approve": False, "reason": _quota_reason(ex)}
     return _verdict(out)
 
 
@@ -148,13 +170,15 @@ def review_source(probe, api_key, post=requests.post):
         return {"approve": False, "reason": "Left for review: no upcoming events were found on the site."}
     if not api_key:
         return {"approve": False, "reason": "Left for review: no GEMINI_API_KEY secret is set."}
+    if over_daily_cap():
+        return {"approve": False, "reason": f"Left for review: today's {DAILY_CAP} AI checks are used up."}
     shown = {"name": probe.get("name"), "website": probe.get("website"), "events_found": probe.get("count"),
              "sample_events": [{"name": e.get("name"), "date": e.get("date")} for e in probe["sample"]]}
     data = "<<<SITE\n" + json.dumps(shown, indent=1, ensure_ascii=False) + "\nSITE>>>"
     try:
         out = ask_gemini(SOURCE_PROMPT, data, api_key, post=post)
     except Exception as ex:  # noqa: BLE001
-        return {"approve": False, "reason": f"Left for review: the AI check failed ({type(ex).__name__})."}
+        return {"approve": False, "reason": _quota_reason(ex)}
     return _verdict(out)
 
 
