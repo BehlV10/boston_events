@@ -140,6 +140,10 @@
   {
    "slug": "bostonkaraoke",
    "category": "music"
+  },
+  {
+   "slug": "boston-web-dev-class",
+   "category": "tech"
   }
  ]
 }
