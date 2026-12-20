@@ -18,13 +18,15 @@ permissions:
   actions: write   # starts scrape.yml
   pull-requests: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   process_submission:
     runs-on: ubuntu-latest
+    # A venue suggestion commits to main, so it queues with the site builds ("pages"). An event
+    # submission only opens a review pull request, so it runs on its own and is never replaced by a
+    # newer pending run in that group.
+    concurrency:
+      group: ${{ (github.event.action == 'suggest-venue' || github.event.inputs.submission_type == 'venue') && 'pages' || format('event-submission-{0}', github.run_id) }}
+      cancel-in-progress: false
     timeout-minutes: 10
     env:
       # The submission worker's URL (Settings → Secrets and variables → Actions → Variables).
@@ -39,20 +41,22 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      # Event submission branch
+      # Event submission branch. Submissions are checked by hand: the event goes into
+      # community_events.json on a branch and a pull request opens for review (the repo owner gets an
+      # email). Merging it publishes the event; closing it drops it.
       - name: Process community event (repository_dispatch)
         if: github.event_name == 'repository_dispatch' && github.event.action == 'community-event'
         env:
           EVENT_PAYLOAD: ${{ toJson(github.event.client_payload) }}
         run: |
-          python scripts/add_community_event.py "$EVENT_PAYLOAD"
+          python scripts/add_community_event.py --for-review "$RUNNER_TEMP/review" "$EVENT_PAYLOAD"
 
       - name: Process community event (workflow_dispatch)
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.submission_type == 'event'
         env:
           EVENT_PAYLOAD: ${{ github.event.inputs.payload_json }}
         run: |
-          python scripts/add_community_event.py "$EVENT_PAYLOAD"
+          python scripts/add_community_event.py --for-review "$RUNNER_TEMP/review" "$EVENT_PAYLOAD"
 
       # Venue suggestion branch
       - name: Process venue suggestion (repository_dispatch)
@@ -69,12 +73,36 @@ jobs:
         run: |
           python scripts/add_suggested_venue.py "$VENUE_PAYLOAD"
 
-      - name: Commit updated files and site
-        id: commit
+      - name: Open a pull request to review the event
+        if: (github.event_name == 'repository_dispatch' && github.event.action == 'community-event') || (github.event_name == 'workflow_dispatch' && github.event.inputs.submission_type == 'event')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REVIEW: ${{ runner.temp }}/review
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add community_events.json suggested_venues.json events.json index.html events.html highlights.json
+          branch=$(cat "$REVIEW/branch.txt")
+          title=$(cat "$REVIEW/title.txt")
+          main_sha=$(git rev-parse HEAD)
+          git switch -c "$branch"
+          git add community_events.json
+          git commit -m "$title"
+          git push -u origin "$branch"
+          if ! gh pr create --base main --head "$branch" --title "$title" --body-file "$REVIEW/body.md"; then
+            # Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull
+            # requests". Without it, open an issue with a one-click link to the pull request instead.
+            { cat "$REVIEW/body.md"; echo; echo "Open the pull request to review it: https://github.com/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"; } > "$REVIEW/issue.md"
+            gh issue create --title "$title" --body-file "$REVIEW/issue.md"
+          fi
+          git switch --detach "$main_sha"
+
+      - name: Commit the venue suggestion
+        id: commit
+        if: (github.event_name == 'repository_dispatch' && github.event.action == 'suggest-venue') || (github.event_name == 'workflow_dispatch' && github.event.inputs.submission_type == 'venue')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add suggested_venues.json
           if git diff --staged --quiet; then
             echo "no changes"
           else
@@ -84,8 +112,7 @@ jobs:
           fi
 
       # scrape.yml publishes the live site (Cloudflare) and the GitHub Pages backup. A push made with
-      # GITHUB_TOKEN doesn't trigger workflows, so start it explicitly. The event is already in the
-      # events.json committed above, so there's no need to scrape again. It waits for this run to finish.
+      # GITHUB_TOKEN doesn't trigger workflows, so start it explicitly. It waits for this run to finish.
       - name: Rebuild and deploy the site
         if: steps.commit.outputs.changed == 'true'
         env:

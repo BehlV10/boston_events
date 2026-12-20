@@ -435,9 +435,13 @@ class AddEventFormAcceptance(unittest.TestCase):
         h = self.handler
         self.assertIn("resp.ok", h)
         self.assertNotIn("now live in your feed", h)
-        self.assertLess(h.index("await fetch(submitEndpoint"), h.index("injectUserEventIntoDOM(newEvent)"))
         self.assertLess(h.index("if (!sent)"), h.index("showFormStatus('🎉"))
         self.assertIn("was not added", h)
+
+    def test_submission_is_not_shown_as_live_before_review(self):
+        """Dec 20, 2026: submissions are checked by hand, so the form shows nothing until approved."""
+        self.assertNotIn("injectUserEventIntoDOM(newEvent)", self.handler)
+        self.assertIn("once it’s approved", self.handler)
 
     def test_cambridge_dev_lab_meetup_is_a_source(self):
         import scrapers
