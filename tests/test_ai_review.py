@@ -70,6 +70,26 @@ class AiReviewTest(unittest.TestCase):
         self.assertTrue(ai.review_source(probe, "key", post=_gemini({"approve": True, "reason": "ok", "concerns": []}))["approve"])
         self.assertFalse(ai.review_source({"found": False}, "key")["approve"])
 
+    def test_daily_cap_and_quota_fall_back_to_review(self):
+        post = _gemini({"approve": True, "reason": "x", "concerns": []})
+        with mock.patch.dict(os.environ, {"AI_CHECKS_TODAY": str(ai.DAILY_CAP)}):
+            v = ai.review_event(_event(), "key", fetch=lambda u: PAGE, post=post, now=NOW)
+        self.assertFalse(v["approve"])
+        self.assertIn("used up", v["reason"])
+        post.assert_not_called()   # no call spent once the cap is reached
+        err = ai.requests.HTTPError(response=mock.Mock(status_code=429))
+        v = ai.review_event(_event(), "key", fetch=lambda u: PAGE, post=mock.Mock(side_effect=err), now=NOW)
+        self.assertFalse(v["approve"])
+        self.assertIn("quota", v["reason"])
+
+    def test_one_small_call(self):
+        post = _gemini({"approve": True, "reason": "ok", "concerns": []})
+        ai.review_event(_event(), "key", fetch=lambda u: PAGE * 400, post=post, now=NOW)
+        self.assertEqual(post.call_count, 1)
+        body = post.call_args.kwargs["json"]
+        self.assertLessEqual(body["generationConfig"]["maxOutputTokens"], 300)
+        self.assertLess(len(body["contents"][0]["parts"][0]["text"]), 5000)
+
     def test_workflow_publishes_only_approved_events(self):
         with open(os.path.join(ROOT, ".github", "workflows", "community-event.yml"), encoding="utf-8") as f:
             wf = f.read()
