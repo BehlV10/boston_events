@@ -44,7 +44,7 @@
    "name": "Compaq Big Band w/ special guest vocalist Anaïs Reno - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 17,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48792-compaq-big-band-w-special-guest-vocalist-anais-reno"
   },
@@ -52,7 +52,7 @@
    "name": "Dar Williams - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 34,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48794-dar-williams"
   },
@@ -140,7 +140,7 @@
    "name": "Mamma Mia! ABBA Fabulous Brunch - Holiday Edition! - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 21,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48514-mamma-mia-abba-fabulous-brunch-holiday-edition"
   },
@@ -153,7 +153,7 @@
    "url": "https://www.todaytix.com/boston/shows/48676-meet-the-cartozians"
   },
   {
-   "name": "Mexodus",
+   "name": "Mexodus - In-app Lottery",
    "venue": "Loeb Drama Center",
    "price": null,
    "lottery": 65,
@@ -196,7 +196,7 @@
    "name": "T.3: Holiday Harmonies - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 14,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48793-t-3-holiday-harmonies"
   },
@@ -207,14 +207,6 @@
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/boston/shows/48344-the-carlisle-project"
-  },
-  {
-   "name": "The Del Fuegos: Home For The Holidays 2026 - In-app Lottery",
-   "venue": "City Winery Boston",
-   "price": null,
-   "lottery": 38,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48791-the-del-fuegos-home-for-the-holidays-2026-8-30pm"
   },
   {
    "name": "The Importance of Being Earnest",
@@ -251,7 +243,7 @@
   {
    "name": "Working",
    "venue": "Central Square Theater",
-   "price": 25,
+   "price": 44,
    "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/boston/shows/48474-working-central-square-theater"
@@ -265,5 +257,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-17T06:02:23+00:00"
+ "fetched_at": "2026-12-20T18:30:04+00:00"
 }
