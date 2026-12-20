@@ -803,6 +803,43 @@ def build_seo_meta_tags(site_url=None, title=None, description=None, path="", im
 <meta name="twitter:site" content="@wickedbostonevents">"""
 
 
+def _ld_dates(e):
+    """schema.org startDate/endDate for one listing, as ISO 8601 in Eastern time.
+
+    A listing's "date" is either a bare day ("2026-12-20", shown as Time TBA) or a full UTC
+    timestamp. Google wants a bare date when the hour is unknown and a real offset otherwise,
+    so this never glues a second time onto a timestamp or hard-codes -05:00 (wrong in summer).
+    endDate is only given when trusted_end believes the source's end time."""
+    raw = str(e.get("date") or "")
+    if not raw or raw == "tba":
+        return None, None
+    if date_only_listing(e):
+        return raw[:10], None
+    t = e.get("_time")
+    if not isinstance(t, datetime):
+        try:
+            t = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except ValueError:
+            return None, None
+    t = (t if t.tzinfo else t.replace(tzinfo=EASTERN)).astimezone(EASTERN)
+    end = trusted_end(e)
+    end_s = end.isoformat(timespec="seconds") if isinstance(end, datetime) and end > t else None
+    return t.isoformat(timespec="seconds"), end_s
+
+
+def _ld_locality(city_label, geo):
+    """addressLocality for Event markup: never the internal "Other" bucket. For a venue outside
+    Boston, Cambridge and Somerville, use the town from its street address ("55 Boylston St,
+    Chestnut Hill" -> "Chestnut Hill"), or leave the field out."""
+    if city_label != CITY_LABELS["other"]:
+        return city_label
+    street = (geo or {}).get("address") or ""
+    parts = [x.strip() for x in street.split(",") if x.strip()]
+    if len(parts) >= 2 and not any(ch.isdigit() for ch in parts[-1]) and parts[-1].upper() not in ("MA", "USA", "US"):
+        return parts[-1]
+    return None
+
+
 def build_json_ld(events, site_url=None):
     if not site_url:
         site_url = get_site_url()
@@ -881,32 +918,26 @@ def build_json_ld(events, site_url=None):
             continue
         seen.add(k)
 
-        t_obj = e.get("_time")
-        t_str = e.get("time") or ""
-        start_date = d_str
-        if t_obj:
-            start_date = f"{d_str}T{t_obj.strftime('%H:%M:%S')}-05:00"
-        elif ":" in t_str and ("am" in t_str.lower() or "pm" in t_str.lower()):
-            try:
-                dt_tmp = datetime.strptime(t_str.strip().upper(), "%I:%M %p")
-                start_date = f"{d_str}T{dt_tmp.strftime('%H:%M:%S')}-05:00"
-            except Exception:
-                pass
+        start_date, end_date = _ld_dates(e)
+        if not start_date:
+            continue
 
         geo = resolve_event_geo(e)
         city = _event_city(venue_name, e.get("_source_venue"), e)
         city_label = CITY_LABELS.get(city, "Boston")
+        locality = _ld_locality(city_label, geo)
 
         location_obj = {
             "@type": "Place",
             "name": venue_name,
             "address": {
                 "@type": "PostalAddress",
-                "addressLocality": city_label,
                 "addressRegion": "MA",
                 "addressCountry": "US"
             }
         }
+        if locality:
+            location_obj["address"]["addressLocality"] = locality
         if geo:
             if geo.get("address"):
                 location_obj["address"]["streetAddress"] = geo["address"]
@@ -941,7 +972,7 @@ def build_json_ld(events, site_url=None):
             "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
             "location": location_obj,
             "image": [ev_img],
-            "description": e.get("description") or f"{title} live at {venue_name} in {city_label}, MA",
+            "description": e.get("description") or f"{title} at {venue_name}" + (f" in {locality}, MA" if locality else ", MA"),
             "url": url,
             "offers": offers_obj,
             "performer": {
@@ -954,6 +985,8 @@ def build_json_ld(events, site_url=None):
                 "url": url
             }
         }
+        if end_date:
+            ev_schema["endDate"] = end_date
         event_items.append(ev_schema)
         if len(event_items) >= 75:
             break
@@ -6433,17 +6466,22 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         city_label = CITY_LABELS.get(city, "Boston")
         url = e.get("url") or e.get("link") or hub_canonical
         geo = resolve_event_geo(e)
+        start_date, end_date = _ld_dates(e)
+        if not start_date:
+            continue
+        locality = _ld_locality(city_label, geo)
 
         loc_obj = {
             "@type": "Place",
             "name": venue_name,
             "address": {
                 "@type": "PostalAddress",
-                "addressLocality": city_label,
                 "addressRegion": "MA",
                 "addressCountry": "US"
             }
         }
+        if locality:
+            loc_obj["address"]["addressLocality"] = locality
         if geo:
             if geo.get("address"):
                 loc_obj["address"]["streetAddress"] = geo["address"]
@@ -6468,11 +6506,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             if m_price:
                 offers_obj["price"] = m_price.group(1)
 
-        t_obj = e.get("_time")
-        t_str = e.get("time") or ""
-        start_date = t_obj.isoformat() if isinstance(t_obj, datetime) else d_str
-
-        hub_event_items.append({
+        hub_ev = {
             "@type": "ListItem",
             "position": idx + 1,
             "item": {
@@ -6483,7 +6517,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                 "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
                 "location": loc_obj,
                 "image": [ev_img],
-                "description": e.get("description") or f"{title} live at {venue_name} in {city_label}, MA",
+                "description": e.get("description") or f"{title} at {venue_name}" + (f" in {locality}, MA" if locality else ", MA"),
                 "url": url,
                 "offers": offers_obj,
                 "performer": {
@@ -6496,7 +6530,10 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                     "url": url
                 }
             }
-        })
+        }
+        if end_date:
+            hub_ev["item"]["endDate"] = end_date
+        hub_event_items.append(hub_ev)
 
     import comedy_hub as _ch
     is_shared_ch = hub.get("style") in _ch.PROFILES
