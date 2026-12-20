@@ -1,0 +1,1105 @@
+{
+ "fetched_at": "2026-12-20T23:42:44+00:00",
+ "venues": {
+  "Museum of Fine Arts, Boston": {
+   "shows": [
+    {
+     "title": "Picasso, Miró, Dalí: Unbound",
+     "url": "https://www.mfa.org/exhibition/picasso-miro-dali-unbound",
+     "start": null,
+     "end": "2027-01-24",
+     "image": "https://d1nn9x4fgzyvn4.cloudfront.net/styles/scaled_562_wide/s3/2026-04/SC459814_16x9.jpg?itok=Q6RsNX0Q",
+     "text": "Picasso, Miró, Dalí: Unbound Through January 24, 2027",
+     "address": "465 Huntington Ave, Boston, MA 02115"
+    },
+    {
+     "title": "Suzanne Jackson: What Is Love",
+     "url": "https://www.mfa.org/exhibition/suzanne-jackson-what-is-love",
+     "start": null,
+     "end": "2027-01-18",
+     "image": "https://d1nn9x4fgzyvn4.cloudfront.net/styles/scaled_562_wide/s3/2026-11/SC518069_1920x1080_16x9.jpg?itok=G2Y_X2Se",
+     "text": "Suzanne Jackson: What Is Love Through January 18, 2027",
+     "address": "465 Huntington Ave, Boston, MA 02115"
+    },
+    {
+     "title": "Unvarnished: Conserving a Dutch Group Portrait",
+     "url": "https://www.mfa.org/exhibition/unvarnished-conserving-a-dutch-group-portrait",
+     "start": null,
+     "end": "2028-02-14",
+     "image": "https://d1nn9x4fgzyvn4.cloudfront.net/styles/scaled_562_wide/s3/2026-10/Pickenoy_16x9.jpg?itok=PKZa-zPq",
+     "text": "Unvarnished: Conserving a Dutch Group Portrait Through February 14, 2028",
+     "address": "465 Huntington Ave, Boston, MA 02115"
+    },
+    {
+     "title": "Places We Carry SMFA at Tufts Juried Student Exhibition",
+     "url": "https://www.mfa.org/exhibition/places-we-carry",
+     "start": null,
+     "end": "2027-04-04",
+     "image": "https://d1nn9x4fgzyvn4.cloudfront.net/styles/scaled_562_wide/s3/2026-11/Wang_Untitled-2025_16x9.jpg?itok=sfX4D-al",
+     "text": "Places We Carry SMFA at Tufts Juried Student Exhibition Through April 4, 2027",
+     "address": "465 Huntington Ave, Boston, MA 02115"
+    },
+    {
+     "title": "Kawada Kikuji: Chizu (The Map)",
+     "url": "https://www.mfa.org/exhibition/kawada-kikuji-chizu-the-map",
+     "start": null,
+     "end": "2027-07-18",
+     "image": "https://d1nn9x4fgzyvn4.cloudfront.net/styles/scaled_562_wide/s3/2026-11/13_Lucky-Strike-Rakkii-Sutoraiku_16x9.jpg?itok=SOFaSoyS",
+     "text": "Kawada Kikuji: Chizu (The Map) Through July 18, 2027",
+     "address": "465 Huntington Ave, Boston, MA 02115"
+    },
+    {
+     "title": "Naoko Matsubara’s Woodblock Worlds",
+     "url": "https://www.mfa.org/exhibition/naoko-matsubaras-woodblock-worlds",
+     "start": null,
+     "end": "2027-05-16",
+     "image": "https://d1nn9x4fgzyvn4.cloudfront.net/styles/scaled_562_wide/s3/2026-11/SC509900_1920x1080_16x9.jpg?itok=Ft5r071e",
+     "text": "Naoko Matsubara’s Woodblock Worlds Through May 16, 2027",
+     "address": "465 Huntington Ave, Boston, MA 02115"
+    },
+    {
+     "title": "Öyvind Fahlström: Are You Happy?",
+     "url": "https://www.mfa.org/exhibition/oyvind-fahlstrom-are-you-happy",
+     "start": null,
+     "end": "2027-02-21",
+     "image": "https://d1nn9x4fgzyvn4.cloudfront.net/styles/scaled_562_wide/s3/2026-11/SC513823_1920x1080_16x9.jpg?itok=MWHtElEO",
+     "text": "Öyvind Fahlström: Are You Happy? Through February 21, 2027",
+     "address": "465 Huntington Ave, Boston, MA 02115"
+    },
+    {
+     "title": "The Banner Project: Joiri Minaya",
+     "url": "https://www.mfa.org/exhibition/the-banner-project-joiri-minaya",
+     "start": null,
+     "end": "2027-06-21",
+     "image": "https://d1nn9x4fgzyvn4.cloudfront.net/styles/scaled_562_wide/s3/2026-11/JM-MFAB-Banner-1a_16x9.jpg?itok=5_dmMSa9",
+     "text": "The Banner Project: Joiri Minaya Through June 21, 2027",
+     "address": "465 Huntington Ave, Boston, MA 02115"
+    },
+    {
+     "title": "Donna Ferrato: ‘Living with the Enemy’ and the Power of Women",
+     "url": "https://www.mfa.org/exhibition/donna-ferrato-living-with-the-enemy-and-the-power-of-women",
+     "start": null,
+     "end": "2027-02-28",
+     "image": "https://d1nn9x4fgzyvn4.cloudfront.net/styles/scaled_562_wide/s3/2026-11/SC463868_1920x1080_16x9.jpg?itok=xcVncZyw",
+     "text": "Donna Ferrato: ‘Living with the Enemy’ and the Power of Women Through February 28, 2027",
+     "address": "465 Huntington Ave, Boston, MA 02115"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "ICA Boston": {
+   "shows": [
+    {
+     "title": "To My Best Friend",
+     "url": "https://www.icaboston.org/exhibitions/to-my-best-friend/",
+     "start": "2026-01-23",
+     "end": "2026-12-30",
+     "image": "https://www.icaboston.org/wp-content/uploads/2025/12/To-My-Best-Friend_Alex-Yudzon_12-325x196.jpg",
+     "text": "To My Best Friend Jan 23 – Dec 30, 2026",
+     "address": "25 Harbor Shore Dr, Boston, MA 02210"
+    },
+    {
+     "title": "Cynthia Daignault: Valley",
+     "url": "https://www.icaboston.org/exhibitions/cynthia-daignault/",
+     "start": "2026-08-27",
+     "end": "2027-01-18",
+     "image": "https://www.icaboston.org/wp-content/uploads/2025/10/Cynthia-Daignault-Valley-9741-lo-325x196.jpg",
+     "text": "Cynthia Daignault: Valley Aug 27, 2026 – Jan 18, 2027",
+     "address": "25 Harbor Shore Dr, Boston, MA 02210"
+    },
+    {
+     "title": "Leilah Babirye: Embaga ya Naki ne Naki (Wedding of Naki and Naki)",
+     "url": "https://www.icaboston.org/exhibitions/leilah-babirye/",
+     "start": "2026-08-27",
+     "end": "2027-01-18",
+     "image": "https://www.icaboston.org/wp-content/uploads/2025/05/1A3A3141-325x196.jpg",
+     "text": "Leilah Babirye: Embaga ya Naki ne Naki (Wedding of Naki and Naki) Aug 27, 2026 – Jan 18, 2027",
+     "address": "25 Harbor Shore Dr, Boston, MA 02210"
+    },
+    {
+     "title": "Caroline Monnet: Man-made Land",
+     "url": "https://www.icaboston.org/exhibitions/caroline-monnet-man-made-land/",
+     "start": "2025-09-25",
+     "end": "2027-03-21",
+     "image": "https://www.icaboston.org/wp-content/uploads/2025/07/Art-Wall_Caroline-Monnet_Mel-Taing_1A3A2737-2-325x196.jpg",
+     "text": "Caroline Monnet: Man-made Land Sep 25, 2025 – Mar 21, 2027",
+     "address": "25 Harbor Shore Dr, Boston, MA 02210"
+    },
+    {
+     "title": "Coloring Book",
+     "url": "https://www.icaboston.org/exhibitions/coloring-book/",
+     "start": "2026-08-07",
+     "end": "2027-05-27",
+     "image": "https://www.icaboston.org/wp-content/uploads/2026/07/Teens_Teen-Gallery_Art-by-Diana-C-from-AFH_IMG_6172_Photo-by-Betsy_sm-scaled-e1784919847750-1022x1024.jpg",
+     "text": "Coloring Book Aug 7, 2026 – May 27, 2027",
+     "address": "25 Harbor Shore Dr, Boston, MA 02210"
+    },
+    {
+     "title": "Sonder",
+     "url": "https://www.icaboston.org/exhibitions/sonder/",
+     "start": "2026-04-10",
+     "end": "2027-02-04",
+     "image": "https://www.icaboston.org/wp-content/uploads/2025/10/Sonder-Postcard_1-735x1024.jpg",
+     "text": "Sonder Apr 10, 2026 – Feb 4, 2027",
+     "address": "25 Harbor Shore Dr, Boston, MA 02210"
+    },
+    {
+     "title": "The Lives of Things",
+     "url": "https://www.icaboston.org/exhibitions/the-lives-of-things/",
+     "start": "2027-01-29",
+     "end": "2028-01-09",
+     "image": "https://www.icaboston.org/wp-content/uploads/2023/03/rottenbergnonoseknowss31-325x196.jpg",
+     "text": "The Lives of Things Jan 29, 2027 – Jan 9, 2028",
+     "address": "25 Harbor Shore Dr, Boston, MA 02210"
+    },
+    {
+     "title": "My ICA Story",
+     "url": "https://www.icaboston.org/exhibitions/my-ica-story/",
+     "start": "2026-10-15",
+     "end": "2027-03-07",
+     "image": "https://www.icaboston.org/wp-content/uploads/2026/10/My-ICA-Story-Drawing-view-from-Founders-325x196.jpg",
+     "text": "My ICA Story Oct 15, 2026 – Mar 7, 2027",
+     "address": "25 Harbor Shore Dr, Boston, MA 02210"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Isabella Stewart Gardner Museum": {
+   "shows": [
+    {
+     "title": "The Book of Esther in the Age of Rembrandt",
+     "url": "https://www.gardnermuseum.org/calendar/exhibition/esther",
+     "start": "2026-08-06",
+     "end": "2027-01-18",
+     "image": null,
+     "text": "Hostetter Gallery The Book of Esther in the Age of Rembrandt August 6, 2026 - January 18, 2027",
+     "address": "25 Evans Way, Boston, MA 02115"
+    },
+    {
+     "title": "Michal Rovner: Esther Scrolls",
+     "url": "https://www.gardnermuseum.org/calendar/exhibition/esther-scrolls",
+     "start": "2026-08-06",
+     "end": "2027-01-18",
+     "image": null,
+     "text": "Fenway Gallery Michal Rovner: Esther Scrolls August 6, 2026 – January 18, 2027",
+     "address": "25 Evans Way, Boston, MA 02115"
+    },
+    {
+     "title": "Michal Rovner: Untitled/Night, 2016",
+     "url": "https://www.gardnermuseum.org/calendar/exhibition/rovner-facade",
+     "start": "2026-07-28",
+     "end": "2027-02-08",
+     "image": null,
+     "text": "Anne H. Fitzpatrick Façade Michal Rovner: Untitled/Night, 2016 July 28, 2026 - February 8, 2027",
+     "address": "25 Evans Way, Boston, MA 02115"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Harvard Art Museums": {
+   "shows": [
+    {
+     "title": "On Location: Drawing the Outdoors",
+     "url": "https://harvardartmuseums.org/exhibitions/6562/on-location-drawing-the-outdoors",
+     "start": "2026-09-18",
+     "end": "2027-01-17",
+     "image": "https://images.harvardartmuseums.org/urn-3:HUAM:803809:IMAGE/full/!920,636/0/default.jpg",
+     "text": "Current On Location: Drawing the Outdoors September 18, 2026–January 17, 2027 Special Exhibitions Gallery, Harvard Art Museums Discover how an intimate and reflective relationship with nature can shape artistic vision.",
+     "address": "32 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "Introduction to the History of Art",
+     "url": "https://harvardartmuseums.org/exhibitions/6763/introduction-to-the-history-of-art",
+     "start": "2026-08-29",
+     "end": "2027-01-03",
+     "image": "https://images.harvardartmuseums.org/urn-3:HUAM:792872:IMAGE/full/!920,636/0/default.jpg",
+     "text": "Current Introduction to the History of Art August 29, 2026–January 3, 2027 University Teaching Gallery, Harvard Art Museums This installation that accompanies a Harvard course introduces students to how art making has developed across different\ngeographical regions and across history, from the ancient to the modern.",
+     "address": "32 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "The Way We Never Were: The American Professional Photographers Collection",
+     "url": "https://harvardartmuseums.org/exhibitions/6622/the-way-we-never-were-the-american-professional-photographers-collection",
+     "start": "2026-08-29",
+     "end": "2027-05-09",
+     "image": "https://images.harvardartmuseums.org/urn-3:HUAM:825420:IMAGE/full/!920,636/0/default.jpg",
+     "text": "Current The Way We Never Were: The American Professional Photographers Collection August 29, 2026–May 9, 2027 University Research Gallery, Harvard Art Museums How did photography construct cultural memories of postwar America?",
+     "address": "32 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "Alfonso Ossorio: Line and Lineage",
+     "url": "https://harvardartmuseums.org/exhibitions/6696/alfonso-ossorio-line-and-lineage",
+     "start": "2026-10-23",
+     "end": "2027-04-11",
+     "image": "https://images.harvardartmuseums.org/URN-3:HUAM:826068:IMAGE/full/!920,636/0/default.jpg",
+     "text": "Current Alfonso Ossorio: Line and Lineage October 23, 2026–April 11, 2027 Modern and Contemporary Art, Harvard Art Museums Trace the artistic lineage of Alfonso Ossorio through a body of works that resonates across generations.",
+     "address": "32 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "Indian Painting: History of Colors",
+     "url": "https://harvardartmuseums.org/exhibitions/6873/indian-painting-history-of-colors",
+     "start": "2027-01-23",
+     "end": "2027-05-09",
+     "image": "https://images.harvardartmuseums.org/urn-3:HUAM:61531_dynmc?height=290&width=300",
+     "text": "Indian Painting: History of Colors January 23, 2027–May 9, 2027 University Teaching Gallery, Harvard Art Museums This installation complements a Harvard undergraduate course that explores the history of Indian painting as well as ongoing research available through the Mapping Color in History pigment database.",
+     "address": "32 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "Modern Art and Modernity, 1730–2010",
+     "url": "https://harvardartmuseums.org/exhibitions/6882/modern-art-and-modernity-1730-2010",
+     "start": "2027-01-23",
+     "end": "2027-05-09",
+     "image": "https://images.harvardartmuseums.org/urn-3:HUAM:782509?height=290&width=300",
+     "text": "Modern Art and Modernity, 1730–2010 January 23, 2027–May 9, 2027 University Teaching Gallery, Harvard Art Museums This installation accompanies a Harvard undergraduate course that examines defining moments in the development of modern European and American art from the 18th through the 20th century.",
+     "address": "32 Quincy St, Cambridge, MA 02138"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "MIT List Visual Arts Center": {
+   "shows": [
+    {
+     "title": "Uri Aran: Look How Hard They Work",
+     "url": "https://listart.mit.edu/exhibitions/uri-aran-look-how-hard-they-work",
+     "start": "2026-10-23",
+     "end": "2027-02-28",
+     "image": "https://listart.mit.edu/sites/default/files/styles/landscape_crop_25/public/media/images/2026-11/MIT%20List_Uri%20Aran_Look%20How%20Hard%20They%20Work-11%2C26_Dario_Lasagni_0067.jpg.webp?h=62a9692a&itok=Unbp_oUl",
+     "text": "Uri Aran: Look How Hard They Work October 23, 2026 - February 28, 2027",
+     "address": "20 Ames St, Cambridge, MA 02142"
+    },
+    {
+     "title": "Hao Jingban: I Witness",
+     "url": "https://listart.mit.edu/exhibitions/hao-jingban-i-witness",
+     "start": "2026-10-23",
+     "end": "2027-02-28",
+     "image": "https://listart.mit.edu/sites/default/files/styles/landscape_crop_25/public/media/images/2026-11/MIT%20List_Hao%20Jingban_I%20Witness-112%2C26_Dario_Lasagni_0021.jpg.webp?h=ee91cfdb&itok=wqT_sWsD",
+     "text": "Hao Jingban: I Witness October 23, 2026 - February 28, 2027",
+     "address": "20 Ames St, Cambridge, MA 02142"
+    },
+    {
+     "title": "List Projects 36: Will Stovall",
+     "url": "https://listart.mit.edu/exhibitions/list-projects-36-will-stovall",
+     "start": "2026-12-17",
+     "end": "2027-04-11",
+     "image": "https://listart.mit.edu/sites/default/files/styles/landscape_crop_25/public/media/images/2026-10/_MAIN_%20Will%20Stovall_LP36_Web_10.26.jpg.webp?h=a6f82ae8&itok=DcOy3cqI",
+     "text": "List Projects 36: Will Stovall December 17, 2026 - April 11, 2027",
+     "address": "20 Ames St, Cambridge, MA 02142"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "MassArt Art Museum": {
+   "shows": [
+    {
+     "title": "Banu Cennetoğlu: right?",
+     "url": "https://maam.massart.edu/exhibition/banu-cennetoglu",
+     "start": "2026-09-30",
+     "end": "2027-02-28",
+     "image": "https://maam.massart.edu/sites/default/files/styles/exhibition_teaser_large_1x/public/2026-12/261118_MassArt_right_-0019.jpg?itok=UkVpZeYl",
+     "text": "Banu Cennetoğlu right? On View September 30, 2026–February 28, 2027 Banu Cennetoğlu presents right? (2022-ongoing), an evolving work that transforms articles from the Universal Declaration of Human Rights (UDHR) into dense bouquets of gold Mylar letter balloons.",
+     "address": "621 Huntington Ave, Boston, MA 02115"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Tufts University Art Galleries": {
+   "shows": [
+    {
+     "title": "(Re)presenting the Past",
+     "url": "https://artgalleries.tufts.edu/exhibitions/296-re-presenting-the-past",
+     "start": "2026-08-15",
+     "end": "2027-07-01",
+     "image": "https://d1djpsj9eoa7wx.cloudfront.net/api/file/fPhgAVhNQOeAsDluHOst/convert?w=540&compress=true&fit=max",
+     "text": "Tisch Library |  Medford (Re)presenting the Past Aug 15, 2026 – Jul 1, 2027",
+     "address": null
+    },
+    {
+     "title": "Beneath a Heavy Sky",
+     "url": "https://artgalleries.tufts.edu/exhibitions/297-beneath-a-heavy-sky",
+     "start": "2027-01-20",
+     "end": "2027-04-18",
+     "image": "https://d1djpsj9eoa7wx.cloudfront.net/api/file/BCppt3vSRby6rmLwgYv5/convert?w=540&compress=true&fit=max",
+     "text": "Aidekman Arts Center / Medford Beneath a Heavy Sky Jan 20 – Apr 18, 2027",
+     "address": null
+    },
+    {
+     "title": "SMFA at 150: Proof of Context in the 21st Century",
+     "url": "https://artgalleries.tufts.edu/exhibitions/298-smfa-at-150-proof-of-context-in-the-21st-century",
+     "start": "2027-01-28",
+     "end": "2027-04-18",
+     "image": "https://d1djpsj9eoa7wx.cloudfront.net/api/file/GpU3kLaOTO6nUNpIBcvt/convert?w=540&compress=true&fit=max",
+     "text": "SMFA at Tufts, 230 Fenway, Boston SMFA at 150: Proof of Context in the 21st Century Jan 28 – Apr 18, 2027",
+     "address": null
+    },
+    {
+     "title": "Magical Thinking, of Systems and Beliefs",
+     "url": "https://artgalleries.tufts.edu/exhibitions/257-magical-thinking-of-systems-and-beliefs",
+     "start": "2027-01-29",
+     "end": "2027-04-19",
+     "image": null,
+     "text": "SMFA at Tufts, 230 Fenway, Boston Magical Thinking, of Systems and Beliefs Jan 29 – Apr 19",
+     "address": null
+    },
+    {
+     "title": "Reframing Campus Ecologies",
+     "url": "https://artgalleries.tufts.edu/exhibitions/258-reframing-campus-ecologies",
+     "start": "2027-01-29",
+     "end": "2027-05-17",
+     "image": null,
+     "text": "Slater Concourse | Aidekman Arts Center, Medford Reframing Campus Ecologies Jan 29 – May 17",
+     "address": null
+    },
+    {
+     "title": "Michelle Lopez: Shadow of a Doubt",
+     "url": "https://artgalleries.tufts.edu/exhibitions/256-michelle-lopez-shadow-of-a-doubt",
+     "start": "2027-01-15",
+     "end": "2027-04-19",
+     "image": null,
+     "text": "Aidekman Arts Center / Medford Michelle Lopez: Shadow of a Doubt Jan 15 – Apr 19",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Boston University Art Galleries": {
+   "shows": [
+    {
+     "title": "Visualizing Salvation",
+     "url": "https://www.bu.edu/cfa/featured-work/visualizing-salvation/",
+     "start": "2027-01-19",
+     "end": "2027-03-20",
+     "image": "https://www.bu.edu/cfa/files/2026/10/Visualizing-Salvation-The-Horrible-Pit-768x534.png",
+     "text": "Visualizing Salvation Visualizing Salvation: Chinese Christian Posters in a Revolutionary Age provides a new way to see a period in Chinese history that was both chaotic and effervescent. Curated by Daryl R. Ireland, Research Associate Professor at Boston University School of Theology. On view in Stone Gallery from January 19 – March 20, 2027. Read More",
+     "address": "808 Commonwealth Ave, Boston, MA 02215"
+    },
+    {
+     "title": "A Boston Story: Fifty Years of Photography and Community",
+     "url": "https://www.bu.edu/cfa/featured-work/a-boston-story-fifty-years-of-photography-and-community/",
+     "start": "2027-01-19",
+     "end": "2027-03-05",
+     "image": "https://www.bu.edu/cfa/files/2025/09/Creatives-in-Practice-Toni-Pepe-Boston-Public-Library-Special-Collection-Works-Detail-From-Studio.jpeg",
+     "text": "A Boston Story: Fifty Years of Photography and Community Bringing together photographs spanning five decades and reflecting the breadth and diversity of photographic practices, A Boston Story celebrates the photographers and creative energy that have shaped New England’s photographic landscape. Presented by the Photographic Resource Center. 808 Gallery, January 19 – March 5, 2027. Read More",
+     "address": "808 Commonwealth Ave, Boston, MA 02215"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Northeastern Gallery 360": {
+   "shows": [
+    {
+     "title": "Computing The Body / The Body Cannot Be Computed",
+     "url": "https://camd.northeastern.edu/featured-work/computing-the-body-the-body-cannot-be-computed/",
+     "start": "2027-01-25",
+     "end": "2027-04-03",
+     "image": null,
+     "text": "Computing The Body / The Body Cannot Be Computed Monday, Jan. 25 – Saturday, Apr. 3, 2027 Curators: Laura Forlano & Sasha De Koninck Featured Artists: Itziar Barrio, Grisha Coleman, Generic_Error, Lohitha Kethu. Romi Ron Morrison, Nassim Parvin, Daniela Rosner, Eryk Salvaggio & Grace Turtle More Information Here",
+     "address": "360 Huntington Ave, Boston, MA 02115"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Carpenter Center for the Visual Arts": {
+   "shows": [
+    {
+     "title": "Sónia Almeida: Margins of Error",
+     "url": "https://carpenter.center/exhibitions/sónia-almeida-margins-of-error",
+     "start": "2027-01-21",
+     "end": "2027-04-04",
+     "image": "https://carpenter.center/false",
+     "text": "Sónia Almeida: Margins of Error will be on view from January 21 to April 4, 2027. Sonia Almeida, Ó (O ACUTE) , 2023. Printed fabric, cotton, wool, polyester, metal rods. 61 x 69 x 81 in.",
+     "address": "24 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "JJJJJerome Ellis: The Shape of an Interval",
+     "url": "https://carpenter.center/exhibitions/jjjjjerome-ellis-the-shape-of-an-interval",
+     "start": "2027-01-21",
+     "end": "2027-04-04",
+     "image": "https://carpenter.center/false",
+     "text": "JJJJJerome Ellis: The Shape of an Interval will be on view from January 21 to April 4, 2027. JJJJJerome Ellis, Evensong (2020), 18 minutes, digital video (color/sound). Commissioned for Summer of Music at MacDowell artist residency. Courtesy the artist",
+     "address": "24 Quincy St, Cambridge, MA 02138"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Harvard Graduate School of Design": {
+   "shows": [
+    {
+     "title": "Infrastructure in a Time of Flux: Methods, Conditions, and Situations",
+     "url": "https://www.gsd.harvard.edu/exhibition/infrastructure-in-a-time-of-fluxmethods-conditions-and-situations/",
+     "start": "2026-08-26",
+     "end": "2026-12-20",
+     "image": "https://www.gsd.harvard.edu/wp-content/uploads/2026/07/Kumbh-Mela-Aerial-2-1024x620.jpg",
+     "text": "Infrastructure in a Time of Flux: Methods, Conditions, and Situations Druker Design Gallery Aug. 26 – Dec. 20, 2026 Urban Planning and Design",
+     "address": "48 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "Design Engineering for New Systems of Being",
+     "url": "https://www.gsd.harvard.edu/exhibition/design-engineering-for-new-systems-of-being/",
+     "start": "2026-09-25",
+     "end": "2026-12-20",
+     "image": "https://www.gsd.harvard.edu/wp-content/uploads/2026/07/Design-Engineering-for-New-Systems-of-Being-1024x572.png",
+     "text": "Design Engineering for New Systems of Being Frances Loeb Library and Experiments Wall Sep. 25 – Dec. 20, 2026",
+     "address": "48 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "Between Grounds: Repairing Vallcarca",
+     "url": "https://www.gsd.harvard.edu/exhibition/between-groundsrepairing-vallcarca/",
+     "start": "2026-09-21",
+     "end": "2026-12-20",
+     "image": "https://www.gsd.harvard.edu/wp-content/uploads/2026/07/Kroening-Theater-Perspective-Deans-Office-Exhibition-Barozzi-Veiga-Studio-1024x683.jpg",
+     "text": "Between Grounds: Repairing Vallcarca Dean's Wall Sep. 21 – Dec. 20, 2026",
+     "address": "48 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "Mock-Up",
+     "url": "https://www.gsd.harvard.edu/exhibition/mock-up/",
+     "start": "2027-01-25",
+     "end": "2027-05-02",
+     "image": "https://www.gsd.harvard.edu/wp-content/uploads/2026/07/mockup-2-1024x1024.jpg",
+     "text": "Mock-Up Druker Design Gallery Jan. 25 – May 2, 2027",
+     "address": "48 Quincy St, Cambridge, MA 02138"
+    },
+    {
+     "title": "THERE IS NOTHING OLD UNDER THE SUN We are still newly human",
+     "url": "https://www.gsd.harvard.edu/exhibition/there-is-nothing-old-under-the-sunwe-are-still-newly-human/",
+     "start": "2027-02-01",
+     "end": "2027-05-02",
+     "image": "https://www.gsd.harvard.edu/wp-content/uploads/2026/10/underthesun-full-669x1024.jpg",
+     "text": "THERE IS NOTHING OLD UNDER THE SUN We are still newly human. Frances Loeb Library Feb. 1 – May 2, 2027",
+     "address": "48 Quincy St, Cambridge, MA 02138"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Harvard Library": {
+   "shows": [
+    {
+     "title": "Cooking Up Change",
+     "url": "https://library.harvard.edu/exhibits/cooking-change",
+     "start": null,
+     "end": "2027-01-08",
+     "image": null,
+     "text": "Cooking Up Change Women’s Agency and Community Building Through Cookbooks Through Friday, January 8, 2027 Lia and William Poorvu Gallery\n,\n                              Schlesinger Library on the History of Women in America",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Music on a Mission",
+     "url": "https://library.harvard.edu/exhibits/music-mission",
+     "start": null,
+     "end": "2027-03-15",
+     "image": null,
+     "text": "Music on a Mission The Jazz and Spiritual Legacy of Randy Weston Through Monday, March 15, 2027 Richard F. French Gallery\n,\n                              Loeb Music Library",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Muriel Siebert",
+     "url": "https://library.harvard.edu/exhibits/muriel-siebert",
+     "start": null,
+     "end": "2026-12-22",
+     "image": null,
+     "text": "Muriel Siebert Through Tuesday, Dec 22, 2026 Baker Library and Special Collections",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Amy Lowell",
+     "url": "https://library.harvard.edu/exhibits/amy-lowell",
+     "start": null,
+     "end": "2026-12-23",
+     "image": null,
+     "text": "Amy Lowell Through Wednesday, Dec 23, 2026 Houghton Library",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Charting Independence",
+     "url": "https://library.harvard.edu/exhibits/charting-independence",
+     "start": null,
+     "end": "2026-12-31",
+     "image": null,
+     "text": "Charting Independence Through Thursday, Dec 31, 2026 Harvard Map Collection",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Recent Acquisitions",
+     "url": "https://library.harvard.edu/exhibits/recent-acquisitions-1",
+     "start": "2027-01-11",
+     "end": null,
+     "image": null,
+     "text": "Recent Acquisitions Opens Monday, Jan 11, 2027 Houghton Library",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Work in Progress",
+     "url": "https://library.harvard.edu/exhibits/work-progress",
+     "start": "2027-01-25",
+     "end": null,
+     "image": null,
+     "text": "Work in Progress Opens Monday, Jan 25, 2027 Houghton Library",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Intellectual Vitality",
+     "url": "https://library.harvard.edu/exhibits/intellectual-vitality",
+     "start": null,
+     "end": "2027-05-21",
+     "image": null,
+     "text": "Intellectual Vitality Through Friday, May 21, 2027 Lamont Library",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Poor Laws of England and America, 1597-1948",
+     "url": "https://library.harvard.edu/exhibits/poor-laws-england-and-america-1597-1948",
+     "start": null,
+     "end": "2027-07-30",
+     "image": null,
+     "text": "Poor Laws of England and America, 1597-1948 Through Friday, Jul 30, 2027 Harvard Law School Library",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Your History Here",
+     "url": "https://library.harvard.edu/exhibits/your-history-here",
+     "start": null,
+     "end": "2027-09-01",
+     "image": null,
+     "text": "Your History Here Through Wednesday, Sep 1, 2027 Lamont Library",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    },
+    {
+     "title": "Harvard Lives",
+     "url": "https://library.harvard.edu/exhibits/harvard-lives",
+     "start": null,
+     "end": "2028-12-31",
+     "image": null,
+     "text": "Harvard Lives Through Sunday, Dec 31, 2028 Harvard University Archives",
+     "address": "Harvard Yard, Cambridge, MA 02138"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "McMullen Museum of Art": {
+   "shows": [
+    {
+     "title": "Mapping Heaven & Earth: Missionaries & Mandarins in the Middle Kingdom",
+     "url": "https://mcmullenmuseum.bc.edu/mapping-heaven-earth-missionaries-mandarins-in-the-middle-kingdom/",
+     "start": "2027-01-31",
+     "end": "2027-06-06",
+     "image": null,
+     "text": "January 31–June 6, 2027",
+     "address": "2101 Commonwealth Ave, Brighton, MA 02135"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Rose Art Museum": {
+   "shows": [
+    {
+     "title": "Jenna Gribbon: Entwined",
+     "url": "https://www.brandeis.edu/rose/exhibitions/2026/jenna-gribbon.html",
+     "start": "2026-08-19",
+     "end": "2027-01-03",
+     "image": null,
+     "text": "Jenna Gribbon: Entwined August 19, 2026 - January 3, 2027 \"Jenna Gribbon: Entwined\" is the first major solo museum exhibition of paintings by Jenna Gribbon, bringing together more than forty works from 2001 to the present, including new paintings created specifically for the exhibition. Through intimate portrayals of family, friends, and loved ones, Gribbon explores the intersections of love, desi",
+     "address": "415 South St, Waltham, MA 02453"
+    },
+    {
+     "title": "Yinka Shonibare: Sanctuary",
+     "url": "https://www.brandeis.edu/rose/exhibitions/2026/yinka-shonibare.html",
+     "start": "2026-02-11",
+     "end": "2027-01-03",
+     "image": null,
+     "text": "Yinka Shonibare: Sanctuary February 11, 2026 - January 3, 2027 Yinka Shonibare's poignant installation, \"Sanctuary City,\" explores the contested nature of refuge through illuminated miniature architectural models, tracing the historical and political complexities of sanctuary while confronting the moral imperatives of protection in an era of global displacement. Yinka Shonibare CBE, Sanctuary City",
+     "address": "415 South St, Waltham, MA 02453"
+    },
+    {
+     "title": "ChromaForm",
+     "url": "https://www.brandeis.edu/rose/exhibitions/2026/chromaform.html",
+     "start": "2026-08-19",
+     "end": "2027-06-06",
+     "image": null,
+     "text": "ChromaForm August 19, 2026 - June 6, 2027 \"ChromaForm\" explores a pivotal moment in mid-twentieth-century abstraction, when artists turned away from the gestural intensity of Abstract Expressionism toward a visual language grounded in perception, geometry, and color, using crisp lines, shaped canvases, and dynamic chromatic relationships to reveal how meaning can emerge through visual experience i",
+     "address": "415 South St, Waltham, MA 02453"
+    },
+    {
+     "title": "En/Lighten: Material & Metaphor",
+     "url": "https://www.brandeis.edu/rose/exhibitions/2026/enlighten.html",
+     "start": "2026-08-19",
+     "end": "2027-06-06",
+     "image": null,
+     "text": "En/Lighten: Material & Metaphor August 19, 2026 - June 6, 2027 \"En/Lighten: Material & Metaphor\" examines how contemporary artists have transformed artificial light into an expressive artistic medium charged with emotional, political, and metaphysical meaning. Dan Flavin, Untitled , 1970. Blue and red fluorescent lights with fixtures. Davis Museum at Wellesley College, Wellesley, MA, Museum purcha",
+     "address": "415 South St, Waltham, MA 02453"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Peabody Essex Museum": {
+   "shows": [
+    {
+     "title": "East India Marine Hall",
+     "url": "https://www.pem.org/exhibitions/east-india-marine-hall",
+     "start": null,
+     "end": "2030-01-02",
+     "image": null,
+     "text": "Exhibition East India Marine Hall On view through January 2, 2030 Learn more",
+     "address": "161 Essex St, Salem, MA 01970"
+    },
+    {
+     "title": "Isamu Noguchi: \"I am not a designer\"",
+     "url": "https://www.pem.org/exhibitions/isamu-noguchi-i-am-not-a-designer",
+     "start": "2026-09-19",
+     "end": "2027-01-03",
+     "image": "https://s3.us-east-1.amazonaws.com/pem-org/general/Ex_Noguchi_1800_Share.jpg",
+     "text": "Isamu Noguchi: \"I am not a designer\" On view September 19, 2026–January 3, 2027 Learn more",
+     "address": "161 Essex St, Salem, MA 01970"
+    },
+    {
+     "title": "Pressing Importance: Salem and the Declaration of Independence",
+     "url": "https://www.pem.org/exhibitions/pressing-importance-salem-and-the-declaration-of-independence",
+     "start": null,
+     "end": "2027-07-25",
+     "image": "https://s3.us-east-1.amazonaws.com/pem-org/general/Ex_Declaration_1800_SHARE.jpg",
+     "text": "Pressing Importance: Salem and the Declaration of Independence On view through July 25, 2027 Learn more",
+     "address": "161 Essex St, Salem, MA 01970"
+    },
+    {
+     "title": "Salem Gets Dressed",
+     "url": "https://www.pem.org/exhibitions/salem-gets-dressed",
+     "start": null,
+     "end": "2028-01-02",
+     "image": "https://s3.us-east-1.amazonaws.com/pem-org/general/20260042_0002_O4.jpg",
+     "text": "Salem Gets Dressed On view through January 2, 2028 Learn more",
+     "address": "161 Essex St, Salem, MA 01970"
+    },
+    {
+     "title": "Origami Unfolded",
+     "url": "https://www.pem.org/exhibitions/origami-unfolded",
+     "start": "2026-12-05",
+     "end": "2028-09-17",
+     "image": "https://s3.us-east-1.amazonaws.com/pem-org/images/exhibition/Ex_OrigamiInspiration_1800_SHARE.jpg",
+     "text": "Origami Unfolded On view December 5, 2026–September 17, 2028 Learn more",
+     "address": "161 Essex St, Salem, MA 01970"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Somerville Museum": {
+   "shows": [
+    {
+     "title": "AMAANAT",
+     "url": "https://somervillemuseum.org/exhibitions",
+     "start": "2027-01-21",
+     "end": "2027-03-27",
+     "image": null,
+     "text": "January 21st - March 27th, 2027",
+     "address": "1 Westwood Rd, Somerville, MA 02143"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Fort Point Arts Community": {
+   "shows": [
+    {
+     "title": "The Texture Of",
+     "url": "https://fortpointarts.org/exhibitions/",
+     "start": "2027-01-07",
+     "end": "2027-03-05",
+     "image": null,
+     "text": "The Texture Of FPAC Art Space 70A Sleeper Street, Boston, MA 02210 Exhibition Dates: January 7 – March 5, 2027 Reception: Thursday, February 11, 2026 |",
+     "address": null
+    },
+    {
+     "title": "The Texture Of",
+     "url": "https://fortpointarts.org/exhibitions/",
+     "start": "2027-01-07",
+     "end": "2027-03-05",
+     "image": null,
+     "text": "January 7 – March 5, 2027",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Piano Craft Gallery": {
+   "shows": [
+    {
+     "title": "How Are You Feeling (REALLY)?",
+     "url": "https://pianocraftgallery.com/piano-craft-gallery-2022-23/how-are-you-feeling-really",
+     "start": "2026-12-11",
+     "end": "2026-12-27",
+     "image": null,
+     "text": "December 11-27, 2026",
+     "address": "793 Tremont St, Boston, MA 02118"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Kingston Gallery": {
+   "shows": [
+    {
+     "title": "Mira Cantor",
+     "url": "https://kingstongallery.com/",
+     "start": "2026-12-03",
+     "end": "2026-12-27",
+     "image": null,
+     "text": "December 3-27, 2026",
+     "address": "450 Harrison Ave, Boston, MA 02118"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Galatea Fine Art": {
+   "shows": [
+    {
+     "title": "Michelle Lander Feinberg",
+     "url": "https://galateafineart.com/",
+     "start": "2026-12-03",
+     "end": "2026-12-27",
+     "image": null,
+     "text": "December 3 – 27, 2026",
+     "address": "460 Harrison Ave, Boston, MA 02118"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Bromfield Gallery": {
+   "shows": [
+    {
+     "title": "“THINK SMALL”",
+     "url": "https://bromfieldgallery.com/current-exhibitions",
+     "start": "2026-12-02",
+     "end": "2026-12-20",
+     "image": null,
+     "text": "December 2 - 20, 2026",
+     "address": "450 Harrison Ave, Boston, MA 02118"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Boston Sculptors Gallery": {
+   "shows": [
+    {
+     "title": "Murray Dewart",
+     "url": "https://www.bostonsculptors.com/artists",
+     "start": "2026-12-10",
+     "end": "2027-01-24",
+     "image": null,
+     "text": "December 10, 2026 - January 24, 2027",
+     "address": "486 Harrison Ave, Boston, MA 02118"
+    },
+    {
+     "title": "Susan Siefer",
+     "url": "https://www.bostonsculptors.com/",
+     "start": "2026-12-10",
+     "end": "2027-01-24",
+     "image": null,
+     "text": "December 10, 2026 - January 24, 2027 2026",
+     "address": "486 Harrison Ave, Boston, MA 02118"
+    },
+    {
+     "title": "Associates Artists",
+     "url": "https://www.bostonsculptors.com/associate-artists",
+     "start": "2027-01-28",
+     "end": "2027-02-21",
+     "image": null,
+     "text": "Jan 28 - Feb 21, 2027",
+     "address": "486 Harrison Ave, Boston, MA 02118"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Alpha Gallery": {
+   "shows": [
+    {
+     "title": "december salon show",
+     "url": "https://www.alphagallery.com/",
+     "start": "2026-12-04",
+     "end": "2026-12-30",
+     "image": null,
+     "text": "december 4 - 30",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Chase Young Gallery": {
+   "shows": [
+    {
+     "title": "Winter Group Show",
+     "url": "https://www.chaseyounggallery.com/",
+     "start": "2026-12-04",
+     "end": "2027-01-06",
+     "image": null,
+     "text": "December 4, 2026 - January 6, 2027",
+     "address": "450 Harrison Ave, Boston, MA 02118"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "MassArt x SoWa": {
+   "shows": [
+    {
+     "title": "Curatorial Practices Fall 2026",
+     "url": "https://sowa.massart.edu/exhibitions/",
+     "start": "2026-12-12",
+     "end": "2027-02-07",
+     "image": null,
+     "text": "DEC 12 – FEB 7",
+     "address": "460 Harrison Ave, Boston, MA 02118"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "LaMontagne Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Anderson Yezerski Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "LaiSun Keane": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Lanoue Gallery": {
+   "shows": [
+    {
+     "title": "New to the program: Rebecca Stern",
+     "url": "https://www.lanouefineart.com/exhibition/234/",
+     "start": "2026-12-18",
+     "end": "2027-01-17",
+     "image": "https://www.lanouefineart.com/images/26732_h566w566gt.5.jpg",
+     "text": "New to the program: Rebecca Stern Dec 18 – Jan 17, 2027",
+     "address": "450 Harrison Ave, Boston, MA 02118"
+    },
+    {
+     "title": "Winter Group Show: New Arrivals",
+     "url": "https://www.lanouefineart.com/exhibition/235/",
+     "start": "2026-12-18",
+     "end": "2027-01-16",
+     "image": "https://www.lanouefineart.com/images/26755_h566w566gt.5.jpg",
+     "text": "Winter Group Show: New Arrivals Dec 18, 2026 – Jan 16, 2027",
+     "address": "450 Harrison Ave, Boston, MA 02118"
+    },
+    {
+     "title": "Featured Artist: Beth Pellegrino",
+     "url": "https://www.lanouefineart.com/exhibition/236/",
+     "start": "2027-01-22",
+     "end": "2027-02-27",
+     "image": "https://www.lanouefineart.com/images/26846_h264w264gt.5.jpg",
+     "text": "Featured Artist: Beth Pellegrino Jan 22 – Feb 27, 2027",
+     "address": "450 Harrison Ave, Boston, MA 02118"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Claire Carino Contemporary": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Abakus Projects": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "M Fine Arts Galerie": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Gurari Collections": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Ellen Miller Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "New England Art Center": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Gallery Kayafas": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Gallery NAGA": {
+   "shows": [
+    {
+     "title": "Matters of Fact",
+     "url": "https://www.gallerynaga.com/joseph-mcnamara-matters-of-fact",
+     "start": "2026-11-21",
+     "end": "2027-01-23",
+     "image": null,
+     "text": "November 21, 2026–January 23, 2027",
+     "address": "67 Newbury St, Boston, MA 02116"
+    },
+    {
+     "title": "Holiday \"Smalls\"",
+     "url": "https://www.gallerynaga.com/2026-holiday-smalls",
+     "start": "2026-11-21",
+     "end": "2027-01-23",
+     "image": null,
+     "text": "November 21, 2026–January 23, 2027",
+     "address": "67 Newbury St, Boston, MA 02116"
+    },
+    {
+     "title": "Fowls Awry and Some Maine Landscapes",
+     "url": "https://www.gallerynaga.com/joe-barbieri-fowls-awry",
+     "start": "2027-01-29",
+     "end": "2027-03-13",
+     "image": null,
+     "text": "January 29–March 13, 2027",
+     "address": "67 Newbury St, Boston, MA 02116"
+    },
+    {
+     "title": "Etched Earth",
+     "url": "https://www.gallerynaga.com/peter-vanderwarker-etched-earth",
+     "start": "2027-01-29",
+     "end": "2027-03-13",
+     "image": null,
+     "text": "January 29–March 13, 2027",
+     "address": "67 Newbury St, Boston, MA 02116"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Vose Galleries": {
+   "shows": [
+    {
+     "title": "Small Gems, 2026",
+     "url": "https://vosegalleries.com/exhibition/small-gems-2026/",
+     "start": "2026-12-07",
+     "end": "2027-01-01",
+     "image": null,
+     "text": "On Exhibition December 7, 2026 - January 1, 2027",
+     "address": "238 Newbury St, Boston, MA 02116"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Krakow Witkin Gallery": {
+   "shows": [
+    {
+     "title": "Brice Marden: 1973–1993",
+     "url": "https://www.krakowwitkingallery.com/exhibition/brice-marden-1973-1993/",
+     "start": "2027-01-16",
+     "end": "2027-03-06",
+     "image": null,
+     "text": "Brice Marden: 1973–1993 January 16 - March 6, 2027",
+     "address": "10 Newbury St, Boston, MA 02116"
+    },
+    {
+     "title": "Victoria Burge, Vija Celmins, Robert Ryman: Place",
+     "url": "https://www.krakowwitkingallery.com/exhibition/victoria-burge-vija-celmins-robert-ryman-place/",
+     "start": "2027-01-16",
+     "end": "2027-03-06",
+     "image": null,
+     "text": "Victoria Burge, Vija Celmins, Robert Ryman: Place January 16 - March 6, 2027",
+     "address": "10 Newbury St, Boston, MA 02116"
+    },
+    {
+     "title": "One Wall, One Work: Lawrence Weiner",
+     "url": "https://www.krakowwitkingallery.com/exhibition/one-wall-one-work-lawrence-weiner-2/",
+     "start": "2027-01-16",
+     "end": "2027-03-06",
+     "image": null,
+     "text": "One Wall, One Work: Lawrence Weiner January 16 - March 6, 2027",
+     "address": "10 Newbury St, Boston, MA 02116"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Copley Society of Art": {
+   "shows": [
+    {
+     "title": "All Members Show 2027",
+     "url": "https://copleysociety.org/exhibitions/all-members-show-2027/",
+     "start": "2027-01-09",
+     "end": "2027-02-07",
+     "image": "https://copleysociety.org/wp-content/uploads/2026/09/83d83792cd77-novelli_leah_celebrating-340x255.jpg",
+     "text": "Upcoming All Members Show 2027 Upper and Lower Galleries January 9 - February 7, 2027",
+     "address": "158 Newbury St, Boston, MA 02116"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Guild of Boston Artists": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Pucker Gallery": {
+   "shows": [
+    {
+     "title": "Paul Caponigro",
+     "url": "https://www.puckergallery.com/paul-caponigro",
+     "start": "2026-10-31",
+     "end": "2027-01-03",
+     "image": null,
+     "text": "31 October 2026 through 03 January 2027",
+     "address": null
+    },
+    {
+     "title": "Young-Jae Lee",
+     "url": "https://www.puckergallery.com/young-jae-lee",
+     "start": "2026-10-31",
+     "end": "2027-01-03",
+     "image": null,
+     "text": "31 October 2026 through 03 January 2027",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "International Poster Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Galerie d'Orsay": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Arden Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Praise Shadows Art Gallery": {
+   "shows": [
+    {
+     "title": "But the tree is a sister to me",
+     "url": "https://www.praiseshadows.com/exhibitions/63-but-the-tree-is-a-sister-to-me-group-exhibition/",
+     "start": "2027-01-08",
+     "end": "2027-02-13",
+     "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite0738/usr/images/exhibitions/main_image_override/63/cp001-image.jpg",
+     "text": "But the tree is a sister to me Group Exhibition 8 Jan - 13 Feb 2027 Curated by Emily Llovet Nootbaar Artists: Steven Baldino, Miguel Caba, Suzi Grossman, Rania Abdalla Kadafour, Jayna Mikolaitis, Caitlin Perrigo, Yolanda He Yang, & MiJung Yun Opening Reception: January 8 from 6-8pm Praise Shadows is pleased to announce But the tree is a sister to me , a group exhibition organized... Read more",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Beth Urdang Gallery": {
+   "shows": [
+    {
+     "title": "Small Works, BIG Presence",
+     "url": "https://www.bethurdanggallery.com/exhibitions/small-paintings-big-presence",
+     "start": "2026-12-11",
+     "end": "2027-02-06",
+     "image": null,
+     "text": "Small Works, BIG Presence A Holiday Show with Presents December 11 - February 6, 2027 Beth Urdang Gallery    15 Central Street, Wellesley HOLIDAY HOURS:      Closed Dec. 25, Jan. 1, By Appt. Jan. 7 - 15",
+     "address": null
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  },
+  "Gallery 263": {
+   "shows": [
+    {
+     "title": "Threads That Bind",
+     "url": "https://gallery263.org/exhibition/threads-that-bind/",
+     "start": "2026-11-12",
+     "end": "2026-12-20",
+     "image": "https://gallery263.org/wp-content/uploads/2026/11/10.24.26-Japanese-Zelkova-scaled.jpg",
+     "text": "on view Zoe Schein Threads That Bind A national exhibition curated by Gallery 263 on view November 12 – December 20, 2026 reception Fri. November 20, 6 – 8 pm, rsvp open hours Thurs. and Fri. 5-8 pm; Sat. and Sun. 12-4 pm",
+     "address": "263 Pearl St, Cambridge, MA 02139"
+    }
+   ],
+   "fetched_at": "2026-12-20T23:42:44+00:00"
+  }
+ },
+ "errors": {}
+}

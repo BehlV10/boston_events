@@ -1,0 +1,1009 @@
+"""/exhibitions/: art exhibitions on view in Boston, Cambridge and Somerville (a copy of nyc_events' module:
+keep the two in step; only the place names differ), read from each museum's
+and gallery's own exhibitions page.
+
+Venues live in exhibition_venues.json (hand-kept: name, kind, neighbourhood, address, hours, page). refresh()
+reads every page at build time when the snapshot (exhibitions.json) is older than MAX_AGE_HOURS, and keeps a
+venue's last good list when its page can't be read, so one broken site never empties its shows.
+
+The page lists what is on view now and what opens soon, with filters (neighbourhood, museums or galleries,
+closing soon, just opened, opening soon, open now, free) and the openings, artist talks and late nights
+from the site's own event listings next to each show.
+"""
+import json
+import os
+import re
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+from urllib.parse import urljoin, urlparse
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VENUES_FILE = os.path.join(HERE, "exhibition_venues.json")
+SNAPSHOT = os.path.join(HERE, "exhibitions.json")
+SLUG = "exhibitions"
+MAX_AGE_HOURS = 20
+CLOSING_SOON_DAYS = 14
+JUST_OPENED_DAYS = 21
+OPENING_SOON_DAYS = 45
+MAX_RUN_DAYS = 3 * 365          # longer than this is a permanent display, not a show
+
+# ---------- dates ----------
+
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+_MON = r"(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?"
+_DAY = r"(?:[0-3]?\d)(?:st|nd|rd|th)?(?!\d)"
+_YEAR = r"(?:(?:19|20)\d\d)"
+_WEEKDAY = r"(?:(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|nesday|urday|sday)?\.?,?\s+)?"
+# "October 4, 2026" / "Oct. 4" / "4 October 2026" / "10/4/2026" / "10.04.26"
+_MDY = rf"{_WEEKDAY}(?P<m1>{_MON})\s+(?P<d1>{_DAY})(?:,?\s+(?P<y1>{_YEAR}))?"
+_DMY = rf"{_WEEKDAY}(?P<d2>{_DAY})\s+(?P<m2>{_MON})(?:,?\s+(?P<y2>{_YEAR}))?"
+_NUM = r"(?P<nm>[01]?\d)[./](?P<nd>[0-3]?\d)[./](?P<ny>20\d\d|\d\d)\b"
+_ONE = rf"(?:{_MDY}|{_DMY}|{_NUM})"
+_SEP = r"\s*(?:–|—|-|to|through|thru|until)\s*"
+
+
+def _named(pattern, suffix):
+    return re.sub(r"\(\?P<(\w+)>", lambda m: f"(?P<{m.group(1)}{suffix}>", pattern)
+
+
+_DATE_A, _DATE_B = _named(_ONE, "a"), _named(_ONE, "b")
+_RANGE_RE = re.compile(rf"(?<![\w/.]){_DATE_A}{_SEP}{_DATE_B}(?![\w/])", re.I)
+# "October 4 – 31, 2026" and "4 – 31 October 2026"
+_SHORT_MDY_RE = re.compile(rf"(?<!\w)(?P<m>{_MON})\s+(?P<d1>{_DAY}){_SEP}(?P<d2>{_DAY})(?:,?\s+(?P<y>{_YEAR}))?(?!\w)", re.I)
+_SHORT_DMY_RE = re.compile(rf"(?<!\w)(?P<d1>{_DAY}){_SEP}(?P<d2>{_DAY})\s+(?P<m>{_MON})(?:,?\s+(?P<y>{_YEAR}))?(?!\w)", re.I)
+_END_RE = re.compile(rf"\b(?:through|thru|until|till|closes|closing|ends|on view through|on view until)\s+(?:on\s+)?{_named(_ONE, 'a')}", re.I)
+_START_RE = re.compile(rf"\b(?:opens|opening|opens on|from|starting|beginning|begins|on view from|on view since|since)\s+(?:on\s+)?{_named(_ONE, 'a')}", re.I)
+_SEASON_END_RE = re.compile(rf"(?<![\w/.]){_named(_ONE, 'a')}{_SEP}(?P<season>spring|summer|fall|autumn|winter)\s+(?P<sy>{_YEAR})", re.I)
+_ANY_RE =re.compile(rf"(?<![\w/.]){_named(_ONE, 'a')}(?![\w/])", re.I)
+
+
+def _mk(mon, day, year):
+    try:
+        return date(int(year), _MONTHS.index(mon.lower()[:3]) + 1, int(re.sub(r"\D", "", day)))
+    except (ValueError, TypeError):
+        return None
+
+
+def _one(m, s):
+    """(month name or number, day, year or None) of one date matched with suffix s."""
+    g = m.groupdict()
+    if g.get(f"m1{s}"):
+        return g[f"m1{s}"], g[f"d1{s}"], g.get(f"y1{s}")
+    if g.get(f"m2{s}"):
+        return g[f"m2{s}"], g[f"d2{s}"], g.get(f"y2{s}")
+    if g.get(f"nm{s}"):
+        y = g[f"ny{s}"]
+        y = y if len(y) == 4 else "20" + y
+        mon = int(g[f"nm{s}"])
+        if not 1 <= mon <= 12:
+            return None
+        return _MONTHS[mon - 1], g[f"nd{s}"], y
+    return None
+
+
+def parse_run(text, today):
+    """(start, end) of an exhibition from its card text: "Oct 4, 2026 – Jan 31, 2027", "12 November – 16
+    January 2027", "October 4–31, 2026", "Through January 24", "Opens March 12, 2027". Either may be None."""
+    text = re.sub(r"\s+", " ", (text or "").replace("\xa0", " ").replace("\u2009", " ").replace("\u202f", " "))
+    text = text.replace("\u2013", "–").replace("\u2014", "—")
+    m = _RANGE_RE.search(text)
+    if m:
+        a, b = _one(m, "a"), _one(m, "b")
+        if a and b:
+            ey = b[2] or a[2] or today.year
+            end = _mk(b[0], b[1], ey)
+            start = _mk(a[0], a[1], a[2] or (end.year if end else ey))
+            if start and end and start > end:
+                if not a[2]:
+                    start = start.replace(year=start.year - 1)
+                elif not b[2]:
+                    end = end.replace(year=end.year + 1)
+            if start and end and not (a[2] or b[2]) and end < today - timedelta(days=30):
+                start, end = start.replace(year=start.year + 1), end.replace(year=end.year + 1)
+            if start and end and start <= end:
+                return start, end
+    m = _SEASON_END_RE.search(text)
+    if m:
+        a = _one(m, "a")
+        y = int(m.group("sy"))
+        season = m.group("season").lower()
+        end = {"spring": date(y, 5, 31), "summer": date(y, 8, 31), "fall": date(y, 11, 30), "autumn": date(y, 11, 30),
+               "winter": date(y, 2, 28)}[season]
+        start = a and _mk(a[0], a[1], a[2] or (end.year if end else today.year))
+        if start and start <= end:
+            return start, end
+    for rx in (_SHORT_MDY_RE, _SHORT_DMY_RE):
+        m = rx.search(text)
+        if m:
+            y = m.group("y") or today.year
+            start, end = _mk(m.group("m"), m.group("d1"), y), _mk(m.group("m"), m.group("d2"), y)
+            if start and end and start <= end:
+                return start, end
+    m = _END_RE.search(text)
+    if m:
+        a = _one(m, "a")
+        end = a and _mk(a[0], a[1], a[2] or today.year)
+        if end and not a[2] and end < today - timedelta(days=30):
+            end = end.replace(year=end.year + 1)
+        return None, end
+    m = _START_RE.search(text)
+    if m:
+        a = _one(m, "a")
+        start = a and _mk(a[0], a[1], a[2] or today.year)
+        if start and not a[2] and start < today - timedelta(days=180):
+            start = start.replace(year=start.year + 1)
+        return start, None
+    return None, None
+
+
+# ---------- reading a page ----------
+
+_DEFAULT_LINK = r"/(?:exhibitions?|exhibit|gallery-exhibitions|shows?|on-view|current-exhibitions?)/(?!page/|category/|tag/|past/?$|current/?$|upcoming/?$|archive/?$)[^?#]*[a-z0-9]"
+_NOISE_RE = re.compile(r"^(?:(?:on view|now on view|current|upcoming|forthcoming|image|exhibitions?|now open|"
+                       r"get tickets|buy tickets|learn more|read more|view exhibition|view|focus gallery|"
+                       r"opening soon|closing soon|last chance|free|online|past)\b:?\s*[|·•]?\s*)+", re.I)
+_BAD_TITLE_RE = re.compile(r"^(?:read more|learn more|view|more|details|see all|exhibitions?|current|upcoming|past|"
+                           r"view exhibition|tickets|buy tickets|press release|installation views?|works|artists?|\d+|"
+                           r"through|thru|until|opens|opening|now open|on view|new york|ground floor|main gallery|"
+                           r"gallery exhibition|solo exhibition|group exhibition|organized by\b.*|.{0,2})$", re.I)
+
+
+_DATEISH_TITLE_RE = re.compile(rf"^\W*(?:{_ONE}|{_MON}\s*\d|\d{{1,2}}\s+{_MON}|\d)", re.I)
+_JUNK_TITLE_RE = re.compile(r"(?i)\b(?:gallery is (?:currently )?closed|closed for the|holiday hours|save the date|"
+                            r"monthly family workshops?|art fair|booth\b|holiday closure|winter break|pop-up shop|will be closed|"
+                            r"closed (?:from|for|through|on|december|january)|call for (?:art|entries|artists)|open studios?\b)")
+
+
+# A card line that is only where the show is: "515 West 22nd Street", "New York: 21st Street", "MoMA PS1, New York, USA"
+_PLACE_HEAD_RE = re.compile(r"(?i)^(?:\d+[\w-]*\s+(?:(?:west|east|w\.?|e\.?)\s+)?[\w ]{1,30}(?:street|st\.?|avenue|ave\.?|place|broadway|bowery)\b.*"
+                            r"|(?:new york|nyc|london|paris|los angeles|hong kong|seoul)\b.{0,30}|.*,\s*(?:usa|uk|united states)\.?"
+                            r"|gallery exhibition(?:\s+at\b.*)?|(?:solo|group) exhibition)$")
+
+
+def _image(box, base):
+    img = box.find("img")
+    if img is not None:
+        for attr in ("data-src", "data-lazy-src", "data-original", "src"):
+            src = (img.get(attr) or "").strip()
+            if src and not src.startswith("data:"):
+                return urljoin(base, src)
+        srcset = img.get("data-srcset") or img.get("srcset") or ""
+        if srcset.strip():
+            return urljoin(base, srcset.split(",")[0].split()[0])
+    for el in box.find_all(style=re.compile(r"background-image", re.I)):
+        m = re.search(r"url\(['\"]?([^'\")]+)", el["style"])
+        if m:
+            return urljoin(base, m.group(1))
+    source = box.find("source")
+    if source is not None and (source.get("srcset") or source.get("data-srcset")):
+        return urljoin(base, (source.get("srcset") or source.get("data-srcset")).split(",")[0].split()[0])
+    return None
+
+
+def _clean_title(t):
+    t = re.sub(r"\s+", " ", (t or "").replace("\xa0", " ")).strip()
+    t = re.sub(r"(?i)^(?:new york|nyc)\s*[-–:,]\s*[\w ]{0,20}?(?::\s*|\s+-\s+|\s(?=[A-Z]))", "", t)
+    t = _NOISE_RE.sub("", t)
+    # A card with no heading runs its title into the dates
+    t = re.split(rf"\s+(?:through|thru|until|opens|opening|on view|ongoing)\b|\s+{_ONE}", t, maxsplit=1, flags=re.I)[0]
+    words = t.split()
+    half = len(words) // 2
+    if half and len(words) % 2 == 0 and words[:half] == words[half:]:  # image alt + title
+        t = " ".join(words[:half])
+    t = re.sub(r"(?i)[\s:,–—-]+(?:through|thru|until|on view|now open|opening reception)\s*$", "", t)
+    t = re.sub(r"(?i)\s+(?:gallery|solo|group)\s+exhibition(?:\s+at\s+.*)?$", "", t)
+    return t.strip(" .:|–—-·•,")
+
+
+def _title(a, box):
+    heads = []
+    for h in box.find_all(["h1", "h2", "h3", "h4", "h5"]):
+        txt = _clean_title(h.get_text(" ", strip=True))
+        if txt and not _BAD_TITLE_RE.match(txt) and not _PLACE_HEAD_RE.match(txt) and not _DATEISH_TITLE_RE.match(txt) \
+                and txt not in heads:
+            heads.append(txt)
+    if not heads:
+        for el in box.find_all(class_=re.compile(r"title|artist|name|heading", re.I)):
+            txt = _clean_title(el.get_text(" ", strip=True))
+            if txt and not _BAD_TITLE_RE.match(txt) and not _PLACE_HEAD_RE.match(txt) and not _DATEISH_TITLE_RE.match(txt) \
+                    and txt not in heads \
+                    and not any(txt in x for x in heads):
+                heads.append(txt)
+            if len(heads) == 2:
+                break
+    if heads:
+        heads = [h for h in heads if len(h) <= 160][:2]
+        if len(heads) == 2 and (heads[0] in heads[1] or heads[1] in heads[0]):
+            heads = [max(heads, key=len)]
+        if len(heads) == 2:
+            return f"{heads[0]}: {heads[1]}"
+        if heads:
+            return heads[0]
+    txt = _clean_title(a.get_text(" ", strip=True)) or _clean_title(box.get_text(" ", strip=True))
+    return "" if _BAD_TITLE_RE.match(txt or "") else txt
+
+
+def _host(url):
+    return (urlparse(url).hostname or "").lower().removeprefix("www.")
+
+
+def extract(soup, page, link_re=None, today=None, offsite=False):
+    """Exhibition cards on a listing page: [{title, url, start, end, image}]. Each link climbs to the
+    smallest box around it that has dates and holds no other exhibition's link."""
+    today = today or date.today()
+    for bad in soup(["script", "style", "nav", "footer", "noscript"]):
+        bad.decompose()
+    rx = re.compile(link_re or _DEFAULT_LINK, re.I)
+    page_path = urlparse(page).path.rstrip("/")
+    out, seen = [], set()
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        link = urljoin(page, href).split("#")[0]
+        path = urlparse(link).path
+        if not rx.search(path) or path.rstrip("/") == page_path or link in seen:
+            continue
+        if not offsite and _host(link) != _host(page):
+            continue  # a show at some other museum, linked from the gallery's list
+        box, text = a, ""
+        while box is not None and box.name not in ("body", "[document]"):
+            links = {urljoin(page, x["href"]).split("#")[0] for x in box.find_all("a", href=True)
+                     if rx.search(urlparse(urljoin(page, x["href"])).path)}
+            if len(links | {link}) > 1:
+                break
+            candidate = box.get_text(" ", strip=True)
+            start, end = parse_run(candidate, today)
+            if start or end:
+                text = candidate
+                break
+            box = box.parent
+        if not text or len(text) > 900:
+            continue
+        start, end = parse_run(text, today)
+        title = _title(a, box)
+        if not title or len(title) < 3 or _DATEISH_TITLE_RE.match(title) or _JUNK_TITLE_RE.search(title):
+            continue
+        seen.add(link)
+        out.append({"title": title[:200], "url": link, "start": start.isoformat() if start else None,
+                    "end": end.isoformat() if end else None, "image": _image(box, page), "text": text[:400]})
+    return out
+
+
+_TEXT_BAD_RE = re.compile(r"(?i)^(?:opening reception|reception|event details|details|dates?|here|more info|"
+                          r"click here|learn more|rsvp|free|exhibitions?|now showing|current|upcoming|on view now|"
+                          r"current exhibitions?|upcoming exhibitions?|launch pad gallery|main gallery|project space|"
+                          r"gallery [a-z0-9]|front gallery|back gallery|hours.*|opening.*|artists? talks?.*|back|meet the artist.*|"
+                          r"open .*day.*|.*\b(?:am|pm)\b.*|\(.*|curated by.*|"
+                          r".*squarespace.*|(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s*)+.*|the gallery at .*|.* art space)$")
+
+
+def extract_text(soup, page, today=None, limit=6, title_after=False):
+    """For a small gallery that prints its current show on the page with no link to a show page
+    ("Todd Pavlisko | November 6 – December 19, 2026"): each short line holding a date range becomes a show,
+    titled by the rest of the line or the nearest heading above it (below it for a venue marked
+    "title_after", which prints the dates first), linked to a nearby page of the same site or else the
+    page itself. Used by venues marked "mode": "text"."""
+    today = today or date.today()
+    for bad in soup(["script", "style", "nav", "footer", "noscript", "header"]):
+        bad.decompose()
+    out, seen = [], set()
+    nodes = [n for n in soup.find_all(string=True) if n.strip()]
+    for i, node in enumerate(nodes):
+        line = re.sub(r"\s+", " ", node.replace("\xa0", " ")).strip()
+        if len(line) > 160 or not (_RANGE_RE.search(line) or _SHORT_MDY_RE.search(line) or _SHORT_DMY_RE.search(line)):
+            continue
+        start, end = parse_run(line, today)
+        if not (start and end):
+            continue
+        def ok(t):
+            return (t and 3 <= len(t) <= 90 and re.search(r"[A-Za-z]{3}", t) and not _BAD_TITLE_RE.match(t)
+                    and not _TEXT_BAD_RE.match(t) and not _DATEISH_TITLE_RE.match(t) and not _PLACE_HEAD_RE.match(t))
+        title = _clean_title(re.sub(r"(?i)\b(?:on view|on exhibition|exhibition dates?|dates?)\s*:?", "", line))
+        if not ok(title):
+            title = ""
+            near = nodes[i + 1:i + 6] if title_after else list(reversed(nodes[max(0, i - 4):i]))
+            for other in near:  # the heading or line just above (or below) the dates
+                if ok(_clean_title(other)):
+                    title = _clean_title(other)
+                    break
+        if not title or _JUNK_TITLE_RE.search(title + " " + line) or title.lower() in seen:
+            continue
+        link, el = page, node.parent
+        for _ in range(4):
+            a = el if el.name == "a" and el.get("href") else el.find("a", href=True)
+            if a is not None:
+                u = urljoin(page, a["href"]).split("#")[0]
+                if _host(u) == _host(page) and not re.search(r"\.(?:jpe?g|png|gif|pdf)$|/artists?/", u, re.I):
+                    link = u
+                break
+            if el.parent is None or el.parent.name in ("body", "[document]"):
+                break
+            el = el.parent
+        seen.add(title.lower())
+        out.append({"title": title, "url": link, "start": start.isoformat(), "end": end.isoformat(),
+                    "image": None, "text": line[:400]})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def keep(show, today):
+    """On view now or opening within OPENING_SOON_DAYS; not closed, not a permanent display."""
+    start = date.fromisoformat(show["start"]) if show.get("start") else None
+    end = date.fromisoformat(show["end"]) if show.get("end") else None
+    if end and end < today:
+        return False
+    if start and start > today + timedelta(days=OPENING_SOON_DAYS):
+        return False
+    if not end and not start:
+        return False
+    if start and end and (end - start).days > MAX_RUN_DAYS:
+        return False
+    if not end and start and start < today - timedelta(days=365):
+        return False  # "on view since 2019": a permanent display
+    # An archive page with dates but no years ("November 1 - December 20") reads as this year's show;
+    # its link often still names the real year: /erika-somogyi-verdant-dream-2025
+    text = show.get("text") or ""
+    text_years = {int(y) for y in re.findall(r"(?<!\d)((?:19|20)\d\d)(?!\d)", text)}
+    if text_years and (start or end) and not text_years & {d.year for d in (start, end) if d}:
+        return False  # "January 4 – March 4, 1997": the years on the card are not this run's
+    url_years = {int(y) for y in re.findall(r"(?<!\d)((?:19|20)\d\d)(?!\d)", urlparse(show.get("url") or "").path)}
+    if url_years and not re.search(r"(?<!\d)(?:19|20)\d\d(?!\d)", text):
+        years = {d.year for d in (start, end) if d}
+        if years and max(url_years) < min(years):
+            return False
+    return True
+
+
+# ---------- venues and opening hours ----------
+
+_DAYS = ("mo", "tu", "we", "th", "fr", "sa", "su")
+_DAY_NAMES = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+TYPICAL_GALLERY_HOURS = "Tu-Sa 10:00-18:00"
+
+
+def parse_hours(spec):
+    """{weekday 0-6: [(open minute, close minute)]} from "Mo,Th,Su 10:00-17:00; Fr,Sa 10:00-21:00".
+    A later rule replaces an earlier one for the same day."""
+    out = {}
+    for rule in (spec or "").split(";"):
+        m = re.match(r"\s*([A-Za-z,\- ]+?)\s+(\d{1,2}):(\d\d)\s*-\s*(\d{1,2}):(\d\d)\s*$", rule)
+        if not m:
+            continue
+        days = set()
+        for part in m.group(1).replace(" ", "").lower().split(","):
+            if "-" in part:
+                a, b = part.split("-", 1)
+                if a in _DAYS and b in _DAYS:
+                    i, j = _DAYS.index(a), _DAYS.index(b)
+                    days.update(range(i, j + 1) if i <= j else list(range(i, 7)) + list(range(0, j + 1)))
+            elif part in _DAYS:
+                days.add(_DAYS.index(part))
+        span = (int(m.group(2)) * 60 + int(m.group(3)), int(m.group(4)) * 60 + int(m.group(5)))
+        for d in days:
+            out[d] = [span]
+    return out
+
+
+def _clock(minute):
+    h, m = divmod(minute, 60)
+    suffix = "am" if h < 12 or h == 24 else "pm"
+    h = h % 12 or 12
+    return f"{h}{suffix}" if not m else f"{h}:{m:02d}{suffix}"
+
+
+def hours_text(spec):
+    """"Mon, Tue, Thu, Sun 10am–5pm · Fri–Sat 10am–9pm" """
+    by_span = {}
+    for d, spans in sorted(parse_hours(spec).items()):
+        by_span.setdefault(tuple(spans), []).append(d)
+    parts = []
+    for spans, days in by_span.items():
+        runs, run = [], [days[0]]
+        for d in days[1:]:
+            if d == run[-1] + 1:
+                run.append(d)
+            else:
+                runs.append(run)
+                run = [d]
+        runs.append(run)
+        label = ", ".join(_DAY_NAMES[r[0]] if len(r) == 1 else f"{_DAY_NAMES[r[0]]}–{_DAY_NAMES[r[-1]]}" for r in runs)
+        parts.append(f"{label} {'/'.join(f'{_clock(a)}–{_clock(b)}' for a, b in spans)}")
+    return " · ".join(parts)
+
+
+def load_venues(path=None):
+    with open(path or VENUES_FILE, encoding="utf-8") as f:
+        return json.load(f)
+
+
+# ---------- where a card's show is ----------
+
+_NYC_RE = re.compile(  # here: the Boston area (the name is shared with nyc_events' copy)
+    r"Boston|Cambridge|Somerville|Brookline|Back Bay|South End|SoWa|Fenway|Beacon Hill|Seaport|Fort Point|"
+    r"Jamaica Plain|Dorchester|Roxbury|Allston|Brighton|Charlestown|Medford|Waltham|Newbury St|Harrison Ave|"
+    r"Massachusetts|\bMA\b|\bMass\.?\b", re.I)
+_ELSEWHERE_RE = re.compile(
+    r"\b(?:London|Paris|Los Angeles|Beverly Hills|Hong Kong|Seoul|Berlin|Brussels|Rome|Geneva|Basel|Gstaad|Athens|"
+    r"Milan|Tokyo|Beijing|Shanghai|Taipei|Palm Beach|East Hampton|Southampton|Amagansett|Aspen|Miami|Chicago|"
+    r"San Francisco|Mexico City|São Paulo|Sao Paulo|Rio de Janeiro|Z[uü]rich|Salzburg|Vienna|Monaco|D[uü]sseldorf|"
+    r"Cologne|Munich|Stockholm|Copenhagen|Dubai|Singapore|Madrid|Lisbon|Venice|Bermondsey|Mason's Yard|Mayfair|"
+    r"Marfa|Dia Beacon|Southport|Santa Monica|Abu Dhabi|Doha|Online|Viewing Room|Antwerp|Oslo|Kyoto|Bangkok|"
+    r"Mumbai|Delhi|Toronto|Montreal|Houston|Dallas|Ghent|Hudson, NY|Greenwich, CT|Water Mill|Sag Harbor|Ridgefield|"
+    r"Aldrich|Connecticut|New Jersey|Philadelphia|New York|NYC|Brooklyn|Chelsea, NY|Washington, D\.?C)\b"
+    # an institutional show a gallery lists: "MoMA PS1, New York, USA", "Château La Coste, ..., France"
+    r"|,\s*(?:USA|US|UK|France|Canada|Finland|Germany|Italy|Spain|Japan|China|Korea|Mexico|Brazil|Switzerland|Belgium|"
+    r"Netherlands|Denmark|Sweden|Norway|Austria|Australia|India|Missouri|Ohio|California|Texas|Massachusetts)\b", re.I)
+_ADDR_RE = re.compile(
+    r"\b\d{1,5}(?:-\d+)?\s+(?:(?:West|East|W\.?|E\.?)\s+)?(?:\d+(?:st|nd|rd|th)|[A-Z][a-z]+(?:\s+[A-Z][a-z]+)?)\s+"
+    r"(?:Street|St\.?|Avenue|Ave\.?|Place|Pl\.?)(?=[\s,]|$)")
+
+
+def in_town(show, venue):
+    """False for a multi-city gallery's shows in London or Los Angeles: a card that names somewhere else
+    and no New York place. A venue with only_nyc keeps only cards that name New York; skip is a regex
+    for cards to leave out (touring shows, shop pop-ups)."""
+    text = show.get("text") or ""
+    if venue.get("skip") and re.search(venue["skip"], text + " " + (show.get("title") or ""), re.I):
+        return False
+    if venue.get("only_nyc"):
+        return bool(_NYC_RE.search(text))  # a gallery in several cities: the card must say New York
+    if re.search(r",\s*(?:USA|US|UK|France|Canada)\b", text):
+        return False  # a museum show elsewhere, listed by the gallery
+    if _NYC_RE.search(text):
+        return True
+    if _ELSEWHERE_RE.search(text) or _ELSEWHERE_RE.search(show.get("title") or ""):
+        return False
+    return True
+
+
+def card_address(show, venue):
+    """A gallery with several spaces names the one on the card ("555 West 24th Street")."""
+    m = _ADDR_RE.search(show.get("text") or "")
+    if m and venue.get("address") and m.group(0).split()[0] != venue["address"].split()[0]:
+        street = re.sub(r"\bSt\.?$", "Street", m.group(0)).strip()
+        town = ", ".join(venue["address"].split(", ")[-2:])  # "Boston, MA 02118"
+        return f"{street}, {town}"
+    return venue.get("address")
+
+
+# ---------- reading every venue ----------
+
+def _fetch_html(url):
+    import scrapers
+    fetch_text = getattr(scrapers, "fetch_text", None)
+    headers = {"User-Agent": scrapers.UA_CHROME, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+               "Accept-Language": "en-US,en;q=0.9"}
+    if fetch_text:  # nyc_events: a hard wall-clock deadline per page
+        return fetch_text(url, headers=headers, timeout=20, max_seconds=40)[1]
+    resp = scrapers._SESSION.get(url, headers=headers, timeout=20)  # Boston: the polite session
+    resp.raise_for_status()
+    return resp.text
+
+
+def scrape_venue(venue, today, fetch=_fetch_html):
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(fetch(venue["page"]), "html.parser")
+    shows = []
+    if venue.get("mode") == "text":
+        found = extract_text(soup, venue["page"], today, title_after=venue.get("title_after", False))
+    else:
+        found = extract(soup, venue["page"], venue.get("link"), today, offsite=venue.get("offsite", False))
+    for s in found:
+        if _norm(s["title"]) == _norm(venue["name"]):
+            continue  # text mode took the gallery's own name for a title
+        if keep(s, today) and in_town(s, venue):
+            s["title"] = _venue_suffix_off(s["title"], venue["name"])
+            if venue.get("strip"):
+                s["title"] = re.sub(venue["strip"], "", s["title"]).strip(" :,–—-") or s["title"]
+            s["address"] = card_address(s, venue)
+            shows.append(s)
+    return shows
+
+
+def _venue_suffix_off(title, venue):
+    """"Mel Casas: Double Feature: Eric Firestone Gallery" -> "Mel Casas: Double Feature"."""
+    core = re.sub(r"(?i)\s+(?:gallery|galleries|inc\.?)$", "", re.sub(r"[,.]", "", venue)).strip()
+    t = re.sub(rf"(?i)[\s:,–—-]+{re.escape(core)}(?:\s+galler(?:y|ies))?(?:,?\s+new york)?\s*$", "", title)
+    return t.strip(" :,–—-") or title
+
+
+def load_snapshot(path=SNAPSHOT):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {"fetched_at": None, "venues": {}}
+
+
+def refresh(path=SNAPSHOT, venues_path=None, max_age_hours=MAX_AGE_HOURS, now=None, fetch=_fetch_html, workers=8):
+    """Read every venue page when the snapshot is older than max_age_hours. A page that can't be read,
+    or reads empty while its last good list still has shows on view, keeps that list."""
+    now = now or datetime.now(timezone.utc)
+    today = now.astimezone(_eastern()).date()
+    snap = load_snapshot(path)
+    try:
+        if now - datetime.fromisoformat(snap.get("fetched_at")) < timedelta(hours=max_age_hours):
+            return snap
+    except (TypeError, ValueError):
+        pass
+    venues = [v for v in load_venues(venues_path)["venues"] if not v.get("manual")]
+
+    def one(v):
+        try:
+            return v["name"], scrape_venue(v, today, fetch), None
+        except Exception as e:  # noqa: BLE001 - one site never blocks the rest
+            return v["name"], None, str(e)[:200]
+
+    started = time.monotonic()
+    with ThreadPoolExecutor(workers) as pool:
+        results = list(pool.map(one, venues))
+    old = snap.get("venues", {})
+    fresh, errors = {}, {}
+    for name, shows, err in results:
+        prev = [s for s in (old.get(name) or {}).get("shows", []) if keep(s, today)]
+        if err or (not shows and prev):
+            if err:
+                errors[name] = err
+            if prev:
+                fresh[name] = {"shows": prev, "fetched_at": (old.get(name) or {}).get("fetched_at"), "stale": True}
+            continue
+        fresh[name] = {"shows": shows, "fetched_at": now.isoformat(timespec="seconds")}
+    snap = {"fetched_at": now.isoformat(timespec="seconds"), "venues": fresh, "errors": errors}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(snap, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    print(f"exhibitions: {sum(len(v['shows']) for v in fresh.values())} shows from {len(fresh)} venues "
+          f"({len(errors)} unreadable) in {time.monotonic() - started:.0f}s")
+    return snap
+
+
+def _eastern():
+    from zoneinfo import ZoneInfo
+    return ZoneInfo("America/New_York")
+
+
+def _norm(text):
+    t = (text or "").lower().replace("&", " and ")
+    t = re.sub(r"^the\s+|\s+the\s+", " ", t)
+    return re.sub(r"[^a-z0-9]+", " ", t).strip()
+
+
+def collect(snapshot, venues_data, today):
+    """Every show to list: what the pages gave plus the hand-kept ones, each carrying its venue's facts.
+    Sorted newest first; one entry per venue and title."""
+    venues = {v["name"]: v for v in venues_data["venues"]}
+    raw = []
+    for name, entry in (snapshot.get("venues") or {}).items():
+        raw.extend(dict(s, venue=name) for s in entry.get("shows", []))
+    raw.extend(dict(s) for s in venues_data.get("shows", []))
+    out, seen = [], set()
+    for s in raw:
+        v = venues.get(s["venue"])
+        if not v or not keep(s, today):
+            continue
+        key = (_norm(s["venue"]), _norm(s["title"]))
+        if key in seen:
+            continue
+        seen.add(key)
+        s.setdefault("address", v.get("address"))
+        s.update(kind=v.get("kind", "gallery"), hood=v.get("hood") or "", free=bool(v.get("free")),
+                 venue_url=v.get("site") or v.get("page"), hours=v.get("hours") or "")
+        s.pop("text", None)
+        out.append(s)
+    out.sort(key=lambda s: (s.get("start") or "0000", s.get("end") or ""), reverse=True)
+    return out
+
+
+# ---------- openings and talks from the site's own listings ----------
+
+_EVENTISH_RE = re.compile(r"(?i)\b(?:opening|reception|vernissage|artists?'?\s+talk|in conversation|conversation|"
+                          r"curator|walkthrough|walk-through|gallery talk|tour|panel|book (?:launch|signing)|"
+                          r"performance|screening|late|night|first saturday|first friday|lecture|talk)\b")
+_STOP = {"the", "and", "of", "in", "at", "a", "an", "for", "on", "with", "to", "from", "by", "new", "york",
+         "exhibition", "show", "gallery", "museum", "art", "works", "opening", "reception", "talk", "artist"}
+
+
+def _words(text):
+    return {w for w in _norm(text).split() if len(w) > 3 and w not in _STOP}
+
+
+def attach_events(shows, dated, today, days=45):
+    """Give each show the openings, talks and tours the site lists at its venue in the next `days`:
+    matched by the show's title words, or for an opening/reception the show opening nearest that day."""
+    by_venue = {}
+    for s in shows:
+        by_venue.setdefault(_norm(s["venue"]), []).append(s)
+    keys = sorted(by_venue, key=len, reverse=True)
+    horizon = today + timedelta(days=days)
+    seen = set()
+    for day, events in dated or ():
+        if day < today or day > horizon:
+            continue
+        for e in events:
+            ev_venue = _norm(e.get("venue"))
+            if not ev_venue:
+                continue
+            key = next((k for k in keys if k == ev_venue or (len(k) > 6 and (k in ev_venue or ev_venue in k))), None)
+            if not key or not _EVENTISH_RE.search(e.get("name") or ""):
+                continue
+            candidates = by_venue[key]
+            name_words = _words(e.get("name"))
+            best = max(candidates, key=lambda s: len(name_words & _words(s["title"])))
+            if not name_words & _words(best["title"]):
+                if not re.search(r"(?i)\b(?:opening|reception|vernissage)\b", e.get("name") or ""):
+                    continue
+                dated_starts = [s for s in candidates if s.get("start")]
+                if not dated_starts:
+                    continue
+                best = min(dated_starts, key=lambda s: abs((date.fromisoformat(s["start"]) - day).days))
+                if abs((date.fromisoformat(best["start"]) - day).days) > 7:
+                    continue
+            t = e.get("_time")
+            when = t.strftime("%a, %b ") + str(t.day) + ("" if e.get("_time_unknown") else ", " + _clock(t.hour * 60 + t.minute)) \
+                if t else day.strftime("%a, %b ") + str(day.day)
+            sig = (best["url"], _norm(e.get("name")), day)
+            if sig in seen:
+                continue
+            seen.add(sig)
+            best.setdefault("events", []).append({"name": e.get("name"), "url": e.get("url"), "when": when,
+                                                  "date": day.isoformat()})
+    for s in shows:
+        if s.get("events"):
+            s["events"] = sorted(s["events"], key=lambda x: x["date"])[:3]
+    return shows
+
+
+# ---------- the page ----------
+
+from html import escape  # noqa: E402
+
+
+def _fmt_day(d, year=True):
+    return f"{d.strftime('%b')} {d.day}" + (f", {d.year}" if year else "")
+
+
+def run_text(s):
+    start = date.fromisoformat(s["start"]) if s.get("start") else None
+    end = date.fromisoformat(s["end"]) if s.get("end") else None
+    end_txt = s.get("end_label") or (end and _fmt_day(end))
+    if start and end_txt:
+        if end and start.year == end.year and not s.get("end_label"):
+            return f"{_fmt_day(start, False)} – {end_txt}"
+        return f"{_fmt_day(start)} – {end_txt}"
+    if end_txt:
+        return f"Through {end_txt}"
+    return f"Opens {_fmt_day(start)}" if start else ""
+
+
+def status(s, today):
+    """(key, badge text): opening soon, closing soon, just opened, or on view."""
+    start = date.fromisoformat(s["start"]) if s.get("start") else None
+    end = date.fromisoformat(s["end"]) if s.get("end") else None
+    if start and start > today:
+        days = (start - today).days
+        return "soon", ("Opens tomorrow" if days == 1 else f"Opens {_fmt_day(start, False)}")
+    if end and not s.get("end_label") and (end - today).days <= CLOSING_SOON_DAYS:
+        days = (end - today).days
+        return "closing", ("Last day today" if days == 0 else "Last day tomorrow" if days == 1 else f"Closes in {days} days")
+    if start and (today - start).days <= JUST_OPENED_DAYS:
+        return "new", "Just opened"
+    return "on", ""
+
+
+def _initials(name):
+    words = [w for w in re.findall(r"[A-Za-z0-9]+", name) if w.lower() not in ("the", "of", "and", "museum", "gallery")]
+    return "".join(w[0] for w in words[:2]).upper() or name[:1]
+
+
+def _maps(address):
+    from urllib.parse import quote
+    return f"https://www.google.com/maps/search/?api=1&query={quote(address)}"
+
+
+def card_html(s, today):
+    key, badge = status(s, today)
+    hours = s.get("hours") or (TYPICAL_GALLERY_HOURS if s["kind"] == "gallery" else "")
+    hours_json = json.dumps({str(k): v for k, v in parse_hours(hours).items()}, separators=(",", ":")) if hours else ""
+    typical = s["kind"] == "gallery" and not s.get("hours")
+    search = " ".join([s["title"], s["venue"], s.get("hood") or ""]).lower()
+    img = (f'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{escape(s["image"])}" alt="" '
+           f'onerror="this.parentNode.classList.add(\'ex-noimg\');this.remove()">') if s.get("image") else ""
+    noimg = "" if img else " ex-noimg"
+    events = ""
+    if s.get("events"):
+        items = "".join(f'<li><time>{escape(e["when"])}</time> <a href="{escape(e.get("url") or s["url"])}" target="_blank" '
+                        f'rel="noopener">{escape(e["name"])}</a></li>' for e in s["events"])
+        events = f'<ul class="ex-events" aria-label="Openings and talks">{items}</ul>'
+    addr = s.get("address") or ""
+    where = f'<a href="{escape(_maps(addr))}" target="_blank" rel="noopener">{escape(addr.split(", ")[0])}</a>' if addr else ""
+    facts = " · ".join(x for x in (where, "Free" if s.get("free") else "") if x)
+    hours_line = (f'<div class="ex-hours" data-typical="{1 if typical else 0}">'
+                  f'{escape(("Usually " if typical else "") + hours_text(hours))}</div>') if hours else ""
+    return f"""<article class="ex-card" data-kind="{s['kind']}" data-status="{key}" data-hood="{escape(s.get('hood') or '')}" \
+data-free="{1 if s.get('free') else 0}" data-start="{s.get('start') or ''}" data-end="{s.get('end') or ''}" \
+data-ev="{1 if s.get('events') else 0}" data-hours='{hours_json}' data-q="{escape(search)}">
+  <a class="ex-img{noimg}" href="{escape(s['url'])}" target="_blank" rel="noopener" data-initials="{escape(_initials(s['venue']))}" tabindex="-1" aria-hidden="true">{img}</a>
+  <div class="ex-body">
+    {f'<span class="ex-badge ex-{key}">{escape(badge)}</span>' if badge else ''}
+    <h3><a href="{escape(s['url'])}" target="_blank" rel="noopener">{escape(s['title'])}</a></h3>
+    <div class="ex-venue"><a href="{escape(s.get('venue_url') or s['url'])}" target="_blank" rel="noopener">{escape(s['venue'])}</a>{f' <span>· {escape(s["hood"])}</span>' if s.get('hood') else ''}</div>
+    <div class="ex-dates">{escape(run_text(s))}</div>
+    {hours_line}<div class="ex-open" aria-live="polite"></div>
+    {f'<div class="ex-facts">{facts}</div>' if facts else ''}
+    {events}
+  </div>
+</article>"""
+
+
+def json_ld(shows, site_url, limit=60):
+    items = []
+    for i, s in enumerate(shows[:limit], 1):
+        ev = {"@type": "ExhibitionEvent", "name": s["title"], "url": s["url"],
+              "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+              "location": {"@type": "Place", "name": s["venue"],
+                           "address": s.get("address") or "Boston, MA"}}
+        if s.get("start"):
+            ev["startDate"] = s["start"]
+        if s.get("end"):
+            ev["endDate"] = s["end"]
+        if s.get("image"):
+            ev["image"] = s["image"]
+        if s.get("free"):
+            ev["isAccessibleForFree"] = True
+        items.append({"@type": "ListItem", "position": i, "item": ev})
+    data = {"@context": "https://schema.org", "@type": "ItemList", "name": "Art exhibitions on view in Boston, Cambridge and Somerville",
+            "url": f"{site_url.rstrip('/')}/{SLUG}/", "numberOfItems": len(shows), "itemListElement": items}
+    return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
+
+
+def counts(shows, today):
+    c = {"on": 0, "closing": 0, "new": 0, "soon": 0, "museum": 0, "gallery": 0, "free": 0, "ev": 0}
+    for s in shows:
+        k, _ = status(s, today)
+        c["ev"] += 1 if s.get("events") else 0
+        if k == "soon":
+            c["soon"] += 1
+            continue
+        c["on"] += 1
+        if k != "on":
+            c[k] += 1
+        c[s["kind"]] = c.get(s["kind"], 0) + 1
+        c["free"] += 1 if s.get("free") else 0
+    return c
+
+
+def body_html(shows, today, place="Boston", more=""):
+    c = counts(shows, today)
+    venues = {s["venue"] for s in shows}
+    hoods = sorted({s["hood"] for s in shows if s.get("hood")})
+    hood_opts = "".join(f'<option value="{escape(h)}">{escape(h)}</option>' for h in hoods)
+    cards = "\n".join(card_html(s, today) for s in shows)
+
+    def chip(group, value, label, n=None, active=False):
+        count = f" <small>{n}</small>" if n is not None else ""
+        return (f'<button type="button" class="ex-chip{" active" if active else ""}" data-group="{group}" '
+                f'data-value="{value}" aria-pressed="{"true" if active else "false"}">{escape(label)}{count}</button>')
+
+    return f"""<section class="ex-hero">
+  <p class="ex-eyebrow">Art exhibitions · updated {today.strftime('%B')} {today.day}</p>
+  <h1>Art Exhibitions in {escape(place)}</h1>
+  <p class="ex-lede">{c['on']} shows on view now at {len(venues)} museums and galleries, read from each one's own
+  website every day, plus {c['soon']} opening in the next few weeks. Filter by neighborhood, see what's open right now,
+  and catch the opening receptions and artist talks.</p>
+  <div class="ex-stats">
+    <button type="button" class="ex-stat" data-jump="closing"><b>{c['closing']}</b><span>closing in 2 weeks</span></button>
+    <button type="button" class="ex-stat" data-jump="new"><b>{c['new']}</b><span>just opened</span></button>
+    <button type="button" class="ex-stat" data-jump="soon"><b>{c['soon']}</b><span>opening soon</span></button>
+    <button type="button" class="ex-stat" data-jump="ev"><b>{c['ev']}</b><span>with openings &amp; talks</span></button>
+  </div>
+</section>
+<div class="ex-bar" role="region" aria-label="Filter exhibitions">
+  <div class="ex-row">
+    <input type="search" class="ex-q" placeholder="Search shows, artists, venues" aria-label="Search exhibitions">
+    <select class="ex-hood" aria-label="Neighborhood"><option value="">All neighborhoods</option>{hood_opts}</select>
+    <select class="ex-sort" aria-label="Sort"><option value="new">Newest first</option><option value="closing">Closing soonest</option><option value="az">Venue A–Z</option></select>
+  </div>
+  <div class="ex-row ex-chips">
+    {chip("when", "on", "On view now", c['on'], True)}{chip("when", "closing", "Closing soon", c['closing'])}{chip("when", "new", "Just opened", c['new'])}{chip("when", "soon", "Opening soon", c['soon'])}
+    <span class="ex-sep" aria-hidden="true"></span>
+    {chip("kind", "museum", "Museums", c['museum'])}{chip("kind", "gallery", "Galleries", c['gallery'])}
+    <span class="ex-sep" aria-hidden="true"></span>
+    {chip("open", "1", "Open now")}{chip("free", "1", "Free", c['free'])}{chip("ev", "1", "With openings & talks", c['ev'])}
+  </div>
+</div>
+<p class="ex-count" aria-live="polite"></p>
+<div class="ex-grid">
+{cards}
+</div>
+<p class="ex-empty" hidden>No shows match. <button type="button" class="ex-reset">Clear the filters</button></p>
+<section class="ex-notes">
+  <h2>About this list</h2>
+  <p>Every listing comes from the museum's or gallery's own exhibitions page and links back to it. Gallery hours shown as
+  "usually" are the common Tuesday–Saturday, 10am–6pm; many galleries close between shows and over the holidays, so
+  check before a special trip. Museum entry prices vary; see <a href="../free-museum-days/">free museum days</a> for
+  free and pay-what-you-wish times.</p>
+  <p>{more}</p>
+</section>"""
+
+
+CSS = """
+  .ex-main { max-width: 1180px; margin: 0 auto; padding: 18px 18px 56px; }
+  .ex-hero { margin: 8px 0 12px; padding: 30px 30px 24px; border-radius: 24px; color: #fff; position: relative; overflow: hidden;
+             box-shadow: 0 18px 42px -18px rgba(60, 24, 70, .5);
+             background: radial-gradient(110% 130% at 100% 0%, rgba(255, 196, 92, .9) 0%, rgba(255, 196, 92, 0) 54%),
+                         radial-gradient(90% 120% at 0% 100%, rgba(236, 72, 120, .78) 0%, rgba(236, 72, 120, 0) 58%),
+                         linear-gradient(135deg, #24163f 0%, #4a2360 52%, #7a2d5c 100%); }
+  .ex-eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
+                display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.14); }
+  .ex-hero h1 { font-size: clamp(1.8rem, 4.4vw, 2.75rem); line-height: 1.08; margin: 4px 0 10px; color: #fff; letter-spacing: -.02em; }
+  .ex-lede { color: rgba(255,255,255,.92); max-width: 700px; margin: 0; font-size: 1.02rem; line-height: 1.5; }
+  .ex-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+  .ex-stat { background: rgba(16, 10, 30, .3); border: 1px solid rgba(255,255,255,.26); border-radius: 16px; padding: 10px 15px;
+             min-width: 110px; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: transform .15s; }
+  .ex-stat:hover { transform: translateY(-2px); }
+  .ex-stat b { display: block; font-size: 22px; line-height: 1.1; }
+  .ex-stat span { font-size: 12px; opacity: .9; }
+  .ex-bar { position: sticky; top: 0; z-index: 8; background: color-mix(in srgb, var(--bg) 90%, transparent);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
+            padding: 10px 0 8px; display: grid; gap: 8px; }
+  .ex-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .ex-q { flex: 1 1 240px; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border);
+          background: var(--card); color: var(--fg); font: inherit; }
+  .ex-bar select { padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
+                   color: var(--fg); font: inherit; max-width: 46vw; }
+  .ex-chips { gap: 6px; }
+  .ex-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg);
+             font: inherit; font-size: 13.5px; cursor: pointer; }
+  .ex-chip small { opacity: .65; font-size: 12px; margin-left: 2px; }
+  .ex-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
+  .ex-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
+  .ex-count { color: var(--muted); font-size: 13px; margin: 12px 0 8px; }
+  .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+  .ex-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+             display: flex; flex-direction: column; }
+  .ex-card[hidden] { display: none; }
+  .ex-img { display: block; aspect-ratio: 4 / 3; background: color-mix(in srgb, var(--fg) 7%, var(--card)); position: relative; overflow: hidden; }
+  .ex-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ex-img.ex-noimg::after { content: attr(data-initials); position: absolute; inset: 0; display: grid; place-items: center;
+                            font-size: 44px; font-weight: 800; letter-spacing: .04em; color: color-mix(in srgb, var(--fg) 28%, transparent);
+                            background: linear-gradient(135deg, color-mix(in srgb, #ec4878 14%, var(--card)), color-mix(in srgb, #ffc45c 16%, var(--card))); }
+  .ex-body { padding: 12px 14px 14px; display: grid; gap: 4px; align-content: start; }
+  .ex-body h3 { margin: 2px 0 0; font-size: 16.5px; line-height: 1.25; }
+  .ex-body h3 a { color: var(--fg); text-decoration: none; }
+  .ex-body h3 a:hover { text-decoration: underline; }
+  .ex-venue { font-weight: 600; font-size: 14px; }
+  .ex-venue a { color: var(--accent); text-decoration: none; }
+  .ex-venue span { color: var(--muted); font-weight: 400; }
+  .ex-dates { font-size: 13.5px; }
+  .ex-hours, .ex-facts { font-size: 12.5px; color: var(--muted); }
+  .ex-facts a { color: var(--muted); }
+  .ex-open { font-size: 12.5px; font-weight: 600; }
+  .ex-open:empty { display: none; }
+  .ex-open.is-open { color: #15803d; }
+  .ex-open.is-closed { color: var(--muted); }
+  .ex-badge { justify-self: start; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: .02em; }
+  .ex-closing { background: #fde2e2; color: #9b1c1c; }
+  .ex-new { background: #dcfce7; color: #166534; }
+  .ex-soon { background: #e0e7ff; color: #3730a3; }
+  [data-theme="dark"] .ex-closing { background: #4c1d1d; color: #fecaca; }
+  [data-theme="dark"] .ex-new { background: #12351f; color: #bbf7d0; }
+  [data-theme="dark"] .ex-soon { background: #23264d; color: #c7d2fe; }
+  .ex-events { list-style: none; margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 13px;
+               background: color-mix(in srgb, #ffc45c 14%, var(--card)); display: grid; gap: 4px; }
+  .ex-events time { font-weight: 700; margin-right: 4px; }
+  .ex-events a { color: var(--fg); }
+  .ex-empty { text-align: center; color: var(--muted); padding: 30px 0; }
+  .ex-reset { font: inherit; color: var(--accent); background: none; border: 0; cursor: pointer; text-decoration: underline; }
+  .ex-notes { margin-top: 36px; color: var(--muted); font-size: 14px; max-width: 760px; }
+  .ex-notes h2 { font-size: 16px; color: var(--fg); }
+  @media (max-width: 600px) { .ex-hero { padding: 22px 18px 18px; border-radius: 18px; } .ex-grid { grid-template-columns: 1fr; }
+    .ex-sep { display: none; } .ex-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; } .ex-chip { white-space: nowrap; } }
+"""
+
+JS = """<script>
+(function () {
+  var cards = [].slice.call(document.querySelectorAll('.ex-card'));
+  var grid = document.querySelector('.ex-grid');
+  var q = document.querySelector('.ex-q'), hood = document.querySelector('.ex-hood'), sort = document.querySelector('.ex-sort');
+  var countEl = document.querySelector('.ex-count'), empty = document.querySelector('.ex-empty');
+  var state = {when: 'on', kind: '', open: '', free: '', ev: ''};
+  function nyNow() {
+    var p = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date());
+    var o = {}; p.forEach(function (x) { o[x.type] = x.value; });
+    return {day: ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].indexOf(o.weekday), min: (+o.hour) * 60 + (+o.minute), iso: o.year + '-' + o.month + '-' + o.day};
+  }
+  var NAMES = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  function clock(m) { var h = Math.floor(m / 60), mm = m % 60, s = h < 12 || h === 24 ? 'am' : 'pm'; h = h % 12 || 12; return h + (mm ? ':' + (mm < 10 ? '0' : '') + mm : '') + s; }
+  function openState(card, now) {
+    var raw = card.getAttribute('data-hours'); if (!raw) return null;
+    var hrs; try { hrs = JSON.parse(raw); } catch (e) { return null; }
+    var today = hrs[now.day] || [];
+    for (var i = 0; i < today.length; i++) if (now.min >= today[i][0] && now.min < today[i][1]) return {open: true, text: 'Open now · until ' + clock(today[i][1])};
+    for (var d = 0; d < 8; d++) {
+      var wd = (now.day + d) % 7, spans = hrs[wd] || [];
+      for (var j = 0; j < spans.length; j++) if (d > 0 || spans[j][0] > now.min)
+        return {open: false, text: 'Closed now · opens ' + (d === 0 ? 'today' : d === 1 ? 'tomorrow' : NAMES[wd]) + ' ' + clock(spans[j][0])};
+    }
+    return {open: false, text: 'Closed now'};
+  }
+  var now = nyNow();
+  cards.forEach(function (c) {
+    var st = openState(c, now); c._open = st && st.open;
+    var el = c.querySelector('.ex-open');
+    if (st && el) { el.textContent = st.text + (c.querySelector('.ex-hours[data-typical="1"]') ? ' (usual hours)' : ''); el.className = 'ex-open ' + (st.open ? 'is-open' : 'is-closed'); }
+    c._q = c.getAttribute('data-q'); c._status = c.getAttribute('data-status');
+  });
+  function match(c) {
+    var s = c._status;
+    if (state.when === 'on' && s === 'soon') return false;
+    if (state.when && state.when !== 'on' && s !== state.when) return false;
+    if (state.kind && c.getAttribute('data-kind') !== state.kind) return false;
+    if (state.open && !c._open) return false;
+    if (state.free && c.getAttribute('data-free') !== '1') return false;
+    if (state.ev && c.getAttribute('data-ev') !== '1') return false;
+    if (hood.value && c.getAttribute('data-hood') !== hood.value) return false;
+    var t = q.value.trim().toLowerCase();
+    if (t && t.split(/\\s+/).some(function (w) { return c._q.indexOf(w) < 0; })) return false;
+    return true;
+  }
+  function key(c) {
+    if (sort.value === 'closing') return (c.getAttribute('data-end') || '9999') + c._q;
+    if (sort.value === 'az') return c.querySelector('.ex-venue a').textContent.toLowerCase() + ' ' + c._q;
+    if (state.when === 'soon') return c.getAttribute('data-start');
+    return String(99999999 - +(c.getAttribute('data-start') || '0000-00-00').replace(/-/g, ''));
+  }
+  function apply(push) {
+    var shown = cards.filter(match);
+    cards.forEach(function (c) { c.hidden = true; });
+    shown.sort(function (a, b) { return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0; });
+    shown.forEach(function (c) { c.hidden = false; grid.appendChild(c); });
+    countEl.textContent = shown.length + (shown.length === 1 ? ' exhibition' : ' exhibitions');
+    empty.hidden = shown.length > 0;
+    if (push !== false) {
+      var p = new URLSearchParams();
+      Object.keys(state).forEach(function (k) { if (state[k] && !(k === 'when' && state[k] === 'on')) p.set(k, state[k]); });
+      if (hood.value) p.set('hood', hood.value); if (q.value.trim()) p.set('q', q.value.trim()); if (sort.value !== 'new') p.set('sort', sort.value);
+      history.replaceState(null, '', p.toString() ? '#' + p.toString() : location.pathname);
+    }
+  }
+  function sync() {
+    document.querySelectorAll('.ex-chip').forEach(function (b) {
+      var on = state[b.dataset.group] === b.dataset.value; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  document.querySelectorAll('.ex-chip').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var g = b.dataset.group, v = b.dataset.value;
+      state[g] = state[g] === v ? (g === 'when' ? 'on' : '') : v;
+      if (g === 'ev' && state.ev && state.when === 'on') state.when = '';
+      if (g === 'when' && state.when === 'closing' && sort.value === 'new') sort.value = 'closing';
+      sync(); apply();
+    });
+  });
+  document.querySelectorAll('.ex-stat').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var j = b.dataset.jump;
+      if (j === 'ev') { state.ev = '1'; state.when = ''; sort.value = 'closing'; } else { state.when = j; }
+      if (j === 'closing') sort.value = 'closing';
+      sync(); apply(); document.querySelector('.ex-bar').scrollIntoView({behavior: 'smooth'});
+    });
+  });
+  [q, hood, sort].forEach(function (el) { el.addEventListener(el === q ? 'input' : 'change', function () { apply(); }); });
+  document.querySelector('.ex-reset').addEventListener('click', function () {
+    state = {when: 'on', kind: '', open: '', free: '', ev: ''}; q.value = ''; hood.value = ''; sort.value = 'new'; sync(); apply();
+  });
+  var h = new URLSearchParams(location.hash.slice(1));
+  Object.keys(state).forEach(function (k) { if (h.get(k)) state[k] = h.get(k); });
+  if (h.get('hood')) hood.value = h.get('hood'); if (h.get('q')) q.value = h.get('q'); if (h.get('sort')) sort.value = h.get('sort');
+  sync(); apply(false);
+})();
+</script>"""
+
+
+def build(dated=None, today=None, snapshot=None, venues_data=None):
+    """Shows ready to render, with the site's own openings and talks attached."""
+    today = today or datetime.now(_eastern()).date()
+    snapshot = snapshot if snapshot is not None else load_snapshot()
+    venues_data = venues_data or load_venues()
+    return attach_events(collect(snapshot, venues_data, today), dated, today)
