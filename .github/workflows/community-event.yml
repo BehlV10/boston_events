@@ -31,6 +31,8 @@ jobs:
     env:
       # The submission worker's URL (Settings → Secrets and variables → Actions → Variables).
       EVENT_SUBMISSION_ENDPOINT: ${{ vars.EVENT_SUBMISSION_ENDPOINT }}
+      # Optional: turns on the AI check that publishes clear submissions without a person (scripts/ai_review.py).
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -74,6 +76,7 @@ jobs:
           python scripts/add_suggested_venue.py "$VENUE_PAYLOAD"
 
       - name: Open a pull request to review the event
+        id: review
         if: (github.event_name == 'repository_dispatch' && github.event.action == 'community-event') || (github.event_name == 'workflow_dispatch' && github.event.inputs.submission_type == 'event')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -88,13 +91,42 @@ jobs:
           git add community_events.json
           git commit -m "$title"
           git push -u origin "$branch"
-          if ! gh pr create --base main --head "$branch" --title "$title" --body-file "$REVIEW/body.md"; then
+          if pr_url=$(gh pr create --base main --head "$branch" --title "$title" --body-file "$REVIEW/body.md"); then
+            echo "pr=${pr_url##*/}" >> "$GITHUB_OUTPUT"
+          else
             # Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull
             # requests". Without it, open an issue with a one-click link to the pull request instead.
             { cat "$REVIEW/body.md"; echo; echo "Open the pull request to review it: https://github.com/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"; } > "$REVIEW/issue.md"
             gh issue create --title "$title" --body-file "$REVIEW/issue.md"
           fi
           git switch --detach "$main_sha"
+
+      # With the GEMINI_API_KEY secret set, an AI check reads the submission and its own link and merges
+      # the pull request when the event is clearly real, public and in the Boston area. Anything doubtful,
+      # or any error, stays open for review with the reason in a comment (scripts/ai_review.py).
+      - name: AI check of the submitted event
+        id: ai
+        if: steps.review.outputs.pr != '' && env.GEMINI_API_KEY != ''
+        continue-on-error: true
+        run: python scripts/ai_review.py event "$RUNNER_TEMP/review" --out "$RUNNER_TEMP/ai_event.json"
+
+      - name: Publish the event the AI check approved
+        if: steps.ai.outputs.approve == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.review.outputs.pr }}
+        run: |
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/ai_event.json.md"
+          gh pr merge "$PR" --merge --delete-branch
+          # A merge made with GITHUB_TOKEN doesn't start workflows, so publish explicitly.
+          gh workflow run scrape.yml --ref main -f reuse_listings=true
+
+      - name: Explain why the event was left for review
+        if: steps.ai.outcome == 'success' && steps.ai.outputs.approve != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.review.outputs.pr }}
+        run: gh pr comment "$PR" --body-file "$RUNNER_TEMP/ai_event.json.md"
 
       - name: Commit the venue suggestion
         id: commit
@@ -130,6 +162,7 @@ jobs:
         run: python scripts/probe_source.py --payload "$EVENT_PAYLOAD" --out "$RUNNER_TEMP/probe.json"
 
       - name: Open a PR adding the source
+        id: source_pr
         if: steps.probe.outputs.found == 'true'
         continue-on-error: true
         env:
@@ -146,5 +179,30 @@ jobs:
           git add discovered_sources.json
           git commit -m "$TITLE"
           git push -u origin "$BRANCH"
-          gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/probe_pr.md"
+          pr_url=$(gh pr create --base main --head "$BRANCH" --title "$TITLE" --body-file "$RUNNER_TEMP/probe_pr.md")
+          echo "pr=${pr_url##*/}" >> "$GITHUB_OUTPUT"
           git switch --detach "$main_sha"
+
+      - name: AI check of the suggested source
+        id: ai_source
+        if: steps.source_pr.outputs.pr != '' && env.GEMINI_API_KEY != ''
+        continue-on-error: true
+        run: python scripts/ai_review.py source "$RUNNER_TEMP/probe.json" --out "$RUNNER_TEMP/ai_source.json"
+
+      - name: Add the source the AI check approved
+        if: steps.ai_source.outputs.approve == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.source_pr.outputs.pr }}
+        run: |
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/ai_source.json.md"
+          gh pr merge "$PR" --merge --delete-branch
+
+      - name: Explain why the source was left for review
+        if: steps.ai_source.outcome == 'success' && steps.ai_source.outputs.approve != 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.source_pr.outputs.pr }}
+        run: gh pr comment "$PR" --body-file "$RUNNER_TEMP/ai_source.json.md"

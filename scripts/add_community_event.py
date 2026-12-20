@@ -244,6 +244,8 @@ def prepare_review(raw_event: dict, out_dir: str) -> dict:
         "",
         "**To reject:** close this pull request. Nothing is published.",
     ])
+    with open(os.path.join(out_dir, "event.json"), "w") as f:
+        json.dump(event, f, indent=2)
     for name, text in (("branch.txt", f"event-submission/{stamp}-{slug}"), ("title.txt", title), ("body.md", body)):
         with open(os.path.join(out_dir, name), "w") as f:
             f.write(text + "\n")
