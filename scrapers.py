@@ -468,7 +468,12 @@ _SERVICE_AD_TITLE_RE = re.compile(
     r"\b(?:pay\s+my\s+bill|customer\s+service\s+(?:number|helpline|support)|toll\s*free\s+number)\b|"
     # Charter and rental ads, calls for artists or vendors (port of nyc_events#264)
     r"\bprivate\s+charter\b|\b(?:boat|yacht)\s+(?:&\s+yacht\s+)?rentals?\b|"
-    r"\bopen\s+call\s+(?:to|for)\s+(?:artists|vendors|entries|submissions)\b|\bvendor\s+applications?\b",
+    r"\bopen\s+call\s+(?:to|for)\s+(?:artists|vendors|entries|submissions)\b|\bvendor\s+applications?\b|"
+    # Pay-to-pitch nights re-listed several times a week on Luma and Eventbrite ("Startup Pitch
+    # Events Boston: 5 Founders on Stage", "Startup Pitch & Networking in Boston", "Investor
+    # Connect: Pitch & Deal Flow Night"): founders pay to present. Demo days and reverse pitches stay.
+    r"\bstartup\s+pitch\s+(?:events?|nights?|&\s+networking)\b|\b\d+\s+founders\s+on\s+stage\b|"
+    r"\bpitch\s+(?:&|and)\s+deal\s+flow\b",
     re.I,
 )
 
@@ -7629,7 +7634,10 @@ TECH_EVENT_RE = re.compile(
     r"robotics?|crypto|blockchain|web3|biotech|climate ?tech|accelerator|incubator|co-?working|"
     r"masschallenge|langchain|y ?combinator|cloud|agile|scrum|claude|chatgpt|openai|kubernetes|"
     r"data science|cybersecurity|infra|devops|b2b|gtm|life sciences|demo day|ecosystem)\b|"
-    r"tech|robot",  # substrings: AgeTech, Health2Tech, TechWalk, TechCrunch, RoboBoston
+    # Substrings: AgeTech, Health2Tech, TechWalk, TechCrunch, RoboBoston. Not a school named
+    # "... Tech" ("Professor Joe Gauthier, Texas Tech University" at a BC chemistry seminar).
+    r"(?<!texas )(?<!virginia )(?<!georgia )(?<!louisiana )(?<!michigan )(?<!cal)(?<!cal )"
+    r"tech(?!\s+(?:university|institute))|robot",
     re.I,
 )
 
@@ -7903,7 +7911,7 @@ def scrape_luma(url, ua):
         cursor = data.get("next_cursor")
 
     # Category feeds by coordinates reach well past the ~22 curated "Boston" picks. Tech/AI/crypto
-    # (~150 startup events a fortnight) go to the default-off "Tech & Startups" bucket.
+    # (~150 startup events a fortnight) go to the "Tech & Startups" bucket.
     for cat_id in LUMA_LOCAL_CATEGORIES:
         cursor = None
         for _ in range(6):
@@ -14197,6 +14205,11 @@ def _localist_items(url, ua, max_pages=5):
     return items
 
 
+_NEU_STUDENT_ONLY_RE = re.compile(
+    r"\b(?:co-?op|info(?:rmation)?\s+sessions?|office\s+hours?|orientation|advising|"
+    r"career\s+(?:fair|expo)|drop-?in\s+hours?)\b", re.I)
+
+
 def scrape_northeastern(url, ua):
     """Scrape campus lectures and public performances from Northeastern University Localist API."""
     try:
@@ -14225,6 +14238,11 @@ def scrape_northeastern(url, ua):
         except Exception:
             continue
 
+        # Sessions for enrolled students ("College of Engineering Global Co-op Information
+        # Session", office hours, orientation), not for the public
+        if _NEU_STUDENT_ONLY_RE.search(title):
+            continue
+
         loc = ev.get("location_name") or "Northeastern University"
         ev_url = ev.get("localist_url") or url
         key = (title.lower(), iso_date[:10])
@@ -14239,7 +14257,7 @@ def scrape_northeastern(url, ua):
             "venue": loc[:80],
             "price": "Free" if ev.get("free") else None,
         }
-        # Engineering/CS/AI departments and tech-titled talks -> default-off Tech & Startups
+        # Engineering/CS/AI departments and tech-titled talks -> Tech & Startups
         depts = " ".join(t.get("name") or "" for t in (ev.get("filters") or {}).get("departments") or [])
         if _NEU_TECH_DEPT_RE.search(depts) or TECH_EVENT_RE.search(entry["name"]) or re.search(r"(?i)\bstem\b|\bdata\b", entry["name"]):
             entry["category"] = "tech"

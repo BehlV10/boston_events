@@ -1014,7 +1014,7 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(ev1["venue"], "100 Main St, Cambridge")
         self.assertEqual(ev1["price"], "$15")
         self.assertEqual(ev1["url"], "https://lu.ma/boston-ai-summit-2026")
-        self.assertEqual(ev1["category"], "tech")  # AI summit -> default-off Tech & Startups
+        self.assertEqual(ev1["category"], "tech")  # AI summit -> Tech & Startups
         self.assertEqual(ev1["lat"], 42.3615)
         self.assertEqual(ev1["lng"], -71.0855)
         self.assertIn("Hosted by Kendall Tech Collective", ev1["description"])
@@ -2020,17 +2020,39 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(len(evs), 1, [e["name"] for e in evs])
         self.assertEqual(evs[0]["url"], "https://lu.ma/8ugz1m1n")
 
-    def test_luma_tech_events_go_to_default_off_bucket(self):
+    def test_luma_tech_events_go_to_tech_bucket_shown_by_default(self):
         from scrapers import TECH_EVENT_RE, category_bucket
         from template import DEFAULT_UNCHECKED_BUCKETS
         for t in ["Founder After Hours", "AgeTech Innovation Showcase", "Boston Alt Cloud Meetup", "Infra Demo Night",
-                  "RoboBoston: 9th Annual Robot Block Party", "Claude 101: Setting up Your Workspace"]:
+                  "RoboBoston: 9th Annual Robot Block Party", "Claude 101: Setting up Your Workspace",
+                  "Coding Class: Web Development & Python", "TechCrunch Boston"]:
             self.assertTrue(TECH_EVENT_RE.search(t), t)
         for t in ["Boston Social Conversations", "Board Game Night", "Midday Unplug: Reset Your Nervous System",
-                  "Winterizing Workshop at Maple Street Food Forest"]:
+                  "Winterizing Workshop at Maple Street Food Forest",
+                  # A speaker's school isn't a tech event (BC chemistry seminars)
+                  "Professor Joe Gauthier, Texas Tech University", "Professor Adrian Figg, Virginia Tech",
+                  "Georgia Tech at Boston College", "Caltech Alumni Reception"]:
             self.assertFalse(TECH_EVENT_RE.search(t), t)
         self.assertEqual(category_bucket("tech"), "Tech & Startups")
-        self.assertIn("Tech & Startups", DEFAULT_UNCHECKED_BUCKETS)
+        # Shown by default since the pay-to-pitch nights are filtered out
+        self.assertNotIn("Tech & Startups", DEFAULT_UNCHECKED_BUCKETS)
+
+    def test_pay_to_pitch_series_are_dropped(self):
+        from scrapers import is_service_ad
+        for t in ["Startup Pitch Events Boston: 5 Founders on Stage", "Startup Pitch Night Boston: 5 Founders on Stage",
+                  "Startup Pitch & Networking in Boston", "Investor Connect: Pitch & Deal Flow Night in Boston"]:
+            self.assertTrue(is_service_ad(t), t)
+        for t in ["Founders & Funders: BOS VC Reverse Pitch", "MassChallenge Demo Day", "Pitch-a-Friend",
+                  "Hack Night: Build with Claude"]:
+            self.assertFalse(is_service_ad(t), t)
+
+    def test_northeastern_student_only_sessions_are_dropped(self):
+        from scrapers import _NEU_STUDENT_ONLY_RE
+        for t in ["College of Engineering Global Co-op Information Session", "Khoury Office Hours",
+                  "New Student Orientation", "Spring Career Fair"]:
+            self.assertTrue(_NEU_STUDENT_ONLY_RE.search(t), t)
+        for t in ["Cooperative Robotics: A Public Lecture", "Experiential AI Speaker Series", "Northeastern Choral Society"]:
+            self.assertFalse(_NEU_STUDENT_ONLY_RE.search(t), t)
 
     def test_long_live_jazz_lineup_parsing(self):
         from unittest.mock import patch

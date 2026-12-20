@@ -63,7 +63,7 @@ import hub_theme
 from newsletter import newsletter_signup_html
 
 
-DEFAULT_UNCHECKED_BUCKETS = {"Classes & Services", "Kids & Family", "Deals & Specials", "Tech & Startups", "Ticketed Experiences"}
+DEFAULT_UNCHECKED_BUCKETS = {"Classes & Services", "Kids & Family", "Deals & Specials", "Ticketed Experiences"}
 
 
 # Render-time recategorisation, so listings already in events.json (and sources that set their
