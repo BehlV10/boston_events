@@ -197,6 +197,46 @@ class TextModeTests(unittest.TestCase):
         self.assertEqual(shows[0]["title"], "Todd Pavlisko")
 
 
+class WalkTests(unittest.TestCase):
+    def _show(self, venue, lat, lng, hood="Chelsea", kind="gallery", start="2026-11-01", end="2027-02-01", address=""):
+        return {"venue": venue, "title": f"{venue} show", "url": f"https://{venue}.example/", "kind": kind, "hood": hood,
+                "lat": lat, "lng": lng, "start": start, "end": end, "address": address or f"5{len(venue)} W 24th St, New York"}
+
+    def test_walk_orders_nearby_galleries(self):
+        shows = [self._show("A", 40.7480, -74.0060), self._show("C", 40.7500, -74.0040), self._show("B", 40.7490, -74.0050),
+                 self._show("Museum", 40.7495, -74.0045, kind="museum"),
+                 self._show("Soon", 40.7491, -74.0051, start="2027-01-20"),
+                 self._show("X", 40.7600, -73.9800, hood="Midtown")]
+        walks = ex.walks(shows, TODAY)
+        self.assertEqual(len(walks), 1)
+        names = [st["venue"] for st in walks[0]["stops"]]
+        self.assertIn(names, (["A", "B", "C"], ["C", "B", "A"]))   # museums, upcoming shows and lone venues stay out
+        self.assertEqual(walks[0]["label"], "W 24th St")
+        self.assertLess(walks[0]["km"], 1)
+
+    def test_big_neighbourhood_splits_and_spread_out_one_is_skipped(self):
+        shows = [self._show(f"G{i}", 40.745 + i * 0.0005, -74.006) for i in range(12)]
+        self.assertEqual([len(w["stops"]) for w in ex.walks(shows, TODAY)], [6, 6])
+        far = [self._show(f"F{i}", 40.70 + i * 0.03, -73.95, hood="Brooklyn") for i in range(4)]
+        self.assertEqual(ex.walks(far, TODAY), [])
+
+    def test_directions_and_markup(self):
+        shows = [self._show(n, 40.748 + i * 0.001, -74.005) for i, n in enumerate("ABC")]
+        w = ex.walks(shows, TODAY)
+        url = ex.directions_url(w[0]["stops"])
+        self.assertTrue(url.startswith("https://www.google.com/maps/dir/?api=1&travelmode=walking&origin="))
+        self.assertIn("waypoints=", url)
+        html = ex.walks_html(w)
+        self.assertIn('id="walks"', html)
+        self.assertIn("Walking directions", html)
+        self.assertEqual(ex.walks_html([]), "")
+
+    def test_cards_carry_coordinates_for_the_map(self):
+        card = ex.card_html(self._show("A", 40.748, -74.005), TODAY)
+        self.assertIn('data-lat="40.748"', card)
+        self.assertIn('data-venue="A"', card)
+
+
 class VenueFileTests(unittest.TestCase):
     def test_venue_file_is_consistent(self):
         data = ex.load_venues()
@@ -207,6 +247,8 @@ class VenueFileTests(unittest.TestCase):
             self.assertTrue(v["page"].startswith("https://"), v["name"])
             if v.get("hours"):
                 self.assertTrue(ex.parse_hours(v["hours"]), v["name"])
+            if v.get("lat"):
+                self.assertTrue(-90 < v["lat"] < 90 and -180 < v["lng"] < 0, v["name"])
         for s in data["shows"]:
             self.assertIn(s["venue"], names)
             self.assertTrue(s.get("end"), s["title"])
