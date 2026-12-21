@@ -11,11 +11,13 @@ closing soon, just opened, opening soon, open now, free) and the openings, artis
 from the site's own event listings next to each show.
 """
 import json
+import math
 import os
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
+from itertools import zip_longest
 from urllib.parse import urljoin, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -551,7 +553,8 @@ def refresh(path=SNAPSHOT, venues_path=None, max_age_hours=MAX_AGE_HOURS, now=No
             continue
         fresh[name] = {"shows": shows, "fetched_at": now.isoformat(timespec="seconds")}
     add_about(fresh, old, fetch, workers=workers)
-    snap = {"fetched_at": now.isoformat(timespec="seconds"), "venues": fresh, "errors": errors}
+    images = add_images(fresh, load_venues(venues_path), snap.get("images"), fetch, today, workers=workers)
+    snap = {"fetched_at": now.isoformat(timespec="seconds"), "venues": fresh, "images": images, "errors": errors}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(snap, f, indent=1, ensure_ascii=False)
         f.write("\n")
@@ -614,6 +617,82 @@ def add_about(fresh, old, fetch, workers=8, budget=ABOUT_BUDGET):
     with ThreadPoolExecutor(workers) as pool:
         for s, text in pool.map(one, todo):
             s["about"] = text
+
+
+IMAGE_BUDGET = 200      # show pages read for a picture per refresh
+_GENERIC_IMAGE_RE = re.compile(r"(?i)(?:logo|head[_-]?shot|meta[_-]?image|placeholder|default[_-]?(?:thumb|ima?ge?)|favicon|icon[s_.-]|sprite|wordmark|spacer|blank|"
+                               r"[_-]text[_-]|share[_-]?(?:image|card)|social[_-]?(?:image|card|share)|\.svg\b|\.gif\b|^data:)")
+
+
+def image_from_html(html, base):
+    """The picture a show's own page leads with: its share image, else the first picture in the page's content."""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(html, "html.parser")
+    found = []
+    for attrs in ({"property": "og:image"}, {"name": "og:image"}, {"name": "twitter:image"}):
+        tag = soup.find("meta", attrs=attrs)
+        found.append((tag.get("content") or "").strip() if tag else "")
+    for img in (soup.find("main") or soup.find("article") or soup).find_all("img"):
+        if img.find_parent(["header", "nav", "footer", "aside"]):
+            continue
+        src = next((v.strip() for v in (img.get(a) for a in ("data-src", "data-lazy-src", "data-original", "src"))
+                    if v and not v.startswith("data:")), "")
+        if re.match(r"\d", str(img.get("width") or "")) and int(re.match(r"\d+", str(img["width"])).group()) < 200:
+            continue
+        found.append(src)
+    for src in found:
+        if src and not _GENERIC_IMAGE_RE.search(src):
+            return re.sub(r"^http://", "https://", urljoin(base, src))
+    return ""
+
+
+def _own_image(s):
+    src = s.get("image") or ""
+    return "" if _GENERIC_IMAGE_RE.search(src) else src
+
+
+def card_image(url, width=800):
+    """The same picture at card size, for the image hosts that take a width in the link (some originals are 5-16 MB)."""
+    if "images.ctfassets.net" in url:
+        return url if re.search(r"[?&]w=", url) else url + ("&" if "?" in url else "?") + f"w={width}&fm=webp&q=75"
+    if re.search(r"squarespace\.com|squarespace-cdn\.com", url):
+        url = re.sub(r"([?&]format=)\d+w", r"\g<1>750w", url)
+        return url if "format=" in url else url + ("&" if "?" in url else "?") + "format=750w"
+    url = re.sub(r"(/resize=width:)(\d{4,})", rf"\g<1>{width}", url)
+    if re.search(r"imgix\.net|cms-images\.brooklynmuseum\.org|cdn\.sanity\.io", url):
+        url = re.sub(r"([?&]w=)\d{4,}", rf"\g<1>{width}", url)
+    return url
+
+
+def add_images(fresh, venues_data, known, fetch, today, workers=8, budget=IMAGE_BUDGET):
+    """{show url: picture} for shows whose listing card had none, read once from each show's own page ("" when it has
+    none). A page that is the venue's whole list is skipped, and so is a picture two of a venue's shows share: that
+    is the venue's own banner."""
+    listing = {u for v in venues_data["venues"] for u in (v.get("page"), v.get("site")) if u}
+    shows = [dict(s, venue=name) for name, entry in fresh.items() for s in entry["shows"]] + \
+            [s for s in venues_data.get("shows", []) if keep(s, today)]
+    pages = {}
+    for s in shows:
+        if not _own_image(s) and (s.get("url") or "").startswith("http"):
+            pages.setdefault(s["url"], []).append(s["venue"])
+    images = {u: known[u] for u in pages if u in (known or {})}
+    todo = [u for u, names in pages.items() if u not in images and len(names) == 1 and u not in listing][:budget]
+
+    def one(url):
+        try:
+            return url, image_from_html(fetch(url), url)
+        except Exception:  # noqa: BLE001 - a page that can't be read just has no picture; ask again next time
+            return url, None
+
+    with ThreadPoolExecutor(workers) as pool:
+        images.update((u, src) for u, src in pool.map(one, todo) if src is not None)
+    shared = {}
+    for u, src in images.items():
+        shared.setdefault((pages[u][0], src), []).append(u)
+    for urls in shared.values():
+        if len(urls) > 1:
+            images.update((u, "") for u in urls)
+    return images
 
 
 def _eastern():
@@ -744,6 +823,7 @@ def collect(snapshot, venues_data, today):
                      hood=place.get("hood") or s["hood"], site=place.get("name") or "")
         elif _street(s.get("address")) != _street(v.get("address")):
             s.update(lat=None, lng=None)  # the card names another space of the venue: no pin beats a wrong one
+        s["image"] = _own_image(s) or (snapshot.get("images") or {}).get(s.get("url")) or ""
         s["area"] = area_of(s.get("address"))
         s["cats"] = categorize(s, v)
         s.pop("text", None)
@@ -848,14 +928,32 @@ def status(s, today):
     return "on", ""
 
 
-def _initials(name):
-    words = [w for w in re.findall(r"[A-Za-z0-9]+", name) if w.lower() not in ("the", "of", "and", "museum", "gallery")]
-    return "".join(w[0] for w in words[:2]).upper() or name[:1]
-
-
 def _maps(address):
     from urllib.parse import quote
     return f"https://www.google.com/maps/search/?api=1&query={quote(address)}"
+
+
+_BOILER_RE = re.compile(r"(?i)^(?:[^.]{2,60}?\b(?:is|are) (?:pleased|proud|delighted|thrilled|honou?red|excited|happy) to "
+                        r"(?:present|announce|share)\s+)")
+
+
+def blurb(s):
+    """The show's description without the "Gallery X is pleased to present" every press release opens with."""
+    text = re.sub(r"\s+([,.;:])", r"\1", s.get("about") or "")
+    cut = _BOILER_RE.sub("", text)
+    return cut[:1].upper() + cut[1:]
+
+
+def _tile_hue(name):
+    return sum(ord(ch) * (i + 1) for i, ch in enumerate(name)) % 6
+
+
+def _short_dates(s, key):
+    """What a visitor needs from the run: the last day of a show that is up, the first of one that isn't."""
+    if key == "soon":
+        return run_text(s)
+    end = s.get("end_label") or (s.get("end") and _fmt_day(date.fromisoformat(s["end"])))
+    return f"Through {end}" if end else run_text(s)
 
 
 def card_html(s, today):
@@ -867,9 +965,7 @@ def card_html(s, today):
     search = " ".join([s["title"], s["venue"], s.get("site") or "", s.get("hood") or "", s.get("about") or ""]
                       + [CATEGORY_LABELS[c] for c in cats]).lower()
     shown_venue = s.get("site") or s["venue"]
-    tags = "".join(f'<span>{escape(CATEGORY_LABELS[c])}</span>' for c in cats[:3])
-    about = f'<p class="ex-about">{escape(s["about"])}</p>' if s.get("about") else ""
-    img = (f'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{escape(s["image"])}" alt="" '
+    img = (f'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{escape(card_image(s["image"]))}" alt="" '
            f'onerror="this.parentNode.classList.add(\'ex-noimg\');this.remove()">') if s.get("image") else ""
     noimg = "" if img else " ex-noimg"
     events = ""
@@ -878,26 +974,36 @@ def card_html(s, today):
                         f'rel="noopener">{escape(e["name"])}</a></li>' for e in s["events"])
         events = f'<ul class="ex-events" aria-label="Openings and talks">{items}</ul>'
     addr = s.get("address") or ""
-    where = f'<a href="{escape(_maps(addr))}" target="_blank" rel="noopener">{escape(addr.split(", ")[0])}</a>' if addr else ""
-    facts = " · ".join(x for x in (where, "Free" if s.get("free") else "") if x)
-    hours_line = (f'<div class="ex-hours" data-typical="{1 if typical else 0}">'
-                  f'{escape(("Usually " if typical else "") + hours_text(hours))}</div>') if hours else ""
+    about = blurb(s)
+    facts = []
+    if run_text(s) != _short_dates(s, key):
+        facts.append(("Dates", escape(run_text(s))))
+    if hours:
+        facts.append(("Hours", f'<span class="ex-hours" data-typical="{1 if typical else 0}">'
+                               f'{escape(("Usually " if typical else "") + hours_text(hours))}</span>'))
+    if addr:
+        facts.append(("Address", f'<a href="{escape(_maps(addr))}" target="_blank" rel="noopener">'
+                                 f'{escape(addr.split(", ")[0])}</a>'))
+    if cats:
+        facts.append(("Kind", escape(", ".join(CATEGORY_LABELS[c] for c in cats[:3]))))
+    more = ""
+    if about or facts:
+        rows = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in facts)
+        more = (f'<details class="ex-more"><summary>Details</summary>'
+                + (f'<dl>{rows}</dl>' if rows else "") + "</details>")
     return f"""<article class="ex-card" data-kind="{s['kind']}" data-status="{key}" data-hood="{escape(s.get('hood') or '')}" \
 data-free="{1 if s.get('free') else 0}" data-start="{s.get('start') or ''}" data-end="{s.get('end') or ''}" \
 data-ev="{1 if s.get('events') else 0}" data-hours='{hours_json}' data-q="{escape(search)}" \
 data-cats="{' '.join(cats)}" data-venue="{escape(shown_venue)}" data-area="{escape(s.get('area') or '')}"{f' data-lat="{s["lat"]}" data-lng="{s["lng"]}"' if s.get("lat") else ""}>
-  <a class="ex-img{noimg}" href="{escape(s['url'])}" target="_blank" rel="noopener" data-initials="{escape(_initials(s['venue']))}" tabindex="-1" aria-hidden="true">{img}</a>
+  <a class="ex-img{noimg}" href="{escape(s['url'])}" target="_blank" rel="noopener" data-name="{escape(shown_venue)}" data-hue="{_tile_hue(s['title'])}" tabindex="-1" aria-hidden="true">{img}{f'<span class="ex-badge ex-{key}">{escape(badge)}</span>' if badge else ''}</a>
   <div class="ex-body">
-    {f'<span class="ex-badge ex-{key}">{escape(badge)}</span>' if badge else ''}
     <h3><a href="{escape(s['url'])}" target="_blank" rel="noopener">{escape(s['title'])}</a></h3>
-    <div class="ex-venue"><a href="{escape(s.get('venue_url') or s['url'])}" target="_blank" rel="noopener">{escape(shown_venue)}</a>{f' <span>· {escape(s["hood"])}</span>' if s.get('hood') else ''}<span class="ex-dist"></span></div>
-    <div class="ex-dates">{escape(run_text(s))}</div>
-    {about}
-    {hours_line}<div class="ex-open" aria-live="polite"></div>
-    {f'<div class="ex-facts">{facts}</div>' if facts else ''}
-    {f'<div class="ex-tags">{tags}</div>' if tags else ''}
+    <div class="ex-venue"><a href="{escape(s.get('venue_url') or s['url'])}" target="_blank" rel="noopener">{escape(shown_venue)}</a>{f'<span class="ex-in">{escape(s["hood"])}</span>' if s.get('hood') else ''}<span class="ex-dist"></span></div>
+    <div class="ex-line"><span class="ex-dates">{escape(_short_dates(s, key))}</span>{'<span class="ex-free">Free</span>' if s.get("free") else ''}</div>
+    <div class="ex-open"></div>
     {events}
-  </div>
+    {more}
+  </div>{f'<p class="ex-about">{escape(about)}</p>' if about else ''}
 </article>"""
 
 
@@ -1073,7 +1179,8 @@ def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS, legs
                                        "area": s.get("area") or area_of(s.get("address")),
                                        "ll": (s["lat"], s["lng"]), "address": s.get("address") or "Boston, MA",
                                        "hours": s.get("hours") or "", "free": bool(s.get("free")), "shows": []})
-        v["shows"].append({"title": s["title"], "url": s["url"], "closing": status(s, today)[0] == "closing"})
+        v["shows"].append({"title": s["title"], "url": s["url"], "closing": status(s, today)[0] == "closing",
+                           "image": s.get("image") or ""})
     legs = load_walk_legs() if legs is None else legs
     areas = {}
     for v in by_venue.values():
@@ -1121,6 +1228,21 @@ def _miles(km):
     return f"{mi:.1f} mi" if mi >= 0.1 else "under 0.1 mi"
 
 
+def _route_svg(stops, w=200, h=150, pad=22):
+    """A small sketch of the walk's shape: its stops in place, joined in order."""
+    lat0 = math.cos(math.radians(stops[0]["ll"][0]))
+    pts = [(st["ll"][1] * lat0, -st["ll"][0]) for st in stops]
+    x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+    dx, dy = max(p[0] for p in pts) - x0, max(p[1] for p in pts) - y0
+    k = min((w - 2 * pad) / (dx or 1e-9), (h - 2 * pad) / (dy or 1e-9))
+    xy = [((w - dx * k) / 2 + (x - x0) * k, (h - dy * k) / 2 + (y - y0) * k) for x, y in pts]
+    line = " ".join(f"{x:.1f},{y:.1f}" for x, y in xy)
+    dots = "".join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.5"/>' for x, y in xy[1:])
+    x, y = xy[0]
+    dots += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="10"/><text x="{x:.1f}" y="{y + 4:.1f}" text-anchor="middle">1</text>')
+    return f'<svg class="ex-route" viewBox="0 0 {w} {h}" aria-hidden="true"><polyline points="{line}"/>{dots}</svg>'
+
+
 def walks_html(walk_list):
     if not walk_list:
         return ""
@@ -1136,19 +1258,22 @@ def walks_html(walk_list):
             fee = "" if st["free"] else ' <em class="ex-walk-fee">entry fee</em>'
             items.append(f'<li><span class="ex-walk-n">{i}</span><div><strong>{escape(st["venue"])}{fee}</strong>'
                          f'<small>{escape(st["address"].split(", ")[0])}</small><span>{titles}{more}</span></div></li>')
-        name = escape(w["hood"]) + (f' <span>· {escape(w["label"])}</span>' if w["label"] else "")
+        name = escape(w["hood"]) + (f' <span>{escape(w["label"])}</span>' if w["label"] else "")
         hours = f'{w["minutes"] // 60}h {w["minutes"] % 60:02d}m' if w["minutes"] >= 60 else f'{w["minutes"]} min'
         dist = _miles(w["km"]) + (" on foot" if w.get("on_foot") else "")
         free = ('<span class="ex-walk-free">All free</span>' if w.get("free")
                 else '<span class="ex-walk-paid">Some stops charge entry</span>')
-        lat = sum(st["ll"][0] for st in w["stops"]) / len(w["stops"])
-        lng = sum(st["ll"][1] for st in w["stops"]) / len(w["stops"])
-        groups.setdefault(w["area"], []).append(f"""<details class="ex-walk" data-walk="{n}" data-area="{escape(w["area"])}" data-free="{1 if w.get("free") else 0}" data-stops='{escape(stops_json)}'{" open" if n == 0 else ""}>
-  <summary><b>{name}</b>{free}<span class="ex-walk-meta">{len(w["stops"])} stops · {w["shows"]} shows · {dist} · about {hours}<span class="ex-walk-dist"></span></span></summary>
-  <ol>{"".join(items)}</ol>
+        pics = [next((x["image"] for x in st["shows"] if x.get("image")), "") for st in w["stops"]]
+        art = "".join(f'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{escape(card_image(u, 400))}" '
+                      f'alt="" onerror="this.remove()">' for u in [u for u in pics if u][:4])
+        groups.setdefault(w["area"], []).append(f"""<article class="ex-walk" data-walk="{n}" data-area="{escape(w["area"])}" data-free="{1 if w.get("free") else 0}" data-stops='{escape(stops_json)}'>
+  <button type="button" class="ex-walk-top ex-walk-map" data-walk="{n}" aria-label="Show the {escape(w["hood"])} walk on the map">{_route_svg(w["stops"])}<span class="ex-walk-art">{art}</span></button>
+  <div class="ex-walk-head"><h4>{name}</h4>{free}</div>
+  <p class="ex-walk-meta">{len(w["stops"])} stops · {w["shows"]} shows · {dist} · about {hours}<span class="ex-walk-dist"></span></p>
   <div class="ex-walk-actions"><button type="button" class="ex-walk-map" data-walk="{n}">Show on map</button>
   <a href="{escape(directions_url(w["stops"]))}" target="_blank" rel="noopener">Walking directions ↗</a></div>
-</details>""")
+  <details><summary>The {len(w["stops"])} stops</summary><ol>{"".join(items)}</ol></details>
+</article>""")
     many = len(groups) > 1
     blocks = "".join(f'<div class="ex-walk-group" data-area="{escape(a)}">'
                      + (f'<h3 class="ex-walk-area">{escape(a or "Elsewhere")}</h3>' if many else "")
@@ -1156,9 +1281,8 @@ def walks_html(walk_list):
                      for a, cards in sorted(groups.items(), key=lambda kv: area_key(kv[0])))
     return f"""<section class="ex-walks" id="walks">
   <h2>Gallery walks</h2>
-  <p class="ex-walks-lede">Self-guided routes linking galleries a short walk apart, in the shortest walking order we can find,
-  with distances measured along the streets. Galleries are free to walk into; most open Tuesday to Saturday, and
-  Thursday evenings bring openings. Use <b>Near me</b> above to put the closest walk first.</p>
+  <p class="ex-walks-lede">Galleries a short walk apart, in the shortest order we can find, with distances measured along
+  the streets. Most galleries open Tuesday to Saturday. Use <b>Near me</b> to put the closest walk first.</p>
   {blocks}
   <p class="ex-walk-none" hidden>No gallery walks here yet: its galleries are too far apart to walk between.</p>
 </section>"""
@@ -1201,10 +1325,37 @@ def counts(shows, today):
     return c
 
 
+def hero_picks(shows, today, n=7):
+    """Shows whose pictures open the page: one per venue, the places with the most on view first, alternating museums
+    and galleries, and moving along by one each day."""
+    size, best = {}, {}
+    for s in shows:
+        key = status(s, today)[0]
+        if key == "soon":
+            continue
+        size[s["venue"]] = size.get(s["venue"], 0) + 1
+        if s.get("image") and key != "closing":
+            best.setdefault(s["venue"], s)
+    lists = []
+    for kind in ("museum", "gallery"):
+        pool = sorted((s for s in best.values() if s["kind"] == kind), key=lambda s: (-size[s["venue"]], s["venue"]))[:12]
+        turn = today.toordinal() % len(pool) if pool else 0
+        lists.append(pool[turn:] + pool[:turn])
+    out = [s for pair in zip_longest(*lists) for s in pair if s]
+    return out[:n]
+
+
+def _hero_art(picks):
+    return "".join(
+        f'<a href="{escape(s["url"])}" target="_blank" rel="noopener"><img decoding="async" referrerpolicy="no-referrer" '
+        f'src="{escape(card_image(s["image"]))}" alt="" onerror="this.parentNode.remove()">'
+        f'<span><b>{escape(s["title"])}</b>{escape(s.get("site") or s["venue"])}</span></a>' for s in picks)
+
+
 def body_html(shows, today, place="Boston", more=""):
     c = counts(shows, today)
-    venues = {s["venue"] for s in shows}
     on_now = [x for x in shows if status(x, today)[0] != "soon"]
+    venues = {s["venue"] for s in on_now}
     area_hoods = {}
     for x in shows:
         if x.get("hood"):
@@ -1217,62 +1368,59 @@ def body_html(shows, today, place="Boston", more=""):
     for x in on_now:
         area_n[x.get("area") or ""] = area_n.get(x.get("area") or "", 0) + 1
     cat_n = {slug: sum(1 for x in on_now if slug in (x.get("cats") or ())) for slug, _, _ in CATEGORIES}
-    cat_opts = "".join(f'<option value="{slug}">{escape(label)} ({cat_n[slug]})</option>'
-                       for slug, label, _ in CATEGORIES if cat_n[slug])
     cards = "\n".join(card_html(s, today) for s in shows)
 
-    areas_on = sorted(area_n, key=area_key)
-    area_chips = ""
-    if len([a for a in areas_on if a]) > 1:
-        area_chips = ('<div class="ex-row ex-chips ex-areas" aria-label="Borough or town">'
-                      + "".join(f'<button type="button" class="ex-chip" data-group="area" data-value="{escape(a)}" aria-pressed="false">'
-                                f'{escape(a)} <small>{area_n[a]}</small></button>' for a in areas_on if a) + "</div>")
-
-    def chip(group, value, label, n=None, active=False):
+    def chip(group, value, label, n=None, active=False, cls="ex-chip"):
         count = f" <small>{n}</small>" if n is not None else ""
-        return (f'<button type="button" class="ex-chip{" active" if active else ""}" data-group="{group}" '
-                f'data-value="{value}" aria-pressed="{"true" if active else "false"}">{escape(label)}{count}</button>')
+        return (f'<button type="button" class="{cls}{" active" if active else ""}" data-group="{group}" '
+                f'data-value="{escape(value)}" aria-pressed="{"true" if active else "false"}">{escape(label)}{count}</button>')
+
+    areas_on = [a for a in sorted(area_n, key=area_key) if a]
+    area_chips = "".join(chip("area", a, a, area_n[a]) for a in areas_on) if len(areas_on) > 1 else ""
+    cat_chips = "".join(chip("cat", slug, label, cat_n[slug]) for slug, label, _ in CATEGORIES if cat_n[slug])
+    walk_list = walks(shows, today)
+    walk_tab = ('<button type="button" class="ex-view" data-view="walks" aria-pressed="false">Walks</button>' if walk_list else "")
+    free = f' {c["free"]} of them are free to visit.' if c["free"] else ""
 
     return f"""<section class="ex-hero">
-  <p class="ex-eyebrow">Art exhibitions · updated {today.strftime('%B')} {today.day}</p>
-  <h1>Art Exhibitions in {escape(place)}</h1>
-  <p class="ex-lede">{c['on']} shows on view now at {len(venues)} museums and galleries, read from each one's own
-  website every day, plus {c['soon']} opening in the next few weeks. Filter by neighborhood, see what's open right now,
-  find them on the map or follow a <a href="#walks">gallery walk</a>, and catch the opening receptions and artist talks.</p>
-  <div class="ex-stats">
-    <button type="button" class="ex-stat" data-jump="free"><b>{c['free']}</b><span>free to visit</span></button>
-    <button type="button" class="ex-stat" data-jump="new"><b>{c['new']}</b><span>just opened</span></button>
-    <button type="button" class="ex-stat" data-jump="soon"><b>{c['soon']}</b><span>opening soon</span></button>
-    <button type="button" class="ex-stat" data-jump="ev"><b>{c['ev']}</b><span>with openings &amp; talks</span></button>
+  <div class="ex-hero-text">
+    <h1>Art Exhibitions in {escape(place)}</h1>
+    <p class="ex-lede"><b>{c['on']} shows</b> on view at {len(venues)} museums and galleries.{free}</p>
+    <p class="ex-updated">Read from each venue's own website · updated {today.strftime('%B')} {today.day}</p>
   </div>
+  <div class="ex-hero-art" aria-label="On view now">{_hero_art(hero_picks(shows, today))}</div>
 </section>
+<div class="ex-tabs">
+  <div class="ex-when" role="group" aria-label="When">{chip("when", "on", "On view", c['on'], True, "ex-chip ex-tab")}{chip("when", "new", "Just opened", c['new'], cls="ex-chip ex-tab")}{chip("when", "soon", "Opening soon", c['soon'], cls="ex-chip ex-tab")}</div>
+  <div class="ex-views" role="group" aria-label="View"><button type="button" class="ex-view active" data-view="grid" aria-pressed="true">Grid</button><button type="button" class="ex-view" data-view="list" aria-pressed="false">List</button><button type="button" class="ex-view" data-view="map" aria-pressed="false">Map</button>{walk_tab}</div>
+</div>
 <div class="ex-bar" role="region" aria-label="Filter exhibitions">
-  <div class="ex-row">
-    <input type="search" class="ex-q" placeholder="Search shows, artists, venues" aria-label="Search exhibitions">
-    <select class="ex-hood" aria-label="Neighborhood"><option value="">All neighborhoods</option>{hood_opts}</select>
-    <select class="ex-cat" aria-label="Kind of art"><option value="">All kinds of art</option>{cat_opts}</select>
-    <select class="ex-sort" aria-label="Sort"><option value="new">Newest first</option><option value="hood">By neighborhood</option><option value="near" disabled>Nearest first</option><option value="closing">Closing soonest</option><option value="az">Venue A–Z</option></select>
+  <input type="search" class="ex-q" placeholder="Search shows, artists, venues" aria-label="Search exhibitions">
+  <button type="button" class="ex-filters" aria-expanded="false" aria-controls="ex-panel">Filters<b hidden></b></button>
+  <div class="ex-chips">
+    {chip("open", "1", "Open now")}{chip("free", "1", "Free", c['free'])}
+    <span class="ex-sep" aria-hidden="true"></span>{area_chips}
   </div>
-  {area_chips}
-  <div class="ex-row ex-chips">
-    {chip("when", "on", "On view now", c['on'], True)}{chip("when", "new", "Just opened", c['new'])}{chip("when", "soon", "Opening soon", c['soon'])}
-    <span class="ex-sep" aria-hidden="true"></span>
-    {chip("kind", "museum", "Museums", c['museum'])}{chip("kind", "gallery", "Galleries", c['gallery'])}
-    <span class="ex-sep" aria-hidden="true"></span>
-    {chip("open", "1", "Open now")}{chip("free", "1", "Free", c['free'])}{chip("ev", "1", "With openings & talks", c['ev'])}
+  <div class="ex-panel" id="ex-panel" hidden>
+    <fieldset><legend>Venue</legend>{chip("kind", "museum", "Museums", c['museum'])}{chip("kind", "gallery", "Galleries", c['gallery'])}{chip("ev", "1", "With openings & talks", c['ev'])}</fieldset>
+    <fieldset><legend>Neighborhood</legend><select class="ex-hood" aria-label="Neighborhood"><option value="">All neighborhoods</option>{hood_opts}</select></fieldset>
+    <fieldset class="ex-kinds"><legend>Kind of art</legend>{cat_chips}</fieldset>
+    <div class="ex-panel-end"><button type="button" class="ex-reset">Clear all</button><button type="button" class="ex-done">Show results</button></div>
   </div>
 </div>
 <div class="ex-viewbar"><p class="ex-count" aria-live="polite"></p>
-  <div class="ex-locate"><button type="button" class="ex-near">📍 Near me</button><button type="button" class="ex-drop">Drop a pin</button>
-  <span class="ex-loc" aria-live="polite"></span><button type="button" class="ex-loc-clear" hidden>Clear</button></div>
-  <div class="ex-views" role="group" aria-label="View"><button type="button" class="ex-view active" data-view="grid" aria-pressed="true">Grid</button><button type="button" class="ex-view" data-view="list" aria-pressed="false">List</button><button type="button" class="ex-view" data-view="map" aria-pressed="false">Map</button><a class="ex-view" href="#walks">Walks</a></div></div>
+  <div class="ex-locate"><span class="ex-loc" aria-live="polite"></span><button type="button" class="ex-near">Near me</button><button type="button" class="ex-drop">Drop a pin</button><button type="button" class="ex-loc-clear" hidden>Clear</button></div>
+  <label class="ex-sortby"><span>Sort</span> <select class="ex-sort" aria-label="Sort"><option value="new">Newest</option><option value="closing">Closing first</option><option value="near">Nearest</option><option value="hood">Neighborhood</option><option value="az">Venue A–Z</option></select></label></div>
 <p class="ex-pick-hint" hidden>Tap the map where you are (or where you'll start) to sort everything by distance from there.</p>
-<div class="ex-map" hidden><div class="ex-map-canvas" role="region" aria-label="Map of exhibitions"></div></div>
-<div class="ex-grid">
+<div class="ex-results">
+<div class="ex-map" hidden><div class="ex-map-canvas" role="region" aria-label="Map of exhibitions"></div><div class="ex-legend"><span><i style="background:#6d28d9"></i>Museum</span><span><i style="background:#db2777"></i>Gallery</span></div></div>
+<div class="ex-list"><div class="ex-grid">
 {cards}
 </div>
 <p class="ex-empty" hidden>No shows match. <button type="button" class="ex-reset">Clear the filters</button></p>
-{walks_html(walks(shows, today))}
+<p class="ex-morerow" hidden><button type="button" class="ex-showmore"></button></p></div>
+</div>
+{walks_html(walk_list)}
 <section class="ex-notes">
   <h2>About this list</h2>
   <p>Every listing comes from the museum's or gallery's own exhibitions page and links back to it. Gallery hours shown as
@@ -1284,152 +1432,226 @@ def body_html(shows, today, place="Boston", more=""):
 
 
 CSS = """
-  .ex-main { max-width: 1180px; margin: 0 auto; padding: 18px 18px 56px; }
-  .ex-hero { margin: 8px 0 12px; padding: 30px 30px 24px; border-radius: 24px; color: #fff; position: relative; overflow: hidden;
-             box-shadow: 0 18px 42px -18px rgba(60, 24, 70, .5);
-             background: radial-gradient(110% 130% at 100% 0%, rgba(255, 196, 92, .9) 0%, rgba(255, 196, 92, 0) 54%),
-                         radial-gradient(90% 120% at 0% 100%, rgba(236, 72, 120, .78) 0%, rgba(236, 72, 120, 0) 58%),
-                         linear-gradient(135deg, #24163f 0%, #4a2360 52%, #7a2d5c 100%); }
-  .ex-eyebrow { margin: 0 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
-                display: inline-block; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,.14); }
-  .ex-hero h1 { font-size: clamp(1.8rem, 4.4vw, 2.75rem); line-height: 1.08; margin: 4px 0 10px; color: #fff; letter-spacing: -.02em; }
-  .ex-lede { color: rgba(255,255,255,.92); max-width: 700px; margin: 0; font-size: 1.02rem; line-height: 1.5; }
-  .ex-lede a { color: inherit; }
-  .ex-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-  .ex-stat { background: rgba(16, 10, 30, .3); border: 1px solid rgba(255,255,255,.26); border-radius: 16px; padding: 10px 15px;
-             min-width: 110px; color: #fff; font: inherit; text-align: left; cursor: pointer; transition: transform .15s; }
-  .ex-stat:hover { transform: translateY(-2px); }
-  .ex-stat b { display: block; font-size: 22px; line-height: 1.1; }
-  .ex-stat span { font-size: 12px; opacity: .9; }
-  .ex-bar { position: sticky; top: 0; z-index: 8; background: color-mix(in srgb, var(--bg) 90%, transparent);
-            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border);
-            padding: 10px 0 8px; display: grid; gap: 8px; }
-  .ex-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .ex-q { flex: 1 1 240px; min-width: 0; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--border);
-          background: var(--card); color: var(--fg); font: inherit; }
-  .ex-bar select { padding: 9px 10px; border-radius: 12px; border: 1px solid var(--border); background: var(--card);
-                   color: var(--fg); font: inherit; max-width: 46vw; }
-  .ex-chips { gap: 6px; }
-  .ex-chip { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--fg);
-             font: inherit; font-size: 13.5px; cursor: pointer; }
-  .ex-chip small { opacity: .65; font-size: 12px; margin-left: 2px; }
-  .ex-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
-  .ex-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
-  .ex-count { color: var(--muted); font-size: 13px; margin: 12px 0 8px; }
-  .ex-areas .ex-chip { font-weight: 600; }
-  .ex-viewbar { flex-wrap: wrap; }
-  .ex-locate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-right: auto; }
-  .ex-near, .ex-drop, .ex-loc-clear { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
-                                      border: 1px solid var(--border); background: var(--card); color: var(--fg); }
-  .ex-near:hover, .ex-drop:hover { border-color: #f472b6; }
-  .ex-locate.is-on .ex-near, .ex-locate.is-on .ex-drop { display: none; }
-  .ex-loc { font-size: 13px; color: var(--muted); } .ex-loc b { color: var(--fg); }
-  .ex-dist:not(:empty) { color: #f472b6; font-weight: 700; margin-left: 4px; }
-  .ex-pick-hint { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; font-size: 13.5px;
-                  background: color-mix(in srgb, #f472b6 16%, var(--card)); border: 1px solid color-mix(in srgb, #f472b6 40%, var(--border)); }
-  .ex-picking .ex-map-canvas canvas { cursor: crosshair; }
-  .ex-ghead { grid-column: 1 / -1; margin: 14px 0 -4px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
-  .ex-ghead:first-child { margin-top: 0; }
-  .ex-ghead span { color: var(--muted); font-weight: 500; font-size: 13px; }
-  .ex-grid.ex-rows { grid-template-columns: 1fr; gap: 10px; }
-  .ex-rows .ex-card { flex-direction: row; }
-  .ex-rows .ex-img { flex: 0 0 168px; aspect-ratio: auto; min-height: 124px; }
-  .ex-rows .ex-img.ex-noimg::after { font-size: 30px; }
-  .ex-rows .ex-body { flex: 1; min-width: 0; padding: 10px 14px; }
-  .ex-rows .ex-about { -webkit-line-clamp: 2; }
-  .ex-rows .ex-events, .ex-rows .ex-hours { display: none; }
-  .ex-pin.is-origin { background: #2563eb; height: 18px; min-width: 18px; box-shadow: 0 0 0 6px rgba(37,99,235,.25); }
-  .ex-grid[hidden], .ex-map[hidden] { display: none; }
-  .ex-about { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 6px 0 0; display: -webkit-box;
-              -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .ex-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-  .ex-tags span { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(244,114,182,.14); color: #f9a8d4; }
-  [data-theme="light"] .ex-tags span { color: #9d174d; background: rgba(244,114,182,.16); }
-  .ex-viewbar, .ex-walks { scroll-margin-top: 140px; }
-  .ex-viewbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .ex-views { display: inline-flex; border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 999px; overflow: hidden; }
-  .ex-view { background: none; border: 0; color: inherit; font: inherit; font-size: 13px; padding: 6px 14px; cursor: pointer; text-decoration: none; }
-  .ex-view + .ex-view { border-left: 1px solid var(--border, rgba(127,127,127,.3)); }
-  .ex-view.active { background: #f472b6; color: #1a0b14; font-weight: 600; }
-  .ex-map-canvas { height: min(70vh, 640px); border-radius: 16px; overflow: hidden; background: rgba(127,127,127,.12); }
-  .ex-pin { min-width: 14px; height: 14px; padding: 0 4px; border-radius: 999px; border: 2px solid #fff; cursor: pointer;
-            font: 700 10px/10px system-ui, sans-serif; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
-  .ex-pin.is-gallery { background: #f472b6; } .ex-pin.is-museum { background: #8b5cf6; }
-  .ex-pin:not(:empty) { height: 20px; min-width: 20px; font-size: 11px; }
-  .ex-pin.is-stop { background: #f472b6; height: 24px; min-width: 24px; font-size: 12px; }
-  .ex-pop .maplibregl-popup-content { background: #151822; color: #eee; border-radius: 12px; padding: 12px 14px; font-size: 13px;
-                                     max-height: 260px; overflow-y: auto; }
-  [data-theme="light"] .ex-pop .maplibregl-popup-content { background: #fff; color: #222; }
-  .ex-pop strong { display: block; margin-bottom: 2px; } .ex-pop em { display: block; font-style: normal; font-size: 12px; opacity: .75; }
-  .ex-pop ul { margin: 6px 0 0; padding: 0; list-style: none; } .ex-pop li { margin: 5px 0; }
-  .ex-pop li a { color: #f472b6; font-weight: 600; text-decoration: none; } .ex-pop li small { display: block; opacity: .7; }
-  .ex-walks { margin: 40px 0 16px; } .ex-walks h2 { margin: 0 0 6px; }
-  .ex-walks-lede { color: var(--muted); margin: 0 0 14px; max-width: 70ch; }
-  .ex-walk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; align-items: start; }
-  .ex-walk { border: 1px solid var(--border, rgba(127,127,127,.25)); border-radius: 16px; padding: 14px 16px; background: rgba(127,127,127,.06); }
-  .ex-walk summary { cursor: pointer; list-style: none; } .ex-walk summary::-webkit-details-marker { display: none; }
-  .ex-walk summary b { font-size: 16px; } .ex-walk summary b span { font-weight: 500; opacity: .7; }
-  .ex-walk-area { margin: 18px 0 10px; font-size: 18px; } .ex-walk-group:first-of-type .ex-walk-area { margin-top: 4px; }
-  .ex-walk-free, .ex-walk-paid { margin-left: 8px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; vertical-align: 2px; }
-  .ex-walk-free { background: #1f8a4c; color: #fff; } .ex-walk-paid { background: #fdecc8; color: #7a4b00; }
-  .ex-walk-fee { font-style: normal; font-weight: 600; font-size: 11px; color: #b45309; margin-left: 4px; }
-  .ex-walk-dist:not(:empty) { color: #f472b6; font-weight: 700; }
-  .ex-walk-group[hidden] { display: none; }
-  .ex-walk-none { color: var(--muted); font-size: 14px; }
-  .ex-walk-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
-  .ex-walk ol { list-style: none; padding: 0; margin: 12px 0 0; }
-  .ex-walk li { display: flex; gap: 10px; margin: 0 0 10px; font-size: 13px; }
-  .ex-walk li div > strong, .ex-walk li div > small, .ex-walk li div > span { display: block; } .ex-walk li small { color: var(--muted); }
-  .ex-walk li a { color: inherit; }
-  .ex-walk-n { flex: none; width: 22px; height: 22px; border-radius: 50%; background: #f472b6; color: #1a0b14; font-weight: 700;
-               font-size: 12px; display: grid; place-items: center; }
-  .ex-walk-closing { color: #f59e0b; font-weight: 600; font-size: 11px; }
-  .ex-walk-actions { display: flex; gap: 14px; align-items: center; margin-top: 4px; font-size: 13px; }
-  .ex-walk-actions button { background: #f472b6; color: #1a0b14; border: 0; border-radius: 999px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; }
-  .ex-walk-actions a { color: #f472b6; }
-  .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  .ex-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
-             display: flex; flex-direction: column; }
-  .ex-card[hidden] { display: none; }
-  .ex-img { display: block; aspect-ratio: 4 / 3; background: color-mix(in srgb, var(--fg) 7%, var(--card)); position: relative; overflow: hidden; }
-  .ex-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .ex-img.ex-noimg::after { content: attr(data-initials); position: absolute; inset: 0; display: grid; place-items: center;
-                            font-size: 44px; font-weight: 800; letter-spacing: .04em; color: color-mix(in srgb, var(--fg) 28%, transparent);
-                            background: linear-gradient(135deg, color-mix(in srgb, #ec4878 14%, var(--card)), color-mix(in srgb, #ffc45c 16%, var(--card))); }
-  .ex-body { padding: 12px 14px 14px; display: grid; gap: 4px; align-content: start; }
-  .ex-body h3 { margin: 2px 0 0; font-size: 16.5px; line-height: 1.25; }
-  .ex-body h3 a { color: var(--fg); text-decoration: none; }
-  .ex-body h3 a:hover { text-decoration: underline; }
-  .ex-venue { font-weight: 600; font-size: 14px; }
-  .ex-venue a { color: var(--accent); text-decoration: none; }
-  .ex-venue span { color: var(--muted); font-weight: 400; }
-  .ex-dates { font-size: 13.5px; }
-  .ex-hours, .ex-facts { font-size: 12.5px; color: var(--muted); }
-  .ex-facts a { color: var(--muted); }
-  .ex-open { font-size: 12.5px; font-weight: 600; }
+  :root { --ex: #f472b6; --ex-soft: rgba(244,114,182,.16); --ex-on: #1a0b14; --ex-open: #4ade80; }
+  [data-theme="light"] { --ex: #be185d; --ex-soft: rgba(190,24,93,.09); --ex-on: #fff; --ex-open: #15803d; }
+  .ex-main { max-width: 1240px; margin: 0 auto; padding: 0 24px 64px; }
+  .ex-main button, .ex-main select, .ex-main input { font: inherit; }
+  .ex-main button { cursor: pointer; }
+  .ex-main :focus-visible { outline: 2px solid var(--ex); outline-offset: 2px; }
+  .ex-main [hidden] { display: none !important; }
+
+  /* opening: the headline beside today's art */
+  .ex-hero { display: grid; grid-template-columns: minmax(280px, 5fr) 8fr; gap: 40px; align-items: center; padding: 32px 0 28px; }
+  .ex-hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.5rem); line-height: 1; letter-spacing: -.035em; font-weight: 800; margin: 0 0 16px; text-wrap: balance; }
+  .ex-lede { margin: 0; font-size: 1.1rem; line-height: 1.5; color: var(--muted); max-width: 34ch; }
+  .ex-lede b { color: var(--fg); }
+  .ex-updated { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
+  .ex-hero-art { display: grid; grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 160px 160px; gap: 8px; border-radius: 14px; overflow: hidden; }
+  .ex-hero-art a { position: relative; overflow: hidden; background: var(--card); color: #fff; }
+  .ex-hero-art a:first-child { grid-row: span 2; }
+  .ex-hero-art a:nth-child(n+6) { display: none; }
+  .ex-hero-art img { width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.02); transition: transform .5s; }
+  .ex-hero-art span { position: absolute; inset: auto 0 0; padding: 36px 12px 10px; font-size: 12px; line-height: 1.3;
+                      background: linear-gradient(transparent, rgba(0,0,0,.78)); }
+  .ex-hero-art b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; }
+  .ex-hero-art a:first-child span { font-size: 14px; padding: 60px 18px 16px; }
+  .ex-hero-art a:first-child b { font-size: 19px; line-height: 1.2; margin-bottom: 2px; }
+
+  /* when + view */
+  .ex-tabs { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--border); }
+  .ex-when { display: flex; gap: 26px; }
+  .ex-tab { background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 10px 0 11px; color: var(--muted);
+            font-size: 16px !important; font-weight: 600 !important; white-space: nowrap; }
+  .ex-tab small { font-size: 12.5px; font-weight: 500; margin-left: 2px; }
+  .ex-tab:hover { color: var(--fg); }
+  .ex-tab.active { color: var(--fg); border-color: var(--ex); }
+  .ex-views { display: inline-flex; gap: 2px; margin-bottom: 7px; padding: 3px; border-radius: 10px; background: color-mix(in srgb, var(--fg) 8%, transparent); }
+  .ex-view { border: 0; background: none; color: var(--muted); font-size: 13.5px !important; font-weight: 600 !important; padding: 5px 13px; border-radius: 7px; }
+  .ex-view:hover { color: var(--fg); }
+  .ex-view.active { background: var(--fg); color: var(--bg); }
+
+  /* one sticky line of filters */
+  .ex-bar { position: sticky; top: 0; z-index: 8; background: var(--bg); padding: 12px 0; display: flex; gap: 12px; align-items: center; }
+  .ex-q { flex: 0 1 270px; min-width: 0; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 14px !important; }
+  .ex-q::placeholder { color: var(--muted); opacity: 1; }
+  .ex-chips { flex: 1; min-width: 0; display: flex; gap: 6px; align-items: center; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px;
+              -webkit-mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+  .ex-chips::-webkit-scrollbar { display: none; } .ex-chips > * { flex: none; }
+  .ex-chip:not(.ex-tab), .ex-filters, .ex-near, .ex-drop, .ex-loc-clear {
+    height: 38px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); color: var(--fg);
+    font-size: 13.5px !important; font-weight: 600 !important; white-space: nowrap; }
+  .ex-chip:not(.ex-tab):hover, .ex-filters:hover, .ex-near:hover, .ex-drop:hover { border-color: color-mix(in srgb, var(--fg) 40%, transparent); }
+  .ex-chip small { color: var(--muted); font-size: 12px; font-weight: 500; margin-left: 2px; }
+  .ex-chip.active:not(.ex-tab) { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+  .ex-chip.active:not(.ex-tab) small { color: inherit; opacity: .7; }
+  .ex-filters { order: 9; flex: none; }
+  .ex-filters[aria-expanded="true"] { border-color: var(--fg); }
+  .ex-filters b { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 7px; padding: 0 5px; border-radius: 9px; background: var(--ex); color: var(--ex-on); font-size: 11px; }
+  .ex-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; flex: none; }
+  .ex-panel { position: absolute; top: calc(100% - 4px); right: 0; width: min(620px, 100%); max-height: calc(100vh - 90px); overflow-y: auto; background: var(--card);
+              border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 24px 60px -12px rgba(0,0,0,.45); }
+  .ex-panel fieldset { border: 0; margin: 0 0 18px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ex-panel legend { padding: 0; margin-bottom: 8px; font-size: 13px; font-weight: 700; }
+  .ex-panel .ex-chip { background: var(--bg); height: 34px; }
+  .ex-panel select { width: 100%; }
+  .ex-main select { height: 38px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--border); color: var(--fg); font-size: 14px;
+                    -webkit-appearance: none; appearance: none; padding-right: 30px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23888' stroke-width='1.7'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 11px center; }
+  .ex-panel-end { display: flex; justify-content: space-between; align-items: center; }
+  .ex-reset { background: none; border: 0; padding: 0; color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+  .ex-done, .ex-showmore { height: 40px; padding: 0 18px; border: 0; border-radius: 10px; background: var(--fg); color: var(--bg); font-weight: 700 !important; font-size: 14px !important; }
+
+  .ex-viewbar { display: flex; align-items: center; gap: 14px; margin: 2px 0 16px; font-size: 13.5px; color: var(--muted); scroll-margin-top: 66px; }
+  .ex-count { margin: 0 auto 0 0; } .ex-count b { color: var(--fg); }
+  .ex-locate { display: flex; align-items: center; gap: 6px; }
+  .ex-near, .ex-drop, .ex-loc-clear, .ex-viewbar select.ex-sort { height: 32px; font-size: 13px !important; }
+  .ex-loc b { color: var(--fg); } .ex-locate.is-on .ex-near, .ex-locate.is-on .ex-drop { display: none; }
+  .ex-sortby { white-space: nowrap; }
+  .ex-pick-hint { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; font-size: 14px; background: var(--ex-soft); }
+
+  /* the wall: picture, then its label */
+  .ex-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 32px 20px; align-items: start; }
+  .ex-card { min-width: 0; }
+  .ex-img { display: block; aspect-ratio: 4 / 3; border-radius: 10px; background: color-mix(in srgb, var(--fg) 7%, var(--bg)); position: relative; overflow: hidden; }
+  .ex-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .ex-card:hover .ex-img img, .ex-hero-art a:hover img { transform: scale(1.05); } }
+  .ex-img.ex-noimg { --t: #3b3486; background: var(--t); }
+  .ex-noimg[data-hue="1"] { --t: #9d2f4f; } .ex-noimg[data-hue="2"] { --t: #0f5e5b; } .ex-noimg[data-hue="3"] { --t: #8a4b14; }
+  .ex-noimg[data-hue="4"] { --t: #274f8d; } .ex-noimg[data-hue="5"] { --t: #5d2f73; }
+  .ex-img.ex-noimg::after { content: attr(data-name); position: absolute; inset: auto 14px 12px; color: #fff; font-size: 25px; font-weight: 800; line-height: 1.04;
+                            letter-spacing: -.025em; text-wrap: balance; }
+  .ex-badge { position: absolute; top: 10px; left: 10px; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; background: #fff; color: #14161d; }
+  .ex-badge.ex-closing { background: #b91c1c; color: #fff; }
+  .ex-grid[data-when="new"] .ex-badge.ex-new, .ex-grid[data-sort="new"] .ex-badge.ex-new, .ex-grid[data-when="soon"] .ex-badge.ex-soon { display: none; }
+  .ex-body { padding-top: 11px; font-size: 13.5px; line-height: 1.45; color: var(--muted); }
+  .ex-body h3 { margin: 0 0 3px; font-size: 16.5px; line-height: 1.25; letter-spacing: -.01em; color: var(--fg);
+                display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ex-body a { color: inherit; text-decoration: none; } .ex-body a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .ex-venue > a { color: var(--fg); font-weight: 500; }
+  .ex-in::before, .ex-dist:not(:empty)::before, .ex-free::before { content: "·"; margin: 0 5px; color: var(--muted); font-weight: 400; }
+  .ex-in, .ex-dist, .ex-free { white-space: nowrap; }
+  .ex-dist { color: var(--ex); font-weight: 700; }
+  .ex-free { color: var(--fg); font-weight: 600; }
   .ex-open:empty { display: none; }
-  .ex-open.is-open { color: #15803d; }
-  .ex-open.is-closed { color: var(--muted); }
-  .ex-badge { justify-self: start; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 999px; letter-spacing: .02em; }
-  .ex-closing { background: #fde2e2; color: #9b1c1c; }
-  .ex-new { background: #dcfce7; color: #166534; }
-  .ex-soon { background: #e0e7ff; color: #3730a3; }
-  [data-theme="dark"] .ex-closing { background: #4c1d1d; color: #fecaca; }
-  [data-theme="dark"] .ex-new { background: #12351f; color: #bbf7d0; }
-  [data-theme="dark"] .ex-soon { background: #23264d; color: #c7d2fe; }
-  .ex-events { list-style: none; margin: 6px 0 0; padding: 8px 10px; border-radius: 10px; font-size: 13px;
-               background: color-mix(in srgb, #ffc45c 14%, var(--card)); display: grid; gap: 4px; }
-  .ex-events time { font-weight: 700; margin-right: 4px; }
-  .ex-events a { color: var(--fg); }
-  .ex-empty { text-align: center; color: var(--muted); padding: 30px 0; }
-  .ex-reset { font: inherit; color: var(--accent); background: none; border: 0; cursor: pointer; text-decoration: underline; }
-  .ex-notes { margin-top: 36px; color: var(--muted); font-size: 14px; max-width: 760px; }
-  .ex-notes h2 { font-size: 16px; color: var(--fg); }
-  @media (max-width: 600px) { .ex-hero { padding: 22px 18px 18px; border-radius: 18px; } .ex-grid { grid-template-columns: 1fr; }
-    .ex-rows .ex-img { flex-basis: 104px; min-height: 104px; } .ex-rows .ex-about, .ex-rows .ex-tags { display: none; }
-    .ex-q { flex-basis: 100%; } .ex-bar select { flex: 1 1 0; min-width: 0; max-width: none; padding: 8px 6px; font-size: 13.5px; }
-    .ex-bar { gap: 6px; padding: 8px 0 6px; } .ex-locate { width: 100%; }
-    .ex-sep { display: none; } .ex-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; } .ex-chip { white-space: nowrap; } }
+  .ex-open.is-open { color: var(--ex-open); font-weight: 600; }
+  .ex-events { list-style: none; margin: 8px 0 0; padding: 0 0 0 10px; border-left: 2px solid var(--ex); display: grid; gap: 3px; }
+  .ex-events a { color: var(--fg); } .ex-events time { font-weight: 700; color: var(--ex); }
+  .ex-more { margin-top: 4px; }
+  .ex-more summary, .ex-walk summary { cursor: pointer; list-style: none; width: max-content; padding: 3px 0; color: var(--fg); font-weight: 600; font-size: 13px; }
+  .ex-more summary::-webkit-details-marker, .ex-walk summary::-webkit-details-marker { display: none; }
+  .ex-more summary::after, .ex-walk summary::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .ex-more[open] summary::after, .ex-walk [open] summary::after { transform: rotate(225deg); margin-bottom: -1px; }
+  .ex-about { display: none; margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
+  .ex-card:has(.ex-more[open]) .ex-about { display: block; }
+  .ex-more dl { margin: 0; display: grid; gap: 4px; } .ex-more dl > div { display: grid; grid-template-columns: 62px 1fr; gap: 8px; }
+  .ex-more dt { color: var(--muted); } .ex-more dd { margin: 0; color: var(--fg); } .ex-more dd a { text-decoration: underline; text-underline-offset: 2px; }
+  .ex-ghead { grid-column: 1 / -1; margin: 10px 0 -14px; font-size: 21px; letter-spacing: -.02em; }
+  .ex-ghead:first-child { margin-top: 0; } .ex-ghead span { color: var(--muted); font-weight: 500; font-size: 13.5px; letter-spacing: 0; margin-left: 10px; }
+  .ex-empty { text-align: center; color: var(--muted); padding: 48px 0; }
+  .ex-morerow { text-align: center; margin: 36px 0 0; }
+
+  /* list */
+  .ex-rows { grid-template-columns: 1fr; gap: 0; }
+  .ex-rows .ex-card { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .ex-rows .ex-body { padding: 0; align-self: center; }
+  .ex-rows .ex-img.ex-noimg::after { font-size: 15px; inset: auto 9px 8px; }
+  .ex-rows .ex-badge { top: 6px; left: 6px; font-size: 11px; padding: 2px 6px; }
+  .ex-rows .ex-ghead { margin: 26px 0 6px; }
+  .ex-rows .ex-about { grid-column: 1 / -1; margin: 0; }
+  @media (min-width: 900px) {
+    body:not(.ex-mapview) .ex-rows .ex-card { grid-template-columns: 170px 1fr 1.1fr; gap: 22px; }
+    body:not(.ex-mapview) .ex-rows .ex-about { display: -webkit-box; grid-column: auto; align-self: center; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    body:not(.ex-mapview) .ex-rows .ex-card:has(.ex-more[open]) .ex-about { display: block; }
+  }
+
+  /* map beside its list */
+  .ex-mapview .ex-results { display: grid; grid-template-columns: 370px 1fr; gap: 20px; align-items: start; }
+  .ex-map { position: relative; }
+  .ex-mapview .ex-map { order: 2; position: sticky; top: 66px; }
+  .ex-map-canvas { height: calc(100vh - 84px); min-height: 380px; border-radius: 14px; overflow: hidden; background: var(--card); }
+  .ex-mapview .ex-rows .ex-card { grid-template-columns: 92px 1fr; gap: 12px; padding: 12px 8px 12px 0; }
+  .ex-mapview .ex-rows .ex-img { aspect-ratio: 1; } .ex-mapview .ex-rows .ex-body h3 { font-size: 15px; }
+  .ex-mapview .ex-rows .ex-noimg::after { font-size: 12px; } .ex-mapview .ex-rows .ex-badge { display: none; }
+  .ex-picking .ex-map-canvas canvas { cursor: crosshair; }
+  .ex-pin { min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; border: 2px solid #fff; cursor: pointer;
+            font: 700 11px/1 system-ui, sans-serif !important; color: #fff; box-shadow: 0 1px 5px rgba(0,0,0,.45); }
+  .ex-pin.is-gallery { background: #db2777; } .ex-pin.is-museum { background: #6d28d9; }
+  .ex-pin:not(:empty) { height: 22px; min-width: 22px; }
+  .ex-pin.is-stop { background: #db2777; height: 26px; min-width: 26px; font-size: 12px !important; }
+  .ex-pin.is-origin { background: #2563eb; height: 18px; min-width: 18px; box-shadow: 0 0 0 6px rgba(37,99,235,.25); }
+  .ex-pin.is-hot { background: var(--fg); color: var(--bg); z-index: 5; box-shadow: 0 0 0 5px var(--ex); }
+  .ex-legend { position: absolute; left: 12px; top: 12px; display: flex; gap: 12px; padding: 6px 11px; border-radius: 8px; background: var(--card); font-size: 12px; font-weight: 600; pointer-events: none; }
+  .ex-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+  .ex-pop .maplibregl-popup-content { background: var(--card); color: var(--fg); border-radius: 12px; padding: 0; font: 13px/1.4 system-ui, sans-serif; max-height: 320px; overflow-y: auto; }
+  .ex-pop .ex-pop-img { width: 100%; height: 120px; object-fit: cover; display: block; } .ex-pop-in { padding: 11px 14px 13px; }
+  .ex-pop strong { display: block; font-size: 14px; } .ex-pop em { display: block; font-style: normal; color: var(--muted); }
+  .ex-pop ul { margin: 6px 0 0; padding: 0; list-style: none; } .ex-pop li { margin: 5px 0; }
+  .ex-pop li a { color: var(--fg); font-weight: 600; } .ex-pop li small { display: block; color: var(--muted); }
+  .ex-pop .maplibregl-popup-close-button { width: 26px; height: 26px; margin: 5px; border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; font-size: 16px; }
+  .ex-pop .maplibregl-popup-tip { border-top-color: var(--card); border-bottom-color: var(--card); }
+
+  /* walks */
+  .ex-walks { margin: 64px 0 0; scroll-margin-top: 70px; } .ex-walkview .ex-walks { margin-top: 8px; }
+  .ex-walkview .ex-results, .ex-walkview .ex-bar, .ex-walkview .ex-count, .ex-walkview .ex-sortby,
+  .ex-onwalk .ex-count, .ex-onwalk .ex-sortby, .ex-onwalk .ex-legend { display: none; }
+  .ex-walkview .ex-viewbar { margin: 16px 0; } .ex-walkview .ex-tab.active { color: var(--muted); border-color: transparent; } .ex-onwalk .ex-locate { margin-right: auto; }
+  .ex-loc:empty { display: none; } .ex-walkview .ex-locate { margin-right: auto; }
+  .ex-walks h2 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.025em; line-height: 1.15; }
+  .ex-walks-lede { color: var(--muted); margin: 0 0 22px; max-width: 64ch; }
+  .ex-walk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 32px 20px; align-items: start; }
+  .ex-walk-area { margin: 30px 0 14px; font-size: 19px; } .ex-walk-group:first-of-type .ex-walk-area { margin-top: 0; }
+  .ex-walk-top { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 100%; height: 190px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: none; }
+  .ex-route { width: 100%; height: 100%; background: var(--ex-soft); }
+  .ex-route polyline { fill: none; stroke: var(--ex); stroke-width: 2.5; stroke-linejoin: round; } .ex-route circle { fill: var(--ex); } .ex-route text { fill: var(--ex-on); font: 700 11px system-ui, sans-serif; }
+  .ex-walk-art { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 3px; min-height: 0; background: var(--card); }
+  .ex-walk-art img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; } .ex-walk-art img:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .ex-walk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 12px; }
+  .ex-walk h4 { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: -.015em; } .ex-walk h4 span { color: var(--muted); font-weight: 500; font-size: 15px; margin-left: 3px; }
+  .ex-walk-free, .ex-walk-paid { flex: none; font-size: 12.5px; font-weight: 700; } .ex-walk-free { color: var(--ex-open); } .ex-walk-paid { color: var(--gold); }
+  .ex-walk-fee { font-style: normal; font-weight: 600; font-size: 11px; color: var(--gold); }
+  .ex-walk-meta { margin: 3px 0 10px; font-size: 13.5px; color: var(--muted); } .ex-walk-dist { color: var(--ex); font-weight: 700; }
+  .ex-walk-actions { display: flex; gap: 16px; align-items: center; margin-bottom: 6px; font-size: 13.5px; font-weight: 600; }
+  .ex-walk-actions button, .ex-side-back { height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 13.5px !important; font-weight: 600 !important; }
+  .ex-walk-actions a { color: var(--fg); text-underline-offset: 3px; }
+  .ex-walk ol, .ex-side ol { list-style: none; padding: 0; margin: 10px 0 0; }
+  .ex-walk li, .ex-side li { position: relative; display: flex; gap: 12px; padding-bottom: 14px; font-size: 13.5px; line-height: 1.4; }
+  .ex-walk li:not(:last-child)::before, .ex-side li:not(:last-child)::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: var(--ex-soft); }
+  .ex-main li div > strong, .ex-main li div > small, .ex-main li div > span { display: block; } .ex-main li small { color: var(--muted); }
+  .ex-walk li a, .ex-side li a { color: inherit; text-underline-offset: 2px; }
+  .ex-walk-n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ex); color: var(--ex-on); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
+  .ex-walk-closing { color: var(--gold); font-weight: 600; font-size: 11.5px; } .ex-walk-none { color: var(--muted); }
+  .ex-side h3 { margin: 16px 0 2px; font-size: 21px; letter-spacing: -.02em; } .ex-side h3 span { color: var(--muted); font-weight: 500; font-size: 16px; } .ex-side ol { margin-top: 16px; }
+  .ex-notes { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; } .ex-notes p { max-width: 72ch; } .ex-notes a { color: var(--fg); }
+  .ex-notes h2 { font-size: 16px; color: var(--fg); margin: 0; }
+
+  @media (max-width: 1080px) { .ex-hero { gap: 28px; } .ex-hero-art { grid-template-columns: 3fr 2fr; } .ex-hero-art a:nth-child(n+4) { display: none; } }
+  @media (max-width: 760px) {
+    .ex-main { padding: 0 16px 48px; }
+    .ex-hero { grid-template-columns: 1fr; gap: 16px; padding: 20px 0 14px; }
+    .ex-hero h1 { font-size: 2.05rem; margin-bottom: 8px; } .ex-lede { font-size: 1rem; max-width: none; } .ex-updated { display: none; }
+    .ex-hero-art { display: flex; margin: 0 -16px; padding: 0 16px; border-radius: 0; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 16px; scrollbar-width: none; }
+    .ex-hero-art a, .ex-hero-art a:first-child { flex: 0 0 62%; height: 168px; border-radius: 10px; scroll-snap-align: start; }
+    .ex-hero-art a:nth-child(n+4) { display: block; }
+    .ex-hero-art a:first-child span { font-size: 12px; padding: 36px 12px 10px; } .ex-hero-art a:first-child b { font-size: 13px; line-height: 1.3; }
+    .ex-tabs { flex-direction: column-reverse; align-items: stretch; gap: 4px; border: 0; }
+    .ex-views { margin: 0; } .ex-view { flex: 1; padding: 7px 0; }
+    .ex-when { justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); } .ex-tab { font-size: 15px !important; }
+    /* the search box scrolls away; the chips stay */
+    .ex-bar { flex-wrap: wrap; gap: 10px; top: -50px; padding: 12px 0 10px; }
+    .ex-q { flex: 1 0 100%; font-size: 16px !important; }
+    .ex-chips { flex: 1 1 0; margin-right: -16px; padding-right: 28px; }
+    .ex-hero-art::-webkit-scrollbar { display: none; }
+    .ex-filters { order: 0; }
+    .ex-panel { left: 0; width: 100%; max-height: 68vh; }
+    .ex-viewbar { flex-wrap: wrap; gap: 8px 6px; font-size: 13px; } .ex-sortby span { display: none; } .ex-sortby select { max-width: 104px; }
+    .ex-near, .ex-drop, .ex-loc-clear, .ex-viewbar select.ex-sort { height: 36px; } .ex-near, .ex-drop { padding: 0 10px; }
+    .ex-grid:not(.ex-rows) .ex-noimg { aspect-ratio: 5 / 2; }
+    .ex-grid:not(.ex-rows) { grid-template-columns: 1fr; gap: 28px; }
+    .ex-body h3 { font-size: 17.5px; }
+    .ex-rows .ex-card { grid-template-columns: 104px 1fr; gap: 14px; } .ex-rows .ex-img { aspect-ratio: 1; align-self: start; } .ex-rows .ex-body h3 { font-size: 15.5px; }
+    .ex-rows .ex-badge { display: none; }
+    .ex-mapview .ex-results { grid-template-columns: 1fr; } .ex-mapview .ex-map { order: 0; position: relative; top: 0; } .ex-map-canvas { height: 58vh; border-radius: 12px; }
+    .ex-walk-list { grid-template-columns: 1fr; } .ex-walk-top { height: 170px; }
+  }
 """
 
 JS = """<script>
@@ -1437,11 +1659,12 @@ JS = """<script>
   var cards = [].slice.call(document.querySelectorAll('.ex-card'));
   var grid = document.querySelector('.ex-grid');
   var q = document.querySelector('.ex-q'), hood = document.querySelector('.ex-hood'), sort = document.querySelector('.ex-sort');
-  var cat = document.querySelector('.ex-cat');
+  var STEP = 24, limit = STEP, moreRow = document.querySelector('.ex-morerow'), moreBtn = document.querySelector('.ex-showmore');
+  var panel = document.querySelector('.ex-panel'), filtersBtn = document.querySelector('.ex-filters');
   var countEl = document.querySelector('.ex-count'), empty = document.querySelector('.ex-empty');
-  var state = {when: 'on', kind: '', open: '', free: '', ev: '', area: ''};
+  var state = {when: 'on', kind: '', open: '', free: '', ev: '', area: '', cat: ''};
   var AREAS = %s;
-  var origin = null, nearOpt = sort.querySelector('option[value="near"]');
+  var origin = null, lastSort = 'new';
   var locBox = document.querySelector('.ex-locate'), locText = document.querySelector('.ex-loc'), locClear = document.querySelector('.ex-loc-clear');
   function km(a, b) {
     var r = Math.PI / 180, dl = (b[0] - a[0]) * r, dg = (b[1] - a[1]) * r;
@@ -1460,19 +1683,23 @@ JS = """<script>
     var raw = card.getAttribute('data-hours'); if (!raw) return null;
     var hrs; try { hrs = JSON.parse(raw); } catch (e) { return null; }
     var today = hrs[now.day] || [];
-    for (var i = 0; i < today.length; i++) if (now.min >= today[i][0] && now.min < today[i][1]) return {open: true, text: 'Open now · until ' + clock(today[i][1])};
+    for (var i = 0; i < today.length; i++) if (now.min >= today[i][0] && now.min < today[i][1]) return {open: true, text: 'Open until ' + clock(today[i][1])};
     for (var d = 0; d < 8; d++) {
       var wd = (now.day + d) % 7, spans = hrs[wd] || [];
       for (var j = 0; j < spans.length; j++) if (d > 0 || spans[j][0] > now.min)
-        return {open: false, text: 'Closed now · opens ' + (d === 0 ? 'today' : d === 1 ? 'tomorrow' : NAMES[wd]) + ' ' + clock(spans[j][0])};
+        return {open: false, text: 'Closed · opens ' + (d === 0 ? 'today' : d === 1 ? 'tomorrow' : NAMES[wd]) + ' ' + clock(spans[j][0])};
     }
-    return {open: false, text: 'Closed now'};
+    return {open: false, text: 'Closed'};
   }
   var now = nyNow();
   cards.forEach(function (c) {
     var st = openState(c, now); c._open = st && st.open;
     var el = c.querySelector('.ex-open');
-    if (st && el) { el.textContent = st.text + (c.querySelector('.ex-hours[data-typical="1"]') ? ' (usual hours)' : ''); el.className = 'ex-open ' + (st.open ? 'is-open' : 'is-closed'); }
+    if (st && el) {
+      var typ = c.querySelector('.ex-hours[data-typical="1"]');
+      el.textContent = !typ ? st.text : st.open ? st.text.replace('Open', 'Usually open') : st.text.replace('opens', 'usually opens');
+      el.className = 'ex-open ' + (st.open ? 'is-open' : 'is-closed');
+    }
     c._q = c.getAttribute('data-q'); c._status = c.getAttribute('data-status');
   });
   function match(c) {
@@ -1485,27 +1712,32 @@ JS = """<script>
     if (state.ev && c.getAttribute('data-ev') !== '1') return false;
     if (state.area && c.getAttribute('data-area') !== state.area) return false;
     if (hood.value && c.getAttribute('data-hood') !== hood.value) return false;
-    if (cat.value && (' ' + c.getAttribute('data-cats') + ' ').indexOf(' ' + cat.value + ' ') < 0) return false;
+    if (state.cat && (' ' + c.getAttribute('data-cats') + ' ').indexOf(' ' + state.cat + ' ') < 0) return false;
     var t = q.value.trim().toLowerCase();
     if (t && t.split(/\\s+/).some(function (w) { return c._q.indexOf(w) < 0; })) return false;
     return true;
   }
+  var hoodN = {};  /* shows per neighborhood, biggest group first */
   function key(c) {
     if (sort.value === 'closing') return (c.getAttribute('data-end') || '9999') + c._q;
     if (sort.value === 'az') return c.querySelector('.ex-venue a').textContent.toLowerCase() + ' ' + c._q;
     if (sort.value === 'near') return c._d == null ? 'z' : String(100000 + Math.round(c._d * 1000));
-    if (sort.value === 'hood') { var ai = AREAS.indexOf(c.getAttribute('data-area')); return String(100 + (ai < 0 ? 99 : ai)) + '|' +
+    if (sort.value === 'hood') { var ai = AREAS.indexOf(c.getAttribute('data-area')); return String(100 + (ai < 0 ? 99 : ai)) + '|' + (c.getAttribute('data-hood') ? 10000 - hoodN[c.getAttribute('data-area') + '|' + c.getAttribute('data-hood')] : 'z') + '|' +
       (c.getAttribute('data-hood') || '~') + '|' + c.querySelector('.ex-venue a').textContent.toLowerCase(); }
     if (state.when === 'soon') return c.getAttribute('data-start');
     return String(99999999 - +(c.getAttribute('data-start') || '0000-00-00').replace(/-/g, ''));
   }
-  function apply(push) {
+  function apply(push, keep) {
+    if (!keep) limit = STEP;
+    grid.setAttribute('data-when', state.when); grid.setAttribute('data-sort', sort.value);
+    var walkView = document.body.classList.contains('ex-walkview');
     var shown = cards.filter(match);
     cards.forEach(function (c) { c.hidden = true; });
+    hoodN = {}; shown.forEach(function (c) { var g = c.getAttribute('data-area') + '|' + c.getAttribute('data-hood'); hoodN[g] = (hoodN[g] || 0) + 1; });
     shown.sort(function (a, b) { return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0; });
     [].forEach.call(grid.querySelectorAll('.ex-ghead'), function (g) { g.remove(); });
     var lastGroup = null;
-    shown.forEach(function (c) {
+    shown.slice(0, limit).forEach(function (c) {
       c.hidden = false;
       if (sort.value === 'hood') {
         var a = c.getAttribute('data-area'), hd = c.getAttribute('data-hood') || 'Elsewhere', g = a + '|' + hd;
@@ -1522,17 +1754,21 @@ JS = """<script>
     });
     [].forEach.call(hood.querySelectorAll('optgroup'), function (og) { og.hidden = !!state.area && og.getAttribute('data-area') !== state.area; });
     var walkGroups = document.querySelectorAll('.ex-walk-group'), walkNone = document.querySelector('.ex-walk-none');
-    [].forEach.call(walkGroups, function (g) { g.hidden = !!state.area && g.getAttribute('data-area') !== state.area; });
+    [].forEach.call(walkGroups, function (g) { g.hidden = !walkView && !!state.area && g.getAttribute('data-area') !== state.area; });
     if (walkNone) walkNone.hidden = [].some.call(walkGroups, function (g) { return !g.hidden; });
-    countEl.textContent = shown.length + (shown.length === 1 ? ' exhibition' : ' exhibitions');
+    countEl.innerHTML = '<b>' + shown.length + '</b> ' + (shown.length === 1 ? 'show' : 'shows');
+    moreRow.hidden = shown.length <= limit; moreBtn.textContent = 'Show ' + Math.min(STEP, shown.length - limit) + ' more of ' + shown.length;
+    var n = (state.kind ? 1 : 0) + (state.ev ? 1 : 0) + (state.cat ? 1 : 0) + (hood.value ? 1 : 0), nb = filtersBtn.querySelector('b');
+    nb.textContent = n; nb.hidden = !n;
     empty.hidden = shown.length > 0;
     document.dispatchEvent(new CustomEvent('ex:filtered', {detail: shown}));
     if (push !== false) {
       var p = new URLSearchParams();
       Object.keys(state).forEach(function (k) { if (state[k] && !(k === 'when' && state[k] === 'on')) p.set(k, state[k]); });
       if (document.body.classList.contains('ex-mapview')) p.set('view', 'map');
+      else if (document.body.classList.contains('ex-walkview')) p.set('view', 'walks');
       else if (grid.classList.contains('ex-rows')) p.set('view', 'list');
-      if (hood.value) p.set('hood', hood.value); if (cat.value) p.set('cat', cat.value); if (q.value.trim()) p.set('q', q.value.trim()); if (sort.value !== 'new') p.set('sort', sort.value);
+      if (hood.value) p.set('hood', hood.value); if (q.value.trim()) p.set('q', q.value.trim()); if (sort.value !== 'new') p.set('sort', sort.value);
       history.replaceState(null, '', p.toString() ? '#' + p.toString() : location.pathname);
     }
   }
@@ -1541,9 +1777,20 @@ JS = """<script>
       var on = state[b.dataset.group] === b.dataset.value; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
+  function openPanel(on) { panel.hidden = !on; filtersBtn.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+  filtersBtn.addEventListener('click', function () { openPanel(panel.hidden); });
+  document.querySelector('.ex-done').addEventListener('click', function () { openPanel(false); document.querySelector('.ex-viewbar').scrollIntoView({behavior: 'smooth'}); });
+  document.addEventListener('click', function (e) { if (!panel.hidden && !e.target.closest('.ex-bar')) openPanel(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { openPanel(false); filtersBtn.focus(); } });
+  moreBtn.addEventListener('click', function () {
+    var from = limit; limit += STEP; apply(true, true);
+    var next = [].filter.call(grid.children, function (c) { return c.classList.contains('ex-card') && !c.hidden; })[from];
+    if (next) next.querySelector('h3 a').focus({preventScroll: true});
+  });
   document.querySelectorAll('.ex-chip').forEach(function (b) {
     b.addEventListener('click', function () {
       var g = b.dataset.group, v = b.dataset.value;
+      if (g === 'when' && document.body.classList.contains('ex-walkview')) { state.when = v; sync(); document.querySelector('.ex-view[data-view="grid"]').click(); return; }
       state[g] = state[g] === v ? (g === 'when' ? 'on' : '') : v;
       if (g === 'ev' && state.ev && state.when === 'on') state.when = '';
       if (g === 'area' && hood.value) {
@@ -1553,20 +1800,15 @@ JS = """<script>
       sync(); apply();
     });
   });
-  document.querySelectorAll('.ex-stat').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var j = b.dataset.jump;
-      if (j === 'ev') { state.ev = '1'; state.when = ''; sort.value = 'closing'; }
-      else if (j === 'free') { state.free = '1'; }
-      else { state.when = j; }
-      sync(); apply(); document.querySelector('.ex-bar').scrollIntoView({behavior: 'smooth'});
-    });
+  [q, hood].forEach(function (el) { el.addEventListener(el === q ? 'input' : 'change', function () { apply(); }); });
+  sort.addEventListener('change', function () {
+    if (sort.value === 'near' && !origin) { sort.value = lastSort; document.querySelector('.ex-near').click(); return; }
+    lastSort = sort.value; apply();
   });
-  [q, hood, cat, sort].forEach(function (el) { el.addEventListener(el === q ? 'input' : 'change', function () { apply(); }); });
-  document.querySelector('.ex-reset').addEventListener('click', function () {
-    state = {when: 'on', kind: '', open: '', free: '', ev: '', area: ''}; q.value = ''; hood.value = ''; cat.value = '';
-    sort.value = origin ? 'near' : 'new'; sync(); apply();
-  });
+  document.querySelectorAll('.ex-reset').forEach(function (b) { b.addEventListener('click', function () {
+    state = {when: 'on', kind: '', open: '', free: '', ev: '', area: '', cat: ''}; q.value = ''; hood.value = '';
+    sort.value = lastSort = origin ? 'near' : 'new'; sync(); apply();
+  }); });
   /* Near me / drop a pin: distance on every card, nearest first, closest walk first */
   function setOrigin(o) {
     origin = o;
@@ -1574,11 +1816,10 @@ JS = """<script>
     cards.forEach(function (c) {
       var d = c.querySelector('.ex-dist');
       c._d = o && c.dataset.lat ? km([o.lat, o.lng], [+c.dataset.lat, +c.dataset.lng]) : null;
-      if (d) d.textContent = c._d == null ? '' : '· ' + miles(c._d);
+      if (d) d.textContent = c._d == null ? '' : miles(c._d);
     });
-    nearOpt.disabled = !o;
-    if (o) { sort.value = 'near'; locText.innerHTML = 'Sorted by distance from <b></b>'; locText.querySelector('b').textContent = o.label; }
-    else { if (sort.value === 'near') sort.value = 'new'; locText.textContent = ''; }
+    if (o) { sort.value = 'near'; locText.innerHTML = 'Near <b></b>'; locText.querySelector('b').textContent = o.label; }
+    else { if (sort.value === 'near') sort.value = 'new'; lastSort = sort.value; locText.textContent = ''; }
     [].forEach.call(document.querySelectorAll('.ex-walk-group'), function (g) {
       var list = g.querySelector('.ex-walk-list'), ws = [].slice.call(list.children);
       ws.forEach(function (w) {
@@ -1586,11 +1827,11 @@ JS = """<script>
         if (o) stops.forEach(function (st) { var k = km([o.lat, o.lng], st.ll); if (best == null || k < best) best = k; });
         w._d = best; w.querySelector('.ex-walk-dist').textContent = best == null ? '' : ' · starts ' + miles(best) + ' away';
       });
-      if (o) ws.sort(function (a, b) { return a._d - b._d; }).forEach(function (w) { list.appendChild(w); });
-      g._d = o ? Math.min.apply(null, ws.map(function (w) { return w._d; })) : 0;
+      ws.sort(function (a, b) { return o ? a._d - b._d : a.dataset.walk - b.dataset.walk; }).forEach(function (w) { list.appendChild(w); });
+      g._d = o ? Math.min.apply(null, ws.map(function (w) { return w._d; })) : +ws[0].dataset.walk;
     });
-    if (o) {
-      var box = document.querySelector('#walks');
+    var box = document.querySelector('#walks');
+    if (box) {
       [].slice.call(document.querySelectorAll('.ex-walk-group')).sort(function (a, b) { return a._d - b._d; })
         .forEach(function (g) { box.appendChild(g); });
     }
@@ -1604,12 +1845,17 @@ JS = """<script>
       function () { locText.textContent = 'Could not get your location. Try Drop a pin.'; }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 300000});
   });
   document.querySelector('.ex-drop').addEventListener('click', function () { document.dispatchEvent(new CustomEvent('ex:droppin')); });
+  document.addEventListener('ex:view', function () { apply(); });
+  document.addEventListener('ex:ask', function () { document.dispatchEvent(new CustomEvent('ex:filtered', {detail: cards.filter(match)})); });
   document.addEventListener('ex:pinned', function (e) { setOrigin({lat: e.detail.lat, lng: e.detail.lng, label: 'your pin'}); });
   locClear.addEventListener('click', function () { setOrigin(null); });
   var h = new URLSearchParams(location.hash.slice(1));
   Object.keys(state).forEach(function (k) { if (h.get(k)) state[k] = h.get(k); });
-  if (h.get('hood')) hood.value = h.get('hood'); if (h.get('cat')) cat.value = h.get('cat'); if (h.get('q')) q.value = h.get('q'); if (h.get('sort')) sort.value = h.get('sort');
-  sync(); apply(false);
+  if (h.get('hood')) hood.value = h.get('hood'); if (h.get('q')) q.value = h.get('q'); if (h.get('sort')) sort.value = h.get('sort');
+  if (sort.value === 'near') sort.value = 'new';
+  lastSort = sort.value; sync(); apply(false);
+  var nav = document.querySelector('.hub-nav'), cur = nav && nav.querySelector('.active');
+  if (cur) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
 })();
 </script>
 <script>
@@ -1620,7 +1866,8 @@ JS = """<script>
   if (!box) return;
   var map = null, loading = null, markers = [], route = null, walkOn = null, originMarker = null, originLL = null, picking = false;
   var hint = document.querySelector('.ex-pick-hint');
-  var last = [].filter.call(document.querySelectorAll('.ex-card'), function (c) { return !c.hidden; });
+  var last = [], byVenue = {}, side = null, ready = false;
+  var list = document.querySelector('.ex-list');
   function dark() { return document.documentElement.getAttribute('data-theme') !== 'light'; }
   function style() { return 'https://basemaps.cartocdn.com/gl/' + (dark() ? 'dark-matter' : 'positron') + '-gl-style/style.json'; }
   function esc(t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
@@ -1634,25 +1881,24 @@ JS = """<script>
       map = new maplibregl.Map({container: canvas, style: style(), attributionControl: {compact: true},
                                 center: first ? [+first.dataset.lng, +first.dataset.lat] : [0, 0], zoom: 12});
       map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
-      map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: true}}), 'top-right');
       map.on('click', function (e) {
         if (!picking) return;
         picking = false; document.body.classList.remove('ex-picking'); if (hint) hint.hidden = true;
         document.dispatchEvent(new CustomEvent('ex:pinned', {detail: {lat: e.lngLat.lat, lng: e.lngLat.lng}}));
       });
-      return new Promise(function (ok) { map.on('load', ok); });
+      map.on('load', function () { ready = true; if (walkOn) drawRoute(); });
     });
     return loading;
   }
   function clear() {
-    markers.forEach(function (m) { m.remove(); }); markers = [];
+    markers.forEach(function (m) { m.remove(); }); markers = []; byVenue = {};
     if (route && map.getLayer('ex-route')) { map.removeLayer('ex-route'); map.removeSource('ex-route'); } route = null;
   }
   function pin(ll, label, cls, html) {
     var el = document.createElement('button'); el.type = 'button'; el.className = 'ex-pin ' + cls; el.textContent = label;
     el.setAttribute('aria-label', html.replace(/<[^>]+>/g, ' ').slice(0, 80));
     var m = new maplibregl.Marker({element: el}).setLngLat(ll)
-      .setPopup(new maplibregl.Popup({offset: 14, maxWidth: '280px', className: 'ex-pop'}).setHTML(html)).addTo(map);
+      .setPopup(new maplibregl.Popup({offset: 14, maxWidth: '270px', className: 'ex-pop'}).setHTML(html)).addTo(map);
     markers.push(m); return m;
   }
   function spread(lls) {  /* galleries in one building: fan their pins out in a small ring so each can be tapped */
@@ -1671,7 +1917,7 @@ JS = """<script>
     map.fitBounds(b, {padding: 50, maxZoom: 17, duration: 0});
   }
   function drawVenues(cards) {
-    clear(); walkOn = null;
+    clear(); walkOn = null; closeSide();
     var by = {}, order = [];
     cards.forEach(function (c) {
       if (!c.dataset.lat) return;
@@ -1686,24 +1932,45 @@ JS = """<script>
         return '<li><a href="' + a.getAttribute('href') + '" target="_blank" rel="noopener">' + esc(a.textContent) + '</a>' +
                (w ? '<small>' + esc(w.textContent) + '</small>' : '') + '</li>';
       }).join('') + (x.cards.length > 6 ? '<li><small>+' + (x.cards.length - 6) + ' more</small></li>' : '');
-      var open = x.cards[0].querySelector('.ex-open');
-      pin(placed[vi], x.cards.length > 1 ? String(x.cards.length) : '', kind === 'museum' ? 'is-museum' : 'is-gallery',
-          '<strong>' + esc(v) + '</strong>' + (open && open.textContent ? '<em>' + esc(open.textContent) + '</em>' : '') + '<ul>' + rows + '</ul>');
+      var open = x.cards[0].querySelector('.ex-open'), im = x.cards.map(function (c) { return c.querySelector('.ex-img img'); }).filter(Boolean)[0];
+      byVenue[v] = pin(placed[vi], x.cards.length > 1 ? String(x.cards.length) : '', kind === 'museum' ? 'is-museum' : 'is-gallery',
+          (im ? '<img class="ex-pop-img" referrerpolicy="no-referrer" alt="" onerror="this.remove()" src="' + esc(im.getAttribute('src')).replace(/"/g, '&quot;') + '">' : '') + '<div class="ex-pop-in"><strong>' + esc(v) + '</strong>' + (open && open.textContent ? '<em>' + esc(open.textContent) + '</em>' : '') + '<ul>' + rows + '</ul></div>');
     });
     var lls = order.map(function (v) { return by[v].ll; });
     if (originLL && lls.length) {  /* around the spot: it and the dozen nearest venues */
       lls = lls.slice().sort(function (a, b) { return d2(a) - d2(b); }).slice(0, 12).concat([originLL]);
     }
+    else if (lls.length > 30) {  /* open on where most of them are; the far ones are a zoom away */
+      var q = function (i, p) { var v = lls.map(function (x) { return x[i]; }).sort(function (a, b) { return a - b; }); return v[Math.round(p * (v.length - 1))]; };
+      lls = [[q(0, .05), q(1, .06)], [q(0, .93), q(1, .92)]];
+    }
     fit(lls);
   }
   function d2(x) { var dx = (x[0] - originLL[0]) * Math.cos(originLL[1] * Math.PI / 180), dy = x[1] - originLL[1]; return dx * dx + dy * dy; }
-  function drawWalk(det) {
-    clear(); walkOn = det;
-    var stops = JSON.parse(det.getAttribute('data-stops')), lls = spread(stops.map(function (s) { return [s.ll[1], s.ll[0]]; }));
-    map.addSource('ex-route', {type: 'geojson', data: {type: 'Feature', geometry: {type: 'LineString', coordinates: lls}}});
-    map.addLayer({id: 'ex-route', type: 'line', source: 'ex-route', paint: {'line-color': '#f472b6', 'line-width': 3, 'line-dasharray': [2, 1.5]}});
+  function closeSide() { if (side) { side.remove(); side = null; } list.hidden = false; document.body.classList.remove('ex-onwalk'); }
+  function openSide(det) {
+    closeSide(); list.hidden = true; document.body.classList.add('ex-onwalk');
+    side = document.createElement('div'); side.className = 'ex-side';
+    side.innerHTML = '<button type="button" class="ex-side-back">← Back to all shows</button><h3></h3>';
+    side.querySelector('h3').innerHTML = det.querySelector('h4').innerHTML;
+    side.appendChild(det.querySelector('.ex-walk-meta').cloneNode(true));
+    var go = document.createElement('p'); go.className = 'ex-walk-actions'; go.appendChild(det.querySelector('.ex-walk-actions a').cloneNode(true)); side.appendChild(go);
+    side.appendChild(det.querySelector('ol').cloneNode(true));
+    side.querySelector('.ex-side-back').addEventListener('click', function () { drawVenues(last); });
+    list.parentNode.appendChild(side);
+  }
+  var routeLLs = [];
+  function drawRoute() {  /* pins show at once; the line waits for the map's own style */
+    if (route) return;
+    map.addSource('ex-route', {type: 'geojson', data: {type: 'Feature', geometry: {type: 'LineString', coordinates: routeLLs}}});
+    map.addLayer({id: 'ex-route', type: 'line', source: 'ex-route', paint: {'line-color': '#db2777', 'line-width': 3, 'line-dasharray': [2, 1.5]}});
     route = true;
-    stops.forEach(function (s, i) { pin(lls[i], String(i + 1), 'is-stop', '<strong>' + (i + 1) + '. ' + esc(s.n) + '</strong>'); });
+  }
+  function drawWalk(det) {
+    clear(); walkOn = det; openSide(det);
+    var stops = JSON.parse(det.getAttribute('data-stops')), lls = spread(stops.map(function (s) { return [s.ll[1], s.ll[0]]; }));
+    routeLLs = lls; if (ready) drawRoute();
+    stops.forEach(function (s, i) { pin(lls[i], String(i + 1), 'is-stop', '<div class="ex-pop-in"><strong>' + (i + 1) + '. ' + esc(s.n) + '</strong></div>'); });
     fit(lls);
   }
   function drawOrigin() {
@@ -1723,25 +1990,29 @@ JS = """<script>
     document.querySelector('.ex-viewbar').scrollIntoView({behavior: 'smooth'});
   });
   function show(mode, det) {
-    var on = mode === 'map';
-    document.body.classList.toggle('ex-mapview', on);
-    box.hidden = !on; grid.hidden = on;
-    grid.classList.toggle('ex-rows', mode === 'list');
-    if (!on && picking) { picking = false; document.body.classList.remove('ex-picking'); if (hint) hint.hidden = true; }
+    var on = mode === 'map', body = document.body.classList;
+    body.toggle('ex-mapview', on); body.toggle('ex-walkview', mode === 'walks');
+    box.hidden = !on; if (!on) { walkOn = null; closeSide(); }
+    grid.classList.toggle('ex-rows', mode === 'list' || on);
+    if (!on && picking) { picking = false; body.remove('ex-picking'); if (hint) hint.hidden = true; }
     document.querySelectorAll('.ex-view[data-view]').forEach(function (b) {
       var a = b.dataset.view === mode; b.classList.toggle('active', a); b.setAttribute('aria-pressed', a ? 'true' : 'false');
     });
+    document.dispatchEvent(new CustomEvent('ex:view'));
     if (!on) return;
     load().then(function () { map.resize(); det ? drawWalk(det) : drawVenues(last); drawOrigin(); })
           .catch(function () { canvas.textContent = 'The map could not load. Check your connection and try again.'; });
   }
+  /* a row and its pin point at each other */
+  function hot(card, on) { var m = card && byVenue[card.dataset.venue]; if (m) m.getElement().classList.toggle('is-hot', on); }
+  grid.addEventListener('mouseover', function (e) { hot(e.target.closest('.ex-card'), true); });
+  grid.addEventListener('mouseout', function (e) { hot(e.target.closest('.ex-card'), false); });
   document.addEventListener('ex:filtered', function (e) {
     last = e.detail; if (map && document.body.classList.contains('ex-mapview') && !walkOn) drawVenues(last);
   });
+  document.dispatchEvent(new CustomEvent('ex:ask'));
   document.querySelectorAll('.ex-view[data-view]').forEach(function (b) {
-    b.addEventListener('click', function () { show(b.dataset.view); var u = new URLSearchParams(location.hash.slice(1));
-      if (b.dataset.view !== 'grid') u.set('view', b.dataset.view); else u.delete('view');
-      history.replaceState(null, '', u.toString() ? '#' + u.toString() : location.pathname); });
+    b.addEventListener('click', function () { show(b.dataset.view); });
   });
   document.querySelectorAll('.ex-walk-map').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -1752,7 +2023,8 @@ JS = """<script>
   new MutationObserver(function () { if (map) { map.setStyle(style()); map.once('styledata', function () {
     if (walkOn) drawWalk(walkOn); }); } }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
   var v0 = new URLSearchParams(location.hash.slice(1)).get('view');
-  if (v0 === 'map' || v0 === 'list') show(v0);
+  if (v0 === 'map' || v0 === 'list' || v0 === 'walks') show(v0);
+  else if (location.hash === '#walks' && document.querySelector('.ex-walks')) show('walks');
 })();
 </script>"""
 
