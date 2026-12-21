@@ -178,8 +178,8 @@ class DailyAndHours(unittest.TestCase):
 class HeaderBar(unittest.TestCase):
     def test_guide_pages_link_only_finished_pages(self):
         nav = template._main_hub_nav("boston")
-        # the 12 fixed links, plus the current page (not one of them) shown highlighted at the end
-        self.assertEqual(nav.count("<a "), 13)
+        # the 13 fixed links, plus the current page (not one of them) shown highlighted at the end
+        self.assertEqual(nav.count("<a "), 14)
         self.assertIn('<a href="../boston/" class="active" aria-current="page">', nav)
         for href in ("../", "../things-to-do/", "../highlights/", "../music/", "../theater/", "../kids-family/",
                      "../summer-camps/", "../markets-festivals/", "../college/", "../edm/"):
