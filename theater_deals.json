@@ -41,18 +41,10 @@
    "url": "https://www.todaytix.com/boston/shows/47579-by-any-other-name"
   },
   {
-   "name": "Compaq Big Band w/ special guest vocalist Anaïs Reno - In-app Lottery",
-   "venue": "City Winery Boston",
-   "price": null,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48792-compaq-big-band-w-special-guest-vocalist-anais-reno"
-  },
-  {
    "name": "Dar Williams - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": null,
+   "lottery": 34,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48794-dar-williams"
   },
@@ -257,5 +249,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-20T18:30:04+00:00"
+ "fetched_at": "2026-12-21T19:39:53+00:00"
 }
