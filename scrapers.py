@@ -25,6 +25,7 @@ from dateutil.rrule import rrulestr
 from dateutil import parser
 
 import editor_desk
+from online_only import drop_online_only, online_only
 
 
 CACHE_SECONDS = 15 * 60
@@ -7470,7 +7471,7 @@ def scrape_meetup_group(url, ua):
         venue_ref = (v.get("venue") or {}).get("__ref")
         venue_obj = state.get(venue_ref, {}) if venue_ref else {}
         venue_name = venue_obj.get("name")
-        if (venue_name or "").strip().lower() in ("online event", "online", "zoom"):
+        if online_only({"name": v.get("title"), "venue": venue_name, "description": v.get("description")}):
             continue
         if venue_obj.get("city"):
             venue_name = f"{venue_name} ({venue_obj['city']})" if venue_name else venue_obj["city"]
@@ -7560,7 +7561,9 @@ def scrape_meetup_topics(url, ua):
                 seen.add(v["eventUrl"])
                 venue = v.get("venue") or {}
                 vname = (venue.get("name") or "").strip()
-                if vname.lower() in ("online event", "online", "tbd", "to be determined"):
+                if online_only({"name": v.get("title"), "venue": vname, "description": v.get("description")}):
+                    continue  # read before the group's name stands in for the venue
+                if vname.lower() in ("tbd", "to be determined"):
                     vname = ""
                 if venue.get("city") and vname and venue["city"].lower() not in vname.lower():
                     vname = f"{vname} ({venue['city']})"
@@ -18383,15 +18386,6 @@ def is_gallery_run(name, source=""):
     return bool(_GALLERY_RUN_RE.search(name)) and not _GALLERY_EVENT_RE.search(name)
 
 
-# Webinars and livestreams aren't something to go to (nyc_events#264); "In Person + Online" stays.
-_WEBINAR_TITLE_RE = re.compile(r"\bwebinar\b|\blive\s*stream", re.I)
-
-
-def is_webinar(name):
-    name = name or ""
-    return bool(_WEBINAR_TITLE_RE.search(name)) and not re.search(r"(?i)in[- ]person|hybrid|\birl\b", name)
-
-
 def is_market_or_festival(name):
     name = name or ""
     return bool(MARKET_FESTIVAL_RE.search(name)) and not NOT_MARKET_FESTIVAL_RE.search(name)
@@ -18939,7 +18933,7 @@ def _normalize_and_filter_events(raw_events, v):
         t_low = title.lower()
 
         # Filter virtual/online events
-        if v_low in ("online", "online event", "virtual", "zoom") or "(virtual)" in v_low or t_low.startswith(("virtual -", "virtual:", "online -", "online:")):
+        if online_only(e):
             continue
 
         # Filter far out-of-region venues (Western Mass, Cape Ann, Fall River, NH)
@@ -19373,6 +19367,8 @@ def _do_scrape_all(force=False):
     _run_pass("drop_overnight_starts", _drop_overnight_starts, results)
     moved = _run_pass("drop_moved_ticketmaster_copies", _drop_moved_ticketmaster_copies, results, default=0)
     _run_pass("drop_sporcle_copies", _drop_sporcle_copies, results)
+    _run_pass("drop_online_only", drop_online_only, results, lambda url: str(fetch_soup(url, UA_CHROME)),
+              os.path.join(CACHE_DIR, "_online_pages.json"))
     if moved:
         print(f"moved shows: dropped {moved} listings still on the old date")
     import travel_notes

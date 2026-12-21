@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 from html import escape, unescape
 from urllib.parse import quote, urlparse
 
+from online_only import online_only
 from scrapers import (
     EASTERN,
     CATEGORY_BUCKETS,
@@ -40,7 +41,6 @@ from scrapers import (
     is_paid_class,
     is_commercial_trip,
     is_gallery_run,
-    is_webinar,
     _TRIP_RE,
     NOT_MARKET_FESTIVAL_RE,
     _MARKET_OVERRIDABLE,
@@ -9432,7 +9432,7 @@ def group_by_date(results):
                 continue
             if is_service_ad(name, e.get("venue")):
                 continue
-            if is_commercial_trip(name, r["venue"]) or is_webinar(name):
+            if is_commercial_trip(name, r["venue"]) or online_only(e):
                 continue
             entry = {"venue_url": r["url"], **e, "_source_venue": r["venue"]}
             # Some sources send pre-escaped text ("R&amp;B Jam"); the page escapes again on render
