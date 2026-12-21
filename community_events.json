@@ -1,19 +1,5 @@
 [
   {
-    "name": "\"Above the Clouds\" (A Standup Comedy Event)",
-    "venue": "CLOUD & SPIRITS",
-    "date": "2026-12-16T20:00:00-05:00",
-    "url": "https://buytickets.at/acquiredtastecomedy/2570599/r/wbe",
-    "category": "comedy",
-    "price": "$18-$25",
-    "city": "cambridge",
-    "address": "795 Main St, Cambridge, MA",
-    "description": "\ud83c\udfad This Wednesday, December 16th, catch a carefully curated selection of the area's funniest comics as Acquired Taste Comedy returns to Cloud & Spirits, the most exotic cocktail bar in Central Square!\n==========================================\n\n\ud83c\udf7f This week, we\u2019re shining a spotlight on local talent with a stacked lineup showcasing an eclectic mix of Boston's best comics!",
-    "_is_community": true,
-    "_source_venue": "Community Submission",
-    "submitted_at": "2026-12-13T19:23:27.837523+00:00"
-  },
-  {
     "name": "Free Family Iris Viewing at Eye Candy Iris \u2014 Newburyport Yuletide Sip & Stroll",
     "venue": "Eye Candy Iris, Newburyport",
     "date": "2026-12-18T18:00:00-05:00",
@@ -54,6 +40,20 @@
     "_is_community": true,
     "_source_venue": "Community Submission",
     "submitted_at": "2026-11-22T15:39:57.890645+00:00"
+  },
+  {
+    "name": "Garam Masala Comedy Dating Show",
+    "venue": "Haymarket Lounge at City Winery Boston",
+    "date": "2027-01-16T19:30:00-05:00",
+    "url": "https://tickets.citywinery.com/event/garam-masala-comedy-dating-show-cbdk3l?utm_source=garamsite&utm_medium=web&utm_campaign=boston&utm_content=boston-2027-01-16",
+    "category": "comedy",
+    "price": "From $36",
+    "city": "boston",
+    "address": "80 Beverly Street, Boston, MA 02114",
+    "description": "Two South Asian singles go on a real blind date on stage, with stand-up, crowd work and live matchmaking. Come for the comedy and stick around for the singles mixer after the show.",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-12-21T20:17:51.461444+00:00"
   },
   {
     "name": "Anime Boston",
