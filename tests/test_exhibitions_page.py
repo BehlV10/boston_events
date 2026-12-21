@@ -231,6 +231,67 @@ class WalkTests(unittest.TestCase):
         self.assertIn("Walking directions", html)
         self.assertEqual(ex.walks_html([]), "")
 
+    def test_walks_cross_neighborhood_names_but_not_boroughs_and_cut_at_the_gap(self):
+        shows = [self._show("N1", 40.7270, -73.9930, hood="NoHo"), self._show("N2", 40.7275, -73.9925, hood="NoHo"),
+                 self._show("G1", 40.7300, -73.9950, hood="Greenwich Village"),
+                 self._show("Q1", 40.7450, -73.9530, hood="Long Island City", address="5 Jackson Ave, Long Island City, NY 11101")]
+        for x in shows:
+            x["area"] = ex.area_of(x["address"])
+        w = ex.walks(shows, TODAY, legs={})
+        self.assertEqual(len(w), 1)
+        self.assertEqual(w[0]["hood"], "NoHo")
+        self.assertEqual(w[0]["area"], "Manhattan")
+        # two tight rows of galleries 0.45 km apart, ten in all: two walks, cut between the rows
+        rows = [self._show(f"A{i}", 40.7400 + i * 0.0003, -74.006) for i in range(5)] + \
+               [self._show(f"B{i}", 40.7442 + i * 0.0003, -74.006) for i in range(5)]
+        got = [[st["venue"][0] for st in x["stops"]] for x in ex.walks(rows, TODAY, legs={})]
+        self.assertEqual(sorted("".join(sorted(set(g))) for g in got), ["A", "B"])
+
+    def test_route_is_shortest_order(self):
+        pts = [{"ll": (40.0, -74.0 + d)} for d in (0.0, 0.004, 0.001, 0.003, 0.002)]
+        path = ex._route(pts)
+        self.assertAlmostEqual(ex._path_km(path), ex._km((40.0, -74.0), (40.0, -73.996)), places=6)
+
+    def test_saved_foot_legs_and_free_flag(self):
+        shows = [self._show(n, 40.748 + i * 0.001, -74.005) for i, n in enumerate("ABC")]
+        for x in shows:
+            x["free"] = True
+        w = ex.walks(shows, TODAY, legs={})[0]
+        self.assertFalse(w["on_foot"])
+        self.assertTrue(w["free"])
+        legs = {ex.leg_key(a["ll"], b["ll"]): 400 for a, b in zip(w["stops"], w["stops"][1:])}
+        w2 = ex.walks(shows, TODAY, legs=legs)[0]
+        self.assertTrue(w2["on_foot"])
+        self.assertEqual(w2["km"], 0.8)
+        html = ex.walks_html([w2])
+        self.assertIn("All free", html)
+        self.assertIn("0.5 mi on foot", html)
+        shows[1]["free"] = False
+        html = ex.walks_html(ex.walks(shows, TODAY, legs={}))
+        self.assertIn("Some stops charge entry", html)
+        self.assertIn("entry fee", html)
+
+    def test_area_of(self):
+        self.assertEqual(ex.area_of("508 W 26th St, New York, NY 10001"), "Manhattan")
+        self.assertEqual(ex.area_of("481 Van Brunt St, Brooklyn, NY 11231"), "Brooklyn")
+        self.assertEqual(ex.area_of("1 Main St, Long Island City, NY 11101"), "Queens")
+        self.assertEqual(ex.area_of("250 Bedford Park Blvd W, Bronx, NY 10468"), "The Bronx")
+        self.assertEqual(ex.area_of("25 Lowell St, Cambridge, MA 02138"), "Cambridge")
+        self.assertEqual(ex.area_of("38 White Street, New York, NY"), "Manhattan")
+        self.assertEqual(ex.area_of(""), "")
+
+    def test_card_naming_another_space_loses_its_pin(self):
+        snap = {"venues": {"G": {"shows": [{"title": "Elsewhere", "url": "https://g.example/a", "start": "2026-12-04",
+                                            "end": "2027-01-05", "address": "109 Norfolk Street, New York, NY"},
+                                           {"title": "Here", "url": "https://g.example/b", "start": "2026-12-04",
+                                            "end": "2027-01-05", "address": "523 West 26th Street, New York, NY"}]}}}
+        venues = {"venues": [{"name": "G", "kind": "gallery", "page": "https://g.example/",
+                              "address": "521 W 26th St, New York, NY 10001", "lat": 40.75, "lng": -74.0}], "shows": []}
+        got = {s["title"]: s for s in ex.collect(snap, venues, TODAY)}
+        self.assertIsNone(got["Elsewhere"]["lat"])
+        self.assertEqual(got["Here"]["lat"], 40.75)   # same street, another number: same building block
+        self.assertEqual(got["Here"]["area"], "Manhattan")
+
     def test_cards_carry_coordinates_for_the_map(self):
         card = ex.card_html(self._show("A", 40.748, -74.005), TODAY)
         self.assertIn('data-lat="40.748"', card)

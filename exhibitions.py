@@ -628,7 +628,7 @@ def _norm(text):
 
 
 def _place(show, venue):
-    hay = " ".join([show.get("title") or "", show.get("text") or "", show.get("about") or ""])
+    hay = " ".join([show.get("title") or "", show.get("text") or "", show.get("about") or "", show.get("url") or ""])
     for place in venue.get("places") or ():
         if re.search(place["match"], hay, re.I):
             return place
@@ -674,6 +674,43 @@ def categorize(show, venue):
     return sorted(cats, key=order.index)
 
 
+_NYC_ZIP_AREAS = (("100", "Manhattan"), ("101", "Manhattan"), ("102", "Manhattan"), ("103", "Staten Island"),
+                  ("104", "The Bronx"), ("112", "Brooklyn"), ("110", "Queens"), ("111", "Queens"), ("113", "Queens"),
+                  ("114", "Queens"), ("116", "Queens"))
+AREA_ORDER = ("Manhattan", "Brooklyn", "Queens", "The Bronx", "Staten Island", "Boston", "Cambridge", "Somerville")
+
+
+def area_of(address):
+    """The borough (NYC, from the ZIP) or the town (", Brookline, MA") an address is in; '' when unknown."""
+    a = address or ""
+    zips = re.findall(r"\b(\d{5})(?:-\d{4})?\b", a)
+    if zips:
+        for prefix, area in _NYC_ZIP_AREAS:
+            if zips[-1].startswith(prefix):
+                return area
+    m = (re.search(r",\s*([A-Za-z][A-Za-z .'-]+?),\s*(?:NY|MA|NJ|CT|RI|NH)\b", a)
+         or re.search(r",\s*(New York|Brooklyn|Bronx|Staten Island)\s*$", a))
+    if not m:
+        return ""
+    town = m.group(1).strip()
+    return {"New York": "Manhattan", "Bronx": "The Bronx"}.get(town, town)
+
+
+def area_key(area):
+    return (AREA_ORDER.index(area), "") if area in AREA_ORDER else (len(AREA_ORDER), area or "~")
+
+
+def _street(address):
+    """ "W 22nd St" from "526 West 22nd Street, New York, NY": the street without the number, for comparing."""
+    t = (address or "").split(",")[0].lower()
+    t = re.sub(r"^\s*[\d-]+[a-z]?\s+", "", t)
+    t = re.sub(r"\bstreet\b", "st", t)
+    t = re.sub(r"\bavenue\b", "ave", t)
+    t = re.sub(r"\bwest\b", "w", t)
+    t = re.sub(r"\beast\b", "e", t)
+    return re.sub(r"[^a-z0-9 ]", "", t).strip()
+
+
 def collect(snapshot, venues_data, today):
     """Every show to list: what the pages gave plus the hand-kept ones, each carrying its venue's facts.
     Sorted newest first; one entry per venue and title."""
@@ -705,6 +742,9 @@ def collect(snapshot, venues_data, today):
         if place:  # a venue with several sites (SVA's galleries, Public Art Fund's parks): the one this show names
             s.update(address=place.get("address") or s.get("address"), lat=place.get("lat"), lng=place.get("lng"),
                      hood=place.get("hood") or s["hood"], site=place.get("name") or "")
+        elif _street(s.get("address")) != _street(v.get("address")):
+            s.update(lat=None, lng=None)  # the card names another space of the venue: no pin beats a wrong one
+        s["area"] = area_of(s.get("address"))
         s["cats"] = categorize(s, v)
         s.pop("text", None)
         out.append(s)
@@ -845,12 +885,12 @@ def card_html(s, today):
     return f"""<article class="ex-card" data-kind="{s['kind']}" data-status="{key}" data-hood="{escape(s.get('hood') or '')}" \
 data-free="{1 if s.get('free') else 0}" data-start="{s.get('start') or ''}" data-end="{s.get('end') or ''}" \
 data-ev="{1 if s.get('events') else 0}" data-hours='{hours_json}' data-q="{escape(search)}" \
-data-cats="{' '.join(cats)}" data-venue="{escape(shown_venue)}"{f' data-lat="{s["lat"]}" data-lng="{s["lng"]}"' if s.get("lat") else ""}>
+data-cats="{' '.join(cats)}" data-venue="{escape(shown_venue)}" data-area="{escape(s.get('area') or '')}"{f' data-lat="{s["lat"]}" data-lng="{s["lng"]}"' if s.get("lat") else ""}>
   <a class="ex-img{noimg}" href="{escape(s['url'])}" target="_blank" rel="noopener" data-initials="{escape(_initials(s['venue']))}" tabindex="-1" aria-hidden="true">{img}</a>
   <div class="ex-body">
     {f'<span class="ex-badge ex-{key}">{escape(badge)}</span>' if badge else ''}
     <h3><a href="{escape(s['url'])}" target="_blank" rel="noopener">{escape(s['title'])}</a></h3>
-    <div class="ex-venue"><a href="{escape(s.get('venue_url') or s['url'])}" target="_blank" rel="noopener">{escape(shown_venue)}</a>{f' <span>· {escape(s["hood"])}</span>' if s.get('hood') else ''}</div>
+    <div class="ex-venue"><a href="{escape(s.get('venue_url') or s['url'])}" target="_blank" rel="noopener">{escape(shown_venue)}</a>{f' <span>· {escape(s["hood"])}</span>' if s.get('hood') else ''}<span class="ex-dist"></span></div>
     <div class="ex-dates">{escape(run_text(s))}</div>
     {about}
     {hours_line}<div class="ex-open" aria-live="polite"></div>
@@ -877,8 +917,57 @@ def _km(a, b):
     return 6371 * 2 * math.asin(math.sqrt(h))
 
 
+WALK_LEGS_FILE = os.path.join(HERE, "exhibition_walk_legs.json")  # metres on foot, from scripts/check_exhibition_walks.py
+
+
+def leg_key(a, b):
+    return f"{a[0]:.5f},{a[1]:.5f}|{b[0]:.5f},{b[1]:.5f}"
+
+
+def load_walk_legs(path=None):
+    try:
+        with open(path or WALK_LEGS_FILE) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+def _leg_m(a, b, legs):
+    """Metres on foot between two stops: the street router's figure when the check script saved one, else an estimate."""
+    got = legs.get(leg_key(a, b))
+    if got is None:
+        got = legs.get(leg_key(b, a))
+    return (got, True) if got is not None else (_km(a, b) * 1000 * _GRID, False)
+
+
+WALK_LINK_KM = 0.6      # straight-line gap that still joins two galleries into one walk
+WALK_MAX_KM = 4.5
+
+
+def _path_km(path):
+    return sum(_km(a["ll"], b["ll"]) for a, b in zip(path, path[1:]))
+
+
+def _two_opt(path):
+    """Shorten an open path by reversing stretches while that helps (the classic 2-opt pass)."""
+    path, better = list(path), True
+    while better:
+        better = False
+        for i in range(1, len(path) - 1):
+            for j in range(i + 1, len(path)):
+                a, b = path[i - 1]["ll"], path[i]["ll"]
+                c = path[j]["ll"]
+                d = path[j + 1]["ll"] if j + 1 < len(path) else None
+                old = _km(a, b) + (_km(c, d) if d else 0)
+                new = _km(a, c) + (_km(b, d) if d else 0)
+                if new < old - 1e-9:
+                    path[i:j + 1] = reversed(path[i:j + 1])
+                    better = True
+    return path
+
+
 def _route(points):
-    """A short walking order through points: nearest neighbour from every start, keep the shortest."""
+    """A short walking order through points: nearest neighbour from every start, keep the shortest, then 2-opt."""
     best, best_len = list(points), float("inf")
     for first in range(len(points)):
         left, path = list(points), []
@@ -888,10 +977,72 @@ def _route(points):
             cur = min(left, key=lambda p: _km(cur["ll"], p["ll"]))
             left.remove(cur)
             path.append(cur)
-        length = sum(_km(a["ll"], b["ll"]) for a, b in zip(path, path[1:]))
+        length = _path_km(path)
         if length < best_len:
             best, best_len = path, length
-    return best
+    return _two_opt(best)
+
+
+def _clusters(venues, link_km=WALK_LINK_KM):
+    """Galleries close enough to walk between, whatever neighborhood name they carry (single linkage)."""
+    parent = list(range(len(venues)))
+
+    def root(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+    for i in range(len(venues)):
+        for j in range(i + 1, len(venues)):
+            if _km(venues[i]["ll"], venues[j]["ll"]) <= link_km:
+                parent[root(i)] = root(j)
+    groups = {}
+    for i, v in enumerate(venues):
+        groups.setdefault(root(i), []).append(v)
+    return list(groups.values())
+
+
+def _split(path, max_stops, min_stops):
+    """Cut a long path into the fewest walks of min..max stops, cutting at the longest gaps between stops."""
+    n = len(path)
+    if n < min_stops:
+        return []
+    legs = [_km(a["ll"], b["ll"]) for a, b in zip(path, path[1:])]
+    for parts in range(-(-n // max_stops), n // min_stops + 1):
+        # best[j][i]: largest total of cut gaps covering the first i stops with j walks
+        NEG = float("-inf")
+        best = [[NEG] * (n + 1) for _ in range(parts + 1)]
+        cut = [[0] * (n + 1) for _ in range(parts + 1)]
+        best[0][0] = 0.0
+        for j in range(1, parts + 1):
+            for i in range(1, n + 1):
+                for size in range(min_stops, max_stops + 1):
+                    k = i - size
+                    if k < 0 or best[j - 1][k] == NEG:
+                        continue
+                    # the longest gaps win; between equal gaps, walks of even length
+                    val = best[j - 1][k] + (legs[k - 1] if k > 0 else 0) - abs(size - n / parts) * 1e-6
+                    if val > best[j][i]:
+                        best[j][i], cut[j][i] = val, k
+        if best[parts][n] != NEG:
+            out, i = [], n
+            for j in range(parts, 0, -1):
+                k = cut[j][i]
+                out.append(path[k:i])
+                i = k
+            return out[::-1]
+    return []
+
+
+def _walk_name(stops):
+    """ "Chelsea", or "NoHo & Greenwich Village" when a walk spans two neighborhoods. """
+    from collections import Counter
+    c = Counter(st["hood"] for st in stops if st["hood"]).most_common()
+    if not c:
+        return ""
+    if len(c) > 1 and c[1][1] >= 2:
+        return f"{c[0][0]} & {c[1][0]}"
+    return c[0][0]
 
 
 def _street_label(stops):
@@ -909,41 +1060,49 @@ def _street_label(stops):
     return f"{side.pop()} {lo}{sfx(lo)}–{hi}{sfx(hi)} St" if lo != hi else f"{side.pop()} {lo}{sfx(lo)} St"
 
 
-def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS):
-    """Self-guided gallery walks: in each neighbourhood with enough venues showing something now, the venues
-    in a short walking order, split into walks of at most max_stops. [{hood, label, stops, km, minutes}]"""
+def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS, legs=None):
+    """Self-guided gallery walks: galleries showing something now, grouped by walking distance (within a borough or
+    town), each group in a short walking order and split at its longest gaps into walks of at most max_stops.
+    [{hood, label, area, stops, km, minutes, shows, free}]"""
     by_venue = {}
     for s in shows:
         if not s.get("lat") or s["kind"] != "gallery" or status(s, today)[0] == "soon":
             continue  # museums take an afternoon each: the walks are gallery hops
         name = s.get("site") or s["venue"]
         v = by_venue.setdefault(name, {"venue": name, "hood": s.get("hood") or "", "kind": s["kind"],
-                                             "ll": (s["lat"], s["lng"]), "address": s.get("address") or "Boston, MA",
-                                             "hours": s.get("hours") or "", "free": s.get("free"), "shows": []})
+                                       "area": s.get("area") or area_of(s.get("address")),
+                                       "ll": (s["lat"], s["lng"]), "address": s.get("address") or "Boston, MA",
+                                       "hours": s.get("hours") or "", "free": bool(s.get("free")), "shows": []})
         v["shows"].append({"title": s["title"], "url": s["url"], "closing": status(s, today)[0] == "closing"})
-    hoods = {}
+    legs = load_walk_legs() if legs is None else legs
+    areas = {}
     for v in by_venue.values():
-        if v["hood"]:
-            hoods.setdefault(v["hood"], []).append(v)
+        areas.setdefault(v["area"], []).append(v)
     out = []
-    for hood, venues in hoods.items():
-        if len(venues) < min_stops:
-            continue
-        path = _route(venues)
-        parts = -(-len(path) // max_stops)
-        size = -(-len(path) // parts)
-        for i in range(parts):
-            stops = path[i * size:(i + 1) * size]
-            if len(stops) < min_stops:
-                continue
-            km = sum(_km(a["ll"], b["ll"]) for a, b in zip(stops, stops[1:])) * _GRID
-            if km > 4.5:
-                continue  # a spread-out neighbourhood is not a walk
-            label = _street_label(stops) or (f"part {i + 1}" if parts > 1 else "")
-            out.append({"hood": hood, "label": label, "stops": stops, "km": round(km, 1),
-                        "minutes": int(round((km / WALK_KMH * 60 + WALK_STOP_MINUTES * len(stops)) / 15.0)) * 15,
-                        "shows": sum(len(st["shows"]) for st in stops)})
-    out.sort(key=lambda w: (-w["shows"], w["hood"], w["label"]))
+    for area, venues in areas.items():
+        for group in _clusters(venues):
+            pieces = _split(_route(group), max_stops, min_stops)
+            for stops in pieces:
+                measured = [_leg_m(a["ll"], b["ll"], legs) for a, b in zip(stops, stops[1:])]
+                km = sum(m for m, _ in measured) / 1000
+                if km > WALK_MAX_KM:
+                    continue  # a spread-out group is not a walk
+                out.append({"hood": _walk_name(stops), "label": _street_label(stops), "area": area, "stops": stops,
+                            "km": round(km, 1),
+                            "minutes": int(round((km / WALK_KMH * 60 + WALK_STOP_MINUTES * len(stops)) / 15.0)) * 15,
+                            "shows": sum(len(st["shows"]) for st in stops),
+                            "free": all(st["free"] for st in stops),
+                            "on_foot": all(ok for _, ok in measured)})
+    names = {}
+    for w in out:
+        names.setdefault((w["hood"], w["label"]), []).append(w)
+    for (hood, label), same in names.items():
+        if len(same) > 1:  # two walks with one name: tell them apart north to south
+            same.sort(key=lambda w: -max(st["ll"][0] for st in w["stops"]))
+            for i, w in enumerate(same):
+                part = ("north", "south")[i] if len(same) == 2 else f"part {i + 1}"
+                w["label"] = f"{label} · {part}" if label else part
+    out.sort(key=lambda w: (area_key(w["area"]), -w["shows"], w["hood"], w["label"]))
     return out
 
 
@@ -957,10 +1116,15 @@ def directions_url(stops):
     return url
 
 
+def _miles(km):
+    mi = km * 0.621371
+    return f"{mi:.1f} mi" if mi >= 0.1 else "under 0.1 mi"
+
+
 def walks_html(walk_list):
     if not walk_list:
         return ""
-    cards = []
+    groups = {}
     for n, w in enumerate(walk_list):
         stops_json = json.dumps([{"n": st["venue"], "ll": st["ll"]} for st in w["stops"]], separators=(",", ":"))
         items = []
@@ -969,21 +1133,34 @@ def walks_html(walk_list):
                                + (' <b class="ex-walk-closing">closing soon</b>' if x["closing"] else "")
                                for x in st["shows"][:2])
             more = f' +{len(st["shows"]) - 2} more' if len(st["shows"]) > 2 else ""
-            items.append(f'<li><span class="ex-walk-n">{i}</span><div><strong>{escape(st["venue"])}</strong>'
+            fee = "" if st["free"] else ' <em class="ex-walk-fee">entry fee</em>'
+            items.append(f'<li><span class="ex-walk-n">{i}</span><div><strong>{escape(st["venue"])}{fee}</strong>'
                          f'<small>{escape(st["address"].split(", ")[0])}</small><span>{titles}{more}</span></div></li>')
         name = escape(w["hood"]) + (f' <span>· {escape(w["label"])}</span>' if w["label"] else "")
         hours = f'{w["minutes"] // 60}h {w["minutes"] % 60:02d}m' if w["minutes"] >= 60 else f'{w["minutes"]} min'
-        cards.append(f"""<details class="ex-walk" data-walk="{n}" data-stops='{escape(stops_json)}'{" open" if n == 0 else ""}>
-  <summary><b>{name}</b><span class="ex-walk-meta">{len(w["stops"])} stops · {w["shows"]} shows · {w["km"]} km · about {hours}</span></summary>
+        dist = _miles(w["km"]) + (" on foot" if w.get("on_foot") else "")
+        free = ('<span class="ex-walk-free">All free</span>' if w.get("free")
+                else '<span class="ex-walk-paid">Some stops charge entry</span>')
+        lat = sum(st["ll"][0] for st in w["stops"]) / len(w["stops"])
+        lng = sum(st["ll"][1] for st in w["stops"]) / len(w["stops"])
+        groups.setdefault(w["area"], []).append(f"""<details class="ex-walk" data-walk="{n}" data-area="{escape(w["area"])}" data-free="{1 if w.get("free") else 0}" data-stops='{escape(stops_json)}'{" open" if n == 0 else ""}>
+  <summary><b>{name}</b>{free}<span class="ex-walk-meta">{len(w["stops"])} stops · {w["shows"]} shows · {dist} · about {hours}<span class="ex-walk-dist"></span></span></summary>
   <ol>{"".join(items)}</ol>
   <div class="ex-walk-actions"><button type="button" class="ex-walk-map" data-walk="{n}">Show on map</button>
   <a href="{escape(directions_url(w["stops"]))}" target="_blank" rel="noopener">Walking directions ↗</a></div>
 </details>""")
+    many = len(groups) > 1
+    blocks = "".join(f'<div class="ex-walk-group" data-area="{escape(a)}">'
+                     + (f'<h3 class="ex-walk-area">{escape(a or "Elsewhere")}</h3>' if many else "")
+                     + f'<div class="ex-walk-list">{"".join(cards)}</div></div>'
+                     for a, cards in sorted(groups.items(), key=lambda kv: area_key(kv[0])))
     return f"""<section class="ex-walks" id="walks">
   <h2>Gallery walks</h2>
-  <p class="ex-walks-lede">Self-guided routes through the neighborhoods with the most shows up right now, in walking order.
-  Galleries are usually open Tuesday to Saturday; Thursday evenings bring openings.</p>
-  <div class="ex-walk-list">{"".join(cards)}</div>
+  <p class="ex-walks-lede">Self-guided routes linking galleries a short walk apart, in the shortest walking order we can find,
+  with distances measured along the streets. Galleries are free to walk into; most open Tuesday to Saturday, and
+  Thursday evenings bring openings. Use <b>Near me</b> above to put the closest walk first.</p>
+  {blocks}
+  <p class="ex-walk-none" hidden>No gallery walks here yet: its galleries are too far apart to walk between.</p>
 </section>"""
 
 
@@ -1027,13 +1204,29 @@ def counts(shows, today):
 def body_html(shows, today, place="Boston", more=""):
     c = counts(shows, today)
     venues = {s["venue"] for s in shows}
-    hoods = sorted({s["hood"] for s in shows if s.get("hood")})
-    hood_opts = "".join(f'<option value="{escape(h)}">{escape(h)}</option>' for h in hoods)
     on_now = [x for x in shows if status(x, today)[0] != "soon"]
+    area_hoods = {}
+    for x in shows:
+        if x.get("hood"):
+            area_hoods.setdefault(x.get("area") or "", set()).add(x["hood"])
+    hood_opts = "".join(
+        f'<optgroup label="{escape(a or "Elsewhere")}" data-area="{escape(a)}">'
+        + "".join(f'<option value="{escape(h)}">{escape(h)}</option>' for h in sorted(hs)) + "</optgroup>"
+        for a, hs in sorted(area_hoods.items(), key=lambda kv: area_key(kv[0])))
+    area_n = {}
+    for x in on_now:
+        area_n[x.get("area") or ""] = area_n.get(x.get("area") or "", 0) + 1
     cat_n = {slug: sum(1 for x in on_now if slug in (x.get("cats") or ())) for slug, _, _ in CATEGORIES}
     cat_opts = "".join(f'<option value="{slug}">{escape(label)} ({cat_n[slug]})</option>'
                        for slug, label, _ in CATEGORIES if cat_n[slug])
     cards = "\n".join(card_html(s, today) for s in shows)
+
+    areas_on = sorted(area_n, key=area_key)
+    area_chips = ""
+    if len([a for a in areas_on if a]) > 1:
+        area_chips = ('<div class="ex-row ex-chips ex-areas" aria-label="Borough or town">'
+                      + "".join(f'<button type="button" class="ex-chip" data-group="area" data-value="{escape(a)}" aria-pressed="false">'
+                                f'{escape(a)} <small>{area_n[a]}</small></button>' for a in areas_on if a) + "</div>")
 
     def chip(group, value, label, n=None, active=False):
         count = f" <small>{n}</small>" if n is not None else ""
@@ -1047,7 +1240,7 @@ def body_html(shows, today, place="Boston", more=""):
   website every day, plus {c['soon']} opening in the next few weeks. Filter by neighborhood, see what's open right now,
   find them on the map or follow a <a href="#walks">gallery walk</a>, and catch the opening receptions and artist talks.</p>
   <div class="ex-stats">
-    <button type="button" class="ex-stat" data-jump="closing"><b>{c['closing']}</b><span>closing in 2 weeks</span></button>
+    <button type="button" class="ex-stat" data-jump="free"><b>{c['free']}</b><span>free to visit</span></button>
     <button type="button" class="ex-stat" data-jump="new"><b>{c['new']}</b><span>just opened</span></button>
     <button type="button" class="ex-stat" data-jump="soon"><b>{c['soon']}</b><span>opening soon</span></button>
     <button type="button" class="ex-stat" data-jump="ev"><b>{c['ev']}</b><span>with openings &amp; talks</span></button>
@@ -1058,10 +1251,11 @@ def body_html(shows, today, place="Boston", more=""):
     <input type="search" class="ex-q" placeholder="Search shows, artists, venues" aria-label="Search exhibitions">
     <select class="ex-hood" aria-label="Neighborhood"><option value="">All neighborhoods</option>{hood_opts}</select>
     <select class="ex-cat" aria-label="Kind of art"><option value="">All kinds of art</option>{cat_opts}</select>
-    <select class="ex-sort" aria-label="Sort"><option value="new">Newest first</option><option value="closing">Closing soonest</option><option value="az">Venue A–Z</option></select>
+    <select class="ex-sort" aria-label="Sort"><option value="new">Newest first</option><option value="hood">By neighborhood</option><option value="near" disabled>Nearest first</option><option value="closing">Closing soonest</option><option value="az">Venue A–Z</option></select>
   </div>
+  {area_chips}
   <div class="ex-row ex-chips">
-    {chip("when", "on", "On view now", c['on'], True)}{chip("when", "closing", "Closing soon", c['closing'])}{chip("when", "new", "Just opened", c['new'])}{chip("when", "soon", "Opening soon", c['soon'])}
+    {chip("when", "on", "On view now", c['on'], True)}{chip("when", "new", "Just opened", c['new'])}{chip("when", "soon", "Opening soon", c['soon'])}
     <span class="ex-sep" aria-hidden="true"></span>
     {chip("kind", "museum", "Museums", c['museum'])}{chip("kind", "gallery", "Galleries", c['gallery'])}
     <span class="ex-sep" aria-hidden="true"></span>
@@ -1069,7 +1263,10 @@ def body_html(shows, today, place="Boston", more=""):
   </div>
 </div>
 <div class="ex-viewbar"><p class="ex-count" aria-live="polite"></p>
-  <div class="ex-views" role="group" aria-label="View"><button type="button" class="ex-view active" data-view="list" aria-pressed="true">List</button><button type="button" class="ex-view" data-view="map" aria-pressed="false">Map</button><a class="ex-view" href="#walks">Walks</a></div></div>
+  <div class="ex-locate"><button type="button" class="ex-near">📍 Near me</button><button type="button" class="ex-drop">Drop a pin</button>
+  <span class="ex-loc" aria-live="polite"></span><button type="button" class="ex-loc-clear" hidden>Clear</button></div>
+  <div class="ex-views" role="group" aria-label="View"><button type="button" class="ex-view active" data-view="grid" aria-pressed="true">Grid</button><button type="button" class="ex-view" data-view="list" aria-pressed="false">List</button><button type="button" class="ex-view" data-view="map" aria-pressed="false">Map</button><a class="ex-view" href="#walks">Walks</a></div></div>
+<p class="ex-pick-hint" hidden>Tap the map where you are (or where you'll start) to sort everything by distance from there.</p>
 <div class="ex-map" hidden><div class="ex-map-canvas" role="region" aria-label="Map of exhibitions"></div></div>
 <div class="ex-grid">
 {cards}
@@ -1119,6 +1316,29 @@ CSS = """
   .ex-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
   .ex-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
   .ex-count { color: var(--muted); font-size: 13px; margin: 12px 0 8px; }
+  .ex-areas .ex-chip { font-weight: 600; }
+  .ex-viewbar { flex-wrap: wrap; }
+  .ex-locate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-right: auto; }
+  .ex-near, .ex-drop, .ex-loc-clear { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+                                      border: 1px solid var(--border); background: var(--card); color: var(--fg); }
+  .ex-near:hover, .ex-drop:hover { border-color: #f472b6; }
+  .ex-locate.is-on .ex-near, .ex-locate.is-on .ex-drop { display: none; }
+  .ex-loc { font-size: 13px; color: var(--muted); } .ex-loc b { color: var(--fg); }
+  .ex-dist:not(:empty) { color: #f472b6; font-weight: 700; margin-left: 4px; }
+  .ex-pick-hint { margin: 0 0 8px; padding: 8px 12px; border-radius: 12px; font-size: 13.5px;
+                  background: color-mix(in srgb, #f472b6 16%, var(--card)); border: 1px solid color-mix(in srgb, #f472b6 40%, var(--border)); }
+  .ex-picking .ex-map-canvas canvas { cursor: crosshair; }
+  .ex-ghead { grid-column: 1 / -1; margin: 14px 0 -4px; font-size: 15px; display: flex; gap: 8px; align-items: baseline; }
+  .ex-ghead:first-child { margin-top: 0; }
+  .ex-ghead span { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .ex-grid.ex-rows { grid-template-columns: 1fr; gap: 10px; }
+  .ex-rows .ex-card { flex-direction: row; }
+  .ex-rows .ex-img { flex: 0 0 168px; aspect-ratio: auto; min-height: 124px; }
+  .ex-rows .ex-img.ex-noimg::after { font-size: 30px; }
+  .ex-rows .ex-body { flex: 1; min-width: 0; padding: 10px 14px; }
+  .ex-rows .ex-about { -webkit-line-clamp: 2; }
+  .ex-rows .ex-events, .ex-rows .ex-hours { display: none; }
+  .ex-pin.is-origin { background: #2563eb; height: 18px; min-width: 18px; box-shadow: 0 0 0 6px rgba(37,99,235,.25); }
   .ex-grid[hidden], .ex-map[hidden] { display: none; }
   .ex-about { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 6px 0 0; display: -webkit-box;
               -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -1149,6 +1369,13 @@ CSS = """
   .ex-walk { border: 1px solid var(--border, rgba(127,127,127,.25)); border-radius: 16px; padding: 14px 16px; background: rgba(127,127,127,.06); }
   .ex-walk summary { cursor: pointer; list-style: none; } .ex-walk summary::-webkit-details-marker { display: none; }
   .ex-walk summary b { font-size: 16px; } .ex-walk summary b span { font-weight: 500; opacity: .7; }
+  .ex-walk-area { margin: 18px 0 10px; font-size: 18px; } .ex-walk-group:first-of-type .ex-walk-area { margin-top: 4px; }
+  .ex-walk-free, .ex-walk-paid { margin-left: 8px; font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; vertical-align: 2px; }
+  .ex-walk-free { background: #1f8a4c; color: #fff; } .ex-walk-paid { background: #fdecc8; color: #7a4b00; }
+  .ex-walk-fee { font-style: normal; font-weight: 600; font-size: 11px; color: #b45309; margin-left: 4px; }
+  .ex-walk-dist:not(:empty) { color: #f472b6; font-weight: 700; }
+  .ex-walk-group[hidden] { display: none; }
+  .ex-walk-none { color: var(--muted); font-size: 14px; }
   .ex-walk-meta { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
   .ex-walk ol { list-style: none; padding: 0; margin: 12px 0 0; }
   .ex-walk li { display: flex; gap: 10px; margin: 0 0 10px; font-size: 13px; }
@@ -1199,6 +1426,9 @@ CSS = """
   .ex-notes { margin-top: 36px; color: var(--muted); font-size: 14px; max-width: 760px; }
   .ex-notes h2 { font-size: 16px; color: var(--fg); }
   @media (max-width: 600px) { .ex-hero { padding: 22px 18px 18px; border-radius: 18px; } .ex-grid { grid-template-columns: 1fr; }
+    .ex-rows .ex-img { flex-basis: 104px; min-height: 104px; } .ex-rows .ex-about, .ex-rows .ex-tags { display: none; }
+    .ex-q { flex-basis: 100%; } .ex-bar select { flex: 1 1 0; min-width: 0; max-width: none; padding: 8px 6px; font-size: 13.5px; }
+    .ex-bar { gap: 6px; padding: 8px 0 6px; } .ex-locate { width: 100%; }
     .ex-sep { display: none; } .ex-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; } .ex-chip { white-space: nowrap; } }
 """
 
@@ -1209,7 +1439,16 @@ JS = """<script>
   var q = document.querySelector('.ex-q'), hood = document.querySelector('.ex-hood'), sort = document.querySelector('.ex-sort');
   var cat = document.querySelector('.ex-cat');
   var countEl = document.querySelector('.ex-count'), empty = document.querySelector('.ex-empty');
-  var state = {when: 'on', kind: '', open: '', free: '', ev: ''};
+  var state = {when: 'on', kind: '', open: '', free: '', ev: '', area: ''};
+  var AREAS = %s;
+  var origin = null, nearOpt = sort.querySelector('option[value="near"]');
+  var locBox = document.querySelector('.ex-locate'), locText = document.querySelector('.ex-loc'), locClear = document.querySelector('.ex-loc-clear');
+  function km(a, b) {
+    var r = Math.PI / 180, dl = (b[0] - a[0]) * r, dg = (b[1] - a[1]) * r;
+    var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dg / 2) * Math.sin(dg / 2);
+    return 12742 * Math.asin(Math.sqrt(h));
+  }
+  function miles(k) { var m = k * 0.621371; return m < 0.1 ? 'under 0.1 mi' : (m < 10 ? m.toFixed(1) : Math.round(m)) + ' mi'; }
   function nyNow() {
     var p = new Intl.DateTimeFormat('en-US', {timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: 'numeric', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date());
     var o = {}; p.forEach(function (x) { o[x.type] = x.value; });
@@ -1244,6 +1483,7 @@ JS = """<script>
     if (state.open && !c._open) return false;
     if (state.free && c.getAttribute('data-free') !== '1') return false;
     if (state.ev && c.getAttribute('data-ev') !== '1') return false;
+    if (state.area && c.getAttribute('data-area') !== state.area) return false;
     if (hood.value && c.getAttribute('data-hood') !== hood.value) return false;
     if (cat.value && (' ' + c.getAttribute('data-cats') + ' ').indexOf(' ' + cat.value + ' ') < 0) return false;
     var t = q.value.trim().toLowerCase();
@@ -1253,6 +1493,9 @@ JS = """<script>
   function key(c) {
     if (sort.value === 'closing') return (c.getAttribute('data-end') || '9999') + c._q;
     if (sort.value === 'az') return c.querySelector('.ex-venue a').textContent.toLowerCase() + ' ' + c._q;
+    if (sort.value === 'near') return c._d == null ? 'z' : String(100000 + Math.round(c._d * 1000));
+    if (sort.value === 'hood') { var ai = AREAS.indexOf(c.getAttribute('data-area')); return String(100 + (ai < 0 ? 99 : ai)) + '|' +
+      (c.getAttribute('data-hood') || '~') + '|' + c.querySelector('.ex-venue a').textContent.toLowerCase(); }
     if (state.when === 'soon') return c.getAttribute('data-start');
     return String(99999999 - +(c.getAttribute('data-start') || '0000-00-00').replace(/-/g, ''));
   }
@@ -1260,7 +1503,27 @@ JS = """<script>
     var shown = cards.filter(match);
     cards.forEach(function (c) { c.hidden = true; });
     shown.sort(function (a, b) { return key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0; });
-    shown.forEach(function (c) { c.hidden = false; grid.appendChild(c); });
+    [].forEach.call(grid.querySelectorAll('.ex-ghead'), function (g) { g.remove(); });
+    var lastGroup = null;
+    shown.forEach(function (c) {
+      c.hidden = false;
+      if (sort.value === 'hood') {
+        var a = c.getAttribute('data-area'), hd = c.getAttribute('data-hood') || 'Elsewhere', g = a + '|' + hd;
+        if (g !== lastGroup) {
+          var n = shown.filter(function (x) { return x.getAttribute('data-area') + '|' + (x.getAttribute('data-hood') || 'Elsewhere') === g; }).length;
+          var head = document.createElement('h3'); head.className = 'ex-ghead';
+          head.innerHTML = '';
+          head.appendChild(document.createTextNode(hd));
+          var sub = document.createElement('span'); sub.textContent = (a ? a + ' · ' : '') + n + (n === 1 ? ' show' : ' shows');
+          head.appendChild(sub); grid.appendChild(head); lastGroup = g;
+        }
+      }
+      grid.appendChild(c);
+    });
+    [].forEach.call(hood.querySelectorAll('optgroup'), function (og) { og.hidden = !!state.area && og.getAttribute('data-area') !== state.area; });
+    var walkGroups = document.querySelectorAll('.ex-walk-group'), walkNone = document.querySelector('.ex-walk-none');
+    [].forEach.call(walkGroups, function (g) { g.hidden = !!state.area && g.getAttribute('data-area') !== state.area; });
+    if (walkNone) walkNone.hidden = [].some.call(walkGroups, function (g) { return !g.hidden; });
     countEl.textContent = shown.length + (shown.length === 1 ? ' exhibition' : ' exhibitions');
     empty.hidden = shown.length > 0;
     document.dispatchEvent(new CustomEvent('ex:filtered', {detail: shown}));
@@ -1268,6 +1531,7 @@ JS = """<script>
       var p = new URLSearchParams();
       Object.keys(state).forEach(function (k) { if (state[k] && !(k === 'when' && state[k] === 'on')) p.set(k, state[k]); });
       if (document.body.classList.contains('ex-mapview')) p.set('view', 'map');
+      else if (grid.classList.contains('ex-rows')) p.set('view', 'list');
       if (hood.value) p.set('hood', hood.value); if (cat.value) p.set('cat', cat.value); if (q.value.trim()) p.set('q', q.value.trim()); if (sort.value !== 'new') p.set('sort', sort.value);
       history.replaceState(null, '', p.toString() ? '#' + p.toString() : location.pathname);
     }
@@ -1282,22 +1546,66 @@ JS = """<script>
       var g = b.dataset.group, v = b.dataset.value;
       state[g] = state[g] === v ? (g === 'when' ? 'on' : '') : v;
       if (g === 'ev' && state.ev && state.when === 'on') state.when = '';
-      if (g === 'when' && state.when === 'closing' && sort.value === 'new') sort.value = 'closing';
+      if (g === 'area' && hood.value) {
+        var og = hood.options[hood.selectedIndex].parentNode;
+        if (state.area && og.getAttribute('data-area') !== state.area) hood.value = '';
+      }
       sync(); apply();
     });
   });
   document.querySelectorAll('.ex-stat').forEach(function (b) {
     b.addEventListener('click', function () {
       var j = b.dataset.jump;
-      if (j === 'ev') { state.ev = '1'; state.when = ''; sort.value = 'closing'; } else { state.when = j; }
-      if (j === 'closing') sort.value = 'closing';
+      if (j === 'ev') { state.ev = '1'; state.when = ''; sort.value = 'closing'; }
+      else if (j === 'free') { state.free = '1'; }
+      else { state.when = j; }
       sync(); apply(); document.querySelector('.ex-bar').scrollIntoView({behavior: 'smooth'});
     });
   });
   [q, hood, cat, sort].forEach(function (el) { el.addEventListener(el === q ? 'input' : 'change', function () { apply(); }); });
   document.querySelector('.ex-reset').addEventListener('click', function () {
-    state = {when: 'on', kind: '', open: '', free: '', ev: ''}; q.value = ''; hood.value = ''; cat.value = ''; sort.value = 'new'; sync(); apply();
+    state = {when: 'on', kind: '', open: '', free: '', ev: '', area: ''}; q.value = ''; hood.value = ''; cat.value = '';
+    sort.value = origin ? 'near' : 'new'; sync(); apply();
   });
+  /* Near me / drop a pin: distance on every card, nearest first, closest walk first */
+  function setOrigin(o) {
+    origin = o;
+    locBox.classList.toggle('is-on', !!o); locClear.hidden = !o;
+    cards.forEach(function (c) {
+      var d = c.querySelector('.ex-dist');
+      c._d = o && c.dataset.lat ? km([o.lat, o.lng], [+c.dataset.lat, +c.dataset.lng]) : null;
+      if (d) d.textContent = c._d == null ? '' : '· ' + miles(c._d);
+    });
+    nearOpt.disabled = !o;
+    if (o) { sort.value = 'near'; locText.innerHTML = 'Sorted by distance from <b></b>'; locText.querySelector('b').textContent = o.label; }
+    else { if (sort.value === 'near') sort.value = 'new'; locText.textContent = ''; }
+    [].forEach.call(document.querySelectorAll('.ex-walk-group'), function (g) {
+      var list = g.querySelector('.ex-walk-list'), ws = [].slice.call(list.children);
+      ws.forEach(function (w) {
+        var stops = JSON.parse(w.getAttribute('data-stops')), best = null;
+        if (o) stops.forEach(function (st) { var k = km([o.lat, o.lng], st.ll); if (best == null || k < best) best = k; });
+        w._d = best; w.querySelector('.ex-walk-dist').textContent = best == null ? '' : ' · starts ' + miles(best) + ' away';
+      });
+      if (o) ws.sort(function (a, b) { return a._d - b._d; }).forEach(function (w) { list.appendChild(w); });
+      g._d = o ? Math.min.apply(null, ws.map(function (w) { return w._d; })) : 0;
+    });
+    if (o) {
+      var box = document.querySelector('#walks');
+      [].slice.call(document.querySelectorAll('.ex-walk-group')).sort(function (a, b) { return a._d - b._d; })
+        .forEach(function (g) { box.appendChild(g); });
+    }
+    document.dispatchEvent(new CustomEvent('ex:origin', {detail: o}));
+    apply();
+  }
+  document.querySelector('.ex-near').addEventListener('click', function () {
+    if (!navigator.geolocation) { locText.textContent = 'Location is not available in this browser. Try Drop a pin.'; return; }
+    locText.textContent = 'Finding you…';
+    navigator.geolocation.getCurrentPosition(function (p) { setOrigin({lat: p.coords.latitude, lng: p.coords.longitude, label: 'your location'}); },
+      function () { locText.textContent = 'Could not get your location. Try Drop a pin.'; }, {enableHighAccuracy: true, timeout: 10000, maximumAge: 300000});
+  });
+  document.querySelector('.ex-drop').addEventListener('click', function () { document.dispatchEvent(new CustomEvent('ex:droppin')); });
+  document.addEventListener('ex:pinned', function (e) { setOrigin({lat: e.detail.lat, lng: e.detail.lng, label: 'your pin'}); });
+  locClear.addEventListener('click', function () { setOrigin(null); });
   var h = new URLSearchParams(location.hash.slice(1));
   Object.keys(state).forEach(function (k) { if (h.get(k)) state[k] = h.get(k); });
   if (h.get('hood')) hood.value = h.get('hood'); if (h.get('cat')) cat.value = h.get('cat'); if (h.get('q')) q.value = h.get('q'); if (h.get('sort')) sort.value = h.get('sort');
@@ -1310,7 +1618,8 @@ JS = """<script>
   var JS_URL = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', CSS_URL = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css';
   var box = document.querySelector('.ex-map'), canvas = document.querySelector('.ex-map-canvas'), grid = document.querySelector('.ex-grid');
   if (!box) return;
-  var map = null, loading = null, markers = [], route = null, walkOn = null;
+  var map = null, loading = null, markers = [], route = null, walkOn = null, originMarker = null, originLL = null, picking = false;
+  var hint = document.querySelector('.ex-pick-hint');
   var last = [].filter.call(document.querySelectorAll('.ex-card'), function (c) { return !c.hidden; });
   function dark() { return document.documentElement.getAttribute('data-theme') !== 'light'; }
   function style() { return 'https://basemaps.cartocdn.com/gl/' + (dark() ? 'dark-matter' : 'positron') + '-gl-style/style.json'; }
@@ -1326,6 +1635,11 @@ JS = """<script>
                                 center: first ? [+first.dataset.lng, +first.dataset.lat] : [0, 0], zoom: 12});
       map.addControl(new maplibregl.NavigationControl({showCompass: false}), 'top-right');
       map.addControl(new maplibregl.GeolocateControl({positionOptions: {enableHighAccuracy: true}}), 'top-right');
+      map.on('click', function (e) {
+        if (!picking) return;
+        picking = false; document.body.classList.remove('ex-picking'); if (hint) hint.hidden = true;
+        document.dispatchEvent(new CustomEvent('ex:pinned', {detail: {lat: e.lngLat.lat, lng: e.lngLat.lng}}));
+      });
       return new Promise(function (ok) { map.on('load', ok); });
     });
     return loading;
@@ -1376,8 +1690,13 @@ JS = """<script>
       pin(placed[vi], x.cards.length > 1 ? String(x.cards.length) : '', kind === 'museum' ? 'is-museum' : 'is-gallery',
           '<strong>' + esc(v) + '</strong>' + (open && open.textContent ? '<em>' + esc(open.textContent) + '</em>' : '') + '<ul>' + rows + '</ul>');
     });
-    fit(order.map(function (v) { return by[v].ll; }));
+    var lls = order.map(function (v) { return by[v].ll; });
+    if (originLL && lls.length) {  /* around the spot: it and the dozen nearest venues */
+      lls = lls.slice().sort(function (a, b) { return d2(a) - d2(b); }).slice(0, 12).concat([originLL]);
+    }
+    fit(lls);
   }
+  function d2(x) { var dx = (x[0] - originLL[0]) * Math.cos(originLL[1] * Math.PI / 180), dy = x[1] - originLL[1]; return dx * dx + dy * dy; }
   function drawWalk(det) {
     clear(); walkOn = det;
     var stops = JSON.parse(det.getAttribute('data-stops')), lls = spread(stops.map(function (s) { return [s.ll[1], s.ll[0]]; }));
@@ -1387,15 +1706,33 @@ JS = """<script>
     stops.forEach(function (s, i) { pin(lls[i], String(i + 1), 'is-stop', '<strong>' + (i + 1) + '. ' + esc(s.n) + '</strong>'); });
     fit(lls);
   }
+  function drawOrigin() {
+    if (!map) return;
+    if (originMarker) { originMarker.remove(); originMarker = null; }
+    if (!originLL) return;
+    var el = document.createElement('div'); el.className = 'ex-pin is-origin'; el.setAttribute('aria-label', 'Your spot');
+    originMarker = new maplibregl.Marker({element: el}).setLngLat(originLL).addTo(map);
+  }
+  document.addEventListener('ex:origin', function (e) {
+    originLL = e.detail ? [e.detail.lng, e.detail.lat] : null; drawOrigin();
+    if (map && !walkOn && document.body.classList.contains('ex-mapview')) drawVenues(last);
+  });
+  document.addEventListener('ex:droppin', function () {
+    picking = true; document.body.classList.add('ex-picking'); if (hint) hint.hidden = false;
+    show('map');
+    document.querySelector('.ex-viewbar').scrollIntoView({behavior: 'smooth'});
+  });
   function show(mode, det) {
     var on = mode === 'map';
     document.body.classList.toggle('ex-mapview', on);
     box.hidden = !on; grid.hidden = on;
+    grid.classList.toggle('ex-rows', mode === 'list');
+    if (!on && picking) { picking = false; document.body.classList.remove('ex-picking'); if (hint) hint.hidden = true; }
     document.querySelectorAll('.ex-view[data-view]').forEach(function (b) {
       var a = b.dataset.view === mode; b.classList.toggle('active', a); b.setAttribute('aria-pressed', a ? 'true' : 'false');
     });
     if (!on) return;
-    load().then(function () { map.resize(); det ? drawWalk(det) : drawVenues(last); })
+    load().then(function () { map.resize(); det ? drawWalk(det) : drawVenues(last); drawOrigin(); })
           .catch(function () { canvas.textContent = 'The map could not load. Check your connection and try again.'; });
   }
   document.addEventListener('ex:filtered', function (e) {
@@ -1403,7 +1740,7 @@ JS = """<script>
   });
   document.querySelectorAll('.ex-view[data-view]').forEach(function (b) {
     b.addEventListener('click', function () { show(b.dataset.view); var u = new URLSearchParams(location.hash.slice(1));
-      if (b.dataset.view === 'map') u.set('view', 'map'); else u.delete('view');
+      if (b.dataset.view !== 'grid') u.set('view', b.dataset.view); else u.delete('view');
       history.replaceState(null, '', u.toString() ? '#' + u.toString() : location.pathname); });
   });
   document.querySelectorAll('.ex-walk-map').forEach(function (b) {
@@ -1414,9 +1751,12 @@ JS = """<script>
   });
   new MutationObserver(function () { if (map) { map.setStyle(style()); map.once('styledata', function () {
     if (walkOn) drawWalk(walkOn); }); } }).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
-  if (new URLSearchParams(location.hash.slice(1)).get('view') === 'map') show('map');
+  var v0 = new URLSearchParams(location.hash.slice(1)).get('view');
+  if (v0 === 'map' || v0 === 'list') show(v0);
 })();
 </script>"""
+
+JS = JS.replace("var AREAS = %s;", "var AREAS = " + json.dumps(list(AREA_ORDER)) + ";")
 
 
 def build(dated=None, today=None, snapshot=None, venues_data=None):
