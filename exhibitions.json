@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-21T01:38:03+00:00",
+ "fetched_at": "2026-12-21T22:58:35+00:00",
  "venues": {
   "Museum of Fine Arts, Boston": {
    "shows": [
@@ -94,7 +94,7 @@
      "about": "Pioneering photojournalist, women’s rights activist, and advocate Donna Ferrato (b. 1949) has photographed the lives of women for more than 50 years with unwavering dedication. Documenting the resilience and spirit of women—particularly survivors of domestic violence—she has spent extended time in women’s shelters and…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "ICA Boston": {
    "shows": [
@@ -179,7 +179,7 @@
      "about": "Share your story about your ICA experiences with us!"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Isabella Stewart Gardner Museum": {
    "shows": [
@@ -214,7 +214,7 @@
      "about": ""
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Harvard Art Museums": {
    "shows": [
@@ -279,7 +279,7 @@
      "about": "This installation accompanies a Harvard undergraduate course that examines defining moments in the development of modern European and American art from the 18th through the 20th century."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "MIT List Visual Arts Center": {
    "shows": [
@@ -314,7 +314,7 @@
      "about": "Will Stovall’s figurative paintings take up philosophical questions about perception, civic order, and the role images play in how we understand the world."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "MassArt Art Museum": {
    "shows": [
@@ -329,7 +329,7 @@
      "about": "Banu Cennetoğlu presents right? (2022-ongoing), an evolving work that transforms articles from the Universal Declaration of Human Rights (UDHR) into dense bouquets of gold Mylar letter balloons."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Tufts University Art Galleries": {
    "shows": [
@@ -394,7 +394,7 @@
      "about": "Shadow of a Doubt traces sculptor and installation artist Michelle Lopez’s longstanding interest in visibility—and invisibility—which she has explored over the past two decades. Using industrial materials like aluminum, rope, and glass, Lopez creates strikingly precarious and vulnerable forms that speak to the…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Boston University Art Galleries": {
    "shows": [
@@ -419,7 +419,7 @@
      "about": "Bringing together photographs spanning five decades and reflecting the breadth and diversity of photographic practices, A Boston Story celebrates the photographers and creative energy that have shaped New England’s photographic landscape. Spanning a range of approaches, the work reflects a field never confined to a…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Northeastern Gallery 360": {
    "shows": [
@@ -434,7 +434,7 @@
      "about": "College of Arts, Media and Design (CAMD)"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Carpenter Center for the Visual Arts": {
    "shows": [
@@ -459,47 +459,17 @@
      "about": "The Shape of an Interval presents work by interdisciplinary artist and 2026–2027 Solomon Fellow JJJJJerome Ellis, including Evensong (2020), Impediment Is Information (2021), and +251218 (2024). Through sound, language, and time, Ellis explores relationships among Blackness, disabled speech, spirituality, and the…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Harvard Graduate School of Design": {
    "shows": [
     {
-     "title": "Infrastructure in a Time of Flux: Methods, Conditions, and Situations",
-     "url": "https://www.gsd.harvard.edu/exhibition/infrastructure-in-a-time-of-fluxmethods-conditions-and-situations/",
-     "start": "2026-08-26",
-     "end": "2026-12-20",
-     "image": "https://www.gsd.harvard.edu/wp-content/uploads/2026/07/Kumbh-Mela-Aerial-2-1024x620.jpg",
-     "text": "Infrastructure in a Time of Flux: Methods, Conditions, and Situations Druker Design Gallery Aug. 26 – Dec. 20, 2026 Urban Planning and Design",
-     "address": "48 Quincy St, Cambridge, MA 02138",
-     "about": "We are living through an era marked by profound environmental, social, political, and technological transformations. Yet architecture, urban design, and"
-    },
-    {
-     "title": "Design Engineering for New Systems of Being",
-     "url": "https://www.gsd.harvard.edu/exhibition/design-engineering-for-new-systems-of-being/",
-     "start": "2026-09-25",
-     "end": "2026-12-20",
-     "image": "https://www.gsd.harvard.edu/wp-content/uploads/2026/07/Design-Engineering-for-New-Systems-of-Being-1024x572.png",
-     "text": "Design Engineering for New Systems of Being Frances Loeb Library and Experiments Wall Sep. 25 – Dec. 20, 2026",
-     "address": "48 Quincy St, Cambridge, MA 02138",
-     "about": "New technologies are transforming how individuals and communities interact with societies, institutions, and each other, reshaping how they understand"
-    },
-    {
-     "title": "Between Grounds: Repairing Vallcarca",
-     "url": "https://www.gsd.harvard.edu/exhibition/between-groundsrepairing-vallcarca/",
-     "start": "2026-09-21",
-     "end": "2026-12-20",
-     "image": "https://www.gsd.harvard.edu/wp-content/uploads/2026/07/Kroening-Theater-Perspective-Deans-Office-Exhibition-Barozzi-Veiga-Studio-1024x683.jpg",
-     "text": "Between Grounds: Repairing Vallcarca Dean's Wall Sep. 21 – Dec. 20, 2026",
-     "address": "48 Quincy St, Cambridge, MA 02138",
-     "about": "In the neighborhood of Vallcarca, architecture must confront the unfinished city. The Barcelona critic Ignasi de Solà-Morales describes this condition as"
-    },
-    {
      "title": "Mock-Up",
      "url": "https://www.gsd.harvard.edu/exhibition/mock-up/",
      "start": "2027-01-25",
-     "end": "2027-05-02",
+     "end": "2027-05-14",
      "image": "https://www.gsd.harvard.edu/wp-content/uploads/2026/07/mockup-2-1024x1024.jpg",
-     "text": "Mock-Up Druker Design Gallery Jan. 25 – May 2, 2027",
+     "text": "Mock-Up Druker Design Gallery Jan. 25 – May 14, 2027",
      "address": "48 Quincy St, Cambridge, MA 02138",
      "about": "Design is, by definition, projective. Within the walls of Gund Hall are scenes of endless speculation, from the Trays that make visible an intensive"
     },
@@ -514,7 +484,7 @@
      "about": "This exhibition offers a deep reflection on how a lifetime of observation of the world around us becomes knowledge production. Over the past 50 years,"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Harvard Library": {
    "shows": [
@@ -567,6 +537,16 @@
      "text": "Charting Independence Through Thursday, Dec 31, 2026 Harvard Map Collection",
      "address": "Harvard Yard, Cambridge, MA 02138",
      "about": "A selection of the collection's more than 2,000 revolutionary-era maps that are in the American Revolutionary Geographies Online (ARGO) database."
+    },
+    {
+     "title": "Harvard and the American Revolution",
+     "url": "https://library.harvard.edu/exhibits/harvard-and-american-revolution",
+     "start": null,
+     "end": "2027-01-29",
+     "image": null,
+     "text": "Harvard and the American Revolution Through Friday, Jan 29, 2027 Harvard University Archives",
+     "address": "Harvard Yard, Cambridge, MA 02138",
+     "about": "This exhibition explores the many complex and influential ways Harvard participated in the American Revolution."
     },
     {
      "title": "Recent Acquisitions",
@@ -629,7 +609,7 @@
      "about": "Harvard Lives showcases items from the collections of the Harvard University Archives that document Harvard's long, complex, and colorful history."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "McMullen Museum of Art": {
    "shows": [
@@ -644,7 +624,7 @@
      "about": "Between the sixteenth and eighteenth centuries, advances in navigation and cartography opened new routes between Europe and East Asia. Merchants sought spices, gold, and silver; missionaries pursued souls. Both carried knowledge between distant worlds."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Rose Art Museum": {
    "shows": [
@@ -689,7 +669,7 @@
      "about": "Dan Flavin, Untitled , 1970. Blue and red fluorescent lights with fixtures. Davis Museum at Wellesley College, Wellesley, MA, Museum purchase with funds provided by Wellesley College Friends of Art. Image courtesy Davis Museum at Wellesley College, Wellesley, MA. © The Estate of Dan Flavin / Artists Rights Society…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Peabody Essex Museum": {
    "shows": [
@@ -744,7 +724,7 @@
      "about": "Explore the origins and process of the art of paper folding."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Somerville Museum": {
    "shows": [
@@ -759,7 +739,7 @@
      "about": "The Museum will be closed for regular open hours between December 6, 2026 and January 21, 2027 while we get ready for our next exhibition, but we are working and you are welcome to get in touch with us at info@somervillemuseum.org."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Fort Point Arts Community": {
    "shows": [
@@ -784,7 +764,7 @@
      "about": "Advocating for artist housing and studio space in Boston. Creating opportunity through Fort Point Open Studios, Gallery exhibitions, art sales, corporate art lending, and employment."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Piano Craft Gallery": {
    "shows": [
@@ -799,7 +779,7 @@
      "about": "The foundation of good mental health begins with the ability to recognize and express feelings, yet our culture often makes this difficult. We are encouraged to smile and respond to the question, “How are you feeling?” with a simple “Fine.”"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Kingston Gallery": {
    "shows": [
@@ -814,7 +794,7 @@
      "about": "Linda Bond and Vicki McKenna, moderated by Catherine LeComte-Lecce, Executive Director of the Photographic Resource Center Sunday, January 17, 2-4pm FREE AND OPEN TO ALL"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Galatea Fine Art": {
    "shows": [
@@ -829,22 +809,22 @@
      "about": "“This exhibit is about personal growth and the ways we continue to shape who we are. We move forward, circle back, and begin again. These paintings reflect this ongoing process through color, movement, and play.”"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Bromfield Gallery": {
    "shows": [
     {
-     "title": "“THINK SMALL”",
+     "title": "Jordan Barros",
      "url": "https://bromfieldgallery.com/current-exhibitions",
-     "start": "2026-12-02",
-     "end": "2026-12-20",
+     "start": "2027-01-01",
+     "end": "2027-01-31",
      "image": null,
-     "text": "December 2 - 20, 2026",
+     "text": "January 1 - 31, 2027",
      "address": "450 Harrison Ave, Boston, MA 02118",
      "about": "A wide variety of artworks by dozens of New England artists, priced starting at $100, for holiday gift giving. Media ranges from painting and drawings to mixed media and prints. All sales are cash or credit and carry - so you can take the artwork home with you."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Boston Sculptors Gallery": {
    "shows": [
@@ -879,7 +859,7 @@
      "about": "Boston Sculptors Gallery 486 Harrison Avenue, Boston, MA 02118 (617) 482-7781, bostonsculptors@gmail.com"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Alpha Gallery": {
    "shows": [
@@ -894,7 +874,7 @@
      "about": "Alpha Gallery Mailing address: 450 Harrison Avenue, #55 Street address: 55 Thayer Street @ 450 Harrison Avenue Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Chase Young Gallery": {
    "shows": [
@@ -909,7 +889,7 @@
      "about": "Chase Young Gallery was originally established in 1990 as Chase Gallery in Boston’s Back Bay with a focus on figurative painting and sculpture. After moving to its current location in SoWa in 2009, the gallery has expanded its original aesthetic vision and services through the leadership of current"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "MassArt x SoWa": {
    "shows": [
@@ -924,19 +904,19 @@
      "about": "In a moment when boundaries are constantly blurring, how do we organize, define, and relate to one another and the world around us? Our bodies and our minds, nature and technology, and our senses of time and history are wading through points of contradiction, separated only by commas. Now never quite seems to arrive.…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "LaMontagne Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Anderson Yezerski Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "LaiSun Keane": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Lanoue Gallery": {
    "shows": [
@@ -971,35 +951,35 @@
      "about": "Beth Pellegrino is a self-taught contemporary textile artist based in Boston, MA."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Claire Carino Contemporary": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Abakus Projects": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "M Fine Arts Galerie": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Gurari Collections": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Ellen Miller Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "New England Art Center": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Gallery Kayafas": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Gallery NAGA": {
    "shows": [
@@ -1044,7 +1024,7 @@
      "about": "For the past few years, I have been looking carefully at the landscape from above. Many of the images in this show are from drones or helicopters, which are great tools for simplifying complex landscapes. As a drone gains altitude, it is exhilarating to watch the ground plane grow smaller, then tilt away: it becomes…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Vose Galleries": {
    "shows": [
@@ -1059,7 +1039,7 @@
      "about": "As the year draws to a close, we invite you to discover the enduring appeal of art on an intimate scale through Small Gems , Vose Galleries’ annual exhibition of bite-sized selections ahead of the holidays. On view from December 6th through the new year, this carefully curated collection brings together exceptional…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Krakow Witkin Gallery": {
    "shows": [
@@ -1094,7 +1074,7 @@
      "about": "One Wall, One Work: Lawrence Weiner, an exhibition at Krakow Witkin Gallery."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Copley Society of Art": {
    "shows": [
@@ -1109,11 +1089,11 @@
      "about": "The Copley Society of Art is thrilled to announce the much-anticipated return of our second annual All Members Show, a landmark exhibition that not only highlights the breadth of creative […]"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Guild of Boston Artists": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Pucker Gallery": {
    "shows": [
@@ -1138,19 +1118,19 @@
      "about": "Young-Jae Lee graduated from Seoul’s Academy of Fine Arts in 1972, and moved to Germany to complete a number of internships and further her studies in ceramic arts. Since 1987, she has served as Director of Keramische Werkstatt Margaretenhöhe GmbH in Essen, Germany. In this studio, Lee creates works for her…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "International Poster Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Galerie d'Orsay": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Arden Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Praise Shadows Art Gallery": {
    "shows": [
@@ -1165,7 +1145,7 @@
      "about": "Curated by Emily Llovet Nootbaar Artists: Steven Baldino, Miguel Caba, Suzi Grossman, Rania Abdalla Kadafour, Jayna Mikolaitis, Caitlin Perrigo, Yolanda He Yang, & MiJung Yun Opening Reception: January 8 from 6-8pm Praise Shadows is pleased to announce But the tree is a sister to me , a group exhibition organized..."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Beth Urdang Gallery": {
    "shows": [
@@ -1176,26 +1156,15 @@
      "end": "2027-02-06",
      "image": null,
      "text": "Small Works, BIG Presence A Holiday Show with Presents December 11 - February 6, 2027 Beth Urdang Gallery    15 Central Street, Wellesley HOLIDAY HOURS:      Closed Dec. 25, Jan. 1, By Appt. Jan. 7 - 15",
-     "address": "15 Central Street, Wellesley, MA 02482",
+     "address": "15 Central St, Wellesley, MA 02482",
      "about": "HOLIDAY HOURS: Closed Dec. 25, Jan. 1, By Appt. Jan. 7 - 15"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Gallery 263": {
-   "shows": [
-    {
-     "title": "Threads That Bind",
-     "url": "https://gallery263.org/exhibition/threads-that-bind/",
-     "start": "2026-11-12",
-     "end": "2026-12-20",
-     "image": "https://gallery263.org/wp-content/uploads/2026/11/10.24.26-Japanese-Zelkova-scaled.jpg",
-     "text": "on view Zoe Schein Threads That Bind A national exhibition curated by Gallery 263 on view November 12 – December 20, 2026 reception Fri. November 20, 6 – 8 pm, rsvp open hours Thurs. and Fri. 5-8 pm; Sat. and Sun. 12-4 pm",
-     "address": "263 Pearl St, Cambridge, MA 02139",
-     "about": "Three artists experiment with the paper medium while exploring connections to land and ancestral history."
-    }
-   ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "shows": [],
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Fuller Craft Museum": {
    "shows": [
@@ -1250,55 +1219,14 @@
      "about": "Curated by Rebecca Cross, MORE CLAY! The Power of Repetition features eight artists that transcend the structural limitations of clay to build powerful ceramic sculptures through accumulation, repetition, and innovative feats of construction. The multi-media exhibition demonstrates the power of assembling multiples as…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Danforth Art Museum": {
-   "shows": [
-    {
-     "title": "Suzanne Gainer: Every Woman and Nobody",
-     "url": "https://danforth.framingham.edu/exhibition/suzanne-gainer-every-woman-and-nobody/",
-     "start": "2026-09-19",
-     "end": "2026-12-20",
-     "image": null,
-     "text": "September 19 - December 20, 2026 Suzanne Gainer: Every Woman and Nobody",
-     "address": "14 Vernon St, Framingham, MA 01701",
-     "about": "Every Woman and Nobody uses self-portraiture, digital montage, and the layering of photographic and archival materials to explore the unstable terrain of memory. Suzanne Gainer’s work speaks to her personal history, but it is not purely autobiographical. Rather, her images represent a collective, often-silenced…"
-    },
-    {
-     "title": "Elizabeth Clark Libert: Boy Crazy",
-     "url": "https://danforth.framingham.edu/exhibition/elizabeth-clark-libert-boy-crazy/",
-     "start": "2026-09-19",
-     "end": "2026-12-20",
-     "image": "https://danforth.framingham.edu/wp-content/uploads/2026/07/ElizabethClarkLibert_BattleDance-768x602.jpeg",
-     "text": "September 19 - December 20, 2026 Elizabeth Clark Libert: Boy Crazy",
-     "address": "14 Vernon St, Framingham, MA 01701",
-     "about": "Boy Crazy is a deeply personal, mixed-media installation which explores the effects of past sexual trauma on current parental anxieties. Elizabeth Clark Libert’s work speaks to processing and breaking generational trauma, dealing with the complexity of shame, and ultimately reclaiming agency. Through an immersive…"
-    },
-    {
-     "title": "Neal Rantoul: A Life in Photographs",
-     "url": "https://danforth.framingham.edu/exhibition/neal-rantoul-a-life-in-photographs/",
-     "start": "2026-09-19",
-     "end": "2026-12-20",
-     "image": "https://danforth.framingham.edu/wp-content/uploads/2026/07/marshes-2019-768x512.jpg",
-     "text": "September 19 - December 20, 2026 Neal Rantoul: A Life in Photographs",
-     "address": "14 Vernon St, Framingham, MA 01701",
-     "about": "Neal Rantoul’s photographs mirror the ways the medium has changed since he first picked up a camera in the 1970s. Rantoul has navigated intense shifts in photography over the past six decades, transitioning from black and white to color, analog to digital, and the ground to the air. This exhibition unites themes that…"
-    }
-   ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "shows": [],
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "The Umbrella Arts Center": {
    "shows": [
-    {
-     "title": "Mosaic Meditations by Cynthia Fisher",
-     "url": "https://theumbrellaarts.org/being-human",
-     "start": "2026-09-18",
-     "end": "2026-12-20",
-     "image": null,
-     "text": "September 18 - December 20, 2026",
-     "address": "40 Stow St, Concord, MA 01742",
-     "about": "Mosaic Meditations by Cynthia FisherSeptember 18 - December 20, 2026in the Allie Kussin Main GalleryTAKE A VIRTUAL TOUROpening Reception: Tuesday, October 6, 6 - 8 PMMosaic Activity: during Free Family Day, Saturday, October 10, 2 - 4 PM (registration appreciated)Artist Talk: November 7, 3 - 4 PM (RSVP…"
-    },
     {
      "title": "Inaugural Vertical Gallery activation featuring a multi-media installation by Debra Fleury",
      "url": "https://theumbrellaarts.org/whorl",
@@ -1320,7 +1248,7 @@
      "about": "Mosaic Meditations by Cynthia FisherSeptember 18 - December 20, 2026in the Allie Kussin Main GalleryTAKE A VIRTUAL TOUROpening Reception: Tuesday, October 6, 6 - 8 PMMosaic Activity: during Free Family Day, Saturday, October 10, 2 - 4 PM (registration appreciated)Artist Talk: November 7, 3 - 4 PM (RSVP…"
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Zullo Gallery": {
    "shows": [
@@ -1345,7 +1273,7 @@
      "about": "Our Annual Holiday Exhibit opens on November 21st, featuring seven local artists. Including Alison Kaiser, Holly Burns, Duncan Reid, Carol Holtz, Arne Jansen, Gail Fischer, and Kim Weineck. An Artist's Reception is scheduled Thursday December 3rd for 6:30-8:30 p.m."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   },
   "Cambridge Art Association": {
    "shows": [
@@ -1390,8 +1318,54 @@
      "about": "The Cambridge Art Association (CAA) invites artists ages 18 and older based in New England to submit work for Beyond Form , an exhibition celebrating abstract and non-figurative art."
     }
    ],
-   "fetched_at": "2026-12-21T01:38:03+00:00"
+   "fetched_at": "2026-12-21T22:58:35+00:00"
   }
+ },
+ "images": {
+  "https://artgalleries.tufts.edu/exhibitions/257-magical-thinking-of-systems-and-beliefs": "https://d1djpsj9eoa7wx.cloudfront.net/api/file/ZANDZd2nQg2hvFnINjYX/convert?format=jpg&w=1600&compress=true&fit=max",
+  "https://artgalleries.tufts.edu/exhibitions/258-reframing-campus-ecologies": "https://d1djpsj9eoa7wx.cloudfront.net/api/file/LZWn11O7RbUcnzXR1owo/convert?format=jpg&w=1600&compress=true&fit=max",
+  "https://artgalleries.tufts.edu/exhibitions/256-michelle-lopez-shadow-of-a-doubt": "https://d1djpsj9eoa7wx.cloudfront.net/api/file/GP1Dx3OQ0a1xJfhbUxij/convert?format=jpg&w=1600&compress=true&fit=max",
+  "https://camd.northeastern.edu/featured-work/computing-the-body-the-body-cannot-be-computed/": "https://d3tvevvhad9ws1.cloudfront.net/wp-content/uploads/2026/12/260MAST_FORLANO-900x525.jpeg",
+  "https://library.harvard.edu/exhibits/cooking-change": "https://library.harvard.edu/sites/default/files/wa_bangladesh_small_0.jpeg",
+  "https://library.harvard.edu/exhibits/music-mission": "https://library.harvard.edu/sites/default/files/gabon_weston_with_children_on_the_1967_africa_tour_0_0.jpg",
+  "https://library.harvard.edu/exhibits/muriel-siebert": "https://library.harvard.edu/sites/default/files/muriel_siebert_on_the_new_york_stock_exchange_floor_1969_0.jpg",
+  "https://library.harvard.edu/exhibits/amy-lowell": "https://library.harvard.edu/sites/default/files/Lowell_CROP.jpg",
+  "https://library.harvard.edu/exhibits/charting-independence": "https://library.harvard.edu/sites/default/files/charting-ind_0.png",
+  "https://library.harvard.edu/exhibits/recent-acquisitions-1": "https://library.harvard.edu/sites/default/files/web_na27_0.jpg",
+  "https://library.harvard.edu/exhibits/work-progress": "https://library.harvard.edu/sites/default/files/web_wip_0.jpg",
+  "https://library.harvard.edu/exhibits/intellectual-vitality": "https://library.harvard.edu/sites/default/files/4._iv-pyramid_0.jpg",
+  "https://library.harvard.edu/exhibits/poor-laws-england-and-america-1597-1948": "https://library.harvard.edu/sites/default/files/Wallflower%20girl_London%20labour%20and%20the%20London%20poor_HOLLIS%20990015841370203941_Harvard%20Law%20Library.jpg",
+  "https://library.harvard.edu/exhibits/your-history-here": "https://library.harvard.edu/sites/default/files/tug_o_war_3.jpg",
+  "https://library.harvard.edu/exhibits/harvard-lives": "https://library.harvard.edu/sites/default/files/MashupHeader.jpg",
+  "https://mcmullenmuseum.bc.edu/mapping-heaven-earth-missionaries-mandarins-in-the-middle-kingdom/": "",
+  "https://www.brandeis.edu/rose/exhibitions/2026/jenna-gribbon.html": "https://www.brandeis.edu/rose/exhibitions/2026/jenna-gribbon-images/gribbon-entwined-social.jpg",
+  "https://www.brandeis.edu/rose/exhibitions/2026/yinka-shonibare.html": "https://www.brandeis.edu/rose/exhibitions/2026/yinka-shonibare-images/sanctuary-city-social.jpg",
+  "https://www.brandeis.edu/rose/exhibitions/2026/chromaform.html": "https://www.brandeis.edu/rose/exhibitions/2026/chromaform-images/chromaform-social-2.jpg",
+  "https://www.brandeis.edu/rose/exhibitions/2026/enlighten.html": "https://www.brandeis.edu/rose/exhibitions/2026/enlighten-images/enlighten-social.jpg",
+  "https://www.pem.org/exhibitions/east-india-marine-hall": "https://s3.us-east-1.amazonaws.com/pem-org/images/search/_1200x630_crop_center-center_82_none/EIMH_SEO.jpg?mtime=1764021708",
+  "https://pianocraftgallery.com/piano-craft-gallery-2022-23/how-are-you-feeling-really": "https://images.squarespace-cdn.com/content/v1/618c03e41ef80a1df9bda6f8/ee08b439-845f-4c70-b4da-67f9ba7b1470/Screenshot+2026-12-02+at+12.18.07%E2%80%AFPM.png",
+  "https://www.bostonsculptors.com/artists": "https://images.squarespace-cdn.com/content/v1/50b0eb39e4b054abacd48443/1653251080358-90JLLD7D2U5I9YVZH712/image-asset.jpeg",
+  "https://www.bostonsculptors.com/associate-artists": "https://images.squarespace-cdn.com/content/v1/50b0eb39e4b054abacd48443/1758637932598-C1YTY2EESLSF5QXWAPNN/angier_4_looking_in+-+Julie+Angier.jpg",
+  "https://sowa.massart.edu/exhibitions/": "https://sowa.massart.edu/wp-content/uploads/2026/08/02-nowthenforever-postcard-front-scaled.avif",
+  "https://www.gallerynaga.com/joseph-mcnamara-matters-of-fact": "",
+  "https://www.gallerynaga.com/2026-holiday-smalls": "",
+  "https://www.gallerynaga.com/joe-barbieri-fowls-awry": "",
+  "https://www.gallerynaga.com/peter-vanderwarker-etched-earth": "",
+  "https://vosegalleries.com/exhibition/small-gems-2026/": "https://vosegalleries.com/wp-content/uploads/2026/11/Hopkinson-38222-e-scaled.jpg",
+  "https://www.krakowwitkingallery.com/exhibition/brice-marden-1973-1993/": "https://www.krakowwitkingallery.com/wp-content/uploads/2026/10/2027-01-Marden_.jpg",
+  "https://www.krakowwitkingallery.com/exhibition/victoria-burge-vija-celmins-robert-ryman-place/": "https://www.krakowwitkingallery.com/wp-content/uploads/2026/10/2027-01-BurgeCelminsRyman_.jpg",
+  "https://www.krakowwitkingallery.com/exhibition/one-wall-one-work-lawrence-weiner-2/": "https://www.krakowwitkingallery.com/wp-content/uploads/2026/10/2027-01-OWOW-Weiner_.jpg",
+  "https://www.puckergallery.com/paul-caponigro": "https://images.squarespace-cdn.com/content/v1/594044bd3a041171e0426683/686c2d69-8dff-4658-9a19-f3baf3fefb00/PC30_450.jpg",
+  "https://www.puckergallery.com/young-jae-lee": "https://images.squarespace-cdn.com/content/v1/594044bd3a041171e0426683/f7b30f40-bdae-47a6-ad3b-c24720822aeb/YL258_print.jpg",
+  "https://www.bethurdanggallery.com/exhibitions/small-paintings-big-presence": "https://yxpxtixdogwebvqkvfth.supabase.co/storage/v1/object/public/artwork-images/9af2416a-ef65-4a95-9890-d22943f3ee36.jpg",
+  "https://theumbrellaarts.org/whorl": "https://theumbrellaarts.org/sites/default/files/styles/header_images/public/WHORL%20%281%29.png?itok=fjWsY9nE",
+  "https://www.zullogallery.org/annual-holiday-exhibit": "https://irp.cdn-website.com/e9734761/dms3rep/multi/opt/Artboard+1-100-1920w.jpg",
+  "https://www.cambridgeart.org/caa-canal-photography-exhibit/": "",
+  "https://www.cambridgeart.org/caa-canal-art-wall/": "",
+  "https://www.cambridgeart.org/red-2027/": "",
+  "https://www.cambridgeart.org/beyond-form/": "",
+  "https://library.harvard.edu/exhibits/harvard-and-american-revolution": "https://library.harvard.edu/sites/default/files/hua-revexhibit_0.png",
+  "https://theumbrellaarts.org/being-human": "https://theumbrellaarts.org/sites/default/files/styles/header_images/public/ON%20BEING%20HUMAN%20%281%29.png?itok=fNYB2UoO"
  },
  "errors": {}
 }

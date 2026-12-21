@@ -340,6 +340,51 @@ class CategoryPlaceAboutTests(unittest.TestCase):
         self.assertIn("ceramics", fresh["G"]["shows"][1]["about"])
 
 
+class PictureTests(unittest.TestCase):
+    def test_image_from_a_show_page(self):
+        og = '<meta property="og:image" content="{}"><header><img src="/nav.jpg"></header><main><img src="/art.jpg"></main>'
+        self.assertEqual(ex.image_from_html(og.format("http://g.example/show.jpg"), "https://g.example/a"), "https://g.example/show.jpg")
+        self.assertEqual(ex.image_from_html(og.format("/img/site-logo.png"), "https://g.example/a"), "https://g.example/art.jpg")
+        self.assertEqual(ex.image_from_html('<header><img src="/nav.jpg"></header><img src="data:image/gif;base64,x">', "https://g.example/"), "")
+        # Drupal keeps every file under sites/default: that is not a default picture
+        self.assertIn("sites/default", ex.image_from_html(og.format("https://g.example/sites/default/files/a.jpg"), "https://g.example/"))
+
+    def test_add_images_reads_only_what_it_must(self):
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            if url.endswith("/down"):
+                raise OSError("no")
+            return f'<meta property="og:image" content="{"/banner.jpg" if "same" in url else url + ".jpg"}">'
+        u = "https://g.example"
+        shows = [{"url": f"{u}/{n}"} for n in ("a", "known", "same1", "same2", "down")]
+        shows += [{"url": f"{u}/has", "image": "https://g.example/has.jpg"}, {"url": f"{u}/list"}]
+        venues = {"venues": [{"name": "G", "page": f"{u}/list"}],
+                  "shows": [{"venue": "M", "url": "https://m.example/x", "title": "X", "start": "2026-12-01", "end": "2027-01-30"}]}
+        got = ex.add_images({"G": {"shows": shows}}, venues, {f"{u}/known": "k.jpg"}, fetch, TODAY, workers=1)
+        self.assertEqual(sorted(calls), ["https://g.example/a", "https://g.example/down", "https://g.example/same1",
+                                         "https://g.example/same2", "https://m.example/x"])
+        self.assertEqual(got, {f"{u}/a": f"{u}/a.jpg", f"{u}/known": "k.jpg", f"{u}/same1": "", f"{u}/same2": "",
+                               "https://m.example/x": "https://m.example/x.jpg"})  # the unread page is asked again
+
+    def test_card_size_pictures(self):
+        self.assertIn("w=800", ex.card_image("https://images.ctfassets.net/a/b.png"))
+        self.assertEqual(ex.card_image("https://static1.squarespace.com/a.jpg?format=1500w"), "https://static1.squarespace.com/a.jpg?format=750w")
+        self.assertIn("width:800,", ex.card_image("https://d1.cloudfront.net/resize=width:2048,fit:max/x"))
+        self.assertEqual(ex.card_image("https://g.example/a.jpg"), "https://g.example/a.jpg")
+
+    def test_blurb_drops_the_press_release_opening(self):
+        self.assertEqual(ex.blurb({"about": "HESSE FLATOW is pleased to present Passing through , a solo show."}), "Passing through, a solo show.")
+        self.assertEqual(ex.blurb({"about": "Twelve paintings."}), "Twelve paintings.")
+
+    def test_hero_has_one_picture_per_venue(self):
+        def show(venue, kind, image="https://x.example/i.jpg", start="2026-11-01"):
+            return {"venue": venue, "title": venue, "url": "https://x.example/", "kind": kind, "image": image, "start": start, "end": "2027-03-01"}
+        shows = [show("M1", "museum"), show("M1", "museum"), show("M2", "museum", image=""), show("G1", "gallery"), show("G2", "gallery", start="2027-01-20")]
+        self.assertEqual([s["venue"] for s in ex.hero_picks(shows, TODAY)], ["M1", "G1"])
+        self.assertEqual(ex.hero_picks([], TODAY), [])
+
+
 class VenueFileTests(unittest.TestCase):
     def test_venue_file_is_consistent(self):
         data = ex.load_venues()
