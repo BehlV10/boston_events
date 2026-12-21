@@ -109,7 +109,10 @@
    "hood": "Harvard Square",
    "free": true,
    "lat": 42.376344,
-   "lng": -71.114103
+   "lng": -71.114103,
+   "tags": [
+    "design"
+   ]
   },
   {
    "name": "Harvard Library",
@@ -121,7 +124,10 @@
    "link": "/exhibits/[^/?#]*[a-z0-9]/?$",
    "skip": "\\bVirtual:",
    "lat": 42.37409,
-   "lng": -71.116716
+   "lng": -71.116716,
+   "tags": [
+    "history"
+   ]
   },
   {
    "name": "McMullen Museum of Art",
@@ -161,7 +167,10 @@
    "hood": "Somerville",
    "mode": "text",
    "lat": 42.386837,
-   "lng": -71.104632
+   "lng": -71.104632,
+   "tags": [
+    "history"
+   ]
   },
   {
    "name": "Fort Point Arts Community",
@@ -173,7 +182,10 @@
    "strip": "\\s*FPAC Art Space.*$",
    "address": "70A Sleeper St, Boston, MA 02210",
    "lat": 42.353259,
-   "lng": -71.04836
+   "lng": -71.04836,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Piano Craft Gallery",
@@ -184,7 +196,10 @@
    "free": true,
    "mode": "text",
    "lat": 42.338497,
-   "lng": -71.081979
+   "lng": -71.081979,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Kingston Gallery",
@@ -196,7 +211,10 @@
    "mode": "text",
    "title_after": true,
    "lat": 42.342839,
-   "lng": -71.065081
+   "lng": -71.065081,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Galatea Fine Art",
@@ -220,7 +238,10 @@
    "mode": "text",
    "title_after": true,
    "lat": 42.342839,
-   "lng": -71.065081
+   "lng": -71.065081,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Boston Sculptors Gallery",
@@ -232,7 +253,11 @@
    "mode": "text",
    "title_after": true,
    "lat": 42.342236,
-   "lng": -71.06582
+   "lng": -71.06582,
+   "tags": [
+    "local",
+    "sculpture"
+   ]
   },
   {
    "name": "Alpha Gallery",
@@ -265,7 +290,11 @@
    "free": true,
    "mode": "text",
    "lat": 42.342582,
-   "lng": -71.065403
+   "lng": -71.065403,
+   "tags": [
+    "local",
+    "student"
+   ]
   },
   {
    "name": "LaMontagne Gallery",
@@ -338,7 +367,10 @@
    "page": "https://www.mfinearts.com/exhibitions",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "460 Harrison Ave #C24, Boston, MA 02118",
+   "lat": 42.342582,
+   "lng": -71.065403
   },
   {
    "name": "Gurari Collections",
@@ -367,7 +399,10 @@
    "mode": "text",
    "address": "460C Harrison Ave, Boston, MA 02118",
    "lat": 42.342582,
-   "lng": -71.065403
+   "lng": -71.065403,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Gallery Kayafas",
@@ -420,7 +455,10 @@
    "hood": "Newbury Street",
    "free": true,
    "lat": 42.350725,
-   "lng": -71.078128
+   "lng": -71.078128,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Guild of Boston Artists",
@@ -431,7 +469,10 @@
    "free": true,
    "mode": "text",
    "lat": 42.35068,
-   "lng": -71.078291
+   "lng": -71.078291,
+   "tags": [
+    "local"
+   ]
   },
   {
    "name": "Pucker Gallery",
@@ -453,7 +494,10 @@
    "free": true,
    "mode": "text",
    "lat": 42.350273,
-   "lng": -71.080202
+   "lng": -71.080202,
+   "tags": [
+    "design"
+   ]
   },
   {
    "name": "Galerie d'Orsay",
@@ -505,7 +549,74 @@
    "hood": "Cambridgeport",
    "free": true,
    "lat": 42.358253,
-   "lng": -71.109694
+   "lng": -71.109694,
+   "tags": [
+    "local"
+   ]
+  },
+  {
+   "name": "Fuller Craft Museum",
+   "kind": "museum",
+   "page": "https://fullercraft.org/exhibitions/",
+   "address": "455 Oak St, Brockton, MA 02301",
+   "hood": "Brockton",
+   "tags": [
+    "craft"
+   ],
+   "lat": 42.1017,
+   "lng": -71.045505
+  },
+  {
+   "name": "Danforth Art Museum",
+   "kind": "museum",
+   "page": "https://danforth.framingham.edu/see-art/",
+   "address": "14 Vernon St, Framingham, MA 01701",
+   "hood": "Framingham",
+   "lat": 42.302254,
+   "lng": -71.43555
+  },
+  {
+   "name": "The Umbrella Arts Center",
+   "kind": "gallery",
+   "page": "https://theumbrellaarts.org/exhibitions",
+   "mode": "text",
+   "address": "40 Stow St, Concord, MA 01742",
+   "hood": "Concord",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 42.457983,
+   "lng": -71.352346
+  },
+  {
+   "name": "Zullo Gallery",
+   "kind": "gallery",
+   "page": "https://www.zullogallery.org/",
+   "mode": "text",
+   "address": "456 Main St, Medfield, MA 02052",
+   "hood": "Medfield",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 42.186898,
+   "lng": -71.304635
+  },
+  {
+   "name": "Cambridge Art Association",
+   "kind": "gallery",
+   "page": "https://www.cambridgeart.org/exhibits/",
+   "mode": "text",
+   "strip": "\\s*[–-]\\s*CAA @.*$",
+   "address": "25 Lowell St, Cambridge, MA 02138",
+   "hood": "Harvard Square",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "lat": 42.375961,
+   "lng": -71.133413
   }
  ],
  "shows": [],

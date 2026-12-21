@@ -274,7 +274,8 @@ _TEXT_BAD_RE = re.compile(r"(?i)^(?:opening reception|reception|event details|de
                           r"current exhibitions?|upcoming exhibitions?|launch pad gallery|main gallery|project space|"
                           r"gallery [a-z0-9]|front gallery|back gallery|hours.*|opening.*|artists? talks?.*|back|meet the artist.*|"
                           r"open .*day.*|.*\b(?:am|pm)\b.*|\(.*|curated by.*|"
-                          r".*squarespace.*|(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s*)+.*|the gallery at .*|.* art space)$")
+                          r".*squarespace.*|(?:(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s*)+.*|the gallery at .*|.* art space|"
+                          r".*\bis (?:pleased|proud|delighted|honou?red) to (?:present|announce).*)$")
 
 
 def extract_text(soup, page, today=None, limit=6, title_after=False):
@@ -549,6 +550,7 @@ def refresh(path=SNAPSHOT, venues_path=None, max_age_hours=MAX_AGE_HOURS, now=No
                 fresh[name] = {"shows": prev, "fetched_at": (old.get(name) or {}).get("fetched_at"), "stale": True}
             continue
         fresh[name] = {"shows": shows, "fetched_at": now.isoformat(timespec="seconds")}
+    add_about(fresh, old, fetch, workers=workers)
     snap = {"fetched_at": now.isoformat(timespec="seconds"), "venues": fresh, "errors": errors}
     with open(path, "w", encoding="utf-8") as f:
         json.dump(snap, f, indent=1, ensure_ascii=False)
@@ -556,6 +558,62 @@ def refresh(path=SNAPSHOT, venues_path=None, max_age_hours=MAX_AGE_HOURS, now=No
     print(f"exhibitions: {sum(len(v['shows']) for v in fresh.values())} shows from {len(fresh)} venues "
           f"({len(errors)} unreadable) in {time.monotonic() - started:.0f}s")
     return snap
+
+
+ABOUT_MAX = 320
+ABOUT_BUDGET = 250      # show pages read per refresh; the rest wait for the next one
+_GENERIC_ABOUT_RE = re.compile(r"(?i)^(?:skip to|cookie|we use cookies|this (?:web)?site uses cookies|subscribe|sign up|menu|"
+                               r"javascript|we will process|(?:museum |gallery )?hours|find out more about|"
+                               r"[^.]{0,60}\bis (?:an?|the) (?:\w+ ){0,4}(?:art )?(?:gallery|museum|nonprofit)\b|"
+                               r"[^.]{0,40}\b(?:gallery|museum) (?:is|was) (?:founded|established|committed|dedicated|the nexus))")
+
+
+def about_from_html(html, site_description=""):
+    """A show page's own short description: its og:description or meta description, else its first real paragraph."""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(html, "html.parser")
+    for attrs in ({"property": "og:description"}, {"name": "description"}, {"name": "twitter:description"}):
+        tag = soup.find("meta", attrs=attrs)
+        text = re.sub(r"\s+", " ", (tag.get("content") or "") if tag else "").strip()
+        if len(text) >= 40 and text != site_description and not _GENERIC_ABOUT_RE.match(text):
+            break
+    else:
+        text = ""
+        for p in soup.find_all("p"):
+            t = re.sub(r"\s+", " ", p.get_text(" ", strip=True))
+            if len(t) >= 80 and not _GENERIC_ABOUT_RE.match(t):
+                text = t
+                break
+    if len(text) > ABOUT_MAX:
+        text = text[:ABOUT_MAX].rsplit(" ", 1)[0].rstrip(",;:—-") + "…"
+    return text
+
+
+def add_about(fresh, old, fetch, workers=8, budget=ABOUT_BUDGET):
+    """Give each show a short description from its own page, kept from the last snapshot when the link is the same,
+    so each page is read once. Pages that are the venue's listing itself are skipped."""
+    known = {s["url"]: s.get("about") for entry in (old or {}).values() for s in entry.get("shows", [])
+             if s.get("about") is not None}
+    todo = []
+    for entry in fresh.values():
+        for s in entry["shows"]:
+            if "about" in s:
+                continue
+            if s.get("url") in known:
+                s["about"] = known[s["url"]]
+            else:
+                todo.append(s)
+    todo = [s for s in todo if s.get("url", "").startswith("http")][:budget]
+
+    def one(s):
+        try:
+            return s, about_from_html(fetch(s["url"]))
+        except Exception:  # noqa: BLE001 - a page that can't be read just has no description
+            return s, ""
+
+    with ThreadPoolExecutor(workers) as pool:
+        for s, text in pool.map(one, todo):
+            s["about"] = text
 
 
 def _eastern():
@@ -569,6 +627,53 @@ def _norm(text):
     return re.sub(r"[^a-z0-9]+", " ", t).strip()
 
 
+def _place(show, venue):
+    hay = " ".join([show.get("title") or "", show.get("text") or "", show.get("about") or ""])
+    for place in venue.get("places") or ():
+        if re.search(place["match"], hay, re.I):
+            return place
+    return None
+
+
+# ---------- categories ----------
+
+CATEGORIES = (  # slug, label, words in the title or description (venue "tags" add to these)
+    ("painting", "Painting", r"\bpaint(?:ing|ings|er|ers|ed|s)?\b|\boil on\b|\bcanvas(?:es)?\b|watercolou?r|\bgouache"),
+    ("photo", "Photography", r"photograph|\bphotos?\b|\bcamera\b|daguerreotype|polaroid|\bgelatin silver"),
+    ("sculpture", "Sculpture & installation", r"sculpt|\binstallations?\b(?!\s+views?)|\bbronze\b|\bsite-specific|\bassemblage"),
+    ("drawing", "Drawing, prints & comics", r"\bdrawings?\b|\bdrawn\b|printmak|\bprints\b|etching|lithograph|woodcut|"
+                                           r"works on paper|\bcomics?\b|\billustrat|\bzines?\b|\bcartoon|\bmanga\b"),
+    ("media", "Video, sound & digital", r"\bvideos?\b|moving image|\bdigital\b|new media|\bsound\b|virtual reality|"
+                                        r"\bimmersive\b|projection|animation|\bsoftware\b|\bgenerative\b|\bfilms?\b"),
+    ("design", "Design, fashion & architecture", r"\bdesign(?:s|ed|er|ers)?\b|architect|\bfashion|\bposters?\b|typograph|"
+                                                r"furniture|\bjewel|\bcouture|\bgarments?\b"),
+    ("craft", "Textiles, ceramics & craft", r"textile|\bweav|\bquilt|\bfib(?:er|re)\b|embroider|ceramic|pottery|"
+                                            r"\bclay\b|tapestr|basket|\bglass\b|\bcraft"),
+    ("history", "History & culture", r"\bhistorical\b|\bthe history of\b|\bancient\b|antiquit|\bartifacts?\b|manuscript|"
+                                     r"\b(?:1[0-9]|[1-9])(?:st|nd|rd|th)[- ]centur|\bcenturies\b|\barchives?\b|archival|"
+                                     r"cartograph|\btreasures\b|\bdynasty|\bmedieval|\bheritage\b|\bcolonial\b"),
+    ("outdoor", "Outdoor & public art", r"\boutdoor\b|\bpublic art\b|sculpture park|\bplaza\b"),
+    ("group", "Group shows", r"\bgroup (?:show|exhibition)|\bgroup show|\bcollective\b|\bsurvey of\b|\bwinter group|"
+                             r"\bsummer group|\bbiennial\b|\btriennial\b|\bannual\b|\bopen call\b|\bjuried\b"),
+    ("student", "Student & MFA shows", r"\bB\.?F\.?A\b|\bM\.?F\.?A\b|\bthesis\b|\bstudents?\b|\balumni\b|\bgraduat"),
+    ("local", "Local & emerging artists", r"\blocal artists?\b|\bemerging artists?\b|\bresiden(?:cy|ts)\b|"
+                                          r"\bmembers'? (?:show|exhibition)|\bfirst solo\b|\bdebut solo\b"),
+)
+_CAT_RES = [(slug, re.compile(rx, re.I)) for slug, _, rx in CATEGORIES]
+CATEGORY_LABELS = {slug: label for slug, label, _ in CATEGORIES}
+
+
+def categorize(show, venue):
+    """Category slugs for a show: its venue's "tags" plus any category its title or description names."""
+    hay = " ".join([show.get("title") or "", show.get("text") or "", show.get("about") or ""])
+    cats = [t for t in venue.get("tags") or () if t in CATEGORY_LABELS]
+    cats += [slug for slug, rx in _CAT_RES if slug not in cats and rx.search(hay)]
+    if "student" in cats and "local" not in cats:
+        cats.append("local")
+    order = [slug for slug, _, _ in CATEGORIES]
+    return sorted(cats, key=order.index)
+
+
 def collect(snapshot, venues_data, today):
     """Every show to list: what the pages gave plus the hand-kept ones, each carrying its venue's facts.
     Sorted newest first; one entry per venue and title."""
@@ -577,8 +682,14 @@ def collect(snapshot, venues_data, today):
     for name, entry in (snapshot.get("venues") or {}).items():
         raw.extend(dict(s, venue=name) for s in entry.get("shows", []))
     raw.extend(dict(s) for s in venues_data.get("shows", []))
+    about_n = {}
+    for s in raw:  # a description several of a venue's shows share is the venue's own blurb, not the show's
+        if s.get("about"):
+            about_n[(s["venue"], s["about"])] = about_n.get((s["venue"], s["about"]), 0) + 1
     out, seen = [], set()
     for s in raw:
+        if s.get("about") and (about_n[(s["venue"], s["about"])] > 1 or _GENERIC_ABOUT_RE.match(s["about"])):
+            s["about"] = ""
         v = venues.get(s["venue"])
         if not v or not keep(s, today):
             continue
@@ -590,6 +701,11 @@ def collect(snapshot, venues_data, today):
         s.update(kind=v.get("kind", "gallery"), hood=v.get("hood") or "", free=bool(v.get("free")),
                  venue_url=v.get("site") or v.get("page"), hours=v.get("hours") or "",
                  lat=v.get("lat"), lng=v.get("lng"))
+        place = _place(s, v)
+        if place:  # a venue with several sites (SVA's galleries, Public Art Fund's parks): the one this show names
+            s.update(address=place.get("address") or s.get("address"), lat=place.get("lat"), lng=place.get("lng"),
+                     hood=place.get("hood") or s["hood"], site=place.get("name") or "")
+        s["cats"] = categorize(s, v)
         s.pop("text", None)
         out.append(s)
     out.sort(key=lambda s: (s.get("start") or "0000", s.get("end") or ""), reverse=True)
@@ -707,7 +823,12 @@ def card_html(s, today):
     hours = s.get("hours") or (TYPICAL_GALLERY_HOURS if s["kind"] == "gallery" else "")
     hours_json = json.dumps({str(k): v for k, v in parse_hours(hours).items()}, separators=(",", ":")) if hours else ""
     typical = s["kind"] == "gallery" and not s.get("hours")
-    search = " ".join([s["title"], s["venue"], s.get("hood") or ""]).lower()
+    cats = s.get("cats") or []
+    search = " ".join([s["title"], s["venue"], s.get("site") or "", s.get("hood") or "", s.get("about") or ""]
+                      + [CATEGORY_LABELS[c] for c in cats]).lower()
+    shown_venue = s.get("site") or s["venue"]
+    tags = "".join(f'<span>{escape(CATEGORY_LABELS[c])}</span>' for c in cats[:3])
+    about = f'<p class="ex-about">{escape(s["about"])}</p>' if s.get("about") else ""
     img = (f'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{escape(s["image"])}" alt="" '
            f'onerror="this.parentNode.classList.add(\'ex-noimg\');this.remove()">') if s.get("image") else ""
     noimg = "" if img else " ex-noimg"
@@ -724,15 +845,17 @@ def card_html(s, today):
     return f"""<article class="ex-card" data-kind="{s['kind']}" data-status="{key}" data-hood="{escape(s.get('hood') or '')}" \
 data-free="{1 if s.get('free') else 0}" data-start="{s.get('start') or ''}" data-end="{s.get('end') or ''}" \
 data-ev="{1 if s.get('events') else 0}" data-hours='{hours_json}' data-q="{escape(search)}" \
-data-venue="{escape(s['venue'])}"{f' data-lat="{s["lat"]}" data-lng="{s["lng"]}"' if s.get("lat") else ""}>
+data-cats="{' '.join(cats)}" data-venue="{escape(shown_venue)}"{f' data-lat="{s["lat"]}" data-lng="{s["lng"]}"' if s.get("lat") else ""}>
   <a class="ex-img{noimg}" href="{escape(s['url'])}" target="_blank" rel="noopener" data-initials="{escape(_initials(s['venue']))}" tabindex="-1" aria-hidden="true">{img}</a>
   <div class="ex-body">
     {f'<span class="ex-badge ex-{key}">{escape(badge)}</span>' if badge else ''}
     <h3><a href="{escape(s['url'])}" target="_blank" rel="noopener">{escape(s['title'])}</a></h3>
-    <div class="ex-venue"><a href="{escape(s.get('venue_url') or s['url'])}" target="_blank" rel="noopener">{escape(s['venue'])}</a>{f' <span>· {escape(s["hood"])}</span>' if s.get('hood') else ''}</div>
+    <div class="ex-venue"><a href="{escape(s.get('venue_url') or s['url'])}" target="_blank" rel="noopener">{escape(shown_venue)}</a>{f' <span>· {escape(s["hood"])}</span>' if s.get('hood') else ''}</div>
     <div class="ex-dates">{escape(run_text(s))}</div>
+    {about}
     {hours_line}<div class="ex-open" aria-live="polite"></div>
     {f'<div class="ex-facts">{facts}</div>' if facts else ''}
+    {f'<div class="ex-tags">{tags}</div>' if tags else ''}
     {events}
   </div>
 </article>"""
@@ -793,7 +916,8 @@ def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS):
     for s in shows:
         if not s.get("lat") or s["kind"] != "gallery" or status(s, today)[0] == "soon":
             continue  # museums take an afternoon each: the walks are gallery hops
-        v = by_venue.setdefault(s["venue"], {"venue": s["venue"], "hood": s.get("hood") or "", "kind": s["kind"],
+        name = s.get("site") or s["venue"]
+        v = by_venue.setdefault(name, {"venue": name, "hood": s.get("hood") or "", "kind": s["kind"],
                                              "ll": (s["lat"], s["lng"]), "address": s.get("address") or "Boston, MA",
                                              "hours": s.get("hours") or "", "free": s.get("free"), "shows": []})
         v["shows"].append({"title": s["title"], "url": s["url"], "closing": status(s, today)[0] == "closing"})
@@ -905,6 +1029,10 @@ def body_html(shows, today, place="Boston", more=""):
     venues = {s["venue"] for s in shows}
     hoods = sorted({s["hood"] for s in shows if s.get("hood")})
     hood_opts = "".join(f'<option value="{escape(h)}">{escape(h)}</option>' for h in hoods)
+    on_now = [x for x in shows if status(x, today)[0] != "soon"]
+    cat_n = {slug: sum(1 for x in on_now if slug in (x.get("cats") or ())) for slug, _, _ in CATEGORIES}
+    cat_opts = "".join(f'<option value="{slug}">{escape(label)} ({cat_n[slug]})</option>'
+                       for slug, label, _ in CATEGORIES if cat_n[slug])
     cards = "\n".join(card_html(s, today) for s in shows)
 
     def chip(group, value, label, n=None, active=False):
@@ -929,6 +1057,7 @@ def body_html(shows, today, place="Boston", more=""):
   <div class="ex-row">
     <input type="search" class="ex-q" placeholder="Search shows, artists, venues" aria-label="Search exhibitions">
     <select class="ex-hood" aria-label="Neighborhood"><option value="">All neighborhoods</option>{hood_opts}</select>
+    <select class="ex-cat" aria-label="Kind of art"><option value="">All kinds of art</option>{cat_opts}</select>
     <select class="ex-sort" aria-label="Sort"><option value="new">Newest first</option><option value="closing">Closing soonest</option><option value="az">Venue A–Z</option></select>
   </div>
   <div class="ex-row ex-chips">
@@ -991,6 +1120,11 @@ CSS = """
   .ex-sep { width: 1px; height: 22px; background: var(--border); margin: 0 2px; }
   .ex-count { color: var(--muted); font-size: 13px; margin: 12px 0 8px; }
   .ex-grid[hidden], .ex-map[hidden] { display: none; }
+  .ex-about { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 6px 0 0; display: -webkit-box;
+              -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .ex-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+  .ex-tags span { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(244,114,182,.14); color: #f9a8d4; }
+  [data-theme="light"] .ex-tags span { color: #9d174d; background: rgba(244,114,182,.16); }
   .ex-viewbar, .ex-walks { scroll-margin-top: 140px; }
   .ex-viewbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .ex-views { display: inline-flex; border: 1px solid var(--border, rgba(127,127,127,.3)); border-radius: 999px; overflow: hidden; }
@@ -1073,6 +1207,7 @@ JS = """<script>
   var cards = [].slice.call(document.querySelectorAll('.ex-card'));
   var grid = document.querySelector('.ex-grid');
   var q = document.querySelector('.ex-q'), hood = document.querySelector('.ex-hood'), sort = document.querySelector('.ex-sort');
+  var cat = document.querySelector('.ex-cat');
   var countEl = document.querySelector('.ex-count'), empty = document.querySelector('.ex-empty');
   var state = {when: 'on', kind: '', open: '', free: '', ev: ''};
   function nyNow() {
@@ -1110,6 +1245,7 @@ JS = """<script>
     if (state.free && c.getAttribute('data-free') !== '1') return false;
     if (state.ev && c.getAttribute('data-ev') !== '1') return false;
     if (hood.value && c.getAttribute('data-hood') !== hood.value) return false;
+    if (cat.value && (' ' + c.getAttribute('data-cats') + ' ').indexOf(' ' + cat.value + ' ') < 0) return false;
     var t = q.value.trim().toLowerCase();
     if (t && t.split(/\\s+/).some(function (w) { return c._q.indexOf(w) < 0; })) return false;
     return true;
@@ -1132,7 +1268,7 @@ JS = """<script>
       var p = new URLSearchParams();
       Object.keys(state).forEach(function (k) { if (state[k] && !(k === 'when' && state[k] === 'on')) p.set(k, state[k]); });
       if (document.body.classList.contains('ex-mapview')) p.set('view', 'map');
-      if (hood.value) p.set('hood', hood.value); if (q.value.trim()) p.set('q', q.value.trim()); if (sort.value !== 'new') p.set('sort', sort.value);
+      if (hood.value) p.set('hood', hood.value); if (cat.value) p.set('cat', cat.value); if (q.value.trim()) p.set('q', q.value.trim()); if (sort.value !== 'new') p.set('sort', sort.value);
       history.replaceState(null, '', p.toString() ? '#' + p.toString() : location.pathname);
     }
   }
@@ -1158,13 +1294,13 @@ JS = """<script>
       sync(); apply(); document.querySelector('.ex-bar').scrollIntoView({behavior: 'smooth'});
     });
   });
-  [q, hood, sort].forEach(function (el) { el.addEventListener(el === q ? 'input' : 'change', function () { apply(); }); });
+  [q, hood, cat, sort].forEach(function (el) { el.addEventListener(el === q ? 'input' : 'change', function () { apply(); }); });
   document.querySelector('.ex-reset').addEventListener('click', function () {
-    state = {when: 'on', kind: '', open: '', free: '', ev: ''}; q.value = ''; hood.value = ''; sort.value = 'new'; sync(); apply();
+    state = {when: 'on', kind: '', open: '', free: '', ev: ''}; q.value = ''; hood.value = ''; cat.value = ''; sort.value = 'new'; sync(); apply();
   });
   var h = new URLSearchParams(location.hash.slice(1));
   Object.keys(state).forEach(function (k) { if (h.get(k)) state[k] = h.get(k); });
-  if (h.get('hood')) hood.value = h.get('hood'); if (h.get('q')) q.value = h.get('q'); if (h.get('sort')) sort.value = h.get('sort');
+  if (h.get('hood')) hood.value = h.get('hood'); if (h.get('cat')) cat.value = h.get('cat'); if (h.get('q')) q.value = h.get('q'); if (h.get('sort')) sort.value = h.get('sort');
   sync(); apply(false);
 })();
 </script>

@@ -237,6 +237,48 @@ class WalkTests(unittest.TestCase):
         self.assertIn('data-venue="A"', card)
 
 
+class CategoryPlaceAboutTests(unittest.TestCase):
+    def test_categories_from_words_and_venue_tags(self):
+        v = {"name": "G", "tags": ["photo"]}
+        self.assertEqual(ex.categorize({"title": "Night", "about": "Paintings and works on paper from the 1970s"}, v),
+                         ["painting", "photo", "drawing"])
+        self.assertEqual(ex.categorize({"title": "BFA Thesis Exhibition"}, {"name": "S"}), ["student", "local"])
+        self.assertEqual(ex.categorize({"title": "X", "about": "Installation views and press release"}, {"name": "G"}), [])
+
+    def test_place_picks_the_named_site(self):
+        snap = {"venues": {"SVA": {"shows": [{"title": "a place called", "url": "https://sva.example/a", "start": "2026-12-04",
+                                              "end": "2027-01-05", "text": "a place called SVA Flatiron Gallery"}]}}}
+        venues = {"venues": [{"name": "SVA", "kind": "gallery", "page": "https://sva.example/",
+                              "places": [{"match": "Flatiron Gallery", "name": "SVA Flatiron Gallery", "address": "133 W 21st St",
+                                          "lat": 40.742, "lng": -73.994, "hood": "Chelsea"}]}], "shows": []}
+        s = ex.collect(snap, venues, TODAY)[0]
+        self.assertEqual((s["site"], s["lat"], s["hood"]), ("SVA Flatiron Gallery", 40.742, "Chelsea"))
+        self.assertIn('data-venue="SVA Flatiron Gallery"', ex.card_html(s, TODAY))
+
+    def test_about_from_page_and_venue_blurbs_dropped(self):
+        html = '<html><head><meta property="og:description" content="Twelve new paintings exploring memory and the city at night."></head></html>'
+        self.assertEqual(ex.about_from_html(html), "Twelve new paintings exploring memory and the city at night.")
+        self.assertEqual(ex.about_from_html('<meta name="description" content="This website uses cookies to improve your visit, sorry.">'
+                                            '<p>' + "x " * 10 + '</p>'), "")
+        blurb = "Gallery G is a contemporary art gallery in New York representing forty artists."
+        snap = {"venues": {"G": {"shows": [dict(title=t, url=f"https://g.example/{t}", start="2026-12-01", end="2027-01-30",
+                                                about=blurb) for t in ("A", "B")]}}}
+        shows = ex.collect(snap, {"venues": [{"name": "G", "kind": "gallery", "page": "https://g.example/"}], "shows": []}, TODAY)
+        self.assertEqual([s["about"] for s in shows], ["", ""])
+
+    def test_add_about_reads_each_page_once(self):
+        calls = []
+        def fetch(url):
+            calls.append(url)
+            return '<meta property="og:description" content="A survey of ceramics by twelve artists working in clay.">'
+        old = {"G": {"shows": [{"url": "https://g.example/a", "about": "Kept from last time, a long description."}]}}
+        fresh = {"G": {"shows": [{"url": "https://g.example/a"}, {"url": "https://g.example/b"}]}}
+        ex.add_about(fresh, old, fetch, workers=1)
+        self.assertEqual(calls, ["https://g.example/b"])
+        self.assertEqual(fresh["G"]["shows"][0]["about"], "Kept from last time, a long description.")
+        self.assertIn("ceramics", fresh["G"]["shows"][1]["about"])
+
+
 class VenueFileTests(unittest.TestCase):
     def test_venue_file_is_consistent(self):
         data = ex.load_venues()
@@ -249,6 +291,8 @@ class VenueFileTests(unittest.TestCase):
                 self.assertTrue(ex.parse_hours(v["hours"]), v["name"])
             if v.get("lat"):
                 self.assertTrue(-90 < v["lat"] < 90 and -180 < v["lng"] < 0, v["name"])
+            for t in v.get("tags") or ():
+                self.assertIn(t, ex.CATEGORY_LABELS, v["name"])
         for s in data["shows"]:
             self.assertIn(s["venue"], names)
             self.assertTrue(s.get("end"), s["title"])
