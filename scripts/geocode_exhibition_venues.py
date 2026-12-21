@@ -60,7 +60,11 @@ def main():
     except ImportError:
         hood_at = None
     added = missed = 0
+    spots = []
     for v in data["venues"]:
+        spots.append(v)
+        spots.extend(v.get("places") or ())  # each site of a venue with several (SVA's galleries, Public Art Fund's parks)
+    for v in spots:
         if v.get("lat") or not v.get("address"):
             continue
         got = None
@@ -68,14 +72,14 @@ def main():
             try:
                 got = look(v["address"])
             except (requests.RequestException, ValueError, KeyError) as e:
-                print(f"  {look.__name__} failed for {v['name']}: {e}")
+                print(f"  {look.__name__} failed for {v.get('name')}: {e}")
                 got = None
             if got and _km(got, centre) <= 40:
                 break
             got = None
         if not got:
             missed += 1
-            print(f"miss: {v['name']} ({v['address']})")
+            print(f"miss: {v.get('name')} ({v['address']})")
             continue
         v["lat"], v["lng"] = got
         added += 1

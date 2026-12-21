@@ -5,7 +5,7 @@ import unittest
 import template
 
 FINISHED = ["../", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
-            "../film/", "../markets-festivals/", "../kids-family/", "../summer-camps/", "../college/"]
+            "../film/", "../exhibitions/", "../markets-festivals/", "../kids-family/", "../summer-camps/", "../college/"]
 PARENT_PAGES = ["kids-family", "summer-camps"]
 PAGES = ["highlights", "markets-festivals", "college", "kids-family", "summer-camps", "edm"]
 
