@@ -6,28 +6,36 @@
    "kind": "museum",
    "page": "https://www.mfa.org/exhibitions",
    "address": "465 Huntington Ave, Boston, MA 02115",
-   "hood": "Fenway"
+   "hood": "Fenway",
+   "lat": 42.339057,
+   "lng": -71.092566
   },
   {
    "name": "ICA Boston",
    "kind": "museum",
    "page": "https://www.icaboston.org/exhibitions/",
    "address": "25 Harbor Shore Dr, Boston, MA 02210",
-   "hood": "Seaport"
+   "hood": "Seaport",
+   "lat": 42.352801,
+   "lng": -71.043792
   },
   {
    "name": "Isabella Stewart Gardner Museum",
    "kind": "museum",
    "page": "https://www.gardnermuseum.org/experience/exhibitions",
    "address": "25 Evans Way, Boston, MA 02115",
-   "hood": "Fenway"
+   "hood": "Fenway",
+   "lat": 42.337756,
+   "lng": -71.098755
   },
   {
    "name": "Harvard Art Museums",
    "kind": "museum",
    "page": "https://harvardartmuseums.org/visit/exhibitions",
    "address": "32 Quincy St, Cambridge, MA 02138",
-   "hood": "Harvard Square"
+   "hood": "Harvard Square",
+   "lat": 42.374262,
+   "lng": -71.114551
   },
   {
    "name": "MIT List Visual Arts Center",
@@ -35,7 +43,9 @@
    "page": "https://listart.mit.edu/exhibitions",
    "address": "20 Ames St, Cambridge, MA 02142",
    "hood": "Kendall Square",
-   "free": true
+   "free": true,
+   "lat": 42.360791,
+   "lng": -71.088064
   },
   {
    "name": "MassArt Art Museum",
@@ -43,13 +53,19 @@
    "page": "https://maam.massart.edu/exhibitions",
    "address": "621 Huntington Ave, Boston, MA 02115",
    "hood": "Fenway",
-   "free": true
+   "free": true,
+   "lat": 42.336019,
+   "lng": -71.100277
   },
   {
    "name": "Tufts University Art Galleries",
    "kind": "museum",
    "page": "https://artgalleries.tufts.edu/exhibitions",
-   "free": true
+   "free": true,
+   "address": "40 Talbot Ave, Medford, MA 02155",
+   "hood": "Medford",
+   "lat": 42.405164,
+   "lng": -71.120327
   },
   {
    "name": "Boston University Art Galleries",
@@ -58,7 +74,9 @@
    "address": "808 Commonwealth Ave, Boston, MA 02215",
    "hood": "Allston",
    "free": true,
-   "link": "^/cfa/featured-work/[^/]+/?$"
+   "link": "^/cfa/featured-work/[^/]+/?$",
+   "lat": 42.35047,
+   "lng": -71.111624
   },
   {
    "name": "Northeastern Gallery 360",
@@ -68,7 +86,9 @@
    "hood": "Fenway",
    "free": true,
    "link": "^/featured-work/[^/]+/?$",
-   "strip": ":?\\s*(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day$"
+   "strip": ":?\\s*(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day$",
+   "lat": 42.339852,
+   "lng": -71.089722
   },
   {
    "name": "Carpenter Center for the Visual Arts",
@@ -77,7 +97,9 @@
    "address": "24 Quincy St, Cambridge, MA 02138",
    "hood": "Harvard Square",
    "free": true,
-   "strip": "\\s+will be$"
+   "strip": "\\s+will be$",
+   "lat": 42.373753,
+   "lng": -71.114682
   },
   {
    "name": "Harvard Graduate School of Design",
@@ -85,7 +107,9 @@
    "page": "https://www.gsd.harvard.edu/exhibitions/",
    "address": "48 Quincy St, Cambridge, MA 02138",
    "hood": "Harvard Square",
-   "free": true
+   "free": true,
+   "lat": 42.376344,
+   "lng": -71.114103
   },
   {
    "name": "Harvard Library",
@@ -95,7 +119,9 @@
    "hood": "Harvard Square",
    "free": true,
    "link": "/exhibits/[^/?#]*[a-z0-9]/?$",
-   "skip": "\\bVirtual:"
+   "skip": "\\bVirtual:",
+   "lat": 42.37409,
+   "lng": -71.116716
   },
   {
    "name": "McMullen Museum of Art",
@@ -104,7 +130,9 @@
    "address": "2101 Commonwealth Ave, Brighton, MA 02135",
    "hood": "Brighton",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.340745,
+   "lng": -71.16262
   },
   {
    "name": "Rose Art Museum",
@@ -112,14 +140,18 @@
    "page": "https://www.brandeis.edu/rose/exhibitions/",
    "address": "415 South St, Waltham, MA 02453",
    "hood": "Waltham",
-   "free": true
+   "free": true,
+   "lat": 42.366058,
+   "lng": -71.254868
   },
   {
    "name": "Peabody Essex Museum",
    "kind": "museum",
    "page": "https://www.pem.org/exhibitions",
    "address": "161 Essex St, Salem, MA 01970",
-   "hood": "Salem"
+   "hood": "Salem",
+   "lat": 42.521716,
+   "lng": -70.892821
   },
   {
    "name": "Somerville Museum",
@@ -127,7 +159,9 @@
    "page": "https://somervillemuseum.org/exhibitions",
    "address": "1 Westwood Rd, Somerville, MA 02143",
    "hood": "Somerville",
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.386837,
+   "lng": -71.104632
   },
   {
    "name": "Fort Point Arts Community",
@@ -136,7 +170,10 @@
    "hood": "Fort Point",
    "free": true,
    "mode": "text",
-   "strip": "\\s*FPAC Art Space.*$"
+   "strip": "\\s*FPAC Art Space.*$",
+   "address": "70A Sleeper St, Boston, MA 02210",
+   "lat": 42.353259,
+   "lng": -71.04836
   },
   {
    "name": "Piano Craft Gallery",
@@ -145,7 +182,9 @@
    "address": "793 Tremont St, Boston, MA 02118",
    "hood": "South End",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.338497,
+   "lng": -71.081979
   },
   {
    "name": "Kingston Gallery",
@@ -155,7 +194,9 @@
    "hood": "SoWa",
    "free": true,
    "mode": "text",
-   "title_after": true
+   "title_after": true,
+   "lat": 42.342839,
+   "lng": -71.065081
   },
   {
    "name": "Galatea Fine Art",
@@ -165,7 +206,9 @@
    "hood": "SoWa",
    "free": true,
    "mode": "text",
-   "title_after": true
+   "title_after": true,
+   "lat": 42.342582,
+   "lng": -71.065403
   },
   {
    "name": "Bromfield Gallery",
@@ -175,7 +218,9 @@
    "hood": "SoWa",
    "free": true,
    "mode": "text",
-   "title_after": true
+   "title_after": true,
+   "lat": 42.342839,
+   "lng": -71.065081
   },
   {
    "name": "Boston Sculptors Gallery",
@@ -185,7 +230,9 @@
    "hood": "SoWa",
    "free": true,
    "mode": "text",
-   "title_after": true
+   "title_after": true,
+   "lat": 42.342236,
+   "lng": -71.06582
   },
   {
    "name": "Alpha Gallery",
@@ -193,7 +240,10 @@
    "page": "https://www.alphagallery.com/",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "450 Harrison Ave #55, Boston, MA 02118",
+   "lat": 42.342839,
+   "lng": -71.065081
   },
   {
    "name": "Chase Young Gallery",
@@ -202,7 +252,9 @@
    "address": "450 Harrison Ave, Boston, MA 02118",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.342839,
+   "lng": -71.065081
   },
   {
    "name": "MassArt x SoWa",
@@ -211,7 +263,9 @@
    "address": "460 Harrison Ave, Boston, MA 02118",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.342582,
+   "lng": -71.065403
   },
   {
    "name": "LaMontagne Gallery",
@@ -219,7 +273,10 @@
    "page": "https://www.lamontagnegallery.com/",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "460 Harrison Ave, Boston, MA 02118",
+   "lat": 42.342582,
+   "lng": -71.065403
   },
   {
    "name": "Anderson Yezerski Gallery",
@@ -228,7 +285,9 @@
    "address": "460 Harrison Ave, Boston, MA 02118",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.342582,
+   "lng": -71.065403
   },
   {
    "name": "LaiSun Keane",
@@ -237,7 +296,9 @@
    "address": "460 Harrison Ave, Boston, MA 02118",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.342582,
+   "lng": -71.065403
   },
   {
    "name": "Lanoue Gallery",
@@ -245,7 +306,9 @@
    "page": "https://www.lanouefineart.com/exhibitions",
    "address": "450 Harrison Ave, Boston, MA 02118",
    "hood": "SoWa",
-   "free": true
+   "free": true,
+   "lat": 42.342839,
+   "lng": -71.065081
   },
   {
    "name": "Claire Carino Contemporary",
@@ -253,7 +316,10 @@
    "page": "https://www.clairecarino.com/exhibitions",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "450 Harrison Ave Suite 29, Boston, MA 02118",
+   "lat": 42.342839,
+   "lng": -71.065081
   },
   {
    "name": "Abakus Projects",
@@ -261,7 +327,10 @@
    "page": "https://www.abakusprojects.com/exhibitions",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "450 Harrison Ave #309A, Boston, MA 02118",
+   "lat": 42.342839,
+   "lng": -71.065081
   },
   {
    "name": "M Fine Arts Galerie",
@@ -277,7 +346,10 @@
    "page": "https://www.gurari.com/future-exhibitions",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "460B Harrison Ave, Boston, MA 02118",
+   "lat": 42.342582,
+   "lng": -71.065403
   },
   {
    "name": "Ellen Miller Gallery",
@@ -292,7 +364,10 @@
    "page": "https://newenglandartcenter.com/",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "460C Harrison Ave, Boston, MA 02118",
+   "lat": 42.342582,
+   "lng": -71.065403
   },
   {
    "name": "Gallery Kayafas",
@@ -301,7 +376,9 @@
    "address": "450 Harrison Ave, Boston, MA 02118",
    "hood": "SoWa",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.342839,
+   "lng": -71.065081
   },
   {
    "name": "Gallery NAGA",
@@ -310,7 +387,9 @@
    "address": "67 Newbury St, Boston, MA 02116",
    "hood": "Newbury Street",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.351952,
+   "lng": -71.074037
   },
   {
    "name": "Vose Galleries",
@@ -319,7 +398,9 @@
    "address": "238 Newbury St, Boston, MA 02116",
    "hood": "Newbury Street",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.349673,
+   "lng": -71.081984
   },
   {
    "name": "Krakow Witkin Gallery",
@@ -327,7 +408,9 @@
    "page": "https://www.krakowwitkingallery.com/exhibitions",
    "address": "10 Newbury St, Boston, MA 02116",
    "hood": "Newbury Street",
-   "free": true
+   "free": true,
+   "lat": 42.352506,
+   "lng": -71.071483
   },
   {
    "name": "Copley Society of Art",
@@ -335,7 +418,9 @@
    "page": "https://www.copleysociety.org/exhibitions",
    "address": "158 Newbury St, Boston, MA 02116",
    "hood": "Newbury Street",
-   "free": true
+   "free": true,
+   "lat": 42.350725,
+   "lng": -71.078128
   },
   {
    "name": "Guild of Boston Artists",
@@ -344,7 +429,9 @@
    "address": "162 Newbury St, Boston, MA 02116",
    "hood": "Newbury Street",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.35068,
+   "lng": -71.078291
   },
   {
    "name": "Pucker Gallery",
@@ -352,7 +439,10 @@
    "page": "https://www.puckergallery.com/exhibitions",
    "hood": "Newbury Street",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "240 Newbury St, 3rd floor, Boston, MA 02116",
+   "lat": 42.349644,
+   "lng": -71.082094
   },
   {
    "name": "International Poster Gallery",
@@ -361,7 +451,9 @@
    "address": "205 Newbury St, Boston, MA 02116",
    "hood": "Newbury Street",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.350273,
+   "lng": -71.080202
   },
   {
    "name": "Galerie d'Orsay",
@@ -370,7 +462,9 @@
    "address": "33 Newbury St, Boston, MA 02116",
    "hood": "Newbury Street",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "lat": 42.352349,
+   "lng": -71.072551
   },
   {
    "name": "Arden Gallery",
@@ -378,20 +472,30 @@
    "page": "https://www.ardengallery.com/upcoming-exhibitions",
    "hood": "Newbury Street",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "129 Newbury St, Boston, MA 02116",
+   "lat": 42.351206,
+   "lng": -71.07681
   },
   {
    "name": "Praise Shadows Art Gallery",
    "kind": "gallery",
    "page": "https://www.praiseshadows.com/exhibitions",
-   "hood": "Brookline",
-   "free": true
+   "hood": "Downtown",
+   "free": true,
+   "address": "129 Kingston St, Boston, MA 02111",
+   "lat": 42.352185,
+   "lng": -71.059403
   },
   {
    "name": "Beth Urdang Gallery",
    "kind": "gallery",
    "page": "https://www.bethurdanggallery.com/",
-   "free": true
+   "free": true,
+   "address": "16 Grove St, Wellesley, MA 02482",
+   "hood": "Wellesley",
+   "lat": 42.296045,
+   "lng": -71.292538
   },
   {
    "name": "Gallery 263",
@@ -399,7 +503,9 @@
    "page": "https://gallery263.org/exhibitions",
    "address": "263 Pearl St, Cambridge, MA 02139",
    "hood": "Cambridgeport",
-   "free": true
+   "free": true,
+   "lat": 42.358253,
+   "lng": -71.109694
   }
  ],
  "shows": [],

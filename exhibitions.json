@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-20T23:42:44+00:00",
+ "fetched_at": "2026-12-21T00:25:11+00:00",
  "venues": {
   "Museum of Fine Arts, Boston": {
    "shows": [
@@ -85,7 +85,7 @@
      "address": "465 Huntington Ave, Boston, MA 02115"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "ICA Boston": {
    "shows": [
@@ -162,7 +162,7 @@
      "address": "25 Harbor Shore Dr, Boston, MA 02210"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Isabella Stewart Gardner Museum": {
    "shows": [
@@ -194,7 +194,7 @@
      "address": "25 Evans Way, Boston, MA 02115"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Harvard Art Museums": {
    "shows": [
@@ -253,7 +253,7 @@
      "address": "32 Quincy St, Cambridge, MA 02138"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "MIT List Visual Arts Center": {
    "shows": [
@@ -285,7 +285,7 @@
      "address": "20 Ames St, Cambridge, MA 02142"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "MassArt Art Museum": {
    "shows": [
@@ -299,7 +299,7 @@
      "address": "621 Huntington Ave, Boston, MA 02115"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Tufts University Art Galleries": {
    "shows": [
@@ -310,7 +310,7 @@
      "end": "2027-07-01",
      "image": "https://d1djpsj9eoa7wx.cloudfront.net/api/file/fPhgAVhNQOeAsDluHOst/convert?w=540&compress=true&fit=max",
      "text": "Tisch Library |  Medford (Re)presenting the Past Aug 15, 2026 – Jul 1, 2027",
-     "address": null
+     "address": "40 Talbot Ave, Medford, MA 02155"
     },
     {
      "title": "Beneath a Heavy Sky",
@@ -319,7 +319,7 @@
      "end": "2027-04-18",
      "image": "https://d1djpsj9eoa7wx.cloudfront.net/api/file/BCppt3vSRby6rmLwgYv5/convert?w=540&compress=true&fit=max",
      "text": "Aidekman Arts Center / Medford Beneath a Heavy Sky Jan 20 – Apr 18, 2027",
-     "address": null
+     "address": "40 Talbot Ave, Medford, MA 02155"
     },
     {
      "title": "SMFA at 150: Proof of Context in the 21st Century",
@@ -328,7 +328,7 @@
      "end": "2027-04-18",
      "image": "https://d1djpsj9eoa7wx.cloudfront.net/api/file/GpU3kLaOTO6nUNpIBcvt/convert?w=540&compress=true&fit=max",
      "text": "SMFA at Tufts, 230 Fenway, Boston SMFA at 150: Proof of Context in the 21st Century Jan 28 – Apr 18, 2027",
-     "address": null
+     "address": "40 Talbot Ave, Medford, MA 02155"
     },
     {
      "title": "Magical Thinking, of Systems and Beliefs",
@@ -337,7 +337,7 @@
      "end": "2027-04-19",
      "image": null,
      "text": "SMFA at Tufts, 230 Fenway, Boston Magical Thinking, of Systems and Beliefs Jan 29 – Apr 19",
-     "address": null
+     "address": "40 Talbot Ave, Medford, MA 02155"
     },
     {
      "title": "Reframing Campus Ecologies",
@@ -346,7 +346,7 @@
      "end": "2027-05-17",
      "image": null,
      "text": "Slater Concourse | Aidekman Arts Center, Medford Reframing Campus Ecologies Jan 29 – May 17",
-     "address": null
+     "address": "40 Talbot Ave, Medford, MA 02155"
     },
     {
      "title": "Michelle Lopez: Shadow of a Doubt",
@@ -355,10 +355,10 @@
      "end": "2027-04-19",
      "image": null,
      "text": "Aidekman Arts Center / Medford Michelle Lopez: Shadow of a Doubt Jan 15 – Apr 19",
-     "address": null
+     "address": "40 Talbot Ave, Medford, MA 02155"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Boston University Art Galleries": {
    "shows": [
@@ -381,7 +381,7 @@
      "address": "808 Commonwealth Ave, Boston, MA 02215"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Northeastern Gallery 360": {
    "shows": [
@@ -395,7 +395,7 @@
      "address": "360 Huntington Ave, Boston, MA 02115"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Carpenter Center for the Visual Arts": {
    "shows": [
@@ -418,7 +418,7 @@
      "address": "24 Quincy St, Cambridge, MA 02138"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Harvard Graduate School of Design": {
    "shows": [
@@ -468,7 +468,7 @@
      "address": "48 Quincy St, Cambridge, MA 02138"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Harvard Library": {
    "shows": [
@@ -572,7 +572,7 @@
      "address": "Harvard Yard, Cambridge, MA 02138"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "McMullen Museum of Art": {
    "shows": [
@@ -586,7 +586,7 @@
      "address": "2101 Commonwealth Ave, Brighton, MA 02135"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Rose Art Museum": {
    "shows": [
@@ -627,7 +627,7 @@
      "address": "415 South St, Waltham, MA 02453"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Peabody Essex Museum": {
    "shows": [
@@ -677,7 +677,7 @@
      "address": "161 Essex St, Salem, MA 01970"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Somerville Museum": {
    "shows": [
@@ -691,7 +691,7 @@
      "address": "1 Westwood Rd, Somerville, MA 02143"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Fort Point Arts Community": {
    "shows": [
@@ -702,7 +702,7 @@
      "end": "2027-03-05",
      "image": null,
      "text": "The Texture Of FPAC Art Space 70A Sleeper Street, Boston, MA 02210 Exhibition Dates: January 7 – March 5, 2027 Reception: Thursday, February 11, 2026 |",
-     "address": null
+     "address": "70A Sleeper St, Boston, MA 02210"
     },
     {
      "title": "The Texture Of",
@@ -711,10 +711,10 @@
      "end": "2027-03-05",
      "image": null,
      "text": "January 7 – March 5, 2027",
-     "address": null
+     "address": "70A Sleeper St, Boston, MA 02210"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Piano Craft Gallery": {
    "shows": [
@@ -728,7 +728,7 @@
      "address": "793 Tremont St, Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Kingston Gallery": {
    "shows": [
@@ -742,7 +742,7 @@
      "address": "450 Harrison Ave, Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Galatea Fine Art": {
    "shows": [
@@ -756,7 +756,7 @@
      "address": "460 Harrison Ave, Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Bromfield Gallery": {
    "shows": [
@@ -770,7 +770,7 @@
      "address": "450 Harrison Ave, Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Boston Sculptors Gallery": {
    "shows": [
@@ -802,7 +802,7 @@
      "address": "486 Harrison Ave, Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Alpha Gallery": {
    "shows": [
@@ -813,10 +813,10 @@
      "end": "2026-12-30",
      "image": null,
      "text": "december 4 - 30",
-     "address": null
+     "address": "450 Harrison Ave #55, Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Chase Young Gallery": {
    "shows": [
@@ -830,7 +830,7 @@
      "address": "450 Harrison Ave, Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "MassArt x SoWa": {
    "shows": [
@@ -844,19 +844,19 @@
      "address": "460 Harrison Ave, Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "LaMontagne Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Anderson Yezerski Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "LaiSun Keane": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Lanoue Gallery": {
    "shows": [
@@ -888,35 +888,35 @@
      "address": "450 Harrison Ave, Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Claire Carino Contemporary": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Abakus Projects": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "M Fine Arts Galerie": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Gurari Collections": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Ellen Miller Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "New England Art Center": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Gallery Kayafas": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Gallery NAGA": {
    "shows": [
@@ -957,7 +957,7 @@
      "address": "67 Newbury St, Boston, MA 02116"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Vose Galleries": {
    "shows": [
@@ -971,7 +971,7 @@
      "address": "238 Newbury St, Boston, MA 02116"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Krakow Witkin Gallery": {
    "shows": [
@@ -1003,7 +1003,7 @@
      "address": "10 Newbury St, Boston, MA 02116"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Copley Society of Art": {
    "shows": [
@@ -1017,11 +1017,11 @@
      "address": "158 Newbury St, Boston, MA 02116"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Guild of Boston Artists": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Pucker Gallery": {
    "shows": [
@@ -1032,7 +1032,7 @@
      "end": "2027-01-03",
      "image": null,
      "text": "31 October 2026 through 03 January 2027",
-     "address": null
+     "address": "240 Newbury St, 3rd floor, Boston, MA 02116"
     },
     {
      "title": "Young-Jae Lee",
@@ -1041,22 +1041,22 @@
      "end": "2027-01-03",
      "image": null,
      "text": "31 October 2026 through 03 January 2027",
-     "address": null
+     "address": "240 Newbury St, 3rd floor, Boston, MA 02116"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "International Poster Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Galerie d'Orsay": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Arden Gallery": {
    "shows": [],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Praise Shadows Art Gallery": {
    "shows": [
@@ -1067,10 +1067,10 @@
      "end": "2027-02-13",
      "image": "https://static-assets.artlogic.net/w_1200,c_limit,f_auto,fl_lossy,q_auto/ws-artlogicwebsite0738/usr/images/exhibitions/main_image_override/63/cp001-image.jpg",
      "text": "But the tree is a sister to me Group Exhibition 8 Jan - 13 Feb 2027 Curated by Emily Llovet Nootbaar Artists: Steven Baldino, Miguel Caba, Suzi Grossman, Rania Abdalla Kadafour, Jayna Mikolaitis, Caitlin Perrigo, Yolanda He Yang, & MiJung Yun Opening Reception: January 8 from 6-8pm Praise Shadows is pleased to announce But the tree is a sister to me , a group exhibition organized... Read more",
-     "address": null
+     "address": "129 Kingston St, Boston, MA 02111"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Beth Urdang Gallery": {
    "shows": [
@@ -1081,10 +1081,10 @@
      "end": "2027-02-06",
      "image": null,
      "text": "Small Works, BIG Presence A Holiday Show with Presents December 11 - February 6, 2027 Beth Urdang Gallery    15 Central Street, Wellesley HOLIDAY HOURS:      Closed Dec. 25, Jan. 1, By Appt. Jan. 7 - 15",
-     "address": null
+     "address": "15 Central Street, Wellesley, MA 02482"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   },
   "Gallery 263": {
    "shows": [
@@ -1098,7 +1098,7 @@
      "address": "263 Pearl St, Cambridge, MA 02139"
     }
    ],
-   "fetched_at": "2026-12-20T23:42:44+00:00"
+   "fetched_at": "2026-12-21T00:25:11+00:00"
   }
  },
  "errors": {}
