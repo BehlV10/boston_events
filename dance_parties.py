@@ -26,7 +26,7 @@ _SOUND_RES = tuple((k, re.compile(rx, re.I)) for k, rx in (
     ("pop", r"\b(?:pop|hyperpop|top 40|k-?pop|taylor|gaga|charli|brat|girly|emo night|shrek|broadway rave)\b"),
 ))
 # Rooms that run DJ nights late whatever the feed calls them (Ticketmaster files ZuZu's under rock)
-_DJ_ROOMS = re.compile(r"(?i)\b(?:zuzu|corner/bakery|corner bar @ middle east|bsmnt|bijou|spy bar|the grand\b|scorpion (?:bar|boston)|m[eé]moire|venu nightclub|"
+_DJ_ROOMS = re.compile(r"(?i)\b(?:zuzu|corner/bakery|corner bar @ middle east|bsmnt|bijou|spy bar|the grand\b|big night live|scorpion (?:bar|boston)|m[eé]moire|venu nightclub|"
                        r"icon nightclub|mixx 360|descent|caveau|legacy boston|play boston|middlesex lounge|manray)\b")
 _PARTY_WORDS = re.compile(r"(?i)\b(?:dance party|dj(?:s| set| night)?|night ?club|party|perreo|rumba|fiesta|rave|soir[eé]e|(?:konpa|kizomba|bachata|salsa|merengue|latin|reggaeton|afrobeats?|"
                           r"balkan|goth|industrial|disco|techno|house|soca|dancehall|r&b|rnb|throwback|80'?s|90'?s|2000'?s) (?:night|nights|party|social|vs\.?|edition|remix|saturdays?|fridays?))\b")
