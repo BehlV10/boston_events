@@ -24,6 +24,7 @@ Used by .github/workflows/scrape.yml and ~/sites-ops/daily.sh right after the rs
     python3 scripts/prepare_deploy.py <deploy-dir>
 """
 import fnmatch
+import hashlib
 import html
 import json
 import os
@@ -149,12 +150,15 @@ def plant(root, canaries=None):
     return total
 
 
-TALLY_TAG = '<script defer src="/tally.js"></script>'
+TALLY_SRC = '<script defer src="/tally.js?v='
 
 
 def add_tally(root):
     """Load tally.js (the anonymous click totals, see /privacy/) on every full page. Done here, not in each
-    page's template, so only the published site counts: test builds and backup copies don't."""
+    page's template, so only the published site counts: test builds and backup copies don't. The address carries a
+    version, since browsers keep a script for hours and would go on running the old one after a change."""
+    with open(os.path.join(root, "tally.js"), "rb") as f:
+        tag = TALLY_SRC + hashlib.sha256(f.read()).hexdigest()[:10] + '"></script>'
     n = 0
     for folder, _dirs, names in os.walk(root):
         for name in names:
@@ -164,10 +168,10 @@ def add_tally(root):
             with open(path, encoding="utf-8", newline="") as f:
                 text = f.read()
             i = text.rfind("</body>")
-            if i < 0 or TALLY_TAG in text:   # day fragments have no </body>
+            if i < 0 or TALLY_SRC in text:   # day fragments have no </body>
                 continue
             with open(path, "w", encoding="utf-8", newline="") as f:
-                f.write(text[:i] + TALLY_TAG + "\n" + text[i:])
+                f.write(text[:i] + tag + "\n" + text[i:])
             n += 1
     return n
 
