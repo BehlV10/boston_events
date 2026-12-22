@@ -282,6 +282,15 @@ def export_html(path="index.html", force=False, source_json="events.json"):
     if not luckyseat:
         luckyseat = fetch_luckyseat_boston()
 
+    # /redesign/, the trial layouts visitors are asked about (redesign.py): built alongside, only with the real site
+    trial = None
+    if os.path.basename(path) == "index.html" and os.path.exists(source_json):
+        try:
+            import redesign
+            trial = redesign.start(os.path.dirname(os.path.abspath(path)), os.path.abspath(source_json))
+        except Exception as e:  # noqa: BLE001 - the home page goes out whatever happens to the trial
+            print(f"Warning: /redesign/ was not started: {e}")
+
     html = _with_affiliate_links(render_page(venues, weather=weather, luckyseat_shows=luckyseat))
     with open(path, "w", encoding="utf-8") as f:
         f.write(html)
@@ -478,6 +487,8 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             print(f"Warning: failed to write API data files: {e}")
     except Exception as e:
         print(f"Warning: failed to export directory hubs: {e}")
+    if trial:
+        redesign.finish(trial, os.path.dirname(os.path.abspath(path)), html)
 
 
 def write_sitemap(path, site_url=None, extra_paths=()):
