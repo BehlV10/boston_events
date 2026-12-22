@@ -245,9 +245,10 @@ def _host(url):
     return (urlparse(url).hostname or "").lower().removeprefix("www.")
 
 
-def extract(soup, page, link_re=None, today=None, offsite=False):
+def extract(soup, page, link_re=None, today=None, offsite=False, undated=None):
     """Exhibition cards on a listing page: [{title, url, start, end, image}]. Each link climbs to the
-    smallest box around it that has dates and holds no other exhibition's link."""
+    smallest box around it that has dates and holds no other exhibition's link. undated: a regex for how the
+    page marks a show that is up without giving its dates ("Now on view"); such a show carries on_view."""
     today = today or date.today()
     for bad in soup(["script", "style", "nav", "footer", "noscript"]):
         bad.decompose()
@@ -272,7 +273,7 @@ def extract(soup, page, link_re=None, today=None, offsite=False):
                 break
             candidate = box.get_text(" ", strip=True)
             start, end = parse_run(candidate, today)
-            if start or end:
+            if start or end or (undated and re.search(undated, candidate, re.I)):
                 text = candidate
                 break
             box = box.parent
@@ -289,7 +290,8 @@ def extract(soup, page, link_re=None, today=None, offsite=False):
             continue
         seen.add(link)
         out.append({"title": title[:200], "url": link, "start": start.isoformat() if start else None,
-                    "end": end.isoformat() if end else None, "image": _image(box, page), "text": text[:400]})
+                    "end": end.isoformat() if end else None, "image": _image(box, page), "text": text[:400],
+                    **({} if start or end else {"on_view": True})})
     return out
 
 
@@ -461,7 +463,7 @@ def keep(show, today):
     if start and start > today + timedelta(days=OPENING_SOON_DAYS):
         return False
     if not end and not start:
-        return False
+        return bool(show.get("on_view"))  # no dates, but its gallery's page says it is up
     if start and end and (end - start).days > MAX_RUN_DAYS:
         return False
     if not end and start and start < today - timedelta(days=365):
@@ -631,7 +633,8 @@ def scrape_venue(venue, today, fetch=_fetch_html):
             got = extract_text(soup, page, today, limit=30 if venue.get("only") else 6,
                                title_after=venue.get("title_after", False), artist_line=venue.get("artist_line", False))
         else:
-            got = extract(soup, page, venue.get("link"), today, offsite=venue.get("offsite", False))
+            got = extract(soup, page, venue.get("link"), today, offsite=venue.get("offsite", False),
+                          undated=venue.get("undated"))
         for s in got:
             if s["title"].lower() not in {x["title"].lower() for x in found}:
                 found.append(s)
@@ -710,6 +713,8 @@ def refresh(path=SNAPSHOT, venues_path=None, max_age_hours=MAX_AGE_HOURS, now=No
     fresh, errors = {}, {}
     for name, shows, err in results:
         prev = [s for s in (old.get(name) or {}).get("shows", []) if keep(s, today)]
+        if not err:  # an undated show is up only while its page says so
+            prev = [s for s in prev if not s.get("on_view")]
         if err or (not shows and prev):
             if err:
                 errors[name] = err
@@ -1112,7 +1117,7 @@ def run_text(s):
         return f"{_fmt_day(start)} – {end_txt}"
     if end_txt:
         return f"Through {end_txt}"
-    return f"Opens {_fmt_day(start)}" if start else ""
+    return f"Opens {_fmt_day(start)}" if start else "On view now" if s.get("on_view") else ""
 
 
 def status(s, today):

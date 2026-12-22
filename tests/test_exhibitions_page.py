@@ -525,6 +525,38 @@ class VenueFileTests(unittest.TestCase):
             self.assertTrue(s.get("end"), s["title"])
 
 
+class UndatedShows(unittest.TestCase):
+    """A gallery that says a show is up without giving its dates."""
+    T = date(2026, 12, 21)
+    VENUE = {"name": "Gallery", "page": "https://g.test/events", "link": "/events/[a-z]", "only": "Boston",
+             "undated": "now on view", "recase": True, "address": "1 Main St, Boston, MA 02116"}
+    HTML = ('<div><a href="/events/subject-matter"><span>Now</span> <span>on view</span><p>Boston</p><h3>SUBJECT MATTER</h3></a></div>'
+            '<div><a href="/events/arcadia"><p>Boston</p><h3>Arcadia opens</h3></a></div>')
+
+    def test_listed_only_when_the_page_says_it_is_up(self):
+        got = ex.scrape_venue(self.VENUE, self.T, fetch=lambda url: self.HTML)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got], [("Subject Matter", None, None)])
+        self.assertEqual(ex.run_text(got[0]), "On view now")
+        self.assertEqual(ex.scrape_venue({**self.VENUE, "undated": None}, self.T, fetch=lambda url: self.HTML), [])
+
+    def test_gone_once_the_page_drops_it(self):
+        import json, os, tempfile
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 21, 17, tzinfo=timezone.utc)
+        with tempfile.TemporaryDirectory() as d:
+            snap, venues = os.path.join(d, "s.json"), os.path.join(d, "v.json")
+            with open(venues, "w") as f:
+                json.dump({"venues": [self.VENUE]}, f)
+            def shows(fetch):
+                got = ex.refresh(snap, venues, max_age_hours=0, now=now, fetch=fetch)
+                return [s["title"] for s in (got["venues"].get("Gallery") or {}).get("shows", [])]
+            def down(url):
+                raise OSError("down")
+            self.assertEqual(shows(lambda url: self.HTML), ["Subject Matter"])
+            self.assertEqual(shows(down), ["Subject Matter"])  # unreadable for a day: keep the last good list
+            self.assertEqual(shows(lambda url: "<p>Nothing on</p>"), [])
+
+
 class MultiCityGalleries(unittest.TestCase):
     """Galleries with branches in several cities: only the shows in this one are kept."""
     T = date(2026, 12, 21)
