@@ -485,12 +485,25 @@ def is_service_ad(name, venue=None):
     return bool(venue and _SERVICE_AD_VENUE_RE.search(venue))
 
 
+# Links that point at a page that has moved, each checked in a browser on 2026-12-21.
+_MOVED_PAGES = [(re.compile(p, re.I), good) for p, good in (
+    (r"^(https://www\.allshewrotebooks\.com)/event-details/", r"\1/events-1/"),
+    (r"^https://photowalks\.com/boston-pho$", "https://photowalks.com/boston-photo-walking-tours/beacon-hill/"),
+    (r"^(https://www\.emeraldnecklace\.org/calendar)/tour-of-charlesgate-260924$", r"\1"),
+    (r"^(https://www\.tildecambridge\.com/)events$", r"\1"),
+    (r"^(https://www\.remnantsomerville\.com/)live-shows-at-satellite$", r"\1calendar-events-music"),
+    (r"^(https://www\.mollysbookstore\.com/)allston$", r"\1"),
+)]
+
+
 def sanitize_event_url(url, fallback=None):
     """Return a usable absolute event URL, or `fallback` when the scraped link is broken:
     Cloudflare email-obfuscation paths, relative paths, or known-dead domains."""
     if not url:
         return fallback
     u = url.strip()
+    for pat, good in _MOVED_PAGES:
+        u = pat.sub(good, u)
     if not re.match(r"^https?://", u, re.I) or "/cdn-cgi/l/email-protection" in u:
         return fallback
     host = re.sub(r"^https?://(?:www\.)?", "", u, flags=re.I).split("/")[0].split("?")[0].lower()
@@ -4684,11 +4697,14 @@ def scrape_all_she_wrote(url, ua):
                 loc = it.get("location") or {}
                 reg = it.get("registration") or {}
                 ext = (reg.get("external") or {}).get("registration") if reg.get("type") == 3 else None
+                slug = it.get("slug") or ""  # the store renames its event path, so take the page's own link
+                own = slug and re.search(rf'href="({re.escape(origin)}/[\w-]+/{re.escape(slug)})"', resp.text)
+                own = own.group(1) if own else None
                 events.append({
                     "name": title,
                     "date": dt.isoformat(),
                     "end": _event_end(((it.get("scheduling") or {}).get("config") or {}).get("endDate"), dt),
-                    "url": ext or (f"{origin}/event-details/{it['slug']}" if it.get("slug") else url),
+                    "url": ext or own or (f"{origin}/events-1/{slug}" if slug else url),
                     "venue": (loc.get("name") or "All She Wrote Books").strip(),
                     "address": loc.get("address"),
                     "price": _wix_ticket_price(it),
@@ -8175,7 +8191,8 @@ def scrape_porter_square_books(url, ua):
                 "name": name,
                 "date": when.astimezone(timezone.utc).isoformat(),
                 "url": ev_url,
-                "venue": "Porter Square Books",
+                "venue": "Porter Square Books: Boston Edition" if "boston edition" in name.lower() else "Porter Square Books",
+                "address": "50 Liberty Drive, Boston, MA 02210" if "boston edition" in name.lower() else None,
                 "price": None,
             })
     return events
@@ -18892,12 +18909,26 @@ _SOLD_OUT_PREFIX_RE = re.compile(r"^\s*[\[(*]{0,3}\s*sold[\s-]*out\s*[\])*]{0,3}
 _PROMOTER_PREFIX_RE = re.compile(r"^(?:bill blumenreich presents|mass concerts presents)\s*:?\s*", re.I)
 
 
+# Days a place's own page says it is shut or has no session (read 2026-12-21), which a feed that
+# repeats one listing every day or week leaves in: (title, venue, first day, last day).
+_NO_SESSION = [(re.compile(t, re.I), re.compile(v, re.I), a, b) for t, v, a, b in (
+    ("", r"harvard museum of natural history|peabody museum of arch", "2026-12-24", "2026-12-28"),
+    ("", r"harvard museum of natural history|peabody museum of arch", "2027-01-01", "2027-01-01"),
+    (r"tours? led by harvard students", r"peabody", "2026-11-27", "2027-01-24"),
+    (r"tours? led by harvard students", r"peabody", "2027-03-12", "2027-03-21"),
+    (r"tours? led by harvard students", r"peabody", "2027-04-04", "2027-04-04"),
+    (r"learn to play hockey", r"reilly", "2026-12-26", "2026-12-26"),
+)]
+
+
 def _is_wrong_listing(e):
     name, venue = (e.get("name") or "").lower(), (e.get("venue") or "").lower()
     try:
         day = datetime.fromisoformat(str(e.get("date")).replace("Z", "+00:00")).astimezone(EASTERN).date().isoformat()
     except ValueError:
         return False
+    if any(t.search(name) and v.search(venue) and a <= day <= b for t, v, a, b in _NO_SESSION):
+        return True
     return any(t in name and v in venue and d == day for t, v, d in _WRONG_LISTINGS)
 
 
