@@ -161,6 +161,14 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertIn(":b-music-nightlife", words)
         self.assertIn(":c-cambridge", words)
 
+    def test_panel_map_draws_its_own_pin(self):
+        """OpenStreetMap's embedded map took the dark filter as a whole, so its pin went dark green on a dark map."""
+        js, css = __import__("ux_home").HOME_JS, __import__("ux_home").HOME_CSS
+        self.assertNotIn("export/embed.html", js)
+        self.assertIn("className: 'ev-pin'", js)
+        self.assertIn('.ev-map .leaflet-tile-pane { filter:', css)   # only the streets are darkened
+        self.assertNotRegex(css, r'\.ev-map \{ filter:')
+
     def test_no_button_for_zero_started_events_and_city_time(self):
         import hub_theme
         import ux_home

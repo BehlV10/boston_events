@@ -214,9 +214,10 @@ HOME_CSS = r"""
   [data-theme="light"] .ev-go { color:#fff; }
   .ev-panel .ev-src { font-size:13px; color:var(--muted); margin-bottom:14px; }
   .ev-panel .ev-about { margin-top:12px; overflow-wrap:anywhere; }
-  .ev-map { width:100%; height:180px; border:0; border-radius:10px; display:block; }
+  .ev-map { width:100%; height:180px; border-radius:10px; overflow:hidden; background:var(--bg); isolation:isolate; }
+  .ev-pin { background:none; border:0; filter:drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
   .ev-panel .ev-dir { margin-top:8px; }
-  html:not([data-theme="light"]) .ev-map { filter:invert(.92) hue-rotate(180deg); }
+  html:not([data-theme="light"]) .ev-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg); }
   .ev-near { list-style:none; margin:0; padding:0; }
   .ev-near li + li { border-top:1px solid var(--border); }
   .ev-near button { display:block; width:100%; min-height:44px; padding:10px 0; border:0; background:none; color:var(--fg); font:inherit; text-align:left; cursor:pointer; }
@@ -1205,6 +1206,30 @@ HOME_JS = r"""
         .sort((a, b) => a.mi - b.mi)
         .filter(x => { const k = uxTitle(x.o).toLowerCase(); return !seen.has(k) && seen.add(k); }).slice(0, 3);
     }
+    // A small map with a pin that stays bright in dark mode (only the streets are darkened). Leaflet loads when a panel first needs it.
+    let evLeaflet = null, evMapOn = null;
+    function evLoadLeaflet() {
+      if (window.L && L.map) return Promise.resolve();
+      const base = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
+      const add = (tag, set) => new Promise((ok, no) => { const el = Object.assign(document.createElement(tag), set); el.onload = ok; el.onerror = no; document.head.appendChild(el); });
+      if (!evLeaflet) evLeaflet = Promise.all([add('link', { rel: 'stylesheet', href: base + '.css' }), add('script', { src: base + '.js' })]);
+      evLeaflet.catch(() => { evLeaflet = null; });
+      return evLeaflet;
+    }
+    function evDropMap() { if (evMapOn) { evMapOn.remove(); evMapOn = null; } }
+    async function evDrawMap(el, lat, lng) {
+      evDropMap();
+      if (!el) return;
+      try { await evLoadLeaflet(); } catch (_) { el.remove(); return; }
+      if (!el.isConnected) return;
+      evDropMap();
+      const touch = matchMedia('(pointer: coarse)').matches;   // a finger on the map scrolls the panel; two fingers zoom it
+      evMapOn = L.map(el, { scrollWheelZoom: false, dragging: !touch }).setView([lat, lng], 15);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(evMapOn);
+      L.marker([lat, lng], { keyboard: false, interactive: false, icon: L.divIcon({ className: 'ev-pin', iconSize: [34, 44], iconAnchor: [17, 43],
+        html: '<svg viewBox="0 0 34 44" width="34" height="44" aria-hidden="true"><path d="M17 42C17 42 31 26 31 16A14 14 0 0 0 3 16C3 26 17 42 17 42Z" fill="#e5322d" stroke="#fff" stroke-width="2.5"/><circle cx="17" cy="16" r="5" fill="#fff"/></svg>' }) }).addTo(evMapOn);
+    }
+
     function uxOpenPanel(li) {
       const day = li.closest('[data-date]'), iso = day ? day.dataset.date : '', e = +li.dataset.epoch || 0;
       const a = li.querySelector('.what > a'), url = a ? a.href : '', title = uxTitle(li), esc = escapeHTML;
@@ -1234,7 +1259,7 @@ HOME_JS = r"""
           ${host ? `<p class="ev-src">From ${esc(host)}. Check there before you go: times and prices can change.</p>` : ''}
           ${note ? note.outerHTML : ''}
           <p class="ev-about">${desc ? esc(desc.textContent) : ''}</p>
-          ${geo.lat ? `<h3>Where</h3><iframe class="ev-map" title="Map of the area" loading="lazy" src="https://www.openstreetmap.org/export/embed.html?bbox=${[lng - .006, lat - .0032, lng + .006, lat + .0032].map(n => n.toFixed(5)).join('%2C')}&amp;layer=mapnik&amp;marker=${lat.toFixed(5)}%2C${lng.toFixed(5)}"></iframe>
+          ${geo.lat ? `<h3>Where</h3><div class="ev-map" role="group" aria-label="Map with a pin at the venue"></div>
             <p class="ev-dir"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(venue ? venue.textContent.trim() + ' ' : '')}${lat.toFixed(5)}%2C${lng.toFixed(5)}" target="_blank" rel="noopener">Directions →</a></p>` : ''}
           ${near.length ? `<h3>Also nearby ${word === 'Tonight' ? 'tonight' : 'around then'}</h3><ul class="ev-near">${near.map((x, i) => `<li><button type="button" data-near="${i}"><b>${esc(uxTitle(x.o))}</b><span>${esc([uxWhen(x.o), (x.o.querySelector('.venue-link') || {}).textContent, x.mi < .05 ? 'same spot' : x.mi.toFixed(1) + ' mi'].filter(Boolean).join(' · '))}</span></button></li>`).join('')}</ul>` : ''}
         </div>`;
@@ -1247,6 +1272,7 @@ HOME_JS = r"""
         uxPushed = true;
       }
       uxPanel.scrollTop = 0;
+      evDrawMap(uxPanel.querySelector('.ev-map'), lat, lng);
       uxPanel.querySelector('#ev-panel-title').focus({ preventScroll: true });
       if (slug) uxPanelMore(slug, uxPanelKey);
     }
@@ -1306,7 +1332,7 @@ HOME_JS = r"""
     });
     uxPanel.addEventListener('close', () => {
       const li = uxPanelCard(), a = li && li.querySelector('.what > a');
-      uxPanelKey = ''; uxPanel.replaceChildren();
+      uxPanelKey = ''; evDropMap(); uxPanel.replaceChildren();
       if (a) a.focus({ preventScroll: true });
       if (uxPushed) { uxPushed = false; history.back(); }
     });
