@@ -10103,6 +10103,15 @@ def render_page(results, weather=None, luckyseat_shows=None):
     for slug, pg in event_index.items():
         page_slugs[event_pages.series_key(pg["events"][0])] = (slug, bool(event_pages._image(pg["events"][0])))
 
+    # Tonight's (and from Thursday, the weekend's) picks above the search box, with the email strip (picks.py).
+    home_picks_html = ""
+    try:
+        import picks
+        home_picks_html = picks.home_html(
+            dated, slug_of=lambda e: (page_slugs.get(event_pages.series_key(e)) or (None,))[0])
+    except Exception as ex:  # noqa: BLE001 - the picks are extra; never block the page
+        print(f"Warning: homepage picks failed: {ex}")
+
     rendered_cards = []  # words of every card in page order, for the search index
 
     def render_event(e):
@@ -14537,6 +14546,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       </div>
     </aside>
     <main id="main" tabindex="-1">
+      {home_picks_html}
       <div class="home-search" role="search">
         <div class="search-input-wrap">
           <input type="search" id="search-input" placeholder="Search every date: events, venues, bands" aria-label="Search events" autocomplete="off" enterkeyhint="search">

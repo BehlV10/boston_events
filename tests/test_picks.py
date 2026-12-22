@@ -94,10 +94,15 @@ class Page(unittest.TestCase):
         got = picks.tonight([ev("Big Show", "Paradise Rock Club", 20)], NOW)
         self.assertEqual([e["name"] for e in got], ["Big Show"])
 
-    def test_homepage_block_stays_off_until_turned_on(self):
-        self.assertFalse(picks.HOME_PICKS)
-        self.assertEqual(picks.home_html(dated_of([ev("Big Show", "Paradise Rock Club", 20)]), NOW), "")
-
+    def test_homepage_block_has_tonight_and_the_email_strip(self):
+        self.assertTrue(picks.HOME_PICKS)
+        events = [ev("Big Show", "Paradise Rock Club", 20), ev("Sat Party", "Royale", 22, day=4)]
+        html = picks.home_html(dated_of(events), NOW, slug_of=lambda e: "big-show-abc" if e["name"] == "Big Show" else None)
+        self.assertIn("Tonight&#x27;s picks", html)
+        self.assertIn('href="e/big-show-abc/"', html)
+        self.assertNotIn("Sat Party", html)          # the weekend joins from Thursday
+        self.assertIn('href="newsletter/"', html)
+        self.assertIn("Sat Party", picks.home_html(dated_of(events), NOW + timedelta(days=2)))
 
 if __name__ == "__main__":
     unittest.main()
