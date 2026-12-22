@@ -227,6 +227,20 @@
       "added": "2026-12-16",
       "found_via": "nyc_events engine parity sweep",
       "check": "12 upcoming"
+    },
+    {
+      "name": "MIXX 360 Nightlife (own calendar)",
+      "venue": "MIXX 360 Nightlife",
+      "url": "https://www.mixx360.com/new-events",
+      "scraper": "squarespace",
+      "kwargs": {},
+      "venue_name": "MIXX 360 Nightlife",
+      "default_category": "clubbing",
+      "from_website": "https://www.mixx360.com/",
+      "added": "2026-12-22",
+      "found_via": "the r/BostonDancefloors weekend list",
+      "check": "1 upcoming",
+      "drop_re": "(?i)^(?:closed|private (?:party|event)|sunday prime event)$"
     }
   ],
   "pending": [
