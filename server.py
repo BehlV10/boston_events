@@ -459,13 +459,9 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             from template import _event_city
             from venues_geo import resolve_event_geo
             api_events = [e for e in flat_events if not e.get("film_only")]
-            try:   # each record's "rank" (event_rank), from the same de-duplicated listings the pages show
-                import event_rank
-                from template import group_by_date
-                rank_dated, _, _ = group_by_date(copy.deepcopy(venues or []))
-                event_rank.tag(rank_dated)
-                event_rank.apply_ranks(api_events, event_rank.rank_lookup(rank_dated))
-            except Exception as e:  # noqa: BLE001 - the files work without ranks
+            try:
+                api_events = _api_events(venues or [], event_index) or api_events
+            except Exception as e:  # noqa: BLE001 - the files work without ranks, with copies
                 print(f"Warning: failed to rank API events: {e}")
             written = write_api(base_dir, api_events, "boston", site_url,
                                 area_fn=lambda e, geo: _event_city(e, None), geo_fn=resolve_event_geo)
@@ -493,6 +489,20 @@ def write_sitemap(path, site_url=None, extra_paths=()):
         "places": [p for p in extra_paths if not p.startswith("e/")],
         "events": [p for p in extra_paths if p.startswith("e/")],
     })
+
+
+def _api_events(venues, event_index=None):
+    """The API day files' events: the same de-duplicated listings the pages show, so an event that five
+    calendars list comes up once in the event search too. Each has its "rank" (event_rank) and page."""
+    import event_rank
+    from template import group_by_date
+    dated, _, _ = group_by_date(copy.deepcopy(venues))
+    event_rank.tag(dated)
+    events = [e for _, evs in dated for e in evs if not e.get("film_only")]
+    if event_index is not None:
+        import event_pages
+        event_pages.tag_pages(events, event_index)
+    return events
 
 
 def _hub_events(venues):
