@@ -48,6 +48,7 @@ from scrapers import (
     NOT_MARKET_FESTIVAL_RE,
     _MARKET_OVERRIDABLE,
 )
+import venue_places
 from venues_geo import resolve_event_geo, nearest_curated_venue, flag_shared_source_points
 from lgbtq import is_lgbtq_event
 import clean_layout
@@ -638,6 +639,14 @@ def _maps_link(venue, city, address=None):
         venue = f"{venue}, {address[:-len(', Cambridge')]}"  # by name alone Google lists every branch
     query = venue if city == "other" or not label else f"{venue}, {label}, MA"
     return f"https://www.google.com/maps/search/?api=1&query={quote(query)}"
+
+
+def _map_address(geo):
+    """A pin's address for the map pop-up's Google Maps link, with its state: "449 Broadway, Cambridge, MA"."""
+    address = venue_places._tidy(geo.get("address"))
+    if not address or re.search(r",\s*(?:MA|NH|RI|CT|ME)\b", address):
+        return address
+    return f"{address}, MA"
 
 
 from scrapers import admission_price, mentions_free  # noqa: E402
@@ -10272,6 +10281,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         geo_btn = ""
         if geo:
             geo_attrs = f' data-lat="{geo["lat"]}" data-lng="{geo["lng"]}" data-venue-name="{escape(geo["venue"])}" data-neighborhood="{escape(geo["neighborhood"])}"'
+            if _map_address(geo):
+                geo_attrs += f' data-address="{escape(_map_address(geo))}"'
             geo_btn = ' <button type="button" class="venue-map-jump" title="View on Map"><span class="chip-icon">📍</span><span class="indie-jump-label">map</span></button>'
 
         sub_name, sub_slug = resolve_subarea(city, e, geo)
@@ -16180,6 +16191,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             venueMap.set(key, {{
               lat, lng,
               name: vName,
+              address: li.dataset.address || '',
               neighborhood: li.dataset.neighborhood || li.dataset.subareaName || '',
               events: []
             }});
@@ -16262,7 +16274,9 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         if (v.events.length > 5) {{
           popupHtml += `<div class="popup-more">+ ${{v.events.length - 5}} more events</div>`;
         }}
-        const mapsQuery = encodeURIComponent(`${{v.name}}, Boston MA`);
+        // Name and address: a name alone can list every branch, or a namesake in another town
+        const place = !v.address ? `${{v.name}}, Boston MA` : v.address.startsWith(v.name) ? v.address : `${{v.name}}, ${{v.address}}`;
+        const mapsQuery = encodeURIComponent(place);
         popupHtml += `</div>
           <div class="popup-foot">
             <a href="https://www.google.com/maps/search/?api=1&query=${{mapsQuery}}" target="_blank" rel="noopener" class="popup-dir-link">Google Maps Directions ↗</a>

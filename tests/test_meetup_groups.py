@@ -95,6 +95,18 @@ class LibraryBranch(unittest.TestCase):
         self.assertTrue(template._maps_link("The Sinclair", "cambridge", "52 Church St, Cambridge").endswith(
             "query=The%20Sinclair%2C%20Cambridge%2C%20MA"))
 
+    def test_map_popup_gets_the_address_with_its_state(self):
+        for address, shown in (("449 Broadway, Cambridge", "449 Broadway, Cambridge, MA"),
+                               ("297 Harvard St, Brookline, MA 02446, USA, Brookline", "297 Harvard St, Brookline, MA 02446"),
+                               ("301 Massachusetts Ave, Boston", "301 Massachusetts Ave, Boston, MA"),
+                               ("", ""), (None, "")):
+            self.assertEqual(template._map_address({"address": address}), shown)
+        when = (datetime.now(timezone.utc) + timedelta(days=1)).isoformat()
+        page = template.render_page([{"venue": "Meetup", "url": "https://www.meetup.com/g/", "events": [
+            {"name": "Coding Meetup", "venue": self.MAIN, "date": when, "url": "https://www.meetup.com/g/events/1/"}]}])
+        self.assertIn('data-address="449 Broadway, Cambridge, MA"', page)
+        self.assertIn("address: li.dataset.address", page)
+
 
 if __name__ == "__main__":
     unittest.main()
