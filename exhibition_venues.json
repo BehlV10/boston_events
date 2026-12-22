@@ -1,5 +1,5 @@
 {
- "_doc": "Venues read for /exhibitions/ (exhibitions.py). kind: museum | gallery. hours: OSM-style ('Tu-Sa 10:00-18:00; Th 10:00-20:00'); galleries without hours show 'usually Tue-Sat'. admission: shown on the card. shows: hand-kept listings for museums whose pages can't be read; they drop off after their end date. strip: a regex taken off the venue's titles. only_nyc: a gallery in several cities whose cards name the city; keep only New York ones. skip: a regex for cards to leave out. mode: \"text\" for a small gallery that prints its show on the page with no link to a show page; title_after: its title comes after the dates.",
+ "_doc": "Venues read for /exhibitions/ (exhibitions.py). kind: museum | gallery. hours: OSM-style ('Tu-Sa 10:00-18:00; Th 10:00-20:00'); galleries without hours show 'usually Tue-Sat'. admission: shown on the card. shows: hand-kept listings for museums whose pages can't be read; they drop off after their end date. strip: a regex taken off the venue's titles. only_nyc: a gallery in several cities whose cards name the city; keep only New York ones. skip: a regex for cards to leave out. mode: \"text\" for a small gallery that prints its show on the page with no link to a show page; title_after: its title comes after the dates. undated: a regex for how a page marks a show that is up without dates (\"now on view\"); it is listed until the page drops it.",
  "venues": [
   {
    "name": "Museum of Fine Arts, Boston",
@@ -352,13 +352,15 @@
   {
    "name": "Gurari Collections",
    "kind": "gallery",
-   "page": "https://www.gurari.com/future-exhibitions",
+   "page": "https://www.gurari.com/exhibitions-2",
    "hood": "SoWa",
    "free": true,
    "mode": "text",
    "address": "460B Harrison Ave, Boston, MA 02118",
    "lat": 42.342582,
-   "lng": -71.065403
+   "lng": -71.065403,
+   "artist_line": true,
+   "strip": "(?<=: )by "
   },
   {
    "name": "Ellen Miller Gallery",
@@ -476,7 +478,37 @@
    "mode": "text",
    "address": "129 Newbury St, Boston, MA 02116",
    "lat": 42.351206,
-   "lng": -71.07681
+   "lng": -71.07681,
+   "hours": "Tu-Sa 11:00-18:00; Su 12:00-17:00"
+  },
+  {
+   "name": "DTR Modern Galleries",
+   "kind": "gallery",
+   "page": "https://www.dtrmodern.com/events/",
+   "site": "https://www.dtrmodern.com/locations/boston/",
+   "link": "/events/[a-z0-9]",
+   "only": "Boston",
+   "address": "167 Newbury St, Boston, MA 02116",
+   "hood": "Newbury Street",
+   "hours": "Mo-Sa 10:00-18:00; Su 11:00-18:00",
+   "free": true,
+   "lat": 42.350727,
+   "lng": -71.078561,
+   "undated": "now on view",
+   "recase": true
+  },
+  {
+   "name": "Childs Gallery",
+   "kind": "gallery",
+   "page": "https://childsgallery.com/",
+   "link": "/exhibition/[a-z0-9]",
+   "skip": "online|moving to|news from|in memoriam",
+   "address": "22 Beacon St, Boston, MA 02108",
+   "hood": "Beacon Hill",
+   "hours": "Tu-Fr 10:00-18:00; Sa-Su 11:00-17:00",
+   "free": true,
+   "lat": 42.357728,
+   "lng": -71.063063
   },
   {
    "name": "Praise Shadows Art Gallery",
@@ -1569,6 +1601,34 @@
    "url": "https://edportal.harvard.edu/",
    "start": "2026-04-24",
    "end": "2027-05-20"
+  },
+  {
+   "venue": "Arden Gallery",
+   "title": "Melanie Parke: We are the Flowers",
+   "url": "https://www.ardengallery.com/upcoming-exhibitions",
+   "start": "2026-12-01",
+   "end": "2026-12-31"
+  },
+  {
+   "venue": "Arden Gallery",
+   "title": "Max Steven Grossman: Bookscapes",
+   "url": "https://www.ardengallery.com/upcoming-exhibitions",
+   "start": "2027-01-01",
+   "end": "2027-01-31"
+  },
+  {
+   "venue": "Arden Gallery",
+   "title": "Takefumi Hori: New Works",
+   "url": "https://www.ardengallery.com/upcoming-exhibitions",
+   "start": "2027-01-01",
+   "end": "2027-01-31"
+  },
+  {
+   "venue": "Guild of Boston Artists",
+   "title": "Members Winter Exhibition & Holiday Small Works Display",
+   "url": "https://www.guildofbostonartists.org/events",
+   "start": "2026-12-01",
+   "end": "2027-01-31"
   }
  ],
  "shows_checked": "2026-12-20",
