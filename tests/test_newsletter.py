@@ -66,9 +66,8 @@ class SignupPage(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             newsletter.write_newsletter_page(d, "https://example.com")
             self.assertTrue(os.path.exists(os.path.join(d, "newsletter", "index.html")))
-            path = os.path.join(d, "sitemap.xml")
-            server.write_sitemap(path, "https://example.com")
-            with open(path, encoding="utf-8") as f:
+            server.write_sitemap(os.path.join(d, "sitemap.xml"), "https://example.com")
+            with open(os.path.join(d, "sitemap-guides.xml"), encoding="utf-8") as f:
                 self.assertIn("<loc>https://example.com/newsletter/</loc>", f.read())
 
 

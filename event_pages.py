@@ -37,6 +37,7 @@ from html import escape
 from urllib.parse import quote, quote_plus, urlparse
 
 import hub_theme
+import sitemaps
 from newsletter import newsletter_signup_html
 from scrapers import EASTERN
 
@@ -840,15 +841,11 @@ def page_paths(pages):
 
 
 def _live_urls(site_url):
-    """URLs in the sitemap that is live now (before this deploy), or None. Only in CI."""
+    """Page URLs in the sitemaps that are live now (before this deploy), or None. Only in CI."""
     if not os.environ.get("GITHUB_ACTIONS"):
         return None
     try:
-        import requests
-
-        resp = requests.get(f"{site_url}/sitemap.xml", timeout=15)
-        resp.raise_for_status()
-        return set(re.findall(r"<loc>([^<]+)</loc>", resp.text))
+        return sitemaps.live_urls(site_url)
     except Exception as exc:  # noqa: BLE001 - only decides which URLs IndexNow hears about first
         print(f"Warning: couldn't read the live sitemap for IndexNow: {exc}")
         return None

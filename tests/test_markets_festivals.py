@@ -123,8 +123,6 @@ class MarketsHubTest(unittest.TestCase):
         self.assertIn("Markets, Fairs &amp; Festivals", page)
         self.assertIn("Somerville Flea", page)
         self.assertIn('href="../markets-festivals/"', page)
-        with open(os.path.join(BASE_DIR, "sitemap.xml")) as f:
-            self.assertIn("/markets-festivals/", f.read())
 
 
 class HubSeriesTest(unittest.TestCase):

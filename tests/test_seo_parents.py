@@ -1,6 +1,6 @@
 """SEO and reach for the parent pages (Nov 2026).
 
-- sitemap.xml is written every build with a real lastmod (Google ignores changefreq/priority).
+- The sitemaps list every public page (their dates: test_sitemaps.py).
 - The home page links both parent pages at the top of Useful links, not only in the footer directory.
 - The Kids page carries two weeks; later days are in later.html, loaded on scroll, the button or
   any filter (checked in Chrome: 686 cards at load, 943 after scroll / Free / a week-3 chip / a
@@ -24,24 +24,24 @@ import template as T  # noqa: E402
 
 
 class SitemapTest(unittest.TestCase):
-    def test_every_public_page_with_lastmod(self):
+    def test_every_public_page_is_listed(self):
         with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "sitemap.xml")
-            with patch.object(server, "_camps_checked_date", return_value="2026-11-07"):
-                server.write_sitemap(path, "https://www.wickedbostonevents.com")
-            with open(path) as f:
+            server.write_sitemap(os.path.join(d, "sitemap.xml"), "https://www.wickedbostonevents.com",
+                                 extra_paths=["e/a-show/", "venues/the-sinclair/"])
+            with open(os.path.join(d, "sitemap-guides.xml")) as f:
                 xml = f.read()
-        rows = dict(re.findall(r"<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>", xml))
+            with open(os.path.join(d, "sitemap-events.xml")) as f:
+                self.assertEqual(re.findall(r"<loc>([^<]+)</loc>", f.read()), ["https://www.wickedbostonevents.com/e/a-show/"])
+            with open(os.path.join(d, "sitemap-places.xml")) as f:
+                self.assertIn("<loc>https://www.wickedbostonevents.com/venues/the-sinclair/</loc>", f.read())
         base = "https://www.wickedbostonevents.com/"
         from guide_pages import guide_paths
         from roundup_guide import roundup_guide_paths  # /highlights/ + weekend/weekday guides (50059f2)
-        self.assertEqual(set(rows), {base, f"{base}newsletter/"} | {f"{base}{slug}/" for slug in T.HUBS}
+        self.assertEqual(set(re.findall(r"<loc>([^<]+)</loc>", xml)),
+                         {base, f"{base}newsletter/"} | {f"{base}{slug}/" for slug in T.HUBS}
                          | {f"{base}{p}" for p in guide_paths()} | {f"{base}{p}" for p in roundup_guide_paths()}
                          | {f"{base}{p}/" for p in ("privacy", "terms", "support", "free-museum-days", "exhibitions")})
-        self.assertEqual(rows[f"{base}summer-camps/"], "2026-11-07")
-        self.assertEqual(rows[f"{base}kids-family/"], datetime.now(timezone.utc).date().isoformat())
         self.assertNotIn("roundup", xml)
-        self.assertNotIn("changefreq", xml)
 
 
 def _kid_events(days):
