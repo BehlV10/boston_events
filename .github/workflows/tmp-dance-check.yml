@@ -1,0 +1,31 @@
+name: tmp dance sources check
+on:
+  push:
+    branches: [fix/dance-followups]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -q -r requirements.txt
+      - run: |
+          python - <<'P'
+          import scrapers as S, dance_sources as D
+          r = S._SESSION.get("https://19hz.info/eventlisting_Massachusetts.php", headers={"User-Agent": S.UA_CHROME}, timeout=20)
+          print(r.status_code, len(r.text)); i = r.text.find("<td"); print(r.text[i-60:i+1200])
+          rows = D.parse_19hz(r.text); print("19hz", len(rows))
+          for e in rows: print(e["date"][:16], e["name"][:50], "|", e["venue"], "|", e.get("price"), e.get("age"), e["url"][:60])
+          for v in S._ALL_VENUES:
+              if any(k in v["name"] for k in ("MIXX", "Balkan", "Urban Elev", "Scorpion Bar B")):
+                  try:
+                      es = v["scraper"](v["url"], v.get("ua"))
+                      print("##", v["name"], len(es)); [print("  ", e.get("date"), e.get("name"), e.get("venue")) for e in es[:6]]
+                  except Exception as x: print("##", v["name"], repr(x)[:300])
+          x = S._SESSION.get("https://www.mixx360.com/new-events?format=json", headers={"User-Agent": S.UA_CHROME}, timeout=20)
+          print("mixx", x.status_code, x.text[:100]); j = x.json(); print({k: len(v) for k, v in j.items() if isinstance(v, list)})
+          P
