@@ -12368,5 +12368,481 @@
     "start_date": "2026-12-26",
     "expires": "2026-12-27",
     "from_post": true
+  },
+  {
+    "id": "2026-12-28-boston-symphony-orchestra-disney-s-the-m",
+    "match": {
+      "name_contains": "disney's the muppet christmas carol in concert"
+    },
+    "badge": "Editor's Pick",
+    "note": "Watch the beloved holiday classic on the big screen while the Boston Pops Orchestra performs its score live-to-film.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-frozen-at-the-museum-of-science",
+    "match": {
+      "name_contains": "frozen at the museum of science"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch a one-night screening of *Frozen* inside the museum's wraparound Omni theater.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-the-apartment",
+    "match": {
+      "name_contains": "the apartment"
+    },
+    "badge": "Editor's Pick",
+    "note": "Billy Wilder's sharp, bittersweet New Year's classic gets a late-December big-screen showing in the Seaport.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-harbor-unknown-sea-garden-burnt-altar",
+    "match": {
+      "name_contains": "harbor unknown / sea garden / burnt altar"
+    },
+    "badge": "Editor's Pick",
+    "note": "Kick off the week with a three-band local rock bill at Allston's favorite no-frills dive venue.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-boston-celtics-vs-cleveland-cavaliers",
+    "match": {
+      "name_contains": "cleveland cavaliers"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Celtics host Eastern Conference rival Cleveland for a marquee post-holiday matchup at the Garden.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-fantasia",
+    "match": {
+      "name_contains": "fantasia"
+    },
+    "badge": "Editor's Pick",
+    "note": "Experience Disney's groundbreaking animated orchestral showcase the way it was meant to be seen, in Harvard Square's historic repertory cinema.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-jerry-bergonzi-quartet",
+    "match": {
+      "name_contains": "jerry bergonzi quartet"
+    },
+    "badge": "Editor's Pick",
+    "note": "Hear the acclaimed Boston tenor saxophonist and his quartet up close in Inman Square's intimate listening room.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-somerville-fermentation-club-meeting",
+    "match": {
+      "name_contains": "somerville fermentation club meeting"
+    },
+    "badge": "Editor's Pick",
+    "note": "Swap starters, taste homemade ferments, and trade tips with fellow DIY food enthusiasts over a pint.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-28",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-peter-sulski-viola",
+    "match": {
+      "name_contains": "peter sulski, viola"
+    },
+    "badge": "Editor's Pick",
+    "note": "Take a quiet midday break with a live viola recital inside one of downtown Boston's oldest acoustic spaces.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-terri-lyne-carrington-presents-series",
+    "match": {
+      "name_contains": "terri lyne carrington presents series"
+    },
+    "badge": "Editor's Pick",
+    "note": "Settle in for an early-evening jazz showcase curated by the Grammy-winning drummer at Nubian Square's dedicated jazz club.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-board-game-night-with-designers",
+    "match": {
+      "name_contains": "board game night with designers! @ church on the hill"
+    },
+    "badge": "Editor's Pick",
+    "note": "Playtest works-in-progress and give feedback directly to local tabletop creators with the Game Makers Guild.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-the-shining",
+    "match": {
+      "name_contains": "the shining"
+    },
+    "badge": "Editor's Pick",
+    "note": "Lean into peak winter cabin fever with a special repertory screening of Stanley Kubrick's snowbound horror masterpiece.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-juliana-hatfield",
+    "match": {
+      "name_contains": "juliana hatfield"
+    },
+    "badge": "Editor's Pick",
+    "note": "The longtime Boston alt-rock singer-songwriter brings a seated hometown set to City Winery's main stage.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-the-iron-giant",
+    "match": {
+      "name_contains": "the iron giant",
+      "venue_contains": "Brattle Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Revisit Brad Bird's heartfelt animated classic on the big screen for a cozy late-afternoon matinee.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-nibble-holiday-cooking-class-brazilian-h",
+    "match": {
+      "name_contains": "nibble holiday cooking class: brazilian holiday baking classics"
+    },
+    "badge": "Editor's Pick",
+    "note": "Learn traditional Brazilian festive baking recipes in this free, community-run culinary session from Somerville's Nibble program.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-the-sloppy-boys",
+    "match": {
+      "name_contains": "the sloppy boys"
+    },
+    "badge": "Editor's Pick",
+    "note": "The comedy-rock trio and podcast hosts bring their goofy, high-energy party rock to Davis Square's subterranean theater.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-big-rav-jean-paul-jean-paul",
+    "match": {
+      "name_contains": "big rav & jean paul jean paul"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch a live double bill in the cozy, brick-walled back room of Davis Square's classic Irish pub.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-29",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-30-emmanuel-music-breathe-with-bach",
+    "match": {
+      "name_contains": "emmanuel music: breathe with bach"
+    },
+    "badge": "Editor's Pick",
+    "note": "Unwind at lunchtime with a free Bach performance from Emmanuel Music inside the flagship Copley Square library.",
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-30-speed-puzzling-competition",
+    "match": {
+      "name_contains": "speed puzzling competition"
+    },
+    "badge": "Editor's Pick",
+    "note": "Race the clock against fellow jigsaw fans in a lighthearted, free afternoon puzzling showdown.",
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-30-pigeons-playing-ping-pong-nye-2026-21",
+    "match": {
+      "name_contains": "pigeons playing ping pong: nye 2026 (21+)"
+    },
+    "badge": "Editor's Pick",
+    "note": "The high-energy funk-jam quartet kicks off its two-night Boston New Year's run with an intimate warm-up show in Allston.",
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-30-when-harry-met-sally",
+    "match": {
+      "name_contains": "when harry met sally..."
+    },
+    "badge": "Editor's Pick",
+    "note": "Prime yourself for New Year's Eve with Rob Reiner's quintessential rom-com and its famous midnight countdown scene.",
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-30-deer-tick-war-elephant-20th-anniversary",
+    "match": {
+      "name_contains": "deer tick"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Providence indie-rock favorites celebrate two decades of their scrappy debut album with opener Al Olender.",
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-30-boston-bruins-vs-edmonton-oilers",
+    "match": {
+      "name_contains": "edmonton oilers"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch the Bruins on home ice as they take on Edmonton in a prime pre-New Year's showdown.",
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-30-main-stage-show-sleigh-it-again",
+    "match": {
+      "name_contains": "main stage show: sleigh it again!",
+      "venue_contains": "Improv Asylum"
+    },
+    "badge": "Editor's Pick",
+    "note": "Last chance to catch Improv Asylum's fast-paced holiday sketch and improv revue before the run wraps.",
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-30-boston-poetry-slam",
+    "match": {
+      "name_contains": "boston poetry slam"
+    },
+    "badge": "Editor's Pick",
+    "note": "Drop into one of the country's longest-running poetry slams for sharp spoken word and a lively Central Square crowd.",
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-30-ritual-grief-the-spiral-continuum-scream",
+    "match": {
+      "name_contains": "ritual grief, the spiral continuum, screams of hockomock, gravewraith"
+    },
+    "badge": "Editor's Pick",
+    "note": "Four heavy underground bands tear through a loud, end-of-year bill in Central Square.",
+    "start_date": "2026-12-30",
+    "expires": "2026-12-30",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-happy-noon-year",
+    "match": {
+      "name_contains": "happy noon year!"
+    },
+    "badge": "Editor's Pick",
+    "note": "Let kids celebrate New Year's Eve on their own schedule with a festive midday countdown and museum activities.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-first-night-boston-2027",
+    "match": {
+      "name_contains": "first night boston 2027"
+    },
+    "badge": "Editor's Pick",
+    "note": "Celebrate the 50th anniversary of Boston's free citywide New Year's tradition with ice sculptures, live stages, the 6 PM procession, 7 PM Common fireworks, and midnight harbor fireworks.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-first-night-special-collections-open-hou",
+    "match": {
+      "name_contains": "first night: special collections open house"
+    },
+    "badge": "Editor's Pick",
+    "note": "Step inside the Central Library for a free afternoon look at rare archival treasures and 50 years of First Night history.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-peter-pan-goes-wrong",
+    "match": {
+      "name_contains": "peter pan goes wrong"
+    },
+    "badge": "Editor's Pick",
+    "note": "Final performance of the slapstick holiday farce from the creators of *The Play That Goes Wrong*, following an amateur theater troupe's chaotic attempt to stage *Peter Pan*.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-boston-ballet-s-the-nutcracker",
+    "match": {
+      "name_contains": "boston ballet\u2019s the nutcracker"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch the closing-night performance of Mikko Nissinen's lavish holiday classic to cap off the year.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-new-year-s-eve-with-samara-joy-and-the-b",
+    "match": {
+      "name_contains": "new year\u2019s eve with samara joy and the boston pops"
+    },
+    "badge": "Editor's Pick",
+    "note": "Dress up for a luminous Symphony Hall evening pairing the acclaimed jazz vocalist with the full Boston Pops.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-new-year-s-eve-at-versus-all-you-can-pla",
+    "match": {
+      "name_contains": "new year's eve at versus: all you can play"
+    },
+    "badge": "Editor's Pick",
+    "note": "Skip the velvet rope for a low-stress barcade countdown with unlimited arcade games all night.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-stop-making-sense",
+    "match": {
+      "name_contains": "stop making sense",
+      "venue_contains": "Brattle Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Kick off New Year's Eve by dancing in the aisles to Jonathan Demme's iconic Talking Heads concert film.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-lamplighter-s-new-year-s-eve-pajama-part",
+    "match": {
+      "name_contains": "lamplighter's new"
+    },
+    "badge": "Editor's Pick",
+    "note": "Keep it radically comfortable at a free neighborhood brewery countdown where pajamas are the official dress code.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-the-glitter-boys-nye-with-lazarus",
+    "match": {
+      "name_contains": "the glitter boys nye with lazarus"
+    },
+    "badge": "Editor's Pick",
+    "note": "Dance into 2027 at The Sinclair's \"Heaven & Hell\" vinyl disco-and-funk party, opened by Boston rockers LAZARUS.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-blue-year-s-eve-hosted-by-nook-x-upstair",
+    "match": {
+      "name_contains": "blue year's eve hosted by nook x upstairs at bow"
+    },
+    "badge": "Editor's Pick",
+    "note": "Bow Market's cozy cocktail bar Nook teams up with Upstairs at Bow for a lively Union Square countdown.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-unknown-unknown-a-surreal-masquerade",
+    "match": {
+      "name_contains": "unknown unknown: a surreal masquerade"
+    },
+    "badge": "Editor's Pick",
+    "note": "Slip on a mask for an artsy, surrealist-themed New Year's Eve party tucked away in East Somerville.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-31-the-boston-ironsides-present-glitter-bal",
+    "match": {
+      "name_contains": "glitter ball"
+    },
+    "badge": "Editor's Pick",
+    "note": "Ring in 2027 at this 21+ variety show and dance party packed with drag performances, DJ Vers Queen, and a midnight countdown.",
+    "start_date": "2026-12-31",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-29-oh-mary",
+    "match": {
+      "name_contains": "oh, mary!"
+    },
+    "badge": "Editor's Pick",
+    "note": "Cole Escola's Tony-winning, 80-minute dark comedy reimagines Mary Todd Lincoln as a cabin-fevered aspiring cabaret star in its limited Boston run through Jan 3.",
+    "start_date": "2026-12-29",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-mexodus",
+    "match": {
+      "name_contains": "mexodus"
+    },
+    "badge": "Editor's Pick",
+    "note": "This critically acclaimed two-person hip-hop musical uses live looping to tell the lesser-known story of the Underground Railroad that ran south into Mexico.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-au-origins-unearthed",
+    "match": {
+      "name_contains": "au: origins unearthed"
+    },
+    "badge": "Editor's Pick",
+    "note": "Explore a new exhibition tracing gold from deep-Earth geology and forensic science to contemporary ethical jewelry design.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-31",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-28-the-frostival-ferris-wheel",
+    "match": {
+      "name_contains": "the frostival ferris wheel"
+    },
+    "badge": "Editor's Pick",
+    "note": "Take a free daytime or twilight spin above the Greenway for crisp winter views of downtown and the waterfront.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-31",
+    "from_post": true
   }
 ]
