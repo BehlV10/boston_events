@@ -24,6 +24,7 @@ from bs4 import BeautifulSoup
 from dateutil.rrule import rrulestr
 from dateutil import parser
 
+import event_details
 import editor_desk
 from scrape_run import RUN
 from online_only import drop_online_only, online_only
@@ -1184,6 +1185,7 @@ def scrape_bibliocommons(library, ua, weeks=4, max_pages=25):
             "branch": branch,
             "price": "Free",
             "audience": aud_names or None,
+            "about": event_details.about_text(d.get("description")),
         }
         img_url = _extract_image_url((images.get(str(d.get("featuredImageId") or "")) or {}).get("url"))
         if img_url:
@@ -7573,6 +7575,7 @@ def scrape_meetup_group(url, ua):
             "venue": venue_name,
             "price": None,
             "description": (v.get("description") or "")[:200],
+            "about": event_details.about_text(v.get("description")),
         }
         events.append(ev)
     return events
@@ -7685,6 +7688,7 @@ def scrape_meetup_topics(url, ua):
                     "price": price,
                     "category": category,
                     "description": re.sub(r"[*_#]+", "", v.get("description") or "")[:200],
+                    "about": event_details.about_text(v.get("description")),
                 }
                 if venue.get("address"):
                     ev["address"] = ", ".join(x for x in (venue.get("address"), venue.get("city")) if x)
@@ -7724,6 +7728,7 @@ def scrape_meetup(url, ua):
                 "venue": venue,
                 "price": None,
                 "description": (ev.get("description") or "")[:200],
+                "about": event_details.about_text(ev.get("description")),
             })
     return events
 
@@ -19568,6 +19573,8 @@ def _do_scrape_all(force=False):
               os.path.join(CACHE_DIR, "_online_pages.json"))
     if moved:
         print(f"moved shows: dropped {moved} listings still on the old date")
+    # Last of the page reads: nice to have, so everything above gets the time first
+    _run_pass("event_details", event_details.fill, results)
     import travel_notes
     _run_pass("travel_notes", travel_notes.refresh)   # rain + weekend T work for the hub pages
     desk_hits = _run_pass("editor_overrides", editor_desk.apply_overrides, results, desk, default={}) or {}

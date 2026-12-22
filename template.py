@@ -9335,6 +9335,15 @@ def _merge_duplicates(events, word_freq=None):
             if not match.get("image") and e.get("image"):
                 match["image"] = e["image"]
 
+            # The rest of what an event's page shows (event_details.py)
+            for _k in ("about", "page_image"):
+                if not match.get(_k) and e.get(_k):
+                    match[_k] = e[_k]
+            if not match.get("end") and not match.get("ends_at") and match.get("_time") == e.get("_time"):
+                _end = e.get("ends_at") or e.get("end")
+                if _end:
+                    match["ends_at"] = _end
+
             for _sk in ("onsale", "presale", "presale_count", "age", "music_tags", "promoter"):
                 if not match.get(_sk) and e.get(_sk):
                     match[_sk] = e[_sk]
