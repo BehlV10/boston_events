@@ -11898,5 +11898,475 @@
     "start_date": "2026-12-21",
     "expires": "2026-12-24",
     "from_post": true
+  },
+  {
+    "id": "2026-12-25-boston-celtics-vs-miami-heat",
+    "match": {
+      "name_contains": "miami heat"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Celtics host the Miami Heat for a marquee Christmas Day afternoon matchup at the Garden.",
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-25-tropixxx",
+    "match": {
+      "name_contains": "tropixxx"
+    },
+    "badge": "Editor's Pick",
+    "note": "A late-night Christmas dance party at Back Bay's queer bar.",
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-25-spirited-away-subtitled",
+    "match": {
+      "name_contains": "spirited away (subtitled)",
+      "venue_contains": "Brattle Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch Studio Ghibli's beloved animated fantasy on the big screen in Japanese with subtitles for a cozy Christmas matinee.",
+    "start_date": "2026-12-25",
+    "expires": "2026-12-25",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-home-alone",
+    "match": {
+      "name_contains": "home alone"
+    },
+    "badge": "Editor's Pick",
+    "note": "Watch Kevin McCallister defend his house on the big screen at Brookline's historic art-house cinema.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-dune-part-three-dress-up-screening",
+    "match": {
+      "name_contains": "dune: part three \u2014 dress-up screening"
+    },
+    "badge": "Editor's Pick",
+    "note": "A themed costume screening of Denis Villeneuve's sci-fi trilogy finale with dine-in food and drinks.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-fenway-bowl-james-madison-vs-pittsburgh",
+    "match": {
+      "name_contains": "fenway bowl: james madison vs pittsburgh"
+    },
+    "badge": "Editor's Pick",
+    "note": "College football takes over the ballpark as the James Madison Dukes face the Pittsburgh Panthers in the annual postseason bowl game.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-bob-marley",
+    "match": {
+      "name_contains": "bob marley comedian",
+      "venue_contains": "The Wilbur"
+    },
+    "badge": "Editor's Pick",
+    "note": "The veteran New England stand-up comic returns to The Wilbur for his post-Christmas comedy run.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-boston-bruins-vs-new-york-islanders",
+    "match": {
+      "name_contains": "new york islanders"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Bruins return from the holiday break to take on the Islanders in an Eastern Conference matchup on Causeway Street.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-new-england-winter-gala-2026-ginuwine-fu",
+    "match": {
+      "name_contains": "new england winter gala 2026: ginuwine + funk flex"
+    },
+    "badge": "Editor's Pick",
+    "note": "R&B singer Ginuwine performs live alongside hip-hop DJ Funk Flex for a dressed-up holiday nightlife gala.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-naturally-happening-lazarus-mailman-dan",
+    "match": {
+      "name_contains": "naturally happening / lazarus / mailman dan"
+    },
+    "badge": "Editor's Pick",
+    "note": "A three-band bill of local indie and rock acts in Allston's intimate back room.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-dar-williams",
+    "match": {
+      "name_contains": "dar williams"
+    },
+    "badge": "Editor's Pick",
+    "note": "The acclaimed folk singer-songwriter plays an intimate post-Christmas show on the Main Stage with special guest Wheelzie.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-werwulf-2026-group-screening",
+    "match": {
+      "name_contains": "werwulf (2026"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join local horror fans from the Boston Horror Society for a late-night community screening of the new werewolf thriller.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-steve-aoki",
+    "match": {
+      "name_contains": "steve aoki"
+    },
+    "badge": "Editor's Pick",
+    "note": "The high-energy EDM headliner brings his club set to Big Night Live to kick off New Year's week.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-super-smash-bros-tournament-with-the-bos",
+    "match": {
+      "name_contains": "super smash bros. tournament with the boston gaymers"
+    },
+    "badge": "Editor's Pick",
+    "note": "A free, community-run Smash Bros. bracket tucked inside the speakeasy arcade behind Roxy's Grilled Cheese.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-saturday-revival-with-jimmy-ryan-quartet",
+    "match": {
+      "name_contains": "saturday revival with 'jimmy ryan quartet'"
+    },
+    "badge": "Editor's Pick",
+    "note": "An afternoon set of acoustic roots and Americana in Porter Square's cozy live-music room.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-grit-records-presents-umoja-underground",
+    "match": {
+      "name_contains": "grit records presents: umoja underground '26"
+    },
+    "badge": "Editor's Pick",
+    "note": "A live underground music showcase downstairs at Central Square's Cantab Lounge.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-live-jazz-peter-kontrimas-quartet",
+    "match": {
+      "name_contains": "live jazz: peter kontrimas quartet"
+    },
+    "badge": "Editor's Pick",
+    "note": "Local jazz bassist Peter Kontrimas leads his quartet for a dinner-and-jazz evening in the Jazz Baroness Room.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-sirens-a-sirens-christmas",
+    "match": {
+      "name_contains": "sirens: a sirens christmas: miranda rae, blxss & more"
+    },
+    "badge": "Editor's Pick",
+    "note": "A holiday edition of the SIRENS party featuring Miranda Rae, BLXSS, and more in Harvard Square.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-j-f-harris",
+    "match": {
+      "name_contains": "j.f. harris"
+    },
+    "badge": "Editor's Pick",
+    "note": "The stand-up comic brings his sharp, conversational set to Davis Square's subterranean theater.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-dennis-brennan-band",
+    "match": {
+      "name_contains": "dennis brennan band"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Boston roots-rock staple headlines an intimate Saturday night gig at Union Square's neighborhood music bar.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-26",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-snowport-holiday-market-final-day",
+    "match": {
+      "name_contains": "snowport"
+    },
+    "badge": "Editor's Pick",
+    "note": "Last day of the season to browse 130+ local maker stalls, festive food vendors, and outdoor winter bars in the Seaport.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-hansel-and-gretel-by-tanglewood-marionet",
+    "match": {
+      "name_contains": "vacation week palooza! | hansel and gretel by tanglewood marionettes"
+    },
+    "badge": "Editor's Pick",
+    "note": "A Vacation Week Palooza marionette staging of the classic fairy tale at Brookline's dedicated puppet theater.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-holiday-brunch-with-imagine-orchestra",
+    "match": {
+      "name_contains": "holiday brunch with imagine orchestra"
+    },
+    "badge": "Editor's Pick",
+    "note": "Live jazz accompanies a festive Sunday brunch at Nubian Square's supper club.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-jolly-folly-christmas-drag-brunch-with-m",
+    "match": {
+      "name_contains": "jolly folly christmas drag brunch with mizery"
+    },
+    "badge": "Editor's Pick",
+    "note": "A festive holiday drag brunch hosted by Mizery in the South End's Moonshine Room.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-boston-pops-disney-s-the-muppet-christma",
+    "match": {
+      "name_contains": "disney's the muppet christmas carol in concert"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Boston Pops perform the beloved holiday film's musical score live to picture at Symphony Hall.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-harlem-globetrotters",
+    "match": {
+      "name_contains": "harlem globetrotters",
+      "venue_contains": "TD Garden"
+    },
+    "badge": "Editor's Pick",
+    "note": "The world-famous exhibition basketball team brings trick shots, dunks, and family-friendly comedy to the Garden.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-joe-gatto-and-drew-lynch-wrap-it-up-tour",
+    "match": {
+      "name_contains": "joe gatto"
+    },
+    "badge": "Editor's Pick",
+    "note": "The two stand-up comics team up for a co-headlining holiday-week comedy night at The Wilbur.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-poetry-open-mic-at-trident",
+    "match": {
+      "name_contains": "poetry open mic"
+    },
+    "badge": "Editor's Pick",
+    "note": "A welcoming, community-driven Sunday evening of live spoken word upstairs at Newbury Street's indie bookstore.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-chris-lake-new-year-s-week-kickoff",
+    "match": {
+      "name_contains": "chris lake at big night live boston (new year's week kickoff)"
+    },
+    "badge": "Editor's Pick",
+    "note": "The tech-house producer takes over Big Night Live for a late-night Sunday club set.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-t-stop-trek-winter-wildlife-at-revere-be",
+    "match": {
+      "name_contains": "t-stop trek: winter wildlife at revere beach"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join Mass Audubon guides for a transit-accessible winter wildlife and birding outing.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-snow-white-and-the-seven-dwarfs",
+    "match": {
+      "name_contains": "snow white and the seven dwarfs",
+      "venue_contains": "Brattle Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Revisit Disney's 1937 animated classic on the big screen in Harvard Square.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-let-s-not-die-a-live-d-d-comedy-performa",
+    "match": {
+      "name_contains": "let's not die: a live d&d comedy performance"
+    },
+    "badge": "Editor's Pick",
+    "note": "Comedians roll the dice and improvise their way through a live Dungeons & Dragons campaign onstage.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-bida-afternoon-contra-dance",
+    "match": {
+      "name_contains": "bida afternoon contra dance"
+    },
+    "badge": "Editor's Pick",
+    "note": "Live acoustic string music and a caller guide an energetic, beginner-friendly afternoon of traditional contra dancing.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-lizard-lounge-poetry-jam-with-blake-newm",
+    "match": {
+      "name_contains": "lizard lounge poetry jam-blake newman group"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston's long-running Sunday poetry jam and open mic backed by a live improvisational house band.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-live-jazz-the-mad-monkfish-jazz-orchestr",
+    "match": {
+      "name_contains": "live jazz: the mad monkfish jazz orchestra led by pete kenagy"
+    },
+    "badge": "Editor's Pick",
+    "note": "A full big-band jazz orchestra fills Central Square's Jazz Baroness Room for a Sunday night performance.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-a-stoner-christmas-spectacular-ft-girthw",
+    "match": {
+      "name_contains": "metafaction productions presents: a stoner christmas spectacular ft. girthworm, sons of greenwich, witches tears"
+    },
+    "badge": "Editor's Pick",
+    "note": "Heavy riffs and fuzz rock close out the holiday weekend at Central Square's Zuzu stage.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-27-dub-apocalypse",
+    "match": {
+      "name_contains": "dub apocalypse",
+      "venue_contains": "Sally O'Brien's"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston's heavyweight instrumental dub-reggae collective brings deep basslines to Union Square for a free late-night set.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-oh-mary",
+    "match": {
+      "name_contains": "oh, mary!",
+      "venue_contains": "Emerson Colonial Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Cole Escola's irreverent 80-minute dark comedy reimagines Mary Todd Lincoln as an unfulfilled, cabaret-obsessed misfit in the weeks before the assassination.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-mexodus",
+    "match": {
+      "name_contains": "mexodus"
+    },
+    "badge": "Editor's Pick",
+    "note": "A two-person hip-hop live-looping musical telling the little-known story of the Underground Railroad that ran south into Mexico.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-the-slutcracker",
+    "match": {
+      "name_contains": "the slutcracker",
+      "venue_contains": "Somerville Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville's long-running 18+ burlesque parody of *The Nutcracker* blends ballet, drag, pole dancing, and holiday subversion to Tchaikovsky's score.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-peter-pan-goes-wrong",
+    "match": {
+      "name_contains": "peter pan goes wrong",
+      "venue_contains": "Lyric Stage Company"
+    },
+    "badge": "Editor's Pick",
+    "note": "The accident-prone Cornley Drama Society attempts to stage J.M. Barrie's classic with disastrous set collapses and physical comedy in its final holiday stretch.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-27",
+    "from_post": true
+  },
+  {
+    "id": "2026-12-26-the-frostival-ferris-wheel",
+    "match": {
+      "name_contains": "the frostival ferris wheel"
+    },
+    "badge": "Editor's Pick",
+    "note": "Take a free winter spin on the Greenway's seasonal Ferris wheel overlooking downtown and the harbor.",
+    "start_date": "2026-12-26",
+    "expires": "2026-12-27",
+    "from_post": true
   }
 ]
