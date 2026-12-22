@@ -407,10 +407,10 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         place_paths = []
         try:
             import venue_pages
-            venues = venue_pages.venue_index(hub_events)
-            _written, venue_rows = venue_pages.write_venue_pages(base_dir, venues, site_url)
+            place_index = venue_pages.venue_index(hub_events)   # not `venues`: the API ranks below read the sources
+            _written, venue_rows = venue_pages.write_venue_pages(base_dir, place_index, site_url)
             place_paths += [row[0] for row in venue_rows]
-            print(f"wrote venue pages: {len(venues)} venues, {len(venue_rows) - 1} in the sitemap")
+            print(f"wrote venue pages: {len(place_index)} venues, {len(venue_rows) - 1} in the sitemap")
         except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the rest
             print(f"Warning: failed to write venue pages: {e}")
         try:

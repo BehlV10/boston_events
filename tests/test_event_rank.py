@@ -69,6 +69,19 @@ class Rank(unittest.TestCase):
         self.assertEqual(raw["_rank"], 70)
         self.assertNotIn("_rank", other)
 
+    def test_export_keeps_the_scraped_sources(self):
+        """export_html ranks the API's events from `venues` last. Venue pages once reused that name for their own
+        index, so ranking failed quietly and every API record lost its rank."""
+        import ast
+
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server.py"), encoding="utf-8") as f:
+            tree = ast.parse(f.read())
+        fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and "rank_lookup" in ast.dump(n))
+        rendered = min(n.lineno for n in ast.walk(fn) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "render_page")
+        rebound = [n.lineno for n in ast.walk(fn)
+                   if isinstance(n, ast.Name) and n.id == "venues" and isinstance(n.ctx, ast.Store) and n.lineno > rendered]
+        self.assertEqual(rebound, [])
+
     def test_roundup_venues_file_reads(self):
         if hasattr(event_rank._venue_posts, "_cache"):
             del event_rank._venue_posts._cache
