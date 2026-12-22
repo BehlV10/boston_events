@@ -632,10 +632,12 @@ def resolve_transit_lines(city, sub_slug, event, geo=None):
     return ",".join(dict.fromkeys(lines))
 
 
-def _maps_link(venue, city):
+def _maps_link(venue, city, address=None):
     if not venue or venue.strip().lower() in ("zoom", "online", "virtual"):
         return ""
     label = CITY_LABELS.get(city)
+    if address and venue.lower().startswith("cambridge public library") and address.endswith(", Cambridge"):
+        venue = f"{venue}, {address[:-len(', Cambridge')]}"  # by name alone Google lists every branch
     query = venue if city == "other" or not label else f"{venue}, {label}, MA"
     return f"https://www.google.com/maps/search/?api=1&query={quote(query)}"
 
@@ -10304,7 +10306,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             if venue.lower() in ("zoom", "online", "virtual"):
                 venue_link = f'<span class="venue-online">💻 {escape(venue)}</span>'
             else:
-                maps_url = _maps_link(venue, city)
+                maps_url = _maps_link(venue, city, (geo or {}).get("address"))
                 venue_link = f'<a class="venue-link" href="{escape(maps_url)}" target="_blank" rel="noopener">{escape(venue)}</a>'
 
         else:
