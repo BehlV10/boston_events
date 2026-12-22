@@ -50,9 +50,29 @@ class Venues(unittest.TestCase):
         self.assertEqual(list(venues), ["the-sinclair"])
         self.assertEqual(venues["the-sinclair"]["city"], "cambridge")
 
+    def test_a_town_is_named_once(self):
+        self.assertEqual(venue_pages._where_line({"neighborhood": "Somerville", "city": "somerville"}), "Somerville")
+        self.assertEqual(venue_pages._where_line({"neighborhood": "Harvard Square", "city": "cambridge"}), "Harvard Square, Cambridge")
+
     def test_pin_of_uses_the_venue_field_only(self):
         self.assertIsNone(venues_geo._pin_of({"venue": "", "name": "Live at The Sinclair"}))
         self.assertEqual(venues_geo._pin_of({"venue": "the sinclair"})[0], "The Sinclair")
+
+    def test_a_library_branch_is_not_the_central_library(self):
+        name, pin = venues_geo._pin_of({"venue": "Boston Public Library (Jamaica Plain)"})
+        self.assertEqual((name, pin[3]), ("Boston Public Library (Jamaica Plain)", "30 South St, Jamaica Plain"))
+        self.assertEqual(NP.areas_of(ev("Story time", "Boston Public Library (Jamaica Plain)"))[0], "jamaica-plain")
+        for venue, want in (("North End Branch of the Boston Public Library", "Boston Public Library (North End)"),
+                            ("Boston Public Library (West Roxbury)", "Boston Public Library (West Roxbury)"),
+                            ("Boston Public Library (Shaw-Roxbury)", "Boston Public Library (Shaw-Roxbury)"),
+                            ("Boston Public Library (Central Library in Copley Square)", "Boston Public Library"),
+                            ("GBH Studio at the Boston Public Library", "GBH Studio at the Boston Public Library")):
+            self.assertEqual(venues_geo._pin_of({"venue": venue})[0], want)
+
+    def test_a_name_match_far_from_the_feeds_own_point_is_another_place(self):
+        self.assertIsNone(venues_geo._pin_of({"venue": "Castle Island Brewing - Norwood", "lat": 42.1866, "lng": -71.2010}))
+        self.assertIsNone(venues_geo._pin_of({"venue": "Hike the Middlesex Fells"}))
+        self.assertEqual(venues_geo._pin_of({"venue": "Castle Island Brewing"})[0], "Castle Island Brewing")
 
 
 class Writing(unittest.TestCase):

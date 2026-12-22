@@ -296,6 +296,8 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         try:   # one index, so the guides' details panels only name pages that get written
             import event_pages
             event_index = event_pages.event_page_index(hub_events)
+            import venue_pages
+            venue_pages.venue_index(hub_events)   # tags e["_venue_slug"], so event pages link their venue's page
             event_pages.tag_pages(hub_events, event_index)
             event_pages.tag_pages(flat_events, event_index)   # the API day files link each event's page (export_api)
         except Exception as e:  # noqa: BLE001 - the panel works without the event's page

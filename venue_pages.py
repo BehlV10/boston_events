@@ -170,7 +170,8 @@ def _borough(v):
 
 
 def _where_line(v):
-    return ", ".join(x for x in (v["neighborhood"], _borough(v)) if x)
+    # A town without neighborhoods of its own is both ("Somerville, Somerville"): once is enough
+    return ", ".join(dict.fromkeys(x for x in (v["neighborhood"], _borough(v)) if x))
 
 
 def _maps_url(v):

@@ -503,6 +503,7 @@ _PAGE_CSS = """
   .rows-t { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:14px 0 0; }
   .check { font-size:14px; color:var(--muted); margin:0 0 22px; }
   .about { white-space:pre-line; margin:0 0 22px; }
+  .v-about { margin:0 0 22px; } .v-links { margin:-14px 0 22px; font-size:14px; color:var(--muted); } .v-links a { color:var(--accent); }
   .more { font-size:14px; }
   .daylist { list-style:none; padding:0; margin:0; }
   .daylist li { padding:6px 0; border-top:1px solid var(--border); }
@@ -624,7 +625,8 @@ _CITY_GUIDES = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Som
 
 
 def _chips_html(e, prefix):
-    """What it is and where, each linking to that guide."""
+    """What it is and where, each linking to that guide or neighborhood page."""
+    import neighborhood_pages as NP
     from scrapers import MUSIC_GENRES
     from template import _event_city
 
@@ -635,12 +637,41 @@ def _chips_html(e, prefix):
         chips.append((f'{MUSIC_GENRES[genre]["icon"]} {MUSIC_GENRES[genre]["label"]}', guide))
     elif cat in _KINDS and cat not in ("other", "community"):
         chips.append((_CAT_LABELS.get(cat) or cat.title(), _GUIDES.get(cat, "")))
+    hood = next((s for s in NP.areas_of(e) if NP.area_info(s)), None)
     city = _event_city(_venue(e), e.get("_source_venue"), e)
-    if city in _CITY_GUIDES:
+    if hood:
+        chips.append((NP.area_info(hood)["name"], f"neighborhoods/{hood}"))
+    if city in _CITY_GUIDES and not (hood and NP.area_info(hood)["name"] == _CITY_GUIDES[city]):
         chips.append((_CITY_GUIDES[city], city))
     return ('<ul class="chips">' + "".join(
         "<li>" + (f'<a href="{prefix}{slug}/">{escape(label)}</a>' if slug else f"<span>{escape(label)}</span>") + "</li>"
         for label, slug in chips) + "</ul>") if chips else ""
+
+
+def _at_place(venue, place):
+    """Whether a listing's venue is the place itself or a room in it ("Main Stage, City Winery Boston"), not one that
+    only has its name in it ("AMC Boston Common 19")."""
+    def words(text):
+        text = re.sub(r"['’]", "", text or "")
+        return re.sub(r"\bthe ", "", f"at {_norm(re.sub(r'[,@(:|-]', ' at ', text))} ".replace("at at ", "at "))
+
+    return bool(place) and re.search(rf"\b(?:at|in|of|inside) {re.escape(words(place)[3:])}", words(venue)) is not None
+
+
+def _venue_html(venue, info):
+    """What we know about the place: a line of our own, its site and phone, and wheelchair access."""
+    if not info.get("about"):
+        return ""
+    links = []
+    if info.get("website"):
+        links.append(f'<a href="{escape(info["website"])}" target="_blank" rel="noopener">Venue website</a>')
+    if info.get("phone"):
+        links.append(f'<a href="tel:{escape(re.sub(r"[^0-9+]", "", info["phone"]))}">{escape(info["phone"])}</a>')
+    access = {"yes": "Wheelchair accessible", "limited": "Limited wheelchair access", "no": "No wheelchair access"}.get(info.get("wheelchair"))
+    if access:
+        links.append(access)
+    return (f'<h2>About {escape(venue)}</h2><p class="v-about">{escape(info["about"])}</p>'
+            + (f'<p class="v-links">{" · ".join(links)}</p>' if links else ""))
 
 
 def _rows_html(rows, day=False, where=False):
@@ -723,7 +754,9 @@ def _map_html(pin, venue, link, top=False):
 
 def render_event_page(page, site_url, around=None):
     import comedy_hub
+    import venue_info
     from template import _event_stable_id
+    from venues_geo import _pin_of
 
     around = around or Around({page["slug"]: page})
     prefix = "../../"
@@ -745,6 +778,10 @@ def render_event_page(page, site_url, around=None):
         for e in events)
     shown_locality = locality if locality and locality.lower() not in street.lower() and locality.lower() not in venue.lower() else ""
     where_bits = [escape(b) for b in (venue, street, shown_locality) if b]
+    # The venue's own page here, and what we know about the place
+    vslug = first.get("_venue_slug") if _at_place(venue, (_pin_of(first) or ("",))[0]) else None
+    if vslug:
+        where_bits[0] = f'<a href="{prefix}venues/{vslug}/">{escape(venue)}</a>'
     day = _start(first).date()
     desc_text = max((re.sub(r"\s+", " ", first.get(k) or "").strip() for k in ("description", "about")), key=len)
     about = f'<p class="about">{escape(desc_text[:700])}{"…" if len(desc_text) > 700 else ""}</p>' if desc_text else ""
@@ -772,7 +809,10 @@ def render_event_page(page, site_url, around=None):
     share = url if own_link(url, around.links) else ""
     before, after, similar = around.that_night(page, venue)
     more_act, more_here = around.more_dates(page, venue), around.at_venue(page, venue)
-    extra = _map_html(pin, venue, maps_link) if shows_pin and img else ""
+    about_venue = _venue_html(venue, venue_info.info_for(vslug)) if vslug else ""
+    extra = about_venue if about else ""
+    if shows_pin and img:
+        extra += _map_html(pin, venue, maps_link)
     if before or after:
         extra += ("<h2>Make a night of it</h2>"
                   + (f'<p class="rows-t">Before, close by</p>{_rows_html(before)}' if before else "")
@@ -792,11 +832,11 @@ def render_event_page(page, site_url, around=None):
 {_calendar_html(first, name, place, url)}
 <button type="button" class="act" data-share="{escape(share)}" data-title="{escape(name)}">Share</button></div>
 {hero or (_map_html(pin, venue, maps_link, top=True) if shows_pin else "")}
-{about}
+{about or about_venue}
 <dl class="facts">{''.join(facts)}</dl>
 <p class="check">We list this event from {escape(source)}. Times, prices and tickets can change, so check there before you go.</p>
 {extra}
-<p class="more">More: <a href="{prefix}today/">Today in Boston</a> · <a href="{prefix}this-weekend/">This weekend</a> · <a href="{prefix}free/">Free events</a></p>
+<p class="more">More: <a href="{prefix}today/">Today in Boston</a> · <a href="{prefix}this-weekend/">This weekend</a> · <a href="{prefix}free/">Free events</a>{f' · <a href="{prefix}venues/{vslug}/">All events at {escape(venue)}</a>' if vslug else ""}</p>
 {_PAGE_JS}"""
     when_short = _when(first).replace(" · ", ", ")
     title = f"{name} at {venue} · {when_short}" if venue else f"{name} · {when_short}"

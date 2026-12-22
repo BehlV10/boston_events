@@ -1,1 +1,546 @@
-{}
+{
+ "aeronaut-brewing": {
+  "about": "A brewery and big, casual taproom near Union Square, Somerville, with live music, trivia, markets and community nights.",
+  "kind": "Brewery & taproom"
+ },
+ "artisans-asylum": {
+  "about": "A nonprofit makerspace in Allston with shops for metal, wood, electronics, textiles and more, plus classes and open houses.",
+  "kind": "Makerspace"
+ },
+ "arts-at-the-armory": {
+  "about": "A community arts center in a former armory on Highland Avenue, with a big performance hall and a café that host concerts, markets, dances and classes.",
+  "kind": "Community arts center"
+ },
+ "babson-athletics": {
+  "about": "Babson College's sports complex in Wellesley, home of the Beavers.",
+  "kind": "College sports venue"
+ },
+ "batifol": {
+  "about": "A French bistro and bar in Kendall Square.",
+  "kind": "French restaurant"
+ },
+ "belmont-public-library": {
+  "about": "Belmont's town library, with free story times, clubs and talks for all ages.",
+  "kind": "Public library"
+ },
+ "big-night-live": {
+  "about": "A large, showy club next to TD Garden that books touring electronic, hip-hop and pop acts, with DJs late at night.",
+  "kind": "Nightclub & concert venue"
+ },
+ "boch-center-wang-theatre": {
+  "about": "A lavish 1925 movie palace on Tremont Street with more than 3,500 seats, for touring musicals, dance, concerts and comedy.",
+  "kind": "Theater"
+ },
+ "boston-common": {
+  "about": "The oldest public park in the country, set aside in 1634, with the Frog Pond (ice skating in winter, a spray pool in summer) at its center.",
+  "kind": "Park"
+ },
+ "boston-figure-art-center": {
+  "about": "A Somerville studio for drawing and painting from life, with drop-in figure sessions and classes.",
+  "kind": "Art studio"
+ },
+ "boston-public-library": {
+  "about": "The Central Library in Copley Square: the 1895 McKim Building with its courtyard and Bates Hall reading room, joined to the modern Boylston Street wing.",
+  "kind": "Public library"
+ },
+ "boston-public-library-adams-street": {
+  "about": "The Adams Street branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-brighton": {
+  "about": "The Brighton branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-charlestown": {
+  "about": "The Charlestown branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-chinatown": {
+  "about": "The Chinatown branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-codman-square": {
+  "about": "The Codman Square branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-connolly": {
+  "about": "The Connolly branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-east-boston": {
+  "about": "The East Boston branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-egleston-square": {
+  "about": "The Egleston Square branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-faneuil": {
+  "about": "The Faneuil branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-fields-corner": {
+  "about": "The Fields Corner branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-grove-hall": {
+  "about": "The Grove Hall branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-honan-allston": {
+  "about": "The Honan-Allston branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-hyde-park": {
+  "about": "The Hyde Park branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-jamaica-plain": {
+  "about": "The Jamaica Plain branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-lower-mills": {
+  "about": "The Lower Mills branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-mattapan": {
+  "about": "The Mattapan branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-north-end": {
+  "about": "The North End branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-orient-heights": {
+  "about": "The Orient Heights branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-parker-hill": {
+  "about": "The Parker Hill branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-roslindale": {
+  "about": "The Roslindale branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-shaw-roxbury": {
+  "about": "The Shaw-Roxbury branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-south-boston": {
+  "about": "The South Boston branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-south-end": {
+  "about": "The South End branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-uphams-corner": {
+  "about": "The Uphams Corner branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-west-end": {
+  "about": "The West End branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-library-west-roxbury": {
+  "about": "The West Roxbury branch of the Boston Public Library, with story times, clubs, classes and talks through the week. Programs are free.",
+  "kind": "Public library"
+ },
+ "boston-public-market": {
+  "about": "A year-round indoor market by Haymarket where New England farmers, fishers and food makers sell direct, with cooking classes and tastings.",
+  "kind": "Indoor market"
+ },
+ "brattle-theatre": {
+  "about": "A single-screen repertory cinema in Harvard Square showing classics, cult films, restorations and new independent releases.",
+  "kind": "Repertory cinema"
+ },
+ "bright-landry-hockey-center": {
+  "about": "Harvard's rink across the river in Allston, home ice for Crimson hockey.",
+  "kind": "College ice rink"
+ },
+ "brighton-music-hall": {
+  "about": "A mid-size standing-room club in Allston for touring indie, rock and hip-hop acts on the way up.",
+  "kind": "Music venue"
+ },
+ "brookline-booksmith": {
+  "about": "An independent bookstore in Coolidge Corner, open since 1961, that hosts author readings most weeks of the year.",
+  "kind": "Bookstore"
+ },
+ "bu-track-and-tennis-center": {
+  "about": "Boston University's indoor track, known as one of the fastest in the country, which draws college and professional meets all winter.",
+  "kind": "College sports venue"
+ },
+ "cabot-center": {
+  "about": "Northeastern's gym on Huntington Avenue, used for Huskies home games and meets.",
+  "kind": "College sports venue"
+ },
+ "cambridgeside": {
+  "about": "The East Cambridge mall by the Lechmere Canal, which hosts pop-ups, tournaments and family events.",
+  "kind": "Shopping mall"
+ },
+ "cantab-underground": {
+  "about": "The downstairs room at the Cantab Lounge in Central Square, a low basement space for bands, jams and poetry.",
+  "kind": "Music venue"
+ },
+ "case-gym": {
+  "about": "Boston University's older gym on Babcock Street, nicknamed the Roof, used for Terriers home games.",
+  "kind": "College sports venue"
+ },
+ "castle-island-brewing": {
+  "about": "A South Boston taproom pouring the brewery's lagers and IPAs, with trivia and watch parties.",
+  "kind": "Brewery & taproom"
+ },
+ "charles-playhouse": {
+  "about": "An intimate Theater District playhouse in a church building from 1839, used for long-running shows and comedy.",
+  "kind": "Theater"
+ },
+ "chevalier-theatre": {
+  "about": "A 1939 theater in Medford Square with about 1,900 seats, for touring comedians, bands and family shows.",
+  "kind": "Theater"
+ },
+ "city-winery-boston": {
+  "about": "A restaurant and wine bar near North Station with seated shows most nights: singer-songwriters, tribute acts, comedy and brunch concerts, with dinner served at your table.",
+  "kind": "Music venue & restaurant"
+ },
+ "clark-athletic-center-umass-boston": {
+  "about": "UMass Boston's gym and rink on the Columbia Point campus, home of the Beacons' basketball, volleyball and hockey teams.",
+  "kind": "College sports venue"
+ },
+ "club-caf": {
+  "about": "A South End mainstay for the LGBTQ+ community: a restaurant and bar with a cabaret room, drag and dance nights.",
+  "kind": "LGBTQ+ bar & cabaret"
+ },
+ "club-passim": {
+  "about": "A small listening room below street level in Harvard Square, and a home for folk music since 1958, when it opened as Club 47. Audiences sit and listen here.",
+  "kind": "Folk club"
+ },
+ "conte-forum": {
+  "about": "Boston College's arena in Chestnut Hill, home ice and home court for Eagles hockey and basketball.",
+  "kind": "College sports arena"
+ },
+ "copley-square": {
+  "about": "The square between Trinity Church and the Boston Public Library, used for farmers markets, races and outdoor concerts.",
+  "kind": "Public square"
+ },
+ "cousens-gymnasium": {
+  "about": "Tufts' gym on College Avenue in Medford, home court for Jumbos basketball.",
+  "kind": "College sports venue"
+ },
+ "crystal-ballroom": {
+  "about": "A restored ballroom upstairs from the Somerville Theatre in Davis Square, used for indie concerts, dances and parties.",
+  "kind": "Music venue"
+ },
+ "danis-queer-bar": {
+  "about": "A Back Bay bar centered on lesbian and queer nightlife, with DJs, drag, trivia and themed parties.",
+  "kind": "LGBTQ+ bar"
+ },
+ "deep-cuts": {
+  "about": "A Medford Square music venue, brewery and sandwich shop in one, with local and touring bands in the back room.",
+  "kind": "Music venue & brewery"
+ },
+ "fitrec-bu": {
+  "about": "Boston University's fitness and recreation center on Commonwealth Avenue, with the pool where the Terriers swim.",
+  "kind": "College sports center"
+ },
+ "gather-here": {
+  "about": "A fabric and yarn shop in Inman Square with sewing machines to use and classes in sewing, knitting and quilting for all levels.",
+  "kind": "Fabric & yarn shop"
+ },
+ "gosman-sports-center-brandeis": {
+  "about": "Brandeis University's sports center in Waltham, home of the Judges' basketball, indoor track and swimming.",
+  "kind": "College sports center"
+ },
+ "harvard-art-museums": {
+  "about": "Three museums under one glass roof beside Harvard Yard: the Fogg, the Busch-Reisinger and the Arthur M. Sackler, with art from ancient China to the Bauhaus.",
+  "kind": "Art museum"
+ },
+ "harvard-athletics": {
+  "about": "Harvard's stadium, courts, rink and pool across the river in Allston, home of the Crimson.",
+  "kind": "College sports venue"
+ },
+ "harvard-book-store": {
+  "about": "An independent bookstore in Harvard Square, open since 1932, with one of the busiest author-event calendars in the area.",
+  "kind": "Bookstore"
+ },
+ "havana-club": {
+  "about": "A Central Square dance club for salsa and bachata, where most nights start with a beginner lesson before the social dancing.",
+  "kind": "Latin dance club"
+ },
+ "house-of-blues-boston": {
+  "about": "The big standing-room club across Lansdowne Street from Fenway Park, for national rock, hip-hop, country and electronic tours.",
+  "kind": "Music venue"
+ },
+ "ica-boston": {
+  "about": "The contemporary art museum on the Seaport waterfront, in a building that hangs out over the harbor, with exhibitions, concerts, dance and film.",
+  "kind": "Contemporary art museum"
+ },
+ "idle-hands-craft-ales": {
+  "about": "A Malden brewery best known for its German and Belgian styles, with a taproom that hosts trivia and food pop-ups.",
+  "kind": "Brewery & taproom"
+ },
+ "improv-asylum": {
+  "about": "A North End theater for fast, interactive improv and sketch comedy, with late shows on weekends.",
+  "kind": "Comedy theater"
+ },
+ "isabella-stewart-gardner-museum": {
+  "about": "Isabella Stewart Gardner's own collection in the Venetian-style palace she built around a flowering courtyard, with a modern wing for concerts and new art.",
+  "kind": "Art museum"
+ },
+ "jacques-cabaret": {
+  "about": "A small, old-school drag cabaret on a side street in Bay Village, open since 1938.",
+  "kind": "Drag cabaret"
+ },
+ "jazz-urbane-cafe": {
+  "about": "A restaurant and jazz room in Nubian Square with live jazz, soul and R&B.",
+  "kind": "Jazz club & restaurant"
+ },
+ "jordan-hall-nec": {
+  "about": "New England Conservatory's 1903 concert hall, about a thousand seats and prized for its sound. Students, faculty and visiting chamber groups play here, and many concerts are free.",
+  "kind": "Concert hall"
+ },
+ "kings-dining-and-entertainment-seaport": {
+  "about": "A Seaport bar and restaurant with bowling lanes, billiards and arcade games.",
+  "kind": "Bowling alley & bar"
+ },
+ "lamplighter-brewing": {
+  "about": "A Cambridge brewery and taproom on Broadway that is a café by day, with trivia, markets and game nights.",
+  "kind": "Brewery & taproom"
+ },
+ "long-live-roxbury": {
+  "about": "Long Live Beerworks' Roxbury taproom, with live music, art nights and food pop-ups.",
+  "kind": "Brewery & taproom"
+ },
+ "mass-audubon-boston-nature-center": {
+  "about": "A wildlife sanctuary in Mattapan with easy trails through meadow and wetland and a nature center that runs family programs.",
+  "kind": "Nature center"
+ },
+ "mass-audubon-nature-center-at-magazine-beach": {
+  "about": "A small nature center in an old stone powder house on the Charles River in Cambridgeport, with family drop-ins and bird walks.",
+  "kind": "Nature center"
+ },
+ "medford-brewing-company": {
+  "about": "A neighborhood brewery and taproom in West Medford with trivia, game nights and watch parties.",
+  "kind": "Brewery & taproom"
+ },
+ "medford-public-library": {
+  "about": "Medford's public library, rebuilt in 2022, with story times, book groups, craft sessions and talks that are free to attend.",
+  "kind": "Public library"
+ },
+ "mgm-music-hall-at-fenway": {
+  "about": "A 5,000-person concert hall beside Fenway Park, open since 2022, with four levels stacked close to the stage.",
+  "kind": "Concert hall"
+ },
+ "middle-east-corner-bakery": {
+  "about": "The restaurant corner of the Middle East in Central Square with sets by local bands and singer-songwriters close to the tables.",
+  "kind": "Bar with live music"
+ },
+ "middle-east-downstairs": {
+  "about": "The biggest room at the Middle East, a low-ceilinged basement club in Central Square for touring indie, punk, metal and hip-hop acts.",
+  "kind": "Rock club"
+ },
+ "middle-east-upstairs": {
+  "about": "The smaller upstairs room of the Middle East, Central Square's long-running rock club complex. Expect several local and touring bands on a bill.",
+  "kind": "Rock club"
+ },
+ "middle-east-zuzu": {
+  "about": "The bar and small dance floor at the front of the Middle East complex in Central Square, known for DJ nights and local bands.",
+  "kind": "Bar with live music"
+ },
+ "mighty-squirrel-fenway": {
+  "about": "Mighty Squirrel's big taproom beside Fenway Park, busiest before Red Sox games, with trivia and shows the rest of the year.",
+  "kind": "Brewery & taproom"
+ },
+ "mit-athletics": {
+  "about": "MIT's playing fields, courts and pool along Vassar Street, home of the Engineers.",
+  "kind": "College sports venue"
+ },
+ "moves-and-vibes-dance": {
+  "about": "A Somerville studio for salsa, bachata and other social dances, with classes for beginners and socials after.",
+  "kind": "Dance studio"
+ },
+ "mr-dooleys": {
+  "about": "A Financial District pub with live Irish and folk music at the bar.",
+  "kind": "Irish pub"
+ },
+ "museum-of-fine-arts-mfa": {
+  "about": "One of the largest art museums in the country, on Huntington Avenue, known for its Impressionist, Egyptian, Japanese and American collections.",
+  "kind": "Art museum"
+ },
+ "museum-of-science": {
+  "about": "A hands-on science museum on the dam between Boston and Cambridge, with live demonstrations and a planetarium.",
+  "kind": "Science museum"
+ },
+ "new-england-conservatory-nec": {
+  "about": "The conservatory's smaller halls near Symphony Hall, where students and faculty give recitals through the school year, many of them free.",
+  "kind": "Music school"
+ },
+ "obriens-pub": {
+  "about": "A small Allston bar and rock club for punk, metal, hardcore and indie bills, where you stand right at the stage.",
+  "kind": "Rock club"
+ },
+ "old-south-church": {
+  "about": "An 1875 Gothic church facing Copley Square, with a tall striped tower, used for concerts as well as services.",
+  "kind": "Church"
+ },
+ "paradise-rock-club": {
+  "about": "A Commonwealth Avenue rock club, open since 1977, where the balcony wraps close around the stage. Many big bands played their first Boston shows here.",
+  "kind": "Rock club"
+ },
+ "plofker-gym-emerson": {
+  "about": "Emerson College's gym on Boylston Street near the Common, home court for Lions basketball and volleyball.",
+  "kind": "College sports venue"
+ },
+ "puppet-showplace-theater": {
+  "about": "A small Brookline Village theater for puppet shows of every kind, most of them for young children, with a few nights for adults.",
+  "kind": "Puppet theater"
+ },
+ "remnant-satellite": {
+  "about": "Remnant Brewing's second spot, a café and taproom on Cambridge Street with music and trivia.",
+  "kind": "Taproom & café"
+ },
+ "rockwell-cage-mit": {
+  "about": "MIT's fieldhouse gym on Vassar Street, home court for Engineers basketball and volleyball.",
+  "kind": "College sports venue"
+ },
+ "royale": {
+  "about": "A former ballroom in the Theater District that runs concerts early in the evening and a dance club late.",
+  "kind": "Nightclub & concert venue"
+ },
+ "sally-obriens": {
+  "about": "A Union Square bar with roots, folk and rock bands most nights and no fuss.",
+  "kind": "Bar with live music"
+ },
+ "scullers-jazz-club": {
+  "about": "A seated jazz club with table service by the Charles River in Allston, booking national jazz, soul and R&B names.",
+  "kind": "Jazz club"
+ },
+ "side-quest-books-and-games": {
+  "about": "A cozy book and game shop at Bow Market in Union Square, with book clubs, role-playing nights and board games.",
+  "kind": "Bookstore & game shop"
+ },
+ "simons-theatre": {
+  "about": "The large-screen theater beside the New England Aquarium on Central Wharf, also used for candlelight concerts.",
+  "kind": "Theater"
+ },
+ "six-string-grill-and-stage": {
+  "about": "A restaurant and stage at Patriot Place, next to Gillette Stadium, with tribute acts, country nights and line dancing.",
+  "kind": "Music venue & restaurant"
+ },
+ "somerville-theatre": {
+  "about": "A 1914 theater in Davis Square that runs first-run and repertory films, 70mm prints included, along with concerts and comedy on its main stage.",
+  "kind": "Theater & cinema"
+ },
+ "sonia": {
+  "about": "The Middle East's mid-size room on Brookline Street in Central Square, in the space that was T.T. the Bear's Place.",
+  "kind": "Rock club"
+ },
+ "sowa-open-market": {
+  "about": "The South End's outdoor art, craft and farmers market among former factory buildings, with galleries open next door.",
+  "kind": "Market"
+ },
+ "square-root": {
+  "about": "A neighborhood café and bar in Roslindale with live music, open mics, trivia and game nights.",
+  "kind": "Café, bar & music venue"
+ },
+ "staake-gymnasium-babson": {
+  "about": "Babson College's gym in Wellesley, home court for Beavers basketball and volleyball.",
+  "kind": "College sports venue"
+ },
+ "td-garden": {
+  "about": "The arena above North Station, home of the Celtics and the Bruins and the biggest indoor concerts in the city.",
+  "kind": "Arena"
+ },
+ "the-anchor-boston": {
+  "about": "An open-air bar and event space on the water in the Charlestown Navy Yard, with a stage, markets and big views of the harbor.",
+  "kind": "Outdoor bar & event space"
+ },
+ "the-cantab-lounge": {
+  "about": "A no-frills Central Square bar with live music and jams through the week, long known for its bluegrass nights.",
+  "kind": "Bar with live music"
+ },
+ "the-comedy-studio": {
+  "about": "A Harvard Square stand-up club where many of Boston's working comics started, with several acts on each show.",
+  "kind": "Comedy club"
+ },
+ "the-foundry": {
+  "about": "A former industrial building in East Cambridge turned into shared space for art, making and performance, with workshops, markets and free community events.",
+  "kind": "Community arts building"
+ },
+ "the-grand": {
+  "about": "A large Seaport nightclub with touring house and electronic DJs and table service on weekend nights.",
+  "kind": "Nightclub"
+ },
+ "the-green-dragon-tavern": {
+  "about": "A tavern off Faneuil Hall named for the colonial meeting place of the Sons of Liberty, with live music and cover bands.",
+  "kind": "Tavern"
+ },
+ "the-jungle-community-music-club": {
+  "about": "A small music club in Union Square, Somerville, with local bands, open mics and jams most nights.",
+  "kind": "Music venue"
+ },
+ "the-lilypad": {
+  "about": "A small, bare-bones room in Inman Square for jazz, improvised and experimental music, with regular weekly bands.",
+  "kind": "Performance space"
+ },
+ "the-mad-monkfish": {
+  "about": "A sushi and Asian restaurant in Central Square with live jazz most nights in its own room.",
+  "kind": "Restaurant & jazz club"
+ },
+ "the-palladium": {
+  "about": "A former movie palace in downtown Worcester with an upstairs and a main room, and a New England hub for metal, hardcore and punk tours.",
+  "kind": "Music venue"
+ },
+ "the-plough-and-stars": {
+  "about": "A tiny Irish pub on Mass Ave between Central and Harvard Squares, open since 1969, with bands playing a few feet from the bar most nights.",
+  "kind": "Irish pub with live music"
+ },
+ "the-sinclair": {
+  "about": "A room for about 500 people in Harvard Square with a mezzanine and good sightlines, for touring indie, rock and electronic acts.",
+  "kind": "Music venue"
+ },
+ "the-wilbur": {
+  "about": "A 1914 theater on Tremont Street that is one of the city's main stops for touring stand-up comedians, with concerts and podcasts too.",
+  "kind": "Theater"
+ },
+ "trident-booksellers-and-cafe": {
+  "about": "An independent bookstore and café on Newbury Street with author talks, trivia, comedy and social nights.",
+  "kind": "Bookstore & café"
+ },
+ "tufts-athletics": {
+  "about": "Tufts University's fields, courts and pool on the Medford campus, home of the Jumbos.",
+  "kind": "College sports venue"
+ },
+ "venture-caf-cambridge": {
+  "about": "The Kendall Square home of free weekly evenings where startup founders, researchers and investors meet.",
+  "kind": "Networking space"
+ },
+ "versus-boston": {
+  "about": "A downtown bar with arcade cabinets, consoles and board games, and regular tournaments and trivia.",
+  "kind": "Game bar"
+ },
+ "walter-brown-arena": {
+  "about": "A Boston University rink on Babcock Street, home ice for the Terriers women's hockey team.",
+  "kind": "College ice rink"
+ },
+ "warehouse-xi": {
+  "about": "A plain warehouse space in Union Square, Somerville, used for markets, dances, concerts and pop-ups.",
+  "kind": "Event space"
+ },
+ "watertown-free-public-library": {
+  "about": "Watertown's public library on Main Street, with free story times, workshops, films and talks, and a makerspace.",
+  "kind": "Public library"
+ },
+ "wbur-cityspace": {
+  "about": "WBUR's stage on Commonwealth Avenue for live interviews, author talks, podcast tapings and performances.",
+  "kind": "Event space"
+ },
+ "wellesley-college": {
+  "about": "The lakeside campus of Wellesley College, a women's college west of Boston, with concerts, lectures and home games.",
+  "kind": "College campus"
+ },
+ "zesiger-sports-and-fitness-center-mit": {
+  "about": "MIT's sports center on Vassar Street, with the pool that hosts the Engineers' swimming, diving and water polo.",
+  "kind": "College sports center"
+ }
+}
