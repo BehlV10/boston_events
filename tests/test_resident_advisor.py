@@ -103,7 +103,20 @@ class Scrape(unittest.TestCase):
         for reply, says in ((_reply([], status=403), "HTTP 403"), (_reply([], status=429), "HTTP 429"),
                             (errors, "GraphQL error"), (_reply([]), "no Boston listings")):
             with self.assertRaisesRegex(RuntimeError, says):
-                _scrape(reply)
+                _scrape(reply, reply)
+
+    def test_age_sound_and_promoter(self):
+        row = _row(1, "Infra presents: Perc", "TBA")
+        row["event"].update(minimumAge="21", genres=[{"name": "Techno"}], promoters=[{"name": "Infra"}])
+        [e], session = _scrape(_reply([row]))
+        self.assertEqual((e["age"], e["music_tags"], e["promoter"]), ("21+", ["Techno"], "Infra"))
+        self.assertIn("minimumAge", session.post.call_args.kwargs["json"]["query"])
+
+    def test_a_renamed_field_falls_back_to_the_plain_query(self):
+        errors = mock.Mock(status_code=400)
+        [e], session = _scrape(errors, _reply([_row(1, "Night", "Descent")]))
+        self.assertEqual(e["name"], "Night")
+        self.assertNotIn("minimumAge", session.post.call_args.kwargs["json"]["query"])
 
     def test_fetched_once_a_week(self):
         self.assertEqual(S._get_venue_ttl("Resident Advisor Boston"), 7 * 86400)
