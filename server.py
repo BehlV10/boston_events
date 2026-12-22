@@ -292,6 +292,13 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             theater_deals.refresh("boston")
         except Exception as e:  # noqa: BLE001
             print(f"Warning: theater deals refresh failed: {e}")
+        event_index = None
+        try:   # one index, so the guides' details panels only name pages that get written
+            import event_pages
+            event_index = event_pages.event_page_index(hub_events)
+            event_pages.tag_pages(hub_events, event_index)
+        except Exception as e:  # noqa: BLE001 - the panel works without the event's page
+            print(f"Warning: failed to index event pages: {e}")
         for hub_slug in HUBS:
             hub_dir = os.path.join(base_dir, hub_slug)
             os.makedirs(hub_dir, exist_ok=True)
@@ -300,7 +307,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             hub_path = os.path.join(hub_dir, "index.html")
             with open(hub_path, "w", encoding="utf-8") as f:
                 f.write(hub_html)
-            for name in ("later.html", "shows.json"):  # rewritten or removed every build
+            for name in ("later.html", "shows.json", "panel.js"):  # rewritten or removed every build
                 extra_path = os.path.join(hub_dir, name)
                 if name in extra:
                     content = _with_affiliate_links(extra[name]) if name.endswith(".html") else extra[name]
@@ -391,7 +398,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         event_paths = []
         try:
             import event_pages
-            event_paths = event_pages.write_event_pages(base_dir, hub_events, site_url)
+            event_paths = event_pages.write_event_pages(base_dir, hub_events, site_url, pages=event_index)
         except Exception as e:
             print(f"Warning: failed to write event pages: {e}")
 
