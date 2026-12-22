@@ -1196,49 +1196,11 @@ def scrape_bibliocommons(library, ua, weeks=4, max_pages=25):
     return events
 
 
-# BPL branches: (match key in the BiblioCommons branch name, lat, lng, neighborhood, address).
-# Coordinates are approximate (building-level).
-_BPL_BRANCHES = [
-    ("central", 42.3496, -71.0779, "Back Bay", "700 Boylston St, Boston"),
-    ("copley", 42.3496, -71.0779, "Back Bay", "700 Boylston St, Boston"),
-    ("adams street", 42.2856, -71.0573, "Dorchester", "690 Adams St, Dorchester"),
-    ("faneuil", 42.3497, -71.1658, "Brighton", "419 Faneuil St, Brighton"),
-    ("brighton", 42.3497, -71.1567, "Brighton", "40 Academy Hill Rd, Brighton"),
-    ("charlestown", 42.3757, -71.0640, "Charlestown", "179 Main St, Charlestown"),
-    ("chinatown", 42.3523, -71.0626, "Chinatown", "2 Boylston St, Boston"),
-    ("codman", 42.2876, -71.0716, "Dorchester", "690 Washington St, Dorchester"),
-    ("connolly", 42.3209, -71.1110, "Jamaica Plain", "433 Centre St, Jamaica Plain"),
-    ("east boston", 42.3745, -71.0350, "East Boston", "365 Bremen St, East Boston"),
-    ("egleston", 42.3133, -71.0989, "Roxbury", "2044 Columbus Ave, Roxbury"),
-    ("fields corner", 42.3000, -71.0613, "Dorchester", "1520 Dorchester Ave, Dorchester"),
-    ("grove hall", 42.3087, -71.0807, "Dorchester", "41 Geneva Ave, Dorchester"),
-    ("honan", 42.3613, -71.1300, "Allston", "300 N Harvard St, Allston"),
-    ("allston", 42.3613, -71.1300, "Allston", "300 N Harvard St, Allston"),
-    ("hyde park", 42.2556, -71.1240, "Hyde Park", "35 Harvard Ave, Hyde Park"),
-    ("jamaica plain", 42.3092, -71.1153, "Jamaica Plain", "30 South St, Jamaica Plain"),
-    ("lower mills", 42.2722, -71.0679, "Dorchester", "27 Richmond St, Dorchester"),
-    ("mattapan", 42.2706, -71.0931, "Mattapan", "1350 Blue Hill Ave, Mattapan"),
-    ("north end", 42.3640, -71.0547, "North End", "25 Parmenter St, Boston"),
-    ("orient heights", 42.3874, -71.0045, "East Boston", "18 Barnes Ave, East Boston"),
-    ("parker hill", 42.3311, -71.1007, "Mission Hill", "1497 Tremont St, Roxbury"),
-    ("roslindale", 42.2870, -71.1270, "Roslindale", "4246 Washington St, Roslindale"),
-    ("dudley", 42.3289, -71.0837, "Roxbury", "149 Dudley St, Roxbury"),
-    ("roxbury", 42.3289, -71.0837, "Roxbury", "149 Dudley St, Roxbury"),
-    ("south boston", 42.3355, -71.0383, "South Boston", "646 E Broadway, South Boston"),
-    ("south end", 42.3416, -71.0763, "South End", "685 Tremont St, Boston"),
-    ("uphams", 42.3172, -71.0656, "Dorchester", "500 Columbia Rd, Dorchester"),
-    ("west end", 42.3611, -71.0655, "West End", "151 Cambridge St, Boston"),
-    ("west roxbury", 42.2843, -71.1599, "West Roxbury", "1961 Centre St, West Roxbury"),
-]
-
-
 def _bpl_branch_geo(branch):
-    low = (branch or "").lower()
-    # longest key first so "west roxbury" beats "roxbury", "faneuil" beats "brighton"
-    for key, lat, lng, neigh, addr in sorted(_BPL_BRANCHES, key=lambda b: -len(b[0])):
-        if key in low:
-            return {"lat": lat, "lng": lng, "neighborhood": neigh, "address": addr}
-    return None
+    from venues_geo import bpl_branch
+
+    hit = bpl_branch(branch)
+    return {"lat": hit[1], "lng": hit[2], "neighborhood": hit[3], "address": hit[4]} if hit else None
 
 
 def scrape_bpl(url, ua):
