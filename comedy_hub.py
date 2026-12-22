@@ -270,7 +270,7 @@ PROFILES = {
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
         # The listing runs for months, so the row needs its own cutoff to match its title. A pick at a
         # small room (Yellowcard at Off the Rails) ranks with the headline rooms, above a routine big-club night.
-        "feat_window_days": 21, "feat_pick_pts": 4,
+        "feat_window_days": 21, "feat_pick_pts": 4, "feat_prefer_image": True,
         "search_ph": "Artists, venues, genres…", "venue_title": "Venue", "map_title": "Venue Map",
         "mob": "Filter Concerts", "fallback_venue": "Boston Venue", "more": "Load More Shows",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
@@ -294,6 +294,7 @@ PROFILES = {
         "styles": None, "style_title": "Market Type",
         "eyebrow": "Featured Markets &amp; Fairs", "feat_label": "featured markets",
         "big_rooms": None, "big_tag": "Market", "feat_price": None, "feat_skip_style": None,
+        "feat_prefer_image": True,
         "search_ph": "Markets, fleas, craft fairs…", "venue_title": "Location / Market", "map_title": "Market Map",
         "mob": "Filter Markets", "fallback_venue": "Boston Market", "more": "Load More Markets",
         "disclaimer": "*Hours and vendor lineups can change with weather. Click through to confirm.",
@@ -304,6 +305,7 @@ PROFILES = {
         "styles": None, "style_title": "Activity",
         "eyebrow": "Featured Family Events", "feat_label": "featured picks",
         "big_rooms": None, "big_tag": "Featured", "feat_price": None, "feat_skip_style": None,
+        "feat_prefer_image": True,
         "search_ph": "Storytimes, museums, parks…", "venue_title": "Venue / Library", "map_title": "Family Map",
         "mob": "Filter Family Events", "fallback_venue": "Boston Family Venue", "more": "Load More Events",
         "disclaimer": "*Times and age ranges can change. Click through to confirm with the venue.",
@@ -328,6 +330,7 @@ PROFILES = {
         "styles": _FREE_STYLES, "style_title": "Category",
         "eyebrow": "Featured Free Events", "feat_label": "featured picks",
         "big_rooms": None, "big_tag": "Free Pick", "feat_price": None, "feat_skip_style": None,
+        "feat_prefer_image": True,
         "search_ph": "Museums, open mics, libraries, parks…", "venue_title": "Venue / Library", "map_title": "Free Events Map",
         "mob": "Filter Free Events", "fallback_venue": "Boston Venue", "more": "Load More Events",
         "disclaimer": "*Free admission and RSVP requirements can change. Click through to confirm with the organizer.",
@@ -339,6 +342,7 @@ PROFILES = {
         "styles": None, "style_title": "Event Type",
         "eyebrow": "Featured Games, Concerts &amp; Talks", "feat_label": "featured events",
         "big_rooms": None, "big_tag": "Campus", "feat_price": None, "feat_skip_style": None,
+        "feat_prefer_image": True,
         "search_ph": "Schools, hockey, recitals, talks…", "venue_title": "Campus / Venue", "map_title": "Campus Map",
         "mob": "Filter College Events", "fallback_venue": "Boston Campus", "more": "Load More Events",
         "disclaimer": "*Schedules and public admission rules can change. Click through to confirm with the school.",
@@ -1252,14 +1256,15 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         rows.sort(key=lambda r: (r["date"], r["time_lbl"] == "TBA"))
     unique_venues = sum(len(v) for v in venue_groups.values())
     prof["feat_fetch"] = FETCH_FEATURED_IMAGES
+    img_by_title = {}
+    for e in events:
+        img = e.get("image")
+        if isinstance(img, str) and img.startswith("http"):
+            k = _feat_key(e.get("title") or e.get("name"))
+            if len(k) >= 5:   # not "y2k" or "costa" alone: too likely to be a different show
+                img_by_title.setdefault(k, img)
     if prof.get("feat_prefer_image"):
-        prof["img_by_title"] = {}
-        for e in events:
-            img = e.get("image")
-            if isinstance(img, str) and img.startswith("http"):
-                k = _feat_key(e.get("title") or e.get("name"))
-                if len(k) >= 5:   # not "y2k" or "costa" alone: too likely to be a different show
-                    prof["img_by_title"].setdefault(k, img)
+        prof["img_by_title"] = img_by_title
     feat_rows = rows
     if prof.get("feat_days") and len(events) > limit:
         # The listing stops at `limit` nights; the featured row keeps looking for big shows further out.
@@ -1271,6 +1276,16 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         feat_end = (today + timedelta(days=prof["feat_window_days"])).isoformat()
         feat_rows = [r for r in feat_rows if r["date"] <= feat_end]
     feat_html, feat_count = _build_featured_cards(feat_rows, prof)
+    # Propagate cached og:images (including ones just fetched for featured cards), hand-entered
+    # images, and same-act images into the listing cards without extra network requests.
+    try:
+        import market_images as _mi
+        _cached_img = _mi.cached_image
+    except Exception:
+        _cached_img = lambda _u: ""
+    for r in rows:
+        if not r["image"]:
+            r["image"] = _cached_img(r["url"]) or _hand_image(r["title"]) or img_by_title.get(_feat_key(r["title"]), "")
     style_counts = {}
     for r in rows:
         style_counts[r["style"]] = style_counts.get(r["style"], 0) + 1

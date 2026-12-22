@@ -1126,7 +1126,7 @@ def scrape_bibliocommons(library, ua, weeks=4, max_pages=25):
     headers = {"User-Agent": ua, "Accept": "application/json"}
     now = datetime.now(EASTERN)
     horizon = now + timedelta(weeks=weeks)
-    defs, locations, audiences = {}, {}, {}
+    defs, locations, audiences, images = {}, {}, {}, {}
 
     def _merge(data):
         ents = data.get("entities") or {}
@@ -1134,6 +1134,7 @@ def scrape_bibliocommons(library, ua, weeks=4, max_pages=25):
             defs[eid] = ev.get("definition") or {}
         locations.update(ents.get("locations") or {})
         audiences.update(ents.get("eventAudiences") or {})
+        images.update(ents.get("images") or {})
 
     total_pages = None
     for page in range(1, max_pages + 1):
@@ -1181,6 +1182,9 @@ def scrape_bibliocommons(library, ua, weeks=4, max_pages=25):
             "price": "Free",
             "audience": aud_names or None,
         }
+        img_url = _extract_image_url((images.get(str(d.get("featuredImageId") or "")) or {}).get("url"))
+        if img_url:
+            ev["image"] = img_url
         if kids:
             ev["category"] = "family"
         events.append(ev)
@@ -2918,7 +2922,8 @@ def _jsonld_event_to_entry(ev, base_url):
             price = _format_price_range(lo_n, hi_n, offers.get("priceCurrency") or "USD")
         elif isinstance(lo, str) and lo.strip():
             price = lo.strip()
-    return {
+    img_url = _extract_image_url(ev.get("image"))
+    entry = {
         "name": ev.get("name"),
         "date": iso,
         "end": _event_end(ev.get("endDate"), datetime.fromisoformat(iso)) if iso else None,
@@ -2926,6 +2931,9 @@ def _jsonld_event_to_entry(ev, base_url):
         "venue": venue,
         "price": price,
     }
+    if img_url:
+        entry["image"] = img_url
+    return entry
 
 
 def scrape_jsonld(url, ua):
@@ -3435,7 +3443,7 @@ def scrape_aeronaut(url, ua):
             continue
         link = sanitize_event_url((row.get("tickets") or row.get("extlink") or "").strip(),
                                   fallback="https://www.aeronautbrewing.com/visit/somerville/#events")
-        events.append({
+        ev = {
             # "Boston Social Conversations | Millennial Crisis": organizer suffix, not part of the name
             "name": re.sub(r"\s*\|\s*millennial crisis\s*$", "", row.get("name") or "Event", flags=re.I),
             "date": dt.astimezone(timezone.utc).isoformat(),
@@ -3444,7 +3452,11 @@ def scrape_aeronaut(url, ua):
             "venue": "Aeronaut Brewing (Somerville)",
             "price": None,
             "category": _AERONAUT_CATEGORY_MAP.get(row.get("category")),
-        })
+        }
+        img_url = _extract_image_url(row.get("img_url"))
+        if img_url:
+            ev["image"] = img_url
+        events.append(ev)
     return events
 
 
@@ -3706,7 +3718,7 @@ def scrape_bso(url, ua):
         if any(w in venue_display.lower() for w in ["linde center", "tanglewood", "ozawa", "koussevitzky", "lenox"]):
             continue
         link = doc.get("event_link") or ""
-        events.append({
+        ev = {
             "name": doc.get("title"),
             "date": datetime.fromtimestamp(doc["performance_date"], tz=timezone.utc).isoformat(),
             "url": urljoin("https://www.bso.org", link) if link else "https://www.bso.org/events",
@@ -3714,7 +3726,11 @@ def scrape_bso(url, ua):
             "price": None,
             "category": "music",
             "genre": "classical",
-        })
+        }
+        img_url = _extract_image_url(doc.get("image_src"))
+        if img_url:
+            ev["image"] = img_url
+        events.append(ev)
     return events
 
 
@@ -4631,7 +4647,7 @@ def scrape_wix_events(url, ua, default_venue=None, default_category="clubbing"):
                     continue
                 seen.add(key)
 
-                events.append({
+                ev = {
                     "name": title,
                     "date": dt_utc.isoformat(),
                     "end": _event_end(sched.get("endDate"), dt_utc),
@@ -4639,7 +4655,11 @@ def scrape_wix_events(url, ua, default_venue=None, default_category="clubbing"):
                     "venue": default_venue or "Boston Venue",
                     "price": None,
                     "category": default_category or "clubbing",
-                })
+                }
+                img_url = _extract_image_url(item.get("mainImage"))
+                if img_url:
+                    ev["image"] = img_url
+                events.append(ev)
     return events
 
 
@@ -5228,14 +5248,19 @@ def scrape_middle_east(url, ua):
                 continue
             seen_keys.add(dedup_key)
 
-            events.append({
+            img_el = section.find("img")
+            img_url = _extract_image_url(img_el.get("data-src") or img_el.get("src")) if img_el else None
+            ev = {
                 "name": name,
                 "date": candidate.astimezone(timezone.utc).isoformat(),
                 "url": event_url,
                 "venue": v_name,
                 "price": price,
                 "category": "music",
-            })
+            }
+            if img_url:
+                ev["image"] = img_url
+            events.append(ev)
 
     return events
 
@@ -5869,9 +5894,31 @@ def scrape_bowery_boston(url, ua):
             "genre": genre,
             "description": desc,
         }
+        img_url = _pick_aeg_image(e)
+        if img_url:
+            ev_dict["image"] = img_url
         ev_dict.update(_aeg_sales_info(e, now=now))
         events.append(ev_dict)
     return events
+
+
+def _pick_aeg_image(ev):
+    """Pick a landscape/square event image from an AEG/Bowery Presents `media` dict."""
+    media = ev.get("media")
+    if not isinstance(media, dict):
+        return None
+    for key in ("17", "86", "18", "1", "23"):
+        item = media.get(key)
+        if isinstance(item, dict):
+            u = _extract_image_url(item.get("file_name"))
+            if u and "/defaults/" not in u:
+                return u
+    for item in media.values():
+        if isinstance(item, dict):
+            u = _extract_image_url(item.get("file_name"))
+            if u and "/defaults/" not in u:
+                return u
+    return None
 
 
 def _aeg_sales_info(ev, now=None):
@@ -6264,7 +6311,7 @@ def scrape_city_winery(url, ua):
         slug = ev.get("url") or ev.get("_id")
         price = ev.get("startingPrice")
         price_str = f"From ${int(price) if price == int(price) else price}" if isinstance(price, (int, float)) and price > 0 else None
-        events.append({
+        ev_out = {
             "name": ev.get("name"),
             "date": when.astimezone(timezone.utc).isoformat(),
             "end": _event_end(ev.get("end"), when),
@@ -6272,7 +6319,11 @@ def scrape_city_winery(url, ua):
             "venue": ev.get("locationName") or "City Winery Boston",
             "price": price_str,
             "category": "music",
-        })
+        }
+        img_url = _extract_image_url(ev.get("image"))
+        if img_url:
+            ev_out["image"] = img_url
+        events.append(ev_out)
     return events
 
 
@@ -7186,6 +7237,9 @@ def scrape_broadway_in_boston(url, ua):
             if "colonial" in loc_text.lower():
                 venue_name = "Emerson Colonial Theatre"
 
+            og_meta = ssoup.find("meta", attrs={"property": "og:image"}) or ssoup.find("meta", attrs={"name": "twitter:image"})
+            show_img = _extract_image_url(og_meta.get("content") if og_meta else None)
+
             p_cards = ssoup.select(".performance-card")
             for card in p_cards:
                 text = card.get_text(" ", strip=True)
@@ -7222,7 +7276,7 @@ def scrape_broadway_in_boston(url, ua):
                         continue
                     seen.add(key)
 
-                    events.append({
+                    ev_dict = {
                         "name": title,
                         "date": dt.astimezone(timezone.utc).isoformat(),
                         "venue": venue_name,
@@ -7230,7 +7284,10 @@ def scrape_broadway_in_boston(url, ua):
                         "category": "theater",
                         "price": None,
                         "description": desc,
-                    })
+                    }
+                    if show_img:
+                        ev_dict["image"] = show_img
+                    events.append(ev_dict)
         except Exception:
             continue
 
@@ -7553,6 +7610,12 @@ def _meetup_find_events(page_html):
     for k, v in state.items():
         if k.startswith("Event:") and isinstance(v, dict) and v.get("title") and v.get("eventUrl"):
             group = state.get((v.get("group") or {}).get("__ref") or "") or {}
+            photo_ref = ((v.get("featuredEventPhoto") or v.get("displayPhoto") or {}).get("__ref") or "")
+            photo = state.get(photo_ref) if photo_ref else None
+            if isinstance(photo, dict):
+                img = _extract_image_url(photo.get("highResUrl") or photo.get("source"))
+                if img:
+                    v = dict(v, _resolved_image=img)
             out.append((v, (group.get("name") or "").strip()))
     return out
 
@@ -7620,6 +7683,8 @@ def scrape_meetup_topics(url, ua):
                 }
                 if venue.get("address"):
                     ev["address"] = ", ".join(x for x in (venue.get("address"), venue.get("city")) if x)
+                if v.get("_resolved_image"):
+                    ev["image"] = v["_resolved_image"]
                 events.append(ev)
     return events
 
@@ -7759,6 +7824,9 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         ev_dict["address"] = address
     if neighborhood:
         ev_dict["neighborhood"] = neighborhood
+    img_url = _extract_image_url(ev.get("cover_url"))
+    if img_url:
+        ev_dict["image"] = img_url
 
     return ev_dict
 
@@ -8881,14 +8949,18 @@ def scrape_squarespace_events(url, ua):
                 iso = None
         full = ev.get("fullUrl") or ""
         href = urljoin(url, full) if full else url
-        events.append({
+        ev_dict = {
             "name": ev.get("title"),
             "date": iso,
             "end": _event_end(ev.get("endDate"), datetime.fromisoformat(iso)) if iso else None,
             "url": href,
             "venue": None,
             "price": None,
-        })
+        }
+        img_url = _extract_image_url(ev.get("assetUrl"))
+        if img_url:
+            ev_dict["image"] = img_url
+        events.append(ev_dict)
     return events
 
 
@@ -9249,7 +9321,7 @@ def scrape_tribe_rest(url, ua, default_venue=None, default_category=None, on_ite
         elif any("art" in c for c in cat_names):
             category = "art"
 
-        events.append({
+        ev_dict = {
             "name": name,
             "date": dt_utc.isoformat(),
             "end": _event_end(item.get("end_date"), dt_utc),
@@ -9257,7 +9329,11 @@ def scrape_tribe_rest(url, ua, default_venue=None, default_category=None, on_ite
             "venue": vname,
             "price": price,
             "category": category,
-        })
+        }
+        img_url = _extract_image_url(item.get("image"))
+        if img_url:
+            ev_dict["image"] = img_url
+        events.append(ev_dict)
         if on_item:
             on_item(events[-1], item)
     return events
@@ -11912,13 +11988,17 @@ def scrape_lilypad(url, ua):
                 st = it.get("startDate") or (it.get("structuredContent") or {}).get("startDate")
                 dt = datetime.fromtimestamp(st / 1000, tz=timezone.utc) if st else None
                 full_url = "https://www.lilypadinman.com" + it.get("fullUrl", "/calendar")
-                events.append({
+                ev_dict = {
                     "name": title,
                     "date": dt.isoformat() if dt else None,
                     "url": full_url,
                     "venue": "The Lilypad",
                     "category": "music",
-                })
+                }
+                img_url = _extract_image_url(it.get("assetUrl"))
+                if img_url:
+                    ev_dict["image"] = img_url
+                events.append(ev_dict)
         except Exception:
             continue
     return events
@@ -12877,7 +12957,7 @@ def scrape_nec_trumba(url, ua):
         venue_name = "Jordan Hall (NEC)" if "jordan" in loc.lower() else (f"NEC ({loc})" if loc else "New England Conservatory (NEC)")
         link = item.get("eventActionUrl") or "https://necmusic.edu/concerts"
 
-        out.append({
+        ev_dict = {
             "name": title,
             "date": dt.isoformat(),
             "end": _event_end(item.get("endDateTime"), dt),
@@ -12885,7 +12965,11 @@ def scrape_nec_trumba(url, ua):
             "venue": venue_name,
             "price": None,
             "category": "classical",
-        })
+        }
+        img_url = _extract_image_url(item.get("eventImage") or item.get("detailImage"))
+        if img_url:
+            ev_dict["image"] = img_url
+        out.append(ev_dict)
     return out
 
 
@@ -13048,14 +13132,19 @@ def scrape_club_passim(url, ua):
             if (link, dt) in seen:
                 continue
             seen.add((link, dt))
-            out.append({
+            img_el = parent.find("img")
+            img_url = _extract_image_url(img_el.get("data-src") or img_el.get("src")) if img_el else None
+            ev_dict = {
                 "name": title,
                 "date": dt.astimezone(timezone.utc).isoformat(),
                 "url": link,
                 "venue": "Club Passim",
                 "price": price,
                 "category": "music",
-            })
+            }
+            if img_url:
+                ev_dict["image"] = img_url
+            out.append(ev_dict)
     return out
 
 
@@ -14936,7 +15025,7 @@ _RA_GRAPHQL = "https://ra.co/graphql"
 _RA_QUERY = """query BostonListings($filters: FilterInputDtoInput, $page: Int) {
   eventListings(filters: $filters, pageSize: 100, page: $page, sort: {listingDate: {order: ASCENDING}}) {
     totalResults
-    data { event { id title contentUrl startTime endTime cost venue { name address } promotionalLinks { title url } } }
+    data { event { id title contentUrl startTime endTime cost venue { name address } promotionalLinks { title url } images { filename } } }
   }
 }"""
 _RA_SECRET_RE = re.compile(r"(?i)^(?:tba|tbc|location\s+tba|secret\s+location|call\s+infoline.*|.*secret\s+location.*)$")
@@ -15057,6 +15146,9 @@ def scrape_resident_advisor(url, ua):
                  "venue": venue[:80], "price": _ra_price(ev.get("cost")), "category": "clubbing"}
         if address:
             entry["address"] = address[:120]
+        ra_img = next((_extract_image_url(im.get("filename")) for im in (ev.get("images") or []) if isinstance(im, dict) and _extract_image_url(im.get("filename"))), None)
+        if ra_img:
+            entry["image"] = ra_img
         events.append(entry)
     return events
 
@@ -15090,7 +15182,7 @@ def scrape_posh_group(url, ua, venue=None):
         except ValueError:
             pass
         v = ev.get("venue") or {}
-        events.append({
+        ev_dict = {
             "name": name,
             "date": start.isoformat(),
             "end": end,
@@ -15098,7 +15190,11 @@ def scrape_posh_group(url, ua, venue=None):
             "venue": venue or v.get("name"),
             "address": v.get("address"),
             "price": None,
-        })
+        }
+        img_url = _extract_image_url(ev.get("flyer") or ev.get("displayGroupImage"))
+        if img_url:
+            ev_dict["image"] = img_url
+        events.append(ev_dict)
     events.sort(key=lambda e: e["date"])
     return events
 
@@ -15236,6 +15332,9 @@ def _posh_events_from_raw(raw, now=None, direct_venues=False):
             if secret_loc:
                 ev["venue_unknown"] = True
                 ev["locality"] = "Boston"
+            img_url = _extract_image_url(e.get("imageUrl"))
+            if img_url:
+                ev["image"] = img_url
             events.append(ev)
     events.sort(key=lambda ev: ev["date"])
     return events
