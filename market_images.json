@@ -431,6 +431,10 @@
     "checked": "2026-12-04",
     "image": "https://therockwell.org/wp-content/uploads/2026/10/Sheriden-Thomas.jpg"
   },
+  "https://therockwell.org/calendar/slc-punk-unplugged/": {
+    "checked": "2026-12-22",
+    "image": "https://therockwell.org/wp-content/uploads/2026/10/2-1080x-1080.png"
+  },
   "https://ticket.americanrepertorytheater.org/7703/7782": {
     "checked": "2026-12-05",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
@@ -494,6 +498,10 @@
   "https://tickets.citywinery.com/events/a-holiday-evening-with-marc-roberge-and-jon-lamp-1qeahy": {
     "checked": "2026-12-04",
     "image": "https://render.vivenu.com/image?url=https%3A%2F%2Fs3.eu-central-1.amazonaws.com%2Fyt-s3%2Face4bcdf-6384-4afa-9467-b070a739f168.jpg&forceWebP=true&objectFit=cover&width=1920&height=1080&upscale=false"
+  },
+  "https://tickets.citywinery.com/events/chrisette-michelle-sbwyqf": {
+    "checked": "2026-12-22",
+    "image": "https://render.vivenu.com/image?url=https%3A%2F%2Fs3.eu-central-1.amazonaws.com%2Fyt-s3%2Fba1a2d48-78e6-4862-ae23-38ca4518d1bb.jpg&forceWebP=true&objectFit=cover&width=1920&height=1080&upscale=false"
   },
   "https://tickets.citywinery.com/events/jody-nardone-trio-a-charlie-brown-christmas-a-tr-1ucdvf": {
     "checked": "2026-12-11",
@@ -742,6 +750,10 @@
   "https://www.meetup.com/bostongaymers/events/317708039/": {
     "checked": "2026-12-20",
     "image": "https://secure.meetupstatic.com/photos/event/b/3/2/3/600_523185859.jpeg"
+  },
+  "https://www.meetup.com/fellowship-of-the-tortoise/events/317704333/": {
+    "checked": "2026-12-22",
+    "image": "https://secure.meetupstatic.com/photos/event/5/b/6/600_537421462.jpeg"
   },
   "https://www.meetup.com/meetup-com-its-a-vibe-tribe/events/317352571/": {
     "checked": "2026-12-04",
