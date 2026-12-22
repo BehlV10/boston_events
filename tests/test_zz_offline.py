@@ -10,7 +10,11 @@ import socket
 import traceback
 import unittest
 
+import exhibitions
+import film_posters
+import market_images
 import template
+import theater_deals
 
 LIVE = os.environ.get("LIVE_PAGES") == "1"  # scripts/check_live_sources.py
 _LOCAL = {None, "", "localhost", "127.0.0.1", "::1", "0.0.0.0"}
@@ -52,6 +56,25 @@ if not LIVE:
     # a test about either one patches its own answer over this.
     template.fetch_boston_weather = lambda: {"temp": 41, "icon": "☀️", "label": "Clear"}
     template.fetch_luckyseat_boston = lambda: []
+
+    # A page render also looks up posters, pictures, theater deals and exhibitions that its saved copy lacks or has held too long, so
+    # whether a test went online depended on the hour and on that day's listings. In tests the saved copy is what there is.
+    def _no_poster_lookup(names):
+        raise film_posters.RateLimited("tests run offline")  # stops asking and records no miss
+
+    _refresh_deals, _refresh_exhibitions = theater_deals.refresh, exhibitions.refresh
+
+    # Tests of the refresh itself bring their own pages (fetch=)
+    def _saved_deals(city, path=theater_deals.SNAPSHOT, **kwargs):
+        return _refresh_deals(city, path, **kwargs) if "fetch" in kwargs else theater_deals.load(path)
+
+    def _saved_exhibitions(path=exhibitions.SNAPSHOT, *args, **kwargs):
+        return _refresh_exhibitions(path, *args, **kwargs) if "fetch" in kwargs else exhibitions.load_snapshot(path)
+
+    film_posters._lookup_batch = _no_poster_lookup
+    market_images._fetch_og_image = lambda url: ""
+    theater_deals.refresh = _saved_deals
+    exhibitions.refresh = _saved_exhibitions
 
 
 @unittest.skipIf(LIVE, "checking the real sites")
