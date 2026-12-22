@@ -117,7 +117,6 @@ CSS = r"""
   :root { --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif; --cl-top:52px; }
   .layout { grid-template-columns:minmax(0, 1fr) 240px; padding-top:16px; }
   aside.filters, .home-bar, main > .view-switch-bar, main > .tag-row { display:none !important; }
-  .banner-title { font-family:var(--head); font-weight:700; letter-spacing:-.005em; font-size:58px; line-height:1; }
 
   /* The bar */
   .cl-bar { position:sticky; top:var(--cl-top); z-index:900; background:var(--bg); border-bottom:1px solid var(--border); }
@@ -296,7 +295,6 @@ CSS = r"""
   }
   @media (max-width:860px) {
     :root { --cl-top:0px; }
-    .banner-title { font-size:34px; }
     .layout { grid-template-columns:minmax(0, 1fr); padding:8px 6px 40px; }
     [data-wide] { display:none !important; }
     .cl-btn[data-phone] { display:inline-flex !important; }

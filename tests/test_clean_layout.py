@@ -58,5 +58,11 @@ class CleanLayout(unittest.TestCase):
             self.assertEqual(clean_layout.when_html(text), want)
 
 
+class TitleTest(unittest.TestCase):
+    def test_the_site_title_keeps_the_home_pages_font(self):
+        """The trial layouts put it in Barlow Condensed; the original font was preferred (December 2026)."""
+        self.assertNotIn(".banner-title {", clean_layout.CSS)
+
+
 if __name__ == "__main__":
     unittest.main()
