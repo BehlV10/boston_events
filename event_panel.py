@@ -198,6 +198,7 @@ JS = r"""
         box.scrollTop = 0;
         evDrawMap(box.querySelector('.ev-map'), ev.lat, ev.lng);
         box.querySelector('#ev-panel-title').focus({ preventScroll: true });
+        document.dispatchEvent(new CustomEvent('ev-open', { detail: { slug: ev.slug, title: ev.title } }));   // counted by tally.js
         if (ev.slug) more(ev.slug, key);
       }
       // The picture and the full description come from the event's own page, fetched only when it's opened.

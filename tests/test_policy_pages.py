@@ -34,6 +34,7 @@ class PolicyPagesTest(unittest.TestCase):
         self.assertIn("Web Analytics", html)
         self.assertIn("server logs", html.lower().replace("\n  ", " "))
         self.assertNotIn("no accounts, ads, analytics", html)
+        self.assertIn("Click counts", html)
         self.assertEqual("share link" in html, P.SCHEDULE_LINKS)
 
     def test_support_documents_the_connector(self):
