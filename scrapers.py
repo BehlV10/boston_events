@@ -14936,9 +14936,12 @@ _RA_GRAPHQL = "https://ra.co/graphql"
 _RA_QUERY = """query BostonListings($filters: FilterInputDtoInput, $page: Int) {
   eventListings(filters: $filters, pageSize: 100, page: $page, sort: {listingDate: {order: ASCENDING}}) {
     totalResults
-    data { event { id title contentUrl startTime endTime cost venue { name address } promotionalLinks { title url } } }
+    data { event { id title contentUrl startTime endTime cost venue { name address } promotionalLinks { title url }
+                   minimumAge genres { name } promoters { name } } }
   }
 }"""
+# The same without what the dance page adds, in case RA renames one of those fields
+_RA_QUERY_BASIC = re.sub(r"\s+minimumAge genres \{ name \} promoters \{ name \}", "", _RA_QUERY)
 _RA_SECRET_RE = re.compile(r"(?i)^(?:tba|tbc|location\s+tba|secret\s+location|call\s+infoline.*|.*secret\s+location.*)$")
 # RA venue name -> the name venues_geo knows it by
 _RA_VENUE_NAMES = {"dx": "Descent", "phoenix landing": "The Phoenix Landing", "bsmnt": "bsmnt",
@@ -15009,14 +15012,23 @@ def scrape_resident_advisor(url, ua):
                                                      "lte": (today + timedelta(days=365)).isoformat()}}
     headers = {"User-Agent": ua or UA_CHROME, "Content-Type": "application/json",
                "Referer": "https://ra.co/events/us/boston"}
-    listings = []
-    for page in range(1, 4):
-        resp = _SESSION.post(_RA_GRAPHQL, json={"query": _RA_QUERY, "variables": {"filters": filters, "page": page}},
+    listings, query = [], _RA_QUERY
+
+    def ask(page):
+        resp = _SESSION.post(_RA_GRAPHQL, json={"query": query, "variables": {"filters": filters, "page": page}},
                              headers=headers, timeout=15)
         if resp.status_code in (403, 429):
             raise RuntimeError(f"RA refused us (HTTP {resp.status_code}); kept last week's list")
+        if resp.status_code == 400 and query == _RA_QUERY:
+            return {"errors": [{"message": "HTTP 400"}]}  # how GraphQL servers answer an unknown field
         resp.raise_for_status()
-        body = resp.json()
+        return resp.json()
+
+    for page in range(1, 4):
+        body = ask(page)
+        if body.get("errors") and query == _RA_QUERY:
+            query = _RA_QUERY_BASIC
+            body = ask(page)
         if body.get("errors"):
             raise RuntimeError(f"RA GraphQL error: {str(body['errors'])[:150]}")
         block = ((body.get("data") or {}).get("eventListings") or {})
@@ -15057,6 +15069,13 @@ def scrape_resident_advisor(url, ua):
                  "venue": venue[:80], "price": _ra_price(ev.get("cost")), "category": "clubbing"}
         if address:
             entry["address"] = address[:120]
+        names = lambda k: [n for n in ((x or {}).get("name") for x in ev.get(k) or []) if n]
+        if str(ev.get("minimumAge") or "").isdigit() and int(ev["minimumAge"]) >= 16:
+            entry["age"] = f"{ev['minimumAge']}+"
+        if names("genres"):
+            entry["music_tags"] = names("genres")[:6]
+        if names("promoters"):
+            entry["promoter"] = ", ".join(names("promoters")[:2])[:80]
         events.append(entry)
     return events
 
@@ -17213,6 +17232,8 @@ def scrape_boston_playwrights(url, ua, venue="Boston Playwrights' Theatre", addr
     return events
 
 
+from dance_sources import LEADS_SOURCE, scrape_19hz, scrape_scorpion  # noqa: E402  (they import this module when called)
+
 _ALL_VENUES = [
     # Added from the Boston Shows coverage check: venues' own calendars
     {"name": "The Substation (Roslindale)", "url": "https://thesubstation.space/events-all", "ua": UA_CHROME, "scraper": scrape_substation, "default_category": "community"},
@@ -17450,12 +17471,13 @@ _ALL_VENUES = [
     {"name": "Boston Sports (Fenway & TD Garden)", "url": "https://site.api.espn.com", "ua": UA_CHROME, "scraper": scrape_boston_sports, "default_category": "sports"},
     {"name": "Big Night Live", "url": "https://bignightlive.com/", "ua": UA_CHROME, "scraper": scrape_big_night_live, "default_category": "music"},
     {"name": "The Grand Boston", "url": "https://buy.tablelist.com/v/the-grand1", "ua": UA_CHROME, "scraper": scrape_tablelist, "default_category": "clubbing"},
-    {"name": "Scorpion Bar Boston", "url": "https://buy.tablelist.com/v/scorpion-bar", "ua": UA_CHROME, "scraper": scrape_tablelist, "default_category": "clubbing"},
+    {"name": "Scorpion Bar Boston", "url": "https://www.scorpionboston.com/events", "ua": UA_CHROME, "scraper": scrape_scorpion, "default_category": "clubbing"},
     {"name": "Mémoire Boston", "url": "https://www.ticketmaster.com/memoire-tickets-everett/venue/9388", "ua": UA_CHROME, "scraper": scrape_ticketmaster_venue, "default_category": "clubbing"},
     {"name": "Deep Cuts Medford", "url": "https://do617.com/venues/deep-cuts", "ua": UA_CHROME, "scraper": scrape_do617, "default_category": "music"},
     {"name": "Hava Nightclub", "url": "https://do617.com/venues/hava-nightclub", "ua": UA_CHROME, "scraper": scrape_do617, "default_category": "clubbing"},
     {"name": "Urban Wild", "url": "https://do617.com/venues/urban-wild", "ua": UA_CHROME, "scraper": scrape_do617, "default_category": "clubbing"},
     {"name": "Resident Advisor Boston", "url": "https://ra.co/events/us/boston", "ua": UA_CHROME, "scraper": scrape_resident_advisor, "default_category": "clubbing"},
+    {"name": LEADS_SOURCE, "url": "https://19hz.info/eventlisting_Massachusetts.php", "ua": UA_CHROME, "scraper": scrape_19hz, "default_category": "clubbing"},
     {"name": "Mighty Squirrel Fenway", "url": "https://do617.com/venues/mighty-squirrel-brewing-co", "ua": UA_CHROME, "scraper": scrape_mighty_squirrel_fenway, "default_category": None},
     {"name": "Lou's Harvard Square", "url": "https://www.wearelous.com/lous-live", "ua": UA_CHROME, "scraper": scrape_lous, "default_category": "music"},
     {"name": "Boston Salsa & Bachata", "url": "https://bostonsalsa.org/", "ua": UA_CHROME, "scraper": scrape_bostonsalsa, "default_category": "dance"},

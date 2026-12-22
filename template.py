@@ -13,6 +13,7 @@ from html import escape, unescape
 from urllib.parse import quote, urlparse
 
 from online_only import online_only
+from dance_sources import LEADS_SOURCE
 from scrapers import (
     EASTERN,
     CATEGORY_BUCKETS,
@@ -8349,6 +8350,8 @@ def _source_priority(s):
     # SeatGeek resells tickets: any other listing (Ticketmaster, AXS, the venue) is the better link
     if s == "seatgeek":
         return 0
+    if s == LEADS_SOURCE.lower():
+        return -1
     if s == "ticketmaster" or s.startswith("eventbrite"):
         return 1
     if s in ("the boston calendar", "do617", "boston shows", "little muse", "resident advisor boston"):
@@ -9203,7 +9206,7 @@ def _merge_duplicates(events, word_freq=None):
             if not match.get("image") and e.get("image"):
                 match["image"] = e["image"]
 
-            for _sk in ("onsale", "presale", "presale_count"):
+            for _sk in ("onsale", "presale", "presale_count", "age", "music_tags", "promoter"):
                 if not match.get(_sk) and e.get(_sk):
                     match[_sk] = e[_sk]
 
@@ -9220,6 +9223,47 @@ def _merge_duplicates(events, word_freq=None):
             out.append(e)
 
     return out
+
+
+def fold_leads(events):
+    """19hz's listing (dance_sources.py) of a night we have under another title, or of a room that has
+    its own listing that night, isn't a second event: it lends its sound, age, cover and promoter to
+    the one we have and goes. One nothing else covers stays."""
+    for e in events:
+        if e.get("_alt_sources"):
+            e["_alt_sources"] = [a for a in e["_alt_sources"] if a.get("venue") != LEADS_SOURCE]
+    leads = [e for e in events if e.get("_source_venue") == LEADS_SOURCE]
+    if not leads:
+        return events
+    night = [e for e in events if e.get("_source_venue") != LEADS_SOURCE and not e.get("film_only")
+             and (e.get("category") or "") in ("music", "clubbing", "dance", "party", "community", "other")]
+    secret = lambda e: (e.get("venue") or "").strip().lower() == "location tba"
+    words = lambda e: {w for w in re.findall(r"\w{4,}", (e.get("name") or "").lower())} - {"presents", "present", "lineup", "with", "night"}
+    gone = set()
+
+    def same_room(a, b):  # by name: the pins of the Middle East and its neighbors are a door apart
+        v = [(resolve_event_geo(x) or {}).get("venue") or x.get("venue") or "" for x in (a, b)]
+        w = [{x for x in re.findall(r"\w{2,}", y.lower())} - _VENUE_GENERIC_WORDS for y in v]
+        return v[0].lower() == v[1].lower() or bool(w[0] & w[1])
+
+    for lead in leads:
+        def gap(e):
+            if date_only_listing(lead) or date_only_listing(e) or not lead.get("_time") or not e.get("_time"):
+                return 0
+            return abs((e["_time"] - lead["_time"]).total_seconds()) / 3600
+
+        # Two unlisted rooms on one night can be two parties, so there the titles must share a word
+        near = [e for e in night if gap(e) <= 1.5 and (
+            secret(e) and bool(words(lead) & words(e)) if secret(lead) else same_room(lead, e))]
+        if not near:
+            continue
+        gone.add(id(lead))
+        same = [e for e in near if gap(e) <= 1]
+        if len(same) == 1:
+            for k in ("age", "music_tags", "promoter", "price", "end"):
+                if not same[0].get(k) and lead.get(k):
+                    same[0][k] = lead[k]
+    return [e for e in events if id(e) not in gone]
 
 
 _SPAN_MONTH_DAYS_RE = re.compile(
@@ -9486,7 +9530,7 @@ def group_by_date(results):
     word_freq = title_word_freq([e for evs in buckets.values() for e in evs])
     for date_key, events in list(buckets.items()):
         events.sort(key=event_sort_key)
-        buckets[date_key] = _merge_duplicates(events, word_freq)
+        buckets[date_key] = fold_leads(_merge_duplicates(events, word_freq))
     ongoing.sort(key=lambda e: e.get("_time") or datetime.min.replace(tzinfo=EASTERN), reverse=True)
     return sorted(buckets.items()), tba, ongoing
 
