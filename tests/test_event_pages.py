@@ -96,6 +96,115 @@ class EventPagesTest(unittest.TestCase):
         self.assertEqual(len(late[0]["events"]), 1)
 
 
+class PageContentTest(unittest.TestCase):
+    """What a page tells a visitor beyond the listing: end time, the T, and what's around it."""
+
+    @classmethod
+    def setUpClass(cls):
+        t = lambda days, hour: (datetime.now(EASTERN) + timedelta(days=days)).replace(hour=hour, minute=0, second=0, microsecond=0)
+        until = lambda days, hour: t(days, hour).astimezone(timezone.utc).isoformat()
+        sinclair, burren = "The Sinclair", "Club Passim"  # both Harvard Square
+        cls.events = [
+            _ev("Late Show", 1, 20, category="music", end=until(1, 22), about="A long night of new songs from old friends.",
+                page_image="https://img.example/band.jpg", url="https://sinclair.example/events/one"),
+            _ev("Late Show", 3, 20, category="music", url="https://sinclair.example/events/two"),
+            _ev("Acoustic Set", 2, 19, category="music", url="https://sinclair.example/events/three"),
+            _ev("Early Songs", 1, 18, venue=burren, category="music", url="https://passim.example/events/a1"),
+            _ev("Late Jam", 1, 23, venue=burren, category="music", url="https://passim.example/events/a2"),
+            _ev("Same Time Trio", 1, 20, venue=burren, category="music", url="https://passim.example/calendar/"),
+            _ev("Salem Late Set", 1, 23, venue="Far Room Test Hall", category="music", lat=42.5218, lng=-70.8967, address="1 Test St, Salem, MA"),
+            _ev("Jo Testman Quintet", 4, 20, venue="Far Room Test Hall", category="music", lat=42.5218, lng=-70.8967, address="1 Test St, Salem, MA"),
+            _ev("Jo Testman Quintet | Late Set", 5, 22, category="music"),
+            _ev("Irish Session", 5, 18, category="music"),
+        ]
+        cls.pages = event_pages.event_page_index(cls.events)
+        cls.around = event_pages.Around(cls.pages)
+        cls.html = cls._html("Late Show")
+
+    @classmethod
+    def _named(cls, name):
+        return next(p for p in cls.pages.values() if p["events"][0]["title"] == name)
+
+    @classmethod
+    def _html(cls, name):
+        return event_pages.render_event_page(cls._named(name), SITE, cls.around)
+
+    def _section(self, start, end="<h2>"):
+        return self.html.split(start, 1)[1].split(end, 1)[0]
+
+    def test_facts(self):
+        self.assertIn("52 Church St", self.html)
+        self.assertIn("8 PM – 10 PM", self.html)
+        self.assertIn("A long night of new songs", self.html)
+        self.assertIn('class="ev-hero" src="https://img.example/band.jpg"', self.html)
+        event = next(b for b in _ld(self.html) if b.get("@type") == "Event")
+        self.assertIn("T22:00:00", event["endDate"])
+        self.assertEqual(event["image"], ["https://img.example/band.jpg"])
+
+    def test_the_t(self):
+        self.assertIn("<dt>The T</dt>", self.html)
+        self.assertIn('<span class="rt rRed">Red</span> Harvard', self.html)
+        self.assertEqual(event_pages.stations_near((42.3564, -71.0624))[0][:2], ("Park Street", ["Red", "Green-B", "Green-C", "Green-D", "Green-E"]))
+        self.assertIn("Green B C D E", event_pages._lines_html(["Red", "Green-B", "Green-C", "Green-D", "Green-E"]))
+        self.assertEqual(event_pages.stations_near((42.5225, -70.8959))[0][:2], ("Salem", ["Commuter Rail"]))
+        self.assertNotIn(["Commuter Rail"], [x[1] for x in event_pages.stations_near((42.3480, -71.0980))])  # Lansdowne, by Kenmore
+        self.assertEqual(event_pages.stations_near(None), [])
+
+    def test_map_is_centered_on_the_place(self):
+        tiles = re.findall(r"tile\.openstreetmap\.org/16/(\d+)/(\d+)\.png.*?50% \+ (-?\d+)px\);top:(-?\d+)px", self.html)
+        self.assertTrue(any(int(left) <= 0 < int(left) + 256 and int(top) <= 120 < int(top) + 256 for _x, _y, left, top in tiles))
+        self.assertIn("openstreetmap.org/copyright", self.html)
+
+    def test_a_page_without_a_photo_opens_with_the_map(self):
+        html = self._html("Acoustic Set")
+        self.assertIn('class="ev-map top"', html)
+        self.assertNotIn("Getting there", html)
+        self.assertIn("Getting there", self.html)
+
+    def test_no_pin_from_a_neighborhood(self):
+        self.assertIsNone(event_pages._pin(_ev("Fair", 1, 12, venue="Harvard Square")))
+
+    def test_what_is_around(self):
+        before, after = self._section("Make a night of it").split("After, close by")
+        self.assertIn("Early Songs", before)
+        self.assertIn("Late Jam", after)
+        self.assertNotIn("Salem Late Set", before + after)
+        self.assertIn("Acoustic Set", self._section("Also at The Sinclair"))
+        self.assertIn("Same Time Trio", self._section("Similar that night", "</ul>"))
+        self.assertIn("Far Room Test Hall", self._html("Jo Testman Quintet | Late Set").split("More dates for Jo Testman Quintet", 1)[1])
+        self.assertNotIn("More dates for", self._html("Irish Session"))
+
+    def test_chips(self):
+        chips = self._section('class="chips"', "</ul>")
+        self.assertIn('href="../../cambridge/"', chips)
+
+    def test_every_guide_linked_exists(self):
+        from template import HUBS
+
+        for slug in set(event_pages._GUIDES.values()) | set(event_pages._CITY_GUIDES):
+            self.assertIn(slug, HUBS)
+
+    def test_share_sends_the_organizers_link(self):
+        self.assertIn('data-share="https://sinclair.example/events/one"', self.html)
+        self.assertIn('data-share=""', self._html("Same Time Trio"))  # its link is the venue's calendar: our page says more
+        events = [dict(p["events"][0]) for p in self.pages.values()]
+        event_pages.tag_pages(events, self.pages)
+        share = {e["title"]: e["_share_page"] for e in events}
+        self.assertTrue(share["Same Time Trio"])
+        self.assertFalse(share["Late Show"])
+
+    def test_own_link(self):
+        for url in ("https://www.passim.org/live-music/events/jo-testman/", "https://dice.fm/event/6aac70d1", "https://x.example/shows/?eid=TWL1484845"):
+            self.assertTrue(event_pages.own_link(url), url)
+        for url in ("", None, "https://www.lilypadinman.com/", "https://x.example/calendar/", "https://x.example/shows?month=2027-01",
+                    "https://www.google.com/search?q=Late+Show+Boston"):
+            self.assertFalse(event_pages.own_link(url), url)
+        self.assertFalse(event_pages.own_link("https://x.example/lineup", {"https://x.example/lineup": 2}))
+
+    def test_unchanged_pages_are_identical(self):
+        self.assertEqual(self.html, event_pages.render_event_page(self._named("Late Show"), SITE, event_pages.Around(self.pages)))
+
+
 class IndexNowNewEventsTest(unittest.TestCase):
     def test_new_event_urls_join_the_ping(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
