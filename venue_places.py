@@ -423,8 +423,27 @@ CHECKED_ADDRESSES = {
 }
 
 
+def name_library_branches(results):
+    """"Cambridge Public Library (Cambridge)" at 449 Broadway -> "Cambridge Public Library (Main Library)", the name the
+    library's own calendar uses. Only from the listing's own address: without one we can't tell which branch it is."""
+    branches = {_address_id(street_address(entry[3])): name.title()
+                for name, entry in venues_geo.VENUE_COORDINATES.items() if name.startswith("cambridge public library (")}
+    named = 0
+    for r in results:
+        for e in r.get("events") or []:
+            if venue_key(e.get("venue"))[0] != "cambridge public library":
+                continue
+            parts = street_address(e.get("address"))
+            branch = parts and parts["town"] in ("cambridge", None) and branches.get(_address_id(parts))
+            if branch:
+                e["venue"] = branch
+                named += 1
+    return named
+
+
 def apply(results, session, cache_dir):
-    """Both passes, for the end of a crawl."""
+    """All the passes, for the end of a crawl."""
+    name_library_branches(results)  # first: share_places() fills in addresses that are only a guess at the branch
     venues_geo.flag_shared_source_points(results)
     known = {"venue": CHECKED, "events": [{"name": "", "venue": v, "address": a} for v, a in CHECKED_ADDRESSES.items()]}
     pin_addresses([known, *results], session, os.path.join(cache_dir, "_geocodes.json"))

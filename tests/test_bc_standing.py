@@ -48,11 +48,9 @@ class StandingRowsTest(unittest.TestCase):
         names = {e["name"] for e in evs}
         self.assertNotIn("CanalSide Food + Drink at CambridgeSide: Food Hall in Cambridge", names)
         self.assertNotIn("16 Karaoke Nights in Boston for Every Day of the Week", names)
-        deals = {e["name"] for e in evs if e.get("category") == "deals"}
-        self.assertEqual(deals, {"$1 Oysters at Viale", "Free Wine Tastings - VinoDiVino Newton"})
         self.assertNotIn("The Arsenal Holiday Bazaar", names)  # dateless "goes until": dropped too
         # bsmnt is read from its own Posh feed; TBC's bsmnt rows are a promoter's stale weekly repeats
-        self.assertEqual(names - deals, {"Real Show"})
+        self.assertEqual(names, {"Real Show"})   # and no food deals
 
 
 if __name__ == "__main__":

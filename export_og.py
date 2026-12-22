@@ -155,7 +155,7 @@ def generate_single_card(output_path, badge_text, title, event_count, subtitle=N
 
 
 _OG_SHOWCASE_CATS = ("music", "comedy", "theater", "art", "markets", "books", "dance", "clubbing", "outdoors")
-_OG_SKIP_CATS = {"services", "family", "deals", "other"}
+_OG_SKIP_CATS = {"services", "family", "other"}
 _OG_CAT_COLORS = {
     "music": "#7aa2f7", "comedy": "#bb9af7", "theater": "#f0a07a", "film": "#7dcfff",
     "art": "#ffd866", "books": "#9ece6a", "dance": "#ff7ab2", "clubbing": "#f7768e",

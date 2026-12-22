@@ -32,3 +32,5 @@ cloudflare-worker/.dev.vars
 # Venue and neighborhood pages (venue_pages.py, neighborhood_pages.py), rebuilt by every render and deployed, not committed
 /venues/
 /neighborhoods/
+# The trial layouts (redesign.py), rebuilt and deployed, not committed
+/redesign/

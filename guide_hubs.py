@@ -259,7 +259,7 @@ _BLURBS = {
     "today": "Everything on today and tonight", "cambridge-events-tonight": "Shows and gigs tonight", "this-weekend": "Friday to Sunday", "free-this-weekend": "No ticket needed",
     "free": "Concerts, talks, libraries and more", "boston": "The next seven days", "cambridge": "Harvard to Kendall, this week", "somerville": "Davis to Assembly, this week",
     "live-music-somerville": "Bands from Davis to Union Square", "music": "Concerts at rooms big and small", "jazz": "Tonight's sets, club by club", "classical": "Orchestras, recitals and opera",
-    "metal": "Metal, punk and hardcore", "goth": "Darkwave, industrial, post-punk", "latin": "Reggaeton, salsa, cumbia", "edm": "Techno, house and club nights",
+    "metal": "Metal, punk and hardcore", "goth": "Darkwave, industrial, post-punk", "latin": "Reggaeton, salsa, cumbia", "edm": "Every club night, on a map",
     "comedy": "Stand-up, improv and open mics", "theater": "Broadway tours, plays and deals", "karaoke": "Karaoke, open mics, poetry", "trivia": "Bar trivia every night",
     "board-games": "Board games, chess, tabletop", "dance": "Salsa, swing, contra socials", "lgbtq": "Drag, parties and community", "food-drink": "Tastings, classes and dinners",
     "exhibitions": "Every show on view now", "free-museum-days": "Which museums are free, and when", "art": "Openings, tours and talks", "film": "Showtimes and special screenings",

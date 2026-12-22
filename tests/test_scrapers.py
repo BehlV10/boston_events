@@ -2196,20 +2196,24 @@ class TestBostonEvents(unittest.TestCase):
         self.assertFalse(is_service_ad("Full Body Massage Techniques With a Partner", "CCAE"))
         self.assertFalse(is_service_ad("Wesleaf Wellness Wednesdays", "wesleaf"))
 
-    def test_deal_specials_get_default_off_bucket(self):
-        from scrapers import is_deal_event, category_bucket
-        from template import _effective_category, DEFAULT_UNCHECKED_BUCKETS
+    def test_deal_specials_are_left_out(self):
+        from unittest.mock import patch
+        from scrapers import is_deal_event, CATEGORY_BUCKETS
+        from template import group_by_date
         deals = ["Posto South End- Happy Hour Deals!", "$1 Oysters at Vera's!", "1/2 OFF APPS at The Chester Tavern",
                  "BOGO Hot Dogs", "Bottomless Maki for $32 at Fat Baby", "$10 Martinis at Petula's"]
         events = ["BoGo - Boston Godot Developers Group!", "Boston Food Drive & Happy Hour", "Neurodivergent Happy Hour",
                   "Fresh Goofs: Standup Comedy Show and $4 Drinks", "Boston Happy Hour Stroll in the South End"]
         for n in deals:
             self.assertTrue(is_deal_event(n), n)
-            self.assertEqual(_effective_category({"name": n, "category": "food"}), "deals")
         for n in events:
             self.assertFalse(is_deal_event(n), n)
-        self.assertEqual(category_bucket("deals"), "Deals & Specials")
-        self.assertIn("Deals & Specials", DEFAULT_UNCHECKED_BUCKETS)
+        when = (datetime.now(timezone.utc) + timedelta(days=2)).isoformat()
+        feed = [{"venue": "Do617", "url": "", "events": [{"name": n, "venue": "Re:Bar", "date": when, "url": "", "category": "food"} for n in deals + events[:1]]}]
+        with patch("template._load_community_events", return_value=[]):
+            days, _, _ = group_by_date(feed)
+        self.assertEqual({e["name"] for _, evs in days for e in evs}, set(events[:1]))
+        self.assertNotIn("Deals & Specials", [name for name, _ in CATEGORY_BUCKETS])
 
     def test_midnight_runners_first_tuesday_is_5k(self):
         from scrapers import scrape_midnight_runners, EASTERN

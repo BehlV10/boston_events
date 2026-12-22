@@ -41,7 +41,7 @@ FREE_PICKS = 12
 KIDS_PICKS = 10
 SOCIAL_PICKS = 8
 PER_VENUE_WEEK = 2
-SKIP_BUCKETS = {"Classes & Services", "Deals & Specials", "Tech & Startups"}
+SKIP_BUCKETS = {"Classes & Services", "Tech & Startups"}
 
 # The places that weekly list leans on: arenas, theaters, the big rock clubs, comedy clubs,
 # museums. Their shows are what most readers are scanning for.

@@ -1,0 +1,62 @@
+"""The trial list layouts (clean_layout.py): off by default, and their rows keep everything the card had."""
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import clean_layout
+import template
+from scrapers import EASTERN
+
+RESULTS = [{"venue": "The Burren", "url": "", "events": [
+    {"name": "Late Set", "venue": "The Burren (Somerville, MA)", "date": (datetime.now(EASTERN) + timedelta(days=5)).replace(hour=21, minute=30, second=0, microsecond=0).isoformat(), "url": "https://example.com/late",
+     "price": "$45.76–56.06", "category": "jazz", "description": "Two sets."}]}]
+
+
+class CleanLayout(unittest.TestCase):
+    def page(self, layout):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"CLEAN_LAYOUT": layout}), \
+                mock.patch.object(template, "fetch_luckyseat_boston", return_value=[]), \
+                mock.patch.object(template, "_load_community_events", return_value=[]):
+            page = template.render_page(RESULTS, weather={"temp": 40}, out_dir=tmp)
+            for name in os.listdir(os.path.join(tmp, "days")):
+                with open(os.path.join(tmp, "days", name), encoding="utf-8") as f:
+                    page += f.read()
+        return page
+
+    def test_off_unless_asked(self):
+        page = self.page("")
+        self.assertNotIn("data-layout", page)
+        self.assertNotIn("cl-bar", page)
+
+    def test_row_is_short_and_the_rest_is_kept(self):
+        page = self.page("ledger")
+        self.assertIn('data-layout="ledger"', page)
+        row = page[page.index('<li class="event'):]
+        row = row[:row.index("</li>")]
+        self.assertIn('<div class="when">9:30<i> PM</i></div>', row)
+        self.assertIn(">The Burren</a>", row)
+        self.assertIn("$45.76+", row)
+        shown, kept = row.split('<div class="row-more"')
+        self.assertNotIn("56.06", shown)
+        self.assertIn("$45.76–56.06", kept)
+        self.assertIn("Two sets.", row)
+
+    def test_prices(self):
+        for text, kind, want in (("$22.00", None, "$22"), ("$17.85 - $33.85", None, "$17.85+"), ("Free / 1-drink min", "catch", "Free*"), ("Dance lesson", None, "")):
+            self.assertEqual(clean_layout.short_price(text, kind), want)
+
+    def test_times_show_the_start_and_keep_the_end(self):
+        for text, want in (("9:30 PM", "9:30<i> PM</i>"),
+                           ("8:00–10:30 PM", '8:00<i> PM</i><span class="when-tail">–10:30 PM</span>'),
+                           ("11:00 AM–5:00 PM · Final day", '11:00<i> AM</i><span class="when-tail">–5:00 PM · Final day</span>'),
+                           ("Time TBA", "Time TBA")):
+            self.assertEqual(clean_layout.when_html(text), want)
+
+
+if __name__ == "__main__":
+    unittest.main()

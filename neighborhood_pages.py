@@ -39,7 +39,7 @@ from scrapers import EASTERN
 
 NEIGHBORHOOD_DAYS = 7
 PER_DAY = 100
-_SKIP_CATEGORIES = ("services", "deals")
+_SKIP_CATEGORIES = ("services",)
 BORDER_M = 120   # listed on a second neighborhood when it is at most this much further from that one's center
 
 CITY_NAMES = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Somerville", "brookline": "Brookline"}
