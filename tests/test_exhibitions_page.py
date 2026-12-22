@@ -256,6 +256,44 @@ class CollectAndEventsTests(unittest.TestCase):
         self.assertEqual(ex._clean_title("Community Building Through Cookbooks"), "Community Building Through Cookbooks")
         self.assertEqual(ex._clean_title("Jane Doe through January 5"), "Jane Doe")
 
+    def test_small_spaces_and_sparse_areas_make_walks(self):
+        def show(venue, lat, **kw):
+            return {"venue": venue, "title": venue, "url": "https://x.example/" + venue, "kind": "gallery", "area": "Queens",
+                    "hood": "Long Island City", "address": "1 Main St", "lat": lat, "lng": -73.95, "free": True,
+                    "start": "2026-11-01", "end": "2027-03-01", **kw}
+        shows = [show("A", 40.740), show("B", 40.747, kind="museum", walk=True), show("C", 40.754)]  # 0.8 km apart
+        self.assertEqual([len(w["stops"]) for w in ex.walks(shows, TODAY, legs={})], [3])
+        shows[1]["walk"] = False  # a big museum is not a stop
+        self.assertEqual(ex.walks(shows, TODAY, legs={}), [])
+        shows[1]["walk"] = True
+        for s in shows:
+            s["area"] = "Manhattan"  # galleries are thick there: 0.8 km is too far to join
+        self.assertEqual(ex.walks(shows, TODAY, legs={}), [])
+
+    def test_walk_says_it_charges_only_when_we_know(self):
+        def walk(**last):
+            stops = [{"venue": v, "ll": (40.7, -74 + i / 1000), "address": "1 Main St", "free": True, "shows": []} for i, v in enumerate("ABC")]
+            stops[2].update(last)
+            return ex.walks_html([{"hood": "H", "label": "", "area": "Manhattan", "stops": stops, "km": 1.0, "minutes": 60, "shows": 3,
+                                   "free": all(s["free"] for s in stops), "paid": any(s.get("paid") for s in stops)}])
+        self.assertIn("All free", walk())
+        unknown = walk(free=False)
+        self.assertNotIn("All free", unknown)
+        self.assertNotIn("charge entry", unknown)
+        self.assertNotIn("entry fee", unknown)
+        self.assertIn("Some stops charge entry", walk(free=False, paid=True))
+
+    def test_second_space_is_found_by_its_address(self):
+        venue = {"name": "V", "address": "1 First St, New York, NY", "places": [{"match": "uptown", "address": "9 Tenth Ave, New York, NY 10011"}]}
+        self.assertIs(ex._place({"title": "Show", "address": "9 Tenth Avenue, New York, NY"}, venue), venue["places"][0])
+        self.assertIsNone(ex._place({"title": "Show", "address": "1 First St, New York, NY"}, venue))
+
+    def test_exhibition_leads_skip_venues_we_have(self):
+        from scripts import exhibition_leads as leads
+        ours = [{"name": "Petzel", "page": "https://www.petzel.com/exhibitions"}, {"name": "56 Henry", "page": "https://56henry.nyc/"}]
+        found = [("Petzel Gallery", ""), ("Ellie Rines", "https://56henry.nyc/"), ("New Space", "https://new.example/"), ("New Space", "")]
+        self.assertEqual(leads.missing(found, ours), [("New Space", "https://new.example/")])
+
     def test_page_renders(self):
         shows = ex.collect(self.snap, self.venues, TODAY)
         html = ex.body_html(shows, TODAY)
@@ -348,7 +386,7 @@ class WalkTests(unittest.TestCase):
         html = ex.walks_html([w2])
         self.assertIn("All free", html)
         self.assertIn("0.5 mi on foot", html)
-        shows[1]["free"] = False
+        shows[1].update(free=False, paid=True)
         html = ex.walks_html(ex.walks(shows, TODAY, legs={}))
         self.assertIn("Some stops charge entry", html)
         self.assertIn("entry fee", html)

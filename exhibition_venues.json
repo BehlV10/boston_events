@@ -714,7 +714,8 @@
     }
    ],
    "lat": 42.349436,
-   "lng": -71.079557
+   "lng": -71.079557,
+   "free": true
   },
   {
    "name": "Atlantic Works Gallery",
@@ -1199,6 +1200,170 @@
    "hood": "Maynard",
    "lat": 42.432469,
    "lng": -71.453702
+  },
+  {
+   "name": "Lucy Lacoste Gallery",
+   "kind": "gallery",
+   "page": "https://www.lucylacoste.com/exhibitions",
+   "free": true,
+   "address": "25 Main St, Concord, MA 01742",
+   "hood": "Concord",
+   "lat": 42.459942,
+   "lng": -71.349802
+  },
+  {
+   "name": "Arts Collaborative Medford",
+   "kind": "gallery",
+   "page": "https://artscollabmedford.org/exhibitions",
+   "mode": "text",
+   "skip": "What We Wear",
+   "free": true,
+   "address": "162 Mystic Ave, Medford, MA 02155",
+   "hood": "Medford",
+   "lat": 42.409584,
+   "lng": -71.105127
+  },
+  {
+   "name": "Street Theory Collective",
+   "kind": "gallery",
+   "page": "https://www.streettheorycollective.org/exhibitions",
+   "follow": true,
+   "free": true,
+   "address": "541 Massachusetts Ave, Cambridge, MA 02139",
+   "hood": "Central Square",
+   "lat": 42.364581,
+   "lng": -71.102179
+  },
+  {
+   "name": "Mother Brook Arts & Community Center",
+   "kind": "gallery",
+   "page": "https://www.motherbrook.org/exhibitions",
+   "free": true,
+   "address": "123 High St, Dedham, MA 02026",
+   "hood": "Dedham",
+   "lat": 42.247799,
+   "lng": -71.157008
+  },
+  {
+   "name": "FPAC Art Space",
+   "kind": "gallery",
+   "page": "https://www.fortpointarts.org/programs/fpac-space-at-the-envoy-hotel/",
+   "mode": "text",
+   "free": true,
+   "address": "70 Sleeper St, Boston, MA 02210",
+   "hood": "Fort Point",
+   "lat": 42.353259,
+   "lng": -71.04836
+  },
+  {
+   "name": "The Gallery at Atlantic Wharf",
+   "kind": "gallery",
+   "page": "https://www.fortpointarts.org/gallery-at-atlantic-wharf/",
+   "manual": true,
+   "free": true,
+   "address": "290 Congress St, Boston, MA 02210",
+   "hood": "Fort Point",
+   "lat": 42.352638,
+   "lng": -71.052436
+  },
+  {
+   "name": "Armenian Museum of America",
+   "kind": "museum",
+   "page": "https://www.armenianmuseum.org/exhibitions",
+   "manual": true,
+   "hours": "Th-Su 12:00-18:00",
+   "address": "65 Main St, Watertown, MA 02472",
+   "hood": "Watertown",
+   "lat": 42.36639,
+   "lng": -71.185866
+  },
+  {
+   "name": "Leica Store & Gallery Boston",
+   "kind": "gallery",
+   "page": "https://leicacamerausa.com/pages/world-of-leica/leica-store-boston.html",
+   "manual": true,
+   "free": true,
+   "address": "74 Arlington St, Boston, MA 02116",
+   "hood": "Back Bay",
+   "lat": 42.350504,
+   "lng": -71.069969
+  },
+  {
+   "name": "Artists For Humanity",
+   "kind": "gallery",
+   "page": "https://www.afhboston.org/",
+   "manual": true,
+   "address": "100 W 2nd St, Boston, MA 02127",
+   "hood": "South Boston",
+   "lat": 42.342897,
+   "lng": -71.054192
+  },
+  {
+   "name": "Behind VA Shadows Gallery",
+   "kind": "gallery",
+   "page": "https://behindvashadows.com/",
+   "manual": true,
+   "address": "2 Linden St, Cambridge, MA 02138",
+   "hood": "Harvard Square",
+   "lat": 42.37283,
+   "lng": -71.117077
+  },
+  {
+   "name": "Distillery Gallery",
+   "kind": "gallery",
+   "page": "https://distillery-gallery.com/",
+   "manual": true,
+   "address": "516 E 2nd St, Boston, MA 02127",
+   "hood": "South Boston",
+   "lat": 42.337263,
+   "lng": -71.041675
+  },
+  {
+   "name": "RSM Art Gallery, Bentley University",
+   "kind": "gallery",
+   "page": "https://www.bentley.edu/library/art-gallery",
+   "manual": true,
+   "address": "175 Forest St, Waltham, MA 02452",
+   "hood": "Waltham",
+   "lat": 42.389017,
+   "lng": -71.223456
+  },
+  {
+   "name": "Arlington Center for the Arts",
+   "kind": "gallery",
+   "page": "https://www.acarts.org/",
+   "manual": true,
+   "address": "20 Academy St, Arlington, MA 02476",
+   "hood": "Arlington",
+   "lat": 42.41505,
+   "lng": -71.157265
+  },
+  {
+   "name": "University Hall Gallery, UMass Boston",
+   "kind": "gallery",
+   "page": "https://www.umb.edu/liberal-arts/the-arts-at-umass-boston/university-gallery/",
+   "manual": true,
+   "address": "100 Morrissey Blvd, Boston, MA 02125",
+   "hood": "Dorchester"
+  },
+  {
+   "name": "Boston Center for the Arts",
+   "kind": "gallery",
+   "page": "https://bostonarts.org/",
+   "manual": true,
+   "address": "539 Tremont St, Boston, MA 02116",
+   "hood": "South End",
+   "lat": 42.344234,
+   "lng": -71.071232
+  },
+  {
+   "name": "Harvard Ed Portal",
+   "kind": "gallery",
+   "page": "https://edportal.harvard.edu/",
+   "manual": true,
+   "free": true,
+   "address": "224 Western Ave, Allston, MA 02134",
+   "hood": "Allston"
   }
  ],
  "shows": [
@@ -1292,6 +1457,118 @@
    "url": "https://www.capeannmuseum.org/exhibition/150-years-and-beyond-highlights-from-the-library-and-archives/",
    "start": "2026-11-14",
    "end": "2027-04-25"
+  },
+  {
+   "venue": "Arts Collaborative Medford",
+   "title": "What We Wear: A Closer Look",
+   "url": "https://artscollabmedford.org/exhibitions",
+   "start": "2027-01-22",
+   "end": "2027-02-27"
+  },
+  {
+   "venue": "The Gallery at Atlantic Wharf",
+   "title": "Fort Point Open Studios Group Show",
+   "url": "https://www.fortpointarts.org/gallery-at-atlantic-wharf/",
+   "start": "2026-10-14",
+   "end": "2027-01-03"
+  },
+  {
+   "venue": "The Gallery at Atlantic Wharf",
+   "title": "Shelter",
+   "url": "https://www.fortpointarts.org/gallery-at-atlantic-wharf/",
+   "start": "2027-01-20",
+   "end": "2027-03-30"
+  },
+  {
+   "venue": "Armenian Museum of America",
+   "title": "Karsh: Celebrating Humanity",
+   "url": "https://www.armenianmuseum.org/exhibitions",
+   "start": "2026-09-01",
+   "end": "2027-02-15"
+  },
+  {
+   "venue": "Armenian Museum of America",
+   "title": "Beyond the Curtain: Materiality and Devotion in Armenian Art",
+   "url": "https://www.armenianmuseum.org/exhibitions",
+   "start": "2026-10-22",
+   "end": "2027-08-29"
+  },
+  {
+   "venue": "Leica Store & Gallery Boston",
+   "title": "Days Go By…",
+   "url": "https://leicacamerausa.com/pages/world-of-leica/leica-store-boston.html",
+   "start": "2026-10-23",
+   "end": "2027-01-03"
+  },
+  {
+   "venue": "Leica Store & Gallery Boston",
+   "title": "Meeting Point",
+   "url": "https://leicacamerausa.com/pages/world-of-leica/leica-store-boston.html",
+   "start": "2027-01-08",
+   "end": "2027-03-14"
+  },
+  {
+   "venue": "Leica Store & Gallery Boston",
+   "title": "I’m Looking For…",
+   "url": "https://leicacamerausa.com/pages/world-of-leica/leica-store-boston.html",
+   "start": "2027-03-19",
+   "end": "2027-05-30"
+  },
+  {
+   "venue": "Artists For Humanity",
+   "title": "Comeback Kid: The Creative Journey of Rashad Nelson",
+   "url": "https://www.afhboston.org/",
+   "start": "2026-10-29",
+   "end": "2027-01-10"
+  },
+  {
+   "venue": "Behind VA Shadows Gallery",
+   "title": "maintenance manifesto: mending the space",
+   "url": "https://behindvashadows.com/",
+   "start": "2026-12-06",
+   "end": "2027-01-23"
+  },
+  {
+   "venue": "Distillery Gallery",
+   "title": "Good Deal",
+   "url": "https://distillery-gallery.com/",
+   "start": "2026-12-12",
+   "end": "2027-01-31"
+  },
+  {
+   "venue": "RSM Art Gallery, Bentley University",
+   "title": "What We Have Always Known: An Exploration of Ancestral Intelligence, Modern Science, and the Future of Human Health",
+   "url": "https://www.bentley.edu/library/art-gallery",
+   "start": "2027-01-11",
+   "end": "2027-02-21"
+  },
+  {
+   "venue": "Arlington Center for the Arts",
+   "title": "Between Here + There",
+   "url": "https://www.acarts.org/",
+   "start": "2027-01-09",
+   "end": "2027-03-07"
+  },
+  {
+   "venue": "University Hall Gallery, UMass Boston",
+   "title": "Matters of Consequence",
+   "url": "https://www.umb.edu/liberal-arts/the-arts-at-umass-boston/university-gallery/",
+   "start": "2026-03-26",
+   "end": "2027-03-13"
+  },
+  {
+   "venue": "Boston Center for the Arts",
+   "title": "Proyecto Solidaridad: Gestionando Ternura",
+   "url": "https://bostonarts.org/",
+   "start": "2027-01-14",
+   "end": "2027-03-27"
+  },
+  {
+   "venue": "Harvard Ed Portal",
+   "title": "All This, All at Once",
+   "url": "https://edportal.harvard.edu/",
+   "start": "2026-04-24",
+   "end": "2027-05-20"
   }
  ],
  "shows_checked": "2026-12-20",
