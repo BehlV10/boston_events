@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -77,7 +78,8 @@ class EventPagesTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             stale = os.path.join(d, "e", "old-event-abc123")
             os.makedirs(stale)
-            paths = event_pages.write_event_pages(d, self.events, SITE)
+            with mock.patch.object(event_pages, "_live_urls", return_value=None):  # on GitHub it reads the live sitemap
+                paths = event_pages.write_event_pages(d, self.events, SITE)
             self.assertFalse(os.path.exists(stale))
             self.assertEqual(len(paths), 2)
             for p in paths:

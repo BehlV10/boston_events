@@ -73,7 +73,7 @@ class NineteenHz(unittest.TestCase):
             session.get.return_value = r
             D.scrape_19hz("https://19hz.info/x", "ua")
 
-    def test_registered_below_every_other_source(self):
+    def test_on_and_ranked_below_every_other_source(self):
         self.assertIn(D.LEADS_SOURCE, [v["name"] for v in S._ALL_VENUES])
         self.assertLess(template._source_priority(D.LEADS_SOURCE), template._source_priority("SeatGeek"))
 
@@ -81,7 +81,7 @@ class NineteenHz(unittest.TestCase):
 def _night(name, venue, hour=22, minute=0, days=4, **kw):
     t = (datetime.now(EASTERN) + timedelta(days=days)).replace(hour=hour, minute=minute, second=0, microsecond=0)
     return {"name": name, "venue": venue, "date": t.astimezone(timezone.utc).isoformat(), "category": "clubbing",
-            "url": f"https://example.com/{abs(hash((name, venue)))}", "price": None, **kw}
+            "price": None, **{"url": f"https://example.com/{abs(hash((name, venue)))}", **kw}}
 
 
 def _shown(ours, leads, source="Royale Boston"):
@@ -109,6 +109,14 @@ class Folding(unittest.TestCase):
     def test_a_night_nothing_else_has_stays(self):
         names = {e["name"] for e in _shown([_night("Barely Alive", "Royale")], [_night("Sirocco Sessions", "Caveau")])}
         self.assertEqual(names, {"Barely Alive", "Sirocco Sessions"})
+
+    def test_a_wrong_date_for_a_page_we_have_goes(self):
+        """19hz had Sirocco Sessions on Jan 22 and Arcane's Redux on Jan 16; their own pages say Mar 26 and Feb 12."""
+        for page, source in (("https://posh.vip/e/sirocco-sessions-1", "Posh Boston"), ("https://ra.co/events/2574977", "Resident Advisor Boston")):
+            real, wrong = _night("Sirocco Sessions", "Caveau", days=30, url=page), _night("Sirocco Sessions", "Caveau", days=9, url=page)
+            with self.subTest(page):
+                self.assertEqual([e["date"] for e in _shown([dict(real)], [dict(wrong)], source)], [real["date"]])
+                self.assertEqual(len(_shown([dict(real)], [dict(wrong, url=page + "0")], source)), 2)   # another page is another night
 
     def test_two_unlisted_parties_stay_two(self):
         ours = [_night("Infra & Fender Bender present: Temudo, PHIL TY", "Location TBA")]
@@ -143,15 +151,16 @@ class Scorpion(unittest.TestCase):
 
 
 class AddedPromotersAndVenues(unittest.TestCase):
-    def test_squarespace_list_layout_has_only_items(self):
-        ms = lambda days: int((datetime.now(timezone.utc) + timedelta(days=days)).timestamp() * 1000)
-        items = [{"title": " R&amp;B REMIX ", "startDate": ms(3), "endDate": ms(3), "fullUrl": "/new-events/rb"},
-                 {"title": "Last month", "startDate": ms(-30), "endDate": ms(-30), "fullUrl": "/new-events/old"}]
+    def test_squarespace_month_layout_lists_old_nights_too(self):
+        line = lambda days: (datetime.now(timezone.utc) + timedelta(days=days)).strftime("%A, %B %d, %Y, 9:00 PM – 9:00 PM")
+        nights = "".join(f'<li><h1><a href="/new-events/{slug}">{title}</a></h1><div></div><div>{line(days)}</div></li>'
+                         for title, slug, days in ((" R&amp;B REMIX ", "rb", 3), ("Last month", "old", -30)))
         with mock.patch.object(S, "_SESSION") as session:
-            session.get.return_value.json.return_value = {"items": items}
+            session.get.return_value.content = f"<noscript><ul>{nights}</ul></noscript>"
             got = S.scrape_squarespace_events("https://www.mixx360.com/new-events", "ua")
             self.assertEqual([(e["name"], e["url"]) for e in got], [("R&B REMIX", "https://www.mixx360.com/new-events/rb")])
-            session.get.return_value.json.return_value = {"upcoming": [], "past": items, "items": items}
+            session.get.return_value.content = '''<article class="eventlist-event eventlist-event--past">
+                <a class="eventlist-title-link" href="/new-events/old">Last month</a></article>'''
             self.assertEqual(S.scrape_squarespace_events("https://www.mixx360.com/new-events", "ua"), [])
 
     def test_mixx_360_and_balkan_nights_are_read(self):

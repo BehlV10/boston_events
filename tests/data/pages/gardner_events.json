@@ -1,0 +1,143 @@
+{
+ "productions": [
+  {
+   "productionTitle": "Museum Admission",
+   "performances": [
+    {
+     "performanceTitle": "Museum Admission",
+     "iso8601DateString": "2026-12-23T17:00:00.0000000-05:00",
+     "displayTime": "",
+     "actionUrl": "https://tnew.gardnermuseum.org/37665/38429",
+     "isPerformanceVisible": true,
+     "isOnSale": true,
+     "performanceStatusMessage": ""
+    }
+   ]
+  },
+  {
+   "productionTitle": "Free Thursday Nights",
+   "performances": [
+    {
+     "performanceTitle": "Free Thursday Nights",
+     "iso8601DateString": "2027-01-07T21:00:00.0000000-05:00",
+     "displayTime": "",
+     "actionUrl": "https://tnew.gardnermuseum.org/37795/37824",
+     "isPerformanceVisible": true,
+     "isOnSale": false,
+     "performanceStatusMessage": "Tickets available 2 days in advance"
+    }
+   ]
+  },
+  {
+   "productionTitle": "Morning at the Museum",
+   "performances": [
+    {
+     "performanceTitle": "Morning at the Museum",
+     "iso8601DateString": "2027-01-08T10:00:00.0000000-05:00",
+     "displayTime": "10:00AM",
+     "actionUrl": "https://tnew.gardnermuseum.org/38626/38652",
+     "isPerformanceVisible": true,
+     "isOnSale": true,
+     "performanceStatusMessage": ""
+    }
+   ]
+  },
+  {
+   "productionTitle": "Thematic Tours",
+   "performances": [
+    {
+     "performanceTitle": "Member Exhibitions Insight Tour",
+     "iso8601DateString": "2027-01-09T09:00:00.0000000-05:00",
+     "displayTime": "9:00AM",
+     "actionUrl": "https://tnew.gardnermuseum.org/37870/37874",
+     "isPerformanceVisible": true,
+     "isOnSale": false,
+     "performanceStatusMessage": "Members only"
+    }
+   ]
+  },
+  {
+   "productionTitle": "Free Days FY27",
+   "performances": [
+    {
+     "performanceTitle": "Dreamers to Builders: Dr. Martin Luther King, Jr. Day of Service 2027",
+     "iso8601DateString": "2027-01-18T17:00:00.0000000-05:00",
+     "displayTime": "",
+     "actionUrl": "https://tnew.gardnermuseum.org/37878/38927",
+     "isPerformanceVisible": true,
+     "isOnSale": false,
+     "performanceStatusMessage": "Tickets available soon"
+    }
+   ]
+  },
+  {
+   "productionTitle": "Virtual Events W/S 2027",
+   "performances": [
+    {
+     "performanceTitle": "Virtual Museum Moment: Dutch Room Restoration",
+     "iso8601DateString": "2027-01-21T12:00:00.0000000-05:00",
+     "displayTime": "12:00PM",
+     "actionUrl": "https://tnew.gardnermuseum.org/38928/38930",
+     "isPerformanceVisible": true,
+     "isOnSale": false,
+     "performanceStatusMessage": "Members only"
+    }
+   ]
+  },
+  {
+   "productionTitle": "Weekend Concerts",
+   "performances": [
+    {
+     "performanceTitle": "Ava Pakiam, violin with Cole Anderson, piano",
+     "iso8601DateString": "2027-01-24T13:30:00.0000000-05:00",
+     "displayTime": "1:30PM",
+     "actionUrl": "https://tnew.gardnermuseum.org/38630/38631",
+     "isPerformanceVisible": true,
+     "isOnSale": true,
+     "performanceStatusMessage": ""
+    },
+    {
+     "performanceTitle": "Claremont Trio",
+     "iso8601DateString": "2027-01-31T13:30:00.0000000-05:00",
+     "displayTime": "1:30PM",
+     "actionUrl": "https://tnew.gardnermuseum.org/38630/38632",
+     "isPerformanceVisible": true,
+     "isOnSale": false,
+     "performanceStatusMessage": "Sold Out!"
+    },
+    {
+     "performanceTitle": "Aaron Diehl & Timo Andres, piano duo",
+     "iso8601DateString": "2027-02-07T13:30:00.0000000-05:00",
+     "displayTime": "1:30PM",
+     "actionUrl": "https://tnew.gardnermuseum.org/38630/38633",
+     "isPerformanceVisible": true,
+     "isOnSale": false,
+     "performanceStatusMessage": "Sold Out!"
+    },
+    {
+     "performanceTitle": "Sphinx Virtuosi",
+     "iso8601DateString": "2027-02-14T13:30:00.0000000-05:00",
+     "displayTime": "1:30PM",
+     "actionUrl": "https://tnew.gardnermuseum.org/38630/38634",
+     "isPerformanceVisible": true,
+     "isOnSale": true,
+     "performanceStatusMessage": ""
+    }
+   ]
+  },
+  {
+   "productionTitle": "The Velvet Party",
+   "performances": [
+    {
+     "performanceTitle": "The Velvet Party: A Winter Soirée",
+     "iso8601DateString": "2027-01-27T18:30:00.0000000-05:00",
+     "displayTime": "6:30PM",
+     "actionUrl": "https://tnew.gardnermuseum.org/38875/38876",
+     "isPerformanceVisible": true,
+     "isOnSale": false,
+     "performanceStatusMessage": "Sold Out!"
+    }
+   ]
+  }
+ ]
+}

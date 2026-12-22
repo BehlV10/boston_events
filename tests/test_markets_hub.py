@@ -4,6 +4,7 @@ from unittest import mock
 from datetime import date, datetime, timedelta
 
 import template
+from saved_pages import saved_pages
 from scrapers import EASTERN
 
 
@@ -310,6 +311,7 @@ class NearMeAndGeocoding(unittest.TestCase):
         self.assertIn(date(2026, 11, 13), dated_dict)
         self.assertNotIn(date(2026, 11, 14), dated_dict, "Overnight show ending 2 AM should not appear on Saturday")
 
+    @saved_pages()
     def test_roslindale_holiday_market_scraper_and_geo(self):
         from scrapers import scrape_roslindale_holiday_market
         from venues_geo import resolve_event_geo
@@ -331,6 +333,7 @@ class NearMeAndGeocoding(unittest.TestCase):
         self.assertEqual(hub_cfg["limit"], 600)
         self.assertEqual(hub_cfg["window_days"], 90)
 
+    @saved_pages()
     def test_all_holiday_markets_have_direct_official_urls(self):
         import scrapers as _S
         from scrapers import _ALL_VENUES

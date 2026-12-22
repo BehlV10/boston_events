@@ -11,6 +11,10 @@
     "checked": "2026-12-08",
     "image": ""
   },
+  "http://www.ticketmaster.com/event/01006530B69E77CC": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
   "http://www.ticketmaster.com/event/0100653B008610DA": {
     "checked": "2026-12-14",
     "image": ""
@@ -63,7 +67,15 @@
     "checked": "2026-12-20",
     "image": "https://bostonpublicmarket.org/wp-content/uploads/2026/10/Marzae-Cellar-Provisions-2026-19-Large.jpeg"
   },
+  "https://bpl.bibliocommons.com/events/69013055886bb73600b80e19": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/30a049a997cdd5c9ddb13626fc4b1904/Untitleddesign(32).png"
+  },
   "https://bpl.bibliocommons.com/events/690130699b8793410093077c": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/images/MA-BOSTON-BRANCH/events_email_logo.png"
+  },
+  "https://bpl.bibliocommons.com/events/69f8fd2be7108c0f03d0e841": {
     "checked": "2026-12-22",
     "image": "https://bpl.bibliocommons.com/images/MA-BOSTON-BRANCH/events_email_logo.png"
   },
@@ -78,6 +90,14 @@
   "https://bpl.bibliocommons.com/events/6a88a9360c0e3a002aeb2140": {
     "checked": "2026-12-22",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/78db5bcbc29113d2baca80c083dc66ee/c603f673-56bc-4204-879e-8b2a9d912da1.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6aba8a3f377296003a481c63": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/ece167d25c6d49b3a1d783abfa37bd05/Board-Game.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6ace68bc9dbc2b002c8e4eab": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/c43d04512d9fbc2f17cf5d9036016dfb/Battleofthebooks.png"
   },
   "https://bpl.bibliocommons.com/events/6ad0d3e5f4d1423e2ce34dff": {
     "checked": "2026-12-22",
@@ -99,6 +119,10 @@
     "checked": "2026-12-20",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/2be92bbec952cfa85b8909d97fd0e2ec/BookFloodgraphic.png"
   },
+  "https://bpl.bibliocommons.com/events/6afb58c132ce6d08d54b345b": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/5c50978fe8a6fb16cc0e208e125f1dff/Puzzles(3).jpg"
+  },
   "https://bpl.bibliocommons.com/events/6afca9490ad4ed003a03d8a4": {
     "checked": "2026-12-22",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/bcf2b5df36f3f433dc7e5ef9be9897c0/IMG_5701.jpg"
@@ -110,6 +134,14 @@
   "https://bpl.bibliocommons.com/events/6b048205d164f314d93db646": {
     "checked": "2026-12-22",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/f05a0e2f57f8e944b34f51a6e7fc5299/ShiraWeiss-101.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6b04a7796aae8314dada6688": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/905edc51d707bbaf38fa26fb34254d6f/techhelp.png"
+  },
+  "https://bpl.bibliocommons.com/events/6b05d86f5cf36500684c3801": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/1027c152a5fc7c3cf74992dc73a24ea0/2026-12Harry.png"
   },
   "https://bpl.bibliocommons.com/events/6b16d0a8dd58e81bd167909f": {
     "checked": "2026-12-22",
@@ -139,11 +171,19 @@
     "checked": "2026-12-05",
     "image": "https://65cefd08ceedfe4bff5ebe8d83da86b7.cdn.bubble.io/cdn-cgi/image/f=auto,fit=contain,dpr=1/f1716842158816x273266605554425300/new-logo-icon.png"
   },
+  "https://cambridgepl.libcal.com/event/15060953": {
+    "checked": "2026-12-22",
+    "image": "https://lcimages.s3.amazonaws.com/data/feat_img/3963/7052/1675798686.png"
+  },
   "https://cambridgepl.libcal.com/event/15755627": {
     "checked": "2026-12-22",
     "image": "https://libraryaware.com/2N17M8"
   },
   "https://cambridgepl.libcal.com/event/15756006": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_30_51.png"
+  },
+  "https://cambridgepl.libcal.com/event/15756007": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_30_51.png"
   },
@@ -159,7 +199,15 @@
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_03_06_17_40_20.png"
   },
+  "https://cambridgepl.libcal.com/event/16861395": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_03_06_17_40_20.png"
+  },
   "https://cambridgepl.libcal.com/event/17257509": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_09_03_14_00_21.png"
+  },
+  "https://cambridgepl.libcal.com/event/17257510": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_09_03_14_00_21.png"
   },
@@ -175,6 +223,14 @@
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_07_29_11_25_37.png"
   },
+  "https://cambridgepl.libcal.com/event/17466744": {
+    "checked": "2026-12-22",
+    "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/ifp.jpeg"
+  },
+  "https://cambridgepl.libcal.com/event/17716193": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
   "https://cambridgepl.libcal.com/event/17885156": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_10_24_10_38_36.jpg"
@@ -187,9 +243,17 @@
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/data/feat_img/3963/7052/1762983709.jpg"
   },
+  "https://cambridgepl.libcal.com/event/18031387": {
+    "checked": "2026-12-22",
+    "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/sCambridge_Public_Library_20200304@Keitaro_Yoshioka__004__1_.jpg"
+  },
   "https://cambridgepl.libcal.com/event/18218602": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_12_10_15_49_34.jpg"
+  },
+  "https://cambridgepl.libcal.com/event/18223026": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/data/feat_img/3963/7052/1729360262.jpg"
   },
   "https://cart.bostonballet.org/41278/41294": {
     "checked": "2026-12-13",
@@ -1294,5 +1358,9 @@
   "https://www.wearelous.com/lous-live/underground-rooftops-1223": {
     "checked": "2026-12-20",
     "image": "http://static1.squarespace.com/static/6830821e6a54851909cfd7d0/685a118a5a27cf4a3c4a6d60/6b16ec812df2031a12b7bb02/1796664770605/Rubble_The_Rat.JPG?format=1500w"
+  },
+  "https://www.wgbh.org/events/gbh-amplifies-with-jimmy-hills-january-2027": {
+    "checked": "2026-12-22",
+    "image": "https://cdn.grove.wgbh.org/dims4/default/7fc9414/2147483647/strip/true/crop/1920x1008+0+36/resize/1200x630!/quality/70/?url=https%3A%2F%2Fk1-prod-gbh.s3.us-east-2.amazonaws.com%2Fbrightspot%2Ffe%2Fff%2F002d376d45c78acb1b7fb1689739%2F5-january-fy27-tv-screen-marco-bpl-amplifies-jimmy-1920x1080-v1.jpg"
   }
 }

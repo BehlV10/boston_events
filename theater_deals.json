@@ -44,7 +44,7 @@
    "name": "Dar Williams - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 34,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48794-dar-williams"
   },
@@ -185,14 +185,6 @@
    "url": "https://www.todaytix.com/boston/shows/48797-starman-the-bowie-tribute"
   },
   {
-   "name": "T.3: Holiday Harmonies - In-app Lottery",
-   "venue": "City Winery Boston",
-   "price": null,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48793-t-3-holiday-harmonies"
-  },
-  {
    "name": "The Carlisle Project",
    "venue": "Emerson Paramount Center - Robert J. Orchard Stage",
    "price": 32,
@@ -249,5 +241,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-22T05:47:05+00:00"
+ "fetched_at": "2026-12-22T16:09:47+00:00"
 }

@@ -63,7 +63,9 @@ from college import (
     COLLEGE_AREAS,
 )
 from light_theme import LIGHT_THEME_CSS
+from static_art import art_url
 import hub_theme
+import seo
 from newsletter import newsletter_signup_html
 
 
@@ -179,11 +181,11 @@ CITY_RULES = [
         "the jungle", "jungle", "sally o'brien", "sally obrien", "side quest",
         "duck duck goof", "goofs comedy", "somerville library", "growing center",
         "underbones", "remnant brewing", "the rockwell", "rockwell",
-        "vera's", "veras", "craft loft", "the chester tavern", "chester tavern",
+        "vera's", "veras", "craft loft",
         "all she wrote books", "portico brewing", "portico", "dance union",
         "warehouse xi", "warehouse 11", "warehouse-xi",
         "winter hill brewing", "the independent", "olde magoun", "magoun's saloon",
-        "somart", "wyllo", "jean appolon", "the biltmore", "diversity consignment",
+        "somart", "wyllo", "jean appolon", "diversity consignment",
         "boston figurative art center", "perry park", "nathan tufts park", "ward 4",
         "the painted burro", "orlean's restaurant", "orleans restaurant", "thotbot",
     )),
@@ -262,7 +264,7 @@ CITY_RULES = [
         "telegraph hill", "simmons university", "rocco's cucina", "reggie lewis",
         "red cross of greater boston", "rebel's guild", "raffles boston", "pkl boston",
         "old state house", "offsuit", "new england aquarium", "luckys lounge", "lucky's lounge",
-        "lower mills tavern", "lincoln tavern", "lansdowne pub", "grubstreet",
+        "lower mills tavern", "the chester tavern", "lincoln tavern", "lansdowne pub", "grubstreet",
         "freedom trail", "franklin park zoo", "fat baby", "emmanuel church", "dudley town",
         "democracy brewing", "deluca", "community boating", "city tap house",
         "church of the covenant", "capo restaurant", "bell in hand", "ashmont farmers market",
@@ -450,7 +452,7 @@ def resolve_subarea(city, event, geo=None):
             return ("Davis Square", "davis_sq")
         if any(k in blob for k in ["union square", "bow market", "armory", "arts at the armory", "jungle", "remnant", "sally o'brien", "sally obrien", "side quest", "duck duck goof", "dance union", "goofs comedy", "vera's", "warehouse xi", "warehouse 11", "warehouse-xi"]):
             return ("Union Square", "union_sq")
-        if any(k in blob for k in ["growing center", "spring hill", "winter hill", "magoun", "highland", "central library", "79 highland", "chester tavern"]):
+        if any(k in blob for k in ["growing center", "spring hill", "winter hill", "magoun", "highland", "central library", "79 highland"]):
             return ("Spring & Winter Hill", "spring_winter_hill")
         if any(k in blob for k in ["assembly", "portico", "aeronaut", "east somerville", "boynton", "east branch", "craft loft", "all she wrote"]):
             return ("Assembly & East Somerville", "assembly_east")
@@ -1085,21 +1087,6 @@ def build_json_ld(events, site_url=None):
             }
 
         url = e.get("url") or e.get("link") or f"{site_url}/"
-        price = e.get("price")
-        is_free_val = _is_event_free(e)
-        offers_obj = {
-            "@type": "Offer",
-            "url": url,
-            "availability": "https://schema.org/InStock",
-            "priceCurrency": "USD"
-        }
-        if is_free_val:
-            offers_obj["price"] = "0"
-        elif price:
-            m_price = re.search(r"\$?(\d+(\.\d{2})?)", str(price))
-            if m_price:
-                offers_obj["price"] = m_price.group(1)
-
         ev_img = e.get("img") or e.get("image") or f"{site_url}/og-image.jpg"
         ev_schema = {
             "@type": "Event",
@@ -1111,7 +1098,7 @@ def build_json_ld(events, site_url=None):
             "image": [ev_img],
             "description": e.get("description") or f"{title} at {venue_name}" + (f" in {locality}, MA" if locality else ", MA"),
             "url": url,
-            "offers": offers_obj,
+            "offers": seo.event_offer(e, url),
             "performer": {
                 "@type": "PerformingGroup",
                 "name": title
@@ -6677,20 +6664,6 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             }
 
         ev_img = e.get("img") or e.get("image") or f"{site_url}/og-image.jpg"
-        price_val = e.get("price")
-        offers_obj = {
-            "@type": "Offer",
-            "url": url,
-            "availability": "https://schema.org/InStock",
-            "priceCurrency": "USD"
-        }
-        if _is_event_free(e):
-            offers_obj["price"] = "0"
-        elif price_val:
-            m_price = re.search(r"\$?(\d+(\.\d{2})?)", str(price_val))
-            if m_price:
-                offers_obj["price"] = m_price.group(1)
-
         hub_ev = {
             "@type": "ListItem",
             "position": idx + 1,
@@ -6704,7 +6677,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                 "image": [ev_img],
                 "description": e.get("description") or f"{title} at {venue_name}" + (f" in {locality}, MA" if locality else ", MA"),
                 "url": url,
-                "offers": offers_obj,
+                "offers": seo.event_offer(e, url),
                 "performer": {
                     "@type": "PerformingGroup",
                     "name": title
@@ -8424,7 +8397,16 @@ GENERIC_HEADS = {
 
 # Words that only say which holiday it is. "New Year's Eve" at two bars is two parties.
 _OCCASION_WORDS = {"new", "year", "years", "s", "eve", "nye", "2026", "2027", "christmas", "xmas", "holiday", "day", "party", "bash", "ball",
-                   "celebration", "night", "boston", "the", "a", "at", "and", "of", "in", "on", "with", "annual", "karaoke", "trivia", "dinner"}
+                   "celebration", "night", "boston", "the", "a", "at", "and", "of", "in", "on", "with", "annual", "karaoke", "trivia", "dinner",
+                   "presents", "present"}
+# ... and words that two neighboring bars' parties, or the bars themselves, share without being one place.
+_PARTY_PLACE_WORDS = _OCCASION_WORDS | {
+    "cambridge", "somerville", "seaport", "fenway", "back", "bay", "ma",
+    "city", "square", "downtown", "east", "west", "st", "ave", "street", "hotel", "rooftop", "roof", "lounge", "bar",
+    "restaurant", "club", "hall", "tavern", "yacht", "cruise", "luxury", "fireworks", "family", "friendly", "gala", "dj",
+    "open", "live", "by", "presented", "balldrop", "com", "singles", "largest", "biggest", "toast", "champagne", "ring", "free",
+    "show", "dance", "pre", "after", "hour", "to", "for", "from", "dec", "december", "26", "27", "31", "1", "tba", "secret", "location",
+    "venue", "warehouse"}
 
 
 def _is_generic_head(head):
@@ -8624,6 +8606,13 @@ _VENUE_GENERIC_WORDS = {
     # "Babson Athletics")
     "forum", "pool", "court", "athletic", "athletics", "recreation", "sports", "track", "complex",
 }
+# Words that name a place only when nothing else does: the "Envoy Hotel" is not the "Newbury Hotel", and "Goofs
+# Comedy Club" is not "The Comedy Studio".
+_WEAK_VENUE_WORDS = {"hotel", "rooftop", "yard", "high", "city", "comedy"}
+
+
+def _drop_weak(words):
+    return words - _WEAK_VENUE_WORDS or words
 
 _MENS_RE = re.compile(r"\bm[ae]n'?s?\b", re.I)
 _WOMENS_RE = re.compile(r"\bwom[ae]n'?s?\b", re.I)
@@ -8690,9 +8679,11 @@ def _same_physical_venue(e1, e2):
     distinctive word ("Sinclair", "Royale") — not just "Public Library" or "Music Hall"."""
     if _unknown_venue_could_match(e1, e2):
         return True
-    w = lambda v: {re.sub(r"s$", "", x) for x in re.findall(r"\w+", (v or "").lower()) if len(x) >= 2} - _VENUE_GENERIC_WORDS
+    w = lambda v: _drop_weak({re.sub(r"s$", "", x) for x in re.findall(r"\w+", (v or "").lower()) if len(x) >= 2} - _VENUE_GENERIC_WORDS)
     if w(e1.get("venue")) & w(e2.get("venue")):
         return True
+    if _only_occasion_shared(e1, e2):
+        return False  # next-door bars, each with a New Year's Eve party
     g1, g2 = resolve_event_geo(e1), resolve_event_geo(e2)
     if g1 and g2:
         return abs(g1["lat"] - g2["lat"]) < 0.0015 and abs(g1["lng"] - g2["lng"]) < 0.0015
@@ -8709,6 +8700,33 @@ def _titles_equivalent(a, b):
             if len(short) >= 6 and long_.startswith(short):
                 return True
     return False
+
+
+def _typo_twins(t1, t2):
+    """Two spellings of one title that differ by a typo or two: one Meetup party cross-posted
+    to several groups as "Annual Xmas party", "Annua xmas party" and "Annual xmas parrty".
+    Only for long titles, and never when numbers or men's/women's differ."""
+    a, b = (_title_variants(t)[:1] for t in (t1, t2))
+    if not a or not b:
+        return False
+    a, b = a[0], b[0]
+    if a == b or min(len(a), len(b)) < 10 or abs(len(a) - len(b)) > 2:
+        return False
+    if _title_numbers(t1) != _title_numbers(t2):
+        return False  # "Round 3"/"Round 5", or "NYE 21+ Celebration" next to the all-ages one
+    side = lambda t: "w" if _WOMENS_RE.search(t or "") else ("m" if _MENS_RE.search(t or "") else None)
+    if side(t1) != side(t2):
+        return False
+    # Edit distance, stopping once it passes 2
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        if min(cur) > 2:
+            return False
+        prev = cur
+    return prev[-1] <= 2
 
 
 _RSVP_HOSTS = ("lu.ma", "luma.com", "eventbrite.", "meetup.com", "partiful.com", "heylo.com",
@@ -8847,7 +8865,37 @@ def _numbers_conflict(t1, t2):
 
 
 def _venue_words(v):
-    return {re.sub(r"s$", "", x) for x in re.findall(r"[a-z0-9]+", _fold(v)) if len(x) >= 2} - _VENUE_GENERIC_WORDS
+    return _drop_weak({re.sub(r"s$", "", x) for x in re.findall(r"[a-z0-9]+", _fold(v)) if len(x) >= 2} - _VENUE_GENERIC_WORDS)
+
+
+def _occasion_words_in(e):
+    """A title's words with the holiday spelled one way ("NYE27", "New Years Eve") and the source's own name left out."""
+    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(e.get("name")).replace("'", "").replace("\u2019", "")))
+    if "nye" in words or "years" in words:
+        words |= {"new", "year", "eve"}
+    return words - (set(re.findall(r"[a-z]{3,}", _fold(e.get("_source_venue")))) - _PARTY_PLACE_WORDS)
+
+
+def _only_occasion_shared(e1, e2):
+    """Titles at two differently named venues that share only the occasion: "Le Bain NYE '27" and "Common Ground
+    NYE 27 NYC" are two parties, however close the two bars are. So are two plain "New Years Eve Party"s, unless
+    both are at one spot (a bar's name and its street address)."""
+    if e1.get("_venue_unknown") or e2.get("_venue_unknown"):
+        return False
+    vw1, vw2 = (_venue_words(e.get("venue")) - _PARTY_PLACE_WORDS for e in (e1, e2))
+    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
+    vw1, vw2 = (vw or {re.sub(r"[^a-z0-9]", "", _fold(e.get("venue")))} if set(re.findall(r"[a-z0-9]+", _fold(e.get("venue")))) - _PARTY_PLACE_WORDS else vw
+                for vw, e in ((vw1, e1), (vw2, e2)))
+    if not vw1 or not vw2 or vw1 & vw2:
+        return False
+    w1, w2 = _occasion_words_in(e1), _occasion_words_in(e2)
+    shared = w1 & w2
+    if not shared & _OCCASION_WORDS or not shared <= _PARTY_PLACE_WORDS:
+        return False
+    if _title_key(e1.get("name")) == _title_key(e2.get("name")):
+        g1, g2 = resolve_event_geo(e1), resolve_event_geo(e2)
+        return bool(g1 and g2) and (abs(g1["lat"] - g2["lat"]) > 0.0015 or abs(g1["lng"] - g2["lng"]) > 0.0015)
+    return True
 
 
 def title_word_freq(events):
@@ -9142,7 +9190,7 @@ def _merge_duplicates(events, word_freq=None):
         return False
 
     def _is_different_show(e1, e2):
-        if _gender_conflict(e1, e2):
+        if _gender_conflict(e1, e2) or _only_occasion_shared(e1, e2):
             return True
         # /film/ showtime rows (one film at one cinema on one day) only match the same film at the
         # same cinema. Chain rows carry no coordinates (so _far_apart can't separate cinemas), and
@@ -9249,6 +9297,7 @@ def _merge_duplicates(events, word_freq=None):
         # len >= 2: the "s" of "Dani's" / "Lou's" is not a shared venue word
         w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v1_low) if len(w) >= 2} - generic_vwords
         w2 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v2_low) if len(w) >= 2} - generic_vwords
+        w1, w2 = _drop_weak(w1), _drop_weak(w2)
         if w1 and w2 and (w1 & w2):
             return True
         if e1 and e2:
@@ -9379,7 +9428,10 @@ def _merge_duplicates(events, word_freq=None):
                 keys_c = _title_variants(cand.get("name") or "")
                 if _numbers_conflict(raw_name, cand.get("name")):
                     continue  # "Ages 27-37" vs "Ages 36-48", "Round 3" vs "Round 5"
-                if _separate_listings(e, cand) and not (
+                # Same minute, same venue, titles a typo apart: one listing cross-posted (Meetup)
+                typo_twin = e.get("_time") is not None and e.get("_time") == cand.get("_time") and \
+                    _typo_twins(raw_name, cand.get("name"))
+                if _separate_listings(e, cand) and not typo_twin and not (
                         (e.get("_time") == cand.get("_time") and keys_e[:1] == keys_c[:1])
                         or (_source_priority(e.get("_source_venue")) < 10 and _titles_equivalent(keys_e, keys_c))):
                     # Same source, two pages: separate events, except the same title at the same minute
@@ -9389,7 +9441,7 @@ def _merge_duplicates(events, word_freq=None):
                 t_e, t_c = e.get("_time"), cand.get("_time")
                 if not t_e or not t_c or abs((t_e - t_c).total_seconds()) > 90 * 60:
                     continue
-                if _titles_equivalent(keys_e, keys_c):
+                if typo_twin or _titles_equivalent(keys_e, keys_c):
                     match = cand
                     break
 
@@ -9591,10 +9643,20 @@ def _merge_duplicates(events, word_freq=None):
     return _fold_second_copies(out, word_freq)
 
 
-def fold_leads(events):
+# A page about one night. 19hz linking to it from another date is 19hz's mistake, not a second party.
+_ONE_NIGHT_PAGE_RE = re.compile(r"https?://(?:www\.)?(posh\.vip/e/[^/?#]+|ra\.co/events/\d+)", re.I)
+
+
+def _one_night_page(e):
+    m = _ONE_NIGHT_PAGE_RE.match(e.get("url") or "")
+    return m.group(1).lower() if m else None
+
+
+def fold_leads(events, listed_pages=frozenset()):
     """19hz's listing (dance_sources.py) of a night we have under another title, or of a room that has
     its own listing that night, isn't a second event: it lends its sound, age, cover and promoter to
-    the one we have and goes. One nothing else covers stays."""
+    the one we have and goes. One nothing else covers stays, unless its page is in listed_pages: the
+    one-night pages our own sources have, on any date."""
     for e in events:
         if e.get("_alt_sources"):
             e["_alt_sources"] = [a for a in e["_alt_sources"] if a.get("venue") != LEADS_SOURCE]
@@ -9625,6 +9687,8 @@ def fold_leads(events):
             near = [e for e in night if gap(e) <= 14 and (
                 (e.get("url") or "").split("?")[0] == lead.get("url") or len(words(lead) & words(e)) >= 2 and same_room(lead, e))]
         if not near:
+            if _one_night_page(lead) in listed_pages:
+                gone.add(id(lead))
             continue
         gone.add(id(lead))
         same = [e for e in near if gap(e) <= 1]
@@ -9899,9 +9963,10 @@ def group_by_date(results):
                 buckets.setdefault(key, []).append(entry)
     _drop_misdated_aggregator_listings(buckets)
     word_freq = title_word_freq([e for evs in buckets.values() for e in evs])
+    listed_pages = {_one_night_page(e) for evs in buckets.values() for e in evs if e.get("_source_venue") != LEADS_SOURCE} - {None}
     for date_key, events in list(buckets.items()):
         events.sort(key=event_sort_key)
-        buckets[date_key] = fold_leads(_merge_duplicates(events, word_freq))
+        buckets[date_key] = fold_leads(_merge_duplicates(events, word_freq), listed_pages)
     ongoing.sort(key=lambda e: e.get("_time") or datetime.min.replace(tzinfo=EASTERN), reverse=True)
     return sorted(buckets.items()), tba, ongoing
 
@@ -10692,6 +10757,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
     from holiday_themes import HOLIDAYS as _HOLIDAYS
     holiday_meta_json = json.dumps({h["key"]: {"label": h["label"], "emoji": h["emoji"]} for h in _HOLIDAYS}, ensure_ascii=False)
     holiday_css = holiday_theme_css()
+    banner_src = art_url("banner.jpg")
+    light_theme_css = LIGHT_THEME_CSS.replace("url('banner.jpg')", f"url('{banner_src}')")
     holiday_greetings = greeting_html()
     default_theme = seasonal_key if seasonal_key else "classic"
 
@@ -10848,7 +10915,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background-color: #121020;
     background-image:
       linear-gradient(180deg, rgba(12, 14, 20, 0.18) 0%, rgba(12, 14, 20, 0.62) 58%, rgba(12, 14, 20, 0.98) 100%),
-      url('banner.jpg');
+      url('{banner_src}');
     background-size: cover;
     background-position: center 60%;
     border-bottom: 1px solid var(--border);
@@ -13617,7 +13684,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background-color: #0b0d11;
     background-image:
       linear-gradient(180deg, rgba(11, 13, 17, 0.35) 0%, rgba(11, 13, 17, 0.82) 60%, rgba(11, 13, 17, 0.98) 100%),
-      url('banner.jpg');
+      url('{banner_src}');
     min-height: 250px;
     padding: 34px 24px 26px;
   }}
@@ -13826,7 +13893,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background-color: #110d28;
     background-image:
       linear-gradient(180deg, rgba(30, 15, 60, 0.45) 0%, rgba(18, 12, 40, 0.78) 58%, rgba(13, 10, 28, 0.98) 100%),
-      url('banner.jpg');
+      url('{banner_src}');
     border-bottom: 2px solid rgba(255, 75, 147, 0.3);
     box-shadow: 0 4px 30px rgba(168, 85, 247, 0.18);
   }}
@@ -13997,7 +14064,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background-color: #0d0617;
     background-image:
       linear-gradient(180deg, rgba(13, 6, 23, 0.45) 0%, rgba(20, 9, 34, 0.75) 55%, rgba(9, 5, 14, 0.98) 100%),
-      url('banner_halloween.jpg');
+      url('{art_url("banner_halloween.jpg")}');
     background-position: center 85%;
     background-size: cover;
     border-bottom: 2px solid rgba(255, 121, 63, 0.45);
@@ -14456,7 +14523,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
 {ux_home.HOME_CSS}{ux_home.top_bar_css()}
   /* Light theme overrides (light_theme.py) */
-{LIGHT_THEME_CSS}
+{light_theme_css}
 </style>
 </head>
 <body>

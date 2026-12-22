@@ -8,7 +8,7 @@ const [,, chromePath, url, port, searchTerm] = process.argv;
 const chrome = spawn(chromePath, [
   "--headless=new", "--no-sandbox", `--remote-debugging-port=${port}`,
   `--user-data-dir=${process.env.TMPDIR || "/tmp"}/hub-filters-${port}`,
-  "--no-first-run", "about:blank",
+  "--no-first-run", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "about:blank",
 ], { stdio: "ignore" });
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));

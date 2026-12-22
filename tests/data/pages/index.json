@@ -1,0 +1,323 @@
+{
+ "saved": "2026-12-22T14:39:00+00:00",
+ "pages": {
+  "GET https://blo.org/wp-json/tribe/events/v1/events": {
+   "status": 200,
+   "type": "application/json",
+   "file": "boston_lyric_opera.json"
+  },
+  "GET https://widgets-api.www.wellnessliving.com/api/csrf?sessionId=*": {
+   "status": 200,
+   "type": "application/json",
+   "file": "boston_figure_art_center_token.json"
+  },
+  "GET https://www.wellnessliving.com/Wl/Classes/ClassView/Element.json?k_business=693029&k_class=": {
+   "status": 200,
+   "type": "application/json",
+   "file": "boston_figure_art_center_prices.json"
+  },
+  "POST https://www.wellnessliving.com/Wl/Schedule/ClassList/ClassList68.json": {
+   "status": 200,
+   "type": "application/json",
+   "file": "boston_figure_art_center.json"
+  },
+  "GET https://www.upstairsatbow.com/public-events": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "upstairs_at_bow.html"
+  },
+  "GET https://www.lifedrawingboston.com/calendar": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "life_drawing_boston.html"
+  },
+  "GET https://tickettailor.com/events/bowmarket": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "bow_market_tickets.html"
+  },
+  "GET https://www.celebrityseries.org/live-performances/performance-event-calendar/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "celebrity_series.html"
+  },
+  "GET https://harvardartmuseums.org/calendar": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "harvard_art_museums.html"
+  },
+  "GET https://www.msexcambridge.com": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "middlesex_lounge.html"
+  },
+  "GET https://www.clubcafe.com/full-calendar/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "club_cafe.html"
+  },
+  "GET https://www.clubcafe.com/club-events/traitors-113026/?occurrence=2026-11-30": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "club_cafe_traitors_113026.html"
+  },
+  "GET https://www.clubcafe.com/club-events/saturday-night-darrin-2026/?occurrence=2026-12-05": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "club_cafe_saturday_night_darrin_2026.html"
+  },
+  "GET https://www.clubcafe.com/club-events/fridays-gaymaxxing-120426/?occurrence=2026-12-04": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "club_cafe_fridays_gaymaxxing_120426.html"
+  },
+  "GET https://lyricstage.com/whats-on/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lyric_stage.html"
+  },
+  "GET https://www.arsenalyards.com/events/": {
+   "status": 403,
+   "type": "text/html; charset=utf-8",
+   "file": null
+  },
+  "GET https://www.sowaboston.com/sowa-winter-festival/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "sowa_christmas_market.html"
+  },
+  "GET https://www.sowaboston.com/sowa-christmas-market/christmas-market-entertainment/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "sowa_christmas_entertainment.html"
+  },
+  "GET https://bostonpublicmarket.org/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "bostonpublicmarket_org.html"
+  },
+  "GET https://www.park9dogbar.com/events/stocking-stuffer-holiday-market": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "park9dogbar_com_events_stocking_stuffer_holiday_market.html"
+  },
+  "GET https://www.marzaewine.com/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "marzaewine_com.html"
+  },
+  "GET https://www.bostonwomensmarket.com/events-calendar/boston-womens-holiday-market-at-warehouse-xi-2026": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "bostonwomensmarket_com_events_calendar_boston_womens_holiday_market_at_ware.html"
+  },
+  "GET https://www.kilroysquaremarkets.com/": {
+   "status": null
+  },
+  "GET https://www.bostonwomensmarket.com/events-calendar/boston-womens-holiday-market-at-the-armory-nov29": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "bostonwomensmarket_com_events_calendar_boston_womens_holiday_market_at_the.html"
+  },
+  "GET https://www.cambridgeside.com/events": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "cambridgeside_com_events.html"
+  },
+  "GET https://www.bhba.org/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "bhba_org.html"
+  },
+  "GET https://gisbos.org/en/christkindlmarkt/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "gisbos_org_en_christkindlmarkt.html"
+  },
+  "GET https://www.boston.gov/departments/transportation/open-newbury-street": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "boston_gov_departments_transportation_open_newbury_street.html"
+  },
+  "GET https://www.eventbrite.com/e/holiday-market-tickets-2004013721989": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "eventbrite_com_e_holiday_market_tickets_2004013721989.html"
+  },
+  "GET https://www.unionsquaremain.org/holiday-stroll": {
+   "status": 404,
+   "type": "text/html; charset=utf-8",
+   "file": null
+  },
+  "GET https://www.sebaboston.com/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "sebaboston_com.html"
+  },
+  "GET https://bazaar.culturalsurvival.org/boston": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "bazaar_culturalsurvival_org_boston.html"
+  },
+  "GET https://www.canaldistrictkendall.com/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "canaldistrictkendall_com.html"
+  },
+  "GET https://csbbnholiday2026.eventbrite.com": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "csbbnholiday2026_eventbrite_com.html"
+  },
+  "GET https://artsbrookline.org/events/brookline-village-holiday-market/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "artsbrookline_org_events_brookline_village_holiday_market.html"
+  },
+  "GET https://theclaytable.com/holiday-market-2026": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "theclaytable_com_holiday_market_2026.html"
+  },
+  "GET https://thewestendmuseum.org/": {
+   "status": 406,
+   "type": "text/html; charset=utf-8",
+   "file": null
+  },
+  "GET https://www.tuscanbrands.com/event/holiday-shoppes/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "tuscanbrands_com_event_holiday_shoppes.html"
+  },
+  "GET https://www.roslindale.net/2026-holiday-market": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "roslindale_net_2026_holiday_market.html"
+  },
+  "GET https://www.harvardsquareholidayfair.com/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "harvardsquareholidayfair_com.html"
+  },
+  "GET https://www.bostonseaport.xyz/holidaymarket": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "bostonseaport_xyz_holidaymarket.html"
+  },
+  "GET https://www.saintathanasius.org/news/greek-festival/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "saintathanasius_org_news_greek_festival.html"
+  },
+  "GET https://calendar.laughboston.com/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "laugh_boston.html"
+  },
+  "GET https://www.gardnermuseum.org/visit": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "gardner_visit.html"
+  },
+  "GET https://www.bidadance.org/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "bida.html"
+  },
+  "GET https://www.bidadance.org/events.ics": {
+   "status": 200,
+   "type": "text/calendar; charset=utf-8",
+   "file": "bida.ics"
+  },
+  "GET https://www.lifedrawingboston.com/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "life_drawing_boston_home.html"
+  },
+  "GET https://www.wearelous.com/lous-live": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lous.html"
+  },
+  "GET https://www.centralsquaretheater.org/shows/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "central_square_theater.html"
+  },
+  "GET https://www.centralsquaretheater.org/shows/page/2/": {
+   "status": 404,
+   "type": "text/html; charset=utf-8",
+   "file": null
+  },
+  "GET https://www.centralsquaretheater.org/shows/working/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "central_square_theater_show.html"
+  },
+  "GET https://www.centralsquaretheater.org/calendar/buy-tickets-to-working/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "central_square_theater_tickets.html"
+  },
+  "GET https://web.ovationtix.com/trs/api/rest/Performance(11837871)": {
+   "status": 200,
+   "type": "application/json",
+   "file": "central_square_theater_11837871.json"
+  },
+  "GET https://web.ovationtix.com/trs/api/rest/Performance(11837872)": {
+   "status": 200,
+   "type": "application/json",
+   "file": "central_square_theater_11837872.json"
+  },
+  "GET https://web.ovationtix.com/trs/api/rest/Performance(11837873)": {
+   "status": 200,
+   "type": "application/json",
+   "file": "central_square_theater_11837873.json"
+  },
+  "POST https://tnew.gardnermuseum.org/api/products/productionseasons": {
+   "status": 200,
+   "type": "application/json",
+   "file": "gardner_events.json"
+  },
+  "GET https://tnew.gardnermuseum.org/38626/38652": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "gardner_morning_tickets.html"
+  },
+  "GET https://tnew.gardnermuseum.org/38630/38631": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "gardner_concert_tickets.html"
+  },
+  "GET https://tnew.gardnermuseum.org/38630/38634": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": null
+  },
+  "GET https://westie617.com/classes": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "westie617.html"
+  },
+  "GET https://www.wearelous.com/lous-live/midnightinstereo-nyedanceparty": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lous_midnightinstereo_nyedanceparty.html"
+  },
+  "GET https://www.wearelous.com/lous-live/blue-light-bandits-january": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lous_blue_light_bandits_january.html"
+  },
+  "GET https://www.wearelous.com/lous-live/gaga-brunch-january2027": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lous_gaga_brunch_january2027.html"
+  },
+  "GET https://www.wearelous.com/lous-live/latin-night-january": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lous_latin_night_january.html"
+  }
+ }
+}

@@ -384,6 +384,7 @@ class FilmOnlyKeptOutOfOtherOutputsTests(unittest.TestCase):
             with patch.object(server, "render_page", return_value=""), \
                     patch.object(server, "HUBS", {}), \
                     patch.object(server, "write_sitemap"), \
+                    patch("event_pages._live_urls", return_value=None), \
                     patch.object(server, "generate_all_og_cards"), \
                     patch.object(highlights_page, "write_highlights_page"), \
                     patch.object(guide_pages, "write_guide_pages"), \

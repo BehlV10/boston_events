@@ -77,14 +77,55 @@ def build_seo_meta_tags(title=None, description=None, path="", image_path="og-im
 
 # --- schema.org ---
 
-def _price_number(price):
-    m = re.search(r"\$\s?(\d+(?:\.\d{1,2})?)", str(price or ""))
-    return m.group(1) if m else None
+# Kept in step with nyc_events' seo.py. "$25", "$1,250" or "EUR 71.26" (scrapers._format_price_range), but not
+# "$20 minimum" or "$5 off"
+_AMOUNT_RE = re.compile(
+    r"(?:\$|\b(?P<cur>EUR|GBP|CAD)\b)\s?(?P<n>\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:\.\d{1,2})?)(?![\d,]*\d)"
+    r"(?!\s*(?:(?:food|drink|bar|item|table|spend)\s+)?min(?:imum|\.|\b)|\s*(?:off|discount)\b)")
+_NEXT_AMOUNT_RE = re.compile(r"\s*(?:-|–|—|/|,|to|or)\s*(?=\$)")
+# What people are asked for, not what a ticket costs
+_DONATION_RE = re.compile(r"donat|suggested|pay[- ]what|sliding scale", re.I)
+# A free tier next to a paid one ("Free / $10"), or a cover that only starts later ("$15 after 10 pm"): the amount
+# isn't the cheapest way in, and we can't say who gets in for nothing
+_PART_FREE_RE = re.compile(r"^\s*(?:free|no cover)\s*(?:-|–|—|/|or|to)\s*\$|^\s*\$[\d.,]+\s+after\b", re.I)
+
+_SOLD_OUT_PRICE_RE = re.compile(r"\bsold[- ]?out\b", re.I)
+# "Yo La Tengo [SOLD OUT]", "SOLD OUT! Trisha Paytas", not "Almost sold out"
+_SOLD_OUT_NAME_RE = re.compile(r"[\[(]\s*sold[- ]?out\W*[\])]|^\W*sold[- ]?out\b\s*[!:|–—-]|[|–—-]\s*sold[- ]?out\W*$", re.I)
+
+
+def price_and_currency(price):
+    """The cheapest ticket in a listing's price text as ("25", "USD"), or None when it names no ticket price.
+    Of several amounts the first counts ("$75; $60 for members"), or the one right after it if lower."""
+    text = str(price or "")
+    m = None if _DONATION_RE.search(text) or _PART_FREE_RE.search(text) else _AMOUNT_RE.search(text)
+    if not m:
+        return None
+    low = m.group("n").replace(",", "")
+    sep = _NEXT_AMOUNT_RE.match(text, m.end())
+    second = _AMOUNT_RE.match(text, sep.end()) if sep and not m.group("cur") else None
+    if second:
+        low = min(low, second.group("n").replace(",", ""), key=float)
+    return low, m.group("cur") or "USD"
+
+
+def event_offer(e, url):
+    """schema.org Offer. price and priceCurrency always go together: "0" for a free event, the cheapest ticket
+    when the listing gives a price, and neither when it doesn't."""
+    from template import _is_event_free
+
+    sold_out = (e.get("sold_out") or _SOLD_OUT_PRICE_RE.search(str(e.get("price") or ""))
+                or any(_SOLD_OUT_NAME_RE.search(e.get(k) or "") for k in ("name", "title")))
+    offer = {"@type": "Offer", "url": url, "availability": f"https://schema.org/{'SoldOut' if sold_out else 'InStock'}"}
+    known = ("0", "USD") if _is_event_free(e) else price_and_currency(e.get("price"))
+    if known:
+        offer["price"], offer["priceCurrency"] = known
+    return offer
 
 
 def event_schema(e, site_url=None):
     """schema.org Event for one deduplicated event (needs _time from group_by_date)."""
-    from template import CITY_LABELS, _event_city, _is_event_free
+    from template import CITY_LABELS, _event_city
     from venues_geo import resolve_event_geo
 
     t = e.get("_time")
@@ -116,12 +157,7 @@ def event_schema(e, site_url=None):
         "description": (e.get("description") or f"{name} at {venue}, {locality}.")[:300],
         "organizer": {"@type": "Organization", "name": e.get("_presenter") or venue, "url": url},
     }
-    availability = "SoldOut" if e.get("sold_out") else "InStock"
-    offer = {"@type": "Offer", "url": url, "priceCurrency": "USD", "availability": f"https://schema.org/{availability}"}
-    if _is_event_free(e):
-        offer["price"] = "0"
-    elif _price_number(e.get("price")):
-        offer["price"] = _price_number(e.get("price"))
+    offer = event_offer(e, url)
     if "price" in offer:
         item["offers"] = offer
     return item

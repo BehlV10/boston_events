@@ -1,0 +1,51 @@
+{
+ "id": 11837871,
+ "startDate": "2027-04-01 19:30",
+ "sections": [
+  {
+   "ticketGroupName": "Thrust | Peak DYN 1",
+   "ticketTypeViews": [
+    {
+     "name": "Adult",
+     "price": 94.0,
+     "priceIncludingFees": 100.0
+    },
+    {
+     "name": "Senior (62+)",
+     "price": 89.0,
+     "priceIncludingFees": 95.0
+    },
+    {
+     "name": "Student (Univ ID)",
+     "price": 26.0,
+     "priceIncludingFees": 32.0
+    },
+    {
+     "name": "Student (18 & under)",
+     "price": 21.0,
+     "priceIncludingFees": 27.0
+    }
+   ]
+  },
+  {
+   "ticketGroupName": "Thrust | $25 Tickets Off Peak",
+   "ticketTypeViews": [
+    {
+     "name": "$25 Tickets",
+     "price": 26.0,
+     "priceIncludingFees": 32.0
+    },
+    {
+     "name": "Student (w/ University ID)",
+     "price": 26.0,
+     "priceIncludingFees": 32.0
+    },
+    {
+     "name": "Student (18 & under)",
+     "price": 21.0,
+     "priceIncludingFees": 27.0
+    }
+   ]
+  }
+ ]
+}

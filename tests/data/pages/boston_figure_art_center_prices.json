@@ -1,0 +1,120 @@
+{
+ "a_class_list": {
+  "879370": {
+   "text_title": "Tuesday Drawing Club",
+   "a_schedule": [
+    {
+     "m_price": "30.00"
+    },
+    {
+     "m_price": "30.00"
+    }
+   ]
+  },
+  "885282": {
+   "text_title": "Wednesday Drawing as Meditation",
+   "a_schedule": [
+    {
+     "m_price": "30.00"
+    },
+    {
+     "m_price": "30.00"
+    }
+   ]
+  },
+  "885284": {
+   "text_title": "Wednesday Medium Pose",
+   "a_schedule": [
+    {
+     "m_price": "30.00"
+    },
+    {
+     "m_price": "30.00"
+    }
+   ]
+  },
+  "893684": {
+   "text_title": "Monday Short Pose",
+   "a_schedule": [
+    {
+     "m_price": "30.00"
+    }
+   ]
+  },
+  "893689": {
+   "text_title": "Saturday Evening Short Pose",
+   "a_schedule": [
+    {
+     "m_price": "30.00"
+    }
+   ]
+  },
+  "897987": {
+   "text_title": "Sunday Morning Month Long Pose",
+   "a_schedule": [
+    {
+     "m_price": "30.00"
+    }
+   ]
+  },
+  "897991": {
+   "text_title": "Sunday Afternoon Long Pose",
+   "a_schedule": [
+    {
+     "m_price": "30.00"
+    }
+   ]
+  },
+  "898001": {
+   "text_title": "Sunday Portrait Study",
+   "a_schedule": [
+    {
+     "m_price": "30.00"
+    }
+   ]
+  },
+  "901003": {
+   "text_title": "Saturday Portrait Study",
+   "a_schedule": [
+    {
+     "m_price": "30.00"
+    }
+   ]
+  },
+  "1022426": {
+   "text_title": "Pass the Pose",
+   "a_schedule": [
+    {
+     "m_price": "15.00"
+    }
+   ]
+  },
+  "1051348": {
+   "text_title": "Oil Painting Portraiture Bootcamp (3-Week Class)",
+   "a_schedule": [
+    {
+     "m_price": "0.00"
+    },
+    {
+     "m_price": "0.00"
+    }
+   ]
+  },
+  "1060276": {
+   "text_title": "Stitch 'n B*tch",
+   "a_schedule": [
+    {
+     "m_price": "0.00"
+    }
+   ]
+  },
+  "1060996": {
+   "text_title": "Portrait Party (Members Only!)",
+   "a_schedule": [
+    {
+     "m_price": "0.00"
+    }
+   ]
+  }
+ }
+}
