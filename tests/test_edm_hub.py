@@ -68,9 +68,9 @@ class EdmHubTests(unittest.TestCase):
         extra = {}
         html = template.render_hub_page("edm", events, extra_files=extra)
         self.assertIn('class="comedy-hub ch-edm"', html)
-        self.assertIn("<h1>EDM, Techno &amp; DJ Nights</h1>", html)
+        self.assertIn("<h1>Boston Dance Parties &amp; DJ Nights</h1>", html)
         self.assertIn('class="ch-sidebar"', html)
-        self.assertIn('class="ch-style-chk" value="techno"', html)
+        self.assertIn('class="ch-style-chk" value="house"', html)
         self.assertIn("Infra Techno Resident Night", html)
         self.assertIn("Free · Info", html)
         self.assertIn('id="ch-near"', html)
