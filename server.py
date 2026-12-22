@@ -403,7 +403,30 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write event pages: {e}")
 
-        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=event_paths)
+        # A page per venue (/venues/) and per neighborhood (/neighborhoods/), as on the NYC site
+        place_paths = []
+        try:
+            import venue_pages
+            venues = venue_pages.venue_index(hub_events)
+            _written, venue_rows = venue_pages.write_venue_pages(base_dir, venues, site_url)
+            place_paths += [row[0] for row in venue_rows]
+            print(f"wrote venue pages: {len(venues)} venues, {len(venue_rows) - 1} in the sitemap")
+        except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the rest
+            print(f"Warning: failed to write venue pages: {e}")
+        try:
+            import neighborhood_pages
+            by_day = {}
+            for ev in hub_events:
+                if ev.get("_time"):
+                    by_day.setdefault(ev["_time"].date(), []).append(ev)
+            hoods = neighborhood_pages.neighborhood_index(sorted(by_day.items()))
+            _written, hood_rows = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
+            place_paths += [row[0] for row in hood_rows]
+            print(f"wrote neighborhood pages: {len(hoods)} neighborhoods, {len(hood_rows) - 1} in the sitemap")
+        except Exception as e:  # noqa: BLE001 - neighborhood pages are extra; never block the rest
+            print(f"Warning: failed to write neighborhood pages: {e}")
+
+        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=list(event_paths) + place_paths)
 
         # Generate dynamic OpenGraph cards for programmatic landing pages
         generate_all_og_cards(base_dir, flat_events, HUBS)

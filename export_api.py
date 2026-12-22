@@ -36,8 +36,12 @@ def _key(text):
     return re.sub(r"[^a-z0-9]+", "", (text or "").lower())
 
 
-def _is_free(price):
-    return bool(price) and bool(re.match(r"^\s*free\b", str(price), re.I))
+def _is_free(e):
+    """The price says free and the site agrees ("Free - $28.52" and a "Free" lunch special don't count)."""
+    if not re.match(r"^\s*free\b", str(e.get("price") or ""), re.I):
+        return False
+    from template import _is_event_free
+    return _is_event_free(e)
 
 
 def _clean(text, limit):
@@ -77,7 +81,7 @@ def event_record(e, city, area_fn=None, geo_fn=None):
         "lat": round(float(geo["lat"]), 5) if geo and geo.get("lat") is not None else None,
         "lng": round(float(geo["lng"]), 5) if geo and geo.get("lng") is not None else None,
         "price": _clean(e.get("price"), 40),
-        "free": _is_free(e.get("price")),
+        "free": _is_free(e),
         "category": _clean(e.get("category"), 40),
         "url": url,
         "source": _clean(e.get("_source_venue") or e.get("source"), 80),

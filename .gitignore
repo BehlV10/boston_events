@@ -29,3 +29,6 @@ cloudflare-worker/.dev.vars
 # The files sitemap.xml lists and the page dates behind them (sitemaps.py), rebuilt and deployed, not committed
 /sitemap-*.xml
 /sitemap_dates.json
+# Venue and neighborhood pages (venue_pages.py, neighborhood_pages.py), rebuilt by every render and deployed, not committed
+/venues/
+/neighborhoods/
