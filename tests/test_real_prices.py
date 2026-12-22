@@ -42,19 +42,6 @@ class SavedPagePrices(unittest.TestCase):
                           ("2027-04-03T18:00", "$32–$100")])
 
     @saved_pages(clock="saved")
-    def test_gardner_reads_the_adult_ticket(self):
-        evs = scrapers.scrape_gardner("https://www.gardnermuseum.org/calendar", UA_CHROME)
-        by = {e["name"]: e["price"] for e in evs}
-        self.assertEqual(by["Isabella Stewart Gardner Museum: Courtyard & Historic Palace"], "$25")
-        self.assertIsNone(by["Gardner Museum Third Thursdays: Music, Drinks & Galleries"])
-
-    @saved_pages(clock="saved")
-    def test_gardner_price_missing_from_the_page_stays_blank(self):
-        evs = _without("$25", scrapers.scrape_gardner, "https://www.gardnermuseum.org/calendar")
-        self.assertTrue(evs)
-        self.assertEqual({e["price"] for e in evs}, {None})
-
-    @saved_pages(clock="saved")
     def test_bida_reads_the_sliding_scale(self):
         evs = scrapers.scrape_bida("https://www.bidadance.org/", UA_CHROME)
         self.assertGreaterEqual(len(evs), 3)

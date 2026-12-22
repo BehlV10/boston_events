@@ -219,11 +219,6 @@
    "type": "text/html; charset=utf-8",
    "file": "gardner_visit.html"
   },
-  "GET https://www.gardnermuseum.org/calendar": {
-   "status": 403,
-   "type": "text/html; charset=utf-8",
-   "file": null
-  },
   "GET https://www.bidadance.org/": {
    "status": 200,
    "type": "text/html; charset=utf-8",
@@ -278,6 +273,31 @@
    "status": 200,
    "type": "application/json",
    "file": "central_square_theater_11837873.json"
+  },
+  "POST https://tnew.gardnermuseum.org/api/products/productionseasons": {
+   "status": 200,
+   "type": "application/json",
+   "file": "gardner_events.json"
+  },
+  "GET https://tnew.gardnermuseum.org/38626/38652": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "gardner_morning_tickets.html"
+  },
+  "GET https://tnew.gardnermuseum.org/38630/38631": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "gardner_concert_tickets.html"
+  },
+  "GET https://tnew.gardnermuseum.org/38630/38634": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": null
+  },
+  "GET https://westie617.com/classes": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "westie617.html"
   }
  }
 }

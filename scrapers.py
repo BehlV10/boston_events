@@ -228,6 +228,7 @@ HOST_POLICY = {
     "meetup.com": (1, 1.0),
     "partiful.com": (1, 1.0),
     "do617.com": (1, 0.5),
+    "gardnermuseum.org": (1, 5.0),
     "bostonchildrensmuseum.org": (1, 1.0),  # answered 504 at four at a time
     "pandemoniumbooks.com": (1, 2.0),  # Shopify product JSON answers 429 after a handful at 0.5 s
 }
@@ -3486,95 +3487,85 @@ def scrape_boston_adventure_club(url, ua):
     return events
 
 
-def _gardner_admission(ua):
-    """The adult ticket on the museum's visit page ("Ticket Prices Adult $25"), or None."""
-    try:
-        text = fetch_soup("https://www.gardnermuseum.org/visit", ua).get_text(" ", strip=True)
-    except Exception as exc:
-        print(f"Gardner Museum prices: {exc}")
-        return None
-    m = re.search(r"Ticket Prices\s+Adult\s+(\$\d+)", text)
-    return m.group(1) if m else None
+_GARDNER_TICKET_PAGES = 4  # a run: after five in a row the ticket site stopped showing prices
+
+
+def _gardner_fill_prices(events):
+    """What an adult pays, from the ticket pages of the next few events: '$70–$99' over the seating areas.
+    Stops at the first page that can't be read; the other prices stay blank."""
+    for ev in sorted(events, key=lambda e: e["date"])[:_GARDNER_TICKET_PAGES]:
+        try:
+            tickets = fetch_soup(ev["url"], UA_SITE).select("[data-tn-price-amount]")
+            amounts = {float(t["data-tn-price-amount"]) for t in tickets
+                       if (t.get("data-tn-pricetype-description") or "").strip().lower() in ("adult", "individual")}
+        except Exception as exc:
+            print(f"Gardner Museum prices, {ev['url']}: {exc}")
+            return
+        if not tickets:
+            print(f"Gardner Museum prices: no tickets shown on {ev['url']}, not asking for more")
+            return
+        amounts.discard(0.0)
+        if amounts:
+            lo, hi = _dollars(min(amounts)), _dollars(max(amounts))
+            ev["price"] = lo if lo == hi else f"{lo}–{hi}"
 
 
 def scrape_gardner(url, ua):
-    events = []
-    # Asked first: the calendar often answers 403, and then the site isn't asked again this run
-    admission = _gardner_admission(ua)
+    """The museum's public events, from the list its own ticket site shows. Its calendar page answers bots
+    with a 403, so that one is left alone; robots.txt allows the ticket site, which is asked under our own
+    name. Only titles, times, prices and links are used. Plain admission, members-only and online events
+    are left out."""
+    base = url.rstrip("/")
+    now = datetime.now(EASTERN)
+    resp = _SESSION.post(f"{base}/api/products/productionseasons", json={
+        "startDate": now.strftime("%Y-%m-%dT00:00:00"),
+        "endDate": (now + timedelta(days=120)).strftime("%Y-%m-%dT23:59:59"),
+    }, headers={"User-Agent": UA_SITE, "Accept": "application/json"}, timeout=30)
+    resp.raise_for_status()
+    # "Free Thursday Nights From 5 to 9 pm each Thursday": the ticket list only has the closing time
     try:
-        soup = fetch_soup(url, ua)
-        for art in soup.select("article.views-rendered-node, .isg-events-list__item-wrapper"):
-            aside = art.select_one(".isg-events-list__date")
-            h = art.select_one(".isg-card__title, h2, h3, .isg-card--text-left")
-            link = art.select_one("a[href*='/calendar/'], a[href*='/events']") or art.select_one("a")
-            name = None
-            if h:
-                name = h.get_text(" ", strip=True)[:160]
-            if not name and link:
-                name = link.get_text(" ", strip=True)[:160]
-            if not name:
+        visit = re.sub(r"\s+", " ", fetch_soup("https://www.gardnermuseum.org/visit", UA_SITE).get_text(" ", strip=True))
+    except Exception as exc:
+        print(f"Gardner Museum hours: {exc}")
+        visit = ""
+    free_night = re.search(r"Free Thursday Nights From (\d{1,2}) to (\d{1,2}) pm each Thursday", visit)
+
+    events, on_sale = [], []
+    for prod in resp.json().get("productions") or []:
+        series = html.unescape(prod.get("productionTitle") or "").strip()
+        for perf in prod.get("performances") or []:
+            name = html.unescape(perf.get("performanceTitle") or series).strip()
+            status = (perf.get("performanceStatusMessage") or "").lower()
+            if (not name or perf.get("isPerformanceVisible") is False or name == "Museum Admission"
+                    or "members only" in status or "virtual" in f"{series} {name}".lower()):
                 continue
-            iso = None
-            if aside:
-                txt = aside.get_text(" ", strip=True)
-                m = re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4}).*?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", txt, re.IGNORECASE)
-                if m:
-                    mon_name, day, year, hour, minute, ampm = m.groups()
-                    try:
-                        mo = datetime.strptime(mon_name[:3], "%b").month
-                        h = int(hour)
-                        if ampm and ampm.lower() == "pm" and h != 12:
-                            h += 12
-                        dt = datetime(int(year), mo, int(day), h, int(minute or 0), tzinfo=EASTERN)
-                        iso = dt.astimezone(timezone.utc).isoformat()
-                    except (ValueError, KeyError):
-                        pass
-            events.append({
+            try:
+                start = datetime.fromisoformat(re.sub(r"\.\d+", "", perf["iso8601DateString"])).astimezone(EASTERN)
+            except (KeyError, TypeError, ValueError):
+                continue
+            ev = {
                 "name": name,
-                "date": iso,
-                "url": urljoin(url, link.get("href", "")) if link else None,
+                "date": start.astimezone(timezone.utc).isoformat(),
+                "url": perf.get("actionUrl") or f"{base}/events",
                 "venue": "Isabella Stewart Gardner Museum",
                 "price": None,
-                "category": "art",
-            })
-    except Exception:
-        pass
-
-    if not events:
-        today = datetime.now(EASTERN).date()
-        for offset_mo in (0, 1):
-            y = today.year + (today.month + offset_mo - 1) // 12
-            m = (today.month + offset_mo - 1) % 12 + 1
-            thurs_count = 0
-            for d in range(1, 32):
-                try:
-                    cur = datetime(y, m, d, 17, 30, tzinfo=EASTERN)
-                except ValueError:
-                    break
-                if cur.weekday() == 3:
-                    thurs_count += 1
-                    if thurs_count == 3 and cur.date() >= today:
-                        events.append({
-                            "name": "Gardner Museum Third Thursdays: Music, Drinks & Galleries",
-                            "date": cur.astimezone(timezone.utc).isoformat(),
-                            "url": "https://www.gardnermuseum.org/calendar/third-thursdays",
-                            "venue": "Isabella Stewart Gardner Museum",
-                            "price": None,  # the museum's pages we can read don't give one
-                            "category": "art",
-                        })
-                        break
-        for i in range(1, 14):
-            d = today + timedelta(days=i)
-            if d.weekday() in (4, 5, 6):
-                dt = datetime(d.year, d.month, d.day, 11, 0, tzinfo=EASTERN)
-                events.append({
-                    "name": "Isabella Stewart Gardner Museum: Courtyard & Historic Palace",
-                    "date": dt.astimezone(timezone.utc).isoformat(),
-                    "url": "https://www.gardnermuseum.org/visit",
-                    "venue": "Isabella Stewart Gardner Museum",
-                    "price": admission,
-                    "category": "art",
-                })
+                "category": "classical" if series == "Weekend Concerts" else "art",
+            }
+            if not perf.get("displayTime"):
+                # Then the time is when the doors close, not a start
+                ev["date"] = start.date().isoformat()
+                if free_night and name == "Free Thursday Nights" and start.weekday() == 3:
+                    opens, closes = (start.replace(hour=int(h) + 12, minute=0) for h in free_night.groups())
+                    ev["date"] = opens.astimezone(timezone.utc).isoformat()
+                    ev["end"] = closes.astimezone(timezone.utc).isoformat()
+            if "sold out" in status:
+                ev["price"] = "Sold out"
+            elif re.match(r"free (?:days|thursday nights)\b", series, re.I):
+                ev["price"] = "Free"
+            elif perf.get("isOnSale") and perf.get("actionUrl"):
+                on_sale.append(ev)
+            events.append(ev)
+    _gardner_fill_prices(on_sale)
     return events
 
 
@@ -6366,6 +6357,27 @@ def scrape_balance_patch(url, ua):
     return events
 
 
+def _westie617_wednesdays(schedule, year):
+    """[{'date': 'Jan 6, 2027'}, ...] from the month's "Jan 6, 13, 20, 27" and a series that runs on into
+    the next month ("Jan 6, 13, 20, 27, Feb 3, 10"), whose nights include the drop-in class too."""
+    series = schedule.get("series")
+    texts = [schedule.get("dates")] + [x.get("dates") for x in (series.values() if isinstance(series, dict) else [])
+                                       if isinstance(x, dict)]
+    first = _MONTH_NUM.get(str(schedule.get("month") or "").lower())
+    days = set()
+    for text in texts:
+        month = None
+        for word, day in re.findall(r"([A-Za-z]+)|(\d{1,2})", text or ""):
+            if word:
+                month = next((n for name, n in _MONTHS.items() if name.startswith(word.lower()[:3])), None)
+            elif month:
+                try:  # December's page can run on into January
+                    days.add(date(year + (1 if first and month < first else 0), month, int(day)))
+                except ValueError:
+                    pass
+    return [{"date": f"{d:%b} {d.day}, {d.year}"} for d in sorted(days) if d.weekday() == 2]
+
+
 def scrape_westie617(url, ua):
     """Westie 617 (West Coast Swing, 351 Summer St, Somerville): weekly Wednesday drop-in class + social
     dance. The /classes page embeds the active month's schedule JSON on its <add-to-calendar data-schedule>
@@ -6404,7 +6416,7 @@ def scrape_westie617(url, ua):
             cand = json.loads(el["data-schedule"])
         except (TypeError, ValueError):
             continue
-        if isinstance(cand, dict) and cand.get("weeks"):
+        if isinstance(cand, dict) and (cand.get("weeks") or cand.get("dates")):
             schedule = cand
             break
 
@@ -6415,7 +6427,8 @@ def scrape_westie617(url, ua):
             sched_year = int(schedule.get("year") or str(schedule.get("id") or "")[:4])
         except (TypeError, ValueError):
             sched_year = None
-        weeks = [w for w in (schedule.get("weeks") or []) if isinstance(w, dict) and w.get("date")]
+        weeks = ([w for w in (schedule.get("weeks") or []) if isinstance(w, dict) and w.get("date")]
+                 or _westie617_wednesdays(schedule, sched_year or today.year))
     else:
         # Fallback: parse visible weekly schedule cards
         region = soup.find(attrs={"aria-label": re.compile(r"weekly schedule", re.I)})
@@ -17642,7 +17655,7 @@ _ALL_VENUES = [
     {"name": "The Huntington Theatre", "url": "https://www.huntingtontheatre.org/season/", "ua": UA_CHROME, "scraper": scrape_huntington_theatre, "default_category": "theater"},
     {"name": "CCAE (Cambridge Center for Adult Education)", "url": "https://ccae.org/events", "ua": UA_CHROME, "scraper": scrape_ccae, "default_category": "community"},
     {"name": "Brookline Booksmith", "url": "https://www.brooklinebooksmith.com/events", "ua": UA_CURL, "scraper": scrape_event_list, "default_category": "books"},
-    {"name": "Gardner Museum", "url": "https://www.gardnermuseum.org/calendar", "ua": UA_CHROME, "scraper": scrape_gardner, "default_category": "community"},
+    {"name": "Gardner Museum", "url": "https://tnew.gardnermuseum.org", "ua": UA_SITE, "scraper": scrape_gardner, "default_category": "community"},
     {"name": "Brattle Theatre", "url": "https://www.brattlefilm.org/", "ua": UA_CHROME, "scraper": scrape_brattle, "default_category": "film"},
     {"name": "Meetup Boston", "url": "https://www.meetup.com/find/?location=us--ma--boston&source=EVENTS&eventType=inPerson&distance=tenMiles", "ua": UA_CHROME, "scraper": scrape_meetup, "default_category": "community"},
     {"name": "Meetup Boston (by topic)", "url": "https://www.meetup.com/find/?location=us--ma--boston&source=EVENTS&eventType=inPerson", "ua": UA_CHROME, "scraper": scrape_meetup_topics, "default_category": "community"},

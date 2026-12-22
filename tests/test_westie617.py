@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from unittest import mock
 
 import scrapers
+from saved_pages import saved_pages
 
 
 def _classes_html(weeks, year=None, dropin_time="8:15 PM", price="$12", student="$10"):
@@ -33,6 +34,19 @@ def _scrape(body):
 class Westie617(unittest.TestCase):
     def setUp(self):
         self.next_week = datetime.now(scrapers.EASTERN).date() + timedelta(days=7)
+
+    @saved_pages(clock="saved")
+    def test_month_of_dates_without_weeks(self):
+        """December 2026 format: one list of dates a month, and a series that runs into February."""
+        evs = scrapers.scrape_westie617("https://westie617.com/classes", scrapers.UA_CHROME)
+        starts = [datetime.fromisoformat(e["date"]).astimezone(scrapers.EASTERN).strftime("%Y-%m-%d %H:%M") for e in evs]
+        self.assertEqual(starts, [f"2027-{d} 20:15" for d in ("01-06", "01-13", "01-20", "01-27", "02-03", "02-10")])
+        self.assertEqual({e["price"] for e in evs}, {"$10 - $12"})
+
+    def test_december_dates_running_into_january(self):
+        found = scrapers._westie617_wednesdays(
+            {"month": "December", "dates": "Dec 23, 30", "series": {"100": {"dates": "Dec 30, Jan 6"}}}, 2026)
+        self.assertEqual([w["date"] for w in found], ["Dec 23, 2026", "Dec 30, 2026", "Jan 6, 2027"])
 
     def test_schedule_week_becomes_event_with_teachers_and_djs(self):
         week = {
