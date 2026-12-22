@@ -136,6 +136,8 @@ def parse_19hz(html, now=None):
         if secret:
             venue = secret.group(1).strip() or "Location TBA"
         venue = _ROOMS.get(venue.lower(), venue)
+        if venue.lower() in _NEAR:
+            continue  # "@ Boston (Boston)": no room to send anyone to
         tags = [x.strip() for x in tds[2].get_text(" ", strip=True).split(",") if x.strip()]
         price, age = parse_price(tds[3].get_text("|", strip=True))
         promoter = re.sub(r"\s+", " ", tds[4].get_text(" ", strip=True)) if len(tds) > 5 else ""

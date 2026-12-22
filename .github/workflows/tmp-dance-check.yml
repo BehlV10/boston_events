@@ -16,16 +16,15 @@ jobs:
       - run: |
           python - <<'P'
           import scrapers as S, dance_sources as D
-          r = S._SESSION.get("https://19hz.info/eventlisting_Massachusetts.php", headers={"User-Agent": S.UA_CHROME}, timeout=20)
-          print(r.status_code, len(r.text)); i = r.text.find("<td"); print(r.text[i-60:i+1200])
-          rows = D.parse_19hz(r.text); print("19hz", len(rows))
-          import json; print("JSONROWS " + json.dumps(rows))
           for v in S._ALL_VENUES:
               if any(k in v["name"] for k in ("MIXX", "Balkan", "Urban Elev", "Scorpion Bar B")):
                   try:
                       es = v["scraper"](v["url"], v.get("ua"))
                       print("##", v["name"], len(es)); [print("  ", e.get("date"), e.get("name"), e.get("venue")) for e in es[:6]]
                   except Exception as x: print("##", v["name"], repr(x)[:300])
+          for u in ("https://www.eventbrite.com/o/111478638991", "https://www.eventbrite.com/o/75940285793"):
+              y = S._SESSION.get(u, headers={"User-Agent": S.UA_CHROME}, timeout=20); import re
+              print(u, y.status_code, len(y.text), re.findall(r'"startDate":"([^"]+)', y.text)[:8])
           x = S._SESSION.get("https://www.mixx360.com/new-events?format=json", headers={"User-Agent": S.UA_CHROME}, timeout=20)
-          print("mixx", x.status_code, x.text[:100]); j = x.json(); print({k: len(v) for k, v in j.items() if isinstance(v, list)})
+          print("mixx", x.status_code, x.text[:100]); j = x.json(); print({k: len(v) for k, v in j.items() if isinstance(v, list)}); [print({k: str(i.get(k))[:90] for k in ("title","startDate","endDate","fullUrl","recordTypeLabel","excerpt")}) for i in j["items"]]
           P
