@@ -6,6 +6,7 @@ from unittest import mock
 from datetime import datetime, timezone
 
 import scrapers as S
+from saved_pages import saved_pages
 from venues_geo import resolve_event_geo
 
 
@@ -17,6 +18,7 @@ class ClayTableTest(unittest.TestCase):
         self.assertIn("19 Brookline St", geo["address"])
         self.assertEqual(geo["venue"], "The Clay Table")
 
+    @saved_pages()
     def test_scrape_clay_table_holiday_market(self):
         events = S.scrape_the_clay_table_holiday_market("https://theclaytable.com/holiday-market-2026", S.UA_CHROME)
         self.assertGreaterEqual(len(events), 1)

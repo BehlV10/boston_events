@@ -1,8 +1,11 @@
 """The email version of a Reddit roundup keeps the post's own words, links and notes."""
+import io
+import json
 import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.append(os.path.join(ROOT, "scripts"))
@@ -84,7 +87,16 @@ class RedditToEmail(unittest.TestCase):
             md = os.path.join(d, "week-of-2026-11-30.md")
             with open(md, "w", encoding="utf-8") as f:
                 f.write(POST)
-            html_path, subject, _, size, kept, total = r2e.write_email(md, out_dir=os.path.join(d, "email"))
+            days = ["2026-11-30"] + [f"2026-12-0{n}" for n in range(1, 7)]
+            forecast = json.dumps({"daily": {"time": days, "weather_code": [0, 3, 61, 71, 0, 1, 2],
+                                             "temperature_2m_max": [44, 46, 41, 35, 38, 40, 43],
+                                             "temperature_2m_min": [31, 33, 34, 25, 24, 29, 32]}}).encode()
+            with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(forecast)) as asked:
+                html_path, subject, _, size, kept, total = r2e.write_email(md, out_dir=os.path.join(d, "email"))
+            asked.assert_called_once()
+            self.assertIn("start_date=2026-11-30&end_date=2026-12-06", asked.call_args.args[0])
+            with open(html_path, encoding="utf-8") as f:
+                self.assertIn("44&deg;", f.read())
             self.assertTrue(html_path.endswith("email/week-of-2026-11-30.html"))
             self.assertLess(size, r2e.SIZE_WARN_BYTES)
             self.assertEqual((kept, total), (3, 3))

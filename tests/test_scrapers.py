@@ -15,6 +15,11 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
+TESTS_DIR = os.path.join(BASE_DIR, "tests")
+if TESTS_DIR not in sys.path:
+    sys.path.insert(0, TESTS_DIR)
+
+from saved_pages import saved_pages
 from scrapers import _ALL_VENUES, VENUES, UA_CHROME, scrape_luma
 from venues_geo import VENUE_COORDINATES, MIN_LAT, MAX_LAT, MIN_LNG, MAX_LNG, resolve_event_geo
 from template import render_page, SUBAREAS_BY_CITY, resolve_subarea, _event_city, _event_stable_id
@@ -77,23 +82,6 @@ def tearDownModule():
     while _saved_clock:
         mod, attr, real = _saved_clock.pop()
         setattr(mod, attr, real)
-
-
-import contextlib  # noqa: E402
-
-
-@contextlib.contextmanager
-def real_clock():
-    """Undo the frozen clock for a test that calls a live site: those sites answer for the real
-    date (Boston FAC's booking API rejects a request signed days in the past)."""
-    frozen = [(mod, attr, getattr(mod, attr)) for mod, attr, real in _saved_clock]
-    for mod, attr, real in _saved_clock:
-        setattr(mod, attr, real)
-    try:
-        yield
-    finally:
-        for mod, attr, fake in frozen:
-            setattr(mod, attr, fake)
 
 
 class TestBostonEvents(unittest.TestCase):
@@ -1591,6 +1579,7 @@ class TestBostonEvents(unittest.TestCase):
         transit = resolve_transit_lines(city, sub_slug, mock_ev, geo)
         self.assertEqual(transit, "red")
 
+    @saved_pages()
     def test_middlesex_lounge(self):
         """Middlesex Lounge venue, scraper, geo resolution, and red line transit verification."""
         from scrapers import _ALL_VENUES, scrape_middlesex
@@ -1680,17 +1669,7 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(sub_slug, "central_sq")
         self.assertEqual(resolve_transit_lines(city, sub_slug, first, geo), "red")
 
-    def _live_scrape(self, fn, *args, **kwargs):
-        import requests
-        from scrapers import SiteRefused
-        try:
-            events = fn(*args, **kwargs)
-        except (requests.RequestException, SiteRefused, OSError) as e:
-            self.skipTest(f"Live site unreachable during CI: {e}")
-        if not events:
-            self.skipTest("Live site returned 0 events (likely rate-limited or off-season)")
-        return events
-
+    @saved_pages()
     def test_club_cafe(self):
         """Club Café venue, scraper, geo resolution, and South End orange line transit verification."""
         from scrapers import _ALL_VENUES, scrape_club_cafe
@@ -1700,7 +1679,7 @@ class TestBostonEvents(unittest.TestCase):
         names = [v["name"] for v in _ALL_VENUES]
         self.assertIn("Club Café", names)
 
-        events = self._live_scrape(scrape_club_cafe, "https://www.clubcafe.com/full-calendar/", UA_CHROME)
+        events = scrape_club_cafe("https://www.clubcafe.com/full-calendar/", UA_CHROME)
         self.assertGreaterEqual(len(events), 15)
 
         first = events[0]
@@ -1717,13 +1696,14 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(sub_slug, "south_end")
         self.assertEqual(resolve_transit_lines(city, sub_slug, first, geo), "orange")
 
+    @saved_pages()
     def test_bow_market_upstairs(self):
         """Bow Market / Upstairs at Bow scraper verification."""
         from scrapers import scrape_bow_market
         from venues_geo import resolve_event_geo
         from template import _event_city, resolve_subarea, resolve_transit_lines
 
-        events = self._live_scrape(scrape_bow_market, "https://tickettailor.com/events/bowmarket", UA_CHROME)
+        events = scrape_bow_market("https://tickettailor.com/events/bowmarket", UA_CHROME)
         self.assertGreaterEqual(len(events), 3)
         first = events[0]
         geo = resolve_event_geo(first)
@@ -1732,6 +1712,7 @@ class TestBostonEvents(unittest.TestCase):
         city = _event_city(first["venue"], first.get("_source_venue") or first["venue"], first)
         self.assertEqual(city, "somerville")
 
+    @saved_pages()
     def test_harvard_art_museums(self):
         """Harvard Art Museums scraper and geo verification."""
         from scrapers import _ALL_VENUES, scrape_harvard_art_museums
@@ -1741,7 +1722,7 @@ class TestBostonEvents(unittest.TestCase):
         names = [v["name"] for v in _ALL_VENUES]
         self.assertIn("Harvard Art Museums", names)
 
-        events = self._live_scrape(scrape_harvard_art_museums, "https://harvardartmuseums.org/calendar", UA_CHROME)
+        events = scrape_harvard_art_museums("https://harvardartmuseums.org/calendar", UA_CHROME)
         self.assertGreaterEqual(len(events), 20)
         first = events[0]
         self.assertEqual(first["venue"], "Harvard Art Museums")
@@ -1753,6 +1734,7 @@ class TestBostonEvents(unittest.TestCase):
         city = _event_city(first["venue"], first.get("_source_venue") or first["venue"], first)
         self.assertEqual(city, "cambridge")
 
+    @saved_pages()
     def test_lyric_stage_company(self):
         """Lyric Stage Company scraper and geo verification."""
         from scrapers import _ALL_VENUES, scrape_lyric_stage
@@ -1762,7 +1744,7 @@ class TestBostonEvents(unittest.TestCase):
         names = [v["name"] for v in _ALL_VENUES]
         self.assertIn("Lyric Stage Company", names)
 
-        events = self._live_scrape(scrape_lyric_stage, "https://lyricstage.com/whats-on/", UA_CHROME)
+        events = scrape_lyric_stage("https://lyricstage.com/whats-on/", UA_CHROME)
         self.assertGreaterEqual(len(events), 10)
         first = events[0]
         self.assertEqual(first["venue"], "Lyric Stage Company")
@@ -1840,6 +1822,7 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(get.call_count, 3)
         self.assertIn("end_date=", get.call_args_list[0].args[0])
 
+    @saved_pages()
     def test_celebrity_series(self):
         """Celebrity Series of Boston scraper and geo verification."""
         from scrapers import _ALL_VENUES, scrape_celebrity_series
@@ -1849,7 +1832,7 @@ class TestBostonEvents(unittest.TestCase):
         names = [v["name"] for v in _ALL_VENUES]
         self.assertIn("Celebrity Series of Boston", names)
 
-        events = self._live_scrape(scrape_celebrity_series, "https://www.celebrityseries.org/live-performances/performance-event-calendar/", UA_CHROME)
+        events = scrape_celebrity_series("https://www.celebrityseries.org/live-performances/performance-event-calendar/", UA_CHROME)
         self.assertGreaterEqual(len(events), 5)
         first = events[0]
         self.assertTrue(first["venue"].startswith("Celebrity Series"))
@@ -1860,6 +1843,7 @@ class TestBostonEvents(unittest.TestCase):
         city = _event_city(first["venue"], first.get("_source_venue") or first["venue"], first)
         self.assertEqual(city, "boston")
 
+    @saved_pages()
     def test_boston_lyric_opera(self):
         """Boston Lyric Opera Tribe REST scraper and geo verification."""
         from scrapers import _ALL_VENUES, scrape_tribe_rest
@@ -1869,7 +1853,7 @@ class TestBostonEvents(unittest.TestCase):
         names = [v["name"] for v in _ALL_VENUES]
         self.assertIn("Boston Lyric Opera", names)
 
-        events = self._live_scrape(scrape_tribe_rest, "https://blo.org/wp-json/tribe/events/v1/events", UA_CHROME, default_venue="Boston Lyric Opera", default_category="music")
+        events = scrape_tribe_rest("https://blo.org/wp-json/tribe/events/v1/events", UA_CHROME, default_venue="Boston Lyric Opera", default_category="music")
         self.assertGreaterEqual(len(events), 5)
         first = events[0]
         geo = resolve_event_geo(first)
@@ -2488,11 +2472,11 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(format_time(utc_10pm), "10:00 PM")
         self.assertEqual(format_when({"name": "Johnny Trama", "date": utc_10pm}), "10:00 PM")
 
+    @saved_pages(clock="saved")
     def test_life_drawing_boston_scraper(self):
         """Verify Life Drawing Boston scraper parses upcoming sessions with correct art category and coordinates."""
         from scrapers import scrape_life_drawing_boston
-        with real_clock():
-            events = scrape_life_drawing_boston("https://www.lifedrawingboston.com/calendar?format=json", UA_CHROME)
+        events = scrape_life_drawing_boston("https://www.lifedrawingboston.com/calendar?format=json", UA_CHROME)
         self.assertIsInstance(events, list)
         self.assertGreater(len(events), 0, "Life Drawing Boston should return upcoming sessions")
         for ev in events:
@@ -2507,11 +2491,11 @@ class TestBostonEvents(unittest.TestCase):
             self.assertAlmostEqual(geo["lng"], -71.0866, places=3)
             self.assertEqual(geo["neighborhood"], "East Somerville")
 
+    @saved_pages(clock="saved")
     def test_bostonfac_scraper(self):
         """Verify Boston Figure Art Center scraper parses upcoming sessions with correct art category and coordinates."""
         from scrapers import scrape_bostonfac
-        with real_clock():
-            events = scrape_bostonfac("https://www.bostonfac.com/figuresessions", UA_CHROME)
+        events = scrape_bostonfac("https://www.bostonfac.com/figuresessions", UA_CHROME)
         self.assertIsInstance(events, list)
         self.assertGreater(len(events), 0, "Boston Figure Art Center should return upcoming sessions")
         for ev in events[:10]:

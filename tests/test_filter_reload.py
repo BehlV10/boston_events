@@ -95,7 +95,7 @@ class MusicGenresAfterReload(unittest.TestCase):
         with tempfile.TemporaryDirectory() as profile:
             out = subprocess.run(
                 [self.chrome, "--headless=new", "--disable-gpu", "--no-sandbox", f"--user-data-dir={profile}",
-                 "--virtual-time-budget=5000", "--dump-dom", url],
+                 "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "--virtual-time-budget=5000", "--dump-dom", url],
                 capture_output=True, text=True, timeout=90).stdout
         m = re.search(r'data-probe="([^"]*)"', out)
         self.assertIsNotNone(m, "probe didn't run; page JavaScript may have failed")

@@ -4,11 +4,19 @@
 // "blocked" makes the MapLibre script fail to load, so the page has to fall back to Leaflet by itself.
 // Prints JSON describing what the map showed after each step: open, filter, names toggle,
 // venue click (popup links), drop a pin, Near Me, hide the map.
+//
+// Nothing here goes out to the internet: the two map libraries come from tests/data/map_libs (the exact
+// files the page asks unpkg for), the vector map gets an empty style, and every other request (map tiles,
+// fonts) fails the way it does with no connection. A page that asks unpkg for another version fails here:
+// save that version too.
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 const [,, chromePath, file, port, mode] = process.argv;
 const chrome = spawn(chromePath, ["--headless=new", "--no-sandbox", `--remote-debugging-port=${port}`,
   `--user-data-dir=${process.env.TMPDIR || "/tmp"}/map-view-${port}`, "--no-first-run",
-  "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--window-size=1280,1000", "about:blank"], { stdio: "ignore" });
+  "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--window-size=1280,1000",
+  "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "about:blank"], { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const done = (out, code = 0) => { console.log(JSON.stringify(out)); chrome.kill(); process.exit(code); };
 setTimeout(() => done({ error: "timeout" }, 1), 80000);
@@ -20,8 +28,25 @@ if (!targets) done({ error: "chrome did not start" }, 1);
 const ws = new WebSocket(targets.find(t => t.type === "page").webSocketDebuggerUrl);
 await new Promise(r => (ws.onopen = r));
 let id = 0; const pending = new Map();
-ws.onmessage = m => { const d = JSON.parse(m.data); if (pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
+ws.onmessage = m => { const d = JSON.parse(m.data); if (d.method === "Fetch.requestPaused") answer(d.params); if (pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const lib = name => gunzipSync(readFileSync(new URL(`../data/map_libs/${name}.gz`, import.meta.url)));
+const SAVED = {
+  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js": ["text/javascript", lib("leaflet.js")],
+  "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css": ["text/css", lib("leaflet.css")],
+  "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js": ["text/javascript", lib("maplibre-gl.js")],
+  "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css": ["text/css", lib("maplibre-gl.css")],
+};
+const EMPTY_STYLE = Buffer.from(JSON.stringify({ version: 8, sources: {}, layers: [],
+  glyphs: "https://basemaps.cartocdn.com/fonts/{fontstack}/{range}.pbf" }));
+const answer = ({ requestId, request: { url } }) => {
+  const [type, body] = (mode === "blocked" && url.includes("maplibre-gl")) ? []
+    : SAVED[url] || (/^https:\/\/basemaps\.cartocdn\.com\/gl\/[^/]+\/style\.json/.test(url) ? ["application/json", EMPTY_STYLE]
+      : /\.pbf$/.test(url) ? ["application/x-protobuf", Buffer.alloc(0)] : []);
+  if (!type) return send("Fetch.failRequest", { requestId, errorReason: "InternetDisconnected" });
+  return send("Fetch.fulfillRequest", { requestId, responseCode: 200, body: body.toString("base64"),
+    responseHeaders: [{ name: "Content-Type", value: type }, { name: "Access-Control-Allow-Origin", value: "*" }] });
+};
 const evaluate = async expression => {
   const d = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
   if (d.error) throw new Error(`${d.error.message}: ${expression.slice(0, 80)}`);
@@ -40,10 +65,7 @@ const waitFor = async (expr, ms = 20000) => {
 };
 
 await send("Page.enable");
-if (mode === "blocked") {
-  await send("Network.enable");
-  await send("Network.setBlockedURLs", { urls: ["*maplibre-gl*"] });
-}
+await send("Fetch.enable", { patterns: [{ urlPattern: "http*" }] });
 await send("Emulation.setGeolocationOverride", { latitude: 42.3736, longitude: -71.1190, accuracy: 10 });
 await send("Browser.grantPermissions", { permissions: ["geolocation"] }).catch(() => {});
 await send("Page.navigate", { url: `file://${file}${mode === "leaflet" ? "?mapengine=leaflet" : ""}` });

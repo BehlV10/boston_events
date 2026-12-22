@@ -5,7 +5,8 @@
 import { spawn } from "node:child_process";
 const [,, chromePath, file, port, pin] = process.argv;
 const chrome = spawn(chromePath, ["--headless=new", "--no-sandbox", `--remote-debugging-port=${port}`,
-  `--user-data-dir=${process.env.TMPDIR || "/tmp"}/near-me-${port}`, "--no-first-run", "about:blank"], { stdio: "ignore" });
+  `--user-data-dir=${process.env.TMPDIR || "/tmp"}/near-me-${port}`, "--no-first-run",
+  "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "about:blank"], { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const done = (out, code = 0) => { console.log(JSON.stringify(out)); chrome.kill(); process.exit(code); };
 setTimeout(() => done({ error: "timeout" }, 1), 45000);
