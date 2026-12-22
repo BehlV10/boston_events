@@ -63,7 +63,15 @@
     "checked": "2026-12-20",
     "image": "https://bostonpublicmarket.org/wp-content/uploads/2026/10/Marzae-Cellar-Provisions-2026-19-Large.jpeg"
   },
+  "https://bpl.bibliocommons.com/events/69013055886bb73600b80e19": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/30a049a997cdd5c9ddb13626fc4b1904/Untitleddesign(32).png"
+  },
   "https://bpl.bibliocommons.com/events/690130699b8793410093077c": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/images/MA-BOSTON-BRANCH/events_email_logo.png"
+  },
+  "https://bpl.bibliocommons.com/events/69f8fd2be7108c0f03d0e841": {
     "checked": "2026-12-22",
     "image": "https://bpl.bibliocommons.com/images/MA-BOSTON-BRANCH/events_email_logo.png"
   },
@@ -78,6 +86,14 @@
   "https://bpl.bibliocommons.com/events/6a88a9360c0e3a002aeb2140": {
     "checked": "2026-12-22",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/78db5bcbc29113d2baca80c083dc66ee/c603f673-56bc-4204-879e-8b2a9d912da1.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6aba8a3f377296003a481c63": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/ece167d25c6d49b3a1d783abfa37bd05/Board-Game.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6ace68bc9dbc2b002c8e4eab": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/c43d04512d9fbc2f17cf5d9036016dfb/Battleofthebooks.png"
   },
   "https://bpl.bibliocommons.com/events/6ad0d3e5f4d1423e2ce34dff": {
     "checked": "2026-12-22",
@@ -111,6 +127,14 @@
     "checked": "2026-12-22",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/f05a0e2f57f8e944b34f51a6e7fc5299/ShiraWeiss-101.jpg"
   },
+  "https://bpl.bibliocommons.com/events/6b04a7796aae8314dada6688": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/905edc51d707bbaf38fa26fb34254d6f/techhelp.png"
+  },
+  "https://bpl.bibliocommons.com/events/6b05d86f5cf36500684c3801": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/1027c152a5fc7c3cf74992dc73a24ea0/2026-12Harry.png"
+  },
   "https://bpl.bibliocommons.com/events/6b16d0a8dd58e81bd167909f": {
     "checked": "2026-12-22",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/ca5af36717b7d00c621be2bc6e266632/LucasKamonatBrattonHall.jpg"
@@ -139,6 +163,10 @@
     "checked": "2026-12-05",
     "image": "https://65cefd08ceedfe4bff5ebe8d83da86b7.cdn.bubble.io/cdn-cgi/image/f=auto,fit=contain,dpr=1/f1716842158816x273266605554425300/new-logo-icon.png"
   },
+  "https://cambridgepl.libcal.com/event/15060953": {
+    "checked": "2026-12-22",
+    "image": "https://lcimages.s3.amazonaws.com/data/feat_img/3963/7052/1675798686.png"
+  },
   "https://cambridgepl.libcal.com/event/15755627": {
     "checked": "2026-12-22",
     "image": "https://libraryaware.com/2N17M8"
@@ -156,6 +184,10 @@
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_03_20_10_43_22.png"
   },
   "https://cambridgepl.libcal.com/event/16861394": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_03_06_17_40_20.png"
+  },
+  "https://cambridgepl.libcal.com/event/16861395": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_03_06_17_40_20.png"
   },
