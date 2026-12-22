@@ -310,5 +310,16 @@ class PaidMealsAndPerksTest(unittest.TestCase):
         self.assertTrue(_is_event_free(self.ev("Stitch 'n Sketch", _alt_sources=alt("Wednesday Medium Pose"))))
 
 
+class NotFreeNamesTest(unittest.TestCase):
+    def test_a_price_after_a_sport_or_a_birthday_package_ad_is_not_free(self):
+        import template
+        free = lambda name: template._is_event_free({"name": name, "price": "Free", "venue": "Somewhere", "url": "https://www.meetup.com/x/"})
+        for name in ("8:00 AM Sunday Soccer 11v11 - $5 Brooklyn Pier 5 (NO CLEATS)", "Pickup Volleyball ($12)",
+                     "The BEST Birthday Specials & Bottle Packages @ Brooklyn's BEST party"):
+            self.assertFalse(free(name), name)
+        for name in ("Pickup Soccer in the Park", "Basketball Shootout - $50 prize", "Small Works: $100 & Under", "$1 Wings & Karaoke Wednesdays"):
+            self.assertTrue(free(name), name)
+
+
 if __name__ == "__main__":
     unittest.main()
