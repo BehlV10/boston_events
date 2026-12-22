@@ -180,6 +180,18 @@ jobs:
           deploy() { npx --yes wrangler@4 pages deploy "$out" --project-name wicked-boston-events --branch main --commit-dirty=true; }
           # Uploads sometimes drop mid-way; files already sent are skipped on the retry.
           deploy || { echo "Upload failed; retrying in 30s..."; sleep 30; deploy; }
+      # The AI event search (connector/ in nyc_events, mcp.nycfunevents.com) reads the day files from Workers KV.
+      # Refresh them after each scheduled or manual run (not on every merged PR: Workers KV allows about 1,000
+      # writes a day on the free plan). Needs CLOUDFLARE_API_TOKEN to include "Workers KV Storage: Edit";
+      # without it this step only warns, and the site is unaffected.
+      - name: Refresh the AI event search data (Workers KV)
+        if: ${{ success() && github.event_name != 'push' }}
+        continue-on-error: true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          python scripts/publish_api_kv.py --city boston
+
 
       - name: Ping Search Engines (IndexNow)
         continue-on-error: true
