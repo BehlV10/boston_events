@@ -1,0 +1,46 @@
+BEGIN:VCALENDAR
+BEGIN:VEVENT
+SUMMARY:BIDA Afternoon Contra Dance
+DTSTART;TZID=America/New_York:20261227T160000
+DTEND;TZID=America/New_York:20261227T193000
+DTSTAMP:20261218T201302Z
+UID:00d67d53-d9c9-57ab-a897-5676db044aaa
+DESCRIPTION:Julian Blechner calling to Missing Lynx (Oliver Scanlon\, Alex
+  Fortier). This dance is mask-required.
+LOCATION:Cambridge Masonic Hall\, 1950 Massachusetts Ave\, Cambridge\, MA 
+ 02140
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:BIDA Contra Dance
+DTSTART;TZID=America/New_York:20270103T190000
+DTEND;TZID=America/New_York:20270103T223000
+DTSTAMP:20261218T201302Z
+UID:7e23b954-d0ae-5877-9fba-86eb406d6007
+DESCRIPTION:Annie Kidwell calling to River Road. This dance is mask-option
+ al.
+LOCATION:Cambridge Masonic Hall\, 1950 Massachusetts Ave\, Cambridge\, MA 
+ 02140
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:BIDA Contra Dance
+DTSTART;TZID=America/New_York:20270117T190000
+DTEND;TZID=America/New_York:20270117T223000
+DTSTAMP:20261218T201302Z
+UID:68338d56-7998-5384-ac36-43d0000d97e7
+DESCRIPTION:Emily Troll\, Eric Boodman\, and Dan Faiella playing. This dan
+ ce is mask-required.
+LOCATION:Cambridge Masonic Hall\, 1950 Massachusetts Ave\, Cambridge\, MA 
+ 02140
+END:VEVENT
+BEGIN:VEVENT
+SUMMARY:BIDA Afternoon Contra Dance
+DTSTART;TZID=America/New_York:20270124T160000
+DTEND;TZID=America/New_York:20270124T193000
+DTSTAMP:20261218T201302Z
+UID:2812a4bf-9159-58e0-9504-b89e5b50bd90
+DESCRIPTION:Riptide (Alden Robinson\, Glen Loper\, Owen Marshall) playing.
+  This dance is mask-optional.
+LOCATION:Cambridge Masonic Hall\, 1950 Massachusetts Ave\, Cambridge\, MA 
+ 02140
+END:VEVENT
+END:VCALENDAR

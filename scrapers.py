@@ -2729,6 +2729,11 @@ def admission_price(text):
     return fmt(amounts[0]) if len(amounts) == 1 else f"{fmt(amounts[0])}–{fmt(amounts[-1])}"
 
 
+def _dollars(amount):
+    """33.0 -> '$33'; '33.85' -> '$33.85'."""
+    return f"${float(amount):.2f}".removesuffix(".00")
+
+
 def _title_from_ticket_slug(url):
     """'.../e/author-talk-with-seamus-boshell-tickets-2003750302093' -> 'Author Talk With Seamus Boshell'."""
     m = re.search(r"eventbrite\.[a-z.]+/e/([a-z0-9-]+?)-tickets-\d+", url or "", re.I)
@@ -3481,8 +3486,21 @@ def scrape_boston_adventure_club(url, ua):
     return events
 
 
+def _gardner_admission(ua):
+    """The adult ticket on the museum's visit page ("Ticket Prices Adult $25"), or None."""
+    try:
+        text = fetch_soup("https://www.gardnermuseum.org/visit", ua).get_text(" ", strip=True)
+    except Exception as exc:
+        print(f"Gardner Museum prices: {exc}")
+        return None
+    m = re.search(r"Ticket Prices\s+Adult\s+(\$\d+)", text)
+    return m.group(1) if m else None
+
+
 def scrape_gardner(url, ua):
     events = []
+    # Asked first: the calendar often answers 403, and then the site isn't asked again this run
+    admission = _gardner_admission(ua)
     try:
         soup = fetch_soup(url, ua)
         for art in soup.select("article.views-rendered-node, .isg-events-list__item-wrapper"):
@@ -3541,7 +3559,7 @@ def scrape_gardner(url, ua):
                             "date": cur.astimezone(timezone.utc).isoformat(),
                             "url": "https://www.gardnermuseum.org/calendar/third-thursdays",
                             "venue": "Isabella Stewart Gardner Museum",
-                            "price": "$20",
+                            "price": None,  # the museum's pages we can read don't give one
                             "category": "art",
                         })
                         break
@@ -3554,7 +3572,7 @@ def scrape_gardner(url, ua):
                     "date": dt.astimezone(timezone.utc).isoformat(),
                     "url": "https://www.gardnermuseum.org/visit",
                     "venue": "Isabella Stewart Gardner Museum",
-                    "price": "$20",
+                    "price": admission,
                     "category": "art",
                 })
     return events
@@ -4235,7 +4253,8 @@ def scrape_roxys_arcade(url, ua):
     """Roxy's Arcade / A4cade (Central Square) — speakeasy arcade bar, drag trivia, karaoke, Smash tournaments, DJs."""
     events = []
     now = datetime.now(EASTERN)
-    # Recurring schedule verified from https://www.roxysarcade.com/event-schedule
+    # Recurring schedule verified from https://www.roxysarcade.com/event-schedule,
+    # which gives no price or cover for any of them
     for i in range(45):
         cur = now.date() + timedelta(days=i)
         weekday = cur.weekday()
@@ -4245,9 +4264,8 @@ def scrape_roxys_arcade(url, ua):
                 "date": datetime(cur.year, cur.month, cur.day, 19, 30, tzinfo=EASTERN).isoformat(),
                 "venue": "Roxy's Arcade",
                 "category": "gaming",
-                "price": "Free",
                 "url": "https://www.roxysarcade.com/event-schedule",
-                "description": "Weekly Drag Trivia hosted by Missy Steak at Roxy's Arcade in Central Square. Free to play, arcade games & grilled cheese.",
+                "description": "Weekly Drag Trivia hosted by Missy Steak at Roxy's Arcade in Central Square. Arcade games & grilled cheese.",
             })
         elif weekday == 2:
             events.append({
@@ -4255,7 +4273,6 @@ def scrape_roxys_arcade(url, ua):
                 "date": datetime(cur.year, cur.month, cur.day, 19, 0, tzinfo=EASTERN).isoformat(),
                 "venue": "Roxy's Arcade",
                 "category": "music",
-                "price": "Free",
                 "url": "https://www.roxysarcade.com/event-schedule",
                 "description": "Weekly Wednesday karaoke night in the hidden speakeasy arcade at Roxy's Arcade in Central Square.",
             })
@@ -4265,7 +4282,6 @@ def scrape_roxys_arcade(url, ua):
                 "date": datetime(cur.year, cur.month, cur.day, 21, 0, tzinfo=EASTERN).isoformat(),
                 "venue": "Roxy's Arcade",
                 "category": "clubbing",
-                "price": "Free",
                 "url": "https://www.roxysarcade.com/event-schedule",
                 "description": "Friday night live DJ sets and retro arcade games at Roxy's Arcade in Central Square.",
             })
@@ -4277,7 +4293,6 @@ def scrape_roxys_arcade(url, ua):
                     "date": datetime(cur.year, cur.month, cur.day, 13, 0, tzinfo=EASTERN).isoformat(),
                     "venue": "Roxy's Arcade",
                     "category": "gaming",
-                    "price": "Free",
                     "url": "https://www.roxysarcade.com/event-schedule",
                     "description": "Monthly Super Smash Bros tournament with The Boston Gaymers at Roxy's Arcade in Central Square.",
                 })
@@ -4286,7 +4301,6 @@ def scrape_roxys_arcade(url, ua):
                 "date": datetime(cur.year, cur.month, cur.day, 21, 0, tzinfo=EASTERN).isoformat(),
                 "venue": "Roxy's Arcade",
                 "category": "clubbing",
-                "price": "Free",
                 "url": "https://www.roxysarcade.com/event-schedule",
                 "description": "Saturday night DJ dance party and retro arcade games at Roxy's Arcade in Central Square.",
             })
@@ -4297,7 +4311,8 @@ def scrape_phoenix_landing(url, ua):
     """The Phoenix Landing (Central Square) — premier electronic music, drum & bass, house/techno, and soccer pub."""
     events = []
     now = datetime.now(EASTERN)
-    # Residencies verified from https://www.thephoenixlanding.com/events
+    # Residencies verified from https://www.thephoenixlanding.com/events, which also says trivia is "free to
+    # play" and the jazz jams are "all-ages, free, and open to the public". It gives no cover for the DJ nights.
     for i in range(45):
         cur = now.date() + timedelta(days=i)
         weekday = cur.weekday()
@@ -4368,6 +4383,16 @@ def scrape_phoenix_landing(url, ua):
     return events
 
 
+def _harvard_art_fee(text):
+    """'This is a free event.' -> 'Free'; '$75 paid at registration; $60 for current Fellows' -> '$75';
+    None when it's free only for some ('Free to Harvard undergraduate and graduate students')."""
+    text = re.sub(r"<[^>]+>", "", text or "").strip()
+    paid = re.match(r"\$\d+(?:\.\d{2})?", text)
+    if paid:
+        return paid.group(0)
+    return "Free" if re.search(r"\bfree\b(?! (?:event )?(?:for|to)\b)", text, re.I) else None
+
+
 def scrape_harvard_art_museums(url, ua):
     """Harvard Art Museums (Cambridge) — gallery talks, lectures, recitals, and exhibitions."""
     events = []
@@ -4405,12 +4430,10 @@ def scrape_harvard_art_museums(url, ua):
         if dt_utc < now:
             continue
 
-        price = "Free"
+        price = None
         for info in (item.get("info") or []):
-            label = (info.get("label") or "").lower()
-            val = (info.get("value") or "").strip()
-            if "fee" in label and "free" not in val.lower():
-                price = val
+            if "fee" in (info.get("label") or "").lower():
+                price = _harvard_art_fee(info.get("value"))
 
         key = (title, dt_utc.isoformat())
         if key in seen:
@@ -6015,6 +6038,18 @@ def scrape_night_shift(url, ua):
     return events
 
 
+def _laugh_boston_price(offer):
+    """The calendar's own ticket price for a show: '33.00' -> '$33'. A sold-out show has none."""
+    offer = offer if isinstance(offer, dict) else {}
+    if "soldout" in (offer.get("availability") or "").lower():
+        return "Sold out"
+    try:
+        price = float(offer.get("price") or 0)
+    except (TypeError, ValueError):
+        return None
+    return _dollars(price) if price > 0 else None  # 0 isn't described as free anywhere
+
+
 def scrape_laugh_boston(url, ua):
     """Scrapes stand-up comedy shows from Laugh Boston (Seaport) via calendar and Tixr."""
     events = []
@@ -6054,7 +6089,7 @@ def scrape_laugh_boston(url, ua):
                                         "date": iso,
                                         "url": ticket_url,
                                         "venue": "Laugh Boston",
-                                        "price": "$25 - $45",
+                                        "price": _laugh_boston_price(item.get("offers")),
                                         "category": "comedy",
                                         "description": desc[:250] if desc else None,
                                     }
@@ -6097,7 +6132,7 @@ def scrape_laugh_boston(url, ua):
                     "date": iso,
                     "url": ticket_url or url,
                     "venue": "Laugh Boston",
-                    "price": "$25 - $45",
+                    "price": None,  # the homepage gives none
                     "category": "comedy",
                 })
         except Exception:
@@ -6360,7 +6395,7 @@ def scrape_westie617(url, ua):
         prices.add(int(m_stu.group(1)))
     sorted_prices = sorted(prices)
     price = (f"${sorted_prices[0]}" if len(sorted_prices) == 1
-             else f"${sorted_prices[0]} - ${sorted_prices[-1]}") if sorted_prices else "$12"
+             else f"${sorted_prices[0]} - ${sorted_prices[-1]}") if sorted_prices else None
 
     # Prefer the structured JSON embedded in <add-to-calendar data-schedule="...">
     schedule = None
@@ -6808,6 +6843,14 @@ def scrape_bida(url, ua):
     ics = _SESSION.get(urljoin(url, "/events.ics"), headers={"User-Agent": ua}, timeout=15).text
     # unfold continuation lines (RFC 5545: leading space/tab = continuation)
     ics = re.sub(r"\r?\n[ \t]", "", ics)
+    # "They cost $5-$20 (sliding scale)", said of the Cambridge dances on the homepage
+    usual = None
+    try:
+        m = re.search(r"They cost (\$\d+)\s*[-–]\s*(\$\d+) \(sliding scale\)",
+                      re.sub(r"\s+", " ", fetch_soup(url, ua).get_text(" ", strip=True)))
+        usual = f"{m.group(1)}–{m.group(2)} sliding scale" if m else None
+    except Exception as exc:
+        print(f"BIDA prices: {exc}")
     now = datetime.now(timezone.utc)
     cutoff = now + timedelta(weeks=12)
     events = []
@@ -6836,12 +6879,21 @@ def scrape_bida(url, ua):
         when = local.astimezone(timezone.utc)
         if when < now or when > cutoff:
             continue
+        # A dance that names its own price ("*Free* Contra Dance", "Sliding scale: $10-20") keeps it
+        desc = re.search(r"^DESCRIPTION:(.+)$", block, re.M)
+        own = re.search(r"(\$\d+)\s*[-–]\s*\$?(\d+)", desc.group(1)) if desc else None
+        if re.search(r"\bfree\b", title_lower):
+            price = "Free"
+        elif own:
+            price = f"{own.group(1)}–${own.group(2)}"
+        else:
+            price = usual
         events.append({
             "name": title,
             "date": when.isoformat(),
             "url": (ev_url.group(1).strip() if ev_url else url),
             "venue": "Masonic Hall (Cambridge)",
-            "price": "$5–$20 sliding scale",
+            "price": price,
         })
     return events
 
@@ -7007,8 +7059,10 @@ def scrape_huntington_theatre(url, ua):
                 "url": link,
                 "venue": "The Huntington Theatre",
                 "category": "theater",
-                "price": "$25 with HYPE Pass ($25+)",
-                "description": f"Playing through {end_m_d}, {year} at The Huntington Theatre. Deal: $25 tickets for patrons under 40 via Huntington HYPE Pass (huntingtontheatre.org/flex-pass).",
+                # No price: the season page has none, and a show's page only has a rounded filter range.
+                # The $25 HYPE FlexPass is for patrons 40 and below, so it's a deal, not the price.
+                "price": None,
+                "description": f"Playing through {end_m_d}, {year} at The Huntington Theatre. Deal: HYPE FlexPasses are $25 each for patrons 40 and below (huntingtontheatre.org/flex-pass).",
             })
     return events
 
@@ -7285,14 +7339,47 @@ def scrape_broadway_in_boston(url, ua):
     return events
 
 
+_CST_OPEN_TICKET_RE = re.compile(r"adult|\$\d+ tickets", re.I)
+
+
+def _central_square_prices(performance_ids, ua):
+    """{start: '$32–$100'} from the box office page each "Buy Tickets" button opens. Prices change by night
+    and with demand, so every performance is asked for (about 75 small requests, once a day). Fees are
+    included. Only tickets anyone can buy count: not student, senior, accessible or companion seats."""
+    prices = {}
+    for pid in performance_ids:
+        try:
+            resp = _SESSION.get(f"https://web.ovationtix.com/trs/api/rest/Performance({pid})",
+                                headers={"User-Agent": ua or UA_CHROME, "clientId": "2462", "Accept": "application/json"},
+                                timeout=20)
+            resp.raise_for_status()
+            data = resp.json()
+            start = datetime.strptime(data["startDate"], "%Y-%m-%d %H:%M").replace(tzinfo=EASTERN)
+            amounts = [t["priceIncludingFees"] for section in data.get("sections") or []
+                       for t in section.get("ticketTypeViews") or []
+                       if _CST_OPEN_TICKET_RE.fullmatch((t.get("name") or "").strip()) and t.get("priceIncludingFees")]
+        except SiteRefused:
+            break
+        except Exception as exc:
+            print(f"Central Square Theater prices, performance {pid}: {exc}")
+            continue
+        if amounts:
+            lo, hi = _dollars(min(amounts)), _dollars(max(amounts))
+            prices[start] = lo if lo == hi else f"{lo}–{hi}"
+    return prices
+
+
 def _central_square_performances(show_url, title, ua):
-    """The real performances from a show's ticket page: 'The Getaway Driver 07 nov 2:00 pm'. Talks
-    named 'Artists & Audiences for The Getaway Driver' are left out."""
+    """The real performances from a show's ticket page ('The Getaway Driver 07 nov 2:00 pm') and the
+    box office's number for each. Talks named 'Artists & Audiences for The Getaway Driver' are left out."""
     show = fetch_soup(show_url, ua)
     buy = show.find("a", href=re.compile(r"/calendar/buy-tickets-to-"))
     if not buy:
-        return []
-    text = re.sub(r"\s+", " ", fetch_soup(urljoin(show_url, buy["href"]), ua).get_text(" ", strip=True))
+        return [], []
+    page = fetch_soup(urljoin(show_url, buy["href"]), ua)
+    ids = list(dict.fromkeys(m.group(1) for a in page.find_all("a", href=True)
+                             if (m := re.search(r"ovationtix\.com/2462/performance/(\d+)", a["href"]))))
+    text = re.sub(r"\s+", " ", page.get_text(" ", strip=True))
     now = datetime.now(EASTERN)
     out = []
     pattern = rf"(?<!for ){re.escape(title)}(?: \(captioned\))? (\d{{1,2}}) ([a-z]{{3}}) (\d{{1,2}}):(\d{{2}}) (am|pm)"
@@ -7305,7 +7392,7 @@ def _central_square_performances(show_url, title, ua):
         if when < now - timedelta(days=60):
             when = when.replace(year=when.year + 1)
         out.append(when)
-    return out
+    return out, ids
 
 
 def scrape_central_square_theater(url, ua):
@@ -7362,9 +7449,11 @@ def scrape_central_square_theater(url, ua):
                 cur += timedelta(days=1)
 
             try:
-                performances = [d for d in _central_square_performances(href, title, ua) if d >= now - timedelta(hours=3)]
+                performances, ids = _central_square_performances(href, title, ua)
+                performances = [d for d in performances if d >= now - timedelta(hours=3)]
             except Exception:
-                performances = []
+                performances, ids = [], []
+            prices = _central_square_prices(ids, ua) if performances else {}
             dates_to_add = performances or dates_to_add
 
             for dt in dates_to_add:
@@ -7379,7 +7468,7 @@ def scrape_central_square_theater(url, ua):
                     "url": href,
                     "venue": "Central Square Theater",
                     "category": "theater",
-                    "price": "$25 - $75",
+                    "price": prices.get(dt),
                     "description": f"{title} at Central Square Theater in Cambridge. Running {m1} {d1} - {m2} {d2}, {yr}.",
                 })
 
@@ -8568,6 +8657,17 @@ def scrape_big_night_live(url, ua):
     return events
 
 
+def _lous_admission(text):
+    """'Admission: Lesson + Social: $20 Social Only: $15' -> '$15–$20', from a dance night's page. Music nights
+    list a fee, a food credit and a minimum spend instead, which don't add up to one price: None."""
+    m = re.search(r"\b(?:admission|tickets)\b\s*:?((?:[^$.]{0,35}\$\d+(?:\.\d{2})?(?![\d.])){1,3})", text or "", re.I)
+    if not m or re.search(r"\b(?:fee|credit|minimum|voucher)\b", m.group(1), re.I):
+        return None
+    amounts = sorted({float(a) for a in re.findall(r"\$(\d+(?:\.\d{2})?)", m.group(1))})
+    lo, hi = _dollars(amounts[0]), _dollars(amounts[-1])
+    return lo if lo == hi else f"{lo}–{hi}"
+
+
 def scrape_lous(url, ua):
     """Lou's in Harvard Square — live music calendar and weekend brunches."""
     json_url = f"{url.split('?')[0]}?format=json"
@@ -8596,13 +8696,14 @@ def scrape_lous(url, ua):
 
             # Extract body/excerpt description
             body_html = item.get("body") or item.get("excerpt") or ""
-            desc = None
+            desc = admission = None
             if body_html:
                 b_soup = BeautifulSoup(body_html, "html.parser")
                 for tag in b_soup(["script", "style"]):
                     tag.decompose()
                 desc_text = b_soup.get_text(" ", strip=True)
                 desc_text = re.sub(r"^(LEARN MORE\s*\|\s*TICKETS\s*)+", "", desc_text, flags=re.I).strip()
+                admission = _lous_admission(desc_text)
                 if desc_text:
                     desc = desc_text[:250]
 
@@ -8614,8 +8715,7 @@ def scrape_lous(url, ua):
                 p_m = re.search(r"(\$\d+(?:\s*[\u2013\-]\s*\$?\d+)?)", desc)
                 if p_m:
                     price = p_m.group(1)
-            if not price and "salsa" in clean_title.lower():
-                price = "$15 – $20"
+            price = price or admission
 
             cat = "music"
             t_lower = (clean_title + " " + raw_title).lower()
@@ -9261,7 +9361,7 @@ def scrape_hmnh(url, ua):
                             "date": dt.astimezone(timezone.utc).isoformat(),
                             "url": link or url,
                             "venue": "Harvard Museum of Natural History",
-                            "price": "$15",
+                            "price": None,  # the feed gives none; $15 is the museum's youth ticket
                             "category": "art",
                         })
         except Exception:
@@ -10037,16 +10137,20 @@ def scrape_snowport(url, ua, now=None):
     return events
 
 
-def _scrape_holiday_market(url, ua, name, default_venue, default_addr, schedule, desc, price="Free"):
-    """Scrape direct official event page for a holiday market with verified schedule and venue."""
+def _scrape_holiday_market(url, ua, name, default_venue, default_addr, schedule, desc, price="Free", price_re=None):
+    """Scrape direct official event page for a holiday market with verified schedule and venue.
+    price_re finds the price on that page; then nothing is shown when the page doesn't say."""
     ext_url = url
     p_desc = desc
-    p_price = price
+    p_price = None if price_re else price
     venue = default_venue
     addr = default_addr
     try:
         soup = fetch_soup(url, ua or UA_CHROME)
         if soup:
+            if price_re:
+                m = price_re.search(soup.get_text(" ", strip=True))
+                p_price = m.group(1) if m else None
             # Check meta / OpenGraph description
             meta = soup.find("meta", attrs={"name": "description"}) or soup.find("meta", attrs={"property": "og:description"})
             if meta and meta.get("content"):
@@ -10526,7 +10630,7 @@ def scrape_sowa_christmas_market(url, ua):
         default_addr="540 Harrison Ave, Boston, MA",
         schedule=schedule,
         desc="More than 100 local makers and food vendors inside the historic SoWa Power Station with live music at the Sleigh Bar.",
-        price="$10",
+        price_re=_SOWA_ADMISSION_RE,
     )
     try:
         events += _sowa_christmas_performers(fetch_soup(_SOWA_ENTERTAINMENT_URL, ua or UA_CHROME))
@@ -10536,6 +10640,7 @@ def scrape_sowa_christmas_market(url, ua):
 
 
 _SOWA_ENTERTAINMENT_URL = "https://www.sowaboston.com/sowa-christmas-market/christmas-market-entertainment/"
+_SOWA_ADMISSION_RE = re.compile(r"Admission(?: is)?:?\s+(\$\d+)")  # "Admission: $10 per person", on both pages
 _SOWA_SLOT_RE = re.compile(r"(\d{1,2}:\d{2}\s*[AP]M)\s*[–—-]\s*(\d{1,2}:\d{2}\s*[AP]M)\s*:\s*(.+)", re.I)
 
 
@@ -10543,6 +10648,7 @@ def _sowa_christmas_performers(soup, today=None):
     """Each live set on the Christmas Market's entertainment page (an <h4> per day, then
     "6:00 PM – 9:00 PM: Matt Koelsch" lines) as its own event at SoWa Power Station."""
     today = today or datetime.now(EASTERN).date()
+    admission = _SOWA_ADMISSION_RE.search(soup.get_text(" ", strip=True)) if soup else None
     events = []
     for h in soup.find_all("h4") if soup else []:
         try:
@@ -10579,7 +10685,7 @@ def _sowa_christmas_performers(soup, today=None):
                 "url": _SOWA_ENTERTAINMENT_URL,
                 "venue": "SoWa Power Station",
                 "address": "540 Harrison Ave, Boston, MA",
-                "price": "$10",
+                "price": admission.group(1) if admission else None,
                 "category": "music",
                 "description": f"Live entertainment at the SoWa Christmas Market: {act}. Included with market admission.",
                 "one_off": True,  # an act booked a few times this season, not a weekly series
@@ -13459,7 +13565,7 @@ def scrape_feral(url, ua):
                 else:
                     min_tix = tix.get("minimum_ticket_price") or {}
                     val = min_tix.get("major_value")
-                    price = f"${int(float(val))}" if val else "$25"
+                    price = _dollars(val) if val else None
                 key = (name.lower(), s_date)
                 if key not in seen:
                     seen.add(key)
@@ -15789,6 +15895,18 @@ def scrape_life_drawing_boston(url, ua):
     except Exception:
         return events
 
+    # "Mondays, 630-930 Tuesdays, 630-9 Wednesdays, 630-9 $20 at the door", on the homepage: the price of
+    # those nights when a session's own page doesn't give one (Tuesday's says $15)
+    door, door_days = None, set()
+    try:
+        home = re.sub(r"\s+", " ", fetch_soup("https://www.lifedrawingboston.com/", ua or UA_CHROME).get_text(" ", strip=True))
+        m = re.search(r"((?:(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)days,[^$A-Z]{0,20})+)(\$\d+) at the door", home)
+        if m:
+            door = m.group(2)
+            door_days = {w.lower() for w in re.findall(r"([A-Z][a-z]+day)s,", m.group(1))}
+    except Exception as exc:
+        print(f"Life Drawing Boston prices: {exc}")
+
     items = data.get("upcoming", []) or data.get("items", [])
     seen = set()
     for item in items:
@@ -15821,7 +15939,10 @@ def scrape_life_drawing_boston(url, ua):
             price = "Free" if val.lower() == "free" else val
         else:
             m_dollar = re.search(r'(\$[0-9]{1,3}(?:\.[0-9]{2})?)', combined_text)
-            price = m_dollar.group(1).strip() if m_dollar else "$20"
+            if m_dollar:
+                price = m_dollar.group(1).strip()
+            else:
+                price = door if dt.astimezone(EASTERN).strftime("%A").lower() in door_days else None
 
         key = (title, dt.isoformat())
         if key in seen:
@@ -16467,7 +16588,9 @@ def scrape_lower_mills_tavern(url, ua):
     """Lower Mills Tavern lists 'November 10th - Joe Sabourin'; music is Tuesdays 7 pm and Thursdays
     7:30 pm, no cover (both from the same page)."""
     events = []
-    for line in _text_lines(fetch_soup(url, ua)):
+    lines = _text_lines(fetch_soup(url, ua))
+    price = "Free" if any("no cover" in line.lower() for line in lines) else None
+    for line in lines:
         m = re.match(r"^([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?\s*[-–—]\s*(.+)$", line)
         if not m or m.group(1).lower() not in _MONTH_NUM:
             continue
@@ -16479,7 +16602,7 @@ def scrape_lower_mills_tavern(url, ua):
             continue
         hm = (19, 30) if d.weekday() == 3 else (19, 0)
         events.append({"name": act, "date": _et_iso(d, hm), "url": url, "venue": "Lower Mills Tavern",
-                       "price": "Free"})
+                       "price": price})
     return events
 
 

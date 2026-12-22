@@ -84,12 +84,12 @@
   "GET https://www.sowaboston.com/sowa-winter-festival/": {
    "status": 200,
    "type": "text/html; charset=utf-8",
-   "file": "sowaboston_com_sowa_winter_festival.html"
+   "file": "sowa_christmas_market.html"
   },
   "GET https://www.sowaboston.com/sowa-christmas-market/christmas-market-entertainment/": {
    "status": 200,
    "type": "text/html; charset=utf-8",
-   "file": "sowaboston_com_sowa_christmas_market_christmas_market_entertainment.html"
+   "file": "sowa_christmas_entertainment.html"
   },
   "GET https://bostonpublicmarket.org/": {
    "status": 200,
@@ -208,6 +208,76 @@
    "status": 200,
    "type": "text/html; charset=utf-8",
    "file": "saintathanasius_org_news_greek_festival.html"
+  },
+  "GET https://calendar.laughboston.com/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "laugh_boston.html"
+  },
+  "GET https://www.gardnermuseum.org/visit": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "gardner_visit.html"
+  },
+  "GET https://www.gardnermuseum.org/calendar": {
+   "status": 403,
+   "type": "text/html; charset=utf-8",
+   "file": null
+  },
+  "GET https://www.bidadance.org/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "bida.html"
+  },
+  "GET https://www.bidadance.org/events.ics": {
+   "status": 200,
+   "type": "text/calendar; charset=utf-8",
+   "file": "bida.ics"
+  },
+  "GET https://www.lifedrawingboston.com/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "life_drawing_boston_home.html"
+  },
+  "GET https://www.wearelous.com/lous-live?format=json": {
+   "status": 200,
+   "type": "application/json",
+   "file": "lous.json"
+  },
+  "GET https://www.centralsquaretheater.org/shows/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "central_square_theater.html"
+  },
+  "GET https://www.centralsquaretheater.org/shows/page/2/": {
+   "status": 404,
+   "type": "text/html; charset=utf-8",
+   "file": null
+  },
+  "GET https://www.centralsquaretheater.org/shows/working/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "central_square_theater_show.html"
+  },
+  "GET https://www.centralsquaretheater.org/calendar/buy-tickets-to-working/": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "central_square_theater_tickets.html"
+  },
+  "GET https://web.ovationtix.com/trs/api/rest/Performance(11837871)": {
+   "status": 200,
+   "type": "application/json",
+   "file": "central_square_theater_11837871.json"
+  },
+  "GET https://web.ovationtix.com/trs/api/rest/Performance(11837872)": {
+   "status": 200,
+   "type": "application/json",
+   "file": "central_square_theater_11837872.json"
+  },
+  "GET https://web.ovationtix.com/trs/api/rest/Performance(11837873)": {
+   "status": 200,
+   "type": "application/json",
+   "file": "central_square_theater_11837873.json"
   }
  }
 }
