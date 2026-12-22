@@ -7,8 +7,8 @@
    "page": "https://www.mfa.org/exhibitions",
    "address": "465 Huntington Ave, Boston, MA 02115",
    "hood": "Fenway",
-   "lat": 42.339057,
-   "lng": -71.092566
+   "lat": 42.339582,
+   "lng": -71.094203
   },
   {
    "name": "ICA Boston",
@@ -16,8 +16,8 @@
    "page": "https://www.icaboston.org/exhibitions/",
    "address": "25 Harbor Shore Dr, Boston, MA 02210",
    "hood": "Seaport",
-   "lat": 42.352801,
-   "lng": -71.043792
+   "lat": 42.352834,
+   "lng": -71.043052
   },
   {
    "name": "Isabella Stewart Gardner Museum",
@@ -54,8 +54,8 @@
    "address": "621 Huntington Ave, Boston, MA 02115",
    "hood": "Fenway",
    "free": true,
-   "lat": 42.336019,
-   "lng": -71.100277
+   "lat": 42.336521,
+   "lng": -71.099865
   },
   {
    "name": "Tufts University Art Galleries",
@@ -64,8 +64,8 @@
    "free": true,
    "address": "40 Talbot Ave, Medford, MA 02155",
    "hood": "Medford",
-   "lat": 42.405164,
-   "lng": -71.120327
+   "lat": 42.404585,
+   "lng": -71.118974
   },
   {
    "name": "Boston University Art Galleries",
@@ -87,8 +87,8 @@
    "free": true,
    "link": "^/featured-work/[^/]+/?$",
    "strip": ":?\\s*(?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day$",
-   "lat": 42.339852,
-   "lng": -71.089722
+   "lat": 42.340057,
+   "lng": -71.088892
   },
   {
    "name": "Carpenter Center for the Visual Arts",
@@ -225,8 +225,8 @@
    "free": true,
    "mode": "text",
    "title_after": true,
-   "lat": 42.342582,
-   "lng": -71.065403
+   "lat": 42.342089,
+   "lng": -71.063681
   },
   {
    "name": "Bromfield Gallery",
@@ -289,8 +289,8 @@
    "hood": "SoWa",
    "free": true,
    "mode": "text",
-   "lat": 42.342582,
-   "lng": -71.065403,
+   "lat": 42.342089,
+   "lng": -71.063681,
    "tags": [
     "local",
     "student"
@@ -314,8 +314,8 @@
    "address": "460 Harrison Ave, Boston, MA 02118",
    "hood": "SoWa",
    "free": true,
-   "lat": 42.342582,
-   "lng": -71.065403,
+   "lat": 42.342089,
+   "lng": -71.063681,
    "link": "/upcoming/"
   },
   {
@@ -346,8 +346,8 @@
    "free": true,
    "mode": "text",
    "address": "460 Harrison Ave #C24, Boston, MA 02118",
-   "lat": 42.342582,
-   "lng": -71.065403
+   "lat": 42.342089,
+   "lng": -71.063681
   },
   {
    "name": "Gurari Collections",
@@ -357,8 +357,8 @@
    "free": true,
    "mode": "text",
    "address": "460B Harrison Ave, Boston, MA 02118",
-   "lat": 42.342582,
-   "lng": -71.065403,
+   "lat": 42.342089,
+   "lng": -71.063681,
    "artist_line": true,
    "strip": "(?<=: )by "
   },
@@ -370,8 +370,8 @@
    "mode": "text",
    "address": "460 Harrison Ave A16, Boston, MA 02118",
    "hood": "SoWa",
-   "lat": 42.342582,
-   "lng": -71.065403
+   "lat": 42.342089,
+   "lng": -71.063681
   },
   {
    "name": "New England Art Center",
@@ -380,8 +380,8 @@
    "hood": "SoWa",
    "free": true,
    "address": "460C Harrison Ave, Boston, MA 02118",
-   "lat": 42.342582,
-   "lng": -71.065403,
+   "lat": 42.342089,
+   "lng": -71.063681,
    "tags": [
     "local"
    ],
@@ -552,8 +552,8 @@
    "tags": [
     "craft"
    ],
-   "lat": 42.1017,
-   "lng": -71.045505
+   "lat": 42.102551,
+   "lng": -71.045587
   },
   {
    "name": "Danforth Art Museum",
@@ -604,8 +604,8 @@
    "tags": [
     "local"
    ],
-   "lat": 42.375961,
-   "lng": -71.133413
+   "lat": 42.375418,
+   "lng": -71.133456
   },
   {
    "name": "Davis Museum",
@@ -616,8 +616,8 @@
    "hood": "Wellesley",
    "hours": "Tu-Su 11:00-18:00",
    "free": true,
-   "lat": 42.295896,
-   "lng": -71.299126
+   "lat": 42.293474,
+   "lng": -71.305788
   },
   {
    "name": "Kniznick Gallery",
@@ -745,8 +745,8 @@
      "lng": -71.122259
     }
    ],
-   "lat": 42.349436,
-   "lng": -71.079557,
+   "lat": 42.34924,
+   "lng": -71.078659,
    "free": true
   },
   {
@@ -763,8 +763,8 @@
    "title_after": true,
    "skip": "Dominic Killiany",
    "mode": "text",
-   "lat": 42.375414,
-   "lng": -71.039831
+   "lat": 42.372329,
+   "lng": -71.042311
   },
   {
    "name": "Mobilia Gallery",
@@ -861,8 +861,8 @@
     "local"
    ],
    "link": "^/events/20\\d\\d/[a-z]",
-   "lat": 42.34896,
-   "lng": -71.060316
+   "lat": 42.349943,
+   "lng": -71.06011
   },
   {
    "name": "ShowUp",
@@ -955,8 +955,8 @@
    "hours": "We-Sa 11:00-16:00",
    "link": "/exhibit/",
    "strip": "^Featured Exhibits: ",
-   "lat": 42.645015,
-   "lng": -71.314462
+   "lat": 42.644719,
+   "lng": -71.315413
   },
   {
    "name": "New England Quilt Museum",
@@ -998,8 +998,8 @@
    ],
    "title_after": true,
    "mode": "text",
-   "lat": 42.644557,
-   "lng": -71.312259
+   "lat": 42.644143,
+   "lng": -71.31292
   },
   {
    "name": "Concord Museum",
@@ -1044,8 +1044,8 @@
     "sculpture",
     "outdoor"
    ],
-   "lat": 42.428374,
-   "lng": -71.312449
+   "lat": 42.430494,
+   "lng": -71.31095
   },
   {
    "name": "Addison Gallery of American Art",
@@ -1083,8 +1083,8 @@
     "local"
    ],
    "link": "/events/[a-z]",
-   "lat": 42.161328,
-   "lng": -70.794427
+   "lat": 42.160907,
+   "lng": -70.793839
   },
   {
    "name": "Brickbottom Gallery",
@@ -1125,8 +1125,8 @@
    "free": true,
    "link": "/events/[a-z]",
    "skip": "Mapping: The Land",
-   "lat": 42.364155,
-   "lng": -71.171005
+   "lat": 42.362746,
+   "lng": -71.164686
   },
   {
    "name": "MIT Museum",
@@ -1157,8 +1157,8 @@
    "manual": true,
    "address": "25 Avery St, Boston, MA 02111",
    "hood": "Downtown",
-   "lat": 42.353338,
-   "lng": -71.062707
+   "lat": 42.353509,
+   "lng": -71.063591
   },
   {
    "name": "13FOREST Gallery",
@@ -1273,8 +1273,8 @@
    "free": true,
    "address": "123 High St, Dedham, MA 02026",
    "hood": "Dedham",
-   "lat": 42.247799,
-   "lng": -71.157008
+   "lat": 42.248433,
+   "lng": -71.157096
   },
   {
    "name": "FPAC Art Space",
@@ -1317,8 +1317,8 @@
    "free": true,
    "address": "74 Arlington St, Boston, MA 02116",
    "hood": "Back Bay",
-   "lat": 42.350504,
-   "lng": -71.069969
+   "lat": 42.351419,
+   "lng": -71.068641
   },
   {
    "name": "Artists For Humanity",
@@ -1357,8 +1357,8 @@
    "manual": true,
    "address": "175 Forest St, Waltham, MA 02452",
    "hood": "Waltham",
-   "lat": 42.389017,
-   "lng": -71.223456
+   "lat": 42.388195,
+   "lng": -71.222826
   },
   {
    "name": "Arlington Center for the Arts",

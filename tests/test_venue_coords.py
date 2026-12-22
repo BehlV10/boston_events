@@ -100,6 +100,16 @@ class VenueDataTest(unittest.TestCase):
         self.assertGreater(checked, 100)
         self.assertEqual(sorted(set(bad)), [], "\n".join(sorted(set(bad))))
 
+    def test_pins_are_at_their_address(self):
+        """Dec 22, 2026: 99 curated pins were 150 m to 5 km from their own address (Soundcheck Studios, the East Boston
+        and Mattapan libraries). After adding a venue: scripts/check_venue_coords.py --refresh-state"""
+        self.assertEqual(C.off_their_address(150), [])
+        with open(C.STATE_SNAPSHOT) as f:
+            snap = json.load(f)
+        self.assertGreater(sum(bool(p) for p in snap.values()), 350)
+        missing = {v[3] for _, v in C.curated_entries() if C.street_address(v[3])} - set(snap)
+        self.assertEqual(missing, set(), "run scripts/check_venue_coords.py --refresh-state")
+
     def test_osm_mismatch_list_has_no_stale_entries(self):
         addrs = {v[3] for _, v in _entries()}
         self.assertEqual([a for a in C.OSM_WRONG if a not in addrs], [])

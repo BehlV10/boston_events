@@ -1593,8 +1593,8 @@ class TestBostonEvents(unittest.TestCase):
         self.assertIsNotNone(geo)
         self.assertEqual(geo["venue"], "Middlesex Lounge")
         self.assertEqual(geo["neighborhood"], "Central Square")
-        self.assertAlmostEqual(geo["lat"], 42.3619, places=3)
-        self.assertAlmostEqual(geo["lng"], -71.0988, places=3)
+        self.assertAlmostEqual(geo["lat"], 42.36254, places=3)
+        self.assertAlmostEqual(geo["lng"], -71.09845, places=3)
 
         city = _event_city(first["venue"], first.get("_source_venue") or first["venue"], first)
         self.assertEqual(city, "cambridge")
