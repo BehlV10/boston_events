@@ -33,11 +33,12 @@ class FirstPageTest(unittest.TestCase):
         self.assertEqual(C.first_page_size([]), 0)
 
     def test_js_placeholders_filled(self):
-        self.assertIn(f"var PAGE = {C.INITIAL_PAGE_SIZE}, FIRST_MAX = {C.FIRST_PAGE_MAX};", C.COMEDY_JS)
+        self.assertIn(f"|| {C.INITIAL_PAGE_SIZE}, FIRST_MAX = +listEl.getAttribute('data-first-max') || {C.FIRST_PAGE_MAX};", C.COMEDY_JS)
         self.assertNotRegex(C.COMEDY_JS, r"__[A-Z_]+__")
 
     def test_started_shows_drop_off_only_on_show_pages(self):
-        for kind in C.PROFILES:
+        import template  # noqa: F401 - adds the guides' profiles
+        for kind in list(C.PROFILES):
             _h, _f, body = C.render_body([], kind=kind)
             self.assertEqual(f'data-ended="{C.ENDED_AFTER_HOURS}"' in body, kind in C.ENDED_KINDS, kind)
 

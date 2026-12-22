@@ -1,5 +1,6 @@
-"""Default hub pages (music, comedy, free, boston, ...) are a one-column list grouped by day, then city."""
+"""The guides that were plain lists (talks, boston, ...) share the layout of /comedy/: by day, then city."""
 import os
+import re
 import sys
 import unittest
 from datetime import datetime, timedelta
@@ -23,21 +24,19 @@ EVENTS = [
 
 
 class HubListLayoutTest(unittest.TestCase):
-    def test_multi_city_hub_groups_each_day_by_city(self):
+    def test_multi_city_guide_groups_each_day_by_city(self):
         html = T.render_hub_page("talks", list(EVENTS))
-        self.assertIn('<body class="list-hub">', html)
-        first_day = html.split('class="hub-day"')[1]
-        order = [first_day.index(f'class="hub-city-section" data-city="{c}"') for c in ("cambridge", "somerville", "boston")]
-        self.assertEqual(order, sorted(order))  # same Cambridge / Somerville / Boston order as the other hubs
-        self.assertEqual(html.count('class="hub-day"'), 2)
-        self.assertIn('class="hub-card hub-row"', html)
+        self.assertIn('class="comedy-hub ch-talks"', html)
+        days = html.split("document.getElementById('ch-list')")[0].split('<h2 class="ch-day-hdr">')[1:]
+        self.assertEqual(len(days), 2)
+        order = re.findall(r'<h3 class="ch-boro-hdr">[^<]*?(\w+)</h3>', days[0])
+        self.assertEqual(order, ["Boston", "Cambridge", "Somerville"])  # the order of the other guides
 
-    def test_single_city_hub_has_no_city_sections(self):
-        hub_city = T.HUBS["boston"]["city_filter"]
-        self.assertTrue(hub_city)
+    def test_single_city_guide_has_no_city_headings(self):
+        self.assertTrue(T.HUBS["boston"]["city_filter"])
         html = T.render_hub_page("boston", list(EVENTS))
-        self.assertIn('<body class="list-hub">', html)
-        self.assertNotIn('<div class="hub-city-section"', html)
+        self.assertIn('class="comedy-hub ch-boston"', html)
+        self.assertNotIn('<h3 class="ch-boro-hdr">', html.split("<script>\n(function () {\n  var listEl")[0])
 
     def test_special_hubs_keep_their_own_layout(self):
         for slug in ("college", "free"):

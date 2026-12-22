@@ -117,11 +117,8 @@ class HubPageAcceptance(unittest.TestCase):
                                "url": f"https://x.test/{city}/talk", "venue": src, "price": "Free"}]}
                   for src, city in (("Cambridge Public Library", "cambridge"), ("Boston Public Library", "boston"))]
         html = self._hub("talks", venues)
-        self.assertEqual(html.count('<article class="hub-card'), 2)
-        last_card = html.rindex("</article>")
-        script = html.index("var chips = document.querySelectorAll('.") if "var chips" in html else None
-        self.assertIsNotNone(script)
-        self.assertGreater(script, last_card)
+        self.assertEqual(html.split("document.getElementById('ch-list')")[0].count('<article class="ch-card">'), 2)
+        self.assertGreater(html.index("document.getElementById('ch-list')"), html.index("Author Talk at Boston Public Library"))
 
     def test_free_hub_uses_shared_layout(self):
         when = _day_at(1, 10)
@@ -134,7 +131,7 @@ class HubPageAcceptance(unittest.TestCase):
         self.assertIn('class="ch-sidebar"', html)
         self.assertIn('class="ch-style-chk" value="family"', html)
         list_html = html.split('id="ch-list"', 1)[1].split('id="ch-more-wrap"', 1)[0]
-        self.assertEqual(list_html.count('<article class="ch-card">'), 2)
+        self.assertEqual(list_html.split("document.getElementById('ch-list')")[0].count('<article class="ch-card">'), 2)
 
     def test_kids_hub_tags_cards_by_activity(self):
         when = _day_at(2, 10, 30)

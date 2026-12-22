@@ -12,7 +12,7 @@ PAGES = ["highlights", "markets-festivals", "college", "kids-family", "summer-ca
 
 def nav_links(html):
     nav = re.search(r'<nav class="hub-nav[^"]*">(.*?)</nav>', html, re.S).group(1)
-    return re.findall(r'<a href="([^"]+)"', nav)
+    return re.findall(r'<a href="([^"]+)"', nav.split('class="hub-more-btn"')[0])   # the bar, not its More menu
 
 
 class HubNav(unittest.TestCase):
@@ -34,7 +34,7 @@ class HubNav(unittest.TestCase):
     def test_only_the_current_page_is_marked_for_screen_readers(self):
         for slug in PAGES:
             html = template.render_hub_page(slug, [], site_url="https://example.com")
-            nav = re.search(r'<nav class="hub-nav[^"]*">(.*?)</nav>', html, re.S).group(1)
+            nav = re.search(r'<nav class="hub-nav[^"]*">(.*?)</nav>', html, re.S).group(1).split('class="hub-more-btn"')[0]
             self.assertEqual(re.findall(r'<a href="([^"]+)" class="active" aria-current="page">', nav), [f"../{slug}/"], slug)
 
     def test_kids_header_scrolls_away_on_phones(self):

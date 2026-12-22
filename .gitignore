@@ -21,3 +21,7 @@ cloudflare-worker/.dev.vars
 
 # Event pages (event_pages.py), rebuilt by every render and deployed, not committed
 /e/
+
+# Small copies of the carousel pictures (carousel_images.py) and the main page's search words, rebuilt and deployed, not committed
+/carousel/
+/search_index.txt
