@@ -142,7 +142,7 @@
   }
 
   function icsText(s) {
-    return s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, ' ');
+    return s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, ' ');
   }
 
   function downloadIcs(events, name) {
@@ -183,7 +183,7 @@
       byKey[key].events.push(ev);
     });
     var kind = isWeekend(days) ? 'weekend' : 'schedule';
-    var heading = name ? name + (/s$/i.test(name) ? "' " : "'s ") + kind : (kind === 'weekend' ? 'A weekend plan' : 'A schedule');
+    var heading = data.own ? 'My Schedule' : name ? name + (/s$/i.test(name) ? "' " : "'s ") + kind : (kind === 'weekend' ? 'A weekend plan' : 'A schedule');
     document.getElementById('title').textContent = heading;
     document.title = heading + ' | Wicked Boston Events';
     document.getElementById('sub').textContent = events.length + (events.length === 1 ? ' event' : ' events') +
@@ -218,6 +218,12 @@
       root.appendChild(box);
     });
     document.getElementById('actions').hidden = false;
+    if (data.own) {
+      var more = document.querySelector('#actions a.btn');
+      more.textContent = 'Share or change it';
+      more.href = '/#saved=1';
+      if (!navigator.onLine) document.getElementById('sub').textContent += ' · you\u2019re offline, this is your saved copy';
+    }
     document.getElementById('add-all').addEventListener('click', function () {
       downloadIcs(events, name ? name.replace(/[^\w-]+/g, '-') + '-schedule' : 'my-schedule');
     });
@@ -232,6 +238,19 @@
     document.getElementById('empty').hidden = false;
   }
 
+  // Opened without a shared link: what this browser has starred on any page (template.py, hub_theme.SITE_JS)
+  function mine() {
+    var rows = {}, name = '';
+    try {
+      var keys = JSON.parse(localStorage.getItem('boston_starred_events')) || [];
+      var all = JSON.parse(localStorage.getItem('boston_schedule_events')) || {};
+      keys.forEach(function (k) { if (all[k]) rows[k] = all[k]; });
+      name = localStorage.getItem('boston_schedule_name') || '';
+    } catch (e) {}
+    return { e: Object.keys(rows).map(function (k) { return rows[k]; }), n: name, own: true };
+  }
+  if ('serviceWorker' in navigator && mine().e.length) navigator.serviceWorker.register('../sw.js').catch(function () {});
+
   // A short link has the schedule embedded in the page; a long one carries it in the link.
   var saved = document.getElementById('schedule-data');
   var hash = location.hash.slice(1);
@@ -244,7 +263,13 @@
       render(data);
     }).catch(showEmpty);
   } else {
-    showEmpty();
+    var own = mine();
+    ended = own.e.length > 0;
+    try { render(own); } catch (e) {
+      document.getElementById('empty-title').textContent = 'Nothing saved yet';
+      document.getElementById('empty-text').textContent = 'Tap the star on any event and it shows up here. Go';
+      showEmpty();
+    }
   }
 })();
 </script>

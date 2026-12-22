@@ -24,7 +24,79 @@ THEME_TOGGLE_HTML = ('<button type="button" class="hub-theme-toggle" id="hub-the
                      'aria-label="Switch between light and dark mode" title="Light / dark mode">'
                      '<span class="sun">☀️</span><span class="moon">🌙</span></button>')
 
-THEME_TOGGLE_JS = """<script>
+# Runs on every page that shares the header: slides the bar to the open guide, adds the skip link, and keeps
+# My Schedule. A star is <button class="ev-star" data-star='[title, epoch, venue, link, day, id]'> (comedy_hub.star_html);
+# it writes the same two localStorage entries as the stars on the main calendar (template.py, eventKey), so
+# one schedule holds what was saved anywhere on the site.
+SITE_JS = """<script>
+(function () {
+  var nav = document.querySelector('.hub-nav-links') || document.querySelector('.hub-nav'), cur = nav && nav.querySelector('a.active');
+  if (cur) nav.scrollLeft += cur.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - cur.offsetWidth) / 2;
+  var main = document.querySelector('main');
+  if (main) {
+    if (!main.id) main.id = 'main';
+    main.tabIndex = -1;
+    var skip = document.createElement('a');
+    skip.className = 'skip-link'; skip.href = '#' + main.id; skip.textContent = 'Skip to the list';
+    document.body.insertBefore(skip, document.body.firstChild);
+  }
+
+  var logo = document.querySelector('header .logo'), root = logo ? logo.getAttribute('href') : '/';
+  var KEYS = 'boston_starred_events', ROWS = 'boston_schedule_events';
+  function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
+  function info(b) {
+    try { var a = JSON.parse(b.getAttribute('data-star')); return { key: a[5], row: a }; } catch (e) { return null; }
+  }
+  function paint(b, saved) {
+    var i = info(b), on = !!i && saved.indexOf(i.key) !== -1;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var label = on ? 'Remove from My Schedule' : 'Save to My Schedule';
+    b.setAttribute('aria-label', label); b.title = label;
+    var t = b.querySelector('.ev-star-i') || b;
+    t.textContent = on ? '\u2605' : '\u2606';
+    var w = b.querySelector('.ev-star-t'); if (w) w.textContent = on ? 'Saved' : 'Save';
+  }
+  function all(root) { var s = read(KEYS, []); [].forEach.call(root.querySelectorAll('.ev-star'), function (b) { paint(b, s); }); }
+  var pill = null;
+  function bar() {
+    var n = read(KEYS, []).length;
+    if (!n) { if (pill) pill.hidden = true; return; }
+    if (!pill) {
+      pill = document.createElement('a'); pill.className = 'my-schedule-pill';
+      pill.href = root + 'schedule/';
+      document.body.appendChild(pill);
+    }
+    pill.hidden = false; pill.textContent = '\u2605 My Schedule (' + n + ')';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.ev-star');
+    if (!b) return;
+    ev.preventDefault();
+    var i = info(b); if (!i) return;
+    var saved = read(KEYS, []), rows = read(ROWS, {}), at = saved.indexOf(i.key), a = i.row;
+    if (at === -1) {
+      saved.push(i.key);
+      var at0 = a[1] && /^(24|00):00/.test(new Date(a[1] * 1000).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour12: false }));
+      rows[i.key] = [a[0], a[1] || Math.floor(new Date(a[4] + 'T17:00:00Z').getTime() / 1000), a[2], a[3], a[1] && !at0 ? 0 : 1];
+      // With something saved, keep My Schedule on the phone so it opens without a signal (sw.js)
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register(root + 'sw.js').catch(function () {});
+    } else { saved.splice(at, 1); delete rows[i.key]; }
+    try { localStorage.setItem(KEYS, JSON.stringify(saved)); localStorage.setItem(ROWS, JSON.stringify(rows)); } catch (e) {}
+    all(document); bar();
+  });
+  all(document); bar();
+  if (window.MutationObserver) new MutationObserver(function (list) {   // lists drawn after the page
+    var s = null;
+    list.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) {
+      if (n.nodeType !== 1 || !n.querySelectorAll) return;
+      [].forEach.call(n.querySelectorAll('.ev-star'), function (b) { paint(b, s || (s = read(KEYS, []))); });
+    }); });
+  }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('storage', function () { all(document); bar(); });
+})();
+</script>"""
+
+THEME_TOGGLE_JS = SITE_JS + """<script>
 (function () {
   var b = document.getElementById('hub-theme-toggle');
   if (!b) return;
@@ -48,8 +120,65 @@ def with_toggle(nav_html):
     return nav_html[:i] + "    " + THEME_TOGGLE_HTML + "\n  " + nav_html[i:]
 
 
+# Goes with SITE_JS, for every page that has the shared header
+MORE_CSS = """
+  .hub-more-btn { flex:0 0 auto; border:1px solid var(--border); background:var(--card); color:var(--fg); font:inherit;
+    font-weight:700; padding:5px 13px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+  .hub-more-btn:hover { border-color:var(--accent); }
+  .hub-more-panel { display:none; inset:0; margin:auto; width:min(860px, calc(100vw - 24px)); max-height:min(86vh, 720px); overflow-y:auto; border:1px solid var(--border);
+    border-radius:16px; padding:18px 22px 22px; background:var(--card); color:var(--fg); box-shadow:0 24px 70px rgba(0,0,0,.5); font-size:14.5px; }
+  .hub-more-panel:popover-open { display:block; }
+  .hub-more-panel::backdrop { background:rgba(0,0,0,.45); }
+  .hub-more-head { display:flex; justify-content:space-between; align-items:center; margin:0 0 10px; font-size:17px; }
+  .hub-more-head button { width:44px; height:44px; margin:-8px -12px -8px 0; border:0; background:none; color:inherit; font-size:17px; cursor:pointer; }
+  .hub-more-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px 24px; }
+  .hub-more-panel h3 { font-size:12.5px; margin:0 0 4px; color:var(--muted); font-weight:700; }
+  .hub-more-panel ul { list-style:none; margin:0; padding:0; }
+  .hub-more-panel .hub-more-grid a { display:block; padding:6px 0; border:0; background:none; border-radius:0; color:var(--fg); font-weight:600; text-decoration:none; white-space:normal; font-size:14.5px; }
+  .hub-more-panel .hub-more-grid a:hover, .hub-more-panel .hub-more-grid a[aria-current] { color:var(--accent); text-decoration:underline; box-shadow:none; background:none; }
+  @media (max-width:760px) {
+    .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .hub-more-panel { padding:14px 16px 20px; }
+    .hub-more-panel .hub-more-grid a { padding:10px 0; }
+  }
+"""
+
+SITE_CSS = MORE_CSS + """
+  .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
+  .skip-link:focus { left:0; }
+  main:focus { outline:none; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .ev-star { cursor:pointer; color:var(--muted); line-height:1; padding:0; display:inline-grid; place-items:center; font-family:inherit; }
+  .ev-star:hover, .ev-star[aria-pressed="true"] { color:#f5b301; }
+  [data-theme="light"] .ev-star[aria-pressed="true"] { color:#b77900; }
+  .my-schedule-pill { position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:900; background:#ffd866; color:#1a1400;
+    font-weight:700; font-size:14px; padding:12px 18px; border-radius:999px; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+  .my-schedule-pill[hidden] { display:none; }
+  .hub-guide-card-info > span { display:block; font-size:12.5px; color:var(--muted); line-height:1.35; }
+  /* The links scroll beside the More button and fade out before it; the padding lets the last one clear the fade */
+  .hub-nav-links { display:flex; align-items:center; gap:2px; flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; padding-right:28px;
+    -webkit-mask-image:linear-gradient(to left, transparent, #000 28px); mask-image:linear-gradient(to left, transparent, #000 28px); }
+  .hub-nav-links::-webkit-scrollbar { display:none; }
+  @media (max-width:760px) { .hub-nav-links { gap:6px; } }
+  .hub-more-guides h2 + .hub-hoods + h2 { margin-top:28px; }
+  .hub-hoods { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
+  .hub-hoods a { padding:8px 14px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--fg); text-decoration:none; font-size:13.5px; font-weight:600; }
+  .hub-hoods a:hover { border-color:var(--accent); }
+  .hub-hoods a span { color:var(--muted); font-weight:500; }
+  @media (max-width:760px) {
+    body > header nav.hub-nav .hub-nav-links > a { min-height:40px !important; padding-left:14px !important; padding-right:14px !important; }
+    .hub-more-btn { min-height:40px; }
+    .hub-theme-toggle { width:44px !important; height:44px !important; }
+    .hub-hoods a { min-height:44px; display:inline-flex; align-items:center; gap:5px; }
+    footer a { padding:10px 4px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+  }
+"""
+
 # The toggle button itself (every page).
-TOGGLE_CSS = """
+TOGGLE_CSS = SITE_CSS + """
   .hub-theme-toggle { margin-left:4px; width:34px; height:34px; border-radius:999px; border:1px solid var(--border);
     background:var(--card); cursor:pointer; font-size:16px; line-height:1; display:inline-flex; align-items:center;
     justify-content:center; padding:0; flex:none; vertical-align:middle; }
@@ -73,15 +202,15 @@ TOGGLE_CSS = """
     letter-spacing:0 !important; text-decoration:none; }
   body > header .hub-nav { display:flex; flex:1 1 auto; flex-wrap:wrap; align-items:center; justify-content:flex-start !important;
     gap:2px 0 !important; margin:0 !important; padding:0 !important; font-size:13.5px !important; }
-  body > header .hub-nav > a {
+  body > header :is(.hub-nav, .hub-nav-links) > a {
     display:inline-flex !important; align-items:center; padding:6px 9px !important; border-radius:999px !important;
     line-height:1.25 !important; min-height:0 !important; font-family:inherit !important; font-size:13.5px !important;
     font-weight:550 !important; letter-spacing:.005em !important; text-transform:none !important; white-space:nowrap;
     color:var(--muted) !important; background:transparent !important; border:0 !important; box-shadow:none !important;
     text-decoration:none !important; transform:none !important; transition:background-color .15s ease, color .15s ease; }
-  body > header .hub-nav > a:hover {
+  body > header :is(.hub-nav, .hub-nav-links) > a:hover {
     color:var(--fg) !important; background:color-mix(in srgb, var(--nav-accent, var(--accent)) 12%, transparent) !important; }
-  body > header .hub-nav > a.active {
+  body > header :is(.hub-nav, .hub-nav-links) > a.active {
     color:var(--nav-on-accent, #fff) !important; background:var(--nav-accent, var(--accent)) !important; }
   body > header .hub-nav .hub-theme-toggle { margin-left:auto !important; }
   .comedy-hub { --nav-accent:#d9281e; }
@@ -97,9 +226,9 @@ TOGGLE_CSS = """
       overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:6px !important;
       padding:2px 0 !important; margin:0 !important; font-size:13px; justify-content:flex-start !important; }
     body > header .hub-nav::-webkit-scrollbar { display:none; }
-    body > header .hub-nav > a { flex-shrink:0; white-space:nowrap; padding:6px 11px !important;
+    body > header :is(.hub-nav, .hub-nav-links) > a { flex-shrink:0; white-space:nowrap; padding:6px 11px !important;
       border:1px solid var(--border) !important; border-radius:999px; line-height:1.3 !important; font-size:13px !important; }
-    body > header .hub-nav > a.active { border-color:var(--nav-accent, var(--accent)) !important; }
+    body > header :is(.hub-nav, .hub-nav-links) > a.active { border-color:var(--nav-accent, var(--accent)) !important; }
     body > header .hub-nav .hub-theme-toggle { position:absolute; top:10px; right:14px; margin:0 !important; }
   }  /* Tablets and up: one header row. The nav is centred on the logo and toggle, the logo never wraps, and
      when the links don't fit they scroll sideways with the toggle pinned at the right end instead of
@@ -110,7 +239,7 @@ TOGGLE_CSS = """
     body > header .hub-nav { align-items:center !important; flex-wrap:nowrap !important; flex:1 1 auto !important; min-width:0;
       overflow-x:auto; scrollbar-width:none; }
     body > header .hub-nav::-webkit-scrollbar { display:none; }
-    body > header .hub-nav a { white-space:nowrap; flex-shrink:0; }
+    body > header :is(.hub-nav, .hub-nav-links) > a { white-space:nowrap; flex-shrink:0; }
     body > header .hub-nav .hub-theme-toggle { position:sticky; right:0; flex-shrink:0; }
     body > header > .hub-theme-toggle { flex-shrink:0; }
   }

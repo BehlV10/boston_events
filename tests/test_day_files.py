@@ -50,7 +50,7 @@ class DayFilesTest(unittest.TestCase):
 
     def test_view_loads_only_its_days_and_shows_loading(self):
         html = _render(8)
-        self.assertIn("fetch(`days/${d}.html`)", html)
+        self.assertIn("fetch(`days/${date}.html`)", html)
         self.assertIn("noEventsEl.style.display = (visibleDays === 0 && !viewLoading)", html)
         self.assertIn('id="days-loading"', html)
         self.assertNotIn("requestIdleCallback(() => ensureDeferredDaysHydrated()", html)  # no 14 MB idle load

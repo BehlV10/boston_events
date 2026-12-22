@@ -216,6 +216,8 @@ _PAGE_CSS = """
   .daylist li:first-child { border-top:0; }
   .daylist a { color:var(--fg); }
   .daylist small { color:var(--muted); }
+  .ev-star { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; margin-left:8px; border:1px solid var(--border);
+    border-radius:999px; background:var(--card); font-weight:700; font-size:15px; vertical-align:middle; } .ev-star-i { font-size:18px; }
   footer { max-width:760px; margin:0 auto; padding:20px 16px; font-size:13px; color:var(--muted); }
   footer a { color:var(--muted); }
 """
@@ -273,6 +275,8 @@ def _crumbs(site_url, *trail):
 
 
 def render_event_page(page, site_url):
+    import comedy_hub
+    from template import _event_stable_id
     prefix = "../../"
     path = f"{SLUG}/{page['slug']}/"
     events = page["events"]
@@ -297,12 +301,16 @@ def render_event_page(page, site_url):
         facts.append(f"<dt>Where</dt><dd>{' · '.join(where_bits)}</dd>")
     if price:
         facts.append(f"<dt>Price</dt><dd>{escape(price)}</dd>")
+    ep = 0 if first.get("_time_unknown") else int(first["_time"].timestamp())
+    star = (comedy_hub.star_html(name, ep, venue, url or "", day.isoformat(), _event_stable_id(first))
+            .replace(">☆</button>", '><span class="ev-star-i">☆</span><span class="ev-star-t">Save</span></button>'))
     main = f"""<p class="crumbs"><a href="{prefix}">All events</a> › <a href="{prefix}{SLUG}/{day.isoformat()}/">{escape(day.strftime('%A, %B %-d'))}</a></p>
 <h1>{escape(name)}</h1>
 <p class="where">{' · '.join(where_bits)}</p>
 {hero}
 <dl class="facts">{''.join(facts)}</dl>
 <a class="go" href="{escape(url)}" target="_blank" rel="noopener">Tickets &amp; details on {escape(source)} →</a>
+{star}
 <p class="check">We list this event from {escape(source)}. Times, prices and tickets can change, so check there before you go.</p>
 {about}
 <p class="more">More: <a href="{prefix}today/">Today in Boston</a> · <a href="{prefix}this-weekend/">This weekend</a> · <a href="{prefix}free/">Free events</a></p>"""

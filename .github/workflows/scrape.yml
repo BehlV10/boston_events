@@ -64,6 +64,16 @@ jobs:
           restore-keys: |
             venue-cache-${{ runner.os }}-
 
+      # carousel_images.py makes small copies of up to 150 seconds' worth of new pictures per build and
+      # expects the earlier ones to still be there.
+      - name: Cache small carousel pictures
+        uses: actions/cache@v4
+        with:
+          path: carousel
+          key: carousel-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            carousel-${{ runner.os }}-
+
       - name: Scrape events (full on schedule/manual; reuse snapshot on push or when asked)
         env:
           REUSE: ${{ github.event_name == 'push' || inputs.reuse_listings == true }}
@@ -105,6 +115,7 @@ jobs:
           # git add fail ("pathspec did not match") and stopped every deploy from Dec 17.
           paths=""
           for p in events.json index.html events.html feed.xml events.ics *.txt robots.txt sitemap.xml og-*.jpg partiful_sources.json boston/ cambridge/ somerville/ music/ comedy/ free/ free-this-weekend/ cambridge-events-tonight/ live-music-somerville/ board-games/ kids-family/ summer-camps/ edm/ things-to-do/ things-to-do-boston/ today/ this-weekend/ markets-festivals/ college/ goth/ lgbtq/ jazz/ film/ theater/ dance/ book/ classical/ metal/ crafts/ karaoke/ fitness/ latin/ roundup/ community_events.json highlights.json luckyseat_shows.json theater_deals.json camps.json; do
+            git check-ignore -q "$p" && continue   # *.txt also finds the built search_index.txt
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then paths="$paths $p"; else echo "::warning::Not staging $p: it doesn't exist"; fi
           done
           git add $paths $(ls serpapi_showtimes.json film_posters.json market_images.json 2>/dev/null)

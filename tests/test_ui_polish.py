@@ -21,12 +21,12 @@ class CurrentPageInHeader(unittest.TestCase):
         self.assertIn('<a href="../tech/" class="active" aria-current="page">Tech</a>', nav)
 
     def test_fixed_links_are_not_repeated(self):
-        nav = template._main_hub_nav("markets-festivals")
+        nav = template._main_hub_nav("markets-festivals").split('class="hub-more-btn"')[0]
         self.assertEqual(nav.count('href="../markets-festivals/"'), 1)
 
     def test_every_link_gets_the_same_pill_box(self):
         # Markets' pill sat high and lopsided when only the active link had padding.
-        rule = re.search(r"body > header \.hub-nav > a \{([^}]*)\}", hub_theme.TOGGLE_CSS).group(1)
+        rule = re.search(r"body > header :is\(\.hub-nav, \.hub-nav-links\) > a \{([^}]*)\}", hub_theme.TOGGLE_CSS).group(1)
         self.assertIn("padding:6px 9px !important", rule)
         self.assertIn("align-items:center", rule)
 
