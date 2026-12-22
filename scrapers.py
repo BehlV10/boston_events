@@ -853,6 +853,9 @@ def _eventbrite_org_json_events(html, base_url):
             if p:
                 val = float(p.group(1))
                 price = "Free" if val == 0 else f"${val:g}"
+                top = re.search(r'"maximum_ticket_price":\{[^}]*?"(?:major_value|display)":"([\d.]+)', chunk)
+                if val == 0 and top and float(top.group(1)) > 0:   # kids under 5 go free to a $49 buffet
+                    price = f"Free – ${float(top.group(1)):g}"
         venue = re.search(r'"primary_venue":\{[^{}]*?"name":"((?:[^"\\]|\\.)*)"', chunk)
         img_m = re.search(r'"image":\{[^{}]*?"url":"((?:[^"\\]|\\.)*)"', chunk)
         img_url = _extract_image_url(json.loads(f'"{img_m.group(1)}"')) if img_m else None
@@ -2390,6 +2393,8 @@ def _parse_bc_admission(text):
     t = re.sub(r"^\s*admission\s*:\s*", "", text, flags=re.IGNORECASE).strip()
     if not t:
         return None
+    if re.search(r"\bfree\s+with\b[^.]{0,30}\b(?:admission|purchase|membership)\b", t, re.IGNORECASE):
+        return "Free with admission"   # a museum tour, a drink with dinner: not free on its own
     if re.search(r"\bfree\b", t, re.IGNORECASE) and "$" not in t:
         return "Free"
     m = re.search(r"\$\s*(\d+(?:\.\d{2})?)(?:\s*[-–]\s*\$?(\d+(?:\.\d{2})?))?", t)
@@ -14316,7 +14321,8 @@ def _scrape_somerville_city_page(url, ua):
             "date": iso_date,
             "url": ev_url,
             "venue": "Somerville City Hall",
-            "price": "Free",
+            # City events are free, but Nibble Kitchen's cooking classes cost about $70
+            "price": None if re.match(r"\s*nibble\b", title, re.I) else "Free",
         })
     return events
 
