@@ -115,6 +115,10 @@
     "checked": "2026-12-20",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/2be92bbec952cfa85b8909d97fd0e2ec/BookFloodgraphic.png"
   },
+  "https://bpl.bibliocommons.com/events/6afb58c132ce6d08d54b345b": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/5c50978fe8a6fb16cc0e208e125f1dff/Puzzles(3).jpg"
+  },
   "https://bpl.bibliocommons.com/events/6afca9490ad4ed003a03d8a4": {
     "checked": "2026-12-22",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/bcf2b5df36f3f433dc7e5ef9be9897c0/IMG_5701.jpg"
@@ -175,6 +179,10 @@
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_30_51.png"
   },
+  "https://cambridgepl.libcal.com/event/15756007": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_30_51.png"
+  },
   "https://cambridgepl.libcal.com/event/15757478": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_37_12.png"
@@ -195,6 +203,10 @@
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_09_03_14_00_21.png"
   },
+  "https://cambridgepl.libcal.com/event/17257510": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_09_03_14_00_21.png"
+  },
   "https://cambridgepl.libcal.com/event/17266969": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_03_12_24_23.png"
@@ -207,6 +219,14 @@
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_07_29_11_25_37.png"
   },
+  "https://cambridgepl.libcal.com/event/17466744": {
+    "checked": "2026-12-22",
+    "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/ifp.jpeg"
+  },
+  "https://cambridgepl.libcal.com/event/17716193": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
   "https://cambridgepl.libcal.com/event/17885156": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_10_24_10_38_36.jpg"
@@ -218,6 +238,10 @@
   "https://cambridgepl.libcal.com/event/18031321": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/data/feat_img/3963/7052/1762983709.jpg"
+  },
+  "https://cambridgepl.libcal.com/event/18031387": {
+    "checked": "2026-12-22",
+    "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/sCambridge_Public_Library_20200304@Keitaro_Yoshioka__004__1_.jpg"
   },
   "https://cambridgepl.libcal.com/event/18218602": {
     "checked": "2026-12-22",
@@ -1326,5 +1350,9 @@
   "https://www.wearelous.com/lous-live/underground-rooftops-1223": {
     "checked": "2026-12-20",
     "image": "http://static1.squarespace.com/static/6830821e6a54851909cfd7d0/685a118a5a27cf4a3c4a6d60/6b16ec812df2031a12b7bb02/1796664770605/Rubble_The_Rat.JPG?format=1500w"
+  },
+  "https://www.wgbh.org/events/gbh-amplifies-with-jimmy-hills-january-2027": {
+    "checked": "2026-12-22",
+    "image": "https://cdn.grove.wgbh.org/dims4/default/7fc9414/2147483647/strip/true/crop/1920x1008+0+36/resize/1200x630!/quality/70/?url=https%3A%2F%2Fk1-prod-gbh.s3.us-east-2.amazonaws.com%2Fbrightspot%2Ffe%2Fff%2F002d376d45c78acb1b7fb1689739%2F5-january-fy27-tv-screen-marco-bpl-amplifies-jimmy-1920x1080-v1.jpg"
   }
 }
