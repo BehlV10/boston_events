@@ -69,39 +69,11 @@ class EdmHubTests(unittest.TestCase):
         html = template.render_hub_page("edm", events, extra_files=extra)
         self.assertIn('class="comedy-hub ch-edm"', html)
         self.assertIn("<h1>Boston Dance Parties &amp; DJ Nights</h1>", html)
-        self.assertIn('class="ch-sidebar"', html)
-        self.assertIn('class="ch-style-chk" value="house"', html)
+        self.assertIn('data-view="month"', html)
         self.assertIn("Infra Techno Resident Night", html)
-        self.assertIn("Free · Info", html)
-        self.assertIn('id="ch-near"', html)
+        self.assertIn('<span class="dp-price dp-free">Free</span>', html)
         self.assertIn("shows.json", extra)
         self.assertIn('href="../edm/" class="active" aria-current="page">EDM</a>', html)
-
-    def test_edm_list_structure_multiple_cities(self):
-        now = _dt.datetime.now(_EST)
-        events = [
-            {
-                "name": "House Anthems Boston",
-                "venue": "Royale",
-                "date": now.isoformat(),
-                "_time": now,
-                "category": "clubbing",
-                "url": "https://example.com/royale",
-            },
-            {
-                "name": "Infra Techno Night",
-                "venue": "The Phoenix Landing",
-                "date": now.isoformat(),
-                "_time": now,
-                "category": "clubbing",
-                "url": "https://example.com/infra",
-            },
-        ]
-        html = template.render_hub_page("edm", events)
-        self.assertIn('<h2 class="ch-day-hdr">', html)
-        self.assertIn('class="ch-boro-hdr"', html)
-        self.assertIn("House Anthems Boston", html)
-        self.assertIn("Infra Techno Night", html)
 
     def test_server_exports_shows_json(self):
         import os

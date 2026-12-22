@@ -1132,9 +1132,9 @@ def build_json_ld(events, site_url=None):
     }
 
     scripts = [
-        f'<script type="application/ld+json">\n{json.dumps(website_schema, ensure_ascii=False, indent=2)}\n</script>',
-        f'<script type="application/ld+json">\n{json.dumps(faq_schema, ensure_ascii=False, indent=2)}\n</script>',
-        f'<script type="application/ld+json">\n{json.dumps(itemlist_schema, ensure_ascii=False, indent=2)}\n</script>'
+        f'<script type="application/ld+json">\n{json.dumps(website_schema, ensure_ascii=False, indent=2).replace("</", "<\\/")}\n</script>',
+        f'<script type="application/ld+json">\n{json.dumps(faq_schema, ensure_ascii=False, indent=2).replace("</", "<\\/")}\n</script>',
+        f'<script type="application/ld+json">\n{json.dumps(itemlist_schema, ensure_ascii=False, indent=2).replace("</", "<\\/")}\n</script>'
     ]
     return "\n".join(scripts)
 
@@ -1923,7 +1923,7 @@ HUBS = {
         "time_filter": None,
         "keyword_filter": None,
         "show_details": True,
-        "limit": 600,
+        "limit": 2000,
         "style": "edm",  # Dark Rave / Cyber Club aesthetic with subgenre & area filters
         "subtitle": "Every dance party in Greater Boston on one map and calendar: techno, house, bass, goth, Latin, disco and hip-hop nights at Royale, Big Night Live, The Phoenix Landing, ManRay, ZuZu, The Grand and beyond, with hours, ages, dress codes and late nights.",
         "og_badge": "BOSTON EDM & ELECTRONIC",
@@ -6729,7 +6729,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         "url": hub_canonical,
         "itemListElement": hub_event_items
     }
-    json_ld_str = f'<script type="application/ld+json">\n{json.dumps(hub_ld, ensure_ascii=False, indent=2)}\n</script>'
+    json_ld_str = f'<script type="application/ld+json">\n{json.dumps(hub_ld, ensure_ascii=False, indent=2).replace("</", "<\\/")}\n</script>'
 
     kid_age_counts, kid_kind_counts, kid_free, kid_places = {}, {}, 0, set()
     edm_sub_counts, edm_free_count, edm_places = {}, 0, set()
@@ -7643,14 +7643,21 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     elif is_shared_ch:
         kind = hub["style"]
         kids_head, kids_css, body_class = _ch.COMEDY_HEAD, _ch.COMEDY_CSS, f' class="comedy-hub ch-{kind}"'
-        hero_html, city_chips_html, cards_body = _ch.render_body(
-            filtered, files_out=extra_files, kind=kind, limit=card_limit or _ch.CARD_LIMIT)
+        if kind == "edm":   # list, map and month view of every dance party
+            import dance_hub
+            kids_css, hub_js = dance_hub.CSS, dance_hub.JS
+            hero_html, city_chips_html, cards_body = dance_hub.render_body(
+                filtered, lambda e: _event_city(e.get("venue"), e.get("_source_venue"), e), _is_event_free, files_out=extra_files,
+                limit=card_limit or dance_hub.CARD_LIMIT)
+        else:
+            hub_js = _ch.COMEDY_JS
+            hero_html, city_chips_html, cards_body = _ch.render_body(
+                filtered, files_out=extra_files, kind=kind, limit=card_limit or _ch.CARD_LIMIT)
         if theater_board:
             import theater_deals
             hero_html = hero_html + theater_board
             kids_css += theater_deals.CSS
         cards_html = [cards_body]
-        hub_js = _ch.COMEDY_JS
         import guide_hubs
         if kind in guide_hubs.SPECS:
             kids_css += guide_hubs.css(kind)
