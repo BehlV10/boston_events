@@ -9637,10 +9637,20 @@ def _merge_duplicates(events, word_freq=None):
     return _fold_second_copies(out, word_freq)
 
 
-def fold_leads(events):
+# A page about one night. 19hz linking to it from another date is 19hz's mistake, not a second party.
+_ONE_NIGHT_PAGE_RE = re.compile(r"https?://(?:www\.)?(posh\.vip/e/[^/?#]+|ra\.co/events/\d+)", re.I)
+
+
+def _one_night_page(e):
+    m = _ONE_NIGHT_PAGE_RE.match(e.get("url") or "")
+    return m.group(1).lower() if m else None
+
+
+def fold_leads(events, listed_pages=frozenset()):
     """19hz's listing (dance_sources.py) of a night we have under another title, or of a room that has
     its own listing that night, isn't a second event: it lends its sound, age, cover and promoter to
-    the one we have and goes. One nothing else covers stays."""
+    the one we have and goes. One nothing else covers stays, unless its page is in listed_pages: the
+    one-night pages our own sources have, on any date."""
     for e in events:
         if e.get("_alt_sources"):
             e["_alt_sources"] = [a for a in e["_alt_sources"] if a.get("venue") != LEADS_SOURCE]
@@ -9671,6 +9681,8 @@ def fold_leads(events):
             near = [e for e in night if gap(e) <= 14 and (
                 (e.get("url") or "").split("?")[0] == lead.get("url") or len(words(lead) & words(e)) >= 2 and same_room(lead, e))]
         if not near:
+            if _one_night_page(lead) in listed_pages:
+                gone.add(id(lead))
             continue
         gone.add(id(lead))
         same = [e for e in near if gap(e) <= 1]
@@ -9945,9 +9957,10 @@ def group_by_date(results):
                 buckets.setdefault(key, []).append(entry)
     _drop_misdated_aggregator_listings(buckets)
     word_freq = title_word_freq([e for evs in buckets.values() for e in evs])
+    listed_pages = {_one_night_page(e) for evs in buckets.values() for e in evs if e.get("_source_venue") != LEADS_SOURCE} - {None}
     for date_key, events in list(buckets.items()):
         events.sort(key=event_sort_key)
-        buckets[date_key] = fold_leads(_merge_duplicates(events, word_freq))
+        buckets[date_key] = fold_leads(_merge_duplicates(events, word_freq), listed_pages)
     ongoing.sort(key=lambda e: e.get("_time") or datetime.min.replace(tzinfo=EASTERN), reverse=True)
     return sorted(buckets.items()), tba, ongoing
 
