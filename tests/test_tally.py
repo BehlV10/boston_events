@@ -16,11 +16,11 @@ import prepare_deploy  # noqa: E402
 # A link in a page, just enough of it for tally.js. "in" lists the selectors its closest() finds.
 RUN = r"""
 const fs = require('fs'), vm = require('vm');
-const { path, steps } = JSON.parse(process.argv[2]), sent = [], on = {};
+const { path, steps, referrer, ua } = JSON.parse(process.argv[2]), sent = [], on = {};
 vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), {
-  location: { pathname: path, hostname: 'www.example.org' }, setTimeout: f => f(),
-  navigator: { sendBeacon: (url, body) => sent.push([url, JSON.parse(body)]) },
-  document: { addEventListener: (type, f) => { on[type] = f; } },
+  location: { pathname: path, hostname: 'www.example.org' }, setTimeout: f => f(), URL,
+  navigator: { sendBeacon: (url, body) => sent.push([url, JSON.parse(body)]), userAgent: ua || '' },
+  document: { addEventListener: (type, f) => { on[type] = f; }, referrer: referrer || '' },
 });
 for (const s of steps) {
   if (s.open) { on['ev-open']({ detail: s.open }); continue; }
@@ -37,13 +37,27 @@ console.log(JSON.stringify(sent));
 
 @unittest.skipUnless(shutil.which("node"), "node is needed to run tally.js")
 class TallyScriptTest(unittest.TestCase):
-    def run_steps(self, path, *steps):
-        out = subprocess.run(["node", "-e", RUN, os.path.join(ROOT, "tally.js"), json.dumps({"path": path, "steps": steps})],
+    def sent(self, path, *steps, referrer="", ua=""):
+        out = subprocess.run(["node", "-e", RUN, os.path.join(ROOT, "tally.js"),
+                              json.dumps({"path": path, "steps": steps, "referrer": referrer, "ua": ua})],
                              capture_output=True, text=True, timeout=30)
         self.assertEqual(out.returncode, 0, out.stderr)
         sent = json.loads(out.stdout)
         self.assertTrue(all(url == "/api/tally" for url, _ in sent))
-        return [tuple(b[k] for k in "keph") for _, b in sent]
+        return [b for _, b in sent]
+
+    def run_steps(self, path, *steps):   # the clicks, leaving out the page view every load sends
+        return [tuple(b[k] for k in "keph") for b in self.sent(path, *steps) if b["k"] != "view"]
+
+    def test_each_page_load_sends_one_view_with_its_source(self):
+        iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148"
+        cases = [("https://www.reddit.com/r/nyc/comments/x", iphone, "reddit", "phone"), ("android-app://com.reddit.frontpage/", "Android", "reddit", "phone"),
+                 ("https://www.google.co.uk/", "Windows", "google", "desktop"), ("", "", "direct", "desktop"),
+                 ("https://example.org/comedy/", iphone, "internal", "phone"), ("https://news.ycombinator.com/", "", "other", "desktop"),
+                 ("https://chatgpt.com/", "", "chatgpt", "desktop"), ("not a url", "", "direct", "desktop")]
+        for referrer, ua, source, device in cases:
+            views = [b for b in self.sent("/neighborhoods/astoria/", referrer=referrer, ua=ua) if b["k"] == "view"]
+            self.assertEqual(views, [{"k": "view", "e": source, "p": "neighborhoods/astoria", "d": device}], referrer)
 
     def test_open_then_ticket_link(self):
         self.assertEqual(self.run_steps(

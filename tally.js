@@ -1,6 +1,8 @@
 // Adds one to an event's anonymous daily total when a visitor opens its details panel or follows a link to
 // the organizer's site. Sends the event's name, which page it was on and the site the link goes to: no
 // cookies, no IDs, nothing kept in the browser. See click-counter/ in the nyc_events repo and /privacy/.
+// Each page load also adds one to the day's page-view total, with the kind of site the visitor came from
+// (Reddit, Google, another page here...) and phone or desktop: the visit count that ad blockers can't hide.
 (function () {
   var sent = {}, panelEvent = '';
   function slug(text) {
@@ -41,4 +43,21 @@
   function later(e) { setTimeout(function () { if (!e.defaultPrevented) follow(e); }, 0); }
   document.addEventListener('click', later, true);
   document.addEventListener('auxclick', later, true);
+  // The page view: which kind of site sent the visitor, read from the referring site's name only.
+  var SOURCES = [['reddit', /(^|\.)reddit\.com$|^com\.reddit\./], ['google', /(^|\.)google\.[a-z.]+$|^com\.google\./],
+    ['bing', /(^|\.)bing\.com$/], ['duckduckgo', /(^|\.)duckduckgo\.com$/], ['chatgpt', /(^|\.)(chatgpt\.com|openai\.com)$/],
+    ['perplexity', /(^|\.)perplexity\.ai$/], ['facebook', /(^|\.)(facebook\.com|fb\.com)$/], ['instagram', /(^|\.)instagram\.com$/],
+    ['newsletter', /(^|\.)(hubspot|hubspotlinks|hs-sites|hubspotemail)\.(com|net)$/]];
+  function source() {
+    var from = '';
+    try { from = new URL(document.referrer).hostname.replace(/^www\./, '').toLowerCase(); } catch (_) {}
+    if (!from) return 'direct';
+    if (from === location.hostname.replace(/^www\./, '').toLowerCase()) return 'internal';
+    for (var i = 0; i < SOURCES.length; i++) if (SOURCES[i][1].test(from)) return SOURCES[i][0];
+    return 'other';
+  }
+  try {
+    navigator.sendBeacon('/api/tally', JSON.stringify({ k: 'view', e: source(), p: here(),
+      d: /Mobi|Android|iPhone|iPod/i.test(navigator.userAgent || '') ? 'phone' : 'desktop' }));
+  } catch (_) {}
 })();
