@@ -743,17 +743,17 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-pane-map .ch-map-wrap {{ height: 380px; }}
 .ch-month {{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }}
 .ch-mo-dow {{ font-size: 11.5px; font-weight: 700; color: var(--c-muted); text-align: center; }}
-.ch-mo-day {{ display: block; min-height: 84px; padding: 6px 7px; border: 1px solid var(--c-border); border-radius: 9px; background: var(--c-surface);
-  color: var(--c-fg); font: inherit; font-size: 11.5px; line-height: 1.3; text-align: left; vertical-align: top; overflow: hidden; }}
+.ch-mo-day {{ position: relative; display: flex; flex-direction: column; min-height: 84px; padding: 6px 7px; border: 1px solid var(--c-border); border-radius: 9px; background: var(--c-surface);
+  color: var(--c-fg); font: inherit; font-size: 11.5px; line-height: 1.3; text-align: left; overflow: hidden; }}
 button.ch-mo-day {{ cursor: pointer; }}
 button.ch-mo-day:hover {{ border-color: var(--c-red); }}
 .ch-mo-day.we {{ background: var(--c-surface-2); }}
 .ch-mo-day.off {{ opacity: 0.45; }}
 .ch-mo-day[aria-pressed="true"] {{ background: var(--c-red); border-color: var(--c-red); color: #fff; }}
 .ch-mo-day b {{ font-size: 13px; }}
-.ch-mo-day i {{ float: right; font-style: normal; font-weight: 700; color: var(--c-muted); }}
+.ch-mo-day i {{ position: absolute; top: 7px; right: 7px; font-style: normal; font-weight: 700; color: var(--c-muted); }}
 .ch-mo-day[aria-pressed="true"] i {{ color: inherit; }}
-.ch-mo-ev {{ display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.ch-mo-ev {{ display: block; max-width: 100%; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
 .ch-late {{ margin-bottom: 18px; padding: 14px 16px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-surface); }}
 .ch-late h2 {{ margin: 0; font-size: 16px; }}
 .ch-late p {{ margin: 3px 0 8px; font-size: 12.5px; color: var(--c-muted); }}
@@ -810,8 +810,8 @@ button.ch-mo-day:hover {{ border-color: var(--c-red); }}
   .ch-qk {{ min-height: 44px; }}
   .ch-pane-map .ch-map-wrap {{ height: 280px; }}
   .ch-view-btn {{ min-height: 44px; }}
-  .ch-mo-day {{ min-height: 48px; padding: 5px; text-align: center; }}
-  .ch-mo-day i {{ float: none; display: block; }}
+  .ch-mo-day {{ min-height: 48px; padding: 5px; align-items: center; text-align: center; }}
+  .ch-mo-day i {{ position: static; }}
   .ch-mo-ev {{ display: none; }}
   .ch-near, .ch-select, .ch-input, .ch-reset {{ min-height: 44px; }}
   .ch-card-actions .ch-share {{ height: 44px; }}
@@ -1206,7 +1206,7 @@ def _nights_top(rows, today, map_box, nights):
         by_day.setdefault(r["date"], []).append(r)
     # A day's first two names are its biggest: picks and big rooms, then nights with a picture
     best = {d: [(r["title"], r["venue"]) for r in sorted(rs, key=lambda r: (not r["pick"], not r["major"], not r["image"]))] for d, rs in by_day.items()}
-    late = [r for r in live if r["late"]][:8]
+    late = [r for r in live if r["late"]][:5]
     late_html = ""
     if late:
         items = "".join(

@@ -296,6 +296,8 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         try:   # one index, so the guides' details panels only name pages that get written
             import event_pages
             event_index = event_pages.event_page_index(hub_events)
+            import venue_pages
+            venue_pages.venue_index(hub_events)   # tags e["_venue_slug"], so event pages link their venue's page
             event_pages.tag_pages(hub_events, event_index)
             event_pages.tag_pages(flat_events, event_index)   # the API day files link each event's page (export_api)
         except Exception as e:  # noqa: BLE001 - the panel works without the event's page
@@ -407,10 +409,11 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         place_paths = []
         try:
             import venue_pages
-            venues = venue_pages.venue_index(hub_events)
-            _written, venue_rows = venue_pages.write_venue_pages(base_dir, venues, site_url)
+            # (not "venues": that name holds the scraped sources, which the API ranking below reads)
+            venue_index = venue_pages.venue_index(hub_events)
+            _written, venue_rows = venue_pages.write_venue_pages(base_dir, venue_index, site_url)
             place_paths += [row[0] for row in venue_rows]
-            print(f"wrote venue pages: {len(venues)} venues, {len(venue_rows) - 1} in the sitemap")
+            print(f"wrote venue pages: {len(venue_index)} venues, {len(venue_rows) - 1} in the sitemap")
         except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the rest
             print(f"Warning: failed to write venue pages: {e}")
         try:
