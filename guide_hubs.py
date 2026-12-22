@@ -200,7 +200,7 @@ GUIDE_GROUPS = (
                       ("free-this-weekend", "Free this weekend"), ("free", "Free events"), ("boston", "Boston"),
                       ("cambridge", "Cambridge"), ("somerville", "Somerville"), ("things-to-do", "Visitor's guide"))),
     ("Music", (("music", "Live music"), ("live-music-somerville", "Somerville music"), ("jazz", "Jazz & blues"), ("classical", "Classical & opera"),
-               ("metal", "Metal & punk"), ("goth", "Goth & industrial"), ("latin", "Latin nights"), ("edm", "DJ nights"))),
+               ("metal", "Metal & punk"), ("goth", "Goth & industrial"), ("latin", "Latin nights"), ("edm", "Dance parties"))),
     ("Going out", (("comedy", "Comedy"), ("theater", "Theater"), ("karaoke", "Karaoke & open mics"), ("trivia", "Trivia nights"), ("board-games", "Games"),
                    ("dance", "Social dance"), ("lgbtq", "LGBTQ+"), ("food-drink", "Food & drink"))),
     ("Arts & ideas", (("exhibitions", "Exhibitions"), ("free-museum-days", "Free museum days"), ("art", "Art events"), ("film", "Film"), ("book", "Books & readings"),
