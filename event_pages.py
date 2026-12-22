@@ -84,6 +84,15 @@ def _start(e):
     return (t if t.tzinfo else t.replace(tzinfo=EASTERN)).astimezone(EASTERN)
 
 
+def tag_pages(events, pages):
+    """Mark each event with its page's slug, so the guides' details panel can fetch its picture and description."""
+    slugs = {series_key(p["events"][0]): slug for slug, p in pages.items()}
+    for e in events:
+        slug = slugs.get(series_key(e))
+        if slug:
+            e["_page_slug"] = slug
+
+
 def event_page_index(events, now=None, window_days=WINDOW_DAYS, max_pages=MAX_PAGES):
     """{slug: {"slug", "events": [...]}} for events in the next window_days, nearest series first.
     `events` is the hubs' deduplicated list. Skips movie showtimes, classes and services."""
@@ -371,11 +380,12 @@ def _live_urls(site_url):
         return None
 
 
-def write_event_pages(base_dir, events, site_url, now=None):
+def write_event_pages(base_dir, events, site_url, now=None, pages=None):
     """Write /e/, its day pages and every event page. Returns the event page paths ("e/<slug>/") for the
-    sitemap. Event folders from an earlier build that aren't in this one are removed."""
+    sitemap. Event folders from an earlier build that aren't in this one are removed. pages: event_page_index,
+    if already made."""
     site_url = site_url.rstrip("/")
-    pages = event_page_index(events, now=now)
+    pages = event_page_index(events, now=now) if pages is None else pages
     root = os.path.join(base_dir, SLUG)
     os.makedirs(root, exist_ok=True)
     days = _days(pages)
