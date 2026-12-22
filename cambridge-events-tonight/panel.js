@@ -1,4 +1,42 @@
 (function () {
+    // Swipe down to close, when the sheet is scrolled to its top. Otherwise the finger scrolls as usual.
+    function evSwipeClose(box) {
+      let y0 = 0, x0 = 0, t0 = 0, dy = 0, state = '';   // '': not ours, 'wait': finger down, 'drag': following it
+      const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function settle(y, then) {
+        state = '';
+        box.style.transition = calm() ? 'none' : 'transform .18s ease-out';
+        box.style.transform = y ? `translateY(${y}px)` : '';
+        setTimeout(() => { box.style.transition = ''; if (then) then(); }, calm() ? 0 : 180);
+      }
+      box.addEventListener('touchstart', e => {
+        if (state === 'drag') { settle(0); return; }   // a second finger
+        const t = e.touches[0];
+        state = e.touches.length === 1 && box.scrollTop <= 0 && matchMedia('(max-width:860px)').matches ? 'wait' : '';
+        x0 = t.clientX; y0 = t.clientY; t0 = e.timeStamp; dy = 0;
+      }, { passive: true });
+      box.addEventListener('touchmove', e => {
+        if (!state) return;
+        const t = e.touches[0], down = t.clientY - y0;
+        if (state === 'wait') {
+          if (!down && t.clientX === x0) return;
+          if (down <= Math.abs(t.clientX - x0) || !e.cancelable) { state = ''; return; }
+          state = 'drag';
+        }
+        e.preventDefault();
+        dy = Math.max(0, down);
+        box.style.transform = `translateY(${dy}px)`;
+      }, { passive: false });
+      box.addEventListener('touchend', e => {
+        if (state !== 'drag') { state = ''; return; }
+        const quick = dy > 40 && dy / Math.max(1, e.timeStamp - t0) > .3;
+        if (dy > 110 || quick) settle(box.offsetHeight, () => box.close()); else settle(0);
+      });
+      box.addEventListener('touchcancel', () => { if (state === 'drag') settle(0); state = ''; });
+      box.addEventListener('close', () => { box.style.transform = box.style.transition = ''; });
+    }
+
+
     // ---- event_panel.py ----
     // The hour in the city (0-23), wherever the visitor is
     function evHour(ms, tz) { return +new Date(ms).toLocaleString('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }); }
@@ -181,6 +219,7 @@
         btn.textContent = 'Link copied';
         setTimeout(() => { btn.textContent = 'Share'; }, 1800);
       }
+      evSwipeClose(box);
       box.addEventListener('click', e => {
         if (e.target === box || e.target.closest('.ev-close')) { box.close(); return; }
         const b = e.target.closest('button');
