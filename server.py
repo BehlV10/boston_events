@@ -403,7 +403,30 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write event pages: {e}")
 
-        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=event_paths)
+        # A page per venue (/venues/) and per neighborhood (/neighborhoods/), as on the NYC site
+        place_paths = []
+        try:
+            import venue_pages
+            venues = venue_pages.venue_index(hub_events)
+            _written, venue_rows = venue_pages.write_venue_pages(base_dir, venues, site_url)
+            place_paths += [row[0] for row in venue_rows]
+            print(f"wrote venue pages: {len(venues)} venues, {len(venue_rows) - 1} in the sitemap")
+        except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the rest
+            print(f"Warning: failed to write venue pages: {e}")
+        try:
+            import neighborhood_pages
+            by_day = {}
+            for ev in hub_events:
+                if ev.get("_time"):
+                    by_day.setdefault(ev["_time"].date(), []).append(ev)
+            hoods = neighborhood_pages.neighborhood_index(sorted(by_day.items()))
+            _written, hood_rows = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
+            place_paths += [row[0] for row in hood_rows]
+            print(f"wrote neighborhood pages: {len(hoods)} neighborhoods, {len(hood_rows) - 1} in the sitemap")
+        except Exception as e:  # noqa: BLE001 - neighborhood pages are extra; never block the rest
+            print(f"Warning: failed to write neighborhood pages: {e}")
+
+        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=list(event_paths) + place_paths)
 
         # Generate dynamic OpenGraph cards for programmatic landing pages
         generate_all_og_cards(base_dir, flat_events, HUBS)
@@ -441,40 +464,23 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         print(f"Warning: failed to export directory hubs: {e}")
 
 
-def _camps_checked_date():
-    """The date camps.json was last checked against the camps' sites (its "checked" field)."""
-    try:
-        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "camps.json"), encoding="utf-8") as f:
-            checked = str(json.load(f).get("checked") or "")
-        return checked if re.fullmatch(r"\d{4}-\d{2}-\d{2}", checked) else None
-    except Exception:
-        return None
-
-
 def write_sitemap(path, site_url=None, extra_paths=()):
-    """sitemap.xml with a real lastmod for every public page (the home page and each hub in HUBS).
-    Google uses lastmod and ignores changefreq/priority. The hidden roundup/ pages are left out."""
+    """sitemap.xml (an index) and one file per kind of page beside it, with the date each page last changed
+    (sitemaps.py). extra_paths: event pages (e/...), and venue and neighborhood pages. The hidden roundup/
+    pages are left out."""
+    import sitemaps
+    from guide_pages import guide_paths
+    from policy_pages import PAGES as policy_paths
+    from roundup_guide import roundup_guide_paths
     from template import HUBS
     base = (site_url or "https://www.wickedbostonevents.com").rstrip("/")
-    today = datetime.now(timezone.utc).date().isoformat()
-    from guide_pages import guide_paths
-    from roundup_guide import roundup_guide_paths
-    rows = [(f"{base}/", today), (f"{base}/newsletter/", today)]
-    rows += [(f"{base}/{p}", today) for p in roundup_guide_paths()]
-    rows += [(f"{base}/{p}", today) for p in guide_paths()]
-    rows.append((f"{base}/free-museum-days/", today))
-    rows.append((f"{base}/exhibitions/", today))
-    from policy_pages import PAGES as policy_paths
-    rows += [(f"{base}/{p}/", today) for p in policy_paths]
-    for slug in HUBS:
-        # Event pages are rebuilt from fresh events daily; the camps guide changes when camps.json is rechecked
-        mod = (_camps_checked_date() if slug == "summer-camps" else None) or today
-        rows.append((f"{base}/{slug}/", mod))
-    rows += [(f"{base}/{p}", today) for p in extra_paths]  # event pages (event_pages.py)
-    body = "".join(f"  <url>\n    <loc>{loc}</loc>\n    <lastmod>{mod}</lastmod>\n  </url>\n" for loc, mod in rows)
-    with open(path, "w", encoding="utf-8") as f:
-        f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n")
+    guides = ["", "newsletter/", *roundup_guide_paths(), *guide_paths(), "free-museum-days/", "exhibitions/"]
+    guides += [f"{p}/" for p in [*policy_paths, *HUBS]]
+    return sitemaps.write_sitemaps(os.path.dirname(os.path.abspath(path)), base, {
+        "guides": guides,
+        "places": [p for p in extra_paths if not p.startswith("e/")],
+        "events": [p for p in extra_paths if p.startswith("e/")],
+    })
 
 
 def _hub_events(venues):

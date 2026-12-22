@@ -24,6 +24,7 @@ from bs4 import BeautifulSoup
 from dateutil.rrule import rrulestr
 from dateutil import parser
 
+import event_details
 import editor_desk
 from scrape_run import RUN
 from online_only import drop_online_only, online_only
@@ -853,6 +854,9 @@ def _eventbrite_org_json_events(html, base_url):
             if p:
                 val = float(p.group(1))
                 price = "Free" if val == 0 else f"${val:g}"
+                top = re.search(r'"maximum_ticket_price":\{[^}]*?"(?:major_value|display)":"([\d.]+)', chunk)
+                if val == 0 and top and float(top.group(1)) > 0:   # kids under 5 go free to a $49 buffet
+                    price = f"Free – ${float(top.group(1)):g}"
         venue = re.search(r'"primary_venue":\{[^{}]*?"name":"((?:[^"\\]|\\.)*)"', chunk)
         img_m = re.search(r'"image":\{[^{}]*?"url":"((?:[^"\\]|\\.)*)"', chunk)
         img_url = _extract_image_url(json.loads(f'"{img_m.group(1)}"')) if img_m else None
@@ -1181,6 +1185,7 @@ def scrape_bibliocommons(library, ua, weeks=4, max_pages=25):
             "branch": branch,
             "price": "Free",
             "audience": aud_names or None,
+            "about": event_details.about_text(d.get("description")),
         }
         img_url = _extract_image_url((images.get(str(d.get("featuredImageId") or "")) or {}).get("url"))
         if img_url:
@@ -2390,6 +2395,8 @@ def _parse_bc_admission(text):
     t = re.sub(r"^\s*admission\s*:\s*", "", text, flags=re.IGNORECASE).strip()
     if not t:
         return None
+    if re.search(r"\bfree\s+with\b[^.]{0,30}\b(?:admission|purchase|membership)\b", t, re.IGNORECASE):
+        return "Free with admission"   # a museum tour, a drink with dinner: not free on its own
     if re.search(r"\bfree\b", t, re.IGNORECASE) and "$" not in t:
         return "Free"
     m = re.search(r"\$\s*(\d+(?:\.\d{2})?)(?:\s*[-–]\s*\$?(\d+(?:\.\d{2})?))?", t)
@@ -7568,6 +7575,7 @@ def scrape_meetup_group(url, ua):
             "venue": venue_name,
             "price": None,
             "description": (v.get("description") or "")[:200],
+            "about": event_details.about_text(v.get("description")),
         }
         events.append(ev)
     return events
@@ -7680,6 +7688,7 @@ def scrape_meetup_topics(url, ua):
                     "price": price,
                     "category": category,
                     "description": re.sub(r"[*_#]+", "", v.get("description") or "")[:200],
+                    "about": event_details.about_text(v.get("description")),
                 }
                 if venue.get("address"):
                     ev["address"] = ", ".join(x for x in (venue.get("address"), venue.get("city")) if x)
@@ -7719,6 +7728,7 @@ def scrape_meetup(url, ua):
                 "venue": venue,
                 "price": None,
                 "description": (ev.get("description") or "")[:200],
+                "about": event_details.about_text(ev.get("description")),
             })
     return events
 
@@ -14316,7 +14326,8 @@ def _scrape_somerville_city_page(url, ua):
             "date": iso_date,
             "url": ev_url,
             "venue": "Somerville City Hall",
-            "price": "Free",
+            # City events are free, but Nibble Kitchen's cooking classes cost about $70
+            "price": None if re.match(r"\s*nibble\b", title, re.I) else "Free",
         })
     return events
 
@@ -19562,6 +19573,8 @@ def _do_scrape_all(force=False):
               os.path.join(CACHE_DIR, "_online_pages.json"))
     if moved:
         print(f"moved shows: dropped {moved} listings still on the old date")
+    # Last of the page reads: nice to have, so everything above gets the time first
+    _run_pass("event_details", event_details.fill, results)
     import travel_notes
     _run_pass("travel_notes", travel_notes.refresh)   # rain + weekend T work for the hub pages
     desk_hits = _run_pass("editor_overrides", editor_desk.apply_overrides, results, desk, default={}) or {}
