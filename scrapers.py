@@ -25,6 +25,7 @@ from dateutil.rrule import rrulestr
 from dateutil import parser
 
 import editor_desk
+from scrape_run import RUN
 from online_only import drop_online_only, online_only
 
 
@@ -19071,8 +19072,8 @@ def _scrape_one(v, force=False):
 
     # 1. Check if cached data exists and is within TTL
     fp = _scraper_fingerprint(v)
-    if not force:
-        cached = _load_venue_cache(name, max_age=ttl, fingerprint=fp)
+    if not force or RUN.resumed:
+        cached = _load_venue_cache(name, max_age=RUN.max_age(ttl, force), fingerprint=fp)
         if cached and cached.get("events") is not None:
             events = _normalize_and_filter_events(cached["events"], v)
             return {
@@ -19086,7 +19087,8 @@ def _scrape_one(v, force=False):
 
     # 2. Live scrape from external website
     try:
-        events = dedupe(v["scraper"](v["url"], v["ua"]))
+        # Read again when this computer slept or lost its connection meanwhile
+        events = dedupe(RUN.steady(name, lambda: v["scraper"](v["url"], v["ua"]), final=(SiteRefused,)))
         events = _normalize_and_filter_events(events, v)
         dur = round(time.time() - t0, 2)
 
@@ -19364,6 +19366,7 @@ def _drop_moved_ticketmaster_copies(results):
     return len(gone)
 
 
+RUN_UNFINISHED = 0  # sources the last run missed because this computer had no connection
 RUN_FAILURES = []  # post-scrape pass exceptions logged so partial results still deploy
 
 
@@ -19385,6 +19388,7 @@ def _run_pass(name, fn, *args, default=None, **kwargs):
 
 
 def _do_scrape_all(force=False):
+    RUN.begin("scrape", os.path.dirname(os.path.abspath(CACHE_DIR)))
     HOST_GATE.reset()  # a site that refused us yesterday gets asked again, once
     RUN_FAILURES.clear()
     # The editor's desk (editor_desk.json): overrides, seasonal displays and approved reader suggestions.
@@ -19420,6 +19424,8 @@ def _do_scrape_all(force=False):
     if desk_hits:
         print(f"editor desk: {len(desk_hits)} rules, {sum(desk_hits.values())} listings matched")
         editor_desk.report_matches(desk_hits, desk)
+    global RUN_UNFINISHED
+    RUN_UNFINISHED = RUN.finish()
     with _cache_lock:
         _cache["data"] = results
         _cache["ts"] = time.time()

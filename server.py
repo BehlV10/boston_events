@@ -227,6 +227,9 @@ def export_json(path="events.json", force=False):
         "luckyseat": luckyseat_shows or [],
         "upvotes": _read_upvotes(),
     }
+    import scrapers
+    if scrapers.RUN_UNFINISHED:
+        payload["unfinished"] = scrapers.RUN_UNFINISHED  # daily.sh: do not count this file as fresh
     with open(path, "w", encoding="utf-8") as f:
         json.dump(payload, f, separators=(",", ":"))
     print(f"wrote {path}: {new_total} events across {len(venues)} venues")
