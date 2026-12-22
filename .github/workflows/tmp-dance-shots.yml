@@ -29,6 +29,13 @@ jobs:
           shot desktop-weekend 1320,1500 "$U#when=weekend"
           shot desktop-month 1320,1500 "$U#view=month"
           shot phone 500,1500 "$U"
-          rm -rf out/site; ls -la out
-      - uses: actions/upload-artifact@v4
-        with: {name: shots, path: out}
+          shot before 1320,1500 https://www.wickedbostonevents.com/edm/
+          rm -rf out/site; pip install -q pillow
+          python - <<'P'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob("out/*.png")):
+              b = io.BytesIO(); Image.open(f).convert("RGB").save(b, "JPEG", quality=72)
+              s = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(s), 4000): print("SHOT", f[4:-4], s[i:i+4000])
+          P
