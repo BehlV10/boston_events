@@ -8250,9 +8250,18 @@ def compute_recurring(dated):
 
 GENERIC_HEADS = {
     "trivia", "story hour", "open mic", "board games", "run club", "farmers market",
-    "salsa", "bachata", "yoga", "live music", "comedy night", "book club",
+    "salsa", "bachata", "yoga", "live music", "live jazz", "comedy night", "book club", "faculty recital",
     "happy hour", "karaoke", "jazz night", "reunion", "tour", "tours", "market"
 }
+
+# Words that only say which holiday it is. "New Year's Eve" at two bars is two parties.
+_OCCASION_WORDS = {"new", "year", "years", "s", "eve", "nye", "2026", "2027", "christmas", "xmas", "holiday", "day", "party", "bash", "ball",
+                   "celebration", "night", "boston", "the", "a", "at", "and", "of", "in", "on", "with", "annual", "karaoke", "trivia", "dinner"}
+
+
+def _is_generic_head(head):
+    return head in GENERIC_HEADS or not (set(head.split()) - _OCCASION_WORDS)
+
 
 GENERIC_DESCRIPTOR_PREFIXES = {
     "recital", "concert", "workshop", "screening", "lecture", "class",
@@ -8360,20 +8369,25 @@ def _source_priority(s):
 # "book?perfcode=931" (Somerville Theatre), "?eventid=206566108" (Trumba). Without them every
 # event on such a site has the same URL and they'd all merge.
 _EVENT_ID_PARAMS = {"evt", "eid", "eventid", "event_id", "event", "id", "perfcode", "performance", "showid",
-                    "show_id", "occurrence", "e", "game_id"}  # game_id: Sidearm athletics game pages
+                    "show_id", "occurrence", "e", "game_id",  # game_id: Sidearm athletics game pages
+                    # Macaroni KID, OpenTable experiences, The Foundry, Boston Figure Art Center, Boston Jewish Film
+                    "yodeleventid", "experienceid", "recordid", "k_class_period", "evtinfo"}
+# Calendars that name the event after the "#": trumba.com/eventactions/nec#/actions/w34n..., gameonboston.com/happenings/#event-...
+_EVENT_FRAGMENT_RE = re.compile(r"(?:^|[/-])(?:actions|instances|event)[/-][\w-]{6,}")
 
 
 def _clean_event_url(u):
     if not u or not isinstance(u, str):
         return ""
     try:
-        q = urlparse(u.strip()).query
+        q, frag = urlparse(u.strip()).query, urlparse(u.strip()).fragment
     except ValueError:
-        q = ""
+        q = frag = ""
+    frag = "#" + frag if _EVENT_FRAGMENT_RE.search(frag) else ""
     keep = sorted(p for p in q.split("&") if p.split("=", 1)[0].lower() in _EVENT_ID_PARAMS)
     u = re.sub(r"[?#].*$", "", u).strip().rstrip("/")
-    if keep and u:
-        return u + "?" + "&".join(keep)
+    if (keep or frag) and u:
+        return u + ("?" + "&".join(keep) if keep else "") + frag
     generic = {
         "https://www.passim.org/live-music",
         "https://burren.com/music.html",
@@ -8495,7 +8509,10 @@ def _unknown_venue_could_match(e1, e2):
         # Tandem Vet"), not just share "Boston" ("Where to Find $1 Oysters Around Boston")
         w1, w2 = (set(re.findall(r"[a-z0-9]{3,}", (x.get("name") or "").lower())) - _CITY_WORDS for x in (e1, e2))
         return bool(w1 and w2) and (w1 <= w2 or w2 <= w1)
-    return True
+    # The holiday alone is no match: Roundhead's "New Year's Eve 21+ Celebration" is not "New Year's Eve at VIVA Downtown"
+    n1, n2 = _title_key(e1.get("name")), _title_key(e2.get("name"))
+    w1, w2 = (_title_words(x.get("name")) - _OCCASION_WORDS for x in (e1, e2))
+    return n1 == n2 or bool(w1 & w2) or (min(len(n1), len(n2)) >= 5 and not (w1 and w2) and not (w1 or w2))
 
 
 def _same_physical_venue(e1, e2):
@@ -8764,6 +8781,171 @@ def _drop_misdated_aggregator_listings(buckets, window_days=21):
     return dropped
 
 
+_OFFSITE_RE = re.compile(r"(?i)^\W*off-?\s?site\b")
+_PAGE_ID_RES = (
+    ("ticketmaster", re.compile(r"(?i)^(?:[\w-]+\.)*(?:ticketmaster|livenation)\.com/(?:.*/)?event/([0-9a-f]{16})(?:/|$)")),
+    ("eventbrite", re.compile(r"(?i)^(?:[\w-]+\.)*eventbrite\.[a-z.]+/e/(?:[^/]*-)?(\d{9,})/?$")),
+    ("meetup", re.compile(r"(?i)^(?:[\w-]+\.)*meetup\.com/[^/]+/events/(\d{6,})/?$")),
+    # smallslive.com/events/34786-happy-hour. Not a date ("/event/tango/2026-12-22/") or a start time in
+    # milliseconds (tockify.com/<any calendar>/detail/855/1798419600000), which unrelated events share.
+    (None, re.compile(r"(?i)/(?:events?|shows?)/(?!(?:19|20)\d\d(?:[-/]|$))(\d{4,9})(?:-[^/]*)?/?$")),
+)
+
+
+def _page_id(url):
+    """(site, number) of one event's own page, the same however its title or address bar text changes:
+    smallslive.com/events/34786-happy-hour and /events/34786-in-the-cafe are one show, retitled."""
+    try:
+        u = urlparse((url or "").strip())
+    except ValueError:
+        return None
+    host = re.sub(r"^www\.", "", u.netloc.lower())
+    for site, rx in _PAGE_ID_RES:
+        m = rx.search(host + u.path)
+        if m:
+            return site or host, m.group(1).lower()
+    return None
+
+
+def _page_ids(e):
+    return {i for i in [_page_id(e.get("url"))] + [_page_id(a.get("url")) for a in e.get("_alt_sources") or []] if i}
+
+
+# Sites that list other people's events. The venue's or organizer's own listing beats their copy.
+_GUIDE_SOURCES = {"the boston calendar", "do617", "little muse", "resident advisor boston", "seatgeek", "ticketmaster",
+                  "macaroni kid (local parent calendars)", "boston moms", "downtown boston bid", "harvard square (hsba)",
+                  "kendall square association", "fever (candlelight, the jazz room)", "partiful boston", "luma boston",
+                  "community submissions"}
+
+
+def _is_guide_source(source):
+    s = (source or "").strip().lower()
+    return s in _GUIDE_SOURCES or s.startswith(("boston shows", "meetup boston"))
+
+
+def _same_venue_strict(a, b):
+    """One room, not just a shared word: the same venue name ("Roundhead Brewing" / "Roundhead Brewing Company"),
+    or the same map pin (within ~70 m) when the pin is a venue's and not a square's or neighborhood's."""
+    g1, g2 = resolve_event_geo(a), resolve_event_geo(b)
+    area = lambda g: not g or (g.get("venue") or "") == (g.get("neighborhood") or "")
+    if not area(g1) and not area(g2):
+        return abs(g1["lat"] - g2["lat"]) < 0.0007 and abs(g1["lng"] - g2["lng"]) < 0.0007
+    return _same_venue_name(a.get("venue"), b.get("venue"))
+
+
+_NIGHT_KINDS = ("trivia", "karaoke", "bingo", "open mic")
+
+
+def _related_titles(a, b, freq):
+    """Titles of one event in one room: most of the shorter title's words are in the other one, a rare one among them
+    ("FLOW" / "FLOW WORLD TOUR 2027"), or both only name the night and the place ("Stump! Trivia at Puddingstone
+    Tavern" / "Trivia Night at The Puddingstone Tavern", two spellings of a bar's New Year's Eve party)."""
+    if _numbers_conflict(a.get("name"), b.get("name")) or _gender_conflict(a, b):
+        return False
+    n1, n2 = _fold(a.get("name")), _fold(b.get("name"))
+    if any(k in n1 and k in n2 for k in _NIGHT_KINDS):
+        return True
+    vw = _venue_words(a.get("venue")) | _venue_words(b.get("venue"))
+    vw |= {w + "s" for w in vw}
+    w1, w2 = _distinctive_words(n1, vw), _distinctive_words(n2, vw)
+    if not (w1 - _OCCASION_WORDS) and not (w2 - _OCCASION_WORDS):
+        return any("new year" in n or "nye" in n for n in (n1, n2)) and bool(w1 & w2 or "nye" in w1 | w2)
+    w1, w2 = w1 - _OCCASION_WORDS, w2 - _OCCASION_WORDS
+    shared, fewer = w1 & w2, min(len(w1), len(w2))
+    if not shared or len(shared) < 0.6 * fewer or not (len(shared) >= 3 or any((freq or {}).get(w, 99) <= 6 for w in shared)):
+        return False
+    return len(shared) >= 2 or fewer == 1
+
+
+def _fold_second_copies(cards, word_freq=None):
+    """One event still on two cards after merging. Both start within 15 minutes and come from different
+    sources, and either:
+      - same room and the same title, or one title inside the other (_related_titles);
+      - both link to the same event page (_page_id), in the same room or one of them a guide's copy;
+      - a guide names a venue whose own calendar has the show in another room, by title or page number;
+      - a guide with no page for the event names another place than the organizer does;
+      - a shop's calendar gives its own address for an event it calls "Offsite".
+    The same title at two bars ("UFC Fight Night", "Trivia Night") is two events and stays."""
+    aware = lambda t: t if t.tzinfo else t.replace(tzinfo=EASTERN)
+    guide = lambda e: _is_guide_source(e.get("_source_venue"))
+    timed = [e for e in cards if e.get("name") and isinstance(e.get("_time"), datetime)
+             and (e["_time"].hour, e["_time"].minute) != (0, 0)]
+    groups, ids = {}, {}
+    for e in timed:
+        ids[id(e)] = _page_ids(e)
+        for k in [_title_key(e["name"])] + sorted(ids[id(e)]) + sorted(_distinctive_words(e["name"])):
+            if k:
+                groups.setdefault(k, []).append(e)
+
+    def own_calendar_of(c, venue):
+        a, b = _venue_key(venue), _venue_key(c.get("_source_venue"))
+        return len(a) >= 5 and len(b) >= 5 and (a.startswith(b) or b.startswith(a))
+
+    def first(e):
+        return own_calendar_of(e, e.get("venue")) or (e.get("_source_venue") or "").lower() == "ticketmaster"
+
+    def better(g, c):
+        """c is the one to keep of the two."""
+        if bool(g.get("_venue_unknown")) != bool(c.get("_venue_unknown")):
+            return bool(g.get("_venue_unknown"))
+        if guide(g) != guide(c):
+            return guide(g)
+        return first(c) or not first(g)
+
+    def copy_of(g, c):
+        """Why g is a second copy of c: "twin", "elsewhere" (g has the wrong place), or None."""
+        same_title = _title_key(g["name"]) == _title_key(c["name"])
+        pg, pc = _page_id(g.get("url")), _page_id(c.get("url"))
+        same_page = bool(pg) and pg == pc
+        if g.get("_venue_unknown") or c.get("_venue_unknown"):
+            return "twin" if same_page and better(g, c) else None
+        no_page = _is_generic_link(g.get("url"))
+        # A card's other links can come from a wrong merge, so they only count for a guide's copy, and
+        # only against its own page (or when it has none)
+        if _same_venue_strict(g, c) and (
+                same_title or same_page or _related_titles(g, c, word_freq)
+                or (guide(g) and (pg in ids[id(c)] or (no_page and pc in ids[id(g)])))):
+            return "twin" if better(g, c) else None
+        if same_page and guide(g) and not guide(c):
+            return "elsewhere"  # the organizer's own listing of that page knows where it is
+        if same_page and _related_titles(g, c, word_freq) and (resolve_event_geo(c) or c.get("address")) and not (resolve_event_geo(g) or g.get("address")):
+            return "elsewhere"  # Do617 gives the promoter ("Next Stop Comedy") as the venue
+        if _venue_key(g.get("venue")) == _venue_key(c.get("venue")):
+            return None
+        if guide(g) and not guide(c):
+            if own_calendar_of(c, g.get("venue")) and (same_title or ids[id(g)] & ids[id(c)]):
+                return "elsewhere"
+            if (same_title and no_page and not _is_generic_link(c.get("url"))
+                    and any((word_freq or {}).get(w, 99) <= 4 for w in _distinctive_words(g["name"]))):
+                return "elsewhere"
+        if same_title and _OFFSITE_RE.match(g["name"]) and own_calendar_of(g, g.get("venue")) and not own_calendar_of(c, c.get("venue")):
+            return "elsewhere"
+        return None
+
+    drop, checked = set(), set()
+    for group in groups.values():
+        for g in group:
+            for c in group:
+                if g is c or id(g) in drop or id(c) in drop or (id(g), id(c)) in checked:
+                    continue
+                checked.add((id(g), id(c)))
+                if g.get("_source_venue") == c.get("_source_venue") or abs((aware(g["_time"]) - aware(c["_time"])).total_seconds()) > 900:
+                    continue
+                why = copy_of(g, c)
+                if not why:
+                    continue
+                drop.add(id(g))
+                if why == "twin":
+                    src = g.get("_source_venue") or "source"
+                    alts = c.setdefault("_alt_sources", [])
+                    for a in [{"venue": src, "url": g.get("url"), "price": g.get("price"), "name": g.get("name")}] + list(g.get("_alt_sources") or []):
+                        if a.get("url") and a["url"] != c.get("url") and not any(x.get("url") == a["url"] for x in alts):
+                            alts.append(a)
+                    if not c.get("price") and g.get("price"):
+                        c["price"] = g["price"]
+    return [e for e in cards if id(e) not in drop]
+
+
 def _merge_duplicates(events, word_freq=None):
     """Collapse events sharing a normalized name or head title within the same day bucket.
 
@@ -8858,6 +9040,8 @@ def _merge_duplicates(events, word_freq=None):
         (ICA's "Boston Family Days" and "Museums on Us" both at 10am), so never merge them
         on loose venue/time/keyword similarity."""
         s1 = (e1.get("_source_venue") or "").lower()
+        if s1 and s1 == (e2.get("_source_venue") or "").lower() and _titles_unrelated(e1.get("name"), e2.get("name")):
+            return True  # two classes on one booking page, two films on one cinema page
         u1, u2 = (e1.get("url") or "").rstrip("/"), (e2.get("url") or "").rstrip("/")
         if not (s1 and s1 == (e2.get("_source_venue") or "").lower() and u1 and u2 and u1 != u2):
             return False
@@ -8889,6 +9073,8 @@ def _merge_duplicates(events, word_freq=None):
             # sports facilities: "Conte Forum" is not "Malden Valley Forum", "Case Gym" not "Plofker Gym"
             "gymnasium", "gym", "forum", "field", "rink", "ice", "pool", "court", "athletic", "athletics",
             "recreation", "sports", "track", "complex", "park",
+            # "Next Stop Comedy" is not "Goofs Comedy Club", "458 Western Ave" not "225 Northern Ave"
+            "comedy", "jazz", "music", "arts", "art", "events", "co", "company", "st", "street", "ave", "avenue", "rd", "road", "blvd",
         }
         # len >= 2: the "s" of "Dani's" / "Lou's" is not a shared venue word
         w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v1_low) if len(w) >= 2} - generic_vwords
@@ -8924,6 +9110,10 @@ def _merge_duplicates(events, word_freq=None):
             for cand in seen_url[curl]:
                 s_cand = (cand.get("_source_venue") or cand.get("source") or "").lower()
                 s_cur = (e.get("_source_venue") or e.get("source") or "").lower()
+                # One listing page for the whole calendar ("thephoenixlanding.com/events", a cinema's page) or one
+                # source's two titles on one link says nothing about two unrelated titles being one event
+                if (s_cand == s_cur or _is_generic_link(e.get("url"))) and _titles_unrelated(raw_name, cand.get("name")):
+                    continue
                 if s_cand != s_cur or not _is_different_show(e, cand):
                     match = cand
                     url_match = True
@@ -8937,7 +9127,7 @@ def _merge_duplicates(events, word_freq=None):
                     break
 
         # 2. Normalized head match check
-        if not match and head and len(head) >= 4 and head not in GENERIC_HEADS and head in seen_head:
+        if not match and head and len(head) >= 4 and not _is_generic_head(head) and head in seen_head:
             for cand in seen_head[head]:
                 c_venue = (cand.get("venue") or "").lower()
                 if _numbers_conflict(raw_name, cand.get("name")):
@@ -8948,14 +9138,14 @@ def _merge_duplicates(events, word_freq=None):
                         break
 
         # 3. Same physical venue title prefix/containment match
-        if not match and head and len(head) >= 4 and head not in GENERIC_HEADS:
+        if not match and head and len(head) >= 4 and not _is_generic_head(head):
             for cand in out:
                 c_venue = (cand.get("venue") or "").lower()
                 if _separate_listings(e, cand) or _numbers_conflict(raw_name, cand.get("name")):
                     continue
                 if _venue_match(venue, c_venue, e, cand) and not _is_different_show(e, cand):
                     cand_head = _normalize_title_head(cand.get("name") or "", venue=cand.get("venue"))
-                    if cand_head and cand_head not in GENERIC_HEADS:
+                    if cand_head and not _is_generic_head(cand_head):
                         if (cand_head in head or head in cand_head) and min(len(head), len(cand_head)) >= 6:
                             match = cand
                             break
@@ -8963,7 +9153,7 @@ def _merge_duplicates(events, word_freq=None):
                         c_words = cand_head.split()
                         if len(h_words) >= 2 and len(c_words) >= 2 and h_words[:2] == c_words[:2]:
                             prefix2 = " ".join(h_words[:2])
-                            if prefix2 not in GENERIC_HEADS and len(prefix2) >= 6:
+                            if not _is_generic_head(prefix2) and len(prefix2) >= 6:
                                 match = cand
                                 break
 
@@ -9215,11 +9405,11 @@ def _merge_duplicates(events, word_freq=None):
                 seen_url.setdefault(curl, []).append(e)
             if full and len(full) >= 4:
                 seen_exact.setdefault(full, []).append(e)
-            if head and len(head) >= 4 and head not in GENERIC_HEADS:
+            if head and len(head) >= 4 and not _is_generic_head(head):
                 seen_head.setdefault(head, []).append(e)
             out.append(e)
 
-    return out
+    return _fold_second_copies(out, word_freq)
 
 
 _SPAN_MONTH_DAYS_RE = re.compile(
