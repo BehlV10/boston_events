@@ -5,6 +5,7 @@ whole suite. This module sorts last, so its test sees every attempt, including t
 swallowed. A test that needs a page uses tests/saved_pages.py.
 """
 import os
+import re
 import socket
 import traceback
 import unittest
@@ -14,6 +15,9 @@ import template
 LIVE = os.environ.get("LIVE_PAGES") == "1"  # scripts/check_live_sources.py
 _LOCAL = {None, "", "localhost", "127.0.0.1", "::1", "0.0.0.0"}
 _attempts = []
+# The deploy runs this suite with its keys set, a pull request without: with a key, a test that only reached the
+# "no key" path elsewhere asks the real service. No test may depend on that, so none sees a key (tests set their own).
+_KEYS = ("AMC_VENDOR_KEY", "GRACENOTE_API_KEY", "SERPAPI_KEY", "TMDB_READ_TOKEN", "TICKETMASTER_API_KEY")
 
 
 def _refuse(host):
@@ -24,6 +28,9 @@ def _refuse(host):
 
 
 if not LIVE:
+    for _key in _KEYS:
+        os.environ.pop(_key, None)
+
     _getaddrinfo, _connect = socket.getaddrinfo, socket.socket.connect
 
     def _blocked_getaddrinfo(host, *args, **kwargs):
@@ -54,6 +61,13 @@ class OfflineTest(unittest.TestCase):
     def test_no_test_reached_another_site(self):
         seen = list(_attempts)
         self.assertEqual(seen, [], "these need a saved page (tests/saved_pages.py) or a mock")
+
+    def test_every_key_of_the_deploy_is_hidden(self):
+        workflow = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".github", "workflows", "scrape.yml")
+        with open(workflow, encoding="utf-8") as f:
+            env = f.read().split("steps:")[0]  # the job's own env, which the test step inherits
+        self.assertEqual(set(re.findall(r"secrets\.(\w+)", env)) - set(_KEYS), set())
+        self.assertEqual([k for k in _KEYS if k in os.environ], [])
 
     def test_the_block_works(self):
         before = len(_attempts)
