@@ -50,6 +50,7 @@ from scrapers import (
 )
 from venues_geo import resolve_event_geo, nearest_curated_venue, flag_shared_source_points
 from lgbtq import is_lgbtq_event
+import clean_layout
 import ux_home
 from college import (
     is_college_event,
@@ -10118,7 +10119,9 @@ def _featured_guides_html(today=None):
         </div>'''
 
 
-def render_page(results, weather=None, luckyseat_shows=None):
+def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
+    """The home page. Its later days and search index are written to out_dir (this folder unless told otherwise)."""
+    clean = clean_layout.mode()   # the trial list layouts at /redesign/; "" is the normal page
     highlights = _load_highlights()
     if not any(r.get("venue") == "Community Submissions" for r in results):
         comm = _load_community_events()
@@ -10382,11 +10385,19 @@ def render_page(results, weather=None, luckyseat_shows=None):
                                       (f"g-{genre}", genre), (f"k-{cat}", bucket == "Arts & culture"))
                       + tuple((f"t-{line}", line) for line in (transit_str or "").split(",")) if on],
         })
-        return (
+        li_open = (
             f'<li class="event{hl_class}" data-id="{ev_id}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} '
             f'data-venue="{escape(source)}" data-city="{escape(city)}"{sub_attrs}{transit_attr}{tod_attr}{time_attr} '
-            f'data-recur="{recur_flag}" data-free="{free_flag}"{lgbtq_attr}{epoch_attr}{geo_attrs}{hl_attr}{extra_attrs}>'
-            f'<div class="when">{escape(format_when(e))}</div>'
+            f'data-recur="{recur_flag}" data-free="{free_flag}"{lgbtq_attr}{epoch_attr}{geo_attrs}{hl_attr}{extra_attrs}>')
+        if clean:
+            free_kind = ("catch" if "free-catch" in price_tag else "free") if 'class="price free' in price_tag else None
+            return clean_layout.row(
+                li_open=li_open, when=format_when(e), title_link=link, venue_html=venue_link.replace(f">{escape(venue)}<", f">{escape(clean_layout.short_venue(venue))}<"),
+                area=sub_name if sub_name and not sub_name.startswith("Other ") else CITY_LABELS.get(city, ""), price_html=price_tag, price_text=e.get("price") or "",
+                free_kind=free_kind, kind=MUSIC_GENRES[genre]["label"] if genre in MUSIC_GENRES else cat[:1].upper() + cat[1:], kind_html=cat_tag, pick=b_text,
+                badges=recur_badge + hl_badge + meetup_badge + via_html + college_tag, also_listed=also_listed_html, body=desc_html + note_html, cal_html=cal_html)
+        return (
+            f'{li_open}<div class="when">{escape(format_when(e))}</div>'
             f'<div class="what">{star_btn}{link}{recur_badge}{hl_badge}{meetup_badge}'
             f'<div class="venue-tag"><span class="vt1">{f"{price_tag} · " if price_tag else ""}{cat_tag}{v_prefix}</span>'
             f'<span class="vt2">{geo_btn}{sub_tag}{via_html}{extra_html}{college_tag}{cal_html}</span></div>'
@@ -10500,7 +10511,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     except ImportError:
         _affiliate = lambda page: page  # noqa: E731
     try:
-        base_dir = os.path.dirname(os.path.abspath(__file__))
+        base_dir = out_dir or os.path.dirname(os.path.abspath(__file__))
         with open(os.path.join(base_dir, "deferred_days.html"), "w", encoding="utf-8") as f:
             f.write(_affiliate(deferred_content))
         with open(os.path.join(base_dir, ux_home.INDEX_NAME), "w", encoding="utf-8") as f:
@@ -10761,7 +10772,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     seo_directory_html = build_seo_directory_html(all_events_flat, all_venue_names)
 
     return f"""<!doctype html>
-<html lang="en" data-theme="{default_theme}">
+<html lang="en" data-theme="{default_theme}"{f' data-layout="{clean}"' if clean else ""}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -14517,7 +14528,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
 {ux_home.HOME_CSS}{ux_home.top_bar_css()}
   /* Light theme overrides (light_theme.py) */
 {light_theme_css}
-</style>
+{clean_layout.CSS if clean else ''}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to events</a>
@@ -14557,7 +14568,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
   </div>
   {fail_banner}
   {other_note}
-  <div class="layout">
+  {clean_layout.bar_html() if clean else ''}<div class="layout">
     <aside class="filters" id="sidebar-filters">
       <button type="button" id="mobile-filter-close" class="mobile-filter-close">Show events</button>
       <div id="reset-filters-bar" class="reset-filters-bar" style="display: none;">
@@ -19060,7 +19071,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       else if (schemeQuery.addListener) schemeQuery.addListener(followDevice);
     }} catch (_) {{}}
 
-{ux_home.HOME_JS}
+{clean_layout.JS_PRE if clean else ''}{ux_home.HOME_JS}
     loadUpvoteState();
     loadLocalCommunityEvents();
     syncInitialUpvotes();
@@ -19070,7 +19081,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     loadStarredState();
     initTimeDropdowns();
     hashToState();
-    apply();
+{clean_layout.JS_POST if clean else ''}    apply();
 
     window.addEventListener('beforeinstallprompt', function (e) {{
       e.preventDefault();
