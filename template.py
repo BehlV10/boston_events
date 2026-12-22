@@ -9734,8 +9734,10 @@ def render_page(results, weather=None, luckyseat_shows=None):
     # Cards whose event has its own page (/e/<slug>/): the panel fetches its picture and full text from there.
     page_slugs = {}
     import event_pages
-    for slug, pg in event_pages.event_page_index([e for _d, evs in dated for e in evs]).items():
-        page_slugs[event_pages.series_key(pg["events"][0])] = (slug, bool(pg["events"][0].get("image")))
+    event_index = event_pages.event_page_index([e for _d, evs in dated for e in evs])
+    page_links = event_pages.link_counts(event_index)
+    for slug, pg in event_index.items():
+        page_slugs[event_pages.series_key(pg["events"][0])] = (slug, bool(event_pages._image(pg["events"][0])))
 
     rendered_cards = []  # words of every card in page order, for the search index
 
@@ -9938,6 +9940,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
             extra_attrs += f' data-show="{e["_show_id"]}"'
         slug, has_pic = page_slugs.get(event_pages.series_key(e), ("", False))
         extra_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if slug and has_pic else "")
+        # The organizer's link isn't about this one event, so Share sends our page instead
+        extra_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), page_links) else ""
         low = ux_home.lowest_price(e.get("price"), is_free)
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if via_html else from_calendar} {sub_name or ""} {CITY_LABELS.get(city, "") if city != "other" else ""} '

@@ -1219,7 +1219,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
             "url": (e.get("url") or "").strip(),
             "venue": venue,
             "vpage": f"../venues/{e['_venue_slug']}/" if e.get("_venue_slug") else "",
-            "page": e.get("_page_slug") or "",
+            "page": e.get("_page_slug") or "", "share_page": bool(e.get("_share_page")),
             "area": clean_area,
             "image": img_url,
             "borough": borough,
@@ -1505,6 +1505,8 @@ def compact_payload(rows, today, styles=_COMEDY_STYLES):
             s["id"] = r["id"]
         if r.get("page"):
             s["g"] = pages.setdefault(r["page"], len(pages))
+            if r.get("share_page"):
+                s["sp"] = 1   # Share sends our page: the link isn't about this one event
         if r.get("epoch"):
             s["e"] = r["epoch"]
         if r.get("also"):
@@ -2001,7 +2003,7 @@ COMEDY_JS = """<script>
     var price = s.f ? 'Free' : ((s.c || '').match(/\\$[\\d.,]+/) || [''])[0];
     return { title: s.t, epoch: at.epoch, iso: s.d, when: s.tm, venue: v.n, url: a ? a.href : '', lat: at.lat, lng: at.lng,
       price: s.so ? 'Sold out' : price && !s.f ? 'from ' + price : price, paid: !s.f && !s.so, cal: true,
-      slug: s.g != null ? PAGES[s.g] : '', pic: !!s.i, about: s.x || '', altHTML: esc(s.al || ''), noteHTML: '',
+      slug: s.g != null ? PAGES[s.g] : '', sharePage: !!s.sp, pic: !!s.i, about: s.x || '', altHTML: esc(s.al || ''), noteHTML: '',
       whereHTML: (v.p ? '<a class="venue-link" href="' + esc(v.p) + '">' + esc(v.n) + '</a>' : esc(v.n)) + (area ? ' · ' + esc(area) : '') };
   }
   document.addEventListener('DOMContentLoaded', function () {
