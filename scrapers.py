@@ -8694,6 +8694,20 @@ def _tm_time_unknown(start):
         not start.get("localTime") or bool(start.get("timeTBA")) or bool(start.get("noSpecificTime")))
 
 
+_KEY_PARAM_RE = re.compile(r"(?i)\b((?:api_?key|key|(?:access_?)?token|client_secret)=)[^&\s\"')]+")
+_KEY_ENV_RE = re.compile(r"_(?:KEY|TOKEN)$")
+
+
+def hide_keys(error):
+    """An error's text without API keys. A failed request's message quotes its whole address, key included,
+    and source errors are saved in files this public repo publishes."""
+    text = _KEY_PARAM_RE.sub(r"\1hidden", str(error))
+    for name, value in os.environ.items():
+        if len(value) >= 12 and _KEY_ENV_RE.search(name):
+            text = text.replace(value, "hidden")
+    return text
+
+
 def _ticketmaster_key():
     """The Ticketmaster Discovery API key, from the TICKETMASTER_API_KEY secret (never in the repo).
     Without it the source raises, so it keeps its last good events and source health shows why."""
@@ -19144,10 +19158,10 @@ def _scrape_one(v, force=False):
             "venue": name,
             "url": v["url"],
             "events": prev,
-            "error": str(e) if not prev else None,
+            "error": hide_keys(e) if not prev else None,
             "fallback": bool(prev),
             # What went wrong even when the last good list covers for it (source health, alerts)
-            "fallback_error": str(e)[:200] if prev else None,
+            "fallback_error": hide_keys(e)[:200] if prev else None,
             "duration": round(time.time() - t0, 2),
             "cached": bool(prev),
         }
@@ -19292,7 +19306,7 @@ def _boston_shows_fill_in(results):
                                    skip_venues=BOSTON_SHOWS_GAP_VENUES)
     except Exception as ex:
         return {"venue": boston_shows.SOURCE_NAME, "url": boston_shows.URL, "events": [],
-                "error": str(ex)[:200], "cached": False, "duration": 0.0}
+                "error": hide_keys(ex)[:200], "cached": False, "duration": 0.0}
     cfg = {"name": boston_shows.SOURCE_NAME, "default_category": "music"}
     entry["events"] = _normalize_and_filter_events(entry["events"], cfg)
     return entry
