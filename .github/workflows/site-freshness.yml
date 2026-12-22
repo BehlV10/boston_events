@@ -2,8 +2,9 @@ name: Site freshness check
 
 # The site rebuilds daily (scrape.yml). If that stops (workflow disabled, a run crashing every
 # day, Pages failing), the live site freezes on its last build without anyone noticing. Every 6 h
-# this reads the live page's Last-Modified (set by each Pages deploy) and opens an issue, which
+# this reads the live feed's lastBuildDate (written by every build) and opens an issue, which
 # emails the repo owner, once it's over 48 h old; it closes that issue when the site is fresh again.
+# Not Last-Modified: Cloudflare Pages doesn't send that header.
 
 on:
   schedule:
@@ -21,15 +22,17 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_REPO: ${{ github.repository }}
       SITE: https://www.wickedbostonevents.com/
+      FEED: https://www.wickedbostonevents.com/feed.xml
       MAX_AGE_HOURS: "48"
       LABEL: site-stale
     steps:
       - name: Check live site age
         run: |
           set -euo pipefail
-          lm=$(curl -sSI --max-time 30 "$SITE" | tr -d '\r' | awk -F': ' 'tolower($1)=="last-modified"{print $2}')
-          if [ -z "$lm" ]; then
-            age_h=-1; summary="No Last-Modified header from $SITE (site down or not responding)."
+          feed=$(curl -sSfL --max-time 30 --retry 2 "$FEED" || true)
+          lm=$(sed -n 's:.*<lastBuildDate>\(.*\)</lastBuildDate>.*:\1:p' <<< "$feed" | sed -n 1p)
+          if [ -z "$lm" ] || ! date -u -d "$lm" +%s > /dev/null 2>&1; then
+            age_h=-1; summary="No build date in $FEED (site down or not responding)."
           else
             age_h=$(( ( $(date -u +%s) - $(date -u -d "$lm" +%s) ) / 3600 ))
             summary="Live site last rebuilt $lm (${age_h} h ago)."

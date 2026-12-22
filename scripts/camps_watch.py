@@ -38,7 +38,9 @@ _NOISE = re.compile(r"©|copyright|all rights reserved|cookie|\bago\b|privacy po
 _MONTHS = {m: i for i, m in enumerate(["january", "february", "march", "april", "may", "june", "july", "august",
                                        "september", "october", "november", "december"], 1)}
 _VAGUE_WHEN = re.compile(r"(?i)\b(?:early|mid|late)?[\s-]*(" + "|".join(_MONTHS) + r")\s+(20\d\d)\b")
+_BOT_CHECK = re.compile(r"(?i)checking your browser|just a moment(?:\.\.\.|…)|\banubis\b|verify you are human|enable javascript and cookies")
 SOON_DAYS = 14
+EMPTY_FP = hashlib.sha1(b"").hexdigest()[:12]  # a page with none of the facts we keep, so nothing to compare
 
 
 # ---------- page text ----------
@@ -57,6 +59,11 @@ def relevant_lines(lines):
     """Lines about prices, dates, ages and sign-ups: the facts we keep. Sorted and de-duplicated
     so a rotating banner or reordered menu doesn't count as a change."""
     return sorted({ln[:300] for ln in lines if _RELEVANT.search(ln) and not _NOISE.search(ln)})
+
+
+def is_bot_check(lines):
+    """True for a "checking your browser" page served with a 200 in place of the camp's own page."""
+    return len(lines) < 25 and bool(_BOT_CHECK.search(" ".join(lines)))
 
 
 def fingerprint(lines):
@@ -95,7 +102,10 @@ def fetch(url):
         return "error", []
     if "pdf" in r.headers.get("Content-Type", "").lower() or r.content[:5] == b"%PDF-":
         return "ok", ["pdf " + hashlib.sha1(r.content).hexdigest()]  # changes when the file does
-    return "ok", page_lines(r.text)
+    lines = page_lines(r.text)
+    if is_bot_check(lines):
+        return "blocked", []
+    return "ok", lines
 
 
 def camp_urls(camp):
@@ -140,7 +150,7 @@ def watch(data, pages, prev_state, today):
             continue
         fp = fingerprint(lines) if not lines[:1] or not lines[0].startswith("pdf ") else lines[0][4:16]
         changed_on = old.get("changed_on")
-        if old.get("fp") and old["fp"] != fp:
+        if old.get("fp") and EMPTY_FP not in (old["fp"], fp) and old["fp"] != fp:
             changed_on = today.isoformat()
         snips = mentions_2027(lines, limit=50) if not lines[0:1] or not lines[0].startswith("pdf ") else []
         y_fp = hashlib.sha1("\n".join(sorted(snips)).encode()).hexdigest()[:12] if snips else None
@@ -163,7 +173,8 @@ def watch(data, pages, prev_state, today):
             if status == "ok" and camp.get("season", 0) < 2027 and st.get("y2027_on", "") > (camp.get("checked") or ""):
                 for snip in mentions_2027(lines):
                     flags.append(("2027", f"“{snip}” — {url}"))
-            if st.get("changed_on") and st["changed_on"] > (camp.get("checked") or ""):
+            # a blocked page is already listed to check by hand, and its last "change" may be the bot check itself
+            if status != "blocked" and st.get("changed_on") and st["changed_on"] > (camp.get("checked") or ""):
                 flags.append(("changed", f"changed {st['changed_on']}: {url}"))
         flags += date_flags(camp, today)
         if flags:
