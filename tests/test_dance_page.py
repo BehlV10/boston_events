@@ -21,7 +21,7 @@ class WhatCounts(unittest.TestCase):
         for e in (night("Crypt - Weekly Goth/Industrial Night", "ManRay"), night("Santo Perreo", "Brighton Music Hall", cat="music"),
                   night("Mood", "Middle East - Corner/Bakery", cat="music"), night("After Brunch: Last Dance", "bsmnt"),
                   night("Sunday Tea Dance", "Club Café", 16), night("Salsa/Bachata Fridays", "Havana Club", 21, cat="dance"),
-                  night("January R&B Night", "Reunion BBQ", cat="music")):
+                  night("January R&B Night", "Reunion BBQ", cat="music"), night("Reggae Bash World", "Big Night Live", cat="music")):
             self.assertTrue(dp.is_dance_party(e), e["name"])
 
     def test_not_a_night_out(self):
