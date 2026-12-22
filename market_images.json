@@ -27,6 +27,18 @@
     "checked": "2026-12-04",
     "image": "https://artsatthearmory.org/wp-content/uploads/2023/10/somerville-winter-farmers-market.webp"
   },
+  "https://bceagles.com/calendar.aspx?game_id=26934&sport_id=24": {
+    "checked": "2026-12-22",
+    "image": "https://bceagles.com/images/logos/site/site.png"
+  },
+  "https://bceagles.com/calendar.aspx?game_id=26936&sport_id=24": {
+    "checked": "2026-12-22",
+    "image": "https://bceagles.com/images/logos/site/site.png"
+  },
+  "https://bceagles.com/calendar.aspx?game_id=27144&sport_id=24": {
+    "checked": "2026-12-22",
+    "image": "https://bceagles.com/images/logos/site/site.png"
+  },
   "https://boston.broadway.com/shows/death-becomes-her/": {
     "checked": "2026-12-04",
     "image": ""
@@ -35,13 +47,73 @@
     "checked": "2026-12-08",
     "image": "https://boston.broadway.com/wp-content/uploads/sites/2/2018/10/3301_Website_Redesign_FB_OG.jpg"
   },
+  "https://bostonpublicmarket.org/bpm-events/face-painting-by-faceart-4/2026-12-24/": {
+    "checked": "2026-12-22",
+    "image": "https://bostonpublicmarket.org/wp-content/uploads/2025/05/FacePainting-1-scaled-e1748355792158.avif"
+  },
+  "https://bostonpublicmarket.org/bpm-events/kids-activity-hour-4/2026-12-24/": {
+    "checked": "2026-12-22",
+    "image": "https://i0.wp.com/bostonpublicmarket.org/wp-content/uploads/2024/06/footer-logo-block.png?fit=480%2C203&quality=100&ssl=1"
+  },
   "https://bostonpublicmarket.org/bpm-events/winter-solstice-night-at-marzae-cellar-provisions/": {
     "checked": "2026-12-20",
     "image": "https://bostonpublicmarket.org/wp-content/uploads/2026/10/Marzae-Cellar-Provisions-2026-19-Large.jpeg"
   },
+  "https://bpl.bibliocommons.com/events/690130699b8793410093077c": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/images/MA-BOSTON-BRANCH/events_email_logo.png"
+  },
+  "https://bpl.bibliocommons.com/events/6a5e1f44f213992f00c58f37": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/8b10cecc0877faa7996c940e264a0150/SeniorQuiltingimages3.png"
+  },
+  "https://bpl.bibliocommons.com/events/6a8700e9db86e4004d867371": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/images/MA-BOSTON-BRANCH/events_email_logo.png"
+  },
+  "https://bpl.bibliocommons.com/events/6a88a9360c0e3a002aeb2140": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/78db5bcbc29113d2baca80c083dc66ee/c603f673-56bc-4204-879e-8b2a9d912da1.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6aba8a3f377296003a481c63": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/ece167d25c6d49b3a1d783abfa37bd05/Board-Game.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6ad0d3e5f4d1423e2ce34dff": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/c01bd5ad764b7145705c6243d057a974/babylapsit.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6adfab3f035faf0033df24dc": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/560c6e70b90b35ef1e69335053f9fcaf/08_02_004221_image_access_800.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6ae3a93996ec3a003addec03": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/6147ee566e663b3beb6ce35904c59d73/Screenshot2026-10-29152120.png"
+  },
+  "https://bpl.bibliocommons.com/events/6af37ba3899b61003312c627": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/images/MA-BOSTON-BRANCH/events_email_logo.png"
+  },
   "https://bpl.bibliocommons.com/events/6af608ee22b92c0041a958c3": {
     "checked": "2026-12-20",
     "image": "https://bpl.bibliocommons.com/events/uploads/images/full/2be92bbec952cfa85b8909d97fd0e2ec/BookFloodgraphic.png"
+  },
+  "https://bpl.bibliocommons.com/events/6afca9490ad4ed003a03d8a4": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/bcf2b5df36f3f433dc7e5ef9be9897c0/IMG_5701.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6b009d6e4ec0691f07af8f6c": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/b421a579886fc0a75103c6c3beb689b2/Untitleddesign-2026-02-10T101618.771.png"
+  },
+  "https://bpl.bibliocommons.com/events/6b048205d164f314d93db646": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/f05a0e2f57f8e944b34f51a6e7fc5299/ShiraWeiss-101.jpg"
+  },
+  "https://bpl.bibliocommons.com/events/6b16d0a8dd58e81bd167909f": {
+    "checked": "2026-12-22",
+    "image": "https://bpl.bibliocommons.com/events/uploads/images/full/ca5af36717b7d00c621be2bc6e266632/LucasKamonatBrattonHall.jpg"
   },
   "https://bpl.bibliocommons.com/events/6b1ab62ac3c08a00336af911": {
     "checked": "2026-12-22",
@@ -55,6 +127,10 @@
     "checked": "2026-12-16",
     "image": ""
   },
+  "https://calendar.mit.edu/e1": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
   "https://calendar.mit.edu/event/water-lines-architecture-at-the-edge-exhibition-opens": {
     "checked": "2026-12-17",
     "image": "https://localist-images.azureedge.net/platform/logo/scaled/183/c235a595153426b723bb1f161f6b2c0c5dc63660.png"
@@ -62,6 +138,66 @@
   "https://camarotetickets.com/event/guilherme-silva,-muriel-alves-and-sergio-silva-boston-1772986447477x270102240822098340?hs=1772999771010x677832926979686400?hs=1790012962406x747440626125865100": {
     "checked": "2026-12-05",
     "image": "https://65cefd08ceedfe4bff5ebe8d83da86b7.cdn.bubble.io/cdn-cgi/image/f=auto,fit=contain,dpr=1/f1716842158816x273266605554425300/new-logo-icon.png"
+  },
+  "https://cambridgepl.libcal.com/event/15060953": {
+    "checked": "2026-12-22",
+    "image": "https://lcimages.s3.amazonaws.com/data/feat_img/3963/7052/1675798686.png"
+  },
+  "https://cambridgepl.libcal.com/event/15755627": {
+    "checked": "2026-12-22",
+    "image": "https://libraryaware.com/2N17M8"
+  },
+  "https://cambridgepl.libcal.com/event/15756006": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_30_51.png"
+  },
+  "https://cambridgepl.libcal.com/event/15756081": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_34_06.png"
+  },
+  "https://cambridgepl.libcal.com/event/15757478": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_37_12.png"
+  },
+  "https://cambridgepl.libcal.com/event/16169794": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_03_20_10_43_22.png"
+  },
+  "https://cambridgepl.libcal.com/event/16861394": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_03_06_17_40_20.png"
+  },
+  "https://cambridgepl.libcal.com/event/17257509": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_09_03_14_00_21.png"
+  },
+  "https://cambridgepl.libcal.com/event/17266969": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_03_12_24_23.png"
+  },
+  "https://cambridgepl.libcal.com/event/17283114": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_07_29_11_16_55.png"
+  },
+  "https://cambridgepl.libcal.com/event/17283446": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_07_29_11_25_37.png"
+  },
+  "https://cambridgepl.libcal.com/event/17716193": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://cambridgepl.libcal.com/event/17885156": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_10_24_10_38_36.jpg"
+  },
+  "https://cambridgepl.libcal.com/event/18011400": {
+    "checked": "2026-12-22",
+    "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJ6s-dJjttFQhDH3yyQQEj4pDmtNVwq3Veey3IuPrzBg&s=10"
+  },
+  "https://cambridgepl.libcal.com/event/18031321": {
+    "checked": "2026-12-22",
+    "image": "https://d68g328n4ug0e.cloudfront.net/data/feat_img/3963/7052/1762983709.jpg"
   },
   "https://cambridgepl.libcal.com/event/18218602": {
     "checked": "2026-12-22",
@@ -131,9 +267,25 @@
     "checked": "2026-12-20",
     "image": ""
   },
+  "https://example.com/bpl-jazz": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
   "https://example.com/house": {
     "checked": "2026-12-20",
     "image": ""
+  },
+  "https://goterriers.com/calendar.aspx?game_id=33334&sport_id=3": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://goterriers.com/g1": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://harvardartmuseums.org/event/4124": {
+    "checked": "2026-12-22",
+    "image": "https://s3.amazonaws.com/library.harvardartmuseums.org/production/1810/e3963ae3cff6af81.jpg"
   },
   "https://harvardsquare.com/event/alisa-amador-at-club-passim/": {
     "checked": "2026-12-20",
@@ -157,6 +309,46 @@
   },
   "https://kendallsquare.org/event/preview-list-projects-36-will-stovall/": {
     "checked": "2026-12-16",
+    "image": ""
+  },
+  "https://kids.test/0": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://kids.test/1": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://kids.test/2": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://kids.test/3": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://kids.test/4": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://kids.test/5": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://kids.test/6": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://kids.test/7": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://kids.test/8": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://kids.test/9": {
+    "checked": "2026-12-22",
     "image": ""
   },
   "https://link.dice.fm/K616d6ee9132": {
@@ -198,6 +390,10 @@
   "https://lizardloungeclub.com/event/sol-fyah-christmas-a-jazzy-reggae-night-with-safiya-2/": {
     "checked": "2026-12-20",
     "image": "https://lizardloungeclub.com/wp-content/uploads/81a14028942200c54a8aac71c49d254a-qEC30F.tmp_.jpg"
+  },
+  "https://longy.edu/calendar/pedja-muzijevic-from-shadow-to-spotlight/": {
+    "checked": "2026-12-22",
+    "image": ""
   },
   "https://lu.ma/jod5zdoz": {
     "checked": "2026-12-22",
@@ -276,6 +472,18 @@
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
   "https://november-project.com/boston/": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://nuhuskies.com/calendar.aspx?game_id=14152&sport_id=5": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://nuhuskies.com/calendar.aspx?game_id=14209&sport_id=11": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://nuhuskies.com/calendar.aspx?game_id=14301&sport_id=12": {
     "checked": "2026-12-22",
     "image": ""
   },
@@ -375,6 +583,18 @@
     "checked": "2026-12-04",
     "image": ""
   },
+  "https://seatgeek.com/harvard-crimson-womens-hockey-tickets/womens-college-hockey/2027-01-02-3-pm/18508259": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://seatgeek.com/harvard-crimson-womens-hockey-tickets/womens-college-hockey/2027-01-08-11-30-am/18508263": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://seatgeek.com/harvard-crimson-womens-hockey-tickets/womens-college-hockey/2027-01-09-3-pm/18508265": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
   "https://seatgeek.com/holiday-pops-tickets/orchestral/2026-12-07-3-pm/18793711": {
     "checked": "2026-12-04",
     "image": ""
@@ -426,6 +646,10 @@
   "https://shop.axs.com/?c=axs&e=90215480360248435": {
     "checked": "2026-12-21",
     "image": ""
+  },
+  "https://somervillepubliclibrary.assabetinteractive.com/calendar/library-closed-3/": {
+    "checked": "2026-12-22",
+    "image": "https://somervillepubliclibrary.assabetinteractive.com/images/branding/ai-256x256.png"
   },
   "https://somervillepubliclibrary.assabetinteractive.com/meeting-and-study-rooms/abolitionist-mail-project-winter-card-party-2/": {
     "checked": "2026-12-20",
@@ -871,6 +1095,10 @@
     "checked": "2026-12-17",
     "image": ""
   },
+  "https://www.massaudubon.org/programs/boston-nature-center/103969-boston-birding-with-family": {
+    "checked": "2026-12-22",
+    "image": "https://links.imagerelay.com/cdn/3299/ql/7d1c1cf5e045418fb17983b477f3ab8a/10709Oliver_Grella62620.jpg"
+  },
   "https://www.massaudubon.org/programs/magazine-beach/103911-t-stop-trek-winter-wildlife-at-revere-beach": {
     "checked": "2026-12-22",
     "image": "https://links.imagerelay.com/cdn/3299/ql/dea73d480bad422f9bd1bb467f7ab0d4/6166Mier_Chen31647.jpg"
@@ -939,6 +1167,14 @@
     "checked": "2026-12-13",
     "image": "https://www.passim.org/wp-content/uploads/2025/09/under-the-covers-2025.jpg"
   },
+  "https://www.puppetshowplace.org/calendar/2026/12/22/the-holiday-sing-along-by-sarah-nolen-and-phil-berman": {
+    "checked": "2026-12-22",
+    "image": "http://static1.squarespace.com/static/5321daaae4b0740a41873481/t/66213594c7c1f842293ac03d/1713452436565/spring+2024+Season+Social+Sharing+General.png?format=1500w"
+  },
+  "https://www.rosekennedygreenway.org/events/boston-harbor-distillery-at-the-greenway-3-2026-12-24/": {
+    "checked": "2026-12-22",
+    "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/06/3898.jpg?wsr"
+  },
   "https://www.rosekennedygreenway.org/events/the-frostival-ferris-wheel-4-2026-12-24/": {
     "checked": "2026-12-20",
     "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/01/Ferris-Wheel-Calendar-Page-1.png?wsr"
@@ -946,6 +1182,14 @@
   "https://www.rosekennedygreenway.org/events/the-frostival-ferris-wheel-5-2026-12-26/": {
     "checked": "2026-12-22",
     "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/01/Ferris-Wheel-Calendar-Page-1.png?wsr"
+  },
+  "https://www.rosekennedygreenway.org/events/the-greenway-carousel-234/": {
+    "checked": "2026-12-22",
+    "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/05/Carousel.jpg?wsr"
+  },
+  "https://www.rosekennedygreenway.org/events/the-greenway-carousel-239/": {
+    "checked": "2026-12-22",
+    "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/05/Carousel.jpg?wsr"
   },
   "https://www.roxysarcade.com/event-schedule": {
     "checked": "2026-12-22",
@@ -1019,7 +1263,15 @@
     "checked": "2026-12-04",
     "image": ""
   },
+  "https://www.trumba.com/eventactions/nec#/actions/c1hxrkum44jnvx7zfgknsy47s4": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
   "https://www.trumba.com/eventactions/nec#/actions/gdu4p940bv13jsaaeszyev8tz9": {
+    "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://www.trumba.com/eventactions/nec#/actions/gf04s9fbty86at1wsgey4jxcb2": {
     "checked": "2026-12-22",
     "image": ""
   },
