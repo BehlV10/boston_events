@@ -46,6 +46,10 @@ def publish(pairs, token, session=None):
     r = s.put(url, headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
               data=json.dumps(pairs), timeout=60)
     body = r.json() if r.headers.get("content-type", "").startswith("application/json") else {}
+    if r.status_code in (401, 403) or any(e.get("code") in (10000, 9109) for e in body.get("errors") or []):
+        raise PermissionError("The CLOUDFLARE_API_TOKEN can't write to Workers KV. To refresh the AI event search "
+                              "(MCP) data automatically, edit that token in Cloudflare (My Profile > API Tokens) and add "
+                              "the permission Account > Workers KV Storage > Edit. The site itself is unaffected.")
     if r.status_code >= 400 or not body.get("success", False):
         raise RuntimeError(f"KV bulk write failed: HTTP {r.status_code} {str(body.get('errors') or r.text)[:300]}")
     return body
@@ -66,7 +70,11 @@ def main(argv=None):
     if not token:
         print("CLOUDFLARE_API_TOKEN not set; nothing published.")
         return 1
-    publish(pairs, token)
+    try:
+        publish(pairs, token)
+    except PermissionError as e:
+        print(f"::warning title=AI event search not refreshed::{e}")
+        return 2
     print("published to KV")
     return 0
 
