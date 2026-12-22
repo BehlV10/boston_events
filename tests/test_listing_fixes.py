@@ -180,10 +180,12 @@ class CentralSquarePerformances(unittest.TestCase):
         buy = ("The Getaway Driver 28 dec 2:00 pm 2:00 pm (GMT-05:00) Buy Tickets "
                "Artists & Audiences for The Getaway Driver 28 dec 9:00 pm 9:00 pm "
                "The Getaway Driver (captioned) 29 dec 7:30 pm 7:30 pm")
-        pages = [scrapers.BeautifulSoup(show, "html.parser"), scrapers.BeautifulSoup(f"<p>{buy}</p>", "html.parser")]
+        pages = [scrapers.BeautifulSoup(show, "html.parser"), scrapers.BeautifulSoup(
+            f'<p>{buy}</p><a href="https://ci.ovationtix.com/2462/performance/11837871">Buy</a>', "html.parser")]
         with mock.patch.object(scrapers, "fetch_soup", side_effect=pages):
-            found = scrapers._central_square_performances("https://site/shows/x/", "The Getaway Driver", "ua")
+            found, ids = scrapers._central_square_performances("https://site/shows/x/", "The Getaway Driver", "ua")
         self.assertEqual([d.strftime("%m-%d %H:%M") for d in found], ["12-28 14:00", "12-29 19:30"])
+        self.assertEqual(ids, ["11837871"])
 
 
 class MiddlesexNights(unittest.TestCase):

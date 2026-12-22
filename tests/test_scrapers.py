@@ -1382,6 +1382,7 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(events[0]["venue"], "The Huntington Theatre")
         self.assertEqual(events[0]["url"], "https://www.huntingtontheatre.org/season/the-lehman-trilogy")
         self.assertIn(d_end.strftime("%Y-%m-"), events[0]["date"])
+        self.assertIsNone(events[0]["price"])  # the $25 HYPE FlexPass is a deal for some, not the price
 
     def test_scrape_ccae(self):
         """Verify CCAE scraper extracts community workshops and classes."""
