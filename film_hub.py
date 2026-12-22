@@ -230,7 +230,7 @@ def render_body(events, city_of=None, query="", title="Movies & Film in Boston",
     today = today or datetime.now(EASTERN).date()
     events = [dict(e) for e in events[:CARD_LIMIT]]
     import film_posters
-    film_posters.fill(events)   # Wikipedia posters for listings without a picture (cached lookups only)
+    film_posters.fill(events)   # Wikipedia and TMDB posters for listings without a picture (cached lookups only)
     days = group_showings(events, city_of)
     day_keys = sorted(d for d in days if d >= today)[:MAX_DAYS]
     films_all, theaters_all, n_times, cities = set(), set(), 0, set()
@@ -331,7 +331,7 @@ def render_body(events, city_of=None, query="", title="Movies & Film in Boston",
   </div>"""
     body = "\n".join(sections) or "<p>No showtimes right now. The full calendar has everything.</p>"
     body += ('<p class="film-note">Times come from each theater\'s own calendar and refresh every few hours; tap a time for '
-             'tickets. Special screenings (Q&amp;As, 35mm, premieres, festivals) are also on the main calendar.</p></div>')
+             'tickets. Special screenings (Q&amp;As, 35mm, premieres, festivals) are also on the main calendar.</p>' + (film_posters.CREDIT_HTML if film_posters.uses_tmdb(hero + body) else "") + '</div>')
     return hero, filters, body
 
 
@@ -431,6 +431,7 @@ FILM_CSS = """
     .film-row { display:grid; grid-template-columns:minmax(200px, 260px) 1fr; align-items:start; gap:6px 14px; }
     .film-theater { padding-top:3px; }
   }
+  .film-credit img { vertical-align:-1px; margin-right:4px; }
   .film-empty, .film-note { color:var(--muted); font-size:13px; } .film-note { margin-top:20px; }
   [hidden] { display:none !important; }
   @media (max-width:600px) { .film-hero { padding:20px 14px; } .film-wrap { padding:0 14px; } .fh-card { flex-basis:200px; }

@@ -2,8 +2,9 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime, timedelta
 from unittest import mock
+from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -55,6 +56,31 @@ class PickPoster(unittest.TestCase):
         self.assertTrue(fp.pick_poster(pages, ["Polar Express (film)"]))
 
 
+class PickTmdb(unittest.TestCase):
+    @staticmethod
+    def film(title, year, votes=100, **kw):
+        return {"title": title, "release_date": f"{year}-05-01", "vote_count": votes, "poster_path": "/p.jpg", **kw}
+
+    def test_only_a_clear_match_counts(self):
+        stalker = self.film("Stalker", 1979, 2400)
+        self.assertIs(fp.pick_tmdb([self.film("Stalker", 2012, 9), stalker], "Stalker"), stalker)
+        self.assertIsNone(fp.pick_tmdb([self.film("Dune", 2021, 13000), self.film("Dune", 1984, 3200)], "Dune"))
+        self.assertIsNone(fp.pick_tmdb([self.film("Lunasa", 2015, 1)], "Lunasa"), "an obscure namesake")
+        self.assertIsNone(fp.pick_tmdb([self.film("The Workshop", 2017)], "Wreath Workshop"), "not the same title")
+
+    def test_year_and_current_release(self):
+        films = [self.film("Dune", 2021, 13000), self.film("Dune", 1984, 3200)]
+        self.assertIs(fp.pick_tmdb(films, "Dune", "1984"), films[1])
+        self.assertIs(fp.pick_tmdb(films, "Dune", "1985"), films[1])
+        self.assertIsNone(fp.pick_tmdb(films, "Dune", "1995"))
+        new = self.film("Rose", 2026, 0)
+        self.assertIs(fp.pick_tmdb([new, self.film("Rose", 1979, 500)], "Rose", current=True, this_year=2026), new)
+
+    def test_original_title(self):
+        anno = self.film("Year One", 1974, 40, original_title="Anno uno")
+        self.assertIs(fp.pick_tmdb([anno], "Anno Uno"), anno)
+
+
 class CacheAndFill(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.NamedTemporaryFile("w", suffix=".json", delete=False)
@@ -93,6 +119,40 @@ class CacheAndFill(unittest.TestCase):
         with mock.patch.object(fp, "_lookup_batch", side_effect=fp.RateLimited()):
             self.assertEqual(fp.refresh(evs), 0)
         self.assertEqual(fp._load(), {})
+
+    def test_tmdb_fills_what_wikipedia_missed_once(self):
+        fp._load()["stalker"] = {"url": "", "checked": "2026-12-20"}
+        evs = [{"name": "Stalker"}, {"name": "Movie Trivia Night Out"}]
+        film = {"title": "Stalker", "poster_path": "/s.jpg"}
+        with mock.patch.dict(os.environ, {"TMDB_READ_TOKEN": "abc"}), \
+                mock.patch.object(fp, "_lookup_batch", return_value={}), \
+                mock.patch.object(fp, "_tmdb_lookup", side_effect=lambda n, *a: film if n == "Stalker" else None) as ask:
+            self.assertEqual(fp.refresh(evs, today=date(2026, 12, 21)), 1)
+            fp.refresh(evs, today=date(2026, 12, 22))
+        self.assertEqual(ask.call_count, 2)     # each title once
+        fp.fill(evs)
+        self.assertTrue(fp.uses_tmdb(evs[0]["image"]))
+        self.assertIn("not endorsed or certified by TMDB", fp.CREDIT_HTML)
+
+    def test_without_a_token_or_with_a_refused_one_nothing_is_lost(self):
+        evs = [{"name": "Stalker"}]
+        fp._load()["stalker"] = {"url": "", "checked": "2026-12-20"}
+        with mock.patch.dict(os.environ, {"TMDB_READ_TOKEN": ""}), mock.patch.object(fp, "_tmdb_lookup") as ask:
+            fp.refresh(evs, today=date(2026, 12, 21))
+        ask.assert_not_called()
+        with mock.patch.dict(os.environ, {"TMDB_READ_TOKEN": "bad"}), \
+                mock.patch.object(fp, "_tmdb_lookup", side_effect=fp.RateLimited("401")):
+            self.assertEqual(fp.refresh(evs, today=date(2026, 12, 21)), 0)
+        self.assertNotIn("tmdb", fp._load()["stalker"])
+
+    def test_film_page_credits_tmdb_only_when_it_shows_its_posters(self):
+        import film_hub
+        when = (datetime.now(ZoneInfo("America/New_York")) + timedelta(days=1)).replace(hour=19, minute=0, second=0, microsecond=0)
+        ev = {"name": "Stalker", "date": when.isoformat(), "_time": when, "venue": "Test Cinema", "url": "https://x.example/s", "category": "film"}
+        for image, credited in ((fp.TMDB_IMAGE_URL + "/s.jpg", True), ("https://upload.wikimedia.org/x.jpg", False)):
+            _, _, body = film_hub.render_body([{**ev, "image": image}])
+            self.assertIn(image, body)
+            self.assertEqual("not endorsed or certified by TMDB" in body, credited)
 
 
 if __name__ == "__main__":
