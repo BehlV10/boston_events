@@ -163,6 +163,8 @@ def _end_time(e):
     if not _timed(e):
         return None
     end = trusted_end(e) or trusted_end(dict(e, end=e.get("ends_at")))
+    if end and end.hour == 23 and end.minute >= 50:
+        return None  # 11:55 PM is a calendar's way of staying on one day: the band may play until 2
     return end if end and timedelta(minutes=30) <= end - _start(e) <= timedelta(hours=14) else None
 
 
@@ -690,7 +692,7 @@ _PAGE_JS = r"""<script>
       document.body.appendChild(a); a.click(); a.remove();
     }
     if (sh) {
-      var u = sh.dataset.share || location.href.split(/[?#]/)[0], done = function () { sh.textContent = 'Link copied'; setTimeout(function () { sh.textContent = 'Share'; }, 1800); };
+      var u = sh.dataset.share || location.href.split(/[?#]/)[0], done = function () { sh.textContent = 'Copied'; setTimeout(function () { sh.textContent = 'Share'; }, 1800); };
       if (navigator.share && matchMedia('(pointer: coarse)').matches) navigator.share({ title: sh.dataset.title, url: u }).catch(function () {});
       else if (navigator.clipboard) navigator.clipboard.writeText(u).then(done, function () { prompt('Copy this link:', u); });
       else prompt('Copy this link:', u);

@@ -1370,3 +1370,15 @@ def nearest_curated_venue(lat, lng, max_meters=200):
     if best is not None and best_d <= max_meters:
         return {"lat": best[0], "lng": best[1], "neighborhood": best[2], "address": best[3], "venue": best[4]}
     return None
+
+
+def _pin_of(event):
+    """(canonical name, pin) when a curated pin (VENUE_COORDINATES, then VENUE_RULES) places this event by its own
+    venue field, else None. Unlike resolve_event_geo it never uses the feed's coordinates or the title, so the
+    venue and neighborhood pages only list an event where a hand-checked pin puts it. A pin is
+    (lat, lng, neighborhood, street_address, canonical_name)."""
+    v_lower = (event.get("venue") or "").strip().lower()
+    if not v_lower:
+        return None
+    hit = _exact_venue_match(v_lower) or _rule_match(v_lower)
+    return (hit[4], hit) if hit else None

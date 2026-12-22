@@ -115,16 +115,13 @@ def _music_style(e):
 
 
 def _edm_styles():
-    import template as _T
-    out = [(k, lbl.split(" ", 1)[1] if " " in lbl else lbl, emo) for k, lbl, emo, _rx in _T._EDM_SUBGENRE_PATTERNS]
-    if "club" not in {k for k, _l, _e in out}:
-        out.append(("club", "DJ Sets & Dance", "🪩"))
-    return tuple(out)
+    from dance_parties import SOUNDS
+    return SOUNDS
 
 
 def _edm_style(e):
-    import template as _T
-    return _T._edm_tags(e)[0]
+    from dance_parties import sound_of
+    return sound_of(e)
 
 
 def _markets_styles():
@@ -277,8 +274,10 @@ PROFILES = {
         "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
     },
     "edm": {
-        "h1": "EDM, Techno &amp; DJ Nights", "noun": "club nights &amp; shows", "unit": "nights", "place": "venue",
-        "styles": None, "style_title": "Music Style",
+        "h1": "Boston Dance Parties &amp; DJ Nights", "noun": "dance parties", "unit": "parties", "place": "venue",
+        "sub": "Techno, house, goth, Latin, disco, hip-hop and everything between, every night of the week.",
+        "nights": True,   # map and month calendar on top, late-night list, hours, ages and dress codes (dance_parties.py)
+        "styles": None, "style_title": "Sound",
         "eyebrow": "Upcoming Big Shows", "feat_label": "big shows",
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
         # Featured row looks 60 days out (the listing stops at its first `limit` nights, ~4 weeks), and a
@@ -286,7 +285,7 @@ PROFILES = {
         "feat_days": 60, "feat_small_room_price": 25, "feat_skip_weekly": True, "feat_prefer_image": True,
         "search_ph": "DJs, parties, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
         "mob": "Filter DJ Nights", "fallback_venue": "Boston Club", "more": "Load More",
-        "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
+        "disclaimer": "*Lineups, ages and set times change. An age or dress code is the listing's own, or the room's usual policy. Click through to confirm.",
         "free_lbl": "Free / no cover only", "soldout_lbl": "Hide sold-out nights",
     },
     "markets": {
@@ -733,6 +732,36 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 }}
 .ch-tag.pick {{ background: rgba(245,158,11,0.14); color: var(--c-amber-text); border-color: rgba(245,158,11,0.35); }}
 .ch-tag.free {{ background: rgba(16,185,129,0.14); color: #10b981; border-color: rgba(16,185,129,0.35); }}
+.ch-tag.late {{ background: rgba(6,182,212,0.14); color: var(--c-fg); border-color: rgba(6,182,212,0.4); }}
+.ch-facts {{ margin: 7px 0 0; font-size: 12.5px; color: var(--c-muted); }}
+/* Dance page: map and month tabs, late nights */
+.ch-view {{ display: inline-flex; border: 1px solid var(--c-border); border-radius: 10px; overflow: hidden; margin-bottom: 10px; }}
+.ch-view-btn {{ min-height: 40px; padding: 0 20px; border: 0; background: var(--c-surface); color: var(--c-fg); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }}
+.ch-view-btn[aria-pressed="true"] {{ background: var(--c-red); color: #fff; }}
+.ch-pane {{ margin-bottom: 18px; }}
+.ch-pane[hidden] {{ display: none; }}
+.ch-pane-map .ch-map-wrap {{ height: 380px; }}
+.ch-month {{ display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }}
+.ch-mo-dow {{ font-size: 11.5px; font-weight: 700; color: var(--c-muted); text-align: center; }}
+.ch-mo-day {{ display: block; min-height: 84px; padding: 6px 7px; border: 1px solid var(--c-border); border-radius: 9px; background: var(--c-surface);
+  color: var(--c-fg); font: inherit; font-size: 11.5px; line-height: 1.3; text-align: left; vertical-align: top; overflow: hidden; }}
+button.ch-mo-day {{ cursor: pointer; }}
+button.ch-mo-day:hover {{ border-color: var(--c-red); }}
+.ch-mo-day.we {{ background: var(--c-surface-2); }}
+.ch-mo-day.off {{ opacity: 0.45; }}
+.ch-mo-day[aria-pressed="true"] {{ background: var(--c-red); border-color: var(--c-red); color: #fff; }}
+.ch-mo-day b {{ font-size: 13px; }}
+.ch-mo-day i {{ float: right; font-style: normal; font-weight: 700; color: var(--c-muted); }}
+.ch-mo-day[aria-pressed="true"] i {{ color: inherit; }}
+.ch-mo-ev {{ display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+.ch-late {{ margin-bottom: 18px; padding: 14px 16px; border: 1px solid var(--c-border); border-radius: 12px; background: var(--c-surface); }}
+.ch-late h2 {{ margin: 0; font-size: 16px; }}
+.ch-late p {{ margin: 3px 0 8px; font-size: 12.5px; color: var(--c-muted); }}
+.ch-late ul {{ list-style: none; margin: 0; padding: 0; }}
+.ch-late li {{ padding: 6px 0; border-top: 1px solid var(--c-border); font-size: 13.5px; }}
+.ch-late li b {{ display: inline-block; min-width: 86px; font-size: 12.5px; }}
+.ch-late li a {{ color: var(--c-fg); font-weight: 700; }}
+.ch-late li span {{ display: block; font-size: 12.5px; color: var(--c-muted); }}
 .ch-tag.school {{ background: rgba(var(--c-accent-rgb, 37,99,235),0.16); color: var(--c-fg); border-color: rgba(var(--c-accent-rgb, 37,99,235),0.38); }}
 .ch-desc {{
   margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--c-muted);
@@ -779,6 +808,11 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   .ch-card-actions {{ width: 100%; }}
   .ch-cta {{ flex: 1; min-height: 44px; }}
   .ch-qk {{ min-height: 44px; }}
+  .ch-pane-map .ch-map-wrap {{ height: 280px; }}
+  .ch-view-btn {{ min-height: 44px; }}
+  .ch-mo-day {{ min-height: 48px; padding: 5px; text-align: center; }}
+  .ch-mo-day i {{ float: none; display: block; }}
+  .ch-mo-ev {{ display: none; }}
   .ch-near, .ch-select, .ch-input, .ch-reset {{ min-height: 44px; }}
   .ch-card-actions .ch-share {{ height: 44px; }}
   .ch-card-actions .ev-star {{ width: 44px; height: 44px; }}
@@ -847,6 +881,10 @@ def _fmt_time(t):
     h = t.hour % 12 or 12
     ampm = "AM" if t.hour < 12 else "PM"
     return (f"{h}:{t.minute:02d} {ampm}" if t.minute else f"{h}:00 {ampm}"), t.hour
+
+
+def _short_clock(t):
+    return t.strftime("%-I:%M %p" if t.minute else "%-I %p")
 
 
 _FEAT_KEY_RE = re.compile(r"\s*(?:[|:–—(]| - | w/ | with | feat\.? | ft\.? )")
@@ -1160,6 +1198,31 @@ def _build_onsale_strip(rows, prof, now_utc=None):
     )
 
 
+def _nights_top(rows, today, map_box, nights):
+    """Above the dance page's list: the club map and the month calendar (one tab each), then the late nights."""
+    live = [r for r in rows if not r["soldout"] and r["date"] >= today.isoformat()]
+    by_day = {}
+    for r in live:
+        by_day.setdefault(r["date"], []).append(r)
+    # A day's first two names are its biggest: picks and big rooms, then nights with a picture
+    best = {d: [(r["title"], r["venue"]) for r in sorted(rs, key=lambda r: (not r["pick"], not r["major"], not r["image"]))] for d, rs in by_day.items()}
+    late = [r for r in live if r["late"]][:8]
+    late_html = ""
+    if late:
+        items = "".join(
+            f'<li><b>{escape(r["date_short"])}</b> <a href="{escape(r["url"])}" target="_blank" rel="noopener">{escape(r["title"])}</a>'
+            f'<span>{escape(r["venue"])} · {escape(r["time_lbl"])}</span></li>' for r in late if r["url"])
+        late_html = ('<section class="ch-late" aria-labelledby="ch-late-h"><h2 id="ch-late-h">Late night and after-hours</h2>'
+                     '<p>Doors at 11 PM or later, or open past Boston\'s 2 AM closing time.</p>'
+                     f'<ul>{items}</ul></section>')
+    return ('<div class="ch-view" role="group" aria-label="View">'
+            '<button type="button" class="ch-view-btn" data-view="map" aria-pressed="true">Map</button>'
+            '<button type="button" class="ch-view-btn" data-view="month" aria-pressed="false">Month</button></div>'
+            f'<div class="ch-pane ch-pane-map" data-pane="map">{map_box}</div>'
+            f'<div class="ch-pane" data-pane="month" hidden>{nights.month_html(best, today)}</div>'
+            f'{late_html}')
+
+
 def render_body(events, city_of=None, is_free_fn=None, query="", title="", subtitle="", city_labels=None,
                 files_out=None, kind="comedy", big_rooms=None, limit=CARD_LIMIT):
     """Return (hero_html, filters_html, body_html) for template.render_hub_page(). kind picks a PROFILES entry;
@@ -1186,6 +1249,9 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
     detect_school = school_label = COLLEGE_SCHOOLS = None
     if kind == "college":
         from college import COLLEGE_SCHOOLS, detect_school, school_label
+    nights = None
+    if prof.get("nights"):
+        import dance_parties as nights
     for e in events[:limit]:
         t = e.get("_time")
         if not t:
@@ -1249,6 +1315,11 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
             "presale": e.get("presale") or "",
             "presale_count": e.get("presale_count") or 0,
         })
+        if nights:
+            end = nights.end_of(e)
+            if end and time_lbl != "TBA":
+                rows[-1]["time_lbl"] = f"{_short_clock(t)} – {_short_clock(end)}"
+            rows[-1].update(age=nights.age_of(e), dress=nights.dress_of(e), promoter=nights.promoter_of(e), late=nights.is_late(e))
         venue_groups.setdefault(b_label, {})[venue] = venue_groups.get(b_label, {}).get(venue, 0) + 1
         borough_counts[borough] = borough_counts.get(borough, 0) + 1
 
@@ -1383,20 +1454,26 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
                  for v, lbl in date_opts if not (v == "week" and prof.get("one_area"))]
     quick_html = "".join(f'<button type="button" class="ch-qk" data-{k}="{v}" aria-pressed="{str(v == "all").lower()}">{escape(lbl)}</button>'
                          for k, v, lbl in quick)
+    if nights:
+        quick_html += '<button type="button" class="ch-qk" data-time="after" data-off="all" aria-pressed="false">Late night</button>'
     if not prof.get("one_price") and not prof.get("hide_free_chk"):
         quick_html += '<button type="button" class="ch-qk" data-free aria-pressed="false">Free</button>'
+    map_box = f'<div class="ch-map-wrap"><div id="ch-map" aria-label="{prof["map_title"]}"></div></div>'
     sidebar = (
         f'<aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter {prof["noun"]}">'
         '<div class="ch-fg"><p class="ch-fg-title">Search</p>'
         f'<input type="search" id="ch-search" class="ch-input" placeholder="{prof["search_ph"]}" autocomplete="off"></div>'
         '<div class="ch-fg"><p class="ch-fg-title">When</p>'
         f'<select id="ch-date" class="ch-select" aria-label="Date"{" hidden" if len(date_opts) == 1 else ""}>'
-        + "".join(f'<option value="{v}">{escape(lbl)}</option>' for v, lbl in date_opts) + '</select>'
+        + "".join(f'<option value="{v}">{escape(lbl)}</option>' for v, lbl in date_opts)
+        + (f'<optgroup label="Pick a night">{"".join(f"""<option value="{d}">{date.fromisoformat(d):%a, %b %-d}</option>""" for d in days)}</optgroup>' if nights else "")
+        + '</select>'
         '<select id="ch-time" class="ch-select" aria-label="Start time">'
         '<option value="all">Any Start Time</option>'
         '<option value="matinee">Matinee (before 5 PM)</option>'
         '<option value="early">Early (5–8 PM)</option>'
         '<option value="late">Late (8 PM+)</option>'
+        + ('<option value="after">Late night (11 PM+ or past 2 AM)</option>' if nights else "") +
         '</select></div>'
         f'{school_group}'
         f'<div class="ch-fg"{" hidden" if prof.get("one_area") else ""}><p class="ch-fg-title">City</p>{boro_chks}</div>'
@@ -1406,12 +1483,13 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         '<div class="ch-fg"><p class="ch-fg-title">Options</p>'
         f'<label class="ch-chk"{" hidden" if prof.get("one_price") or prof.get("hide_free_chk") else ""}><input type="checkbox" id="ch-free"><span>{prof["free_lbl"]}</span></label>'
         f'<label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>{prof["soldout_lbl"]}</span></label>'
+        + ('<label class="ch-chk"><input type="checkbox" id="ch-young"><span>Open to under 21 (18+, 19+, all ages)</span></label>' if nights else "") +
         '</div>'
         '<button type="button" class="ch-reset" id="ch-reset">↺ Reset filters</button>'
-        f'<div class="ch-fg"><p class="ch-fg-title">{prof["map_title"]}</p>'
-        f'<div class="ch-map-wrap"><div id="ch-map" aria-label="{prof["map_title"]}"></div></div></div>'
+        + ("" if nights else f'<div class="ch-fg"><p class="ch-fg-title">{prof["map_title"]}</p>{map_box}</div>') +
         '</aside>'
     )
+    top_html = _nights_top(rows, today, map_box, nights) if nights else ""
 
     payload = compact_payload(rows, today, styles)
     if prof.get("one_area"):
@@ -1446,6 +1524,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         '<div class="ch-layout">'
         f'{sidebar}'
         '<div class="ch-feed-col">'
+        f'{top_html}'
         f'<div class="ch-quick" role="group" aria-label="Quick filters">{quick_html}</div>'
         f'<div class="ch-feed-head"><span class="ch-feed-count" id="ch-count" role="status">{count_text}</span>'
         '<div class="ch-near-wrap">'
@@ -1511,8 +1590,14 @@ def compact_payload(rows, today, styles=_COMEDY_STYLES):
             s["e"] = r["epoch"]
         if r.get("also"):
             s["al"] = r["also"]
-        for key, flag in (("f", "free"), ("so", "soldout"), ("pk", "pick")):
-            if r[flag]:
+        if r.get("age") is not None:
+            s["ag"] = r["age"]
+        if r.get("dress"):
+            s["dr"] = r["dress"]
+        if r.get("promoter"):
+            s["pr"] = r["promoter"]
+        for key, flag in (("f", "free"), ("so", "soldout"), ("pk", "pick"), ("ln", "late")):
+            if r.get(flag):
                 s[key] = 1
         shows.append(s)
     for v in venues:
@@ -1547,6 +1632,10 @@ def card_html(s, v, styles=_COMEDY_STYLES, n=0):
     if s.get("f"):
         tags += '<span class="ch-tag free">Free</span>'
     tags += f'<span class="ch-tag">{_h(style_label)}</span>'
+    if s.get("ag") is not None:
+        tags += f'<span class="ch-tag">{str(s["ag"]) + "+" if s["ag"] else "All ages"}</span>'
+    if s.get("ln"):
+        tags += '<span class="ch-tag late">Late night</span>'
     cta = ('<span class="ch-cta soldout">Sold Out</span>' if s.get("so")
            else f'<a class="ch-cta" href="{_h(url or "#")}" target="_blank" rel="noopener">{_h(s.get("c"))}</a>')
     title_html = f'<a href="{_h(url)}" target="_blank" rel="noopener">{_h(title)}</a>' if url else _h(title)
@@ -1566,6 +1655,10 @@ def card_html(s, v, styles=_COMEDY_STYLES, n=0):
             + (f" · {_h(area)}" if area else "")
             + (f' · <a class="ch-venue-page" href="{_h(v["p"])}">Venue info</a>' if v.get("p") else ""))
     desc = f'<p class="ch-desc">{_h(s["x"])}</p>' if s.get("x") else ""
+    facts = " · ".join(([f'Presented by {s["pr"]}'] if s.get("pr") else [])
+                       + (["No dress code"] if s.get("dr") == "none" else [f'Dress code: {s["dr"]}'] if s.get("dr") else []))
+    if facts:
+        desc = f'<p class="ch-facts">{_h(facts)}</p>' + desc
     if s.get("al"):
         desc = f'<p class="ch-also">{_h(s["al"])}</p>' + desc
     return (f'<article class="ch-card" data-i="{n}"><div class="ch-card-top">'
@@ -1669,6 +1762,7 @@ COMEDY_JS = """<script>
   var venueSel = document.getElementById('ch-venue');
   var freeChk = document.getElementById('ch-free');
   var availChk = document.getElementById('ch-avail');
+  var youngChk = document.getElementById('ch-young');   // the dance page's "open to under 21"
   var boroChks = [].slice.call(document.querySelectorAll('.ch-boro-chk'));
   var styleChks = [].slice.call(document.querySelectorAll('.ch-style-chk'));
   var countEl = document.getElementById('ch-count');
@@ -1826,6 +1920,10 @@ COMEDY_JS = """<script>
     if (s.sl) tags += '<span class="ch-tag school">🎓 ' + esc(s.sl) + '</span>';
     if (s.f) tags += '<span class="ch-tag free">Free</span>';
     tags += '<span class="ch-tag">' + styleLabel + '</span>';
+    if (s.ag != null) tags += '<span class="ch-tag">' + (s.ag ? s.ag + '+' : 'All ages') + '</span>';
+    if (s.ln) tags += '<span class="ch-tag late">Late night</span>';
+    var facts = [s.pr ? 'Presented by ' + s.pr : '', s.dr ? (s.dr === 'none' ? 'No dress code' : 'Dress code: ' + s.dr) : '']
+      .filter(Boolean).join(' · ');
     var cta = s.so
       ? '<span class="ch-cta soldout">Sold Out</span>'
       : '<a class="ch-cta" href="' + esc(s.u || '#') + '" target="_blank" rel="noopener">' + esc(s.c) + '</a>';
@@ -1853,6 +1951,7 @@ COMEDY_JS = """<script>
       '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.u) + '" data-title="' + esc(s.t) + '">Share</button>' +
       '</div></div><div class="ch-tags">' + tags + '</div>' +
       (s.al ? '<p class="ch-also">' + esc(s.al) + '</p>' : '') +
+      (facts ? '<p class="ch-facts">' + esc(facts) + '</p>' : '') +
       (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</article>'
     );
   }
@@ -1869,12 +1968,13 @@ COMEDY_JS = """<script>
         : b.hasAttribute('data-when') ? dateSel.value === b.getAttribute('data-when') : timeSel.value === b.getAttribute('data-time');
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    dayBtns.forEach(function (b) { b.setAttribute('aria-pressed', dateSel.value === b.getAttribute('data-day') ? 'true' : 'false'); });
   }
   quick.forEach(function (b) {
     b.addEventListener('click', function () {
       if (b.hasAttribute('data-free')) freeChk.checked = !freeChk.checked;
       else if (b.hasAttribute('data-when')) dateSel.value = b.getAttribute('data-when');
-      else timeSel.value = b.getAttribute('data-time');
+      else timeSel.value = b.hasAttribute('data-off') && timeSel.value === b.getAttribute('data-time') ? b.getAttribute('data-off') : b.getAttribute('data-time');
       onChange();
     });
   });
@@ -1907,8 +2007,10 @@ COMEDY_JS = """<script>
       if (tf === 'matinee' && s.h >= 17) return false;
       if (tf === 'early' && (s.h < 17 || s.h >= 20)) return false;
       if (tf === 'late' && s.h < 20) return false;
+      if (tf === 'after' && !s.ln) return false;
+      if (youngChk && youngChk.checked && !(s.ag < 21)) return false;
       if (near && !(distByVenue[s.v] != null && distByVenue[s.v] <= radius)) return false;
-      if (q && (s.t + ' ' + v.n + ' ' + (s.sl || '') + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
+      if (q && (s.t + ' ' + v.n + ' ' + (s.sl || '') + ' ' + (s.a || v.a || '') + ' ' + (s.pr || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
 
@@ -1954,12 +2056,31 @@ COMEDY_JS = """<script>
   venueSel.addEventListener('change', onChange);
   freeChk.addEventListener('change', onChange);
   availChk.addEventListener('change', onChange);
+  if (youngChk) youngChk.addEventListener('change', onChange);
+  // The dance page's map and month tabs. A night picked in the calendar filters the list and the map.
+  var viewBtns = [].slice.call(document.querySelectorAll('.ch-view-btn'));
+  var dayBtns = [].slice.call(document.querySelectorAll('.ch-mo-day[data-day]'));
+  viewBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      viewBtns.forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+      [].forEach.call(document.querySelectorAll('.ch-pane'), function (p) { p.hidden = p.getAttribute('data-pane') !== b.getAttribute('data-view'); });
+      if (map) map.invalidateSize();
+    });
+  });
+  dayBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var d = b.getAttribute('data-day');
+      dateSel.value = dateSel.value === d ? 'all' : d;
+      onChange();
+    });
+  });
   boroChks.forEach(function (c) { c.addEventListener('change', onChange); });
   styleChks.forEach(function (c) { c.addEventListener('change', onChange); });
   document.getElementById('ch-reset').addEventListener('click', function () {
     searchIn.value = ''; dateSel.value = 'all'; timeSel.value = 'all'; venueSel.value = 'all';
     if (schoolSel) schoolSel.value = 'all';
     freeChk.checked = false; availChk.checked = true;
+    if (youngChk) youngChk.checked = false;
     boroChks.forEach(function (c) { c.checked = true; });
     styleChks.forEach(function (c) { c.checked = true; });
     if (near) setNear(null); else onChange();
@@ -1978,7 +2099,7 @@ COMEDY_JS = """<script>
   function isDefault() {
     return !searchIn.value && dateSel.value === 'all' && timeSel.value === 'all' && venueSel.value === 'all' &&
       (!schoolSel || schoolSel.value === 'all') &&
-      !freeChk.checked && availChk.checked && boroChks.every(function (c) { return c.checked; }) &&
+      !freeChk.checked && availChk.checked && !(youngChk && youngChk.checked) && boroChks.every(function (c) { return c.checked; }) &&
       styleChks.every(function (c) { return c.checked; });
   }
   function ready(payload) {

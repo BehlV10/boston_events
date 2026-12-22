@@ -1243,7 +1243,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
           <li><a href="live-music-somerville/">Somerville Live Music</a></li>
           <li><a href="board-games/">Board Game Nights &amp; Trivia</a></li>
           <li><a href="kids-family/">Kids &amp; Family Events</a></li>
-          <li><a href="edm/">Boston EDM &amp; Electronic Shows</a></li>
+          <li><a href="edm/">Boston Dance Parties &amp; DJ Nights</a></li>
           <li><a href="college/">College Games, Concerts &amp; Talks</a></li>
           <li><a href="markets-festivals/">Markets, Fairs &amp; Festivals</a></li>
           <li><a href="goth/">Goth, Industrial &amp; Darkwave Nights</a></li>
@@ -1726,7 +1726,9 @@ def filter_events_for_hub(hub, events):
     if hub.get("style") == "edm":
         # Not cut to hub["limit"] here: the listing takes the first `limit` nights itself, and the
         # "Upcoming Big Shows" row keeps looking further out (comedy_hub PROFILES["edm"]["feat_days"]).
-        return [e for e in events if _is_edm_event(e)]
+        # Every kind of dance party, not only EDM (dance_parties.py).
+        from dance_parties import is_dance_party
+        return [e for e in events if is_dance_party(e)]
 
     if hub.get("niche_filter"):
         niche = hub["niche_filter"]
@@ -1894,8 +1896,8 @@ HUBS = {
     },
     # Dedicated Cyber Club / Rave guide for electronic shows and club nights
     "edm": {
-        "title": "Boston EDM Calendar, Electronic Shows & Club Nights",
-        "h1": "Boston EDM & Electronic Shows",
+        "title": "Boston Dance Parties, EDM & DJ Nights: Map and Calendar",
+        "h1": "Boston Dance Parties & DJ Nights",
         "city_filter": None,
         "cat_filter": None,
         "free_only": False,
@@ -1904,7 +1906,7 @@ HUBS = {
         "show_details": True,
         "limit": 600,
         "style": "edm",  # Dark Rave / Cyber Club aesthetic with subgenre & area filters
-        "subtitle": "Techno, house, bass, drum 'n' bass, synthwave, underground warehouse sets and major DJ headliners across Royale, Big Night Live, The Phoenix Landing, ManRay, The Grand, and beyond.",
+        "subtitle": "Every dance party in Greater Boston on one map and calendar: techno, house, bass, goth, Latin, disco and hip-hop nights at Royale, Big Night Live, The Phoenix Landing, ManRay, ZuZu, The Grand and beyond, with hours, ages, dress codes and late nights.",
         "og_badge": "BOSTON EDM & ELECTRONIC",
         "og_image": "og-boston-edm.jpg",
         "query": "#cat=Music+%26+nightlife&genre=electronic"
@@ -9332,6 +9334,15 @@ def _merge_duplicates(events, word_freq=None):
 
             if not match.get("image") and e.get("image"):
                 match["image"] = e["image"]
+
+            # The rest of what an event's page shows (event_details.py)
+            for _k in ("about", "page_image"):
+                if not match.get(_k) and e.get(_k):
+                    match[_k] = e[_k]
+            if not match.get("end") and not match.get("ends_at") and match.get("_time") == e.get("_time"):
+                _end = e.get("ends_at") or e.get("end")
+                if _end:
+                    match["ends_at"] = _end
 
             for _sk in ("onsale", "presale", "presale_count", "age", "music_tags", "promoter"):
                 if not match.get(_sk) and e.get(_sk):
