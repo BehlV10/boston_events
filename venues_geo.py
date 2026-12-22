@@ -975,7 +975,7 @@ VENUE_RULES = [
     ("democracy brewing", (42.3548, -71.0617, "Downtown Crossing", "35 Temple Pl, Boston", "Democracy Brewing")),
     ("288 green", (42.3649, -71.1026, "Central Square", "288 Green St, Cambridge", "Havana Club")),
     ("hatch shell", (42.3582, -71.0717, "Esplanade", "47 David G Mugar Way, Boston", "Hatch Memorial Shell")),
-    ("moves & vibes", (42.3813, -71.1068, "Somerville", "44 Park St, Somerville", "Moves & Vibes Dance")),
+    ("moves & vibes", (42.3691, -71.0829, "East Cambridge", "44 Fifth St, Cambridge", "Moves & Vibes Dance")),
     ("umass boston", (42.3134, -71.0354, "Dorchester", "100 William T Morrissey Blvd, Boston", "UMass Boston")),
     ("beacon hill", (42.3588, -71.0678, "Beacon Hill", "Beacon Hill, Boston", "Beacon Hill")),
     ("phoenix boston", (42.3238, -71.0719, "Roxbury", "54 Shirley St, Boston", "The Phoenix Boston")),
