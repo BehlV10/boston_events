@@ -403,6 +403,15 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write event pages: {e}")
 
+        # /picks/: tonight's and the weekend's picks, linking the event pages (picks.py)
+        picks_paths = []
+        try:
+            import picks
+            picks.write_page(base_dir, hub_events, site_url)
+            picks_paths = [f"{picks.SLUG}/"]
+        except Exception as e:  # noqa: BLE001 - the picks page is extra; never block the rest
+            print(f"Warning: failed to write the picks page: {e}")
+
         # A page per venue (/venues/) and per neighborhood (/neighborhoods/), as on the NYC site
         place_paths = []
         try:
@@ -427,7 +436,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:  # noqa: BLE001 - neighborhood pages are extra; never block the rest
             print(f"Warning: failed to write neighborhood pages: {e}")
 
-        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=list(event_paths) + place_paths)
+        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=list(event_paths) + place_paths + picks_paths)
 
         # Generate dynamic OpenGraph cards for programmatic landing pages
         generate_all_og_cards(base_dir, flat_events, HUBS)
