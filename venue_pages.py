@@ -520,7 +520,7 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None):
         head, css = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS + directory_pages.CSS
         body = f'<body class="comedy-hub dir-page ch-{directory}">'
 
-    ld = "\n".join(f'<script type="application/ld+json">{json.dumps(b, ensure_ascii=False)}</script>' for b in ld_blocks)
+    ld = "\n".join(f'<script type="application/ld+json">{json.dumps(b, ensure_ascii=False).replace("</", "<\\/")}</script>' for b in ld_blocks)
     return f"""<!doctype html>
 <html lang="en">
 <head>

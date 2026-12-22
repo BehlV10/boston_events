@@ -1,5 +1,5 @@
 """What the dance page (/edm/) lists and says about each night: DJ parties of every sound, with the
-age limit, dress code, hours and promoter where a source gives them.
+age limit, dress code, hours and promoter where a source gives them. dance_hub.py draws the page.
 
 Broader than template._is_edm_event, which it starts from: goth and industrial nights, Latin, konpa
 and Afro nights, disco, hip-hop and R&B parties count too. Partner-dance classes and socials without
@@ -7,24 +7,7 @@ a DJ night stay on /dance/, live bands on /music/.
 """
 import re
 from datetime import datetime, timedelta
-from html import escape
 
-SOUNDS = (
-    ("house", "House & techno", "🎛️"), ("bass", "Bass, dubstep & D&B", "🔊"), ("latin", "Latin, Afro & Caribbean", "🪇"),
-    ("hiphop", "Hip-hop & R&B", "🎤"), ("goth", "Goth, industrial & new wave", "🦇"), ("disco", "Disco & throwbacks", "🪩"),
-    ("pop", "Pop & hyperpop", "✨"), ("club", "Open format & DJ sets", "🎧"),
-)
-_SOUND_RES = tuple((k, re.compile(rx, re.I)) for k, rx in (
-    ("goth", r"\b(?:goth(?:ic)?|industrial|ebm|darkwave|coldwave|new wave|post[- ]?punk|dark electro|synthwave|fetish|vampire|xmortis|"
-             r"fantasy factory|crypt|chamber|darq|psychosomatic|elysium|heroes)\b"),
-    ("latin", r"\b(?:latin[ao]?|rumba|noche|fiesta|salsa|bachata|merengue|reggaet[oó]n|perreo|dembow|cumbia|konpa|kompa|kizomba|zouk|soca|dancehall|"
-              r"reggae|afro\s?beats?|amapiano|afro (?:house|latin|fusion|night)|caribbean|brazil(?:ian)?|baile funk|balkan|bhangra|bollywood|arab|habibi|desi|vybz)\b"),
-    ("bass", r"\b(?:drum\s*(?:&|and|n|'n'|’n’)\s*bass|dnb|d&b|dubstep|riddim|jungle|breakbeats?|breaks|bass(?: music| house| face)?|trap|uk garage|ukg|midtempo|wobbl\w+|hardstyle|footwork)\b"),
-    ("disco", r"\b(?:disco|boogie|funk|throwbacks?|[6-9]0['’]?s|(?:19|20)[0-9]0['’]?s|y2k|motown|soul|tea dance|classics|decades?)\b"),
-    ("house", r"\b(?:house(?! of | party| band)|techno|trance|minimal|rominimal|tech house|electro|rave|acid|edm|progressive|electronic)\b"),
-    ("hiphop", r"\b(?:hip[- ]?hop|r&b|r&amp;b|rnb|rap|trap soul)\b"),
-    ("pop", r"\b(?:pop|hyperpop|top 40|k-?pop|taylor|gaga|charli|brat|girly|emo night|shrek|broadway rave)\b"),
-))
 # Rooms that run DJ nights late whatever the feed calls them (Ticketmaster files ZuZu's under rock)
 _DJ_ROOMS = re.compile(r"(?i)\b(?:zuzu|corner/bakery|corner bar @ middle east|bsmnt|bijou|spy bar|the grand\b|scorpion (?:bar|boston)|m[eé]moire|venu nightclub|"
                        r"icon nightclub|mixx 360|descent|caveau|legacy boston|play boston|middlesex lounge|manray)\b")
@@ -83,23 +66,22 @@ def is_dance_party(e):
     return late and cat in _GOTH_CATS and bool(_GOTH_NIGHTS_RE.match(title) or _GOTH_RE.search(title)) and not _LIVE_BAND.search(title)
 
 
-def sound_of(e):
-    """One key of SOUNDS. The title and the source's own tags decide before the description does,
-    and the feeds' "electronic" (stamped on every club listing) never does."""
-    for text in (" ".join(e.get("music_tags") or []), e.get("name") or e.get("title") or "", (e.get("description") or "")[:300]):
-        for k, rx in _SOUND_RES:
-            if text and rx.search(text):
-                return k
-    return "club"
-
-
 # What each room says about every night there, from the room's own site (read Dec 21-22, 2026).
 # An event's own age or dress code wins over these.
 ROOMS = (
-    (re.compile(r"(?i)\bmanray\b"), {"age": 19}),
-    (re.compile(r"(?i)\bm[eé]moire\b"), {"age": 21, "dress": "resort elegant"}),
-    (re.compile(r"(?i)\bscorpion (?:bar|boston)\b"), {"age": 21, "dress": "no athletic wear, shorts, sandals or hats"}),
-    (re.compile(r"(?i)^the grand\b(?! (?:hotel|ballroom))"), {"age": 21, "dress": "no athletic wear, shorts or sandals"}),
+    (re.compile(r"(?i)\bmanray\b"), {
+        "name": "ManRay", "age": 19, "url": "https://manrayclub.com/", "rule": "19+ unless the night says otherwise. Creative attire is encouraged; Crypt asks for all black at least."}),
+    (re.compile(r"(?i)\bm[eé]moire\b"), {
+        "name": "Mémoire", "age": 21, "dress": "resort elegant", "url": "https://www.encorebostonharbor.com/dining-and-nightlife/bars-and-lounges/memoire",
+        "rule": "21+. Resort elegant attire."}),
+    (re.compile(r"(?i)\bscorpion (?:bar|boston)\b"), {
+        "name": "Scorpion Bar", "age": 21, "dress": "no athletic wear, shorts, sandals or hats", "url": "https://www.scorpionboston.com/faq",
+        "rule": "21+. No athletic wear, jerseys, shorts, sandals, tank tops, work boots or hats."}),
+    (re.compile(r"(?i)^the grand\b(?! (?:hotel|ballroom))"), {
+        "name": "The Grand", "age": 21, "dress": "no athletic wear, shorts or sandals", "url": "https://www.thegrandboston.com/faq",
+        "rule": "21+ unless the night says otherwise. No athletic wear, shorts, sandals, jerseys or tank tops for men."}),
+    (re.compile(r"(?i)\bbig night live\b"), {
+        "name": "Big Night Live", "dress": "none", "url": "https://www.bignightlive.com/faq", "rule": "No dress code. The age limit changes by night; tables are 21+."}),
 )
 _ALL_AGES = re.compile(r"(?i)\ball[- ]ages\b")
 _AGE = re.compile(r"(?i)\b(18|19|21)\s*(?:\+|plus\b|and (?:over|up|older)\b|& (?:over|up)\b)|\bages? (18|19|21)\b(?!\s*[-–])|\bmust be (18|19|21)\b")
@@ -110,6 +92,11 @@ _NO_DRESS = re.compile(r"(?i)\bno dress code\b")
 def room_facts(e):
     venue = (e.get("venue") or "").strip()
     return next((facts for rx, facts in ROOMS if rx.search(venue)), {})
+
+
+def room_rule(venue):
+    """Index into ROOMS for a venue name, or None."""
+    return next((i for i, (rx, _r) in enumerate(ROOMS) if rx.search((venue or "").strip())), None)
 
 
 def age_of(e):
@@ -163,24 +150,3 @@ def is_late(e):
         return False
     end = end_of(e)
     return t.hour >= 23 or t.hour < 4 or bool(end and end.date() > t.date() and (2, 0) < (end.hour, end.minute) and end.hour < 12)
-
-
-def month_html(days, today, weeks=5):
-    """The month at a glance: a calendar of `weeks` weeks from this one, each day a button that
-    filters the list and the map. days: {iso: [(title, venue), ...]} in listing order."""
-    start = today - timedelta(days=(today.weekday() + 1) % 7)
-    head = "".join(f'<span class="ch-mo-dow" aria-hidden="true">{d}</span>' for d in ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"))
-    cells = []
-    for i in range(weeks * 7):
-        d = start + timedelta(days=i)
-        nights = days.get(d.isoformat()) or []
-        num = f"{d:%b} {d.day}" if i == 0 or d.day == 1 else str(d.day)
-        if d < today or not nights:
-            cells.append(f'<span class="ch-mo-day off"><b>{num}</b></span>')
-            continue
-        n = len(nights)
-        label = f"{d:%A, %B} {d.day}: {n} {'party' if n == 1 else 'parties'}"
-        names = "".join(f'<span class="ch-mo-ev">{escape(t)}</span>' for t, _v in nights[:2])
-        cells.append(f'<button type="button" class="ch-mo-day{" we" if d.weekday() in (4, 5) else ""}" data-day="{d.isoformat()}" aria-pressed="false" '
-                     f'aria-label="{label}"><b>{num}</b><i>{n}</i>{names}</button>')
-    return f'<div class="ch-month" role="group" aria-label="Pick a night">{head}{"".join(cells)}</div>'
