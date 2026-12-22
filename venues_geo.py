@@ -190,6 +190,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "blues union": (42.3995, -71.1278, "Teele Square", "160 Holland St, Somerville", "Blues Union"),
 
     # Union Square & Somerville
+    "mixx 360 nightlife": (42.4433, -71.0293, "Malden", "665 Broadway, Malden, MA 02148", "MIXX 360 Nightlife"),
+    "mixx 360": (42.4433, -71.0293, "Malden", "665 Broadway, Malden, MA 02148", "MIXX 360 Nightlife"),
     "warehouse xi": (42.3807, -71.0957, "Union Square", "11 Sanborn Ct, Somerville", "Warehouse XI"),
     "the jungle": (42.3807, -71.0955, "Union Square", "6 Sanborn Ct, Somerville", "The Jungle Community Music Club"),
     "the jungle community music club": (42.3807, -71.0955, "Union Square", "6 Sanborn Ct, Somerville", "The Jungle Community Music Club"),

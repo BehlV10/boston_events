@@ -22,9 +22,11 @@ EXAMPLE_PROMPTS = (
     "Find family events near Jamaica Plain this weekend.",
 )
 FLYER_UPLOAD = True   # Boston's submission form can read a flyer image with Google's Gemini API
+SCHEDULE_LINKS = True   # Boston makes a short link for a shared My Schedule and stores it (schedule-worker/)
+SUBMISSION_LIMITS = False   # NYC's submission worker counts submissions per IP address for 48 hours
 # --- End of settings ---
 
-EFFECTIVE_DATE = "December 16, 2026"
+EFFECTIVE_DATE = "December 22, 2026"
 PAGES = ("privacy", "terms", "support")
 
 _CSS = """
@@ -62,6 +64,11 @@ def _privacy_main():
   Google's Gemini API to read the event details, and the details come back to your browser for you to check. We
   don't keep the image. To limit abuse we count uploads per IP address for 48 hours, and keep a log with a scrambled
   (hashed) form of the IP address for 30 days.</li>"""
+    schedule = """ The exception is sharing: if you make a share link for My Schedule, the events in it
+  and the name you type are stored with our host so the link works for the people you send it to. We delete them
+  a day after the last event.""" if SCHEDULE_LINKS else ""
+    limits = """ To stop spam we count submissions per IP address and delete the count
+  after 48 hours.""" if SUBMISSION_LIMITS else ""
     return f"""
   <h1>Privacy Policy</h1>
   <p class="updated">Effective {EFFECTIVE_DATE}</p>
@@ -71,32 +78,46 @@ def _privacy_main():
 
   <h2>What we collect</h2>
   <ul>
-  <li><strong>Nothing to browse.</strong> There are no accounts, ads, analytics or tracking scripts, and the
-  calendar doesn't set cookies.</li>
+  <li><strong>No accounts, ads or cookies on the calendar.</strong> We don't build a profile of you or follow you
+  to other sites.</li>
+  <li><strong>Visit counts.</strong> We count visits in two ways, and neither sets a cookie. Cloudflare Web
+  Analytics, a small script our host adds to the pages, reports page views, the page or site you came from,
+  country, browser, device type and how fast the page loaded. We also count visits from our host's standard server
+  logs (pages requested and device type). Those logs include IP addresses, which we use only to count visitors once
+  and don't copy or keep ourselves.</li>
+  <li><strong>Click counts.</strong> When you open an event's details or follow a link to its organizer or ticket
+  site, we add one to that day's total for the event, the page you were on and the site the link goes to. Only the
+  totals are kept: no cookies, no IDs, no IP addresses and nothing that links one click to another. Your IP address
+  is checked for a moment to block spam and isn't stored.</li>
   <li><strong>Settings on your device.</strong> Your theme, saved categories and venues, starred events
   (My Schedule) and any events you add are kept in your browser's local storage. They stay on your device and
-  aren't sent to us. Clearing the site's data in your browser removes them.</li>
+  aren't sent to us. Clearing the site's data in your browser removes them.{schedule}</li>
   <li><strong>The weekly email.</strong> If you sign up on our newsletter page, your email address and the
-  subscriptions you pick are stored by HubSpot, our email provider, and used only to send that email. Every email
-  has an unsubscribe link. HubSpot's form loads only on the sign-up page, or when you press the weekly email button on another page, and may set its own cookies there.</li>
+  subscriptions you pick are stored by HubSpot, our email provider, and used only for that email. HubSpot records
+  which emails you open and which links in them you click, so we can see what readers like. Every email has an
+  unsubscribe link. HubSpot's form loads only on the sign-up page, or when you press the weekly email button on another page, and may set its own cookies there.</li>
   <li><strong>Event and venue submissions.</strong> If you submit an event or suggest a venue, the details you
   type (title, venue, address, date, time, price, link, description) are published on the site. We don't ask for
-  your name or email address.{" Submissions go through a Cloudflare Worker and a GitHub Actions workflow that adds them to the calendar." if FLYER_UPLOAD else ""}</li>{flyer}
+  your name or email address.{limits}{" Submissions go through a Cloudflare Worker and a GitHub Actions workflow that adds them to the calendar." if FLYER_UPLOAD else ""}</li>{flyer}
   <li><strong>Upvotes.</strong> Upvote counts are stored as totals per event, not tied to you.</li>
   <li><strong>The AI-assistant connector.</strong> When you use {SITE_NAME} from an assistant such as Claude or
   ChatGPT, the assistant sends us the search you asked for: dates, an area or neighborhood, a category, price
   limits, keywords, and, only if you ask for events near you, an approximate location. We use it to answer that
-  request and don't store it or link it to you. The connector doesn't see your chats, your account or your files,
+  request and don't store it or link it to you. We do keep a daily count of how many times each connector tool
+  was used and for which city, with nothing else: no search words, locations, IP addresses or anything that
+  identifies you or your assistant. The connector doesn't see your chats, your account or your files,
   and its answers contain only public event listings.</li>
   </ul>
 
   <h2>Services that handle data for us</h2>
   <ul>
   <li><strong>Cloudflare</strong> hosts the site and the connector. Like any web host it processes your IP address
-  and browser details to deliver pages and block abuse, and our Cloudflare logs keep request details and error
-  messages for a few days for debugging. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.</li>
+  and browser details to deliver pages and block abuse. Its logs keep request details for up to about a month, and
+  it runs the Web Analytics script described above. See <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare's privacy policy</a>.</li>
   <li><strong>Map tiles and the map library</strong> load from OpenStreetMap's tile servers and unpkg.com when you
   open the map, so those services see your IP address.</li>
+  <li><strong>Event pictures</strong> often load straight from the venue's, organizer's or ticket site's servers, so
+  those servers see your IP address.</li>
   <li><strong>HubSpot</strong> stores newsletter sign-ups (see <a href="https://legal.hubspot.com/privacy-policy" rel="noopener">HubSpot's privacy policy</a>).</li>
   {"<li><strong>Google</strong> reads uploaded flyers through the Gemini API (see <a href=\"https://policies.google.com/privacy\" rel=\"noopener\">Google's privacy policy</a>).</li>" if FLYER_UPLOAD else ""}
   </ul>
@@ -107,7 +128,8 @@ def _privacy_main():
   <ul>
   <li>Newsletter addresses: until you unsubscribe or ask us to delete yours.</li>
   <li>Published submissions: while the event is listed; ask us and we'll remove one.</li>
-  <li>Server logs: a few days, under Cloudflare's log retention.</li>
+  <li>Server logs: up to about a month, under Cloudflare's log retention. Our own visit and click counts are daily totals
+  with nothing about you in them.</li>
   {"<li>Flyer abuse limits: 48 hours for upload counts and 30 days for the hashed log.</li>" if FLYER_UPLOAD else ""}
   </ul>
 
@@ -226,7 +248,7 @@ def _support_main():
 
 
 _TITLES = {
-    "privacy": ("Privacy Policy", "How {site} handles your information: no accounts, ads or tracking."),
+    "privacy": ("Privacy Policy", "How {site} handles your information: no accounts or ads, and only anonymous counts."),
     "terms": ("Terms of Use", "The terms for using {site}, its feeds and its AI-assistant connector."),
     "support": ("Help & Contact", "Contact {site}, fix a listing, and use the events connector in Claude or ChatGPT."),
 }

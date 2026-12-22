@@ -28,6 +28,15 @@ class PolicyPagesTest(unittest.TestCase):
         self.assertIn("HubSpot", html)
         self.assertEqual("Gemini" in html, P.FLYER_UPLOAD)
 
+    def test_privacy_says_visits_are_counted(self):
+        """Cloudflare Web Analytics runs on every page, so the policy can't claim there's no analytics."""
+        html = P.render_policy_page("privacy")
+        self.assertIn("Web Analytics", html)
+        self.assertIn("server logs", html.lower().replace("\n  ", " "))
+        self.assertNotIn("no accounts, ads, analytics", html)
+        self.assertIn("Click counts", html)
+        self.assertEqual("share link" in html, P.SCHEDULE_LINKS)
+
     def test_support_documents_the_connector(self):
         html = P.render_policy_page("support")
         self.assertIn('id="assistant"', html)
