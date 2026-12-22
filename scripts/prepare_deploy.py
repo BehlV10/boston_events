@@ -57,6 +57,7 @@ PRIVATE_FILES = [
     "market_images.json",
     "film_posters.json",
     "camps.json",
+    "mbta_stations.json",
     "affiliates.json",
     "after_3days.json",
     "before_3days.json",
