@@ -55,6 +55,7 @@ class TypoTwinTests(unittest.TestCase):
                self._meetup("Annual Xmas parrty", "b-group", "community", hour=20)]
         self.assertEqual(len(template._merge_duplicates(evs, {})), 2)
         self.assertFalse(template._typo_twins("Figure Drawing Round 3", "Figure Drawing Round 5"))
+        self.assertFalse(template._typo_twins("NYE 21+ Celebration at Roundhead", "NYE Celebration at Roundhead"))
         self.assertFalse(template._typo_twins("Men's Pickup Soccer Night", "Women's Pickup Soccer Night"))
         self.assertFalse(template._typo_twins("Jazz Jam", "Jazz Ham"))  # too short to call a typo
         self.assertTrue(template._typo_twins("Annual Xmas party", "Annua xmas party"))

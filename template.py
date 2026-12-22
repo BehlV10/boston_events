@@ -8527,15 +8527,15 @@ def _titles_equivalent(a, b):
 def _typo_twins(t1, t2):
     """Two spellings of one title that differ by a typo or two: one Meetup party cross-posted
     to several groups as "Annual Xmas party", "Annua xmas party" and "Annual xmas parrty".
-    Only for long titles, and never when numbers or men's/women's differ ("Round 3"/"Round 5")."""
+    Only for long titles, and never when numbers or men's/women's differ."""
     a, b = (_title_variants(t)[:1] for t in (t1, t2))
     if not a or not b:
         return False
     a, b = a[0], b[0]
     if a == b or min(len(a), len(b)) < 10 or abs(len(a) - len(b)) > 2:
         return False
-    if _numbers_conflict(t1, t2):
-        return False
+    if _title_numbers(t1) != _title_numbers(t2):
+        return False  # "Round 3"/"Round 5", or "NYE 21+ Celebration" next to the all-ages one
     side = lambda t: "w" if _WOMENS_RE.search(t or "") else ("m" if _MENS_RE.search(t or "") else None)
     if side(t1) != side(t2):
         return False
