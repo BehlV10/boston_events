@@ -725,7 +725,7 @@ def _says_free_entry(text):
 # there's no door charge or that booking a table costs nothing; you still pay for the food.
 _MEAL_RE = re.compile(
     r"\bbottomless\b|\bprix[- ]fixe\b|\bomakase\b|\ball[- ]you[- ]can[- ]eat\b|\bfeast of the (?:seven|7) fishes\b|"
-    r"\b(?:holiday|dinner|lunch|brunch) buffet\b|\bdinner show\b|\b(?:lunch|brunch|dinner) specials?\b", re.I)
+    r"\b(?:holiday|dinner|lunch|brunch) buffet\b|\bdinner show\b|\b(?:lunch|brunch|dinner) specials?\b|^\W*(?:the )?best b(?:irth)?['’]?day specials?\b", re.I)
 # These can also be the backdrop of a free event ("$1 Wings & Karaoke", "Jazz Brunch"), so an activity in the name wins.
 _FOOD_NAME_RE = re.compile(
     r"\b(?:lunch|brunch|dinner)\b|\btaco tuesdays?\b|\bwing wednesdays?\b|\b(?:half|1/2)[- ]?(?:off|priced?)\b|"
@@ -780,6 +780,7 @@ _PAY_ANYWAY_RE = re.compile(
     r"\$\s?\d+(?:\.\d\d)?\s*(?:for\s+(?:\d+|one|five)\s+(?:min|song)|if you (?:arrive|sign)|includes? \d|to (?:attend|enter|play|join|perform)|"
     r"at the door|cover\b|entry|admission|per person|pp\b|cash|prix fixe|(?:bottomless )?brunch|buy-?in)|"
     r"\$\s?\d+(?:\.\d\d)?\s*(?:&|and)\s*under!|\$\s?\d+(?:\.\d\d)?\s+(?:ayce|ramen|\w+day soccer|soccer)|"
+    r"\b(?:soccer|futsal|basketball|volleyball|pickleball|softball|kickball|dodgeball)\b[^.$\n]{0,12}[-–(]\s?\$\s?[1-9]\d?\b(?!\s*(?:prize|k\b))|"
     r"\$?\d+\s?[/-]\s?\$?\d+\s+(?:nlh?|no[- ]limit|pot[- ]limit|plo)\b|\b(?:hold'?em|omaha|poker)\b.*\b(?:game|rake)\b|"
     r"(?:cost|fee|price|cover|tickets?)\s*(?::|is|are)\s*\$\s?[1-9]|all you can eat[^.$]{0,30}\$\s?[1-9]|prix fixe|"
     r"\b(?:to attend,? )?(?:get|buy) (?:your )?tickets (?:to this event|at\b|here\b|on\b)|must use this link|and the cover charge|场地费|"
