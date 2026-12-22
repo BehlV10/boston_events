@@ -1,4 +1,5 @@
 """tally.js (what counts as a click) and the page tag scripts/prepare_deploy.py adds for it."""
+import hashlib
 import json
 import os
 import shutil
@@ -102,14 +103,17 @@ class PageTagTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "comedy"))
             pages = {"index.html": "<body><script>var x='</body>';</script></body></html>", "comedy/index.html": "<body>hi</body>",
-                     "deferred_days_1.html": "<section></section>", "robots.txt": "</body>"}
+                     "deferred_days_1.html": "<section></section>", "robots.txt": "</body>", "tally.js": "count()"}
             for name, text in pages.items():
                 with open(os.path.join(d, name), "w") as f:
                     f.write(text)
             self.assertEqual(prepare_deploy.add_tally(d), 2)
             self.assertEqual(prepare_deploy.add_tally(d), 0)
+            # The version is the script's own fingerprint, so browsers fetch a changed script instead of an old copy.
+            version = hashlib.sha256(b"count()").hexdigest()[:10]
             with open(os.path.join(d, "index.html")) as f:
-                self.assertEqual(f.read(), "<body><script>var x='</body>';</script><script defer src=\"/tally.js\"></script>\n</body></html>")
+                self.assertEqual(f.read(), "<body><script>var x='</body>';</script>"
+                                           f"<script defer src=\"/tally.js?v={version}\"></script>\n</body></html>")
             with open(os.path.join(d, "deferred_days_1.html")) as f:
                 self.assertEqual(f.read(), "<section></section>")
 
