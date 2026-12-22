@@ -26,11 +26,15 @@ class WhatCounts(unittest.TestCase):
 
     def test_not_a_night_out(self):
         for e in (night("ManRay Closed", "ManRay"), night("Dance Party (ages 2-5)", "Cary Memorial Library", 9),
-                  night("WHO GOT SPACE?!", "Boston Metro Area"), night("Christmas Party", "Home", 15), night("Annual Xmas party", "90 Sherman Street", 17),
+                  night("WHO GOT SPACE?!", "Boston Metro Area"), night("Christmas Party", "Home", 15), night("XXXMAS", "my crib"), night("Annual Xmas party", "90 Sherman Street", 17),
                   night("The Traitors Premiere Watch Party", "Game On!", 20), night("Rooftop Après", "Yotel", 17),
                   night("Sunday Reunion: All-You-Can-Eat BBQ Brunch & Live DJ", "Reunion BBQ", 11),
                   night("Bachata Level 1 Class", "Dance Studio", 20, cat="dance")):
             self.assertFalse(dp.is_dance_party(e), e["name"])
+
+    def test_royale_concerts_are_not_club_nights(self):
+        for name, hour, want in (("feeble little horse", 20, False), ("James Hype", 22, True), ("90s Day Party", 15, True), ("Black Tie Winter Gala", 19, True)):
+            self.assertEqual(dp.is_dance_party(night(name, "Royale", hour, cat="music", genre="electronic")), want, name)
 
     def test_sound(self):
         self.assertEqual(dp.sound_of(night("Friday", music_tags=["Techno", "House"])), "house")

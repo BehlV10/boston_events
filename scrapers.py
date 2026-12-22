@@ -8988,7 +8988,11 @@ def scrape_squarespace_events(url, ua):
     data = resp.json()
     root = url.split("?")[0].rsplit("/", 1)[0]
     events = []
-    for ev in data.get("upcoming", []) or []:
+    upcoming = data.get("upcoming") or []
+    if "upcoming" not in data and "past" not in data:  # a list layout (MIXX 360) has only `items`, old nights included
+        floor = (datetime.now(timezone.utc) - timedelta(hours=12)).timestamp() * 1000
+        upcoming = [ev for ev in data.get("items") or [] if isinstance(ev.get("startDate"), (int, float)) and ev["startDate"] > floor]
+    for ev in upcoming:
         ts = ev.get("startDate")
         iso = None
         if isinstance(ts, (int, float)):
@@ -8999,7 +9003,7 @@ def scrape_squarespace_events(url, ua):
         full = ev.get("fullUrl") or ""
         href = urljoin(url, full) if full else url
         ev_dict = {
-            "name": ev.get("title"),
+            "name": html.unescape(ev.get("title") or "").strip(),
             "date": iso,
             "end": _event_end(ev.get("endDate"), datetime.fromisoformat(iso)) if iso else None,
             "url": href,

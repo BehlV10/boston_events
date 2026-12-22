@@ -9614,6 +9614,9 @@ def fold_leads(events):
         # Two unlisted rooms on one night can be two parties, so there the titles must share a word
         near = [e for e in night if gap(e) <= 1.5 and (
             secret(e) and bool(words(lead) & words(e)) if secret(lead) else same_room(lead, e))]
+        if not near:   # the same page, or the same night under a mistyped time ("11am" for a 9 PM party)
+            near = [e for e in night if gap(e) <= 14 and (
+                (e.get("url") or "").split("?")[0] == lead.get("url") or len(words(lead) & words(e)) >= 2 and same_room(lead, e))]
         if not near:
             continue
         gone.add(id(lead))
