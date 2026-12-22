@@ -8417,7 +8417,16 @@ GENERIC_HEADS = {
 
 # Words that only say which holiday it is. "New Year's Eve" at two bars is two parties.
 _OCCASION_WORDS = {"new", "year", "years", "s", "eve", "nye", "2026", "2027", "christmas", "xmas", "holiday", "day", "party", "bash", "ball",
-                   "celebration", "night", "boston", "the", "a", "at", "and", "of", "in", "on", "with", "annual", "karaoke", "trivia", "dinner"}
+                   "celebration", "night", "boston", "the", "a", "at", "and", "of", "in", "on", "with", "annual", "karaoke", "trivia", "dinner",
+                   "presents", "present"}
+# ... and words that two neighboring bars' parties, or the bars themselves, share without being one place.
+_PARTY_PLACE_WORDS = _OCCASION_WORDS | {
+    "cambridge", "somerville", "seaport", "fenway", "back", "bay", "ma",
+    "city", "square", "downtown", "east", "west", "st", "ave", "street", "hotel", "rooftop", "roof", "lounge", "bar",
+    "restaurant", "club", "hall", "tavern", "yacht", "cruise", "luxury", "fireworks", "family", "friendly", "gala", "dj",
+    "open", "live", "by", "presented", "balldrop", "com", "singles", "largest", "biggest", "toast", "champagne", "ring", "free",
+    "show", "dance", "pre", "after", "hour", "to", "for", "from", "dec", "december", "26", "27", "31", "1", "tba", "secret", "location",
+    "venue", "warehouse"}
 
 
 def _is_generic_head(head):
@@ -8617,6 +8626,13 @@ _VENUE_GENERIC_WORDS = {
     # "Babson Athletics")
     "forum", "pool", "court", "athletic", "athletics", "recreation", "sports", "track", "complex",
 }
+# Words that name a place only when nothing else does: the "Envoy Hotel" is not the "Newbury Hotel", and "Goofs
+# Comedy Club" is not "The Comedy Studio".
+_WEAK_VENUE_WORDS = {"hotel", "rooftop", "yard", "high", "city", "comedy"}
+
+
+def _drop_weak(words):
+    return words - _WEAK_VENUE_WORDS or words
 
 _MENS_RE = re.compile(r"\bm[ae]n'?s?\b", re.I)
 _WOMENS_RE = re.compile(r"\bwom[ae]n'?s?\b", re.I)
@@ -8683,9 +8699,11 @@ def _same_physical_venue(e1, e2):
     distinctive word ("Sinclair", "Royale") — not just "Public Library" or "Music Hall"."""
     if _unknown_venue_could_match(e1, e2):
         return True
-    w = lambda v: {re.sub(r"s$", "", x) for x in re.findall(r"\w+", (v or "").lower()) if len(x) >= 2} - _VENUE_GENERIC_WORDS
+    w = lambda v: _drop_weak({re.sub(r"s$", "", x) for x in re.findall(r"\w+", (v or "").lower()) if len(x) >= 2} - _VENUE_GENERIC_WORDS)
     if w(e1.get("venue")) & w(e2.get("venue")):
         return True
+    if _only_occasion_shared(e1, e2):
+        return False  # next-door bars, each with a New Year's Eve party
     g1, g2 = resolve_event_geo(e1), resolve_event_geo(e2)
     if g1 and g2:
         return abs(g1["lat"] - g2["lat"]) < 0.0015 and abs(g1["lng"] - g2["lng"]) < 0.0015
@@ -8702,6 +8720,33 @@ def _titles_equivalent(a, b):
             if len(short) >= 6 and long_.startswith(short):
                 return True
     return False
+
+
+def _typo_twins(t1, t2):
+    """Two spellings of one title that differ by a typo or two: one Meetup party cross-posted
+    to several groups as "Annual Xmas party", "Annua xmas party" and "Annual xmas parrty".
+    Only for long titles, and never when numbers or men's/women's differ."""
+    a, b = (_title_variants(t)[:1] for t in (t1, t2))
+    if not a or not b:
+        return False
+    a, b = a[0], b[0]
+    if a == b or min(len(a), len(b)) < 10 or abs(len(a) - len(b)) > 2:
+        return False
+    if _title_numbers(t1) != _title_numbers(t2):
+        return False  # "Round 3"/"Round 5", or "NYE 21+ Celebration" next to the all-ages one
+    side = lambda t: "w" if _WOMENS_RE.search(t or "") else ("m" if _MENS_RE.search(t or "") else None)
+    if side(t1) != side(t2):
+        return False
+    # Edit distance, stopping once it passes 2
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        if min(cur) > 2:
+            return False
+        prev = cur
+    return prev[-1] <= 2
 
 
 _RSVP_HOSTS = ("lu.ma", "luma.com", "eventbrite.", "meetup.com", "partiful.com", "heylo.com",
@@ -8840,7 +8885,37 @@ def _numbers_conflict(t1, t2):
 
 
 def _venue_words(v):
-    return {re.sub(r"s$", "", x) for x in re.findall(r"[a-z0-9]+", _fold(v)) if len(x) >= 2} - _VENUE_GENERIC_WORDS
+    return _drop_weak({re.sub(r"s$", "", x) for x in re.findall(r"[a-z0-9]+", _fold(v)) if len(x) >= 2} - _VENUE_GENERIC_WORDS)
+
+
+def _occasion_words_in(e):
+    """A title's words with the holiday spelled one way ("NYE27", "New Years Eve") and the source's own name left out."""
+    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(e.get("name")).replace("'", "").replace("\u2019", "")))
+    if "nye" in words or "years" in words:
+        words |= {"new", "year", "eve"}
+    return words - (set(re.findall(r"[a-z]{3,}", _fold(e.get("_source_venue")))) - _PARTY_PLACE_WORDS)
+
+
+def _only_occasion_shared(e1, e2):
+    """Titles at two differently named venues that share only the occasion: "Le Bain NYE '27" and "Common Ground
+    NYE 27 NYC" are two parties, however close the two bars are. So are two plain "New Years Eve Party"s, unless
+    both are at one spot (a bar's name and its street address)."""
+    if e1.get("_venue_unknown") or e2.get("_venue_unknown"):
+        return False
+    vw1, vw2 = (_venue_words(e.get("venue")) - _PARTY_PLACE_WORDS for e in (e1, e2))
+    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
+    vw1, vw2 = (vw or {re.sub(r"[^a-z0-9]", "", _fold(e.get("venue")))} if set(re.findall(r"[a-z0-9]+", _fold(e.get("venue")))) - _PARTY_PLACE_WORDS else vw
+                for vw, e in ((vw1, e1), (vw2, e2)))
+    if not vw1 or not vw2 or vw1 & vw2:
+        return False
+    w1, w2 = _occasion_words_in(e1), _occasion_words_in(e2)
+    shared = w1 & w2
+    if not shared & _OCCASION_WORDS or not shared <= _PARTY_PLACE_WORDS:
+        return False
+    if _title_key(e1.get("name")) == _title_key(e2.get("name")):
+        g1, g2 = resolve_event_geo(e1), resolve_event_geo(e2)
+        return bool(g1 and g2) and (abs(g1["lat"] - g2["lat"]) > 0.0015 or abs(g1["lng"] - g2["lng"]) > 0.0015)
+    return True
 
 
 def title_word_freq(events):
@@ -9135,7 +9210,7 @@ def _merge_duplicates(events, word_freq=None):
         return False
 
     def _is_different_show(e1, e2):
-        if _gender_conflict(e1, e2):
+        if _gender_conflict(e1, e2) or _only_occasion_shared(e1, e2):
             return True
         # /film/ showtime rows (one film at one cinema on one day) only match the same film at the
         # same cinema. Chain rows carry no coordinates (so _far_apart can't separate cinemas), and
@@ -9242,6 +9317,7 @@ def _merge_duplicates(events, word_freq=None):
         # len >= 2: the "s" of "Dani's" / "Lou's" is not a shared venue word
         w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v1_low) if len(w) >= 2} - generic_vwords
         w2 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v2_low) if len(w) >= 2} - generic_vwords
+        w1, w2 = _drop_weak(w1), _drop_weak(w2)
         if w1 and w2 and (w1 & w2):
             return True
         if e1 and e2:
@@ -9372,7 +9448,10 @@ def _merge_duplicates(events, word_freq=None):
                 keys_c = _title_variants(cand.get("name") or "")
                 if _numbers_conflict(raw_name, cand.get("name")):
                     continue  # "Ages 27-37" vs "Ages 36-48", "Round 3" vs "Round 5"
-                if _separate_listings(e, cand) and not (
+                # Same minute, same venue, titles a typo apart: one listing cross-posted (Meetup)
+                typo_twin = e.get("_time") is not None and e.get("_time") == cand.get("_time") and \
+                    _typo_twins(raw_name, cand.get("name"))
+                if _separate_listings(e, cand) and not typo_twin and not (
                         (e.get("_time") == cand.get("_time") and keys_e[:1] == keys_c[:1])
                         or (_source_priority(e.get("_source_venue")) < 10 and _titles_equivalent(keys_e, keys_c))):
                     # Same source, two pages: separate events, except the same title at the same minute
@@ -9382,7 +9461,7 @@ def _merge_duplicates(events, word_freq=None):
                 t_e, t_c = e.get("_time"), cand.get("_time")
                 if not t_e or not t_c or abs((t_e - t_c).total_seconds()) > 90 * 60:
                     continue
-                if _titles_equivalent(keys_e, keys_c):
+                if typo_twin or _titles_equivalent(keys_e, keys_c):
                     match = cand
                     break
 
