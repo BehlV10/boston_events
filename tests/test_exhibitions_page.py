@@ -525,5 +525,64 @@ class VenueFileTests(unittest.TestCase):
             self.assertTrue(s.get("end"), s["title"])
 
 
+class MultiCityGalleries(unittest.TestCase):
+    """Galleries with branches in several cities: only the shows in this one are kept."""
+    T = date(2026, 12, 21)
+
+    def read(self, pages, **venue):
+        venue = {"name": "Gallery", "page": "https://g.test/exhibitions", "address": "1 Main St, New York, NY 10013", **venue}
+        return ex.scrape_venue(venue, self.T, fetch=pages.__getitem__)
+
+    def test_place_line_beside_the_dates_and_artist_above_the_title(self):
+        html = "".join(f"<div><p>{a}</p><p>{t}</p><p>{d}</p><p>{p}</p></div>" for a, t, d, p in (
+            ("Max Ernst", "Deep Time", "12 December 2026 – 27 March 2027", "St. Moritz"),
+            ("Mike Kelley", "Jerry Meandering", "12 November 2026 – 16 January 2027", "New York, 18th Street")))
+        got = self.read({"https://g.test/exhibitions": html}, mode="text", artist_line=True, only="New York, 18th Street")
+        self.assertEqual([(s["title"], s["end"]) for s in got], [("Mike Kelley: Jerry Meandering", "2027-01-16")])
+        self.assertNotIn("near", got[0])
+
+    def test_only_can_match_the_link(self):
+        card = '<li><a href="/exhibitions/{0}"><h3>{1}</h3><p>7 Jan - 27 Feb 2027 lives in New York</p></a></li>'
+        html = card.format("ann-lee-new-york/", "Ann Lee") + card.format("bo-ray-berlin/", "Bo Ray")
+        got = self.read({"https://g.test/exhibitions": html}, only="-new-york/?$")
+        self.assertEqual([s["title"] for s in got], ["Ann Lee"])
+
+    def test_inertia_page_data(self):
+        def show(i, city, name, own):
+            return {"id": i, "title": name, "original_title": own, "slug": f"s{i}", "city": city, "venue": city,
+                    "start_date": "2027-01-15T00:00:00Z", "end_date": "2027-02-20T00:00:00Z", "image": "https://g.test/a.jpg"}
+        data = {"props": {"currentExhibitions": [show(1, "New York", "Thilo HEINZMANN", "A good ear"),
+                                                 show(2, "Paris", "Panorama", "Panorama")]}}
+        html = f"<div id='app' data-page='{json.dumps(data)}'></div>"
+        got = self.read({"https://g.test/exhibitions": html}, mode="inertia", only="New York")
+        self.assertEqual([(s["title"], s["url"], s["start"], s["end"]) for s in got],
+                         [("Thilo Heinzmann: A good ear", "https://g.test/en/exhibitions/s1/1", "2027-01-15", "2027-02-20")])
+
+    def test_folder_studio_data(self):
+        def show(end, where):
+            return {"template": "exhibition", "title": "I See You", "openingdate": "2026-11-14", "closingdate": end,
+                    "location": where, "files": {"a.jpg": {"type": "image", "url": "/content/a.jpg"}}}
+        raw = json.dumps({"/ny": {"template": "list"}, "/ny/now": show("2027-01-30", "18 Wooster Street, New York"),
+                          "/ny/old": show("2026-10-31", "18 Wooster Street, New York")})
+        got = self.read({"https://g.test/data": raw}, mode="folder", data="https://g.test/data", only="New York")
+        self.assertEqual([(s["url"], s["image"]) for s in got], [("https://g.test/ny/now", "https://g.test/content/a.jpg")])
+
+    def test_day_first_dates_and_recase(self):
+        html = '<li><a href="/exhibitions/317/"><h3>the other</h3><p>5.11.2026 - 9.1.2027</p></a></li>'
+        got = self.read({"https://g.test/exhibitions": html}, day_first=True, recase=True)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got], [("The Other", "2026-11-05", "2027-01-09")])
+        self.assertEqual(ex._day_first("10.9 - 24.10.2026"), "9/10/2026 - 10/24/2026")
+
+    def test_a_far_end_stop_is_left_off_a_walk(self):
+        stop = lambda lat: {"ll": (lat, -74.0), "area": "Manhattan", "address": "1 White St, New York"}
+        near = [stop(40.7180), stop(40.7185), stop(40.7190)]
+        self.assertEqual(ex._trim_ends([stop(40.7300), *near], {}, 3), near)
+        self.assertEqual(ex._trim_ends(near, {}, 3), near)
+
+    def test_main_streets(self):
+        stops = [{"address": a} for a in ("39 Walker St, New York", "47 Walker St, New York", "5-10 White St, New York")]
+        self.assertEqual(ex._main_streets(stops), "Walker St & White St")
+
+
 if __name__ == "__main__":
     unittest.main()
