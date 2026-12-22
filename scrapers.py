@@ -18212,6 +18212,7 @@ def is_kid_family_event(name, venue=None):
 
 
 _WEAK_CLUBBING_KEYWORDS = {"party", "parties", "bash"}
+_MUSIC_GAME_RE = re.compile(r"\bmusic(?:al)?\s+(?:bingo|trivia)\b", re.I)
 _EXTRA_MUSIC_VENUES = ("shalin liu", "performance center", "jordan hall", "symphony hall", "scullers", "regattabar")
 _CINEMA_VENUES = (
     "coolidge corner theatre", "brattle theatre", "brattle theater",
@@ -18228,6 +18229,11 @@ def infer_category(name, venue, default=None):
     text = f"{name or ''} {venue or ''}".lower()
     name_text = (name or "").lower()
     is_cinema_venue = any(cv in (venue or "").lower() for cv in _CINEMA_VENUES)
+    # "Musical Bingo" / "Music Trivia" at a brewery is a game night, not a stage musical or a concert
+    if _MUSIC_GAME_RE.search(name_text):
+        return "gaming"
+    # A library's "Wiggle Party" or "Holiday Party" is a kids' or community event, not nightlife
+    at_library = "library" in (venue or "").lower()
 
     def _match(k, t):
         if k in _NAME_ONLY_KEYWORDS:
@@ -18256,6 +18262,8 @@ def infer_category(name, venue, default=None):
                 if cat == "clubbing" and k in _WEAK_CLUBBING_KEYWORDS:
                     if any(_match(k2, text) for k2 in kws if k2 not in _WEAK_CLUBBING_KEYWORDS):
                         return cat
+                    if at_library:
+                        break
                     weak_hit = cat
                     break
                 return cat
@@ -18593,6 +18601,7 @@ MUSIC_VENUE_DEFAULTS = {
     "royale": "electronic",
     "redbones": "rock_indie",
     "lizard lounge": "rock_indie",
+    "jazz urbane": "jazz_blues",
 }
 
 MUSIC_GENRE_RULES = [
@@ -18656,7 +18665,10 @@ def infer_music_genre(name, venue=None, description=None, native_genre=None, cat
         if v_prefix in v_str:
             return g
 
-    return "rock_indie"
+    # Nothing says which genre: no genre pill (the card shows "music"; the music hub files it
+    # under "Other Live Music"). Guessing "Rock & Indie" put Disney On Ice, Boyz II Men, violin
+    # recitals and a jazz club's quartets under Rock & Indie (Dec 2026).
+    return None
 
 
 _cache = {"data": None, "ts": 0.0}
