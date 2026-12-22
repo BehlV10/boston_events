@@ -24,9 +24,9 @@ vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), {
 });
 for (const s of steps) {
   if (s.open) { on['ev-open']({ detail: s.open }); continue; }
-  const around = s.in || {}, a = { hostname: new URL(s.href).hostname, textContent: s.text || '', closest(sel) {
+  const around = s.in || {}, el = k => ({ getAttribute: () => around[k], querySelector: q => around[k] !== null && q.includes('title') === !(s.bold && k === 'li') ? { textContent: around[k] } : null }), a = { hostname: new URL(s.href).hostname, textContent: s.text || '', closest(sel) {
     if (sel === 'a[href^="http"]') return a;
-    for (const one of sel.split(', ')) if (one in around) return { getAttribute: () => around[one], querySelector: () => ({ textContent: around[one] }) };
+    for (const one of sel.split(', ')) if (one in around) return el(one);
     return null;
   } };
   on[s.type || 'click']({ type: s.type || 'click', button: s.button || 0, defaultPrevented: !!s.handled, target: a });
@@ -74,10 +74,18 @@ class TallyScriptTest(unittest.TestCase):
                          [("link", "trivia-night-pub-0a1b2c", "event-page", "pub.example")])
         self.assertEqual(self.run_steps("/neighborhoods/astoria/index.html",
                                         {"href": "https://a.example/", "text": "Show", "in": {"[data-e]": "show-hall-ffffff"}, "type": "auxclick", "button": 1},
-                                        {"href": "https://b.example/", "text": "Open Mic!", "in": {"li, article, tr": "Row"}},
-                                        {"href": "https://c.example/", "text": "Get tickets →", "in": {"article": "Night Market"}}),
+                                        {"href": "https://b.example/", "text": "Open Mic!", "in": {"li": "Row"}, "bold": True},
+                                        {"href": "https://d.example/", "text": "Tue, Dec 22 · 7:00 PM →", "in": {"li": "Late Show"}, "bold": True},
+                                        {"href": "https://c.example/", "text": "Thu, Dec 24 $35+", "in": {"article": "Night Market"}}),
                          [("link", "show-hall-ffffff", "neighborhoods/astoria", "a.example"), ("link", "open-mic", "neighborhoods/astoria", "b.example"),
+                          ("link", "late-show", "neighborhoods/astoria", "d.example"),
                           ("link", "night-market", "neighborhoods/astoria", "c.example")])
+
+    def test_showtimes_count_for_the_film(self):
+        self.assertEqual(self.run_steps("/film/", {"href": "https://drafthouse.com/x", "text": "9:15am", "in": {"li": None, "article": "Avengers Doomsday"}},
+                                        {"href": "https://drafthouse.com/x", "text": "7pm", "in": {"li": None, "article": "Elf"}}),
+                         [("link", "avengers-doomsday", "film", "drafthouse.com"), ("link", "elf", "film", "drafthouse.com")])
+        self.assertEqual(self.run_steps("/newsletter/", {"href": "https://share.hsforms.com/x", "text": "Sign up here"}), [])
 
     def test_what_does_not_count(self):
         self.assertEqual(self.run_steps(

@@ -80,8 +80,9 @@ def _privacy_main():
   <ul>
   <li><strong>No accounts, ads or cookies on the calendar.</strong> We don't build a profile of you or follow you
   to other sites.</li>
-  <li><strong>Visit counts.</strong> We count visits in two ways, and neither sets a cookie. Cloudflare Web
-  Analytics, a small script our host adds to the pages, reports page views, the page or site you came from,
+  <li><strong>Visit counts.</strong> We count visits in three ways, and none of them sets a cookie. Each page
+  load adds one to a daily total of page views, with the kind of site you came from (such as Reddit or Google) and
+  whether you're on a phone or a computer. Cloudflare Web Analytics, a small script our host adds to the pages, reports page views, the page or site you came from,
   country, browser, device type and how fast the page loaded. We also count visits from our host's standard server
   logs (pages requested and device type). Those logs include IP addresses, which we use only to count visitors once
   and don't copy or keep ourselves.</li>
