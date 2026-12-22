@@ -2510,6 +2510,37 @@ class TestBostonEvents(unittest.TestCase):
             self.assertAlmostEqual(geo["lng"], -71.0982, places=3)
             self.assertEqual(geo["neighborhood"], "Union Square")
 
+    @saved_pages(clock="saved")
+    def test_bostonfac_prices_come_from_the_site(self):
+        """Weekly sessions show the site's own price; a price the site doesn't give stays blank."""
+        from scrapers import scrape_bostonfac
+        prices = {ev["name"]: ev["price"] for ev in scrape_bostonfac("https://www.bostonfac.com/figuresessions", UA_CHROME)}
+        self.assertEqual(prices["Monday Short Pose"], "$30")
+        self.assertEqual(prices["Pass the Pose"], "$15")  # "FREE for members!", $15 for everyone else
+        self.assertEqual(prices["Portrait Party (Members Only!)"], "Free")
+        self.assertIsNone(prices["Stitch 'n B*tch"])  # "FREE for members!", no price for everyone else
+        self.assertIsNone(prices["Oil Painting Portraiture Bootcamp (3-Week Class)"])
+
+    @saved_pages(clock="saved")
+    def test_bostonfac_price_failure_is_reported_and_never_guessed(self):
+        """When the price list can't be read, say so and leave prices blank."""
+        import contextlib
+        import io
+        import scrapers
+        real_get = scrapers._SESSION.get
+
+        def get(url, **kwargs):
+            if "ClassView" in url:
+                raise ValueError("price list is down")
+            return real_get(url, **kwargs)
+
+        out = io.StringIO()
+        with unittest.mock.patch.object(scrapers._SESSION, "get", get), contextlib.redirect_stdout(out):
+            events = scrapers.scrape_bostonfac("https://www.bostonfac.com/figuresessions", UA_CHROME)
+        self.assertIn("price list is down", out.getvalue())
+        self.assertGreater(len(events), 0)
+        self.assertEqual({ev["price"] for ev in events}, {None, "Free"})
+
     def test_sports_museum_tour_deduplication(self):
         """Verify multiple hourly tour departures of The Sports Museum Tour collapse into a single event."""
         from template import _merge_duplicates
