@@ -65,6 +65,7 @@ from college import (
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
 import hub_theme
+import seo
 from newsletter import newsletter_signup_html
 
 
@@ -1086,21 +1087,6 @@ def build_json_ld(events, site_url=None):
             }
 
         url = e.get("url") or e.get("link") or f"{site_url}/"
-        price = e.get("price")
-        is_free_val = _is_event_free(e)
-        offers_obj = {
-            "@type": "Offer",
-            "url": url,
-            "availability": "https://schema.org/InStock",
-            "priceCurrency": "USD"
-        }
-        if is_free_val:
-            offers_obj["price"] = "0"
-        elif price:
-            m_price = re.search(r"\$?(\d+(\.\d{2})?)", str(price))
-            if m_price:
-                offers_obj["price"] = m_price.group(1)
-
         ev_img = e.get("img") or e.get("image") or f"{site_url}/og-image.jpg"
         ev_schema = {
             "@type": "Event",
@@ -1112,7 +1098,7 @@ def build_json_ld(events, site_url=None):
             "image": [ev_img],
             "description": e.get("description") or f"{title} at {venue_name}" + (f" in {locality}, MA" if locality else ", MA"),
             "url": url,
-            "offers": offers_obj,
+            "offers": seo.event_offer(e, url),
             "performer": {
                 "@type": "PerformingGroup",
                 "name": title
@@ -6678,20 +6664,6 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             }
 
         ev_img = e.get("img") or e.get("image") or f"{site_url}/og-image.jpg"
-        price_val = e.get("price")
-        offers_obj = {
-            "@type": "Offer",
-            "url": url,
-            "availability": "https://schema.org/InStock",
-            "priceCurrency": "USD"
-        }
-        if _is_event_free(e):
-            offers_obj["price"] = "0"
-        elif price_val:
-            m_price = re.search(r"\$?(\d+(\.\d{2})?)", str(price_val))
-            if m_price:
-                offers_obj["price"] = m_price.group(1)
-
         hub_ev = {
             "@type": "ListItem",
             "position": idx + 1,
@@ -6705,7 +6677,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                 "image": [ev_img],
                 "description": e.get("description") or f"{title} at {venue_name}" + (f" in {locality}, MA" if locality else ", MA"),
                 "url": url,
-                "offers": offers_obj,
+                "offers": seo.event_offer(e, url),
                 "performer": {
                     "@type": "PerformingGroup",
                     "name": title

@@ -37,6 +37,7 @@ from html import escape
 from urllib.parse import quote, quote_plus, urlparse
 
 import hub_theme
+import seo
 import sitemaps
 from newsletter import newsletter_signup_html
 from scrapers import EASTERN
@@ -414,7 +415,7 @@ def _street(e):
 
 
 def _ld_events(page, site_url, path):
-    from template import _is_event_free, _ld_dates
+    from template import _ld_dates
 
     items = []
     for e in page["events"]:
@@ -423,17 +424,10 @@ def _ld_events(page, site_url, path):
             continue
         place, _loc, _street = _place(e)
         src = e.get("url") or e.get("link")
-        offer = {"@type": "Offer", "url": src, "availability": "https://schema.org/InStock", "priceCurrency": "USD"}
-        if _is_event_free(e):
-            offer["price"] = "0"
-        else:
-            m = re.search(r"\$\s?(\d+(?:\.\d{1,2})?)", str(e.get("price") or ""))
-            if m:
-                offer["price"] = m.group(1)
         item = {"@context": "https://schema.org", "@type": "Event", "name": _title(e), "startDate": start,
                 "eventStatus": "https://schema.org/EventScheduled",
                 "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-                "location": place, "url": f"{site_url}/{path}", "offers": offer,
+                "location": place, "url": f"{site_url}/{path}", "offers": seo.event_offer(e, src),
                 "image": [_image(e) or f"{site_url}/og-image.jpg"],
                 "organizer": {"@type": "Organization", "name": e.get("_source_venue") or _venue(e), "url": src}}
         end = end or (_end_time(e) and _end_time(e).isoformat(timespec="seconds"))
