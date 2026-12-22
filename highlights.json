@@ -13805,5 +13805,16 @@
     "start_date": "2027-01-07",
     "expires": "2027-01-07",
     "from_post": true
+  },
+  {
+    "id": "2026-12-27-11th-annual-sowa-christmas-market-final",
+    "match": {
+      "name_contains": "11th annual sowa christmas market"
+    },
+    "badge": "Editor's Pick",
+    "note": "The final day of the South End's indoor holiday market featuring regional artisans, specialty food vendors, and seasonal drinks.",
+    "start_date": "2026-12-27",
+    "expires": "2026-12-27",
+    "from_post": true
   }
 ]
