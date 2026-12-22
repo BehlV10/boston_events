@@ -1017,6 +1017,31 @@ def build_json_ld(events, site_url=None):
     return "\n".join(scripts)
 
 
+# Source names are our own config labels; the venue filter and the directory show them to visitors.
+_SOURCE_LABELS = {
+    "Cinema showtimes (SerpApi)": "Cinema showtimes",
+    "Boston Shows (shows we were missing)": "Boston Shows (more shows)",
+    "Boston Shows (venues we can't read)": "Boston Shows (more venues)",
+    "Macaroni KID (local parent calendars)": "Macaroni KID",
+}
+_SLUG_SMALL_WORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "or", "over", "the", "to", "with"}
+
+
+def source_label(name):
+    """A source's name as visitors should read it: "Meetup group: boston-walking" -> "Boston Walking
+    (Meetup)", "Bill's Bar (own calendar)" -> "Bill's Bar". Display only: filters keep the raw name."""
+    name = name or ""
+    if name in _SOURCE_LABELS:
+        return _SOURCE_LABELS[name]
+    m = re.match(r"Meetup group:\s*(\S+)$", name)
+    if m:
+        words = m.group(1).replace("-s-", "'s-").replace("_", "-").split("-")
+        words = [w if (i and w in _SLUG_SMALL_WORDS) else w[:1].upper() + w[1:] for i, w in enumerate(words) if w]
+        return f"{' '.join(words)} (Meetup)"
+    name = name.replace(" (Eventbrite) (via Eventbrite)", " (via Eventbrite)")
+    return re.sub(r"\s*\(own calendar\)$", "", name)
+
+
 def build_seo_directory_html(all_events_flat, all_venue_names):
     venue_counts = defaultdict(int)
     for e in all_events_flat:
@@ -1032,7 +1057,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
         if cnt == 0 and len(venue_lis) >= 80:
             continue
         cnt_str = f" <span class=\"dir-cnt\">({cnt})</span>" if cnt > 0 else ""
-        venue_lis.append(f'<li><a href="#venues={quote(v)}">{escape(v)}</a>{cnt_str}</li>')
+        venue_lis.append(f'<li><a href="#venues={quote(v)}">{escape(source_label(v))}</a>{cnt_str}</li>')
     venues_html = "\n".join(venue_lis)
 
     return f"""<section class="seo-directory" id="boston-directory" aria-label="Greater Boston Events Directory">
@@ -9664,7 +9689,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     recurring_keys = compute_recurring(dated)
     total = sum(len(v) for _, v in dated) + len(tba)
     failed = [r for r in results if r.get("error")]
-    all_venue_names = [r["venue"] for r in results]
+    all_venue_names = list(dict.fromkeys(r["venue"] for r in results))  # one box per source name
 
     upvotes_map = _load_upvotes_map()
 
@@ -9773,7 +9798,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
             for a in alts:
                 if not a.get("url") or _is_resale_link(a):
                     continue
-                v_name = escape(a.get("venue") or "source")
+                v_name = escape(source_label(a.get("venue") or "source"))
                 # Not "link": that holds the card's own title link, rendered below
                 alt_a = f'<a href="{escape(a["url"])}" target="_blank" rel="noopener">'
                 if _titles_unrelated(raw_title, a.get("name")):
@@ -10218,11 +10243,11 @@ def render_page(results, weather=None, luckyseat_shows=None):
     for e in all_events_flat:
         venue_counts[e.get("_source_venue", "")] = venue_counts.get(e.get("_source_venue", ""), 0) + 1
 
-    sorted_venue_names = sorted(all_venue_names, key=lambda v: v.strip().lower())
+    sorted_venue_names = sorted(all_venue_names, key=lambda v: source_label(v).strip().lower())
     venue_boxes = "\n".join(
         f'''<label class="chk">
             <input type="checkbox" class="venue-chk" value="{escape(v)}" checked>
-            <span>{escape(v)} <span class="count">{venue_counts.get(v, 0)}</span></span>
+            <span>{escape(source_label(v))} <span class="count">{venue_counts.get(v, 0)}</span></span>
           </label>'''
         for v in sorted_venue_names
     )
