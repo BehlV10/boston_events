@@ -56,6 +56,8 @@ _SHORT_MDY_RE = re.compile(rf"(?<!\w)(?P<m>{_MON})\s+(?P<d1>{_DAY}){_SEP}(?P<d2>
 _SHORT_DMY_RE = re.compile(rf"(?<!\w)(?P<d1>{_DAY}){_SEP}(?P<d2>{_DAY})\s+(?P<m>{_MON})(?:,?\s+(?P<y>{_YEAR}))?(?!\w)", re.I)
 _END_RE = re.compile(rf"\b(?:through|thru|until|till|closes|closing|ends|on view through|on view until)\s+(?:on\s+)?{_named(_ONE, 'a')}", re.I)
 _START_RE = re.compile(rf"\b(?:opens|opening|opens on|from|starting|beginning|begins|on view from|on view since|since)\s+(?:on\s+)?{_named(_ONE, 'a')}", re.I)
+_MONTHS_RE = re.compile(rf"(?<![\w/.])(?P<ma>{_MON})(?:\s+(?P<ya>{_YEAR}))?{_SEP}(?P<mb>{_MON})\s+(?P<yb>{_YEAR})(?!\w)", re.I)
+_ONWARD_RE = re.compile(rf"(?<![\w/.]){_named(_ONE, 'a')}\s*(?:&|and)\s+onwards?\b", re.I)
 _SEASON_END_RE = re.compile(rf"(?<![\w/.]){_named(_ONE, 'a')}{_SEP}(?P<season>spring|summer|fall|autumn|winter)\s+(?P<sy>{_YEAR})", re.I)
 _ANY_RE =re.compile(rf"(?<![\w/.]){_named(_ONE, 'a')}(?![\w/])", re.I)
 
@@ -122,6 +124,17 @@ def parse_run(text, today):
             start, end = _mk(m.group("m"), m.group("d1"), y), _mk(m.group("m"), m.group("d2"), y)
             if start and end and start <= end:
                 return start, end
+    m = _MONTHS_RE.search(text)  # "August 2026 - February 2027": first day of one to the last day of the other
+    if m:
+        a, b = _mk(m.group("ma"), "1", m.group("ya") or m.group("yb")), _mk(m.group("mb"), "1", m.group("yb"))
+        if a > b and not m.group("ya"):
+            a = a.replace(year=a.year - 1)
+        if a <= b:
+            return a, (b + timedelta(days=32)).replace(day=1) - timedelta(days=1)
+    m = _ONWARD_RE.search(text)
+    if m:
+        a = _one(m, "a")
+        return _mk(a[0], a[1], a[2] or today.year), None
     m = _END_RE.search(text)
     if m:
         a = _one(m, "a")
@@ -147,11 +160,11 @@ _NOISE_RE = re.compile(r"^(?:(?:on view|now on view|current|upcoming|forthcoming
                        r"opening soon|closing soon|last chance|free|online|past)\b:?\s*[|·•]?\s*)+", re.I)
 _BAD_TITLE_RE = re.compile(r"^(?:read more|learn more|view|more|details|see all|exhibitions?|current|upcoming|past|"
                            r"view exhibition|tickets|buy tickets|press release|installation views?|works|artists?|\d+|"
-                           r"through|thru|until|opens|opening|now open|on view|new york|ground floor|main gallery|"
+                           r"through|thru|until|ends|closes|opens|opening|now open|on view|new york|ground floor|main gallery|"
                            r"gallery exhibition|solo exhibition|group exhibition|organized by\b.*|.{0,2})$", re.I)
 
 
-_DATEISH_TITLE_RE = re.compile(rf"^\W*(?:{_ONE}|{_MON}\s*\d|\d{{1,2}}\s+{_MON}|\d)", re.I)
+_DATEISH_TITLE_RE = re.compile(rf"^\W*(?:{_ONE}|{_MON}\s*\d|\d{{1,2}}\s+{_MON}|\d(?!\d*(?:st|nd|rd|th)?:?\s+[a-z]{{4,}}))", re.I)
 _JUNK_TITLE_RE = re.compile(r"(?i)\b(?:gallery is (?:currently )?closed|closed for the|holiday hours|save the date|"
                             r"monthly family workshops?|art fair|booth\b|holiday closure|winter break|pop-up shop|will be closed|"
                             r"closed (?:from|for|through|on|december|january)|call for (?:art|entries|artists)|open studios?\b)")
@@ -166,7 +179,7 @@ _PLACE_HEAD_RE = re.compile(r"(?i)^(?:\d+[\w-]*\s+(?:(?:west|east|w\.?|e\.?)\s+)
 def _image(box, base):
     img = box.find("img")
     if img is not None:
-        for attr in ("data-src", "data-lazy-src", "data-original", "src"):
+        for attr in ("data-src", "data-lazy-src", "data-original", "data-img", "src"):
             src = (img.get(attr) or "").strip()
             if src and not src.startswith("data:"):
                 return urljoin(base, src)
@@ -186,14 +199,14 @@ def _image(box, base):
 def _clean_title(t):
     t = re.sub(r"\s+", " ", (t or "").replace("\xa0", " ")).strip()
     t = re.sub(r"(?i)^(?:new york|nyc)\s*[-–:,]\s*[\w ]{0,20}?(?::\s*|\s+-\s+|\s(?=[A-Z]))", "", t)
-    t = _NOISE_RE.sub("", t)
+    t = _NOISE_RE.sub("", re.sub(r"(?i)^save the date\s*[:!–—-]\s*", "", t))
     # A card with no heading runs its title into the dates
     t = re.split(rf"\s+(?:through|thru|until|opens|opening|on view|ongoing)\b|\s+{_ONE}", t, maxsplit=1, flags=re.I)[0]
     words = t.split()
     half = len(words) // 2
     if half and len(words) % 2 == 0 and words[:half] == words[half:]:  # image alt + title
         t = " ".join(words[:half])
-    t = re.sub(r"(?i)[\s:,–—-]+(?:through|thru|until|on view|now open|opening reception)\s*$", "", t)
+    t = re.sub(r"(?i)[\s:,–—-]+(?:through|thru|until|on view|now open|opening reception)\s*$|\s+ends$", "", t)
     t = re.sub(r"(?i)\s+(?:gallery|solo|group)\s+exhibition(?:\s+at\s+.*)?$", "", t)
     return t.strip(" .:|–—-·•,")
 
@@ -249,8 +262,8 @@ def extract(soup, page, link_re=None, today=None, offsite=False):
             continue  # a show at some other museum, linked from the gallery's list
         box, text = a, ""
         while box is not None and box.name not in ("body", "[document]"):
-            links = {urljoin(page, x["href"]).split("#")[0] for x in box.find_all("a", href=True)
-                     if rx.search(urlparse(urljoin(page, x["href"])).path)}
+            links = {urljoin(page, x["href"].strip()).split("#")[0] for x in box.find_all("a", href=True)
+                     if rx.search(urlparse(urljoin(page, x["href"].strip())).path)}
             if len(links | {link}) > 1:
                 break
             candidate = box.get_text(" ", strip=True)
@@ -444,7 +457,7 @@ _ADDR_RE = re.compile(
 
 def in_town(show, venue):
     """False for a multi-city gallery's shows in London or Los Angeles: a card that names somewhere else
-    and no New York place. A venue with only_nyc keeps only cards that name New York; skip is a regex
+    and no New York place (never for a venue marked local). A venue with only_nyc keeps only cards that name New York; skip is a regex
     for cards to leave out (touring shows, shop pop-ups)."""
     text = show.get("text") or ""
     if venue.get("skip") and re.search(venue["skip"], text + " " + (show.get("title") or ""), re.I):
@@ -455,6 +468,8 @@ def in_town(show, venue):
         return False  # a museum show elsewhere, listed by the gallery
     if _NYC_RE.search(text):
         return True
+    if venue.get("local"):
+        return True  # one building, no shows elsewhere: a city in the title is the subject, not the place
     if _ELSEWHERE_RE.search(text) or _ELSEWHERE_RE.search(show.get("title") or ""):
         return False
     return True
@@ -486,12 +501,19 @@ def _fetch_html(url):
 
 def scrape_venue(venue, today, fetch=_fetch_html):
     from bs4 import BeautifulSoup
-    soup = BeautifulSoup(fetch(venue["page"]), "html.parser")
-    shows = []
-    if venue.get("mode") == "text":
-        found = extract_text(soup, venue["page"], today, title_after=venue.get("title_after", False))
-    else:
-        found = extract(soup, venue["page"], venue.get("link"), today, offsite=venue.get("offsite", False))
+    shows, found = [], []
+    for i, page in enumerate([venue["page"], *venue.get("also", ())]):  # also: a separate "upcoming" page
+        try:
+            soup = BeautifulSoup(fetch(page), "html.parser")
+        except Exception:  # noqa: BLE001 - only the main page decides whether the venue could be read
+            if i == 0:
+                raise
+            continue
+        if venue.get("mode") == "text":
+            got = extract_text(soup, page, today, title_after=venue.get("title_after", False))
+        else:
+            got = extract(soup, page, venue.get("link"), today, offsite=venue.get("offsite", False))
+        found += [s for s in got if s["title"].lower() not in {x["title"].lower() for x in found}]
     for s in found:
         if _norm(s["title"]) == _norm(venue["name"]):
             continue  # text mode took the gallery's own name for a title
@@ -511,12 +533,27 @@ def _venue_suffix_off(title, venue):
     return t.strip(" :,–—-") or title
 
 
+def _kept_copy(path):
+    return os.path.join(os.path.dirname(os.path.abspath(path)), ".cache", "exhibitions.json")
+
+
 def load_snapshot(path=SNAPSHOT):
-    try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)
-    except (OSError, ValueError):
+    """The newer of the committed snapshot and the copy the last refresh left in .cache. The deploy checkout is reset
+    to main before every build, so without that copy each venue's last good list, the pictures already looked up
+    and how long a venue has been blank would all be forgotten daily."""
+    found = []
+    for p in (path, _kept_copy(path)):
+        try:
+            with open(p, encoding="utf-8") as f:
+                found.append(json.load(f))
+        except (OSError, ValueError):
+            pass
+    if not found:
         return {"fetched_at": None, "venues": {}}
+    best = max(found, key=lambda s: s.get("fetched_at") or "")
+    # a picture blanked by hand in the committed file stays blank
+    best["images"] = {**(best.get("images") or {}), **{u: "" for u, src in (found[0].get("images") or {}).items() if not src}}
+    return best
 
 
 def refresh(path=SNAPSHOT, venues_path=None, max_age_hours=MAX_AGE_HOURS, now=None, fetch=_fetch_html, workers=8):
@@ -525,12 +562,13 @@ def refresh(path=SNAPSHOT, venues_path=None, max_age_hours=MAX_AGE_HOURS, now=No
     now = now or datetime.now(timezone.utc)
     today = now.astimezone(_eastern()).date()
     snap = load_snapshot(path)
+    venues = [v for v in load_venues(venues_path)["venues"] if not v.get("manual")]
+    unread = {v["name"] for v in venues} - set(snap.get("venues") or {}) - set(snap.get("errors") or {})
     try:
-        if now - datetime.fromisoformat(snap.get("fetched_at")) < timedelta(hours=max_age_hours):
+        if not unread and now - datetime.fromisoformat(snap.get("fetched_at")) < timedelta(hours=max_age_hours):
             return snap
     except (TypeError, ValueError):
         pass
-    venues = [v for v in load_venues(venues_path)["venues"] if not v.get("manual")]
 
     def one(v):
         try:
@@ -554,13 +592,46 @@ def refresh(path=SNAPSHOT, venues_path=None, max_age_hours=MAX_AGE_HOURS, now=No
         fresh[name] = {"shows": shows, "fetched_at": now.isoformat(timespec="seconds")}
     add_about(fresh, old, fetch, workers=workers)
     images = add_images(fresh, load_venues(venues_path), snap.get("images"), fetch, today, workers=workers)
-    snap = {"fetched_at": now.isoformat(timespec="seconds"), "venues": fresh, "images": images, "errors": errors}
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(snap, f, indent=1, ensure_ascii=False)
-        f.write("\n")
+    was = snap.get("blank_since") or {}
+    blank = {v["name"]: was.get(v["name"]) or today.isoformat() for v in venues
+             if v["name"] in errors or not fresh.get(v["name"], {}).get("shows") or fresh[v["name"]].get("stale")}
+    snap = {"fetched_at": now.isoformat(timespec="seconds"), "venues": fresh, "images": images, "errors": errors,
+            "blank_since": blank}
+    os.makedirs(os.path.dirname(_kept_copy(path)), exist_ok=True)
+    for p in (path, _kept_copy(path)):
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(snap, f, indent=1, ensure_ascii=False)
+            f.write("\n")
     print(f"exhibitions: {sum(len(v['shows']) for v in fresh.values())} shows from {len(fresh)} venues "
           f"({len(errors)} unreadable) in {time.monotonic() - started:.0f}s")
     return snap
+
+
+BLANK_DAYS = 21         # galleries often go two weeks between shows
+HAND_NOTICE_DAYS = 21
+
+
+def watch_list(snapshot, venues_data, today):
+    """What needs a person: [(venue, why, link)] for venues blank for three weeks, and for hand-kept museums (their
+    sites refuse us or can't be read) whose listed shows all end within three weeks."""
+    venues = {v["name"]: v for v in venues_data["venues"]}
+    out = []
+    for name, since in sorted((snapshot.get("blank_since") or {}).items()):
+        v = venues.get(name)
+        if not v or v.get("manual"):
+            continue
+        days = (today - date.fromisoformat(since)).days
+        if days >= BLANK_DAYS:
+            err = (snapshot.get("errors") or {}).get(name)
+            out.append((name, f"no shows read for {days} days" + (f" ({err})" if err else ""), v["page"]))
+    for name, v in venues.items():
+        if v.get("manual"):
+            ends = [s.get("end") or "9999" for s in venues_data.get("shows", []) if s["venue"] == name and keep(s, today)]
+            if not ends:
+                out.append((name, "kept by hand, and nothing listed now", v["page"]))
+            elif max(ends) < (today + timedelta(days=HAND_NOTICE_DAYS)).isoformat():
+                out.append((name, f"kept by hand, and its last show ends {max(ends)}", v["page"]))
+    return out
 
 
 ABOUT_MAX = 320
@@ -1427,6 +1498,7 @@ def body_html(shows, today, place="Boston", more=""):
   "usually" are the common Tuesday–Saturday, 10am–6pm; many galleries close between shows and over the holidays, so
   check before a special trip. Museum entry prices vary; see <a href="../free-museum-days/">free museum days</a> for
   free and pay-what-you-wish times.</p>
+  <p>Know a gallery or show we missed? <a href="../?suggest=art">Suggest it</a> and we'll look at adding it.</p>
   <p>{more}</p>
 </section>"""
 

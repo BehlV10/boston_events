@@ -18134,6 +18134,14 @@ def render_page(results, weather=None, luckyseat_shows=None):
     if (btnCancelSubmit) btnCancelSubmit.addEventListener('click', closeSubmitModal);
     if (btnCancelVenue) btnCancelVenue.addEventListener('click', closeSubmitModal);
 
+    // "Suggest a gallery or show" on /exhibitions/ links here as /?suggest=art
+    const suggestType = new URLSearchParams(location.search).get('suggest');
+    if (suggestType) {{
+      openSubmitModal('venue');
+      const vnCategory = document.getElementById('vn-category');
+      if (vnCategory && [...vnCategory.options].some((o) => o.value === suggestType)) vnCategory.value = suggestType;
+    }}
+
     if (submitModal) {{
       submitModal.addEventListener('click', (e) => {{
         if (e.target === submitModal) {{
