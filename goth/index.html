@@ -774,7 +774,11 @@
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
 })();
 </script>
-
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>
   :root {
     --bg: #0c0e14;
@@ -1052,35 +1056,407 @@
   }
   .footer-pwa-btn:hover { color: var(--accent); }
 
-  .list-hub .hub-grid { display: flex; flex-direction: column; gap: 4px; }
-  .list-hub .hub-day { margin: 26px 0 8px; }
-  .list-hub .hub-day:first-child { margin-top: 0; }
-  .list-hub .hub-city-section { margin: 10px 0 4px; }
-  .list-hub .hub-city-head { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 13px; }
-  .list-hub .hub-city-pill { font-weight: 700; padding: 2px 10px; border-radius: 999px; }
-  .list-hub .hub-c-cambridge { background: rgba(239, 68, 68, 0.12); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-  .list-hub .hub-c-somerville { background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
-  .list-hub .hub-c-boston { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
-  .list-hub .hub-c-other { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
-  .list-hub .hub-city-head .count { font-size: 11.5px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.06); padding: 1px 7px; border-radius: 999px; }
-  .list-hub .hub-city-list { display: flex; flex-direction: column; gap: 4px; }
-  .list-hub .hub-row {
-    display: grid;
-    grid-template-columns: 78px minmax(0, 1fr);
-    align-items: start;
-    gap: 12px;
-    padding: 10px 14px;
-    border-radius: 8px;
-    min-width: 0;
+body.comedy-hub {
+  --c-red: #E72C21;
+  --c-red-hover: #C91F1A;
+  --c-amber: #F59E0B;
+  --c-amber-text: #F59E0B;
+  --c-bg: #0f1117;
+  --c-surface: #171a24;
+  --c-surface-2: #1f2433;
+  --c-border: rgba(255,255,255,0.09);
+  --c-fg: #f3f5fa;
+  --c-muted: #98a2b3;
+  background: var(--c-bg);
+  color: var(--c-fg);
+}
+[data-theme="light"] body.comedy-hub,
+html[data-theme="light"] body.comedy-hub {
+  --c-bg: #f8fafc;
+  --c-surface: #ffffff;
+  --c-surface-2: #f1f5f9;
+  --c-border: #e2e8f0;
+  --c-fg: #111827;
+  --c-muted: #64748b;
+  --c-amber-text: #b45309;
+}
+body.comedy-hub main { max-width: none; padding: 0 0 56px; }
+body.comedy-hub .hub-grid { display: block; }
+
+/* Same layout, own accent per hub */
+body.comedy-hub.ch-music { --c-red: #6d4aff; --c-red-hover: #5835ee; --c-accent-rgb: 109,74,255; }
+body.comedy-hub.ch-edm { --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-rgb: 192,38,211; }
+body.comedy-hub.ch-markets { --c-red: #c2410c; --c-red-hover: #9a3412; --c-accent-rgb: 194,65,12; }
+body.comedy-hub.ch-kids { --c-red: #0284c7; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }
+body.comedy-hub.ch-theater { --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }
+body.comedy-hub.ch-free { --c-red: #059669; --c-red-hover: #047857; --c-accent-rgb: 5,150,105; }
+body.comedy-hub.ch-college { --c-red: #2563eb; --c-red-hover: #1d4ed8; --c-accent-rgb: 37,99,235; }
+body.comedy-hub.ch-highlights { --c-red: #d97706; --c-red-hover: #b45309; --c-accent-rgb: 217,119,6; }
+.ch-music .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
+}
+.ch-edm .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,0.30) 0%, rgba(6,182,212,0.12) 45%, #080a14 100%);
+}
+.ch-markets .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(234,88,12,0.30) 0%, rgba(245,158,11,0.12) 45%, #120d0a 100%);
+}
+.ch-kids .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(2,132,199,0.32) 0%, rgba(56,189,248,0.12) 45%, #0a101a 100%);
+}
+.ch-theater .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(190,18,60,0.34) 0%, rgba(245,158,11,0.10) 45%, #14090d 100%);
+}
+.ch-free .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(16,185,129,0.32) 0%, rgba(52,211,153,0.10) 45%, #071410 100%);
+}
+.ch-college .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(37,99,235,0.34) 0%, rgba(185,28,28,0.12) 45%, #0a0f1c 100%);
+}
+.ch-highlights .ch-hero {
+  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(245,158,11,0.34) 0%, rgba(217,119,6,0.12) 45%, #141008 100%);
+}
+
+/* Brick-Wall Hero */
+.ch-hero {
+  background-color: #120b0c;
+  background-image:
+    radial-gradient(ellipse 65% 80% at 50% 0%, rgba(231,44,33,0.28) 0%, rgba(245,158,11,0.09) 42%, rgba(12,8,9,0.92) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E%3Crect width='80' height='40' fill='%23120b0c'/%3E%3Cpath d='M0 20h80M0 40h80M40 0v20M0 20v20M80 20v20' stroke='%23251618' stroke-width='2'/%3E%3C/svg%3E");
+  color: #fff;
+  padding: 28px 20px 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+/* The glows are see-through and the header text is always white, so light mode needs the dark ground too */
+.ch-hero { background-color: #0c0a10 !important; }
+.ch-hero-inner { max-width: 1260px; margin: 0 auto; }
+.ch-hero-top { text-align: center; margin-bottom: 20px; }
+.ch-hero h1 {
+  font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
+  font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin: 0 0 6px; color: #fff;
+}
+.ch-stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: rgba(255,255,255,0.7); margin: 0; }
+.ch-stats strong { color: #fff; font-size: 18px; }
+.ch-sub { max-width: 660px; margin: 0 auto 10px; font-size: 14.5px; line-height: 1.5; color: rgba(255,255,255,0.78); }
+.ch-quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; padding-bottom: 2px; }
+.ch-quick::-webkit-scrollbar { display: none; }
+.ch-qk { flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--c-border); background: var(--c-surface);
+  color: var(--c-fg); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ch-qk:hover { border-color: var(--c-red); }
+.ch-qk[aria-pressed="true"] { background: var(--c-red); border-color: var(--c-red); color: #fff; }
+.ch-also { margin: 7px 0 0; font-size: 12.5px; color: var(--c-muted); font-weight: 600; }
+.ch-chk[hidden], .ch-fg[hidden] { display: none; }
+.ch-card-actions .ev-star { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--c-border); background: var(--c-surface); font-size: 17px; }
+.ch-carousel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.ch-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }
+.ch-arrows { display: flex; gap: 6px; }
+.ch-arrow {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.24); background: rgba(0,0,0,0.5);
+  color: #fff; font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+}
+.ch-arrow:hover { background: var(--c-red); border-color: var(--c-red); }
+.ch-carousel {
+  display: flex; gap: 12px; overflow-x: auto; scroll-behavior: smooth;
+  scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px;
+}
+.ch-carousel::-webkit-scrollbar { display: none; }
+.ch-feat {
+  flex: 0 0 245px; scroll-snap-align: start;
+  background: rgba(18,18,24,0.88); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.13); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform .15s ease, border-color .15s ease;
+}
+.ch-feat:hover { transform: translateY(-2px); border-color: rgba(245,158,11,0.55); }
+.ch-feat-media {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; text-decoration: none; color: inherit;
+  background: radial-gradient(circle at 50% 25%, rgba(231,44,33,0.42), rgba(245,158,11,0.16) 45%, #16131a 100%);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.ch-feat-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s ease; }
+a.ch-feat-media:hover img { transform: scale(1.03); }
+.ch-feat-media:has(> .ch-feat-mic) { background: radial-gradient(circle at 30% 20%, rgba(var(--c-accent-rgb, 231,44,33),.55), transparent 60%), #151822; }
+.ch-feat-mic { font-size: 36px; opacity: .78; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6)); }
+.ch-feat-top {
+  position: absolute; top: 8px; left: 8px; right: 8px;
+  display: flex; justify-content: space-between; align-items: center; gap: 6px;
+}
+.ch-feat-body { padding: 12px 13px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
+.ch-date-pill {
+  font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.65); color: #fff;
+  border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 2px 8px;
+}
+.ch-pick-pill {
+  font-size: 10.5px; font-weight: 700; color: #F59E0B;
+  background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35);
+  border-radius: 999px; padding: 2px 7px;
+}
+.ch-feat-title {
+  font-weight: 700; font-size: 15px; line-height: 1.25; color: #fff;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 38px;
+}
+.ch-feat-title a { color: inherit; text-decoration: none; }
+.ch-feat-title a:hover { color: #fbbf24; }
+.ch-feat-venue { font-size: 12.5px; color: rgba(255,255,255,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-feat-times { margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+.ch-feat-time { font-size: 12.5px; font-weight: 700; color: #F59E0B; text-decoration: none; }
+.ch-feat-time:hover { color: #fbbf24; text-decoration: underline; }
+
+/* Compact Going On Sale Soon strip */
+.ch-onsale-wrap { margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }
+.ch-onsale-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.ch-onsale-sub { font-size: 12px; color: rgba(255,255,255,0.62); }
+.ch-onsale-strip {
+  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity;
+  padding-bottom: 4px; scrollbar-width: none;
+}
+.ch-onsale-strip::-webkit-scrollbar { display: none; }
+.ch-onsale-card {
+  flex: 0 0 250px; scroll-snap-align: start;
+  background: rgba(255,255,255,0.055); border: 1px solid rgba(245,158,11,0.28);
+  border-radius: 11px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
+}
+.ch-onsale-card:hover { border-color: rgba(245,158,11,0.6); background: rgba(255,255,255,0.08); }
+.ch-onsale-badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ch-onsale-when {
+  font-size: 11px; font-weight: 700; color: #111; background: #F59E0B;
+  border-radius: 999px; padding: 1px 8px;
+}
+.ch-onsale-pre {
+  font-size: 10.5px; font-weight: 700; color: #fde68a;
+  background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.35);
+  border-radius: 999px; padding: 1px 7px;
+}
+.ch-onsale-title {
+  font-size: 13.5px; font-weight: 700; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.ch-onsale-title a { color: inherit; text-decoration: none; }
+.ch-onsale-title a:hover { color: #fbbf24; }
+.ch-onsale-meta { font-size: 11.5px; color: rgba(255,255,255,0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-onsale-actions { display: flex; align-items: center; gap: 10px; margin-top: 2px; font-size: 11.5px; font-weight: 700; }
+.ch-onsale-remind { color: #fbbf24; text-decoration: none; }
+.ch-onsale-remind:hover { text-decoration: underline; }
+.ch-onsale-link { color: rgba(255,255,255,0.8); text-decoration: none; margin-left: auto; }
+.ch-onsale-link:hover { color: #fff; text-decoration: underline; }
+
+/* Sidebar + Feed Layout */
+.ch-layout {
+  max-width: 1260px; margin: 22px auto 0; padding: 0 20px;
+  display: grid; grid-template-columns: 270px minmax(0, 1fr);
+  gap: 24px; align-items: start;
+}
+.ch-mob-bar { display: none; padding: 12px 14px 0; max-width: 1260px; margin: 0 auto; }
+.ch-mob-btn {
+  width: 100%; padding: 10px 14px; border-radius: 10px;
+  border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-fg);
+  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.ch-sidebar {
+  position: sticky; top: 16px;
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 14px;
+  padding: 16px; display: flex; flex-direction: column; gap: 16px;
+  max-height: calc(100vh - 32px); overflow-y: auto;
+}
+.ch-fg { display: flex; flex-direction: column; gap: 7px; }
+.ch-fg-title {
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--c-muted); margin: 0;
+}
+.ch-input, .ch-select {
+  width: 100%; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid var(--c-border); background: var(--c-surface-2); color: var(--c-fg);
+  font: inherit; font-size: 13.5px; outline: none;
+}
+.ch-input:focus, .ch-select:focus { border-color: var(--c-red); }
+.ch-chk {
+  display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--c-fg); cursor: pointer;
+}
+.ch-chk input { accent-color: var(--c-red); width: 15px; height: 15px; }
+.ch-reset {
+  width: 100%; padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--c-border); background: transparent; color: var(--c-muted);
+  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
+}
+.ch-reset:hover { border-color: var(--c-red); color: var(--c-red); }
+.ch-map-wrap { border-radius: 10px; overflow: hidden; border: 1px solid var(--c-border); height: 220px; background: var(--c-surface-2); }
+#ch-map { width: 100%; height: 100%; }
+.ch-pin {
+  background: #E72C21; color: #fff; font-weight: 800; font-size: 11px;
+  border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Grouped Feed */
+.ch-feed-head {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 10px;
+}
+.ch-feed-count { font-size: 13.5px; color: var(--c-muted); font-weight: 600; }
+.ch-day-hdr {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  font-size: 20px; font-weight: 700; margin: 24px 0 10px; padding-bottom: 6px;
+  border-bottom: 2px solid var(--c-border); color: var(--c-fg);
+}
+.ch-day-hdr:first-child { margin-top: 0; }
+.ch-boro-hdr {
+  font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--c-muted); margin: 14px 0 8px;
+}
+.ch-cards { display: flex; flex-direction: column; gap: 10px; }
+.ch-card {
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;
+  padding: 14px 16px; transition: border-color .14s ease;
+}
+.ch-card:hover { border-color: rgba(231,44,33,0.45); }
+.ch-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.ch-card-lead { display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }
+.ch-thumb { flex: 0 0 88px; width: 88px; height: 64px; border-radius: 8px; overflow: hidden; background: var(--c-surface-2); border: 1px solid var(--c-border); display: block; }
+.ch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ch-thumb-ph { display: flex; align-items: center; justify-content: center; text-decoration: none;
+  background: radial-gradient(circle at 50% 18%, rgba(255,210,140,0.34), rgba(255,210,140,0) 62%), linear-gradient(160deg, rgba(var(--c-accent-rgb, 231,44,33),.42) 0%, rgba(var(--c-accent-rgb, 231,44,33),.14) 100%), #17141a;
+  border-color: rgba(var(--c-accent-rgb, 231,44,33),0.28); }
+.ch-thumb-ph::after { content: attr(data-ph); font-size: 26px; line-height: 1; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.55)); }
+.ch-card-main { min-width: 0; flex: 1; }
+.ch-card-title { font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }
+.ch-card-title a { color: var(--c-fg); text-decoration: none; }
+.ch-card-title a:hover { color: var(--c-red); }
+.ch-card-meta { font-size: 13px; color: var(--c-muted); margin: 0; }
+.ch-card-time { font-weight: 700; color: var(--c-amber-text); }
+.ch-venue-btn {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); font-weight: 600; cursor: pointer;
+}
+.ch-venue-btn:hover { color: var(--c-red); text-decoration: underline; }
+.ch-venue-page { color: var(--c-muted); font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }
+.ch-venue-page:hover { color: var(--c-red); }
+.ch-card-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.ch-cta {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 148px; padding: 8px 13px; border-radius: 8px;
+  background: var(--c-red); color: #fff !important; font-size: 13px; font-weight: 700;
+  text-decoration: none !important; white-space: nowrap;
+}
+.ch-cta:hover { background: var(--c-red-hover); }
+.ch-cta.soldout { background: var(--c-surface-2); color: var(--c-muted) !important; border: 1px solid var(--c-border); pointer-events: none; }
+.ch-share {
+  padding: 0 11px; height: 34px; font: inherit; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid var(--c-border);
+  background: var(--c-surface); color: var(--c-muted); cursor: pointer; display: grid; place-items: center;
+}
+.ch-share:hover { border-color: var(--c-red); color: var(--c-red); }
+.ch-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ch-tag {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+  background: var(--c-surface-2); color: var(--c-muted); border: 1px solid var(--c-border);
+}
+.ch-tag.pick { background: rgba(245,158,11,0.14); color: var(--c-amber-text); border-color: rgba(245,158,11,0.35); }
+.ch-tag.free { background: rgba(16,185,129,0.14); color: #10b981; border-color: rgba(16,185,129,0.35); }
+.ch-tag.school { background: rgba(var(--c-accent-rgb, 37,99,235),0.16); color: var(--c-fg); border-color: rgba(var(--c-accent-rgb, 37,99,235),0.38); }
+.ch-desc {
+  margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--c-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ch-more-wrap { text-align: center; margin-top: 20px; }
+.ch-more-btn {
+  padding: 10px 26px; border-radius: 999px; border: 0;
+  background: var(--c-red); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+.ch-more-btn:hover { background: var(--c-red-hover); }
+.ch-empty {
+  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;
+  padding: 28px 18px; text-align: center; color: var(--c-muted);
+}
+.ch-disclaimer { text-align: center; font-size: 12px; color: var(--c-muted); font-style: italic; margin-top: 12px; }
+
+/* Near me: one quiet chip; the radius picker only appears once it's on */
+.ch-near-wrap { display: flex; align-items: center; gap: 6px; }
+.ch-near {
+  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--c-border);
+  background: var(--c-surface); color: var(--c-fg); font: inherit; font-size: 12.5px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; max-width: 240px; display: inline-flex; align-items: center; gap: 6px;
+}
+.ch-near-lbl { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ch-near:hover { border-color: var(--c-red); }
+.ch-near.on { background: rgba(var(--c-accent-rgb, 231,44,33),0.12); border-color: rgba(var(--c-accent-rgb, 231,44,33),0.5); color: var(--c-red); }
+.ch-radius { width: auto; padding: 4px 8px; font-size: 12.5px; border-radius: 999px; }
+.ch-near-note { font-size: 12.5px; color: var(--c-muted); margin: -4px 0 10px; }
+.ch-near-note:empty { display: none; }
+.ch-dist { font-weight: 700; color: var(--c-fg); }
+.ch-you { width: 14px; height: 14px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(37,99,235,0.35); }
+.ch-pop-links a { color: var(--c-red); font-weight: 700; }
+
+.ch-layout ~ .hub-more-guides, main > .hub-more-guides { max-width: 1260px; margin: 40px auto 0; padding: 24px 20px 0; }
+
+@media (max-width: 900px) {
+  .ch-mob-bar { display: block; }
+  .ch-layout { grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin-top: 12px; }
+  .ch-sidebar { display: none; position: static; max-height: none; }
+  .ch-sidebar.open { display: flex; }
+  .ch-card-top { flex-direction: column; }
+  .ch-thumb { flex: 0 0 64px; width: 64px; height: 64px; }
+  .ch-card-actions { width: 100%; }
+  .ch-cta { flex: 1; min-height: 44px; }
+  .ch-qk { min-height: 44px; }
+  .ch-near, .ch-select, .ch-input, .ch-reset { min-height: 44px; }
+  .ch-card-actions .ch-share { height: 44px; }
+  .ch-card-actions .ev-star { width: 44px; height: 44px; }
+  .ch-chk { min-height: 40px; }
+  .ch-hero { padding: 20px 14px; }
+}
+body.comedy-hub.ch-goth { --c-red:#7e22ce; --c-red-hover:color-mix(in srgb, #7e22ce 85%, #000); --c-accent-rgb:126,34,206; --nav-accent:#7e22ce; }
+.ch-goth .ch-hero { background:radial-gradient(ellipse 70% 90% at 50% 0%, rgba(126,34,206,0.32) 0%, rgba(126,34,206,0.08) 50%, #0c0e14 100%); }
+
+  .hub-more-btn { flex:0 0 auto; border:1px solid var(--border); background:var(--card); color:var(--fg); font:inherit;
+    font-weight:700; padding:5px 13px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+  .hub-more-btn:hover { border-color:var(--accent); }
+  .hub-more-panel { display:none; inset:0; margin:auto; width:min(860px, calc(100vw - 24px)); max-height:min(86vh, 720px); overflow-y:auto; border:1px solid var(--border);
+    border-radius:16px; padding:18px 22px 22px; background:var(--card); color:var(--fg); box-shadow:0 24px 70px rgba(0,0,0,.5); font-size:14.5px; }
+  .hub-more-panel:popover-open { display:block; }
+  .hub-more-panel::backdrop { background:rgba(0,0,0,.45); }
+  .hub-more-head { display:flex; justify-content:space-between; align-items:center; margin:0 0 10px; font-size:17px; }
+  .hub-more-head button { width:44px; height:44px; margin:-8px -12px -8px 0; border:0; background:none; color:inherit; font-size:17px; cursor:pointer; }
+  .hub-more-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:18px 24px; }
+  .hub-more-panel h3 { font-size:12.5px; margin:0 0 4px; color:var(--muted); font-weight:700; }
+  .hub-more-panel ul { list-style:none; margin:0; padding:0; }
+  .hub-more-panel .hub-more-grid a { display:block; padding:6px 0; border:0; background:none; border-radius:0; color:var(--fg); font-weight:600; text-decoration:none; white-space:normal; font-size:14.5px; }
+  .hub-more-panel .hub-more-grid a:hover, .hub-more-panel .hub-more-grid a[aria-current] { color:var(--accent); text-decoration:underline; box-shadow:none; background:none; }
+  @media (max-width:760px) {
+    .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .hub-more-panel { padding:14px 16px 20px; }
+    .hub-more-panel .hub-more-grid a { padding:10px 0; }
   }
-  .list-hub .hub-row .hub-date { padding-top: 2px; white-space: normal; line-height: 1.3; }
-  .list-hub .hub-row-body { min-width: 0; }
-  .list-hub .hub-row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-  .list-hub .hub-row .hub-title { margin: 0 0 4px; overflow-wrap: anywhere; }
-  .list-hub .hub-row .hub-badges { flex-shrink: 0; }
-  .list-hub .hub-row .hub-meta { flex-wrap: wrap; }
-  @media (max-width: 480px) {
-    .list-hub .hub-row { grid-template-columns: 1fr; gap: 4px; padding: 10px 12px; }
+
+  .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
+  .skip-link:focus { left:0; }
+  main:focus { outline:none; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .ev-star { cursor:pointer; color:var(--muted); line-height:1; padding:0; display:inline-grid; place-items:center; font-family:inherit; }
+  .ev-star:hover, .ev-star[aria-pressed="true"] { color:#f5b301; }
+  [data-theme="light"] .ev-star[aria-pressed="true"] { color:#b77900; }
+  .my-schedule-pill { position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:900; background:#ffd866; color:#1a1400;
+    font-weight:700; font-size:14px; padding:12px 18px; border-radius:999px; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+  .my-schedule-pill[hidden] { display:none; }
+  .hub-guide-card-info > span { display:block; font-size:12.5px; color:var(--muted); line-height:1.35; }
+  /* The links scroll beside the More button and fade out before it; the padding lets the last one clear the fade */
+  .hub-nav-links { display:flex; align-items:center; gap:2px; flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; padding-right:28px;
+    -webkit-mask-image:linear-gradient(to left, transparent, #000 28px); mask-image:linear-gradient(to left, transparent, #000 28px); }
+  .hub-nav-links::-webkit-scrollbar { display:none; }
+  @media (max-width:760px) { .hub-nav-links { gap:6px; } }
+  .hub-more-guides h2 + .hub-hoods + h2 { margin-top:28px; }
+  .hub-hoods { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
+  .hub-hoods a { padding:8px 14px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--fg); text-decoration:none; font-size:13.5px; font-weight:600; }
+  .hub-hoods a:hover { border-color:var(--accent); }
+  .hub-hoods a span { color:var(--muted); font-weight:500; }
+  @media (max-width:760px) {
+    body > header nav.hub-nav .hub-nav-links > a { min-height:40px !important; padding-left:14px !important; padding-right:14px !important; }
+    .hub-more-btn { min-height:40px; }
+    .hub-theme-toggle { width:44px !important; height:44px !important; }
+    .hub-hoods a { min-height:44px; display:inline-flex; align-items:center; gap:5px; }
+    footer a { padding:10px 4px !important; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
   }
 
   .hub-theme-toggle { margin-left:4px; width:34px; height:34px; border-radius:999px; border:1px solid var(--border);
@@ -1106,15 +1482,15 @@
     letter-spacing:0 !important; text-decoration:none; }
   body > header .hub-nav { display:flex; flex:1 1 auto; flex-wrap:wrap; align-items:center; justify-content:flex-start !important;
     gap:2px 0 !important; margin:0 !important; padding:0 !important; font-size:13.5px !important; }
-  body > header .hub-nav > a {
+  body > header :is(.hub-nav, .hub-nav-links) > a {
     display:inline-flex !important; align-items:center; padding:6px 9px !important; border-radius:999px !important;
     line-height:1.25 !important; min-height:0 !important; font-family:inherit !important; font-size:13.5px !important;
     font-weight:550 !important; letter-spacing:.005em !important; text-transform:none !important; white-space:nowrap;
     color:var(--muted) !important; background:transparent !important; border:0 !important; box-shadow:none !important;
     text-decoration:none !important; transform:none !important; transition:background-color .15s ease, color .15s ease; }
-  body > header .hub-nav > a:hover {
+  body > header :is(.hub-nav, .hub-nav-links) > a:hover {
     color:var(--fg) !important; background:color-mix(in srgb, var(--nav-accent, var(--accent)) 12%, transparent) !important; }
-  body > header .hub-nav > a.active {
+  body > header :is(.hub-nav, .hub-nav-links) > a.active {
     color:var(--nav-on-accent, #fff) !important; background:var(--nav-accent, var(--accent)) !important; }
   body > header .hub-nav .hub-theme-toggle { margin-left:auto !important; }
   .comedy-hub { --nav-accent:#d9281e; }
@@ -1130,9 +1506,9 @@
       overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:6px !important;
       padding:2px 0 !important; margin:0 !important; font-size:13px; justify-content:flex-start !important; }
     body > header .hub-nav::-webkit-scrollbar { display:none; }
-    body > header .hub-nav > a { flex-shrink:0; white-space:nowrap; padding:6px 11px !important;
+    body > header :is(.hub-nav, .hub-nav-links) > a { flex-shrink:0; white-space:nowrap; padding:6px 11px !important;
       border:1px solid var(--border) !important; border-radius:999px; line-height:1.3 !important; font-size:13px !important; }
-    body > header .hub-nav > a.active { border-color:var(--nav-accent, var(--accent)) !important; }
+    body > header :is(.hub-nav, .hub-nav-links) > a.active { border-color:var(--nav-accent, var(--accent)) !important; }
     body > header .hub-nav .hub-theme-toggle { position:absolute; top:10px; right:14px; margin:0 !important; }
   }  /* Tablets and up: one header row. The nav is centred on the logo and toggle, the logo never wraps, and
      when the links don't fit they scroll sideways with the toggle pinned at the right end instead of
@@ -1143,7 +1519,7 @@
     body > header .hub-nav { align-items:center !important; flex-wrap:nowrap !important; flex:1 1 auto !important; min-width:0;
       overflow-x:auto; scrollbar-width:none; }
     body > header .hub-nav::-webkit-scrollbar { display:none; }
-    body > header .hub-nav a { white-space:nowrap; flex-shrink:0; }
+    body > header :is(.hub-nav, .hub-nav-links) > a { white-space:nowrap; flex-shrink:0; }
     body > header .hub-nav .hub-theme-toggle { position:sticky; right:0; flex-shrink:0; }
     body > header > .hub-theme-toggle { flex-shrink:0; }
   }
@@ -1162,11 +1538,11 @@
 
 </style>
 </head>
-<body class="list-hub">
+<body class="comedy-hub ch-goth">
 <header>
   <a href="../" class="logo"><span>Wicked</span> Boston Events</a>
   <nav class="hub-nav">
-    <a href="../">All Events</a>
+<div class="hub-nav-links">    <a href="../">All Events</a>
     <a href="../things-to-do/">Things to Do</a>
     <a href="../highlights/">Highlights</a>
     <a href="../music/">Music</a>
@@ -1178,346 +1554,411 @@
     <a href="../markets-festivals/">Markets &amp; Festivals</a>
     <a href="../kids-family/">Kids &amp; Family</a>
     <a href="../summer-camps/">Summer Camps</a>
-    <a href="../college/">College</a>
+    <a href="../college/">College</a></div><button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button><div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong><button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p><div class="hub-more-grid"><section><h3>When &amp; where</h3><ul><li><a href="../today/">Today</a></li><li><a href="../cambridge-events-tonight/">Cambridge tonight</a></li><li><a href="../this-weekend/">This weekend</a></li><li><a href="../free-this-weekend/">Free this weekend</a></li><li><a href="../free/">Free events</a></li><li><a href="../boston/">Boston</a></li><li><a href="../cambridge/">Cambridge</a></li><li><a href="../somerville/">Somerville</a></li><li><a href="../things-to-do/">Visitor&#x27;s guide</a></li></ul></section><section><h3>Music</h3><ul><li><a href="../music/">Live music</a></li><li><a href="../live-music-somerville/">Somerville music</a></li><li><a href="../jazz/">Jazz &amp; blues</a></li><li><a href="../classical/">Classical &amp; opera</a></li><li><a href="../metal/">Metal &amp; punk</a></li><li><a href="../goth/" aria-current=page>Goth &amp; industrial</a></li><li><a href="../latin/">Latin nights</a></li><li><a href="../edm/">DJ nights</a></li></ul></section><section><h3>Going out</h3><ul><li><a href="../comedy/">Comedy</a></li><li><a href="../theater/">Theater</a></li><li><a href="../karaoke/">Karaoke &amp; open mics</a></li><li><a href="../trivia/">Trivia nights</a></li><li><a href="../board-games/">Games</a></li><li><a href="../dance/">Social dance</a></li><li><a href="../lgbtq/">LGBTQ+</a></li><li><a href="../food-drink/">Food &amp; drink</a></li></ul></section><section><h3>Arts &amp; ideas</h3><ul><li><a href="../exhibitions/">Exhibitions</a></li><li><a href="../free-museum-days/">Free museum days</a></li><li><a href="../art/">Art events</a></li><li><a href="../film/">Film</a></li><li><a href="../book/">Books &amp; readings</a></li><li><a href="../talks/">Talks &amp; lectures</a></li><li><a href="../college/">College events</a></li><li><a href="../tech/">Tech &amp; startups</a></li></ul></section><section><h3>Active &amp; hands-on</h3><ul><li><a href="../fitness/">Fitness &amp; outdoors</a></li><li><a href="../crafts/">Crafts &amp; workshops</a></li><li><a href="../markets-festivals/">Markets &amp; festivals</a></li><li><a href="../kids-family/">Kids &amp; family</a></li><li><a href="../summer-camps/">Summer camps</a></li></ul></section><section><h3>Picks &amp; seasons</h3><ul><li><a href="../highlights/">Highlights</a></li><li><a href="../holiday/">Holiday events</a></li></ul></section></div></div>
       <button type="button" class="hub-theme-toggle" id="hub-theme-toggle" aria-label="Switch between light and dark mode" title="Light / dark mode"><span class="sun">☀️</span><span class="moon">🌙</span></button>
   </nav>
 </header>
 <main>
-  <div class="hero">
-    <h1>Goth, Industrial & Darkwave Nights in Boston & Cambridge</h1>
-    <p>Goth, industrial, darkwave, post-punk, EBM, synthpop, and fetish club nights across ManRay (Crypt, HEROES, Karaoke Noir), Middle East (Xmortis), Midway Cafe (Chamber), and local venues.</p>
-    <a href="../#q=goth" class="cta-btn">Open Full Interactive Calendar &amp; Filters →</a>
-  </div>
-  <div class="hub-city-chips" role="group" aria-label="Filter by city"><button type="button" class="hub-city-chip" data-city="all">All</button><button type="button" class="hub-city-chip" data-city="boston">Boston</button><button type="button" class="hub-city-chip" data-city="cambridge">Cambridge</button></div>
+  <section class="ch-hero"><div class="ch-hero-inner"><div class="ch-hero-top"><h1>Goth, Industrial &amp; Darkwave Nights in Boston &amp; Cambridge</h1><p class="ch-sub">Goth, industrial, darkwave, post-punk, EBM, synthpop, and fetish club nights across ManRay (Crypt, HEROES, Karaoke Noir), Middle East (Xmortis), Midway Cafe (Chamber), and local venues.</p><div class="ch-stats"><span><strong>15</strong> nights</span><span><strong>5</strong> venues</span></div></div></div></section>
+  <div class="ch-mob-bar"><button type="button" class="ch-mob-btn" id="ch-mob-toggle" aria-expanded="false" aria-controls="ch-sidebar"><span>⚙️ Filter nights</span><span id="ch-mob-status">All</span></button></div>
   <div class="hub-grid">
-    <h2 class="hub-day" id="2026-12-23" data-day="2026-12-23">Wednesday, December 23</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2026-12-23">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-23" data-venue="ManRay">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$7</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    <p class="hub-desc">ManRay&#x27;s weekly Goth/Industrial Dance Night wit DJ Chris Ewen! 19+ to enter Doors 9p - 1a. Cover $7 before 10p/$10 after Dress Code: Dress to impress, creative …</p>
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2026-12-26" data-day="2026-12-26">Saturday, December 26</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2026-12-26">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-26" data-venue="ManRay">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">HEROES</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$12</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    <p class="hub-desc">Let&#x27;s Dance - &quot;HEROES&quot; is every Saturday! DJ CHRIS EWEN mixes the music for you - 80s New Wave, Electro, Post-Punk &amp; a bit of old-school Goth + Industrial. Bart…</p>
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2026-12-28" data-day="2026-12-28">Monday, December 28</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2026-12-28">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-28" data-venue="ManRay">
-  <time class="hub-date">8:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Karaoke Noir</a></h3>
-      <div class="hub-badges"><span class="badge badge-free">Free</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    <p class="hub-desc">ManRay presents Karaoke Noir Come serenade us with your favorite morbid melodies! 19+ Doors 8p - 1a No Cover No dress code</p>
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2026-12-30" data-day="2026-12-30">Wednesday, December 30</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2026-12-30">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-30" data-venue="ManRay">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$7</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    <p class="hub-desc">ManRay&#x27;s weekly Goth/Industrial Dance Night wit DJ Chris Ewen! 19+ to enter Doors 9p - 1a. Cover $7 before 10p/$10 after Dress Code: Dress to impress, creative …</p>
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2026-12-31" data-day="2026-12-31">Thursday, December 31</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2026-12-31">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">2</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-31" data-venue="ManRay">
-  <time class="hub-date">8:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">ManRay New Year&#x27;s Eve Party</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$30</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    <p class="hub-desc">Dance the night away with a selection of our most fabulous DJ&#x27;s! They&#x27;ll spin you some goth, 70&#x27;s, 80&#x27;s, 90&#x27;s, and so much more for your dancing pleasure! Free …</p>
-  </div>
-</article>
-<article class="hub-card hub-row" data-city="cambridge" data-day="2026-12-31" data-venue="Middle East - Downstairs">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://www.ticketweb.com/event/mourning-night-nye-middle-east-downstairs-tickets/14447554?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Mourning Night NYE – Y2K27</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$22.64</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 Middle East - Downstairs</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2027-01-06" data-day="2027-01-06">Wednesday, January 6</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2027-01-06">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-06" data-venue="ManRay">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$7 before 10 PM, $10 after</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2027-01-13" data-day="2027-01-13">Wednesday, January 13</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2027-01-13">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-13" data-venue="ManRay">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$7 before 10 PM, $10 after</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2027-01-16" data-day="2027-01-16">Saturday, January 16</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2027-01-16">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-16" data-venue="Middle East - Upstairs">
-  <time class="hub-date">7:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://www.ticketweb.com/event/wikka-turbo-goth-morgan-cole-middle-east-upstairs-tickets/14317864?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Wikka, Turbo Goth, Morgan Cole Brown</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$25.73</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 Middle East - Upstairs</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2027-01-18" data-day="2027-01-18">Monday, January 18</h2>
-<div class="hub-city-section" data-city="boston" data-day="2027-01-18">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-boston">Boston</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="boston" data-day="2027-01-18" data-venue="Midway Cafe">
-  <time class="hub-date">8:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://tockify.com/midwaycafejp/detail/2494/1800320400000" target="_blank" rel="noopener">Chamber: Goth &amp; Industrial Night</a></h3>
-      <div class="hub-badges"></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 Midway Cafe</span>
-      <span class="hub-city">(JP &amp; Dorchester, Boston)</span>
-    </div>
-    <p class="hub-desc">Doors at 8:00 pm 21+ $10 cover **cash only venue**</p>
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2027-01-20" data-day="2027-01-20">Wednesday, January 20</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2027-01-20">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-20" data-venue="ManRay">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$7 before 10 PM, $10 after</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2027-01-27" data-day="2027-01-27">Wednesday, January 27</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2027-01-27">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-01-27" data-venue="ManRay">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$7 before 10 PM, $10 after</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2027-02-03" data-day="2027-02-03">Wednesday, February 3</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2027-02-03">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-02-03" data-venue="ManRay">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$7 before 10 PM, $10 after</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2027-02-10" data-day="2027-02-10">Wednesday, February 10</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2027-02-10">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-02-10" data-venue="ManRay">
-  <time class="hub-date">9:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$7 before 10 PM, $10 after</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 ManRay</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
-  </div>
-</div>
-<h2 class="hub-day" id="2027-04-16" data-day="2027-04-16">Friday, April 16</h2>
-<div class="hub-city-section" data-city="cambridge" data-day="2027-04-16">
-  <h3 class="hub-city-head"><span class="hub-city-pill hub-c-cambridge">Cambridge</span> <span class="count">1</span></h3>
-  <div class="hub-city-list">
-<article class="hub-card hub-row" data-city="cambridge" data-day="2027-04-16" data-venue="Sonia">
-  <time class="hub-date">7:00 PM</time>
-  <div class="hub-row-body">
-    <div class="hub-row-top">
-      <h3 class="hub-title"><a href="https://www.ticketweb.com/event/david-j-bauhaus-love-sonia-tickets/15118813" target="_blank" rel="noopener">David J (Bauhaus / Love &amp; Rockets) , Dusty Gannon (Vision Video / Goth Dad)</a></h3>
-      <div class="hub-badges"><span class="badge badge-price">$40.10 - $83.70</span></div>
-    </div>
-    <div class="hub-meta">
-      <span class="hub-venue">📍 Sonia</span>
-      <span class="hub-city">(Central Square, Cambridge)</span>
-    </div>
-    
-  </div>
-</article>
-  </div>
-</div>
+    <div class="ch-layout"><aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter nights"><div class="ch-fg"><p class="ch-fg-title">Search</p><input type="search" id="ch-search" class="ch-input" placeholder="Bands, DJs, clubs…" autocomplete="off"></div><div class="ch-fg"><p class="ch-fg-title">When</p><select id="ch-date" class="ch-select" aria-label="Date"><option value="all">All Upcoming Dates</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="weekend">This Weekend</option><option value="week">Next 7 Days</option></select><select id="ch-time" class="ch-select" aria-label="Start time"><option value="all">Any Start Time</option><option value="matinee">Matinee (before 5 PM)</option><option value="early">Early (5–8 PM)</option><option value="late">Late (8 PM+)</option></select></div><div class="ch-fg"><p class="ch-fg-title">City</p><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="boston" checked><span>🏙️ Boston (1)</span></label><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="cambridge" checked><span>🎓 Cambridge (14)</span></label></div><div class="ch-fg"><p class="ch-fg-title">Venue</p><select id="ch-venue" class="ch-select" aria-label="Venue"><option value="all">All Venues (5)</option><optgroup label="Boston"><option value="Midway Cafe">Midway Cafe (1)</option></optgroup><optgroup label="Cambridge"><option value="ManRay">ManRay (11)</option><option value="Middle East - Downstairs">Middle East - Downstairs (1)</option><option value="Middle East - Upstairs">Middle East - Upstairs (1)</option><option value="Sonia">Sonia (1)</option></optgroup></select></div><div class="ch-fg"><p class="ch-fg-title">Sound</p><label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="goth" checked><span>Goth &amp; darkwave (2)</span></label><label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="industrial" checked><span>Industrial &amp; EBM (9)</span></label><label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="other" checked><span>Other dark nights (4)</span></label></div><div class="ch-fg"><p class="ch-fg-title">Options</p><label class="ch-chk"><input type="checkbox" id="ch-free"><span>Free nights only</span></label><label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>Hide sold-out</span></label></div><button type="button" class="ch-reset" id="ch-reset">↺ Reset filters</button><div class="ch-fg"><p class="ch-fg-title">Map</p><div class="ch-map-wrap"><div id="ch-map" aria-label="Map"></div></div></div></aside><div class="ch-feed-col"><div class="ch-quick" role="group" aria-label="Quick filters"><button type="button" class="ch-qk" data-when="all" aria-pressed="true">All dates</button><button type="button" class="ch-qk" data-when="today" aria-pressed="false">Today</button><button type="button" class="ch-qk" data-when="tomorrow" aria-pressed="false">Tomorrow</button><button type="button" class="ch-qk" data-when="weekend" aria-pressed="false">This weekend</button><button type="button" class="ch-qk" data-when="week" aria-pressed="false">Next 7 days</button><button type="button" class="ch-qk" data-free aria-pressed="false">Free</button></div><div class="ch-feed-head"><span class="ch-feed-count" id="ch-count" role="status">Showing 15 of 15 upcoming nights</span><div class="ch-near-wrap"><button type="button" class="ch-near" id="ch-near" aria-pressed="false">📍 Near me</button><select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden><option value="0.5">½ mi</option><option value="1" selected>1 mi</option><option value="2">2 mi</option><option value="5">5 mi</option></select></div></div><p class="ch-near-note" id="ch-near-note" role="status"></p><div id="ch-list" data-today="2026-12-21" data-noun="nights" data-place="venue" data-page="60" data-first-max="120" data-src="shows.json?v=d4f44d4fc9"><h2 class="ch-day-hdr">Wednesday, December 23</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="⚙️" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Tickets from $7 →</a><button type="button" class="ev-star" data-star="[&quot;Crypt - ManRay&#x27;s Weekly Goth/Industrial Night&quot;,1798077600,&quot;ManRay&quot;,&quot;https://manrayclub.com/monthly-calendar/&quot;,&quot;2026-12-23&quot;,&quot;ev_d9714c345212&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/monthly-calendar/" data-title="Crypt - ManRay&#x27;s Weekly Goth/Industrial Night">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Industrial &amp; EBM</span></div><p class="ch-desc">ManRay&#x27;s weekly Goth/Industrial Dance Night wit DJ Chris Ewen! 19+ to enter Doors 9p - 1a. Cover $7 before 10p/$10 after Dress Code: Dress to impress, creative…</p></article></div><h2 class="ch-day-hdr">Saturday, December 26</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="🕯️" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">HEROES</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Tickets from $12 →</a><button type="button" class="ev-star" data-star="[&quot;HEROES&quot;,1798336800,&quot;ManRay&quot;,&quot;https://manrayclub.com/monthly-calendar/&quot;,&quot;2026-12-26&quot;,&quot;ev_4a1dc0737798&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/monthly-calendar/" data-title="HEROES">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Other dark nights</span></div><p class="ch-desc">Let&#x27;s Dance - &quot;HEROES&quot; is every Saturday! DJ CHRIS EWEN mixes the music for you - 80s New Wave, Electro, Post-Punk &amp; a bit of old-school Goth + Industrial.…</p></article></div><h2 class="ch-day-hdr">Monday, December 28</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="🕯️" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Karaoke Noir</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Free · Info →</a><button type="button" class="ev-star" data-star="[&quot;Karaoke Noir&quot;,1798506000,&quot;ManRay&quot;,&quot;https://manrayclub.com/monthly-calendar/&quot;,&quot;2026-12-28&quot;,&quot;ev_12b81f59b441&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/monthly-calendar/" data-title="Karaoke Noir">Share</button></div></div><div class="ch-tags"><span class="ch-tag free">Free</span><span class="ch-tag">Other dark nights</span></div><p class="ch-desc">ManRay presents Karaoke Noir Come serenade us with your favorite morbid melodies! 19+ Doors 8p - 1a No Cover No dress code</p></article></div><h2 class="ch-day-hdr">Wednesday, December 30</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="⚙️" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Tickets from $7 →</a><button type="button" class="ev-star" data-star="[&quot;Crypt - ManRay&#x27;s Weekly Goth/Industrial Night&quot;,1798682400,&quot;ManRay&quot;,&quot;https://manrayclub.com/monthly-calendar/&quot;,&quot;2026-12-30&quot;,&quot;ev_7b6468d0f310&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/monthly-calendar/" data-title="Crypt - ManRay&#x27;s Weekly Goth/Industrial Night">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Industrial &amp; EBM</span></div><p class="ch-desc">ManRay&#x27;s weekly Goth/Industrial Dance Night wit DJ Chris Ewen! 19+ to enter Doors 9p - 1a. Cover $7 before 10p/$10 after Dress Code: Dress to impress, creative…</p></article></div><h2 class="ch-day-hdr">Thursday, December 31</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="🕯️" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">ManRay New Year&#x27;s Eve Party</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/monthly-calendar/" target="_blank" rel="noopener">Tickets from $30 →</a><button type="button" class="ev-star" data-star="[&quot;ManRay New Year&#x27;s Eve Party&quot;,1798765200,&quot;ManRay&quot;,&quot;https://manrayclub.com/monthly-calendar/&quot;,&quot;2026-12-31&quot;,&quot;ev_b02db76ab5b4&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/monthly-calendar/" data-title="ManRay New Year&#x27;s Eve Party">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Other dark nights</span></div><p class="ch-desc">Dance the night away with a selection of our most fabulous DJ&#x27;s! They&#x27;ll spin you some goth, 70&#x27;s, 80&#x27;s, 90&#x27;s, and so much more for your dancing pleasure! Free…</p></article><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="🕯️" href="https://www.ticketweb.com/event/mourning-night-nye-middle-east-downstairs-tickets/14447554?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketweb.com/event/mourning-night-nye-middle-east-downstairs-tickets/14447554?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Mourning Night NYE – Y2K27</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Middle East - Downstairs">Middle East - Downstairs</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketweb.com/event/mourning-night-nye-middle-east-downstairs-tickets/14447554?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Tickets from $22.64 →</a><button type="button" class="ev-star" data-star="[&quot;Mourning Night NYE – Y2K27&quot;,1798768800,&quot;Middle East - Downstairs&quot;,&quot;https://www.ticketweb.com/event/mourning-night-nye-middle-east-downstairs-tickets/14447554?pl=mideastclub&amp;REFID=clientsitewp&quot;,&quot;2026-12-31&quot;,&quot;ev_d0a4a2dd3dfc&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketweb.com/event/mourning-night-nye-middle-east-downstairs-tickets/14447554?pl=mideastclub&amp;REFID=clientsitewp" data-title="Mourning Night NYE – Y2K27">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Other dark nights</span></div></article></div><h2 class="ch-day-hdr">Wednesday, January 6</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="⚙️" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Tickets from $7 →</a><button type="button" class="ev-star" data-star="[&quot;Crypt - ManRay&#x27;s Weekly Goth/Industrial Night&quot;,1799287200,&quot;ManRay&quot;,&quot;https://manrayclub.com/crypt-9/&quot;,&quot;2027-01-06&quot;,&quot;ev_f5ce54fe2c46&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/crypt-9/" data-title="Crypt - ManRay&#x27;s Weekly Goth/Industrial Night">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Industrial &amp; EBM</span></div></article></div><h2 class="ch-day-hdr">Wednesday, January 13</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="⚙️" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Tickets from $7 →</a><button type="button" class="ev-star" data-star="[&quot;Crypt - ManRay&#x27;s Weekly Goth/Industrial Night&quot;,1799892000,&quot;ManRay&quot;,&quot;https://manrayclub.com/crypt-9/&quot;,&quot;2027-01-13&quot;,&quot;ev_c780aa8fee20&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/crypt-9/" data-title="Crypt - ManRay&#x27;s Weekly Goth/Industrial Night">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Industrial &amp; EBM</span></div></article></div><h2 class="ch-day-hdr">Saturday, January 16</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="🦇" href="https://www.ticketweb.com/event/wikka-turbo-goth-morgan-cole-middle-east-upstairs-tickets/14317864?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketweb.com/event/wikka-turbo-goth-morgan-cole-middle-east-upstairs-tickets/14317864?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Wikka, Turbo Goth, Morgan Cole Brown</a></h3><p class="ch-card-meta"><span class="ch-card-time">7:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Middle East - Upstairs">Middle East - Upstairs</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketweb.com/event/wikka-turbo-goth-morgan-cole-middle-east-upstairs-tickets/14317864?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Tickets from $25.73 →</a><button type="button" class="ev-star" data-star="[&quot;Wikka, Turbo Goth, Morgan Cole Brown&quot;,1800144000,&quot;Middle East - Upstairs&quot;,&quot;https://www.ticketweb.com/event/wikka-turbo-goth-morgan-cole-middle-east-upstairs-tickets/14317864?pl=mideastclub&amp;REFID=clientsitewp&quot;,&quot;2027-01-16&quot;,&quot;ev_bb2aea208009&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketweb.com/event/wikka-turbo-goth-morgan-cole-middle-east-upstairs-tickets/14317864?pl=mideastclub&amp;REFID=clientsitewp" data-title="Wikka, Turbo Goth, Morgan Cole Brown">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Goth &amp; darkwave</span></div></article></div><h2 class="ch-day-hdr">Monday, January 18</h2><h3 class="ch-boro-hdr">🏙️ Boston</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="⚙️" href="https://tockify.com/midwaycafejp/detail/2494/1800320400000" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://tockify.com/midwaycafejp/detail/2494/1800320400000" target="_blank" rel="noopener">Chamber: Goth &amp; Industrial Night</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Midway Cafe">Midway Cafe</button> · Jamaica Plain</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://tockify.com/midwaycafejp/detail/2494/1800320400000" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Chamber: Goth &amp; Industrial Night&quot;,1800320400,&quot;Midway Cafe&quot;,&quot;https://tockify.com/midwaycafejp/detail/2494/1800320400000&quot;,&quot;2027-01-18&quot;,&quot;ev_90dac184b490&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://tockify.com/midwaycafejp/detail/2494/1800320400000" data-title="Chamber: Goth &amp; Industrial Night">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Industrial &amp; EBM</span></div><p class="ch-desc">Doors at 8:00 pm 21+ $10 cover **cash only venue**</p></article></div><h2 class="ch-day-hdr">Wednesday, January 20</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="⚙️" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Tickets from $7 →</a><button type="button" class="ev-star" data-star="[&quot;Crypt - ManRay&#x27;s Weekly Goth/Industrial Night&quot;,1800496800,&quot;ManRay&quot;,&quot;https://manrayclub.com/crypt-9/&quot;,&quot;2027-01-20&quot;,&quot;ev_a145b41cec67&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/crypt-9/" data-title="Crypt - ManRay&#x27;s Weekly Goth/Industrial Night">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Industrial &amp; EBM</span></div></article></div><h2 class="ch-day-hdr">Wednesday, January 27</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="⚙️" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Tickets from $7 →</a><button type="button" class="ev-star" data-star="[&quot;Crypt - ManRay&#x27;s Weekly Goth/Industrial Night&quot;,1801101600,&quot;ManRay&quot;,&quot;https://manrayclub.com/crypt-9/&quot;,&quot;2027-01-27&quot;,&quot;ev_e30888c0cb71&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/crypt-9/" data-title="Crypt - ManRay&#x27;s Weekly Goth/Industrial Night">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Industrial &amp; EBM</span></div></article></div><h2 class="ch-day-hdr">Wednesday, February 3</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="⚙️" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Tickets from $7 →</a><button type="button" class="ev-star" data-star="[&quot;Crypt - ManRay&#x27;s Weekly Goth/Industrial Night&quot;,1801706400,&quot;ManRay&quot;,&quot;https://manrayclub.com/crypt-9/&quot;,&quot;2027-02-03&quot;,&quot;ev_a3fefdc978da&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/crypt-9/" data-title="Crypt - ManRay&#x27;s Weekly Goth/Industrial Night">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Industrial &amp; EBM</span></div></article></div><h2 class="ch-day-hdr">Wednesday, February 10</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="⚙️" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Crypt - ManRay&#x27;s Weekly Goth/Industrial Night</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="ManRay">ManRay</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://manrayclub.com/crypt-9/" target="_blank" rel="noopener">Tickets from $7 →</a><button type="button" class="ev-star" data-star="[&quot;Crypt - ManRay&#x27;s Weekly Goth/Industrial Night&quot;,1802311200,&quot;ManRay&quot;,&quot;https://manrayclub.com/crypt-9/&quot;,&quot;2027-02-10&quot;,&quot;ev_5e5dee50d615&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://manrayclub.com/crypt-9/" data-title="Crypt - ManRay&#x27;s Weekly Goth/Industrial Night">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Industrial &amp; EBM</span></div></article></div><h2 class="ch-day-hdr">Friday, April 16</h2><h3 class="ch-boro-hdr">🎓 Cambridge</h3><div class="ch-cards"><article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="🦇" href="https://www.ticketweb.com/event/david-j-bauhaus-love-sonia-tickets/15118813" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketweb.com/event/david-j-bauhaus-love-sonia-tickets/15118813" target="_blank" rel="noopener">David J (Bauhaus / Love &amp; Rockets) , Dusty Gannon (Vision Video / Goth Dad)</a></h3><p class="ch-card-meta"><span class="ch-card-time">7:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Sonia">Sonia</button> · Central Square</p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketweb.com/event/david-j-bauhaus-love-sonia-tickets/15118813" target="_blank" rel="noopener">Tickets from $40.10 →</a><button type="button" class="ev-star" data-star="[&quot;David J (Bauhaus / Love &amp; Rockets) , Dusty Gannon (Vision Video / Goth Dad)&quot;,1807916400,&quot;Sonia&quot;,&quot;https://www.ticketweb.com/event/david-j-bauhaus-love-sonia-tickets/15118813&quot;,&quot;2027-04-16&quot;,&quot;ev_775beb7085f5&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketweb.com/event/david-j-bauhaus-love-sonia-tickets/15118813" data-title="David J (Bauhaus / Love &amp; Rockets) , Dusty Gannon (Vision Video / Goth Dad)">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Goth &amp; darkwave</span></div></article></div></div><div class="ch-more-wrap" id="ch-more-wrap" hidden><button type="button" class="ch-more-btn" id="ch-more">Load more</button></div><p class="ch-disclaimer">Times and prices can change. Check with the venue before you go.</p></div></div>
   </div>
   <p id="hub-none" class="no-hub-events" hidden>Nothing in this area in the next few weeks. Try another town.</p>
   <script>
 (function () {
-  var chips = document.querySelectorAll('.hub-city-chip');
-  if (!chips.length) return;
-  var cards = document.querySelectorAll('.hub-card');
-  var heads = document.querySelectorAll('.hub-day');
-  function show(city) {
-    var days = {};
-    cards.forEach(function (c) {
-      var on = city === 'all' || c.dataset.city === city;
-      c.hidden = !on;
-      if (on) days[c.dataset.day] = 1;
-    });
-    heads.forEach(function (h) { h.hidden = !days[h.dataset.day]; });
-    document.querySelectorAll('.hub-city-section').forEach(function (sec) {
-      sec.hidden = city !== 'all' && sec.dataset.city !== city;
-    });
-    chips.forEach(function (b) { b.classList.toggle('active', b.dataset.city === city); });
-    var none = document.getElementById('hub-none');
-    if (none) none.hidden = Object.keys(days).length > 0;
+  var listEl = document.getElementById('ch-list');
+  if (!listEl) return;
+  var PAGE = +listEl.getAttribute('data-page') || 35, FIRST_MAX = +listEl.getAttribute('data-first-max') || 500;
+  var ENDED_AFTER = parseInt(listEl.getAttribute('data-ended') || '0', 10);  // 0: started shows stay listed
+  var shownLimit = 0;            // 0 = the first page: all of the first day shown (firstPage)
+  var ONE = 0;                   // one city on the page: no city headings
+  var SHOWS = null, VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
+  var STYLES = [];               // [key, label, emoji] per style index
+  var NOUN = listEl.getAttribute('data-noun') || 'shows';
+  var PLACE = listEl.getAttribute('data-place') || 'venue';
+  var pending = false;          // a filter changed before the data arrived
+  var near = null;              // { lat, lng, label } while "Near me" / "near here" is on; never stored or sent
+  var distByVenue = null;
+
+  var buildToday = listEl.getAttribute('data-today');
+  var today;
+  try { today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); }
+  catch (e) { today = buildToday; }
+  function addDays(iso, n) {
+    var d = new Date(iso + 'T12:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
   }
-  chips.forEach(function (b) {
+  // Today's shows that started ENDED_AFTER+ hours ago are over: they drop off instead of filling the top.
+  var nowHour = -1;
+  try {
+    nowHour = parseInt(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' })
+      .format(new Date()), 10) % 24;
+  } catch (e) {}
+  function ended(s) { return ENDED_AFTER > 0 && s.d === today && s.tm !== 'TBA' && s.h <= nowHour - ENDED_AFTER; }
+  function firstPage(list) {
+    if (!list.length) return 0;
+    var n = 0, d0 = list[0].d;
+    for (var i = 0; i < list.length && list[i].d === d0; i++) n++;
+    return Math.min(Math.max(PAGE, n), FIRST_MAX);
+  }
+  var tomorrow = addDays(today, 1);
+  var next7 = addDays(today, 7);
+  var wd = new Date(today + 'T12:00:00Z').getUTCDay();
+  var fri = addDays(today, wd === 0 ? -2 : (wd === 6 ? -1 : 5 - wd));
+  var sun = addDays(fri, 2);
+  var hdrCache = {};
+  function dayHdr(iso) {
+    if (!hdrCache[iso]) hdrCache[iso] = new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US',
+      { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+    return hdrCache[iso];
+  }
+
+  var searchIn = document.getElementById('ch-search');
+  var dateSel = document.getElementById('ch-date');
+  var timeSel = document.getElementById('ch-time');
+  var schoolSel = document.getElementById('ch-school');
+  var venueSel = document.getElementById('ch-venue');
+  var freeChk = document.getElementById('ch-free');
+  var availChk = document.getElementById('ch-avail');
+  var boroChks = [].slice.call(document.querySelectorAll('.ch-boro-chk'));
+  var styleChks = [].slice.call(document.querySelectorAll('.ch-style-chk'));
+  var countEl = document.getElementById('ch-count');
+  var moreWrap = document.getElementById('ch-more-wrap');
+  var nearBtn = document.getElementById('ch-near');
+  var radiusSel = document.getElementById('ch-radius');
+  var nearNote = document.getElementById('ch-near-note');
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Featured carousel scroll arrows (advance by one full visible page of cards)
+  var car = document.getElementById('ch-carousel');
+  var prev = document.getElementById('ch-prev'), next = document.getElementById('ch-next');
+  if (car && prev && next) {
+    function pageStep() {
+      var cards = car.querySelectorAll('.ch-feat');
+      if (cards.length < 2) return car.clientWidth || 520;
+      var step = cards[1].offsetLeft - cards[0].offsetLeft;
+      if (step <= 0) return car.clientWidth || 520;
+      var perPage = Math.max(1, Math.floor((car.clientWidth + 16) / step));
+      return perPage * step;
+    }
+    prev.addEventListener('click', function () { car.scrollBy({ left: -pageStep(), behavior: 'smooth' }); });
+    next.addEventListener('click', function () { car.scrollBy({ left: pageStep(), behavior: 'smooth' }); });
+  }
+
+  // Mobile sidebar toggle
+  var mobBtn = document.getElementById('ch-mob-toggle');
+  var sidebar = document.getElementById('ch-sidebar');
+  if (mobBtn && sidebar) {
+    mobBtn.addEventListener('click', function () {
+      mobBtn.setAttribute('aria-expanded', sidebar.classList.toggle('open') ? 'true' : 'false');
+      setTimeout(function () { if (map) map.invalidateSize(); }, 120);
+    });
+  }
+
+  // Leaflet club map
+  var map = null, layer = null, nearLayer = null, fitNear = false;
+  function initMap() {
+    if (map || typeof L === 'undefined') return;
+    var el = document.getElementById('ch-map');
+    if (!el) return;
+    map = L.map(el, { scrollWheelZoom: false }).setView([42.3601, -71.0589], 12);
+    // OpenStreetMap tiles, like the main calendar's map (CARTO basemaps now need an API key).
+    var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+      maxZoom: 19
+    });
+    tiles.on('tileerror', function (err) {
+      if (err.tile && err.tile.src && err.tile.src.indexOf('tile.openstreetmap.org') !== -1) {
+        err.tile.src = err.tile.src.replace('tile.openstreetmap.org', 'tile.openstreetmap.de');
+      }
+    });
+    tiles.addTo(map);
+    layer = L.layerGroup().addTo(map);
+    nearLayer = L.layerGroup().addTo(map);
+  }
+
+  function updateMap(filtered) {
+    if (!map) initMap();
+    if (!layer) return;
+    layer.clearLayers();
+    var counts = {};
+    filtered.forEach(function (s) { counts[s.v] = (counts[s.v] || 0) + 1; });
+    Object.keys(counts).forEach(function (k) {
+      var v = VENUES[k];
+      if (!v || v.la == null) return;
+      var n = counts[k], sz = n >= 10 ? 28 : 22;
+      var icon = L.divIcon({ className: 'ch-pin', html: String(n), iconSize: [sz, sz], iconAnchor: [sz/2, sz/2] });
+      L.marker([v.la, v.lo], { icon: icon })
+        .bindPopup('<strong>' + esc(v.n) + '</strong><br>' + esc(v.a) + ' · ' + n + (n === 1 ? ' show' : ' shows') +
+          '<div class="ch-pop-links"><a href="#" data-filter-venue="' + esc(v.n) + '">Shows at this ' + PLACE + ' →</a><br>' +
+          '<a href="#" data-near-venue="' + k + '">Shows near here →</a></div>')
+        .addTo(layer);
+    });
+    nearLayer.clearLayers();
+    if (near) {
+      var r = parseFloat(radiusSel.value) * 1609.34;
+      var circle = L.circle([near.lat, near.lng], { radius: r, color: '#2563eb', weight: 1, fillOpacity: 0.06 }).addTo(nearLayer);
+      if (near.you) L.marker([near.lat, near.lng], { icon: L.divIcon({ className: 'ch-you', iconSize: [14, 14] }), interactive: false }).addTo(nearLayer);
+      if (fitNear) { map.fitBounds(circle.getBounds(), { padding: [10, 10] }); fitNear = false; }
+    }
+  }
+
+  // Near me: distances are worked out here in the browser; the location never leaves the page.
+  function miles(aLat, aLng, bLat, bLng) {
+    var R = 3958.8, toR = Math.PI / 180;
+    var dLat = (bLat - aLat) * toR, dLng = (bLng - aLng) * toR;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(aLat * toR) * Math.cos(bLat * toR) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function setNear(pt) {
+    near = pt; fitNear = !!pt;
+    distByVenue = pt ? VENUES.map(function (v) { return v.la == null ? null : miles(pt.lat, pt.lng, v.la, v.lo); }) : null;
+    nearBtn.classList.toggle('on', !!pt);
+    nearBtn.setAttribute('aria-pressed', pt ? 'true' : 'false');
+    if (pt) nearBtn.innerHTML = '<span class="ch-near-lbl">📍 ' + esc(pt.you ? 'Near you' : 'Near ' + pt.label) + '</span><span aria-hidden="true">✕</span>';
+    else nearBtn.textContent = '📍 Near me';
+    nearBtn.title = pt ? 'Stop filtering by distance' : '';
+    radiusSel.hidden = !pt;
+    if (pt) nearNote.textContent = '';
+    onChange();
+  }
+  nearBtn.addEventListener('click', function () {
+    if (near) { setNear(null); return; }
+    if (!navigator.geolocation) { nearNote.textContent = 'Location isn\'t available here. Tap a club on the map and choose “Shows near here”.'; return; }
+    nearBtn.textContent = '📍 Finding you…';
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, you: true });
+    }, function () {
+      nearBtn.textContent = '📍 Near me';
+      nearNote.textContent = 'Couldn\'t get your location. Tap a club on the map and choose “Shows near here”.';
+    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+  });
+  radiusSel.addEventListener('change', function () { fitNear = true; onChange(); });
+
+  document.addEventListener('click', function (ev) {
+    var fv = ev.target.closest('[data-filter-venue]');
+    if (fv) {
+      ev.preventDefault();
+      venueSel.value = fv.getAttribute('data-filter-venue');
+      if (map) map.closePopup();
+      onChange();
+    }
+    var nv = ev.target.closest('[data-near-venue]');
+    if (nv) {
+      ev.preventDefault();
+      var v = VENUES[+nv.getAttribute('data-near-venue')];
+      if (map) map.closePopup();
+      if (v) setNear({ lat: v.la, lng: v.lo, label: v.n });
+    }
+    var sh = ev.target.closest('.ch-share');
+    if (sh) {
+      var u = sh.getAttribute('data-url') || location.href;
+      var t = sh.getAttribute('data-title') || document.title;
+      if (navigator.share) navigator.share({ title: t, url: u }).catch(function () {});
+      else if (navigator.clipboard) {
+        navigator.clipboard.writeText(u);
+        sh.textContent = 'Copied';
+        setTimeout(function () { sh.textContent = 'Share'; }, 1200);
+      }
+    }
+  });
+
+  // Mirrors card_html() in comedy_hub.py, which builds the first page into the HTML.
+  function cardHtml(s) {
+    var v = VENUES[s.v] || { n: '' };
+    var st = STYLES[s.s || 0] || ['', '', '🎵'];
+    var styleLabel = esc(st[1]);
+    var tags = '';
+    if (s.pk) tags += '<span class="ch-tag pick">✨ Editor\'s Pick</span>';
+    if (s.sl) tags += '<span class="ch-tag school">🎓 ' + esc(s.sl) + '</span>';
+    if (s.f) tags += '<span class="ch-tag free">Free</span>';
+    tags += '<span class="ch-tag">' + styleLabel + '</span>';
+    var cta = s.so
+      ? '<span class="ch-cta soldout">Sold Out</span>'
+      : '<a class="ch-cta" href="' + esc(s.u || '#') + '" target="_blank" rel="noopener">' + esc(s.c) + '</a>';
+    var titleHtml = s.u
+      ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>'
+      : esc(s.t);
+    var ph = st[2];
+    var phErr = ' onerror="this.parentNode.classList.add(\'ch-thumb-ph\');this.remove()"';
+    var thumbHtml = s.i ? (s.u
+      ? '<a class="ch-thumb" data-ph="' + ph + '" href="' + esc(s.u) + '" target="_blank" rel="noopener"><img src="' + esc(s.i) + '" alt="" loading="lazy"' + phErr + '></a>'
+      : '<span class="ch-thumb" data-ph="' + ph + '"><img src="' + esc(s.i) + '" alt="" loading="lazy"' + phErr + '></span>')
+      : (s.u
+        ? '<a class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" href="' + esc(s.u) + '" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a>'
+        : '<span class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" aria-hidden="true"></span>');
+    var area = s.a != null ? s.a : (v.a || '');
+    var dist = distByVenue && distByVenue[s.v] != null ? ' · <span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
+    return (
+      '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead">' + thumbHtml +
+      '<div class="ch-card-main"><h3 class="ch-card-title">' + titleHtml + '</h3><p class="ch-card-meta">' +
+      '<span class="ch-card-time">' + esc(s.tm) + '</span> · ' +
+      '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>' +
+      (area ? ' · ' + esc(area) : '') + dist +
+      (v.p ? ' · <a class="ch-venue-page" href="' + esc(v.p) + '">Venue info</a>' : '') + '</p>' +
+      '</div></div><div class="ch-card-actions">' + cta + starHtml(s, v) +
+      '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.u) + '" data-title="' + esc(s.t) + '">Share</button>' +
+      '</div></div><div class="ch-tags">' + tags + '</div>' +
+      (s.al ? '<p class="ch-also">' + esc(s.al) + '</p>' : '') +
+      (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</article>'
+    );
+  }
+  function starHtml(s, v) {
+    var data = JSON.stringify([s.t || '', s.e || 0, v.n || '', s.u || '', s.d, 'ev_' + (s.id || '')]);
+    return '<button type="button" class="ev-star" data-star="' + esc(data) + '" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button>';
+  }
+  function fmtMi(d) { return d < 0.1 ? '<0.1 mi' : (d < 10 ? d.toFixed(1) : Math.round(d)) + ' mi'; }
+
+  var quick = [].slice.call(document.querySelectorAll('.ch-qk'));
+  function syncQuick() {
+    quick.forEach(function (b) {
+      var on = b.hasAttribute('data-free') ? freeChk.checked
+        : b.hasAttribute('data-when') ? dateSel.value === b.getAttribute('data-when') : timeSel.value === b.getAttribute('data-time');
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  quick.forEach(function (b) {
     b.addEventListener('click', function () {
-      show(b.dataset.city);
-      history.replaceState(null, '', b.dataset.city === 'all' ? location.pathname : '#city=' + b.dataset.city);
+      if (b.hasAttribute('data-free')) freeChk.checked = !freeChk.checked;
+      else if (b.hasAttribute('data-when')) dateSel.value = b.getAttribute('data-when');
+      else timeSel.value = b.getAttribute('data-time');
+      onChange();
     });
   });
-  var m = location.hash.match(/city=(\w+)/);
-  show(m && document.querySelector('.hub-city-chip[data-city="' + m[1] + '"]') ? m[1] : 'all');
+
+  function render() {
+    syncQuick();
+    if (!SHOWS) { pending = true; return; }
+    var q = (searchIn.value || '').trim().toLowerCase();
+    var df = dateSel.value, tf = timeSel.value, vf = venueSel.value;
+    var sf = schoolSel ? schoolSel.value : 'all';
+    var freeOnly = freeChk.checked, availOnly = availChk.checked;
+    var activeBoros = new Set(boroChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
+    var activeStyles = new Set(styleChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
+    var radius = near ? parseFloat(radiusSel.value) : 0;
+
+    var filtered = SHOWS.filter(function (s) {
+      var v = VENUES[s.v] || {};
+      if (s.d < today || ended(s)) return false;
+      if (availOnly && s.so) return false;
+      if (freeOnly && !s.f) return false;
+      if (!activeBoros.has(BORO_ORDER[s.b])) return false;
+      if (!activeStyles.has((STYLES[s.s || 0] || [])[0])) return false;
+      if (sf !== 'all' && s.sc !== sf) return false;
+      if (vf !== 'all' && v.n !== vf) return false;
+      if (df.length === 10 && s.d !== df) return false;   // one day of the weekend
+      if (df === 'today' && s.d !== today) return false;
+      if (df === 'tomorrow' && s.d !== tomorrow) return false;
+      if (df === 'weekend' && (s.d < fri || s.d > sun)) return false;
+      if (df === 'week' && s.d > next7) return false;
+      if (tf === 'matinee' && s.h >= 17) return false;
+      if (tf === 'early' && (s.h < 17 || s.h >= 20)) return false;
+      if (tf === 'late' && s.h < 20) return false;
+      if (near && !(distByVenue[s.v] != null && distByVenue[s.v] <= radius)) return false;
+      if (q && (s.t + ' ' + v.n + ' ' + (s.sl || '') + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
+      return true;
+    });
+
+    if (!shownLimit) shownLimit = firstPage(filtered);
+    var slice = filtered.slice(0, shownLimit);
+    var where = near ? ' within ' + radiusSel.options[radiusSel.selectedIndex].text + (near.you ? ' of you' : ' of ' + near.label) : '';
+    countEl.textContent = filtered.length
+      ? 'Showing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' upcoming ' + NOUN + where
+      : '0 matching ' + NOUN + where;
+
+    if (!slice.length) {
+      listEl.innerHTML = '<div class="ch-empty">' + (near
+        ? 'Nothing this close with these filters. Try a wider distance.'
+        : 'Nothing matches these filters. Try resetting filters or widening the date.') + '</div>';
+    } else {
+      // Group by Date -> Borough
+      var byDate = {}, dateOrder = [];
+      slice.forEach(function (s) {
+        if (!byDate[s.d]) { byDate[s.d] = {}; dateOrder.push(s.d); }
+        (byDate[s.d][s.b] = byDate[s.d][s.b] || []).push(s);
+      });
+      var out = [];
+      dateOrder.forEach(function (d) {
+        out.push('<h2 class="ch-day-hdr">' + esc(dayHdr(d)) + '</h2>');
+        BORO_ORDER.forEach(function (b, bi) {
+          var items = byDate[d][bi];
+          if (!items || !items.length) return;
+          if (!ONE) out.push('<h3 class="ch-boro-hdr">' + esc(BORO_DISPLAY[b] || b) + '</h3>');
+          out.push('<div class="ch-cards">' + items.map(cardHtml).join('') + '</div>');
+        });
+      });
+      listEl.innerHTML = out.join('');
+    }
+    moreWrap.hidden = slice.length >= filtered.length;
+    updateMap(filtered);
+  }
+
+  function onChange() { shownLimit = 0; render(); }
+  searchIn.addEventListener('input', onChange);
+  dateSel.addEventListener('change', onChange);
+  timeSel.addEventListener('change', onChange);
+  if (schoolSel) schoolSel.addEventListener('change', onChange);
+  venueSel.addEventListener('change', onChange);
+  freeChk.addEventListener('change', onChange);
+  availChk.addEventListener('change', onChange);
+  boroChks.forEach(function (c) { c.addEventListener('change', onChange); });
+  styleChks.forEach(function (c) { c.addEventListener('change', onChange); });
+  document.getElementById('ch-reset').addEventListener('click', function () {
+    searchIn.value = ''; dateSel.value = 'all'; timeSel.value = 'all'; venueSel.value = 'all';
+    if (schoolSel) schoolSel.value = 'all';
+    freeChk.checked = false; availChk.checked = true;
+    boroChks.forEach(function (c) { c.checked = true; });
+    styleChks.forEach(function (c) { c.checked = true; });
+    if (near) setNear(null); else onChange();
+  });
+  document.getElementById('ch-more').addEventListener('click', function () { shownLimit += PAGE; render(); });
+
+  // Support deep links like /college/#school=bc from the main calendar's school badges
+  if (schoolSel && location.hash) {
+    var hm = location.hash.match(/(?:^#|&)school=([a-z0-9_-]+)/i);
+    if (hm && [].some.call(schoolSel.options, function (o) { return o.value === hm[1]; })) {
+      schoolSel.value = hm[1];
+    }
+  }
+
+  // The first page is already in the HTML; the full list arrives after.
+  function isDefault() {
+    return !searchIn.value && dateSel.value === 'all' && timeSel.value === 'all' && venueSel.value === 'all' &&
+      (!schoolSel || schoolSel.value === 'all') &&
+      !freeChk.checked && availChk.checked && boroChks.every(function (c) { return c.checked; }) &&
+      styleChks.every(function (c) { return c.checked; });
+  }
+  function ready(payload) {
+    SHOWS = payload.shows || []; VENUES = payload.venues || []; STYLES = payload.styles || [];
+    ONE = payload.one || 0; BORO_ORDER = payload.boroOrder || []; BORO_DISPLAY = payload.boroDisplay || {};
+    // Re-draw when browsers restored form state on Back, or the built page holds shows that are over by now.
+    if (pending || today !== buildToday || !isDefault() || SHOWS.some(ended)) render();
+    else {
+      var shown = SHOWS.filter(function (s) { return s.d >= today && !s.so; });
+      shownLimit = firstPage(shown);  // so "Load More" continues from the built first page
+      updateMap(shown);
+    }
+  }
+  var fromHash = location.hash.match(/city=(\w+)/);   // /free/#city=brooklyn
+  if (fromHash && boroChks.some(function (c) { return c.value === fromHash[1]; })) {
+    boroChks.forEach(function (c) { c.checked = c.value === fromHash[1]; });
+    pending = true;
+  }
+  var inline = document.getElementById('ch-data');
+  if (inline) ready(JSON.parse(inline.textContent));
+  else fetch(listEl.getAttribute('data-src'))
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(ready)
+    .catch(function () { countEl.textContent += ' · reload to filter'; });
 })();
 </script>
-  
+  <nav class="hub-more-guides" aria-label="Keep exploring"><h2>Keep exploring</h2><div class="hub-more-guides-grid"><a href="../metal/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🤘</span><span class="hub-guide-card-info"><strong>Metal &amp; punk</strong><span>Metal, punk and hardcore</span></span></a><a href="../edm/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🪩</span><span class="hub-guide-card-info"><strong>DJ nights</strong><span>Techno, house and club nights</span></span></a><a href="../music/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🎵</span><span class="hub-guide-card-info"><strong>Live music</strong><span>Concerts at rooms big and small</span></span></a><a href="../lgbtq/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🏳️‍🌈</span><span class="hub-guide-card-info"><strong>LGBTQ+</strong><span>Drag, parties and community</span></span></a><a href="../karaoke/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🎙️</span><span class="hub-guide-card-info"><strong>Karaoke &amp; open mics</strong><span>Karaoke, open mics, poetry</span></span></a><a href="../this-weekend/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">📅</span><span class="hub-guide-card-info"><strong>This weekend</strong><span>Friday to Sunday</span></span></a></div></nav>
 </main>
 <style>
 .nl-signup { max-width:600px; margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
@@ -1529,16 +1970,100 @@
                  color:#0c0e14 !important; font-weight:700; font-size:14px; text-decoration:none !important;
                  transition:transform .15s ease; }
 .nl-signup-btn:hover { transform:translateY(-1px) rotate(-1deg); }
+.nl-signup-btn[hidden] { display:none; }
+.nl-inline { text-align:left; min-height:180px; }
+.nl-inline[hidden] { display:none; }
 </style>
 <section class="nl-signup" aria-labelledby="nl-signup-title">
   <h2 id="nl-signup-title">📬 Never miss a wicked good weekend</h2>
   <p>The best of Boston in your inbox every week: shows, markets, free stuff and hidden gems.</p>
   <a class="nl-signup-btn" href="../newsletter/">Get the weekly email ✨</a>
+  <div class="nl-inline" hidden></div>
 </section>
+<script>(function () {
+  var box = document.currentScript.previousElementSibling, btn = box.querySelector('.nl-signup-btn'), slot = box.querySelector('.nl-inline');
+  btn.addEventListener('click', function (ev) {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault();
+    var light = document.documentElement.getAttribute('data-theme') === 'light', page = btn.href;
+    slot.hidden = false; btn.hidden = true;
+    slot.innerHTML = '<div class="hs-form-frame" data-region="na1" data-portal-id="21877722" data-form-id="' + (light ? '88413e06-d83c-4dbb-b091-992a827d6304' : 'dd771508-d96e-4d7e-bdd9-b678566483d7') + '"></div>';
+    var back = function () { if (!slot.querySelector('iframe')) location.href = page; };   // blocked: the page has a plain link
+    var s = document.createElement('script');
+    s.src = 'https://js.hsforms.net/forms/embed/21877722.js'; s.onerror = back; document.head.appendChild(s);
+    setTimeout(back, 8000);
+  });
+})();</script>
 <footer>
   <p><a href="../">Wicked Boston Events</a> · Independent Greater Boston Events Calendar · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
 </footer>
 <script>
+(function () {
+  var nav = document.querySelector('.hub-nav-links') || document.querySelector('.hub-nav'), cur = nav && nav.querySelector('a.active');
+  if (cur) nav.scrollLeft += cur.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - cur.offsetWidth) / 2;
+  var main = document.querySelector('main');
+  if (main) {
+    if (!main.id) main.id = 'main';
+    main.tabIndex = -1;
+    var skip = document.createElement('a');
+    skip.className = 'skip-link'; skip.href = '#' + main.id; skip.textContent = 'Skip to the list';
+    document.body.insertBefore(skip, document.body.firstChild);
+  }
+
+  var logo = document.querySelector('header .logo'), root = logo ? logo.getAttribute('href') : '/';
+  var KEYS = 'boston_starred_events', ROWS = 'boston_schedule_events';
+  function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
+  function info(b) {
+    try { var a = JSON.parse(b.getAttribute('data-star')); return { key: a[5], row: a }; } catch (e) { return null; }
+  }
+  function paint(b, saved) {
+    var i = info(b), on = !!i && saved.indexOf(i.key) !== -1;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    var label = on ? 'Remove from My Schedule' : 'Save to My Schedule';
+    b.setAttribute('aria-label', label); b.title = label;
+    var t = b.querySelector('.ev-star-i') || b;
+    t.textContent = on ? '★' : '☆';
+    var w = b.querySelector('.ev-star-t'); if (w) w.textContent = on ? 'Saved' : 'Save';
+  }
+  function all(root) { var s = read(KEYS, []); [].forEach.call(root.querySelectorAll('.ev-star'), function (b) { paint(b, s); }); }
+  var pill = null;
+  function bar() {
+    var n = read(KEYS, []).length;
+    if (!n) { if (pill) pill.hidden = true; return; }
+    if (!pill) {
+      pill = document.createElement('a'); pill.className = 'my-schedule-pill';
+      pill.href = root + 'schedule/';
+      document.body.appendChild(pill);
+    }
+    pill.hidden = false; pill.textContent = '★ My Schedule (' + n + ')';
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('.ev-star');
+    if (!b) return;
+    ev.preventDefault();
+    var i = info(b); if (!i) return;
+    var saved = read(KEYS, []), rows = read(ROWS, {}), at = saved.indexOf(i.key), a = i.row;
+    if (at === -1) {
+      saved.push(i.key);
+      var at0 = a[1] && /^(24|00):00/.test(new Date(a[1] * 1000).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour12: false }));
+      rows[i.key] = [a[0], a[1] || Math.floor(new Date(a[4] + 'T17:00:00Z').getTime() / 1000), a[2], a[3], a[1] && !at0 ? 0 : 1];
+      // With something saved, keep My Schedule on the phone so it opens without a signal (sw.js)
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register(root + 'sw.js').catch(function () {});
+    } else { saved.splice(at, 1); delete rows[i.key]; }
+    try { localStorage.setItem(KEYS, JSON.stringify(saved)); localStorage.setItem(ROWS, JSON.stringify(rows)); } catch (e) {}
+    all(document); bar();
+  });
+  all(document); bar();
+  if (window.MutationObserver) new MutationObserver(function (list) {   // lists drawn after the page
+    var s = null;
+    list.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) {
+      if (n.nodeType !== 1 || !n.querySelectorAll) return;
+      [].forEach.call(n.querySelectorAll('.ev-star'), function (b) { paint(b, s || (s = read(KEYS, []))); });
+    }); });
+  }).observe(document.body, { childList: true, subtree: true });
+  window.addEventListener('storage', function () { all(document); bar(); });
+})();
+</script><script>
 (function () {
   var b = document.getElementById('hub-theme-toggle');
   if (!b) return;
