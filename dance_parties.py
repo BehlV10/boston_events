@@ -17,7 +17,7 @@ SOUNDS = (
 _SOUND_RES = tuple((k, re.compile(rx, re.I)) for k, rx in (
     ("goth", r"\b(?:goth(?:ic)?|industrial|ebm|darkwave|coldwave|new wave|post[- ]?punk|dark electro|synthwave|fetish|vampire|xmortis|"
              r"fantasy factory|crypt|chamber|darq|psychosomatic|elysium|heroes)\b"),
-    ("latin", r"\b(?:latin[ao]?|salsa|bachata|merengue|reggaet[oó]n|perreo|dembow|cumbia|konpa|kompa|kizomba|zouk|soca|dancehall|"
+    ("latin", r"\b(?:latin[ao]?|rumba|noche|fiesta|salsa|bachata|merengue|reggaet[oó]n|perreo|dembow|cumbia|konpa|kompa|kizomba|zouk|soca|dancehall|"
               r"reggae|afro\s?beats?|amapiano|afro (?:house|latin|fusion|night)|caribbean|brazil(?:ian)?|baile funk|balkan|bhangra|bollywood|arab|habibi|desi|vybz)\b"),
     ("bass", r"\b(?:drum\s*(?:&|and|n|'n'|’n’)\s*bass|dnb|d&b|dubstep|riddim|jungle|breakbeats?|breaks|bass(?: music| house| face)?|trap|uk garage|ukg|midtempo|wobbl\w+|hardstyle|footwork)\b"),
     ("disco", r"\b(?:disco|boogie|funk|throwbacks?|[6-9]0['’]?s|(?:19|20)[0-9]0['’]?s|y2k|motown|soul|tea dance|classics|decades?)\b"),
@@ -28,7 +28,7 @@ _SOUND_RES = tuple((k, re.compile(rx, re.I)) for k, rx in (
 # Rooms that run DJ nights late whatever the feed calls them (Ticketmaster files ZuZu's under rock)
 _DJ_ROOMS = re.compile(r"(?i)\b(?:zuzu|corner/bakery|corner bar @ middle east|bsmnt|bijou|spy bar|the grand\b|scorpion (?:bar|boston)|m[eé]moire|venu nightclub|"
                        r"icon nightclub|mixx 360|descent|caveau|legacy boston|play boston|middlesex lounge|manray)\b")
-_PARTY_WORDS = re.compile(r"(?i)\b(?:dance party|dj(?:s| set| night)?|night ?club|party|perreo|rave|soir[eé]e|(?:konpa|kizomba|bachata|salsa|merengue|latin|reggaeton|afrobeats?|"
+_PARTY_WORDS = re.compile(r"(?i)\b(?:dance party|dj(?:s| set| night)?|night ?club|party|perreo|rumba|fiesta|rave|soir[eé]e|(?:konpa|kizomba|bachata|salsa|merengue|latin|reggaeton|afrobeats?|"
                           r"balkan|goth|industrial|disco|techno|house|soca|dancehall|r&b|rnb|throwback|80'?s|90'?s|2000'?s) (?:night|nights|party|social|vs\.?|edition|remix|saturdays?|fridays?))\b")
 _LESSON = re.compile(r"(?i)\b(?:class(?:es)?|lessons?|workshop|bootcamp|level \d|beginners?|technique|styling|choreo\w*|rehearsal|zero to|footwork lab|tango|milonga|"
                      r"contra|square dance|lindy|swing|westie|two[- ]?step|line danc\w+|ballroom|folk danc\w+|yoga|karaoke|trivia|open mic|open jam|comedy)\b")
