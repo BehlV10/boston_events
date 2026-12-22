@@ -64,6 +64,7 @@ class TicketmasterCategories(unittest.TestCase):
         self.assertIsNone(scrapers.ticketmaster_category("Undefined", "", ""))
         self.assertIsNone(scrapers.ticketmaster_category("", "", ""))
 
+    @mock.patch.dict("os.environ", {"TICKETMASTER_API_KEY": "test"})
     def test_scraped_comedy_show_has_no_music_genre(self):
         reply = TicketmasterPrices().response(30, 30)
         ev = reply.json.return_value["_embedded"]["events"][0]
