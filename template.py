@@ -6450,7 +6450,7 @@ def _main_hub_nav(hub_slug, nav_class=""):
         links += f'\n    <a href="../{hub_slug}/"{current}>{escape(extra)}</a>'
     import guide_hubs
     cls = f"hub-nav {nav_class}".strip()
-    return f'  <nav class="{cls}">\n{links}{guide_hubs.more_menu_html("../", hub_slug)}\n  </nav>'
+    return f'  <nav class="{cls}">\n<div class="hub-nav-links">{links}</div>{guide_hubs.more_menu_html("../", hub_slug)}\n  </nav>'
 
 
 KIDS_INLINE_DAYS = 14  # the Kids page carries two weeks; later days load from later.html
