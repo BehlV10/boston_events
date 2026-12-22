@@ -198,7 +198,8 @@ def css(slug):
 GUIDE_GROUPS = (
     ("When & where", (("today", "Today"), ("cambridge-events-tonight", "Cambridge tonight"), ("this-weekend", "This weekend"),
                       ("free-this-weekend", "Free this weekend"), ("free", "Free events"), ("boston", "Boston"),
-                      ("cambridge", "Cambridge"), ("somerville", "Somerville"), ("things-to-do", "Visitor's guide"))),
+                      ("cambridge", "Cambridge"), ("somerville", "Somerville"), ("neighborhoods", "Neighborhoods"),
+                      ("venues", "Venues"), ("things-to-do", "Visitor's guide"))),
     ("Music", (("music", "Live music"), ("live-music-somerville", "Somerville music"), ("jazz", "Jazz & blues"), ("classical", "Classical & opera"),
                ("metal", "Metal & punk"), ("goth", "Goth & industrial"), ("latin", "Latin nights"), ("edm", "DJ nights"))),
     ("Going out", (("comedy", "Comedy"), ("theater", "Theater"), ("karaoke", "Karaoke & open mics"), ("trivia", "Trivia nights"), ("board-games", "Games"),
@@ -218,9 +219,9 @@ RELATED = {
     "this-weekend": ("free-this-weekend", "highlights", "music", "markets-festivals", "kids-family", "exhibitions"),
     "free-this-weekend": ("this-weekend", "free", "free-museum-days", "markets-festivals", "fitness", "kids-family"),
     "free": ("free-this-weekend", "free-museum-days", "talks", "college", "trivia", "kids-family"),
-    "boston": ("today", "this-weekend", "theater", "music", "exhibitions", "free"),
-    "cambridge": ("cambridge-events-tonight", "somerville", "book", "talks", "music", "college"),
-    "somerville": ("live-music-somerville", "cambridge", "crafts", "comedy", "markets-festivals", "this-weekend"),
+    "boston": ("neighborhoods", "today", "this-weekend", "theater", "music", "exhibitions"),
+    "cambridge": ("cambridge-events-tonight", "neighborhoods", "somerville", "book", "talks", "music"),
+    "somerville": ("live-music-somerville", "neighborhoods", "cambridge", "crafts", "comedy", "markets-festivals"),
     "live-music-somerville": ("somerville", "music", "metal", "jazz", "cambridge", "this-weekend"),
     "music": ("jazz", "classical", "live-music-somerville", "metal", "latin", "edm"),
     "jazz": ("music", "classical", "latin", "food-drink", "karaoke", "today"),
@@ -251,6 +252,8 @@ RELATED = {
     "holiday": ("markets-festivals", "theater", "classical", "kids-family", "highlights", "this-weekend"),
     "highlights": ("this-weekend", "music", "theater", "comedy", "exhibitions", "free"),
     "exhibitions": ("free-museum-days", "art", "talks", "film", "free", "this-weekend"),
+    "venues": ("neighborhoods", "music", "comedy", "theater", "jazz", "exhibitions"),
+    "neighborhoods": ("venues", "boston", "cambridge", "somerville", "today", "this-weekend"),
 }
 _BLURBS = {
     "today": "Everything on today and tonight", "cambridge-events-tonight": "Shows and gigs tonight", "this-weekend": "Friday to Sunday", "free-this-weekend": "No ticket needed",
@@ -263,12 +266,13 @@ _BLURBS = {
     "book": "Readings and author talks", "talks": "Lectures, panels and debates", "college": "Games, concerts and campus talks", "tech": "Meetups, demos and hackathons",
     "fitness": "Run clubs, yoga and hikes", "crafts": "Pottery, knitting, printmaking", "markets-festivals": "Fleas, farmers markets and fairs", "kids-family": "Storytimes, shows and museum days",
     "summer-camps": "Ages, prices and sign-up dates", "highlights": "Our picks for every day", "holiday": "Markets, lights and Nutcrackers",
+    "neighborhoods": "This week, square by square", "venues": "What's next at each club and stage",
 }
 _ICONS = {"today": "🌆", "cambridge-events-tonight": "🌙", "this-weekend": "📅", "free-this-weekend": "🎟️", "free": "✨", "boston": "🏙️", "cambridge": "🎓", "somerville": "🎨",
           "live-music-somerville": "🎸", "music": "🎵", "jazz": "🎷", "classical": "🎻", "metal": "🤘", "goth": "🦇", "latin": "🪇", "edm": "🪩", "comedy": "🎤", "theater": "🎭",
           "karaoke": "🎙️", "trivia": "🧠", "board-games": "🎲", "dance": "💃", "lgbtq": "🏳️‍🌈", "food-drink": "🍷", "exhibitions": "🖼️", "free-museum-days": "🏛️", "art": "🖌️", "film": "🎬",
           "book": "📚", "talks": "💬", "college": "🏒", "tech": "💻", "fitness": "🏃", "crafts": "🧶", "markets-festivals": "🛍️", "kids-family": "🧸", "summer-camps": "🏕️",
-          "highlights": "⭐", "holiday": "🎄"}
+          "highlights": "⭐", "holiday": "🎄", "neighborhoods": "🗺️", "venues": "🏟️"}
 
 
 def main_links():
