@@ -81,8 +81,10 @@ class Bijou(unittest.TestCase):
             requested.append(url)
             final, html = pages[url]
             return _resp(html, final)
-        snapshot = [{"name": n, "venue": v, "url": u, "date": t_22, "price": "$20+", "category": "clubbing"} for n, v, u in (
+        t_next = (datetime(d.year, d.month, d.day, 22, 0, tzinfo=EASTERN) + timedelta(days=1)).isoformat()
+        snapshot = [{"name": n, "venue": v, "url": u, "date": t_next, "price": "$20+", "category": "clubbing"} for n, v, u in (
             ("Marsh", "Bijou Nightclub & Lounge", "https://posh.vip/e/marsh"),
+            ("MARSH @ BIJOU", "Bijou Nightclub & Lounge", "https://posh.vip/e/promoter-copy"),
             ("Jamback again", "Bijou Nightclub & Lounge", "https://posh.vip/e/jamback-1"), ("Lufer", "bsmnt", "https://posh.vip/e/lufer-2"))]
         with patch.object(S, "fetch_soup", return_value=site), patch.object(S._SESSION, "get", side_effect=get), \
                 patch.object(S, "scrape_posh_snapshot", return_value=snapshot):

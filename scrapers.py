@@ -15172,8 +15172,11 @@ def scrape_bijou(url, ua, max_events=20):
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"Bijou Nightclub, Posh snapshot: {exc}")
         more = []
-    for e in more:
-        if (e["venue"] or "").lower().startswith("bijou") and e["url"] not in seen:
+    nights = {datetime.fromisoformat(e["date"]) for e in events}
+    for e in more:  # one room: a second listing with the same start is another promoter selling the same party
+        start = datetime.fromisoformat(e["date"])
+        if (e["venue"] or "").lower().startswith("bijou") and e["url"] not in seen and start not in nights:
+            nights.add(start)
             e.update(venue="Bijou Nightclub", price=None)
             events.append(e)
     return events
