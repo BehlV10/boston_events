@@ -69,7 +69,7 @@ import seo
 from newsletter import newsletter_signup_html
 
 
-DEFAULT_UNCHECKED_BUCKETS = {"Classes & Services", "Kids & Family", "Deals & Specials", "Ticketed Experiences"}
+DEFAULT_UNCHECKED_BUCKETS = {"Classes & Services", "Kids & Family", "Ticketed Experiences"}
 
 
 # Render-time recategorisation, so listings already in events.json (and sources that set their
@@ -155,8 +155,6 @@ def _effective_category(e):
         if not _LANGUAGE_RE.search(name) and _books_or_talks(e, "services") == "books":
             return "books"
         return "services"
-    if is_deal_event(name):
-        return "deals"
     if is_kid_family_event(name, e.get("venue")):
         return "family"
     cat = e.get("category") or "other"
@@ -9856,7 +9854,7 @@ def group_by_date(results):
             name = e.get("name") or ""
             if is_placeholder_or_closed_event(name) or is_standing_exhibit(e):
                 continue
-            if is_service_ad(name, e.get("venue")):
+            if is_service_ad(name, e.get("venue")) or is_deal_event(name) or e.get("category") == "deals":
                 continue
             if is_commercial_trip(name, r["venue"]) or _is_wrong_listing(e) or online_only(e):
                 continue
@@ -9886,8 +9884,6 @@ def group_by_date(results):
                 entry["category"] = "services"
             elif is_utility_event(name):
                 entry["category"] = "services"
-            elif is_deal_event(name):
-                entry["category"] = "deals"
             elif is_kid_family_event(name, entry.get("venue")):
                 entry["category"] = "family"
             if (entry.get("price") or "").strip().lower() in ("free", "free!") and _free_label_is_wrong(entry):
@@ -11629,7 +11625,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
   .bucket[data-bucket="Community"]         {{ --accent: #8fa1b3; }}
   .bucket[data-bucket="Classes & Services"] {{ --accent: #8fa1b3; }}
   .bucket[data-bucket="Kids & Family"]      {{ --accent: #ffb8d1; }}
-  .bucket[data-bucket="Deals & Specials"]   {{ --accent: #c678dd; }}
   .bucket[data-bucket="Tech & Startups"]    {{ --accent: #7aa2f7; }}
   .bucket[data-bucket="Markets & Festivals"] {{ --accent: #f4a261; }}
   .bucket-head {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; cursor: pointer; user-select: none; }}
