@@ -722,6 +722,7 @@ def build_roundup(mode="weekday", start=None, city=None, days=None, picks_only=F
             "---",
             "",
             "### 🔗 More on Wicked Boston Events",
+            f"- **Our picks** for tonight and this weekend: [{SITE}/picks/]({SITE}/picks/)",
             f"- **Full calendar** (filter by neighborhood & T line): [{SITE}]({SITE})",
             f"- **For parents** (kids & family events): [{SITE}/kids-family/]({SITE}/kids-family/)",
             "",
