@@ -134,6 +134,20 @@ class ListTests(unittest.TestCase):
         self.assertEqual(scrapers.live_link("https://bar.com/x", {"links": {"https://bar.com/x": "https://bar.com/"}}), "https://bar.com/")
         self.assertEqual(scrapers.live_link("https://bar.com/y", {"links": {}}), "https://bar.com/y")
 
+    def test_a_raw_ticket_link_does_not_come_back(self):
+        import template
+        from datetime import datetime, timedelta, timezone
+        when = (datetime.now(timezone.utc) + timedelta(days=3)).replace(hour=1, minute=0, second=0, microsecond=0)
+        bad, good = "https://co.uk/e/jazz-night-tickets-1", "https://www.eventbrite.co.uk/e/jazz-night-tickets-1"
+        with mock.patch.object(template, "live_link", side_effect=lambda u: good if u == bad else u), \
+                mock.patch.object(template, "sanitize_event_url", side_effect=lambda u, fallback=None: u):
+            days = template.group_by_date([{"venue": "The Listings", "url": "https://listings.com/", "events": [
+                {"name": "Ana Ruiz Quartet", "date": when.isoformat(), "venue": "Blue Room", "address": "10 Main St", "category": "music",
+                 "url": bad, "ticket_url": bad}]}])
+        text = json.dumps(days, default=str)
+        self.assertIn(good, text)
+        self.assertNotIn(bad, text)
+
 
 if __name__ == "__main__":
     unittest.main()

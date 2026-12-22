@@ -9444,6 +9444,8 @@ def group_by_date(results):
             if entry.get("url"):
                 entry["url"] = fix_doubled_url(entry["url"])
             entry["url"] = live_link(sanitize_event_url(entry.get("url"), fallback=r.get("url")))
+            if entry.get("ticket_url"):  # the same repairs, or the raw copy replaces the link later
+                entry["ticket_url"] = live_link(sanitize_event_url(entry["ticket_url"]))
             entry["venue"] = e.get("venue") or r["venue"]
             if _BARE_CITY_VENUE_RE.match(e.get("venue") or ""):
                 entry["_venue_bare_city"] = True  # "Cat Tour" @ "Somerville" (Do617): not a place
