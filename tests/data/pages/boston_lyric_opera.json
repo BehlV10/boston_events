@@ -1,0 +1,242 @@
+{
+ "events": [
+  {
+   "title": "The Queen of Spades (Pique Dame)",
+   "start_date": "2027-01-29 19:30:00",
+   "end_date": "2027-01-29 19:30:00",
+   "url": "https://blo.org/event/the-queen-of-spades-pique-dame/2027-01-29/",
+   "cost": "",
+   "venue": {
+    "venue": "Symphony Hall"
+   },
+   "categories": []
+  },
+  {
+   "title": "The Queen of Spades (Pique Dame)",
+   "start_date": "2027-01-31 14:00:00",
+   "end_date": "2027-01-31 14:00:00",
+   "url": "https://blo.org/event/the-queen-of-spades-pique-dame/2027-01-31/",
+   "cost": "",
+   "venue": {
+    "venue": "Symphony Hall"
+   },
+   "categories": []
+  },
+  {
+   "title": "Opera on Tour: <i>The Barber of Seville</i>",
+   "start_date": "2027-02-16 10:30:00",
+   "end_date": "2027-02-16 11:30:00",
+   "url": "https://blo.org/event/opera-on-tour-the-barber-of-seville/",
+   "cost": "",
+   "venue": {
+    "venue": "Boston Public Library Chinatown Branch"
+   },
+   "categories": [
+    {
+     "name": "Children's Events"
+    },
+    {
+     "name": "Community Events"
+    },
+    {
+     "name": "Education"
+    },
+    {
+     "name": "Free"
+    },
+    {
+     "name": "Opera on Tour"
+    }
+   ]
+  },
+  {
+   "title": "Opera on Tour: <i>The Barber of Seville</i>",
+   "start_date": "2027-02-16 14:00:00",
+   "end_date": "2027-02-16 15:00:00",
+   "url": "https://blo.org/event/opera-on-tour-the-barber-of-seville-2/",
+   "cost": "",
+   "venue": {
+    "venue": "Boston Public Library North End Branch"
+   },
+   "categories": [
+    {
+     "name": "Children's Events"
+    },
+    {
+     "name": "Community Events"
+    },
+    {
+     "name": "Education"
+    },
+    {
+     "name": "Free"
+    },
+    {
+     "name": "Opera on Tour"
+    }
+   ]
+  },
+  {
+   "title": "Opera on Tour: <i>The Barber of Seville</i>",
+   "start_date": "2027-02-17 10:30:00",
+   "end_date": "2027-02-17 11:30:00",
+   "url": "https://blo.org/event/opera-on-tour-the-barber-of-seville-3/",
+   "cost": "",
+   "venue": {
+    "venue": "Boston Public Library South Boston Branch"
+   },
+   "categories": [
+    {
+     "name": "Children's Events"
+    },
+    {
+     "name": "Community Events"
+    },
+    {
+     "name": "Education"
+    },
+    {
+     "name": "Free"
+    },
+    {
+     "name": "Opera on Tour"
+    }
+   ]
+  },
+  {
+   "title": "Opera on Tour: <i>The Barber of Seville</i>",
+   "start_date": "2027-02-17 14:00:00",
+   "end_date": "2027-02-17 15:00:00",
+   "url": "https://blo.org/event/opera-on-tour-the-barber-of-seville-4/",
+   "cost": "",
+   "venue": {
+    "venue": "Boston Public Library West End Branch"
+   },
+   "categories": [
+    {
+     "name": "Children's Events"
+    },
+    {
+     "name": "Community Events"
+    },
+    {
+     "name": "Education"
+    },
+    {
+     "name": "Free"
+    },
+    {
+     "name": "Opera on Tour"
+    }
+   ]
+  },
+  {
+   "title": "Opera on Tour: <i>The Barber of Seville</i>",
+   "start_date": "2027-02-18 10:30:00",
+   "end_date": "2027-02-18 11:30:00",
+   "url": "https://blo.org/event/opera-on-tour-the-barber-of-seville-5/",
+   "cost": "",
+   "venue": {
+    "venue": "Boston Public Library Codman Square Branch"
+   },
+   "categories": [
+    {
+     "name": "Children's Events"
+    },
+    {
+     "name": "Community Events"
+    },
+    {
+     "name": "Education"
+    },
+    {
+     "name": "Free"
+    },
+    {
+     "name": "Opera on Tour"
+    }
+   ]
+  },
+  {
+   "title": "Opera on Tour: <i>The Barber of Seville</i>",
+   "start_date": "2027-02-18 14:00:00",
+   "end_date": "2027-02-18 15:00:00",
+   "url": "https://blo.org/event/opera-on-tour-the-barber-of-seville-6/",
+   "cost": "",
+   "venue": {
+    "venue": "Boston Public Library Hyde Park Branch"
+   },
+   "categories": [
+    {
+     "name": "Children's Events"
+    },
+    {
+     "name": "Community Events"
+    },
+    {
+     "name": "Education"
+    },
+    {
+     "name": "Free"
+    },
+    {
+     "name": "Opera on Tour"
+    }
+   ]
+  },
+  {
+   "title": "Opera on Tour: <i>The Barber of Seville</i>",
+   "start_date": "2027-02-19 10:30:00",
+   "end_date": "2027-02-19 11:30:00",
+   "url": "https://blo.org/event/opera-on-tour-the-barber-of-seville-7/",
+   "cost": "",
+   "venue": {
+    "venue": "Boston Public Library Faneuil Branch"
+   },
+   "categories": [
+    {
+     "name": "Children's Events"
+    },
+    {
+     "name": "Community Events"
+    },
+    {
+     "name": "Education"
+    },
+    {
+     "name": "Free"
+    },
+    {
+     "name": "Opera on Tour"
+    }
+   ]
+  },
+  {
+   "title": "Opera on Tour: <i>The Barber of Seville</i>",
+   "start_date": "2027-02-19 14:00:00",
+   "end_date": "2027-02-19 15:00:00",
+   "url": "https://blo.org/event/opera-on-tour-the-barber-of-seville-8/",
+   "cost": "",
+   "venue": {
+    "venue": "Boston Public Library West Roxbury Branch"
+   },
+   "categories": [
+    {
+     "name": "Children's Events"
+    },
+    {
+     "name": "Community Events"
+    },
+    {
+     "name": "Education"
+    },
+    {
+     "name": "Free"
+    },
+    {
+     "name": "Opera on Tour"
+    }
+   ]
+  }
+ ]
+}

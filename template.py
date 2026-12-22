@@ -180,11 +180,11 @@ CITY_RULES = [
         "the jungle", "jungle", "sally o'brien", "sally obrien", "side quest",
         "duck duck goof", "goofs comedy", "somerville library", "growing center",
         "underbones", "remnant brewing", "the rockwell", "rockwell",
-        "vera's", "veras", "craft loft", "the chester tavern", "chester tavern",
+        "vera's", "veras", "craft loft",
         "all she wrote books", "portico brewing", "portico", "dance union",
         "warehouse xi", "warehouse 11", "warehouse-xi",
         "winter hill brewing", "the independent", "olde magoun", "magoun's saloon",
-        "somart", "wyllo", "jean appolon", "the biltmore", "diversity consignment",
+        "somart", "wyllo", "jean appolon", "diversity consignment",
         "boston figurative art center", "perry park", "nathan tufts park", "ward 4",
         "the painted burro", "orlean's restaurant", "orleans restaurant", "thotbot",
     )),
@@ -263,7 +263,7 @@ CITY_RULES = [
         "telegraph hill", "simmons university", "rocco's cucina", "reggie lewis",
         "red cross of greater boston", "rebel's guild", "raffles boston", "pkl boston",
         "old state house", "offsuit", "new england aquarium", "luckys lounge", "lucky's lounge",
-        "lower mills tavern", "lincoln tavern", "lansdowne pub", "grubstreet",
+        "lower mills tavern", "the chester tavern", "lincoln tavern", "lansdowne pub", "grubstreet",
         "freedom trail", "franklin park zoo", "fat baby", "emmanuel church", "dudley town",
         "democracy brewing", "deluca", "community boating", "city tap house",
         "church of the covenant", "capo restaurant", "bell in hand", "ashmont farmers market",
@@ -451,7 +451,7 @@ def resolve_subarea(city, event, geo=None):
             return ("Davis Square", "davis_sq")
         if any(k in blob for k in ["union square", "bow market", "armory", "arts at the armory", "jungle", "remnant", "sally o'brien", "sally obrien", "side quest", "duck duck goof", "dance union", "goofs comedy", "vera's", "warehouse xi", "warehouse 11", "warehouse-xi"]):
             return ("Union Square", "union_sq")
-        if any(k in blob for k in ["growing center", "spring hill", "winter hill", "magoun", "highland", "central library", "79 highland", "chester tavern"]):
+        if any(k in blob for k in ["growing center", "spring hill", "winter hill", "magoun", "highland", "central library", "79 highland"]):
             return ("Spring & Winter Hill", "spring_winter_hill")
         if any(k in blob for k in ["assembly", "portico", "aeronaut", "east somerville", "boynton", "east branch", "craft loft", "all she wrote"]):
             return ("Assembly & East Somerville", "assembly_east")

@@ -5,6 +5,7 @@ from unittest import mock
 import json
 
 import scrapers as S
+from saved_pages import saved_pages
 from venues_geo import resolve_event_geo
 
 
@@ -189,6 +190,7 @@ class SpecialInterestSocialTest(unittest.TestCase):
 
 
 class WeekendBazaarsAndFallFestTest(unittest.TestCase):
+    @saved_pages()
     def test_arlington_greek_fall_fest(self):
         geo = resolve_event_geo({"venue": "Saint Athanasius the Great Greek Orthodox Church", "name": "Greek Cuisine Fall Fest"})
         self.assertIsNotNone(geo)
@@ -202,6 +204,7 @@ class WeekendBazaarsAndFallFestTest(unittest.TestCase):
             self.assertEqual(e["venue"], "Saint Athanasius the Great Greek Orthodox Church")
             self.assertEqual(e["price"], "Free")
 
+    @saved_pages()
     def test_arsenal_holiday_bazaar(self):
         events = S.scrape_arsenal_holiday_bazaar("https://www.arsenalyards.com/events/", "ua")
         self.assertEqual(len(events), 2)
@@ -210,6 +213,7 @@ class WeekendBazaarsAndFallFestTest(unittest.TestCase):
             self.assertEqual(e["venue"], "Arsenal Yards")
             self.assertEqual(e["price"], "Free")
 
+    @saved_pages()
     def test_thanksgiving_market_harbor_fest(self):
         events = S.scrape_thanksgiving_market_harbor_fest("https://bostonpublicmarket.org/", "ua")
         self.assertEqual(len(events), 3)

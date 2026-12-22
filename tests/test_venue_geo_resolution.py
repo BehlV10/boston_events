@@ -63,5 +63,41 @@ class ResolveEventGeoTest(unittest.TestCase):
         self.assertEqual(flagged, 0)
 
 
+class TavernsPinnedInTheWrongTown(unittest.TestCase):
+    """The Chester Tavern (Dorchester) and The Biltmore (Newton) were pinned, labeled and filtered as Somerville."""
+
+    def _placed(self, venue, **kw):
+        import template as T
+        e = {"name": "Trivia Night", "venue": venue, "_source_venue": "The Boston Calendar", **kw}
+        geo = G.resolve_event_geo(e)
+        city = T._event_city(venue, e["_source_venue"], e)
+        return geo, city, T.resolve_subarea(city, e, geo)[1], T.infer_suburb_town(e, geo)
+
+    def test_chester_tavern_is_in_dorchester(self):
+        for venue in ("The Chester Tavern", "Chester Tavern"):
+            for kw in ({}, {"address": "1119 Dorchester Ave, Dorchester", "locality": "Dorchester"}):
+                geo, city, sub, town = self._placed(venue, **kw)
+                self.assertTrue(near(geo, 42.31244, -71.05740), geo)  # US Census geocoder, as below
+                self.assertEqual(geo["address"], "1119 Dorchester Ave, Dorchester")
+                self.assertEqual((city, sub, town), ("boston", "jp_dorchester", "Dorchester"))
+
+    def test_chester_tavern_neighborhood_page(self):
+        from neighborhood_pages import areas_of
+        self.assertEqual(areas_of({"name": "DJ", "venue": "The Chester Tavern"})[0], "dorchester")
+
+    def test_biltmore_is_in_newton(self):
+        for venue in ("The Biltmore", "Biltmore Tavern", "The Biltmore Bar & Grille"):
+            for kw in ({}, {"address": "1205 Chestnut Street, Newton", "locality": "Newton"}):
+                geo, city, sub, town = self._placed(venue, **kw)
+                self.assertTrue(near(geo, 42.30911, -71.22248), geo)
+                self.assertEqual(geo["address"], "1205 Chestnut St, Newton")
+                self.assertEqual((city, sub, town), ("other", "suburbs_other", "Newton"))
+
+    def test_other_places_of_the_same_name_keep_their_own(self):
+        for venue in ("Providence Biltmore Hotel", "The Biltmore Theatre", "Winchester Tavern", "Manchester Tavern"):
+            self.assertIsNone(G.resolve_event_geo({"name": "Trivia Night", "venue": venue}), venue)
+            self.assertEqual(self._placed(venue)[1], "other", venue)
+
+
 if __name__ == "__main__":
     unittest.main()
