@@ -14298,6 +14298,11 @@ def scrape_northeastern(url, ua):
         # Session", office hours, orientation), not for the public
         if _NEU_STUDENT_ONLY_RE.search(title):
             continue
+        # Home games ("Women's Basketball vs. UMass Lowell" at Solomon Court) come from the
+        # nuhuskies.com athletics feed, which titles and places them differently; listing both
+        # put every game on the homepage twice.
+        if _NEU_HOME_GAME_RE.search(title):
+            continue
 
         loc = ev.get("location_name") or "Northeastern University"
         ev_url = ev.get("localist_url") or url
@@ -14320,6 +14325,8 @@ def scrape_northeastern(url, ua):
         events.append(entry)
     return events
 
+
+_NEU_HOME_GAME_RE = re.compile(r"^\s*(?:men|women)'?s\s+[\w &.-]{2,40}?\s+vs\.?\s", re.I)
 
 _NEU_TECH_DEPT_RE = re.compile(
     r"\b(?:COE|College of Engineering|Khoury|Computer Science|Experiential AI|NUlab|Roux Institute|"

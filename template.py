@@ -8524,6 +8524,33 @@ def _titles_equivalent(a, b):
     return False
 
 
+def _typo_twins(t1, t2):
+    """Two spellings of one title that differ by a typo or two: one Meetup party cross-posted
+    to several groups as "Annual Xmas party", "Annua xmas party" and "Annual xmas parrty".
+    Only for long titles, and never when numbers or men's/women's differ ("Round 3"/"Round 5")."""
+    a, b = (_title_variants(t)[:1] for t in (t1, t2))
+    if not a or not b:
+        return False
+    a, b = a[0], b[0]
+    if a == b or min(len(a), len(b)) < 10 or abs(len(a) - len(b)) > 2:
+        return False
+    if _numbers_conflict(t1, t2):
+        return False
+    side = lambda t: "w" if _WOMENS_RE.search(t or "") else ("m" if _MENS_RE.search(t or "") else None)
+    if side(t1) != side(t2):
+        return False
+    # Edit distance, stopping once it passes 2
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        if min(cur) > 2:
+            return False
+        prev = cur
+    return prev[-1] <= 2
+
+
 _RSVP_HOSTS = ("lu.ma", "luma.com", "eventbrite.", "meetup.com", "partiful.com", "heylo.com",
                "dice.fm", "posh.vip", "ticketmaster.", "seatgeek.com", "axs.com", "tixr.com")
 
@@ -9019,7 +9046,10 @@ def _merge_duplicates(events, word_freq=None):
                 keys_c = _title_variants(cand.get("name") or "")
                 if _numbers_conflict(raw_name, cand.get("name")):
                     continue  # "Ages 27-37" vs "Ages 36-48", "Round 3" vs "Round 5"
-                if _separate_listings(e, cand) and not (
+                # Same minute, same venue, titles a typo apart: one listing cross-posted (Meetup)
+                typo_twin = e.get("_time") is not None and e.get("_time") == cand.get("_time") and \
+                    _typo_twins(raw_name, cand.get("name"))
+                if _separate_listings(e, cand) and not typo_twin and not (
                         (e.get("_time") == cand.get("_time") and keys_e[:1] == keys_c[:1])
                         or (_source_priority(e.get("_source_venue")) < 10 and _titles_equivalent(keys_e, keys_c))):
                     # Same source, two pages: separate events, except the same title at the same minute
@@ -9029,7 +9059,7 @@ def _merge_duplicates(events, word_freq=None):
                 t_e, t_c = e.get("_time"), cand.get("_time")
                 if not t_e or not t_c or abs((t_e - t_c).total_seconds()) > 90 * 60:
                     continue
-                if _titles_equivalent(keys_e, keys_c):
+                if typo_twin or _titles_equivalent(keys_e, keys_c):
                     match = cand
                     break
 
