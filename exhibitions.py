@@ -848,7 +848,7 @@ def _norm(text):
 def _place(show, venue):
     hay = " ".join([show.get("title") or "", show.get("text") or "", show.get("about") or "", show.get("url") or ""])
     for place in venue.get("places") or ():
-        if re.search(place["match"], hay, re.I):
+        if re.search(place["match"], hay, re.I) or (show.get("address") and _street(show["address"]) == _street(place.get("address"))):
             return place
     return None
 
@@ -958,7 +958,7 @@ def collect(snapshot, venues_data, today):
         seen.add(key)
         s.setdefault("address", v.get("address"))
         s.update(kind=v.get("kind", "gallery"), hood=v.get("hood") or "", free=bool(v.get("free")),
-                 venue_url=v.get("site") or v.get("page"), hours=v.get("hours") or "",
+                 walk=bool(v.get("walk")), paid=v.get("free") is False, venue_url=v.get("site") or v.get("page"), hours=v.get("hours") or "",
                  lat=v.get("lat"), lng=v.get("lng"))
         place = _place(s, v)
         if place:  # a venue with several sites (SVA's galleries, Public Art Fund's parks): the one this show names
@@ -1190,6 +1190,8 @@ def _leg_m(a, b, legs):
 
 
 WALK_LINK_KM = 0.6      # straight-line gap that still joins two galleries into one walk
+WALK_LINK_SPARSE_KM = 0.9  # the same where galleries are thin on the ground
+WALK_DENSE_AREAS = {"Manhattan", "Boston"}
 WALK_MAX_KM = 4.5
 
 
@@ -1315,13 +1317,13 @@ def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS, legs
     [{hood, label, area, stops, km, minutes, shows, free}]"""
     by_venue = {}
     for s in shows:
-        if not s.get("lat") or s["kind"] != "gallery" or status(s, today)[0] == "soon":
-            continue  # museums take an afternoon each: the walks are gallery hops
+        if not s.get("lat") or not (s["kind"] == "gallery" or s.get("walk")) or status(s, today)[0] == "soon":
+            continue  # museums take an afternoon each: the walks are gallery hops, plus small spaces marked "walk"
         name = s.get("site") or s["venue"]
         v = by_venue.setdefault(name, {"venue": name, "hood": s.get("hood") or "", "kind": s["kind"],
                                        "area": s.get("area") or area_of(s.get("address")),
                                        "ll": (s["lat"], s["lng"]), "address": s.get("address") or "Boston, MA",
-                                       "hours": s.get("hours") or "", "free": bool(s.get("free")), "shows": []})
+                                       "hours": s.get("hours") or "", "free": bool(s.get("free")), "paid": bool(s.get("paid")), "shows": []})
         v["shows"].append({"title": s["title"], "url": s["url"], "closing": status(s, today)[0] == "closing",
                            "image": s.get("image") or ""})
     legs = load_walk_legs() if legs is None else legs
@@ -1330,7 +1332,7 @@ def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS, legs
         areas.setdefault(v["area"], []).append(v)
     out = []
     for area, venues in areas.items():
-        for group in _clusters(venues):
+        for group in _clusters(venues, WALK_LINK_KM if area in WALK_DENSE_AREAS else WALK_LINK_SPARSE_KM):
             pieces = _split(_route(group), max_stops, min_stops)
             for stops in pieces:
                 measured = [_leg_m(a["ll"], b["ll"], legs) for a, b in zip(stops, stops[1:])]
@@ -1342,6 +1344,7 @@ def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS, legs
                             "minutes": int(round((km / WALK_KMH * 60 + WALK_STOP_MINUTES * len(stops)) / 15.0)) * 15,
                             "shows": sum(len(st["shows"]) for st in stops),
                             "free": all(st["free"] for st in stops),
+                            "paid": any(st.get("paid") for st in stops),  # known to charge; most others just do not say
                             "on_foot": all(ok for _, ok in measured)})
     names = {}
     for w in out:
@@ -1398,14 +1401,14 @@ def walks_html(walk_list):
                                + (' <b class="ex-walk-closing">closing soon</b>' if x["closing"] else "")
                                for x in st["shows"][:2])
             more = f' +{len(st["shows"]) - 2} more' if len(st["shows"]) > 2 else ""
-            fee = "" if st["free"] else ' <em class="ex-walk-fee">entry fee</em>'
+            fee = ' <em class="ex-walk-fee">entry fee</em>' if st.get("paid") else ""
             items.append(f'<li><span class="ex-walk-n">{i}</span><div><strong>{escape(st["venue"])}{fee}</strong>'
                          f'<small>{escape(st["address"].split(", ")[0])}</small><span>{titles}{more}</span></div></li>')
         name = escape(w["hood"]) + (f' <span>{escape(w["label"])}</span>' if w["label"] else "")
         hours = f'{w["minutes"] // 60}h {w["minutes"] % 60:02d}m' if w["minutes"] >= 60 else f'{w["minutes"]} min'
         dist = _miles(w["km"]) + (" on foot" if w.get("on_foot") else "")
         free = ('<span class="ex-walk-free">All free</span>' if w.get("free")
-                else '<span class="ex-walk-paid">Some stops charge entry</span>')
+                else '<span class="ex-walk-paid">Some stops charge entry</span>' if w.get("paid") else "")
         pics = [next((x["image"] for x in st["shows"] if x.get("image")), "") for st in w["stops"]]
         art = "".join(f'<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="{escape(card_image(u, 400))}" '
                       f'alt="" onerror="this.remove()">' for u in [u for u in pics if u][:4])
@@ -1566,7 +1569,8 @@ def body_html(shows, today, place="Boston", more=""):
 {walks_html(walk_list)}
 <section class="ex-notes">
   <h2>About this list</h2>
-  <p>Every listing comes from the museum's or gallery's own exhibitions page and links back to it. Gallery hours shown as
+  <p>Listings come from the museum's or gallery's own exhibitions page and link back to it; for a few small
+  spaces the dates come from a local art guide. Gallery hours shown as
   "usually" are the common Tuesday–Saturday, 10am–6pm; many galleries close between shows and over the holidays, so
   check before a special trip. Museum entry prices vary; see <a href="../free-museum-days/">free museum days</a> for
   free and pay-what-you-wish times.</p>
