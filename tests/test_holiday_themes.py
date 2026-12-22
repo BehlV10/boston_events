@@ -71,7 +71,7 @@ class HolidayAssetsTest(unittest.TestCase):
         for h in H.HOLIDAYS:
             self.assertIn(f'.holiday-greeting[data-for="{h["key"]}"]', css)
             if h.get("banner") is None:
-                self.assertIn(H.banner_url(h), css)
+                self.assertIn(H.art_url(H.banner_url(h)), css)
 
     def test_greetings_html(self):
         html = H.greeting_html()

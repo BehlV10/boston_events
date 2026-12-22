@@ -87,6 +87,14 @@ def banner_img():
     return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "banner.jpg")
 
 
+@app.get("/banner.webp")
+@app.get("/banner_halloween.webp")
+@app.get("/static/holidays/<path:name>")
+def banner_art(name=None):
+    root = os.path.dirname(os.path.abspath(__file__))
+    return send_from_directory(os.path.join(root, "static", "holidays") if name else root, name or request.path.lstrip("/"))
+
+
 @app.get("/og-image.jpg")
 def og_image():
     return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "og-image.jpg")

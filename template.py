@@ -63,6 +63,7 @@ from college import (
     COLLEGE_AREAS,
 )
 from light_theme import LIGHT_THEME_CSS
+from static_art import art_url
 import hub_theme
 from newsletter import newsletter_signup_html
 
@@ -10764,6 +10765,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
     from holiday_themes import HOLIDAYS as _HOLIDAYS
     holiday_meta_json = json.dumps({h["key"]: {"label": h["label"], "emoji": h["emoji"]} for h in _HOLIDAYS}, ensure_ascii=False)
     holiday_css = holiday_theme_css()
+    banner_src = art_url("banner.jpg")
+    light_theme_css = LIGHT_THEME_CSS.replace("url('banner.jpg')", f"url('{banner_src}')")
     holiday_greetings = greeting_html()
     default_theme = seasonal_key if seasonal_key else "classic"
 
@@ -10920,7 +10923,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background-color: #121020;
     background-image:
       linear-gradient(180deg, rgba(12, 14, 20, 0.18) 0%, rgba(12, 14, 20, 0.62) 58%, rgba(12, 14, 20, 0.98) 100%),
-      url('banner.jpg');
+      url('{banner_src}');
     background-size: cover;
     background-position: center 60%;
     border-bottom: 1px solid var(--border);
@@ -13689,7 +13692,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background-color: #0b0d11;
     background-image:
       linear-gradient(180deg, rgba(11, 13, 17, 0.35) 0%, rgba(11, 13, 17, 0.82) 60%, rgba(11, 13, 17, 0.98) 100%),
-      url('banner.jpg');
+      url('{banner_src}');
     min-height: 250px;
     padding: 34px 24px 26px;
   }}
@@ -13898,7 +13901,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background-color: #110d28;
     background-image:
       linear-gradient(180deg, rgba(30, 15, 60, 0.45) 0%, rgba(18, 12, 40, 0.78) 58%, rgba(13, 10, 28, 0.98) 100%),
-      url('banner.jpg');
+      url('{banner_src}');
     border-bottom: 2px solid rgba(255, 75, 147, 0.3);
     box-shadow: 0 4px 30px rgba(168, 85, 247, 0.18);
   }}
@@ -14069,7 +14072,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background-color: #0d0617;
     background-image:
       linear-gradient(180deg, rgba(13, 6, 23, 0.45) 0%, rgba(20, 9, 34, 0.75) 55%, rgba(9, 5, 14, 0.98) 100%),
-      url('banner_halloween.jpg');
+      url('{art_url("banner_halloween.jpg")}');
     background-position: center 85%;
     background-size: cover;
     border-bottom: 2px solid rgba(255, 121, 63, 0.45);
@@ -14528,7 +14531,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
 {ux_home.HOME_CSS}{ux_home.top_bar_css()}
   /* Light theme overrides (light_theme.py) */
-{LIGHT_THEME_CSS}
+{light_theme_css}
 </style>
 </head>
 <body>
