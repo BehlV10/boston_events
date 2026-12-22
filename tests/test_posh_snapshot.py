@@ -35,10 +35,51 @@ def _pages(events, size=2):
     return get_json, asked
 
 
+def _organizer_page(rows):
+    data = json.dumps({"events": {"upcoming": rows, "past": [{"startUtc": "2020-01-01T00:00:00.000Z"}]}}, separators=(",", ":"))
+    return f"<title>Night Crew</title><script>self.__next_f.push([1,{json.dumps(data)}])</script>"
+
+
+def _no_organizers(url):
+    raise OSError("offline")
+
+
+class Organizers(unittest.TestCase):
+    ROW = {"id": "far", "url": "far-night", "title": "Far Night", "venueName": "bsmnt", "startUtc": "2027-02-28T03:00:00.000Z",
+           "timezone": "America/New_York", "imageUrl": "https://images.posh.vip/x"}
+
+    def test_upcoming_nights_only_and_only_the_venue_wanted(self):
+        [e] = snap_mod.parse_organizer(_organizer_page([self.ROW]))
+        self.assertEqual((e["url"], e["startDate"], e["groupName"]), ("far-night", self.ROW["startUtc"], "Night Crew"))
+        self.assertEqual(snap_mod.parse_organizer(_organizer_page([dict(self.ROW, venueName="A roof in DC")]), r"\bcaveau\b"), [])
+
+    def test_a_refusal_keeps_the_last_lists_and_stops_asking(self):
+        asked = []
+
+        def get_text(url):
+            asked.append(url)
+            if len(asked) == 2:
+                raise OSError("HTTP Error 403")
+            return _organizer_page([self.ROW])
+        names = list(snap_mod.ORGANIZERS)
+        got = snap_mod.fetch_organizers({names[1]: ["kept"], "dropped": []}, gap=0, get_text=get_text)
+        self.assertEqual(len(asked), 2)
+        self.assertEqual((len(got[names[0]]), got[names[1]], set(got)), (1, ["kept"], set(names[:2])))
+
+    def test_the_site_shows_them_past_the_explore_horizon(self):
+        far = datetime.now(timezone.utc) + timedelta(days=scrapers.POSH_HORIZON_DAYS + 30)
+        row = {"id": "far", "url": "far-night", "title": "Far Night", "venueName": "bsmnt", "startDate": far.isoformat(), "timezone": "America/New_York"}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "snap.json")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"fetched_at": datetime.now(timezone.utc).isoformat(), "events": [dict(row, url="explore-night")], "organizers": {"bsmntboston": [row]}}, f)
+            self.assertEqual([e["name"] for e in scrapers.scrape_posh_snapshot(None, "UA", path=path, direct_venues=True)], ["Far Night"])
+
+
 class SnapshotUpdater(unittest.TestCase):
     def test_first_run_pages_the_whole_month(self):
         get_json, asked = _pages([_ev(1, 1), _ev(2, 12), _ev(3, 25)])
-        new, summary = snap_mod.run({}, NOW, gap=0, get_json=get_json)
+        new, summary = snap_mod.run({}, NOW, gap=0, get_json=get_json, get_text=_no_organizers)
         self.assertEqual({p["when"] for p in asked}, {"This Month"})
         self.assertEqual(len(new["events"]), 3)
         self.assertEqual(new["full_at"], new["fetched_at"])
@@ -49,7 +90,7 @@ class SnapshotUpdater(unittest.TestCase):
                "events": [_ev(1, 1), _ev(2, 3), _ev(3, 12), _ev(4, 25)]}
         moved = dict(_ev(1, 1), minTicketPrice=25)  # price went up
         get_json, asked = _pages([moved, _ev(5, 4)])  # id2 (in range) is gone, id5 is new
-        new, summary = snap_mod.run(old, NOW, gap=0, get_json=get_json)
+        new, summary = snap_mod.run(old, NOW, gap=0, get_json=get_json, get_text=_no_organizers)
         self.assertEqual({p["when"] for p in asked}, {"This Week"})
         ids = [e["id"] for e in new["events"]]
         self.assertEqual(sorted(ids), ["id1", "id3", "id4", "id5"])  # 12/25 days out kept from last run
@@ -62,7 +103,7 @@ class SnapshotUpdater(unittest.TestCase):
         old = {"fetched_at": (NOW - timedelta(days=1)).isoformat(), "full_at": (NOW - timedelta(days=1)).isoformat(),
                "events": events}
         get_json, _ = _pages([_ev(1, 1)])
-        new, summary = snap_mod.run(old, NOW, gap=0, get_json=get_json)
+        new, summary = snap_mod.run(old, NOW, gap=0, get_json=get_json, get_text=_no_organizers)
         self.assertIsNone(new)
         self.assertIn("no changes", summary)
 
@@ -70,7 +111,7 @@ class SnapshotUpdater(unittest.TestCase):
         stale = (NOW - timedelta(days=snap_mod.FULL_EVERY_DAYS)).isoformat()
         old = {"fetched_at": stale, "full_at": stale, "events": [_ev(1, 1)]}
         get_json, asked = _pages([_ev(1, 1)])
-        new, _ = snap_mod.run(old, NOW, gap=0, get_json=get_json)
+        new, _ = snap_mod.run(old, NOW, gap=0, get_json=get_json, get_text=_no_organizers)
         self.assertEqual({p["when"] for p in asked}, {"This Month"})
         self.assertIsNotNone(new)  # rewritten so the build's stale alarm stays quiet
 
@@ -85,7 +126,7 @@ class SnapshotUpdater(unittest.TestCase):
                 raise OSError("HTTP Error 403")
             return {"events": [_ev(1, 1)], "nextCursor": 20}
         with self.assertRaises(OSError):
-            snap_mod.run({}, NOW, gap=0, get_json=get_json)
+            snap_mod.run({}, NOW, gap=0, get_json=get_json, get_text=_no_organizers)
 
 
 class SnapshotReader(unittest.TestCase):
