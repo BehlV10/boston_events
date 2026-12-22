@@ -1,4 +1,5 @@
 """Dance-party sources: 19hz Massachusetts, Scorpion Bar's own page, RA's age, sound and promoter."""
+import re
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
@@ -30,6 +31,12 @@ class NineteenHz(unittest.TestCase):
         self.assertEqual((e["name"], e["venue"], e["price"], e["age"], e["promoter"], e["music_tags"], e["category"]),
                          ("Heat 7 Year Anniversary", "Bijou Nightclub", "$15+", "21+", "Heat Records", ["house", "techno"], "clubbing"))
         self.assertEqual(e["url"], "https://posh.vip/e/heat-7")
+
+    def test_open_cells_as_19hz_writes_them(self):
+        rows = [_tr("Sat: Dec 26 (10pm-2am)", n, f"https://ra.co/events/{i}", "Memoire (Boston)", "house", "$20 | 21+", "Crew") for i, n in enumerate(("One", "Two"))]
+        got = _rows(*(re.sub("</t[dr]>", "", r) for r in rows))
+        self.assertEqual([(e["name"], e["venue"], e["price"], e["promoter"]) for e in got],
+                         [("One", "Mémoire Boston", "$20", "Crew"), ("Two", "Mémoire Boston", "$20", "Crew")])
 
     def test_only_the_boston_area_and_only_nights_out(self):
         self.assertEqual(_rows(

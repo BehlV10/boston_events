@@ -85,13 +85,21 @@ def parse_price(text):
     return price, age
 
 
+def _table_rows(html):
+    """Each row's cells. 19hz leaves its <td>s open, which html.parser nests one inside the next, so
+    the markup is cut at every <tr> and <td> and each cell parsed on its own."""
+    for row in re.split(r"(?i)<tr\b[^>]*>", html)[1:]:
+        cells = re.split(r"(?i)<td\b[^>]*>", re.split(r"(?i)</(?:tr|tbody|table)>", row, maxsplit=1)[0])[1:]
+        if cells:
+            yield [BeautifulSoup(re.sub(r"(?i)</td>", "", c), "html.parser") for c in cells]
+
+
 def parse_19hz(html, now=None):
     """Rows of a 19hz event listing: time | title @ venue (city) | tags | price|age | promoters | links | date."""
     from scrapers import EASTERN, is_placeholder_or_closed_event
     now = now or datetime.now(timezone.utc)
     out, seen = [], set()
-    for tr in BeautifulSoup(html, "html.parser").select("tr"):
-        tds = tr.find_all("td", recursive=False)
+    for tds in _table_rows(html):
         if len(tds) < 6:
             continue
         day = re.search(r"(\d{4})/(\d{2})/(\d{2})", tds[-1].get_text(" ", strip=True))

@@ -41,7 +41,7 @@ _NOT_A_PARTY = re.compile(
     r"listening party|release (?:party|bash)|supper club|dinner|ages 2|toddler|kids?|family|families|all-ages celebration|noon year|wiggle party|senior'?s?|"
     r"rooftop apr[eè]s|appy hour|happy hour|reps & reset|yoga|pilates|run club|staying organized|taco tuesday|season pass|"
     r"unlimited play|all you can play|holiday buffet|showcase series|spotlight concert|powder day|language|easy english)\b")
-_NOT_A_ROOM = re.compile(r"(?i)^(?:home|from usa)$|\b(?:boston metro area|librar(?:y|ies)|dog bar|books? ?(?:&|and|store|shop)|seattle|miraflores|city winery|everybodyfights)\b")
+_NOT_A_ROOM = re.compile(r"(?i)^(?:(?:my |our )?(?:home|crib|house|place|apartment)|from usa)$|\b(?:boston metro area|librar(?:y|ies)|dog bar|books? ?(?:&|and|store|shop)|seattle|miraflores|city winery|everybodyfights)\b")
 _DAY_PARTY = re.compile(r"(?i)\b(?:djs?|dance|teadance|day party|day rave|rave|techno|house|disco|bass|konpa|kizomba|latin|salsa|bachata|reggaeton|afro\w*|soca|"
                         r"goth|after brunch|new year\S*|nye\d*|lounge|club|decades|[6-9]0'?s|y2k|fest)\b")
 _BRUNCH = re.compile(r"(?i)\bbrunch\b")

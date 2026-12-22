@@ -26,7 +26,7 @@ class WhatCounts(unittest.TestCase):
 
     def test_not_a_night_out(self):
         for e in (night("ManRay Closed", "ManRay"), night("Dance Party (ages 2-5)", "Cary Memorial Library", 9),
-                  night("WHO GOT SPACE?!", "Boston Metro Area"), night("Christmas Party", "Home", 15), night("Annual Xmas party", "90 Sherman Street", 17),
+                  night("WHO GOT SPACE?!", "Boston Metro Area"), night("Christmas Party", "Home", 15), night("XXXMAS", "my crib"), night("Annual Xmas party", "90 Sherman Street", 17),
                   night("The Traitors Premiere Watch Party", "Game On!", 20), night("Rooftop Après", "Yotel", 17),
                   night("Sunday Reunion: All-You-Can-Eat BBQ Brunch & Live DJ", "Reunion BBQ", 11),
                   night("Bachata Level 1 Class", "Dance Studio", 20, cat="dance")):
