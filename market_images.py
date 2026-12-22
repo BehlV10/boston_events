@@ -94,6 +94,14 @@ def _fetch_og_image(url):
         return ""
 
 
+def cached_image(url):
+    """Return a previously cached image URL for `url`, or '' without making network requests."""
+    if not url or not isinstance(url, str):
+        return ""
+    entry = _load_cache().get(url)
+    return entry.get("image") or "" if isinstance(entry, dict) else ""
+
+
 def fill_featured_images(cards, fetch=True):
     """Populate missing `image` fields on featured market card dicts in place using cache + og:image."""
     cache = _load_cache()

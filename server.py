@@ -297,6 +297,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             import event_pages
             event_index = event_pages.event_page_index(hub_events)
             event_pages.tag_pages(hub_events, event_index)
+            event_pages.tag_pages(flat_events, event_index)   # the API day files link each event's page (export_api)
         except Exception as e:  # noqa: BLE001 - the panel works without the event's page
             print(f"Warning: failed to index event pages: {e}")
         for hub_slug in HUBS:
@@ -422,7 +423,16 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             from export_api import write_api
             from template import _event_city
             from venues_geo import resolve_event_geo
-            written = write_api(base_dir, [e for e in flat_events if not e.get("film_only")], "boston", site_url,
+            api_events = [e for e in flat_events if not e.get("film_only")]
+            try:   # each record's "rank" (event_rank), from the same de-duplicated listings the pages show
+                import event_rank
+                from template import group_by_date
+                rank_dated, _, _ = group_by_date(copy.deepcopy(venues or []))
+                event_rank.tag(rank_dated)
+                event_rank.apply_ranks(api_events, event_rank.rank_lookup(rank_dated))
+            except Exception as e:  # noqa: BLE001 - the files work without ranks
+                print(f"Warning: failed to rank API events: {e}")
+            written = write_api(base_dir, api_events, "boston", site_url,
                                 area_fn=lambda e, geo: _event_city(e, None), geo_fn=resolve_event_geo)
             print(f"wrote API data files: {len(written)} files")
         except Exception as e:

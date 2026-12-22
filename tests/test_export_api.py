@@ -64,6 +64,11 @@ class ExportApiTest(unittest.TestCase):
                 self.assertEqual(json.load(f)["city"], "nyc")
             self.assertEqual(len(out), 2)
 
+    def test_page_slug_links_the_event_page(self):
+        e = ev("Show", "2026-11-29T00:00:00+00:00", _page_slug="show-caveat-abc123")
+        self.assertEqual(A.event_record(e, "boston")["page_slug"], "show-caveat-abc123")
+        self.assertNotIn("page_slug", A.event_record(ev("Show", "2026-11-29T00:00:00+00:00"), "boston"))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -94,6 +94,10 @@ def event_record(e, city, area_fn=None, geo_fn=None):
             pass
     if e.get("sold_out"):
         rec["sold_out"] = True
+    if e.get("_page_slug"):
+        rec["page_slug"] = e["_page_slug"]   # its /e/<slug>/ page (event_pages.tag_pages); the MCP connector links there first
+    if e.get("_rank") is not None:
+        rec["rank"] = e["_rank"]   # event_rank: how strong a pick it is, 0-100
     return {k: v for k, v in rec.items() if v is not None}
 
 

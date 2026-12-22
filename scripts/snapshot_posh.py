@@ -33,7 +33,7 @@ from datetime import datetime, timedelta, timezone
 
 API = "https://posh.vip/api/bff/v1/explore/events"
 PARAMS = {"lat": "42.3601", "lng": "-71.0589", "timezone": "America/New_York"}
-FIELDS = ("id", "url", "title", "venueName", "startDate", "endDate", "timezone", "groupName", "minTicketPrice")
+FIELDS = ("id", "url", "title", "venueName", "startDate", "endDate", "timezone", "groupName", "minTicketPrice", "imageUrl")
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 GAP = 5.0
 MAX_PAGES = 150
@@ -69,7 +69,7 @@ def fetch_all(when, gap=GAP, max_pages=MAX_PAGES, get_json=None):
             time.sleep(gap)
         params = dict(PARAMS, when=when, **({"cursor": str(cursor)} if cursor is not None else {}))
         data = get_json(params)
-        events.extend({k: e.get(k) for k in FIELDS} for e in data.get("events") or [])
+        events.extend({k: e.get(k) for k in FIELDS if k != "imageUrl" or e.get(k)} for e in data.get("events") or [])
         cursor = data.get("nextCursor")
         if cursor is None:
             return events, page + 1
