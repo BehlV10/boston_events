@@ -3,3 +3,10 @@
   X-Robots-Tag: noindex
 /events.html
   X-Robots-Tag: noindex
+# Banner art: the pages' addresses carry ?v=<hash of the picture> (static_art.py), so a changed picture is a new address.
+/banner.webp
+  Cache-Control: public, max-age=31536000, immutable
+/banner_halloween.webp
+  Cache-Control: public, max-age=31536000, immutable
+/static/holidays/*.webp
+  Cache-Control: public, max-age=31536000, immutable
