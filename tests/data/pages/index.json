@@ -11,6 +11,11 @@
    "type": "application/json",
    "file": "boston_figure_art_center_token.json"
   },
+  "GET https://www.wellnessliving.com/Wl/Classes/ClassView/Element.json?k_business=693029&k_class=": {
+   "status": 200,
+   "type": "application/json",
+   "file": "boston_figure_art_center_prices.json"
+  },
   "POST https://www.wellnessliving.com/Wl/Schedule/ClassList/ClassList68.json": {
    "status": 200,
    "type": "application/json",

@@ -15,7 +15,7 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from urllib.parse import parse_qs, quote, unquote, urljoin, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlencode, urljoin, urlparse
 from zoneinfo import ZoneInfo
 
 import requests
@@ -15861,7 +15861,8 @@ def scrape_bostonfac(url, ua):
         csrf_parts = csrf.split(".")
         csrf_check = f"{session_id}.{csrf_parts[0][:5]}.{csrf_parts[1]}"
 
-        # 1. Fetch class pricing map via ClassView/Element.json
+        # 1. Fetch class pricing map via ClassView/Element.json. Weekly sessions carry their drop-in
+        # price there; one-off events and courses say "0.00", which means "not given", not free.
         class_prices = {}
         try:
             params_cv = {"k_business": "693029", "k_class": ""}
@@ -15872,7 +15873,7 @@ def scrape_bostonfac(url, ua):
             sig_hash_cv = hashlib.sha256("\n".join(sig_lines_cv).encode("utf-8")).hexdigest()
             auth_header_cv = f"20210304-cors,{auth_id},,{csrf_check},{sig_hash_cv}.2.{sig_check_cv}.."
 
-            url_cv = "https://www.wellnessliving.com/Wl/Classes/ClassView/Element.json?" + urllib.parse.urlencode(params_cv)
+            url_cv = "https://www.wellnessliving.com/Wl/Classes/ClassView/Element.json?" + urlencode(params_cv)
             resp_cv = _SESSION.get(url_cv, headers={
                 "User-Agent": ua or UA_CHROME,
                 "Authorization": auth_header_cv,
@@ -15891,8 +15892,10 @@ def scrape_bostonfac(url, ua):
                             except Exception:
                                 pass
                             break
-        except Exception:
-            pass
+            else:
+                print(f"Boston Figure Art Center prices: status {resp_cv.status_code}")
+        except Exception as exc:
+            print(f"Error reading Boston Figure Art Center prices: {exc}")
 
         # 2. Fetch session schedule
         start_str = (now - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -15971,15 +15974,15 @@ def scrape_bostonfac(url, ua):
         desc_lower = (s.get("html_description") or "").lower()
         t_lower = title.lower()
 
+        # "*FREE for members!" is not free: Pass the Pose says it and costs everyone else $15.
         f_price = class_prices.get(cid)
-        if f_price is not None and f_price > 0:
-            price = f"${f_price:.0f}"
-        elif "free" in t_lower or "*free" in desc_lower or "free for members" in desc_lower or "free, members-only" in desc_lower or "opening reception" in t_lower:
+        if f_price:
+            price = f"${f_price:.2f}".removesuffix(".00")
+        elif ("free" in t_lower or "opening reception" in t_lower
+              or re.search(r"\*free\b(?! for members)|free, members-only", desc_lower)):
             price = "Free"
-        elif f_price == 0.0 and ("class" in t_lower or "workshop" in t_lower):
-            price = "Check link"
         else:
-            price = "$30"
+            price = None
 
         key = (title, dt.isoformat())
         if key in seen:
