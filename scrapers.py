@@ -7659,9 +7659,11 @@ def scrape_meetup_group(url, ua):
             "description": (v.get("description") or "")[:200],
             "about": event_details.about_text(v.get("description")),
         }
+        import venue_places
         street, town = (venue_obj.get("address") or "").strip(), (venue_obj.get("city") or "").strip()
         if street:
-            ev["address"] = street if not town or town.lower() in street.lower() else f"{street}, {town}"
+            # "826 Cambridge St" still needs its town; "27 Columbus Ave, Boston, MA 02116, USA" doesn't
+            ev["address"] = venue_places._tidy(street if not town or venue_places.town_in(street) else f"{street}, {town}")
         events.append(ev)
     return events
 

@@ -71,8 +71,11 @@ class LibraryBranch(unittest.TestCase):
         self.assertEqual(events[0]["venue"], self.MAIN)
 
     def test_town_is_not_repeated_after_a_full_address(self):
-        full = "681 Massachusetts Ave, Arlington, MA 02476, USA"
-        self.assertEqual(self.scrape({"name": "Colette", "address": full, "city": "Arlington"})[0]["address"], full)
+        for street, city, shown in (
+                ("681 Massachusetts Ave, Arlington, MA 02476, USA", "Arlington", "681 Massachusetts Ave, Arlington, MA 02476"),
+                ("438 Main St, Hyannis, MA 02601, USA", "Barnstable", "438 Main St, Hyannis, MA 02601"),
+                ("826 Cambridge St", "Cambridge", "826 Cambridge St, Cambridge")):
+            self.assertEqual(self.scrape({"name": "Colette", "address": street, "city": city})[0]["address"], shown)
         self.assertNotIn("address", self.scrape({"name": "Colette", "address": "", "city": "Arlington"})[0])
 
     def test_branch_comes_from_the_address_only(self):
