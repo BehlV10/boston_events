@@ -31,7 +31,7 @@ MAX_PER_CATEGORY = 3
 MIN_RANK = 45
 TONIGHT_FROM_HOUR = 17
 TONIGHT_UNTIL_HOUR = 3      # the next morning
-SKIP_CATEGORIES = {"services", "dance class", "cruises", "tech", "experiences", "deals"}
+SKIP_CATEGORIES = {"services", "dance class", "cruises", "tech", "experiences"}
 HOME_PICKS = False          # the homepage block; /picks/ is built either way
 
 _CAT_LABELS = {
