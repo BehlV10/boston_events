@@ -8537,6 +8537,38 @@ def scrape_tablelist(url, ua):
     return events
 
 
+def scrape_grand(url, ua):
+    """The Grand's own events page (Webflow, with schema.org fields on each night). Its Tablelist page only
+    lists the few nights with tables on sale."""
+    events = []
+    now = datetime.now(timezone.utc)
+
+    def when(item, field):
+        t = item.select_one(f'time[itemprop="{field}"]')
+        try:
+            return datetime.strptime(t["data-raw"].strip(), "%Y-%m-%d %H:%M").replace(tzinfo=EASTERN) if t else None
+        except (KeyError, ValueError):
+            return None
+
+    for item in fetch_soup(url, ua).select('[itemtype="https://schema.org/Event"]'):
+        name, start, end = item.select_one('[itemprop="name"]'), when(item, "startDate"), when(item, "endDate")
+        name = name.get_text(" ", strip=True) if name else ""
+        if not name or not start or start < now - timedelta(hours=6):
+            continue
+        link = item.select_one('a[itemprop="offers"][href^="http"]')
+        img = item.select_one("img.event-image[src]")
+        ev = {"name": name, "date": start.astimezone(timezone.utc).isoformat(), "url": link["href"] if link else url,
+              "venue": "The Grand Boston", "price": None, "category": "clubbing"}
+        if end and end > start:
+            ev["end"] = end.astimezone(timezone.utc).isoformat()
+        if img:
+            ev["image"] = img["src"]
+        events.append(ev)
+    if not events:
+        raise ValueError("no upcoming nights on The Grand's events page")
+    return events
+
+
 def scrape_ticketmaster_venue(url, ua):
     """Scrapes events from Ticketmaster venue page using Discovery API or __NEXT_DATA__ eventsJsonLD (e.g. Mémoire Boston)."""
     if "memoire" in (url or "").lower() or "9388" in (url or ""):
@@ -15133,6 +15165,20 @@ def scrape_bijou(url, ua, max_events=20):
             seen.add(e["url"])
             e.update(venue="Bijou Nightclub", category="clubbing")
             events.append(e)
+    # Posh refuses GitHub's runners, and Bijou's page only shows its next few nights: the rest come from
+    # the snapshot of Bijou's own Posh page.
+    try:
+        more = scrape_posh_snapshot(None, ua, direct_venues=True)
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"Bijou Nightclub, Posh snapshot: {exc}")
+        more = []
+    nights = {datetime.fromisoformat(e["date"]) for e in events}
+    for e in more:  # one room: a second listing with the same start is another promoter selling the same party
+        start = datetime.fromisoformat(e["date"])
+        if (e["venue"] or "").lower().startswith("bijou") and e["url"] not in seen and start not in nights:
+            nights.add(start)
+            e.update(venue="Bijou Nightclub", price=None)
+            events.append(e)
     return events
 
 
@@ -15412,7 +15458,11 @@ def scrape_posh_snapshot(url, ua, path=None, direct_venues=False):
     age = datetime.now(timezone.utc) - taken
     if age > timedelta(days=POSH_SNAPSHOT_MAX_AGE_DAYS):
         raise RuntimeError(f"Posh snapshot is {age.days} days old (scripts/snapshot_posh.py hasn't run)")
-    return _posh_events_from_raw(snap.get("events") or [], direct_venues=direct_venues)
+    # Organizers' own pages reach months ahead, so the horizon isn't for them. The explore copy of a night
+    # comes first: it has the end and the price.
+    raw = list(snap.get("events") or [])
+    raw += [dict(e, _own_page=True) for nights in (snap.get("organizers") or {}).values() for e in nights]
+    return _posh_events_from_raw(raw, direct_venues=direct_venues)
 
 
 def _posh_events_from_raw(raw, now=None, direct_venues=False):
@@ -15432,7 +15482,7 @@ def _posh_events_from_raw(raw, now=None, direct_venues=False):
             start = datetime.fromisoformat(str(e.get("startDate")).replace("Z", "+00:00"))
         except ValueError:
             continue
-        if not slug or not name or slug in seen or not (now - timedelta(hours=3) <= start <= horizon):
+        if not slug or not name or slug in seen or start < now - timedelta(hours=3) or start > horizon and not e.get("_own_page"):
             continue
         if (e.get("timezone") or "America/New_York") != "America/New_York":
             continue
@@ -17715,7 +17765,9 @@ _ALL_VENUES = [
     {"name": "Museum of Fine Arts (MFA)", "url": "https://www.mfa.org/programs", "ua": UA_SAFARI, "scraper": scrape_mfa_boston, "default_category": "art"},
     {"name": "Boston Sports (Fenway & TD Garden)", "url": "https://site.api.espn.com", "ua": UA_CHROME, "scraper": scrape_boston_sports, "default_category": "sports"},
     {"name": "Big Night Live", "url": "https://bignightlive.com/", "ua": UA_CHROME, "scraper": scrape_big_night_live, "default_category": "music"},
-    {"name": "The Grand Boston", "url": "https://buy.tablelist.com/v/the-grand1", "ua": UA_CHROME, "scraper": scrape_tablelist, "default_category": "clubbing"},
+    {"name": "The Grand Boston", "url": "https://www.thegrandboston.com/events", "ua": UA_CHROME, "scraper": scrape_grand, "default_category": "clubbing"},
+    {"name": "Caveau", "url": "https://buy.tablelist.com/v/caveau", "ua": UA_CHROME, "scraper": scrape_tablelist, "default_category": "clubbing"},
+    {"name": "Ham Choi Life", "url": "https://www.tickettailor.com/events/hamchoilife", "ua": UA_CHROME, "scraper": scrape_ticket_tailor, "default_category": "clubbing"},
     {"name": "Scorpion Bar Boston", "url": "https://www.scorpionboston.com/events", "ua": UA_CHROME, "scraper": scrape_scorpion, "default_category": "clubbing"},
     {"name": "Mémoire Boston", "url": "https://www.ticketmaster.com/memoire-tickets-everett/venue/9388", "ua": UA_CHROME, "scraper": scrape_ticketmaster_venue, "default_category": "clubbing"},
     {"name": "Deep Cuts Medford", "url": "https://do617.com/venues/deep-cuts", "ua": UA_CHROME, "scraper": scrape_do617, "default_category": "music"},
