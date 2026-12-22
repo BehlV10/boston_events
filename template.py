@@ -14230,7 +14230,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
           <div class="map-header-title">
             <span class="live-pulse"></span>
             <strong>Greater Boston Live Map</strong>
-            <span class="map-hint">· <strong id="map-venue-count">0</strong> venues with events</span>
+            <span class="map-hint" id="map-venue-hint" hidden>· <strong id="map-venue-count"></strong> <span id="map-venue-noun"></span></span>
           </div>
           <div class="map-header-actions">
             <button type="button" id="map-label-toggle-btn" class="map-tool-btn" title="Toggle between venue names and numbers only"><span class="chip-icon">🏷️ </span>Names: On</button>
@@ -14254,7 +14254,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         </div>
       </div>
       <div id="no-events-msg" class="no-events-msg" style="display: none;">
-        <p>No events found for this selection.</p>
+        <p data-msg="No events found for this selection."></p>
         <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
           <button type="button" class="chip" id="no-events-week-btn"><span class="chip-icon">📅 </span>View Next 7 Days</button>
           <button type="button" class="chip" id="no-events-all-btn">All Upcoming</button>
@@ -15705,8 +15705,14 @@ def render_page(results, weather=None, luckyseat_shows=None):
         }});
       }});
 
+      // The count is written here, once the markers are counted; until then (and at 0) the hint
+      // stays hidden, so the page never says "0 venues with events" above a full list.
       const countBadge = document.getElementById('map-venue-count');
       if (countBadge) countBadge.textContent = venueMap.size;
+      const countNoun = document.getElementById('map-venue-noun');
+      if (countNoun) countNoun.textContent = venueMap.size === 1 ? 'venue with events' : 'venues with events';
+      const countHint = document.getElementById('map-venue-hint');
+      if (countHint) countHint.hidden = venueMap.size === 0;
 
       mapVenues = Array.from(venueMap.values());
       mapVenues.forEach(v => {{
@@ -16632,7 +16638,12 @@ def render_page(results, weather=None, luckyseat_shows=None):
       const visibleDays = activeDays.filter(d => !d.classList.contains('empty')).length;
       const noEventsEl = document.getElementById('no-events-msg');
       if (noEventsEl) {{
-        noEventsEl.style.display = (visibleDays === 0 && !viewLoading) ? 'block' : 'none';
+        const noneVisible = visibleDays === 0 && !viewLoading;
+        // The sentence is only written when it's true: in the page source it read as the page's
+        // own text ("No events found") to search engines and link previews.
+        const msgP = noEventsEl.querySelector('p[data-msg]');
+        if (noneVisible && msgP && !msgP.textContent) msgP.textContent = msgP.dataset.msg;
+        noEventsEl.style.display = noneVisible ? 'block' : 'none';
       }}
       const daysLoadingEl = document.getElementById('days-loading');
       if (daysLoadingEl) {{
