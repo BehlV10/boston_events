@@ -7,6 +7,7 @@ Run via:
 import os
 import sys
 import unittest
+import unittest.mock
 from datetime import datetime, timezone, timedelta
 
 # Ensure project root is in sys.path
@@ -703,6 +704,7 @@ class TestBostonEvents(unittest.TestCase):
         self.assertEqual(item["_time"].hour, 19)
         self.assertEqual(item["_time"].minute, 30)
 
+    @unittest.mock.patch.dict("os.environ", {"TICKETMASTER_API_KEY": "test"})
     def test_direct_music_scrapers(self):
         """Test Symphony Hall, Berklee, and The Bebop direct scrapers and verify aggregator removal."""
         from scrapers import _ALL_VENUES, scrape_symphony_hall, scrape_the_bebop, scrape_berklee
