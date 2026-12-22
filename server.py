@@ -8,7 +8,7 @@ import os
 import sys
 from datetime import datetime, timedelta, timezone
 
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 
 
 def _load_dotenv():
@@ -149,6 +149,12 @@ def hub_page(hub_slug):
 @app.get("/")
 def index():
     return render_page(get_all_events(force="refresh" in request.args))
+
+
+@app.get("/search_index.txt")
+def search_index():
+    """Word index the home page's search reads (ux_home.build_search_index)."""
+    return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "search_index.txt")
 
 
 @app.get("/api/events")
@@ -363,6 +369,13 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             write_roundup_guides(base_dir, site_url)
         except Exception as e:
             print(f"Warning: failed to write weekend/weekday guide pages: {e}")
+
+        # Small copies of the featured cards' pictures, once every guide is written
+        try:
+            import carousel_images
+            carousel_images.localize(base_dir)
+        except Exception as e:
+            print(f"Warning: failed to make small carousel pictures: {e}")
 
         # A real 404 page: without one, Pages serves the home page for unknown paths and its relative
         # links stack (/markets-festivals-nyc/edm/comedy/...). Written after every page folder.

@@ -13353,5 +13353,457 @@
     "start_date": "2027-01-01",
     "expires": "2027-01-03",
     "from_post": true
+  },
+  {
+    "id": "2027-01-05-mexodus",
+    "match": {
+      "name_contains": "mexodus"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch the final week of Brian Quijada and Nygel D. Robinson's live-looped hip-hop musical about the underground railroad south into Mexico, which is also A.R.T.'s last production at the Loeb Drama Center.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-04-emmanuel-music-breathe-with-bach",
+    "match": {
+      "name_contains": "emmanuel music: breathe with bach"
+    },
+    "badge": "Editor's Pick",
+    "note": "Unwind on a Monday afternoon with a free live chamber performance of Bach by Boston's Emmanuel Music at the JP branch library.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-04-trey-daniels",
+    "match": {
+      "name_contains": "trey daniels"
+    },
+    "badge": "Editor's Pick",
+    "note": "Contemporary jazz saxophonist and bandleader Trey Daniels brings his blend of jazz, hip-hop, neo-soul, and R&B to City Winery's main stage.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-04-brandon-santini",
+    "match": {
+      "name_contains": "brandon santini"
+    },
+    "badge": "Editor's Pick",
+    "note": "Blues, rock, and roots singer and harmonica player Brandon Santini plays an intimate seated show in the Haymarket Lounge.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-04-artificial-livestream-q-a",
+    "match": {
+      "name_contains": "artificial (livestream q&a"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch a special early screening of Luca Guadagnino's tech-industry satire *Artificial* (written by Simon Rich), followed by a livestreamed Q&A with cast and crew.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-04-cpl-nature-club-morning-bird-watching-wa",
+    "match": {
+      "name_contains": "cpl nature club: morning bird watching walk at mt. auburn cemetery (collins"
+    },
+    "badge": "Editor's Pick",
+    "note": "Start the week outdoors with a free guided winter birding walk through the quiet grounds of Mount Auburn Cemetery.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-04-jerry-bergonzi-quartet",
+    "match": {
+      "name_contains": "jerry bergonzi quartet"
+    },
+    "badge": "Editor's Pick",
+    "note": "Hear the Jerry Bergonzi Quartet up close in Inman Square's intimate, living-room-sized jazz room.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-04-srr-bur-run-free-3-mile-group-run",
+    "match": {
+      "name_contains": "srr bur-run: free 3-mile group run"
+    },
+    "badge": "Editor's Pick",
+    "note": "Lace up with the Somerville Road Runners for a casual, all-paces 3-mile Monday group run starting in Davis Square.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-lucas-kamon-classical-piano-concert",
+    "match": {
+      "name_contains": "lucas kamon classical piano concert"
+    },
+    "badge": "Editor's Pick",
+    "note": "Stop by Brighton's Faneuil Branch library for a free early-evening classical piano recital by Lucas Kamon.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-katie-cotugno-with-lucy-keating-daisy",
+    "match": {
+      "name_contains": "katie cotugno with lucy keating: daisy"
+    },
+    "badge": "Editor's Pick",
+    "note": "Author Katie Cotugno celebrates the release of her psychological suspense novel *Daisy* in conversation with fellow writer Lucy Keating.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-retribution-body-ctlt-pixel-grinder-cons",
+    "match": {
+      "name_contains": "retribution body / ctlt / pixel grinder / consecrated venom / noise soup miasma"
+    },
+    "badge": "Editor's Pick",
+    "note": "Five heavy underground acts pack the stage at Allston's O'Brien's Pub for a loud Tuesday night punk and noise bill.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-boston-bruins-vs-buffalo-sabres",
+    "match": {
+      "name_contains": "buffalo sabres"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch an Atlantic Division matchup on home ice as the Bruins host the Sabres at TD Garden.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-sega-s-stranger-than-heaven-fan-event",
+    "match": {
+      "name_contains": "sega's stranger than heaven (fan event"
+    },
+    "badge": "Editor's Pick",
+    "note": "Preview Ryu Ga Gotoku Studio's upcoming action-adventure game *Stranger Than Heaven* ahead of its Jan 15 launch with a livestreamed deep dive, big-screen demos, and exclusive giveaways.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-boston-college-men-s-basketball-vs-clems",
+    "match": {
+      "name_contains": "boston college men's basketball vs clemson"
+    },
+    "badge": "Editor's Pick",
+    "note": "ACC hoops hit Conte Forum for a late-night conference clash between the Eagles and the Clemson Tigers.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-mike-messina-presents-punk-a-cana",
+    "match": {
+      "name_contains": "mike messina presents: punk-a-cana ft. weigh boat, the grommets, zach hunhoff, shank painters"
+    },
+    "badge": "Editor's Pick",
+    "note": "Four-band punk and indie lineup featuring Weigh Boat, The Grommets, Zach Hunhoff, and Shank Painters in Zuzu's late-night room.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-blood-on-the-clocktower",
+    "match": {
+      "name_contains": "blood on the clocktower @portico brewing"
+    },
+    "badge": "Editor's Pick",
+    "note": "Play the cult-favorite social deduction game *Blood on the Clocktower* with the Somerville Clocktower community over craft beer; all experience levels welcome.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-the-django-cadre",
+    "match": {
+      "name_contains": "the django cadre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Grab a pint in Davis Square while The Django Cadre plays a free set of lively jazz in The Burren's front room.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-smut-slam",
+    "match": {
+      "name_contains": "smut slam"
+    },
+    "badge": "Editor's Pick",
+    "note": "First-Tuesday storytelling open mic hosted by Kat Sistare where audience members tell true, unscripted 5-minute dirty stories for a panel of judges and prizes.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-november-project-harvard-stadium-stairs",
+    "match": {
+      "name_contains": "november project: harvard stadium stairs (free workout"
+    },
+    "badge": "Editor's Pick",
+    "note": "Brave the winter chill with Boston's iconic free sunrise fitness community for an energetic stair-climbing workout inside Harvard Stadium.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-kiss-108-lisa-s-book-club-w-jennifer-e-s",
+    "match": {
+      "name_contains": "kiss 108 lisa's book club w/ jennifer e smith & jenna bush hager (21+"
+    },
+    "badge": "Editor's Pick",
+    "note": "Kiss 108's Lisa Donovan hosts bestselling author Jennifer E. Smith and publisher Jenna Bush Hager for a live book-club chat on Smith's novel *Rabbit Rabbit*.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-curated-cuisine-inside-high-protein-big",
+    "match": {
+      "name_contains": "curated cuisine: inside \u2018high protein, big flavor\u2019 with"
+    },
+    "badge": "Editor's Pick",
+    "note": "Viral cook and *Shredhappens* creator Arash Hashemi discusses his new Mediterranean- and Middle Eastern-inspired cookbook in a live WBUR CitySpace conversation.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-dragmaster-a-shameless-taskmaster-parody",
+    "match": {
+      "name_contains": "dragmaster: a shameless taskmaster parody"
+    },
+    "badge": "Editor's Pick",
+    "note": "Five local drag performers tackle absurd onstage challenges judged by MT Hart and assistant Mike Hawk in this unauthorized *Taskmaster* parody kicking off its spring run.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-wax-stacks-boston-compass-vinyl-night",
+    "match": {
+      "name_contains": "wax & stacks (boston compass vinyl night"
+    },
+    "badge": "Editor's Pick",
+    "note": "Local indie paper Boston Compass spins vinyl records all evening at Midway Cafe for a laid-back midweek music hang.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-tim-curry-movie-night-the-rocky-horror-p",
+    "match": {
+      "name_contains": "tim curry movie night \u2013 the rocky horror picture show"
+    },
+    "badge": "Editor's Pick",
+    "note": "Celebrate Tim Curry with a midweek screening of the cult classic *The Rocky Horror Picture Show* at Harvard Square's Lou's.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-otay-oni-hirrs-fed-ash",
+    "match": {
+      "name_contains": "otay:oni, hirrs, fed ash"
+    },
+    "badge": "Editor's Pick",
+    "note": "Experimental artist Otay:onii headlines Middle East Upstairs alongside The HIRS Collective and Fed Ash.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-grain-thief",
+    "match": {
+      "name_contains": "grain thief"
+    },
+    "badge": "Editor's Pick",
+    "note": "Local bluegrass band Grain Thief brings tight harmonies and fast picking to The Burren's front room for free.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-gbh-amplifies-with-jimmy-hills",
+    "match": {
+      "name_contains": "gbh amplifies with jimmy hills - january 2027"
+    },
+    "badge": "Editor's Pick",
+    "note": "Drop in on your lunch break for a free live-taped community conversation highlighting Greater Boston voices at the Copley Square studio.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-author-talk-daniel-burke-scott-detrow-am",
+    "match": {
+      "name_contains": "author talk: daniel burke and scott detrow - american pope"
+    },
+    "badge": "Editor's Pick",
+    "note": "NPR journalists Daniel Burke and Scott Detrow discuss *American Pope*, their new biography tracing Pope Leo XIV's path from Chicago's South Side to Vatican City.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-superintelligent-ai-and-loss-of-control",
+    "match": {
+      "name_contains": "superintelligent ai and loss of control"
+    },
+    "badge": "Editor's Pick",
+    "note": "An interactive, jargon-free public workshop with live AI demos and small-group discussion exploring AI safety and governance challenges.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-kyle-kinane",
+    "match": {
+      "name_contains": "kyle kinane"
+    },
+    "badge": "Editor's Pick",
+    "note": "Veteran stand-up comic Kyle Kinane kicks off a three-night Seaport run with his gravelly, storytelling-heavy comedy.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-boston-symphony-orchestra-andris-nelsons",
+    "match": {
+      "name_contains": "tchaikovsky symphonies nos. 1"
+    },
+    "badge": "Editor's Pick",
+    "note": "Music Director Andris Nelsons opens the BSO's month-long Tchaikovsky Symphony Cycle and Festival with the composer's first symphony (*Winter Daydreams*) and his final one (*Path\u00e9tique*).",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-autocrat",
+    "match": {
+      "name_contains": "autocrat"
+    },
+    "badge": "Editor's Pick",
+    "note": "Opening night of Cody Sullivan's 75-minute solo play portraying a working-class French-Canadian family in Massachusetts gathered around an old bottle of Autocrat coffee syrup (runs through Jan 30).",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-laroyce-hawkins-friends",
+    "match": {
+      "name_contains": "laroyce hawkins & friends"
+    },
+    "badge": "Editor's Pick",
+    "note": "*Chicago P.D.* actor LaRoyce Hawkins brings his touring variety showcase blending spoken word poetry, comedy, music, and visual art to City Winery.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-lib-boston-live-and-unfiltered",
+    "match": {
+      "name_contains": "lib boston live and unfiltered hosted by morrey & michaella"
+    },
+    "badge": "Editor's Pick",
+    "note": "Hosts Morrey and Michaella lead cast members from *Love Is Blind* Boston in an evening of behind-the-scenes stories, dating segments, and live Q&A.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-queen-at-sea-final-day",
+    "match": {
+      "name_contains": "queen at sea"
+    },
+    "badge": "Editor's Pick",
+    "note": "Last screening of Lance Hammer's Berlin Silver Bear-winning family drama starring Juliette Binoche and Tom Courtenay.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-let-s-feast-cookbook-club",
+    "match": {
+      "name_contains": "let\u2019s feast cookbook club (jan"
+    },
+    "badge": "Editor's Pick",
+    "note": "Kick off the new year with a potluck-style cookbook club gathering at First Street Market.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-live-jazz-kenny-werner-trio",
+    "match": {
+      "name_contains": "live jazz: kenny werner trio (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "Acclaimed jazz pianist Kenny Werner leads his trio with Francisco Mela and John Lockwood (plus guest vocalist Mikayla Shirley) in the Jazz Baroness Room.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-niall-connolly-and-band",
+    "match": {
+      "name_contains": "niall connolly"
+    },
+    "badge": "Editor's Pick",
+    "note": "Irish folk songwriter Niall Connolly celebrates his 10th studio album *There's So Much More to See* with a full-band release show (Anthony Bisceglia opens).",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-roast-battle-boston",
+    "match": {
+      "name_contains": "tcs presents: roast battle boston w/ hosts logan o'brien & katy coughlin"
+    },
+    "badge": "Editor's Pick",
+    "note": "Hosts Logan O'Brien and Katy Coughlin pit local stand-ups against each other in head-to-head verbal sparring where the audience helps crown the winners.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-songwriters-in-the-round",
+    "match": {
+      "name_contains": "songwriters in the round - a night at the burren w"
+    },
+    "badge": "Editor's Pick",
+    "note": "Five songwriters (Kit Orion, Ara Schtop, Eric Schwartz, Justice Cow, and Zion Rodman) share the stage, trading stripped-back originals and the stories behind them.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-dock-street-fight-club-nate-deslauriers",
+    "match": {
+      "name_contains": "dock street fight club, nate deslauriers, the john wood band"
+    },
+    "badge": "Editor's Pick",
+    "note": "Martha's Vineyard indie rockers Dock Street Fight Club headline a three-band Thursday night show in Davis Square.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
   }
 ]

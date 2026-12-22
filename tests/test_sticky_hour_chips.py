@@ -1,4 +1,4 @@
-"""Phones: the "7 PM" hour chip is a sticky row that stays pinned while you scroll that hour."""
+"""Phones: every card shows its own start time, in one continuous list (no pinned time marks between cards)."""
 import os
 import re
 import unittest
@@ -6,36 +6,31 @@ import unittest
 SRC = open(os.path.join(os.path.dirname(__file__), "..", "template.py"), encoding="utf-8").read()
 
 
-class StickyHourChipTest(unittest.TestCase):
-    def test_happening_now_group(self):
-        # Events already under way lead the list under one "Happening now" mark, and on phones show
-        # "until 8:00 PM" (or "started 7:30 PM" when there's no end time).
-        self.assertIn("const live = (isToday || stillLiveFromYesterday) && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;", SRC)
-        self.assertIn("setHourChip(li, m, 'Happening now', 'now')", SRC)
-        self.assertIn('content: "until ";', SRC)
-        self.assertIn('content: "started ";', SRC)
-        self.assertIn(".event.tchip.live.when-time-only:not(.past-time) .when", SRC)  # beats the hide rule
+HOME = open(os.path.join(os.path.dirname(__file__), "..", "ux_home.py"), encoding="utf-8").read()
 
-    def test_a_mark_for_every_start_time(self):
-        # One mark per start time ("8 PM", then a lighter "8:30 PM"), so on phones no card repeats
-        # its start time and none is left without one (port of nyc_events#328).
-        self.assertNotIn("on-hour-only", SRC)
-        self.assertIn("setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0 ? 'minor' : '')", SRC)
-        self.assertIn(".event.tchip .wt {{", SRC)
-        # Upcoming cards show no end time either; only events already under way say "until …".
-        until_rules = re.findall(r"([^\n]*)\{\{\n\s*content: \"until \";", SRC)
-        self.assertEqual(until_rules, ["    .event.tchip.live .wt-end::before "])
-        self.assertIn(".event.tchip .wt-end {{", SRC)
-        self.assertIn("clone.classList.remove('hidden', 'tchip')", SRC)  # distance list shows times
 
-    def test_chip_is_a_sticky_row_on_phones_only(self):
-        self.assertIn(".hour-chip {{ display: none; }}", SRC)  # desktop has its time column
-        mobile = SRC[SRC.index("Start-time marks: one per start time"):]
-        self.assertIn("@media (max-width: 860px)", SRC[:SRC.index("Start-time marks: one per start time")])
-        chip = mobile[mobile.index(".hour-chip {{"):]
-        chip = chip[:chip.index("}}")]
-        self.assertIn("position: sticky;", chip)
-        self.assertIn("background: var(--card);", chip)  # covers the cards scrolling under it
+class PhoneCardTest(unittest.TestCase):
+    def test_no_time_marks_or_started_labels(self):
+        for gone in ("hour-chip", "Happening now", 'content: "started "', "Price not listed", "↻ weekly"):
+            self.assertNotIn(gone, SRC, gone)
+            self.assertNotIn(gone, HOME, gone)
+
+    def test_other_times_and_calendar_end_the_details_line(self):
+        line = SRC[SRC.index('<div class="venue-tag"><span class="vt1">'):]
+        line = line[:line.index("</div>")]
+        self.assertLess(line.index("extra_html"), line.index("cal_html"))
+
+    def test_phone_details_are_two_lines_that_never_wrap(self):
+        self.assertIn(".event .vt1, .event .vt2 { display:flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; }", HOME)
+        line2 = SRC[SRC.index('<span class="vt2">'):]
+        line2 = line2[:line2.index("</div>")]
+        self.assertIn("{geo_btn}", line2)
+        self.assertIn("{cal_html}", line2)
+
+    def test_day_heading_sticks_and_the_buttons_do_not(self):
+        self.assertIn("position: sticky", SRC[SRC.index("  .day h2 {{"):][:260])
+        self.assertNotIn(".home-bar { position:sticky", HOME)
+        self.assertIn("function uxHeadNow()", HOME)  # the heading names the area and category in view
 
     def test_no_scroll_box_ancestors(self):
         # overflow-x: hidden alone turns html/body and .layout into scroll boxes, so nothing
@@ -44,13 +39,6 @@ class StickyHourChipTest(unittest.TestCase):
             ctx = SRC[max(0, m.start() - 300):m.start()]
             if "html, body {{" in ctx or ".layout {{" in ctx:
                 self.assertTrue(m.group(2).startswith("overflow-x: clip;"), ctx[-120:])
-
-    def test_old_pseudo_element_chip_is_gone(self):
-        self.assertNotIn("data-hour-head", SRC)
-
-    def test_filter_manages_chip_rows(self):
-        self.assertIn("const setHourChip = (li, m, label, kind) =>", SRC)
-        self.assertIn("m.chip.className = 'hour-chip'", SRC)
 
 
 if __name__ == "__main__":

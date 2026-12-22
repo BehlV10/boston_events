@@ -148,7 +148,8 @@ CSS = """
 .before-you-go { border:1px solid var(--border, #d0d7de); border-radius:12px; padding:12px 16px; margin:12px auto 18px;
   max-width:760px; text-align:left; background:var(--card, transparent); color:var(--fg, inherit);
   font-size:.95rem; line-height:1.5; }
-.before-you-go h2 { font-size:1rem; margin:0 0 6px; }
+.before-you-go summary { cursor:pointer; min-height:28px; line-height:28px; }
+.before-you-go[open] summary { margin-bottom:6px; }
 .before-you-go p { margin:6px 0 0; font-size:.95rem; color:inherit; }
 .before-you-go ul { margin:4px 0 0; padding-left:18px; }
 .before-you-go .byg-route { display:inline-block; text-align:center; font-weight:700; color:#fff;
@@ -186,7 +187,13 @@ def box_html(notes, days, subway=False, today=None, now=None):
             changes = (sub.get("changes") or [])[:MAX_CHANGES]
     if not items and not changes:
         return ""
-    parts = ['<aside class="before-you-go" aria-label="Before you go">', "<h2>Before you go</h2>"]
+    short = []
+    if wet:
+        names = [_day_label(d, today) for d, _ in wet]
+        short.append("☔ Rain likely " + (names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]))
+    if changes:
+        short.append(f"🚇 {len(changes)} T change{'s' if len(changes) != 1 else ''}")
+    parts = ['<details class="before-you-go"><summary><strong>Before you go</strong> ' + html.escape(" · ".join(short)) + "</summary>"]
     if items:
         parts.append("<ul>" + "".join(f"<li>{html.escape(t)}</li>" for t in items) + "</ul>")
     if changes:
@@ -198,5 +205,5 @@ def box_html(notes, days, subway=False, today=None, now=None):
             text = _LINE_PREFIX.sub("", c["text"]) if badges else c["text"]
             parts.append(f"<li>{badges}{html.escape(text)}</li>")
         parts.append(f'</ul><p class="byg-more">Times and details: <a href="{MBTA_LINK}" rel="noopener">MBTA service alerts</a>.</p>')
-    parts.append("</aside>")
+    parts.append("</details>")
     return "".join(parts)

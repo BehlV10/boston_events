@@ -1876,7 +1876,7 @@ CSS = """
     .ex-bar { flex-wrap: wrap; gap: 10px; top: -50px; padding: 12px 0 10px; }
     .ex-q { flex: 1 0 100%; font-size: 16px !important; }
     .ex-chips { flex: 1 1 0; margin-right: -16px; padding-right: 28px; }
-    .ex-hero-art::-webkit-scrollbar { display: none; }
+    .ex-hero-art { display: none; }   /* title, one sentence, then the filters: the list below has the pictures */
     .ex-filters { order: 0; }
     .ex-panel { left: 0; width: 100%; max-height: 68vh; }
     .ex-viewbar { flex-wrap: wrap; gap: 8px 6px; font-size: 13px; } .ex-sortby span { display: none; } .ex-sortby select { max-width: 104px; }
@@ -2091,7 +2091,7 @@ JS = """<script>
   if (h.get('hood')) hood.value = h.get('hood'); if (h.get('q')) q.value = h.get('q'); if (h.get('sort')) sort.value = h.get('sort');
   if (sort.value === 'near') sort.value = 'new';
   lastSort = sort.value; sync(); apply(false);
-  var nav = document.querySelector('.hub-nav'), cur = nav && nav.querySelector('.active');
+  var nav = document.querySelector('.hub-nav-links') || document.querySelector('.hub-nav'), cur = nav && nav.querySelector('.active');
   if (cur) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
 })();
 </script>

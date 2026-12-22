@@ -84,8 +84,8 @@ def canary_card(c, cat, bucket):
     return (f'<template><li class="event" data-cat="{e(cat)}" data-bucket="{e(bucket)}" '
             f'data-venue="{e(c["venue"])}" data-city="{e(c["city"])}" data-recur="weekly" data-time-mins="{h * 60 + m}">'
             f'<div class="when">{_clock(c["time"])}</div><div class="what">'
-            f'<a href="{SITE}/go/{e(c["token"])}/" rel="nofollow noopener" target="_blank">{e(c["title"])}</a>{price}'
-            f'<div class="venue-tag"><span class="venue-link">{e(c["venue"])}</span></div></div></li></template>')
+            f'<a href="{SITE}/go/{e(c["token"])}/" rel="nofollow noopener" target="_blank">{e(c["title"])}</a>'
+            f'<div class="venue-tag">{price} · <span class="venue-link">{e(c["venue"])}</span></div></div></li></template>')
 
 
 _DAY_RE = re.compile(r'<section class="day[^"]*" data-date="(\d{4}-\d{2}-\d{2})"')

@@ -49,6 +49,7 @@ from scrapers import (
 )
 from venues_geo import resolve_event_geo, nearest_curated_venue, flag_shared_source_points
 from lgbtq import is_lgbtq_event
+import ux_home
 from college import (
     is_college_event,
     detect_school,
@@ -1253,7 +1254,8 @@ def _collapse_hub_series(events, show_dates=3):
         if days:
             more = f" and {len(days) - show_dates} more dates" if len(days) > show_dates else ""
             note = f"Also {' · '.join(days[:show_dates])}{more}."
-            first = {**first, "description": f"{note} {first.get('description') or ''}".strip(), "_series_dates": len(days)}
+            first = {**first, "description": f"{note} {first.get('description') or ''}".strip(), "_also": note,
+                     "_series_dates": len(days)}
         out.append(first)
     return out
 
@@ -1708,6 +1710,19 @@ def filter_events_for_hub(hub, events):
                     break
 
     return filtered
+
+
+def _use_shared_layout():
+    """The guides that were plain lists use the layout of /comedy/, each with its own profile (guide_hubs.py)."""
+    import comedy_hub
+    import guide_hubs
+    for slug in guide_hubs.SPECS:
+        hub = HUBS[slug]
+        hub["style"] = slug
+        if hub.get("city_filter") and not hub.get("time_filter") and not hub.get("cat_filter"):
+            hub["window_days"] = 6   # a city lists its next seven days; the calendar has the rest
+        hub["limit"] = 2500 if hub.get("time_filter") or hub.get("city_filter") else 1000
+    comedy_hub.PROFILES.update(guide_hubs.profiles_for(HUBS))
 
 
 # Hubs that show travel_notes' "Before you go" box (rain on these days; T work on weekend hubs).
@@ -6385,6 +6400,9 @@ def _camps_sections(camps):
     return hero, filters, tail
 
 
+_use_shared_layout()
+
+
 # The header bar on every subpage (hub pages, highlights, guides, newsletter, policy pages) links to the
 # same pages in the same order on both sites (nyc_events seo._CORE_NAV_SLUGS), with Music and EDM on all.
 _MAIN_NAV = (("../", "All Events", None),
@@ -6430,8 +6448,9 @@ def _main_hub_nav(hub_slug, nav_class=""):
     extra = _current_nav_label(hub_slug)
     if extra:
         links += f'\n    <a href="../{hub_slug}/"{current}>{escape(extra)}</a>'
+    import guide_hubs
     cls = f"hub-nav {nav_class}".strip()
-    return f'  <nav class="{cls}">\n{links}\n  </nav>'
+    return f'  <nav class="{cls}">\n<div class="hub-nav-links">{links}</div>{guide_hubs.more_menu_html("../", hub_slug)}\n  </nav>'
 
 
 KIDS_INLINE_DAYS = 14  # the Kids page carries two weeks; later days load from later.html
@@ -7497,6 +7516,9 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             kids_css += theater_deals.CSS
         cards_html = [cards_body]
         hub_js = _ch.COMEDY_JS
+        import guide_hubs
+        if kind in guide_hubs.SPECS:
+            kids_css += guide_hubs.css(kind)
     elif hub.get("style") == "film":
         import film_hub as _fh
         import film_posters as _fp
@@ -7510,12 +7532,6 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             title="Film, Indie Movies & 35mm", subtitle="")
         cards_html = [cards_body]
         hub_js = _fh.FILM_JS
-    elif hub.get("style") == "tech":
-        import tech_hub as _th
-        kids_head, kids_css, body_class = _th.TECH_HEAD, _th.TECH_CSS, ' class="tech-hub"'
-        hero_html, city_chips_html, cards_body = _th.render_body(filtered)
-        cards_html = [cards_body]
-        hub_js = _th.TECH_JS
     cards_joined = "\n".join(cards_html) if cards_html else "<p class='no-hub-events'>No scheduled events matching this directory right now. Check the interactive calendar for all upcoming dates.</p>"
 
     if not (is_kids or is_edm or is_camps or is_college or is_markets or is_shared_ch or hub.get("style") in ("tech", "film")):
@@ -7542,70 +7558,8 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                    else "markets" if is_markets else "list")
     kids_css = kids_css + hub_theme.BASE_CSS + hub_theme.STYLE_CSS[theme_style]
 
-    is_special_hub = is_shared_ch or is_markets or is_college or is_camps
-    hub_guides_html = ""
-    if is_special_hub:
-        hub_guides_html = f"""<nav class="hub-more-guides" aria-label="Explore more Boston guides">
-  <h2>Explore More Boston Guides</h2>
-  <div class="hub-more-guides-grid">
-    <a href="../music/" class="hub-guide-card{' active' if hub_slug == 'music' else ''}">
-      <span class="hub-guide-card-icon">🎵</span>
-      <div class="hub-guide-card-info">
-        <strong>Live Music &amp; Concerts</strong>
-        <p>Indie rock, jazz, folk &amp; touring shows across 40+ local stages</p>
-      </div>
-    </a>
-    <a href="../comedy/" class="hub-guide-card{' active' if hub_slug == 'comedy' else ''}">
-      <span class="hub-guide-card-icon">🎤</span>
-      <div class="hub-guide-card-info">
-        <strong>Stand-Up Comedy</strong>
-        <p>Headliners, improv &amp; showcases across Boston &amp; Cambridge</p>
-      </div>
-    </a>
-    <a href="../theater/" class="hub-guide-card{' active' if hub_slug == 'theater' else ''}">
-      <span class="hub-guide-card-icon">🎭</span>
-      <div class="hub-guide-card-info">
-        <strong>Theater &amp; Stage</strong>
-        <p>Broadway tours, plays, musicals, ballet &amp; rush deals</p>
-      </div>
-    </a>
-    <a href="../edm/" class="hub-guide-card{' active' if hub_slug == 'edm' else ''}">
-      <span class="hub-guide-card-icon">⚡</span>
-      <div class="hub-guide-card-info">
-        <strong>DJ &amp; EDM Nights</strong>
-        <p>Techno, house, bass &amp; club nights across Greater Boston</p>
-      </div>
-    </a>
-    <a href="../markets-festivals/" class="hub-guide-card{' active' if hub_slug == 'markets-festivals' else ''}">
-      <span class="hub-guide-card-icon">🛍️</span>
-      <div class="hub-guide-card-info">
-        <strong>Markets &amp; Festivals</strong>
-        <p>Farmers markets, craft fairs, vintage fleas &amp; bazaars</p>
-      </div>
-    </a>
-    <a href="../kids-family/" class="hub-guide-card{' active' if hub_slug == 'kids-family' else ''}">
-      <span class="hub-guide-card-icon">🎨</span>
-      <div class="hub-guide-card-info">
-        <strong>Kids &amp; Family</strong>
-        <p>All-ages outings, library storytimes &amp; family theater</p>
-      </div>
-    </a>
-    <a href="../college/" class="hub-guide-card{' active' if hub_slug == 'college' else ''}">
-      <span class="hub-guide-card-icon">🎓</span>
-      <div class="hub-guide-card-info">
-        <strong>College Events</strong>
-        <p>Campus athletics, student concerts &amp; public talks</p>
-      </div>
-    </a>
-    <a href="../free/" class="hub-guide-card{' active' if hub_slug == 'free' else ''}">
-      <span class="hub-guide-card-icon">💛</span>
-      <div class="hub-guide-card-info">
-        <strong>Free Events</strong>
-        <p>Free museum days, open mics, library talks &amp; outdoor events</p>
-      </div>
-    </a>
-  </div>
-</nav>"""
+    import guide_hubs
+    hub_guides_html = guide_hubs.related_html(hub_slug)
 
     fm_css = ""
     if hub_slug in ("free", "kids-family"):   # free museum days in the next week, linking /free-museum-days/
@@ -9733,6 +9687,14 @@ def render_page(results, weather=None, luckyseat_shows=None):
             (e.get("venue") or "").strip().lower(),
         ) in recurring_keys
 
+    # Cards whose event has its own page (/e/<slug>/): the panel fetches its picture and full text from there.
+    page_slugs = {}
+    import event_pages
+    for slug, pg in event_pages.event_page_index([e for _d, evs in dated for e in evs]).items():
+        page_slugs[event_pages.series_key(pg["events"][0])] = (slug, bool(pg["events"][0].get("image")))
+
+    rendered_cards = []  # words of every card in page order, for the search index
+
     def render_event(e):
         raw_title = e.get("name") or "Untitled"
         if "karakoe" in raw_title.lower():
@@ -9803,27 +9765,21 @@ def render_page(results, weather=None, luckyseat_shows=None):
         recurring = is_recurring(e)
         is_hourly = bool(e.get("_tour_times") and len(e["_tour_times"]) > 1)
         recur_flag = "hourly" if is_hourly else ("weekly" if recurring else "once")
-        recur_badge = '<span class="recur">↻ hourly</span>' if is_hourly else ('<span class="recur">↻ weekly</span>' if recurring else "")
+        recur_badge = '<span class="recur">↻ hourly</span>' if is_hourly else ""
         alts = e.get("_alt_sources") or []
-        alt_html = also_listed_html = ""
+        also_listed_html = ""
         if alts:
-            alt_parts, other_titles = [], []
+            other_titles = []
             for a in alts:
                 if not a.get("url") or _is_resale_link(a):
                     continue
                 v_name = escape(a.get("venue") or "source")
-                a_price = f" ({escape(a['price'])})" if a.get("price") and a["price"] != e.get("price") else ""
                 # Not "link": that holds the card's own title link, rendered below
                 alt_a = f'<a href="{escape(a["url"])}" target="_blank" rel="noopener">'
                 if _titles_unrelated(raw_title, a.get("name")):
                     # Merged as the same time & place but titled differently: maybe a different
                     # event (or a tour name vs the band). Show its title so it's never hidden.
                     other_titles.append(f'{alt_a}{escape(a["name"])}</a> <span class="also-src">({v_name})</span>')
-                else:
-                    alt_parts.append(f'{alt_a}{v_name}{a_price}</a>')
-            if alt_parts:
-                alt_joined = " · ".join(alt_parts)
-                alt_html = f'<span class="alt-sources">also on {alt_joined}</span>'
             if other_titles:
                 also_listed_html = f'<span class="also-listed">Also listed: {" · ".join(other_titles)}</span>'
 
@@ -9842,7 +9798,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
             elif sub_slug == "suburbs_other" and e.get("_venue_unknown"):
                 sub_name = "Location TBA"  # the source hid the venue; don't claim it's in the suburbs
         sub_attrs = f' data-subarea="{escape(sub_slug)}"'
-        sub_tag = f' <span class="subarea-tag">· {escape(sub_name)}</span>'
+        sub_tag = f' <span class="subarea-tag"><i>· </i>{escape(sub_name)}</span>'
 
         transit_str = resolve_transit_lines(city, sub_slug, e, geo)
         transit_attr = f' data-transit="{escape(transit_str)}"' if transit_str else ""
@@ -9873,21 +9829,21 @@ def render_page(results, weather=None, luckyseat_shows=None):
                 maps_url = _maps_link(venue, city)
                 venue_link = f'<a class="venue-link" href="{escape(maps_url)}" target="_blank" rel="noopener">{escape(venue)}</a>'
 
-            if e.get("_is_community"):
-                venue_html = f'{venue_link}{geo_btn} <span class="badge-community" title="Community submitted event"><span class="chip-icon">👤 </span>Community</span>'
-            elif source and source.lower() != venue.lower() and not any(agg in source.lower() for agg in ["ticketmaster", "eventbrite", "do617", "boston calendar", "boston shows"]):
-                venue_html = f'{venue_link}{geo_btn} <span class="venue-via">(via {escape(source)})</span>'
-            else:
-                venue_html = f'{venue_link}{geo_btn}'
         else:
-            venue_html = ""
+            venue_link = ""
+        # The calendar we read it from isn't on the card (the details panel names the site); search still finds it
+        via_html, from_calendar = "", ""
+        if e.get("_is_community"):
+            via_html = ' <span class="badge-community" title="Community submitted event"><span class="chip-icon">👤 </span>Community</span>'
+        elif venue and source and source.lower() != venue.lower() and not any(agg in source.lower() for agg in ["ticketmaster", "eventbrite", "do617", "boston calendar", "boston shows"]):
+            from_calendar = source
 
-        # "also on" carries its own " · " so hiding it on phones takes the dot with it
-        extra_html = f'<span class="also-on"> · {alt_html}</span>' if alt_html else ""
-        if also_listed_html:
-            extra_html += also_listed_html if alt_html else f" · {also_listed_html}"
+        # One link per card: other listings of the same event (guides, second sellers) aren't shown.
+        # "Also listed" stays: a differently titled merge might be a separate event.
+        extra_html = f" · {also_listed_html}" if also_listed_html else ""
 
-        cal_html = '<span class="cal-links"><button type="button" class="cal-btn gcal-btn" title="Add to Google Calendar">+ GCal</button> <button type="button" class="cal-btn ics-btn" title="Download .ics">+ .ics</button></span>' if e.get("date") else ""
+        cal_html = ('<button type="button" class="cal-btn" aria-label="Add to calendar" title="Add to calendar" aria-haspopup="menu" aria-expanded="false">📅</button>'
+                    if e.get("date") else "")
         star_btn = '<button type="button" class="star-btn" title="Add to My Schedule" aria-label="Add to My Schedule">☆</button>'
 
         raw_desc = (e.get("description") or "").replace("***", "").replace("**", "").replace("__", "").replace("`", "").strip()
@@ -9921,7 +9877,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
                 day_end = end_dt
             epoch_attr += f' data-end-epoch="{int(day_end.timestamp())}"'
         genre_attr = f' data-genre="{escape(genre)}"' if genre else ''
-        v_prefix = f" · {venue_html}" if venue_html else ""
+        v_prefix = f" · {venue_link}" if venue_link else ""
 
         hl = _get_event_highlight(e, highlights)
         hl_class = (" highlighted spotlight" if hl.get("spotlight") else " highlighted") if hl else ""
@@ -9929,17 +9885,34 @@ def render_page(results, weather=None, luckyseat_shows=None):
         b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
         note = hl.get("note") if hl else None
         tooltip = f"{b_text} — {note}" if (note and b_text) else (note or b_text or "Curated recommendation")
-        hl_badge = f' <span class="badge-highlight" title="{escape(tooltip)}"><span class="chip-icon">✨ </span>{escape(b_text)}</span>' if hl else ""
+        hl_badge = f' <span class="badge-highlight" title="{escape(tooltip)}"><span class="chip-icon">✨ </span>{escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
         meetup_badge = ' <span class="badge-meetup" title="Meetup group event">Meetup</span>' if "meetup.com" in (ev_url or "").lower() else ""
         note_html = f'<div class="curator-note"><span class="note-label">Why we recommend:</span> {escape(note)}</div>' if note else ""
 
+        extra_attrs = ux_home.price_attr(e.get("price"), is_free)
+        if e.get("_show_id"):
+            extra_attrs += f' data-show="{e["_show_id"]}"'
+        slug, has_pic = page_slugs.get(event_pages.series_key(e), ("", False))
+        extra_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if slug and has_pic else "")
+        low = ux_home.lowest_price(e.get("price"), is_free)
+        rendered_cards.append({
+            "main": f'{raw_title} {venue} {source if via_html else from_calendar} {sub_name or ""} {CITY_LABELS.get(city, "") if city != "other" else ""} '
+                    f'{cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre in MUSIC_GENRES else ""} {school_label(school) if college_tag else ""}',
+            "more": desc,
+            "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", lgbtq_attr), ("under20", low is not None and low < 20),
+                                      # what the area, T line and category filters look for (HOME_JS uxNarrow)
+                                      (f"c-{city}", city), (f"s-{sub_slug}", sub_slug), ("b-" + "-".join(ux_home.words(bucket)), bucket),
+                                      (f"g-{genre}", genre), (f"k-{cat}", bucket == "Arts & culture"))
+                      + tuple((f"t-{line}", line) for line in (transit_str or "").split(",")) if on],
+        })
         return (
             f'<li class="event{hl_class}" data-id="{ev_id}" data-cat="{escape(cat)}" data-bucket="{escape(bucket)}"{genre_attr} '
             f'data-venue="{escape(source)}" data-city="{escape(city)}"{sub_attrs}{transit_attr}{tod_attr}{time_attr} '
-            f'data-recur="{recur_flag}" data-free="{free_flag}"{lgbtq_attr}{epoch_attr}{geo_attrs}{hl_attr}>'
+            f'data-recur="{recur_flag}" data-free="{free_flag}"{lgbtq_attr}{epoch_attr}{geo_attrs}{hl_attr}{extra_attrs}>'
             f'<div class="when">{escape(format_when(e))}</div>'
-            f'<div class="what">{star_btn}{link}{price_tag}{recur_badge}{hl_badge}{meetup_badge}'
-            f'<div class="venue-tag">{cat_tag}{college_tag}{v_prefix}{sub_tag}{extra_html}{cal_html}</div>'
+            f'<div class="what">{star_btn}{link}{recur_badge}{hl_badge}{meetup_badge}'
+            f'<div class="venue-tag"><span class="vt1">{f"{price_tag} · " if price_tag else ""}{cat_tag}{v_prefix}</span>'
+            f'<span class="vt2">{geo_btn}{sub_tag}{via_html}{extra_html}{college_tag}{cal_html}</span></div>'
             f'{desc_html}{note_html}</div></li>'
         )
 
@@ -9957,6 +9930,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
             if not bucket_events:
                 continue
             bucket_events.sort(key=event_sort_key)
+            ux_home.mark_repeat_shows(bucket_events, "s")
             cats = dict(CATEGORY_BUCKETS).get(bname, [])
             accent = CATEGORY_STYLES.get(cats[0], CATEGORY_STYLES["other"])[0] if cats else CATEGORY_STYLES["other"][0]
             items = "\n".join(render_event(e) for e in bucket_events)
@@ -9970,7 +9944,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
             </div>''')
         return "".join(bucket_blocks)
 
-    def _render_day_section(heading_html, events, date_attr=""):
+    def _render_day_section(heading_html, events, date_attr="", day_kind=""):
         by_city = {c: [] for c in city_day_order}
         for e in events:
             c = _event_city(e.get("venue"), e.get("_source_venue"), e)
@@ -9982,15 +9956,15 @@ def render_page(results, weather=None, luckyseat_shows=None):
                 continue
             city_blocks.append(f'''
           <div class="city-section" data-city="{escape(cname)}">
-            <h3 class="city-head"><span class="city-pill"><span class="city-dot"></span>{escape(CITY_LABELS[cname])}</span><span class="count">{len(city_events)}</span></h3>
+            <h3 class="city-head"><span class="city-pill" role="button" tabindex="0" aria-expanded="true"><span class="city-dot"></span>{escape(CITY_LABELS[cname])}</span><span class="count">{len(city_events)}</span></h3>
             <div class="buckets">{_render_buckets(city_events)}</div>
           </div>''')
         is_today = (date_attr == today_iso)
-        day_class = "day" if is_today else "day out-of-week"
+        day_class = ("day" if is_today else "day out-of-week") + day_kind
         past_banner_html = '''
           <div class="past-events-banner" id="past-events-banner" style="display: none;">
             <div class="past-banner-info">
-              <span class="past-banner-badge" id="past-banner-badge"><span class="chip-icon">⏱️ </span>Live Tonight</span>
+              <span class="past-banner-badge" id="past-banner-badge">Earlier today</span>
               <span class="past-banner-text" id="past-banner-text"></span>
             </div>
             <div class="past-banner-actions">
@@ -10000,7 +9974,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
           </div>''' if is_today else ""
         return f'''
         <section class="{day_class}" data-date="{date_attr}">
-          <h2>{heading_html}<span class="count">{len(events)}</span></h2>
+          <h2><span class="h2-date">{heading_html}</span><span class="count">{len(events)}</span></h2>
           {past_banner_html}
           <div class="near-me-stream" style="display: none;"></div>
           <div class="cities">{"".join(city_blocks)}</div>
@@ -10012,8 +9986,15 @@ def render_page(results, weather=None, luckyseat_shows=None):
     initial_sections = []
     deferred_sections = []
     deferred_by_date = []
+    index_days = []  # (date, cards) for the search index, in page order
+
+    def _cards_of(render):
+        first = len(rendered_cards)
+        return render(), rendered_cards[first:]
+
     for idx, (date_obj, events) in enumerate(dated):
-        sec_html = _render_day_section(escape(format_date_heading(date_obj)), events, date_obj.isoformat())
+        sec_html, cards = _cards_of(lambda: _render_day_section(escape(format_date_heading(date_obj)), events, date_obj.isoformat()))
+        index_days.append((date_obj.isoformat(), cards))
         if idx < 3:
             initial_sections.append(sec_html)
         else:
@@ -10025,9 +10006,16 @@ def render_page(results, weather=None, luckyseat_shows=None):
     undated = [e for e in tba if not e.get("_exhibition")]
     if on_view:
         on_view.sort(key=lambda e: (e.get("venue") or "", e.get("name") or ""))
-        initial_sections.append(_render_day_section("On view now: museum exhibitions", on_view, "tba"))
+        sec_html, cards = _cards_of(lambda: _render_day_section("On view now: museum exhibitions", on_view, "tba", " on-view"))
+        initial_sections.append(sec_html)
+        index_days.append(("onview", cards))
+    undated_html = ""
     if undated:
-        deferred_sections.append(_render_day_section("Date TBA", undated, "tba"))
+        undated_html, cards = _cards_of(lambda: _render_day_section("Date TBA", undated, "tba"))
+        deferred_sections.append(undated_html)
+        index_days.append(("tba", cards))
+    index_text = ux_home.build_search_index(index_days)
+    index_src = f"{ux_home.INDEX_NAME}?v={hashlib.sha1(index_text.encode('utf-8')).hexdigest()[:10]}"
 
     deferred_content = "".join(deferred_sections)
     try:
@@ -10038,11 +10026,13 @@ def render_page(results, weather=None, luckyseat_shows=None):
         base_dir = os.path.dirname(os.path.abspath(__file__))
         with open(os.path.join(base_dir, "deferred_days.html"), "w", encoding="utf-8") as f:
             f.write(_affiliate(deferred_content))
+        with open(os.path.join(base_dir, ux_home.INDEX_NAME), "w", encoding="utf-8") as f:
+            f.write(index_text)
         # Rewritten from scratch each build, so days that have passed don't pile up
         days_dir = os.path.join(base_dir, "days")
         shutil.rmtree(days_dir, ignore_errors=True)
         os.makedirs(days_dir, exist_ok=True)
-        for iso, sec_html in deferred_by_date:
+        for iso, sec_html in deferred_by_date + ([("tba", undated_html)] if undated_html else []):
             with open(os.path.join(days_dir, f"{iso}.html"), "w", encoding="utf-8") as f:
                 f.write(_affiliate(sec_html))
     except Exception:
@@ -11184,12 +11174,11 @@ def render_page(results, weather=None, luckyseat_shows=None):
     gap: 12px;
     font-size: 14px;
     min-width: 0;
-    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
   }}
   .event:hover {{
     background: rgba(255, 255, 255, 0.04);
     border-color: rgba(93, 155, 255, 0.3);
-    transform: translateY(-1px);
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
   }}
 
@@ -11319,7 +11308,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
     0%, 100% {{ box-shadow: 0 0 8px rgba(255, 216, 102, 0.4); transform: scale(1); }}
     50% {{ box-shadow: 0 0 16px rgba(255, 216, 102, 0.7); transform: scale(1.03); }}
   }}
-  .hour-chip {{ display: none; }}
   .when {{ color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 2px; font-weight: 500; }}
   .what {{ min-width: 0; overflow-wrap: break-word; word-break: break-word; }}
   .what a {{ color: #79aeff; text-decoration: none; font-weight: 500; }}
@@ -11327,7 +11315,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
   .venue-tag {{ color: var(--muted); font-size: 11px; margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }}
   .venue-link {{ color: var(--muted); text-decoration: none; border-bottom: 1px dotted rgba(154,163,178,0.4); }}
   .venue-link:hover {{ color: var(--fg); border-bottom-color: var(--fg); }}
-  .venue-via {{ color: var(--muted); font-size: 11px; opacity: 0.85; font-style: italic; }}
+  .subarea-tag i {{ font-style: normal; }}
+  .vt1, .vt2 {{ display: contents; }}
   .venue-online {{ color: var(--muted); font-size: 11px; }}
   .cat-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid; }}
   .venue-tag .college-tag {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid var(--border); color: var(--muted); text-decoration: none; }}
@@ -11336,13 +11325,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
   .price.free {{ background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); font-weight: 700; }}
   .price.free-catch {{ background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-weight: 600; }}
   .price.ticketed {{ background: rgba(139, 178, 255, 0.12); color: #8bb2ff; border: 1px solid rgba(139, 178, 255, 0.3); font-weight: 600; font-size: 10px; }}
-  .cal-links {{ display: inline-flex; align-items: center; gap: 4px; margin-left: 4px; }}
   .cal-btn {{ background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 500; text-decoration: none; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 3px; font-family: inherit; transition: all 0.15s ease; }}
   .cal-btn:hover {{ color: #fff; border-color: var(--accent); background: rgba(93,155,255,0.15); }}
   .recur {{ display:inline-block; margin-left: 8px; background: rgba(255,122,178,0.14); color: #ff7ab2; font-size: 10px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.02em; }}
-  .alt-sources {{ color: var(--muted); font-size: 11px; }}
-  .alt-sources a {{ color: var(--accent); text-decoration: none; }}
-  .alt-sources a:hover {{ text-decoration: underline; }}
   .also-listed {{ display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }}
   .also-listed a {{ color: var(--accent); text-decoration: none; }}
   .also-listed a:hover {{ text-decoration: underline; }}
@@ -11361,9 +11346,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
     max-width: 100%;
   }}
   /* Phones: just title, price, time and venue. The "Why we recommend" note stays; the
-     scraped description and "(via source)" are clutter on a small screen. */
+     scraped description is clutter on a small screen. */
   @media (max-width: 640px) {{
-    .event .desc, .event .venue-via, .event .also-on {{ display: none; }}
+    .event .desc {{ display: none; }}
   }}
   .bucket.empty {{ display: none; }}
 
@@ -11857,16 +11842,13 @@ def render_page(results, weather=None, luckyseat_shows=None):
   }}
   body.simple-view li.event .desc,
   body.simple-view li.event .curator-note,
-  body.simple-view li.event .alt-sources,
   body.simple-view li.event .also-listed,
   body.simple-view li.event .badge-highlight,
   body.simple-view li.event .recur,
-  body.simple-view li.event .cal-links,
   body.simple-view li.event .cat-pill,
   body.simple-view li.event .genre-pill,
   body.simple-view li.event .college-pill,
   body.simple-view li.event .subarea-tag,
-  body.simple-view li.event .venue-via,
   body.simple-view li.event .venue-map-jump,
   body.simple-view li.event .price {{
     display: none !important;
@@ -12573,87 +12555,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
       border-left: 3px solid var(--accent);
       margin-bottom: 5px;
     }}
-    /* Start-time marks: one per start time ("8 PM", then a lighter "8:30 PM"), pinned under
-       the day heading until the next one slides up over it. Added by applyFilters. Cards
-       under a mark drop their time, range included (.tchip .wt, .wt-end), so every card reads
-       the same way; "thru Sun" / "Final day" notes stay. Desktop keeps the full range. */
-    .hour-chip {{
-      display: block;
-      position: sticky;
-      top: 35px; /* just under the sticky day heading */
-      z-index: 1;
-      list-style: none;
-      margin: 8px 0 5px;
-      padding: 3px 0;
-      background: var(--card);
-    }}
-    .hour-chip[hidden] {{
-      display: none;
-    }}
-    .hour-chip span {{
-      display: inline-block;
-      font-size: 10.5px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      text-transform: uppercase;
-      line-height: 1;
-      padding: 3px 7px;
-      border-radius: 4px;
-      background: rgba(127, 127, 127, 0.12);
-      border: 1px solid var(--border);
-    }}
-    .hour-chip.minor {{
-      margin-top: 4px;
-    }}
-    .hour-chip.minor span {{
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-      background: transparent;
-      border-color: transparent;
-      padding-left: 2px;
-    }}
-    .event.tchip .wt {{
-      display: none;
-    }}
-    .event.tchip .wt-end {{
-      display: none;
-    }}
-    .event.tchip.when-time-only:not(.past-time) .when {{
-      display: none;
-    }}
-    /* Happening now: events already under way sit under one red mark at the top and show how
-       long they run ("until 8:00 PM"), or when they started if there's no end time. */
-    .hour-chip.now span {{
-      color: #fff;
-      background: #d93f3f;
-      border-color: transparent;
-      letter-spacing: 0.06em;
-    }}
-    .hour-chip.now span::before {{
-      content: "● ";
-      animation: live-dot 1.6s ease-in-out infinite;
-    }}
-    @keyframes live-dot {{ 50% {{ opacity: 0.35; }} }}
-    .event.tchip.live .when,
-    .event.tchip.live.when-time-only:not(.past-time) .when {{
-      display: flex;
-    }}
-    .event.tchip.live .wt-end {{
-      display: inline;
-    }}
-    .event.tchip.live .wt-end::before {{
-      content: "until ";
-      font-weight: 500;
-    }}
-    .event.tchip.live:not(:has(.wt-end)) .wt {{
-      display: inline;
-    }}
-    .event.tchip.live:not(:has(.wt-end)) .wt::before {{
-      content: "started ";
-      font-weight: 500;
-    }}
     .when {{
       font-size: 11px;
       font-weight: 600;
@@ -12688,10 +12589,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
     .venue-tag {{
       font-size: 11px;
       gap: 4px;
-    }}
-    .cal-links {{
-      margin-left: 0;
-      margin-top: 2px;
     }}
     .day {{
       padding: 10px 8px 8px;
@@ -13395,7 +13292,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
   [data-theme="indie"] .event:hover {{
     background: rgba(255, 255, 255, 0.035);
     border-color: rgba(255, 255, 255, 0.08);
-    transform: none;
     box-shadow: none;
   }}
   [data-theme="indie"] .event .when {{
@@ -13610,7 +13506,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background: rgba(42, 34, 88, 0.85);
     border-color: rgba(255, 75, 147, 0.5);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 75, 147, 0.3);
-    transform: translateY(-2px);
   }}
   [data-theme="anime"] .event .what a {{
     color: #f5f0ff;
@@ -13798,7 +13693,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
     background: rgba(36, 20, 58, 0.9);
     border-color: rgba(255, 121, 63, 0.6);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4), 0 0 16px rgba(255, 121, 63, 0.3);
-    transform: translateY(-2px);
   }}
 
   [data-theme="halloween"] .event .what a {{
@@ -14141,11 +14035,14 @@ def render_page(results, weather=None, luckyseat_shows=None):
   /* Holiday themes generated from holiday_themes.py: banner art, greeting, palettes */
   {holiday_css}
 
+{ux_home.HOME_CSS}{ux_home.top_bar_css()}
   /* Light theme overrides (light_theme.py) */
 {LIGHT_THEME_CSS}
 </style>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to events</a>
+  {ux_home.top_bar_html()}
   <div class="banner">
     <div class="banner-inner">
       <div class="banner-top-row">
@@ -14171,7 +14068,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       {holiday_greetings}
       <div class="banner-meta-pill">
         {weather_pill_html}
-        <span class="pill-stat"><strong>{total:,}</strong> events · <strong>{len(results)}</strong> venues</span>
+        <span class="pill-stat"><strong>{total:,}</strong> events<span class="pill-venues"> · <strong>{len(results):,}</strong> venues</span></span>
         <span class="pill-dot">·</span>
         <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="pill-social-link" title="Follow @wickedbostonevents on Instagram" aria-label="Follow @wickedbostonevents on Instagram">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
@@ -14182,27 +14079,10 @@ def render_page(results, weather=None, luckyseat_shows=None):
   {fail_banner}
   {other_note}
   <div class="layout">
-    <div class="mobile-filter-bar">
-      <button type="button" id="mobile-filter-toggle" class="mobile-filter-btn">
-        <span><span class="chip-icon">⚙️ </span>Filter</span>
-        <span id="mobile-filter-badge" class="count">All</span>
-      </button>
-    </div>
     <aside class="filters" id="sidebar-filters">
-      <button type="button" id="mobile-filter-close" class="mobile-filter-close">✕ Done Filtering</button>
+      <button type="button" id="mobile-filter-close" class="mobile-filter-close">Show events</button>
       <div id="reset-filters-bar" class="reset-filters-bar" style="display: none;">
         <button type="button" id="btn-reset-filters" class="btn-reset-filters">↺ Reset All Filters</button>
-      </div>
-      <div class="filter-group">
-        <h3>Search</h3>
-        <div class="search-input-wrap">
-          <input type="text" id="search-input" placeholder="Search events, venues, bands…" autocomplete="off">
-          <span class="search-kbd" id="search-kbd" title="Press / or Cmd+K to search">/</span>
-          <button type="button" id="search-clear" class="search-clear-btn" aria-label="Clear search" hidden>×</button>
-        </div>
-        <div id="search-status" class="search-status" hidden>
-          <span id="search-count">0</span> events found
-        </div>
       </div>
       <div class="filter-group">
         <label class="free-toggle" for="free-only-chk">
@@ -14244,28 +14124,37 @@ def render_page(results, weather=None, luckyseat_shows=None):
         <div class="chk-grid">{venue_boxes}</div>
       </div>
     </aside>
-    <main>
-      <div class="view-switch-bar">
-        <div class="view-toggle" role="group" aria-label="Feed presentation">
-          <button type="button" class="view-btn active" id="btn-view-list" data-view="list" title="Browse events grouped by category and city">
-            <span>Category</span>
-          </button>
-          <button type="button" class="view-btn" id="btn-near-me" data-view="near" title="Sort events by distance to your current location">
-            <span id="near-me-btn-label">Near Me</span>
-          </button>
-          <button type="button" class="view-btn" id="btn-drop-pin" data-view="pin" title="Tap the map to drop a pin and sort events by distance from it">
-            <span id="drop-pin-btn-label">Drop Pin</span>
-          </button>
+    <main id="main" tabindex="-1">
+      <div class="home-search" role="search">
+        <div class="search-input-wrap">
+          <input type="search" id="search-input" placeholder="Search every date: events, venues, bands" aria-label="Search events" autocomplete="off" enterkeyhint="search">
+          <span class="search-kbd" id="search-kbd" title="Press / or Cmd+K to search">/</span>
+          <button type="button" id="search-clear" class="search-clear-btn" aria-label="Clear search" hidden>×</button>
         </div>
-        <div class="view-actions">
-          <button type="button" class="map-toggle-btn" id="btn-view-map" title="Toggle interactive venue map">
-            <span id="map-btn-label">Map</span>
-          </button>
-          <button type="button" class="simple-view-btn" id="btn-simple-view" aria-pressed="false" title="Toggle compact simple view (time, title, and venue only)">
-            <span>Simple view</span>
-          </button>
+        <div id="search-status" class="search-status" hidden>
+          <span id="search-count">0</span> in this view <button type="button" class="tag-btn clear" id="search-widen">Search every date and area</button>
         </div>
+        <span class="sr-only" id="search-live" role="status"></span>
       </div>
+      <div class="home-bar" id="home-bar">
+        <div class="week-nav" id="week-nav" role="group" aria-label="Dates">
+          <button type="button" data-when="today" id="week-today">Today</button>
+          <button type="button" data-when="tomorrow">Tomorrow</button>
+          <button type="button" data-when="weekend"><span class="only-wide">This weekend</span><span class="only-phone">Weekend</span></button>
+          <button type="button" data-when="week">Next 7 days</button>
+          <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span><span class="only-wide">Pick date</span><span class="only-phone">Date</span></button>
+          <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Only show events that start between certain hours"><span class="chip-icon">⏱️ </span>Time of day</button>
+          <button type="button" class="chip chip-active-genre" id="quick-active-genre-chip" style="display:none;" title="Click to clear genre filter"><span id="active-genre-label"></span> <span class="chip-icon" style="margin-left:4px;">✕</span></button>
+          <span id="week-label" class="sr-only" aria-live="polite">Today, {today.strftime("%b %d")}</span>
+        </div>
+        <div class="quick-row" role="group" aria-label="Quick filters">
+          <button type="button" class="quick-btn only-phone" id="area-toggle" aria-expanded="false" aria-controls="location-chips"><span class="chip-icon">📍</span><span id="area-label">Area</span> ▾</button>
+          <button type="button" class="quick-btn only-phone" id="mobile-filter-toggle">Filters <span id="mobile-filter-badge" class="count"></span></button>
+          <button type="button" class="quick-btn" id="quick-free" aria-pressed="false">Free</button>
+          <button type="button" class="quick-btn" id="quick-under20" aria-pressed="false" title="Free, or from under $20. Events with no listed price are left out.">Under $20</button>
+          <button type="button" class="quick-btn" id="quick-picks" aria-pressed="false">Highlights</button>
+          <button type="button" class="quick-btn" id="quick-lgbtq" aria-pressed="false">LGBTQ+</button>
+        </div>
       <div class="location-chips-bar" id="location-chips">
         <button type="button" class="loc-chip active" data-city="all"><span class="chip-icon">📍 </span>All Areas</button>
         <button type="button" class="loc-chip" data-city="boston"><span class="city-dot" style="background:#5d9bff"></span>Boston</button>
@@ -14273,22 +14162,19 @@ def render_page(results, weather=None, luckyseat_shows=None):
         <button type="button" class="loc-chip" data-city="somerville"><span class="city-dot" style="background:#f29e4c"></span>Somerville</button>
       </div>
       <div class="subarea-chips-bar" id="subarea-chips-bar" style="display: none;"></div>
-      <div class="week-nav" id="week-nav">
-        <button type="button" id="week-prev" aria-label="Previous">← prev</button>
-        <span id="week-label">Today, {today.strftime("%b %d")}</span>
-        <button type="button" id="week-next" aria-label="Next">next →</button>
-        <button type="button" id="week-today">today</button>
-        <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span>pick date</button>
-        <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Filter events to a specific time window"><span class="chip-icon">⏱️ </span>time window</button>
-        <button type="button" class="chip chip-active-genre" id="quick-active-genre-chip" style="display:none;" title="Click to clear genre filter"><span id="active-genre-label"></span> <span class="chip-icon" style="margin-left:4px;">✕</span></button>
-      </div>
       <div class="timeframe-popover custom-time-range" id="custom-time-range" style="display: none;">
         <div class="timeframe-popover-head">
           <label class="timeframe-toggle" for="timeframe-enable-chk">
             <input type="checkbox" id="timeframe-enable-chk">
-            <span><span class="chip-icon">⏱️ </span>Filter by time window</span>
+            <span><span class="chip-icon">⏱️ </span>Starting between</span>
           </label>
           <button type="button" class="btn-clear-time-range" id="btn-clear-time-window">Clear</button>
+        </div>
+        <div class="time-quick">
+          <button type="button" class="quick-btn" data-window="06:00-12:00">Morning</button>
+          <button type="button" class="quick-btn" data-window="12:00-17:00">Afternoon</button>
+          <button type="button" class="quick-btn" data-window="17:00-21:00">Evening</button>
+          <button type="button" class="quick-btn" data-window="21:00-26:00">Late</button>
         </div>
         <div class="time-select-row">
           <div class="time-input-wrap">
@@ -14312,6 +14198,33 @@ def render_page(results, weather=None, luckyseat_shows=None):
         <div class="mini-cal-grid" id="mini-cal-grid"></div>
         <div class="mini-cal-hint" id="cal-hint">Select a date, or click a 2nd date to pick a range</div>
       </div>
+      </div>
+      <div class="view-switch-bar">
+        <div class="view-toggle" role="group" aria-label="Feed presentation">
+          <button type="button" class="view-btn active" id="btn-view-list" data-view="list" title="Browse events grouped by category and city">
+            <span>By category</span>
+          </button>
+          <button type="button" class="view-btn" id="btn-by-time" data-view="time" title="One list in order of start time">
+            <span>By start time</span>
+          </button>
+          <button type="button" class="view-btn" id="btn-near-me" data-view="near" title="Sort events by distance to your current location">
+            <span id="near-me-btn-label">Near Me</span>
+          </button>
+          <button type="button" class="view-btn" id="btn-drop-pin" data-view="pin" title="Tap the map to drop a pin and sort events by distance from it">
+            <span id="drop-pin-btn-label">Drop Pin</span>
+          </button>
+        </div>
+        <div class="view-actions">
+          <button type="button" class="map-toggle-btn" id="btn-view-map" title="Toggle interactive venue map">
+            <span id="map-btn-label">Map</span>
+          </button>
+          <button type="button" class="simple-view-btn" id="btn-simple-view" aria-pressed="false" title="Toggle compact simple view (time, title, and venue only)">
+            <span>Simple<span class="only-phone"> view</span></span>
+          </button>
+          <button type="button" class="share-filter-btn" id="btn-share-filter" title="Copy a link to this view"><span id="share-btn-text">Share</span></button>
+        </div>
+      </div>
+      <div class="tag-row" id="active-tags" aria-label="Active filters" hidden></div>
       <div id="map-view-wrapper" class="map-view-wrapper" style="display: none;">
         <div class="map-header">
           <div class="map-header-title">
@@ -14348,6 +14261,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
           <button type="button" class="chip" id="no-events-reset-btn" style="display: none;"><span class="chip-icon">↺ </span>Reset All Filters</button>
         </div>
       </div>
+      <section id="search-results" aria-label="Search results" hidden></section>
       {"".join(initial_sections)}
       <template id="deferred-days"></template>
       <div id="days-loading" class="no-events-msg days-loading" style="display: none;" role="status"><p>Loading events…</p></div>
@@ -14367,6 +14281,11 @@ def render_page(results, weather=None, luckyseat_shows=None):
     <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker. · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="footer-social-link">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
     <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="support/">Help &amp; contact</a> · <a href="support/#assistant">Use in Claude or ChatGPT</a></p>
   </footer>
+  <div class="cal-menu" id="cal-menu" role="menu" aria-label="Add to calendar" hidden>
+    <button type="button" role="menuitem" data-cal="google">Google Calendar</button>
+    <button type="button" role="menuitem" data-cal="ics">Apple Calendar</button>
+    <button type="button" role="menuitem" data-cal="ics">Outlook or other (.ics)</button>
+  </div>
   <!-- Community Event Submission Modal -->
   <div id="schedule-bar" class="schedule-bar" style="display:none;">
     <button type="button" class="schedule-bar-view" id="schedule-view" aria-pressed="false">★ My Schedule <span id="schedule-count"></span></button>
@@ -14626,11 +14545,26 @@ def render_page(results, weather=None, luckyseat_shows=None):
     const genreBoxes = document.querySelectorAll('.genre-chk');
     // Art / Books / Talks / Film under Arts & culture; they follow its box like the genres follow Music
     const ARTS_BUCKET = 'Arts & culture';
+    const MUSIC_BUCKET = 'Music & nightlife';
+    const artKey = cat => (cat === 'arts' ? 'art' : cat);
+    let uxViewOnly = false;   // search inside the current view instead of every date
+    let uxUnder20 = false;
+    let uxByTime = false;     // one list in start-time order instead of city and category
+    const UX_TZ = 'America/New_York';
+    const uxIndexUrl = {json.dumps(index_src)};
     const artsBoxes = document.querySelectorAll('.artsub-chk');
     function syncArtsPanel() {{
       const ab = Array.from(catBoxes).find(b => b.value === ARTS_BUCKET);
       const panel = document.getElementById('artsub-container');
       if (ab && panel) panel.classList.toggle('disabled', !ab.checked);
+    }}
+    const isDefaultCat = b => !defaultUncheckedCats.has(b.value);
+    const isCatFilteredFn = () => Array.from(catBoxes).some(b => b.checked !== isDefaultCat(b));
+    // The style lists under Music and Arts are greyed out while their category is off
+    function syncSubgenreUI() {{
+      const music = Array.from(catBoxes).find(b => b.value === MUSIC_BUCKET), panel = document.getElementById('subgenre-container');
+      if (music && panel) panel.classList.toggle('disabled', !music.checked);
+      syncArtsPanel();
     }}
     const venueBoxes = document.querySelectorAll('.venue-chk');
     const recurBoxes = document.querySelectorAll('.recur-chk');
@@ -14789,7 +14723,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       if (timeframeEnableChk) {{
         timeframeEnableChk.checked = isCustomActive;
       }}
-      // The panel is a popover that only the "time window" button opens; a time range from a
+      // The panel is a popover that only the "Time of day" button opens; a time range from a
       // shared link or a reset just lights up (or clears) the button
       const tfBtn = document.getElementById('timeframe-toggle-btn');
       if (tfBtn) tfBtn.classList.toggle('active', isCustomActive);
@@ -14822,19 +14756,15 @@ def render_page(results, weather=None, luckyseat_shows=None):
         }}
       }}
 
-      // Like "pick date", the button itself shows the active range; a separate chip used to
+      // Like "Pick date", the button itself shows the active range; a separate chip used to
       // wrap onto its own line, and the panel's Clear button turns the filter off
-      if (tfBtn) {{
-        let label = 'time window';
-        if (timeFrom !== null && timeTo !== null) {{
-          label = `${{formatMinutesToLabel(timeFrom)}} – ${{formatMinutesToLabel(timeTo)}}`;
-        }} else if (timeFrom !== null) {{
-          label = `From ${{formatMinutesToLabel(timeFrom)}}`;
-        }} else if (timeTo !== null) {{
-          label = `Until ${{formatMinutesToLabel(timeTo)}}`;
-        }}
-        tfBtn.innerHTML = `<span class="chip-icon">⏱️ </span>${{label}}`;
-      }}
+      if (tfBtn) tfBtn.innerHTML = `<span class="chip-icon">⏱️ </span>${{timeRangeLabel() || 'Time of day'}}`;
+    }}
+
+    function timeRangeLabel() {{
+      if (timeFrom !== null && timeTo !== null) return `${{formatMinutesToLabel(timeFrom)}} – ${{formatMinutesToLabel(timeTo)}}`;
+      if (timeFrom !== null) return `From ${{formatMinutesToLabel(timeFrom)}}`;
+      return timeTo !== null ? `Until ${{formatMinutesToLabel(timeTo)}}` : '';
     }}
 
     function setTimeRange(fromVal, toVal, skipApply = false) {{
@@ -15007,7 +14937,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     const sidebarFilters = document.getElementById('sidebar-filters');
     const mobileBadge = document.getElementById('mobile-filter-badge');
 
-    let daySections = Array.from(document.querySelectorAll('.day[data-date]'));
+    let daySections = Array.from(document.querySelectorAll('main > .day[data-date]'));
     const ALL_EVENT_DATES = {json.dumps(all_event_dates)};
     const eventDates = new Set(ALL_EVENT_DATES);
 
@@ -15016,11 +14946,16 @@ def render_page(results, weather=None, luckyseat_shows=None):
     // once (deferred_days.html). DEFERRED_DATES says which days have a file.
     const DEFERRED_DATES = new Set({deferred_dates_json});
     const dayLoads = new Map();  // date -> fetch promise
+    const dayTexts = new Map();  // date -> its file, which search reads without adding the day to the page
+    function dayText(date) {{
+      if (!dayTexts.has(date)) dayTexts.set(date, fetch(`days/${{date}}.html`).then(r => (r.ok ? r.text() : '')).catch(() => ''));
+      return dayTexts.get(date);
+    }}
     let deferredHydrated = DEFERRED_DATES.size === 0;
     let deferredHydrationPromise = null;
 
     function hasDay(date) {{
-      return !!document.querySelector(`.day[data-date="${{date}}"]`);
+      return !!document.querySelector(`main > .day[data-date="${{date}}"]`);
     }}
 
     // Insert fetched day sections in date order; a day already on the page is skipped.
@@ -15034,13 +14969,13 @@ def render_page(results, weather=None, luckyseat_shows=None):
         if (date && date !== 'tba' && hasDay(date)) return;
         let before = bottomNav;
         if (date && date !== 'tba') {{
-          const later = Array.from(document.querySelectorAll('.day[data-date]'))
+          const later = Array.from(document.querySelectorAll('main > .day[data-date]'))
             .find(d => d.dataset.date !== 'tba' && d.dataset.date > date);
           if (later) before = later;
         }}
         before.parentNode.insertBefore(sec, before);
       }});
-      daySections = Array.from(document.querySelectorAll('.day[data-date]'));
+      daySections = Array.from(document.querySelectorAll('main > .day[data-date]'));
       updateDayHeadings();
       if (starredEvents && starredEvents.size > 0) {{
         loadStarredState();
@@ -15051,7 +14986,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     function loadDays(dates) {{
       const want = dates.filter(d => DEFERRED_DATES.has(d) && !hasDay(d) && !dayLoads.has(d));
       want.forEach(d => {{
-        dayLoads.set(d, fetch(`days/${{d}}.html`).then(r => (r.ok ? r.text() : '')).catch(() => ''));
+        dayLoads.set(d, dayText(d));
       }});
       if (!want.length) return Promise.all(dates.map(d => dayLoads.get(d)).filter(Boolean));
       return Promise.all(want.map(d => dayLoads.get(d))).then(htmls => {{
@@ -15131,7 +15066,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         const shortStr = `${{MONTHS[dObj.getMonth()]}} ${{dObj.getDate()}}`;
         // "Today · Thursday, Nov 5", but just "Saturday, Nov 7" for other days (not "Saturday · Saturday")
         const prefix = diffDays === 0 ? 'Today' : diffDays === 1 ? 'Tomorrow' : diffDays === -1 ? 'Yesterday' : '';
-        h2.innerHTML = `${{prefix ? prefix + ' · ' : ''}}${{dayName}}, ${{shortStr}}${{countHtml}}`;
+        h2.innerHTML = `<span class="h2-date">${{prefix ? prefix + ' · ' : ''}}${{dayName}}, ${{shortStr}}</span>${{countHtml}}`;
       }});
     }}
 
@@ -15148,7 +15083,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         pastBanner.style.display = 'none';
         pastBanner.innerHTML = `
           <div class="past-banner-info">
-            <span class="past-banner-badge" id="past-banner-badge">⏱️ Live Tonight</span>
+            <span class="past-banner-badge" id="past-banner-badge">Earlier today</span>
             <span class="past-banner-text" id="past-banner-text"></span>
           </div>
           <div class="past-banner-actions">
@@ -15237,6 +15172,12 @@ def render_page(results, weather=None, luckyseat_shows=None):
       for (let i = 0; i < 7; i++) out.push(fmtISO(addDays(anchor, i)));
       return out;
     }}
+    // Friday to Sunday, as on the This Weekend page. Prev and next move the anchor by a week.
+    function weekendDates() {{
+      const back = (anchor.getDay() + 2) % 7;           // days since Friday
+      const fri = addDays(anchor, back <= 2 ? -back : 7 - back);
+      return [0, 1, 2].map(i => fmtISO(addDays(fri, i)));
+    }}
     function updateWeekLabel() {{
       const end = addDays(anchor, 6);
       let label = '';
@@ -15247,13 +15188,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
       }} else if (timeFilter === 'tomorrow') {{
         label = `Tomorrow, ${{fmtShort(anchor)}}`;
       }} else if (timeFilter === 'weekend') {{
-        const todayDate = parseISO(todayISO);
-        const dayOfWeek = todayDate.getDay();
-        let daysToSat = (6 - dayOfWeek + 7) % 7;
-        if (dayOfWeek === 0) daysToSat = -1;
-        const sat = addDays(todayDate, daysToSat);
-        const sun = addDays(sat, 1);
-        label = `Weekend: ${{fmtShort(sat)}} – ${{fmtShort(sun)}}`;
+        const [fri, , sun] = weekendDates().map(parseISO);
+        label = `Weekend: ${{fmtShort(fri)}} – ${{fmtShort(sun)}}`;
       }} else if (timeFilter === 'range' && rangeStart && rangeEnd) {{
         const s = parseISO(rangeStart);
         const e = parseISO(rangeEnd);
@@ -15286,9 +15222,11 @@ def render_page(results, weather=None, luckyseat_shows=None):
           calToggle.innerHTML = `<span class="chip-icon">📅 </span>${{fmtShort(anchor)}}`;
           calToggle.classList.add('active');
         }} else {{
-          calToggle.innerHTML = '<span class="chip-icon">📅 </span>pick date';
+          const phoneWeek = timeFilter === 'week' ? '7 days' : '';   // the phone keeps "Next 7 days" in the Filters sheet
+          calToggle.innerHTML = `<span class="chip-icon">📅 </span><span class="only-wide">Pick date</span><span class="only-phone">${{phoneWeek || 'Date'}}</span>`;
           calToggle.classList.remove('active');
         }}
+        calToggle.classList.toggle('phone-on', timeFilter === 'week');
       }}
     }}
 
@@ -15429,6 +15367,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
         paint: {{ 'text-color': '#0c0e14' }} }});
       // Names (off until the visitor turns them on): the site's dark pill with the count in the accent
       // color, above the dot. Busier venues win where pills would overlap; the rest wait for a zoom-in.
+      glMap.addLayer({{ id: 'venue-hot', type: 'circle', source: 'venues', filter: ['==', ['get', 'i'], -1],
+        paint: {{ 'circle-color': accent, 'circle-opacity': 0.35, 'circle-stroke-color': ink, 'circle-stroke-width': 3, 'circle-radius': 18 }} }});
       if (!glMap.hasImage('venue-pill')) glMap.addImage('venue-pill', ...glPillImage(accent));
       glMap.addLayer({{ id: 'venue-labels', type: 'symbol', source: 'venues', filter: ['!', ['has', 'point_count']],
         minzoom: 11.5,
@@ -15588,6 +15528,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
         mapOpen = !mapOpen;
       }}
       currentView = mapOpen ? 'map' : 'list';
+      document.body.classList.toggle('map-open', mapOpen);
+      if (!mapOpen) uxHotCards(null);
       if (!mapOpen && pinPlacing) cancelPinDrop();
       const mapBtn = document.getElementById('btn-view-map');
       const mapWrapper = document.getElementById('map-view-wrapper');
@@ -15724,12 +15666,13 @@ def render_page(results, weather=None, luckyseat_shows=None):
     function updateMapMarkers() {{
       if (!glMap && (!leafletMap || !markersLayer)) return;
 
-      const visibleDaySecs = daySections.filter(d => !d.classList.contains('out-of-week') && !d.classList.contains('empty'));
+      const visibleDaySecs = document.body.classList.contains('searching') ? Array.from(document.querySelectorAll('.search-day'))
+        : daySections.filter(d => !d.classList.contains('out-of-week') && !d.classList.contains('empty'));
       const venueMap = new Map();
 
       visibleDaySecs.forEach(day => {{
         const dayDate = day.dataset.date;
-        day.querySelectorAll('.event:not(.hidden)').forEach(li => {{
+        day.querySelectorAll(day.classList.contains('search-day') ? '.event' : '.cities .event:not(.hidden)').forEach(li => {{
           // Unchecked cities/categories collapse their section (.empty) without hiding each event
           if (li.closest('.empty')) return;
           const lat = parseFloat(li.dataset.lat);
@@ -15784,7 +15727,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         const shortName = shortenVenueName(v.name);
         const icon = L.divIcon({{
           className: 'custom-venue-icon',
-          html: `<div class="venue-marker" title="${{escapeHTML(v.name)}} (${{count}} event${{count === 1 ? '' : 's'}})"><span class="pin-name">${{escapeHTML(shortName)}}</span><span class="pin-count">${{count}}</span></div>`,
+          html: `<div class="venue-marker" data-key="${{v.lat.toFixed(4)}},${{v.lng.toFixed(4)}}" title="${{escapeHTML(v.name)}} (${{count}} event${{count === 1 ? '' : 's'}})"><span class="pin-name">${{escapeHTML(shortName)}}</span><span class="pin-count">${{count}}</span></div>`,
           iconSize: null,
           iconAnchor: [0, 0],
         }});
@@ -15829,6 +15772,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     }}
 
     function showVenuePanel(v) {{
+      uxHotCards(`${{v.lat.toFixed(4)}},${{v.lng.toFixed(4)}}`, true);
       const panel = document.getElementById('map-selected-venue');
       if (!panel) return;
       document.getElementById('panel-venue-name').textContent = v.name;
@@ -15963,8 +15907,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
       if (searchClear) searchClear.hidden = !val;
       if (searchKbd) searchKbd.hidden = !!val;
       if (searchStatus && searchCount) {{
-        if (val) {{
-          const matched = document.querySelectorAll('.event:not(.hidden)').length;
+        if (val && !uxSearchAll()) {{
+          const matched = Array.from(document.querySelectorAll('main > .day:not(.out-of-week) .cities .event:not(.hidden)')).filter(li => !li.closest('.empty')).length;
           searchCount.textContent = matched;
           searchStatus.hidden = false;
         }} else {{
@@ -15987,12 +15931,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
       const isLgbtq = lgbtqOnlyChk && lgbtqOnlyChk.checked;
       const isTimeFiltered = (timeFrom !== null || timeTo !== null);
       const chkArts = Array.from(artsBoxes).filter(b => b.checked).length;
-      const isFiltered = isCatFiltered || (chkArts < artsBoxes.length) || (chkGenres < allGenres) || (activeGenre !== 'all') || (chkVenues < allVenues) || (chkCities < allCities) || (chkRecurs < allRecurs) || isFree || isLgbtq || popularOnly || starredOnly || (activeTransit !== 'all') || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
+      const isFiltered = uxUnder20 || isCatFiltered || (chkArts < artsBoxes.length) || (chkGenres < allGenres) || (activeGenre !== 'all') || (chkVenues < allVenues) || (chkCities < allCities) || (chkRecurs < allRecurs) || isFree || isLgbtq || popularOnly || starredOnly || (activeTransit !== 'all') || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
 
-      if (mobileBadge) {{
-        mobileBadge.textContent = isFiltered ? 'Active' : 'All';
-        mobileBadge.style.color = isFiltered ? 'var(--accent)' : '';
-      }}
 
       const resetBar = document.getElementById('reset-filters-bar');
       if (resetBar) {{
@@ -16068,6 +16008,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) params.set('lgbtq', '1');
       if (popularOnly) params.set('pop', '1');
       if (featuredOnly) params.set('picks', '1');
+      if (uxUnder20) params.set('price', '20');
+      if (uxByTime) params.set('order', 'time');
+      if (q && uxViewOnly) params.set('scope', 'view');
       if (starredOnly) params.set('saved', '1');
 
       if (timeFilter !== 'today') params.set('t', timeFilter);
@@ -16111,6 +16054,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
       if (hParams || sParams) {{
         if (hasParam('q')) searchInput.value = getParam('q');
+        uxUnder20 = getParam('price') === '20';
+        uxByTime = getParam('order') === 'time';
+        uxViewOnly = getParam('scope') === 'view';
         if (getParam('free') === '1' && freeOnlyChk) freeOnlyChk.checked = true;
         if (getParam('lgbtq') === '1' && lgbtqOnlyChk) lgbtqOnlyChk.checked = true;
         if (getParam('pop') === '1') popularOnly = true;
@@ -16254,6 +16200,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         }}
       }}
 
+      if ((!hParams && !sParams) || (!hasParam('city') && !hasParam('line'))) uxRestoreArea();
       if ((!hParams && !sParams) || (!hasParam('venues'))) {{
         try {{
           const saved = JSON.parse(localStorage.getItem('boston_saved_venues') || 'null');
@@ -16283,16 +16230,18 @@ def render_page(results, weather=None, luckyseat_shows=None):
       const recurs = new Set(Array.from(recurBoxes).filter(b => b.checked).map(b => b.value));
       const cities = new Set(Array.from(cityBoxes).filter(b => b.checked).map(b => b.value));
       const searchText = searchInput.value.trim().toLowerCase();
+      const searchWords = uxQueryWords(searchText);
+      if (uxSearchMode()) {{   // results from every date take the place of the day list
+        renderCal(); updateWeekLabel(); updateQuickChipsUI(); updateLocChipsUI(); updateSearchUI(); updateMobileBadge(); uxSync(0);
+        scheduleStateToHash();
+        return;
+      }}
       const freeOnly = freeOnlyChk ? freeOnlyChk.checked : false;
       const lgbtqOnly = lgbtqOnlyChk ? lgbtqOnlyChk.checked : false;
       const week = new Set(weekDates());
 
       const todayDate = parseISO(todayISO);
-      const dayOfWeek = todayDate.getDay();
-      let daysToSat = (6 - dayOfWeek + 7) % 7;
-      if (dayOfWeek === 0) daysToSat = -1;
-      const satISO = fmtISO(addDays(todayDate, daysToSat));
-      const sunISO = fmtISO(addDays(todayDate, daysToSat + 1));
+      const weekend = new Set(timeFilter === 'weekend' ? weekendDates() : []);
       const yesterdayISO = fmtISO(addDays(todayDate, -1));
       const tomorrowISO = fmtISO(addDays(todayDate, 1));
       const anchorISO = fmtISO(anchor);
@@ -16300,7 +16249,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       // Load the later days this view needs. Until they arrive, "Loading events…" replaces
       // "No events found".
       let viewLoading = false;
-      const needsAllDays = timeFilter === 'all' || showAll || searchText.length > 0 ||
+      const needsAllDays = timeFilter === 'all' || showAll ||
         (timeFilter === 'range' && rangeStart && rangeEnd) ||
         (starredOnly && Array.from(starredEvents).some(id => !document.querySelector(`.event[data-id="${{id}}"]`)));
       if (needsAllDays) {{
@@ -16313,7 +16262,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         if (timeFilter === 'week') viewDates = Array.from(week);
         else if (timeFilter === 'day') viewDates = [anchorISO];
         else if (timeFilter === 'tomorrow') viewDates = [tomorrowISO];
-        else if (timeFilter === 'weekend') viewDates = [satISO, sunISO];
+        else if (timeFilter === 'weekend') viewDates = Array.from(weekend);
         const missing = viewDates.filter(d => DEFERRED_DATES.has(d) && !hasDay(d));
         if (missing.length) {{
           loadDays(missing);
@@ -16323,14 +16272,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
       const nowEpoch = Math.floor(Date.now() / 1000);
       const twoHoursAgoEpoch = nowEpoch - 7200;
-      const cutoffDate = new Date(Date.now() - 7200 * 1000);
-      const cutoffTimeStr = cutoffDate.toLocaleTimeString('en-US', {{
-        timeZone: 'America/New_York',
-        hour: 'numeric',
-        minute: '2-digit'
-      }});
-
       let hiddenPastCount = 0;
+      let totalVisible = 0;
       let totalTodayEventsCount = 0;
       let visibleTonightCount = 0;
 
@@ -16343,7 +16286,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         }} else if (timeFilter === 'tomorrow') {{
           inTime = (date === tomorrowISO);
         }} else if (timeFilter === 'weekend') {{
-          inTime = (date === satISO || date === sunISO);
+          inTime = weekend.has(date);
         }} else if (timeFilter === 'range' && rangeStart && rangeEnd) {{
           inTime = (date >= rangeStart && date <= rangeEnd);
         }} else if (timeFilter === 'day') {{
@@ -16389,60 +16332,12 @@ def render_page(results, weather=None, luckyseat_shows=None):
             }}
 
             let bucketVisible = 0;
-            let lastStartKey = null;
-            // The hour chip ("7 PM") is its own row before the hour's first card, so it can stay
-            // pinned (position: sticky) while you scroll through that hour. Shown on phones only.
-            const setHourChip = (li, m, label, kind) => {{
-              if (m.hourHead === label) return;
-              m.hourHead = label;
-              if (!label) {{ if (m.chip) m.chip.hidden = true; return; }}
-              if (!m.chip) {{
-                m.chip = document.createElement('li');
-                m.chip.className = 'hour-chip';
-                m.chip.setAttribute('aria-hidden', 'true');
-                m.chip.appendChild(document.createElement('span'));
-              }}
-              if (m.chip.nextSibling !== li) li.before(m.chip);
-              m.chip.firstChild.textContent = label;
-              m.chip.classList.toggle('minor', kind === 'minor');
-              m.chip.classList.toggle('now', kind === 'now');
-              m.chip.hidden = false;
-            }};
+            const shows = new Map(), shown = [];
             const startLabel = (mins) => {{
               if (mins < 0) return 'All Day / TBA';
               const h = Math.floor(mins / 60), mm = mins % 60;
               const h12 = h % 12 || 12, ap = h < 12 ? 'AM' : 'PM';
               return mm ? `${{h12}}:${{String(mm).padStart(2, '0')}} ${{ap}}` : `${{h12}} ${{ap}}`;
-            }};
-            // Once per card: wrap the leading time of .when (span.wt, plus span.wt-end for a range's
-            // end) so phones can hide it; the mark above says when it starts. "thru Sun" /
-            // "Final day" stay. Text content is unchanged.
-            const wrapCardTime = (li, m) => {{
-              m.wt = true;
-              if (m.timeMins < 0) return;
-              const w = li.querySelector('.when'), tn = w && w.firstChild;
-              if (!tn || tn.nodeType !== 3) return;
-              const txt = tn.nodeValue;
-              const mt = txt.match(/^(\\s*\\d{{1,2}}:\\d{{2}}(?:\\s*[AP]M)?)(?:–(\\d{{1,2}}:\\d{{2}}\\s*[AP]M))?(\\s*·\\s*)?/);
-              if (!mt) return;
-              const sp = document.createElement('span');
-              sp.className = 'wt';
-              let rest;
-              if (mt[2]) {{
-                sp.textContent = mt[1] + '–';
-                const end = document.createElement('span');
-                end.className = 'wt-end';
-                end.textContent = mt[2] + (mt[3] || '');
-                w.insertBefore(end, tn);
-                rest = txt.slice(mt[0].length);
-              }} else {{
-                sp.textContent = mt[0];
-                rest = txt.slice(mt[0].length);
-              }}
-              w.insertBefore(sp, w.firstChild);
-              tn.nodeValue = rest;
-              li.classList.add('tchip');
-              if (!rest.trim()) li.classList.add('when-time-only');
             }};
             const events = b._events || (b._events = Array.from(b.querySelectorAll('.event')));
             events.forEach(li => {{
@@ -16466,10 +16361,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
                   epoch: ep ? parseInt(ep, 10) : 0,
                   endEpoch: parseInt(li.getAttribute('data-end-epoch') || '0', 10),
                   featured: li.classList.contains('highlighted'),
-                  hasAltTime: !!li.querySelector('.when .when-alt, .when .also-on'),  // other showtimes; .also-on in the venue line is 'also on <site>'
-                  hourHead: '',
-                  chip: null,
-                  wt: false,
+                  price: li.dataset.price === undefined ? null : parseFloat(li.dataset.price),
+                  show: li.dataset.show || '',
                   text: null,
                   hidden: false,
                 }};
@@ -16504,7 +16397,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
               const lgbtqOk = !lgbtqOnly || m.lgbtq;
               const popularOk = !popularOnly || m.votes >= 3;
               const starredOk = !starredOnly || starredEvents.has(m.id);
-              const searchOk = !searchText || (m.text || (m.text = li.textContent.toLowerCase())).includes(searchText);
+              const searchOk = !searchWords.length || uxCardMatches(li, m, searchWords);
+              const priceOk = !uxUnder20 || (m.price !== null && m.price < 20);
 
               const isMusicEv = bCat === 'Music & nightlife' || !!m.genre;
               let genreOk = true;
@@ -16538,7 +16432,18 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
               const featuredOk = !featuredOnly || m.featured;
               const artsOk = bCat !== ARTS_BUCKET || !artsBoxes.length || checkedArts.has(m.cat);
-              const isVisible = artsOk && genreOk && venueOk && recurOk && subareaOk && transitOk && todOk && searchOk && freeOk && lgbtqOk && timePastOk && popularOk && starredOk && featuredOk;
+              let isVisible = artsOk && genreOk && venueOk && recurOk && subareaOk && transitOk && todOk && searchOk && freeOk && priceOk && lgbtqOk && timePastOk && popularOk && starredOk && featuredOk;
+              if (isVisible && m.show && !starredOnly) {{
+                const first = shows.get(m.show);
+                if (first && uxStarted(first.li) && !uxStarted(li)) {{
+                  // The early show is under way: the next one is the card now.
+                  uxShowTimes(first.li, []);
+                  first.li._meta.hidden = true; first.li.classList.add('hidden');
+                  shown.splice(shown.indexOf(first.li), 1); bucketVisible--;
+                  first.li = li; first.times = [];
+                }} else if (first) {{ first.times.push({{ li, mins: m.timeMins, t: startLabel(m.timeMins) }}); isVisible = false; }}
+                else shows.set(m.show, {{ li, times: [] }});
+              }}
 
               const isHidden = !isVisible;
               if (m.hidden !== isHidden) {{
@@ -16548,24 +16453,12 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
               if (isVisible) {{
                 bucketVisible++;
+                shown.push(li);
                 if ((isToday || stillLiveFromYesterday) && !isPast) visibleTonightCount++;
-                // Hour chip on the first visible card of each hour (shown on phones only)
-                if (!m.wt) wrapCardTime(li, m);
-                // Already under way (started, not ended): these lead the list, so one mark covers them.
-                const live = (isToday || stillLiveFromYesterday) && !isPast && m.epoch > 0 && m.epoch <= nowEpoch;
-                if (m.live !== live) {{ m.live = live; li.classList.toggle('live', live); }}
-                const sKey = live ? -2 : (m.timeMins >= 0 ? m.timeMins : -1);
-                if (sKey !== lastStartKey) {{
-                  lastStartKey = sKey;
-                  if (sKey === -2) setHourChip(li, m, 'Happening now', 'now');
-                  else setHourChip(li, m, startLabel(sKey), sKey >= 0 && sKey % 60 !== 0 ? 'minor' : '');
-                }} else if (m.hourHead) {{
-                  setHourChip(li, m, '');
-                }}
-              }} else if (m.hourHead) {{
-                setHourChip(li, m, '');
               }}
             }});
+            shows.forEach(s => uxShowTimes(s.li, s.times));
+            uxLimitBucket(b, shown);
 
             b.classList.toggle('empty', bucketVisible === 0);
             const bCount = b.querySelector('.bucket-head .count');
@@ -16660,7 +16553,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
               const frag = document.createDocumentFragment();
               near.items.forEach(item => {{
                 const clone = item.ev.cloneNode(true);
-                clone.classList.remove('hidden', 'tchip'); // no time marks in the distance list, so cards show their own time
+                clone.classList.remove('hidden', 'over');
                 if (item.dist < 9999) {{
                   const away = origin.kind === 'pin' ? 'from pin' : 'away';
                   const dStr = item.dist < 0.1 ? `< 0.1 mi ${{away}}` : `${{item.dist.toFixed(1)}} mi ${{away}}`;
@@ -16669,7 +16562,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
                     badge = document.createElement('span');
                     badge.className = 'dist-badge';
                     const vTag = clone.querySelector('.venue-tag');
-                    if (vTag) vTag.appendChild(badge);
+                    if (vTag) (vTag.querySelector('.vt2') || vTag).insertBefore(badge, vTag.querySelector('.cal-btn'));
                   }}
                   badge.title = `${{item.dist.toFixed(2)}} miles ${{away}}`;
                   badge.innerHTML = `<span class="chip-icon">📍 </span>${{dStr}}`;
@@ -16684,7 +16577,17 @@ def render_page(results, weather=None, luckyseat_shows=None):
               if (item.clone.classList.contains('hidden') === item.show) item.clone.classList.toggle('hidden', !item.show);
             }});
           }}
+        }} else {{
+          const stream = day.querySelector('.near-me-stream'), citiesDiv = day.querySelector('.cities');
+          if (stream && citiesDiv && uxByTime) {{
+            uxTimeStream(day, stream, citiesDiv);
+          }} else if (stream && citiesDiv && stream.firstChild) {{
+            stream.style.display = 'none';
+            stream.innerHTML = '';
+            citiesDiv.style.display = 'block';
+          }}
         }}
+        totalVisible += dayVisible;
       }});
 
       // Update past events notice banner
@@ -16700,19 +16603,19 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
           if (!showPastToday) {{
             if (visibleTonightCount === 0 && hiddenPastCount > 0) {{
-              if (badge) {{ badge.textContent = 'Tonight Wrapped Up'; badge.className = 'past-banner-badge badge-done'; }}
-              if (text) {{ text.innerHTML = `All scheduled events for today have started (<strong>${{hiddenPastCount}}</strong> earlier event${{hiddenPastCount === 1 ? '' : 's'}} hidden)`; }}
-              if (toggleBtn) {{ toggleBtn.textContent = 'Show earlier today'; }}
+              if (badge) {{ badge.textContent = 'That’s today'; badge.className = 'past-banner-badge badge-done'; }}
+              if (text) {{ text.innerHTML = `Everything listed for today is over or well under way. <strong>${{hiddenPastCount}}</strong> earlier event${{hiddenPastCount === 1 ? ' is' : 's are'}} hidden.`; }}
+              if (toggleBtn) {{ toggleBtn.textContent = 'Show them'; }}
               if (tomorrowBtn) {{ tomorrowBtn.style.display = 'inline-block'; }}
             }} else {{
-              if (badge) {{ badge.textContent = '⏱️ Live Tonight'; badge.className = 'past-banner-badge'; }}
-              if (text) {{ text.innerHTML = `Showing events from <strong>${{cutoffTimeStr}}</strong> onward (<strong>${{hiddenPastCount}}</strong> earlier event${{hiddenPastCount === 1 ? '' : 's'}} hidden)`; }}
-              if (toggleBtn) {{ toggleBtn.textContent = 'Show earlier today'; }}
+              if (badge) {{ badge.textContent = 'Earlier today'; badge.className = 'past-banner-badge'; }}
+              if (text) {{ text.innerHTML = `<strong>${{hiddenPastCount}}</strong> earlier event${{hiddenPastCount === 1 ? '' : 's'}} hidden`; }}
+              if (toggleBtn) {{ toggleBtn.textContent = 'Show them'; }}
               if (tomorrowBtn) {{ tomorrowBtn.style.display = 'none'; }}
             }}
           }} else {{
             if (badge) {{ badge.textContent = 'All Day'; badge.className = 'past-banner-badge badge-all'; }}
-            if (text) {{ text.innerHTML = `Showing all events for today (including earlier events before ${{cutoffTimeStr}})`; }}
+            if (text) {{ text.innerHTML = `Showing everything for today, including what's already over.`; }}
             if (toggleBtn) {{ toggleBtn.textContent = 'Hide earlier events'; }}
             if (tomorrowBtn) {{ tomorrowBtn.style.display = 'none'; }}
           }}
@@ -16755,6 +16658,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       if (mapOpen || currentView === 'map') {{
         updateMapMarkers();
       }}
+      uxSync(totalVisible);
       scheduleStateToHash();
     }}
 
@@ -16929,21 +16833,10 @@ def render_page(results, weather=None, luckyseat_shows=None):
       }});
     }}
 
-    document.getElementById('week-prev').addEventListener('click', () => shiftNav(-1));
-    document.getElementById('week-next').addEventListener('click', () => shiftNav(1));
     const prevB = document.getElementById('week-prev-b');
     if (prevB) prevB.addEventListener('click', () => shiftNav(-1));
     const nextB = document.getElementById('week-next-b');
     if (nextB) nextB.addEventListener('click', () => shiftNav(1));
-    document.getElementById('week-today').addEventListener('click', () => {{
-      timeFilter = 'today';
-      rangeStart = null;
-      rangeEnd = null;
-      showAll = false;
-      anchor = parseISO(todayISO);
-      calMonth = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
-      apply();
-    }});
     const weekAllBtn = document.getElementById('week-all');
     if (weekAllBtn) {{
       weekAllBtn.addEventListener('click', () => {{
@@ -17076,7 +16969,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
     }}));
     function saveCatsState() {{
       const checkedCats = Array.from(catBoxes).filter(b => b.checked).map(b => b.value);
-      const isDefault = catBoxes.every(b => b.checked === !defaultUncheckedCats.has(b.value));
+      const isDefault = Array.from(catBoxes).every(b => b.checked === !defaultUncheckedCats.has(b.value));
       try {{
         if (isDefault || checkedCats.length === 0) {{
           localStorage.removeItem('boston_saved_cats');
@@ -17106,7 +16999,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
     }}));
     recurBoxes.forEach(b => b.addEventListener('change', apply));
     cityBoxes.forEach(b => b.addEventListener('change', apply));
-    searchInput.addEventListener('input', apply);
+    searchInput.addEventListener('input', () => {{ if (!searchInput.value.trim()) uxViewOnly = false; apply(); }});
+    document.getElementById('search-widen').addEventListener('click', () => {{ uxViewOnly = false; apply(); }});
     document.getElementById('cat-all').addEventListener('click', () => {{
       catBoxes.forEach(b => b.checked = true);
       artsBoxes.forEach(b => b.checked = true);
@@ -17205,6 +17099,8 @@ def render_page(results, weather=None, luckyseat_shows=None):
       if (lgbtqOnlyChk) lgbtqOnlyChk.checked = false;
       popularOnly = false;
       featuredOnly = false;
+      uxUnder20 = false;
+      uxViewOnly = false;
       starredOnly = false;
       if (savedOnlyChk) savedOnlyChk.checked = false;
       activeSubarea = 'all';
@@ -17227,6 +17123,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       try {{
         localStorage.removeItem('boston_saved_venues');
         localStorage.removeItem('boston_saved_cats');
+        localStorage.removeItem('boston_saved_area');
       }} catch (_) {{}}
       apply();
     }}
@@ -17237,6 +17134,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       try {{
         localStorage.removeItem('boston_saved_venues');
         localStorage.removeItem('boston_saved_cats');
+        localStorage.removeItem('boston_saved_area');
       }} catch (_) {{}}
     }});
 
@@ -17250,12 +17148,16 @@ def render_page(results, weather=None, luckyseat_shows=None):
     if (btnShareFilter) {{
       btnShareFilter.addEventListener('click', async () => {{
         try {{
-          await navigator.clipboard.writeText(location.href);
+          stateToHash();
+          const p = new URLSearchParams(location.hash.slice(1));
+          // Always name the area: whoever opens the link may have another one saved
+          if (!p.has('city')) p.set('city', Array.from(cityBoxes).filter(b => b.checked).map(b => b.value).join(','));
+          await navigator.clipboard.writeText(location.href.split('#')[0] + '#' + p);
           const shareText = document.getElementById('share-btn-text');
-          if (shareText) shareText.textContent = '✓ Copied Link!';
+          if (shareText) shareText.textContent = 'Link copied';
           btnShareFilter.classList.add('copied');
           setTimeout(() => {{
-            if (shareText) shareText.textContent = 'Share View';
+            if (shareText) shareText.textContent = 'Share';
             btnShareFilter.classList.remove('copied');
           }}, 2000);
         }} catch (_) {{
@@ -17332,7 +17234,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         const sec = cityHead.closest('.city-section');
         if (sec) {{
           const collapsed = sec.classList.toggle('collapsed');
-          cityHead.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+          cityHead.querySelector('.city-pill').setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         }}
         return;
       }}
@@ -17490,7 +17392,20 @@ def render_page(results, weather=None, luckyseat_shows=None):
       }} catch (_) {{}}
       dropPastScheduleEvents();
       if (!starredEvents || starredEvents.size === 0) return;
-      document.querySelectorAll('.event[data-id]').forEach(li => {{
+      keepOffline();
+      markStars(document);
+    }}
+
+    // With something saved, keep the My Schedule page in this browser so it opens without a signal (sw.js)
+    function keepOffline() {{
+      if (starredEvents.size && 'serviceWorker' in navigator && location.protocol !== 'file:') {{
+        navigator.serviceWorker.register('sw.js').catch(() => {{}});
+      }}
+    }}
+
+    const eventKey = li => li.dataset.id || li.dataset.eventId || '';
+    function markStars(root) {{
+      root.querySelectorAll('.event[data-id]').forEach(li => {{
         const isStar = starredEvents.has(li.dataset.id);
         const btn = li.querySelector('.star-btn');
         if (btn) {{
@@ -17517,6 +17432,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         localStorage.setItem('boston_starred_events', JSON.stringify(Array.from(starredEvents)));
       }} catch (_) {{}}
       rememberScheduleEvent(evId, nowStarred ? li : null);
+      keepOffline();
       document.querySelectorAll(`.event[data-id="${{evId}}"] .star-btn`).forEach(b => {{
         b.classList.toggle('starred', nowStarred);
         b.textContent = nowStarred ? '★' : '☆';
@@ -17715,7 +17631,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
           const id = li.dataset.id;
           if (!starredEvents.has(id) || seen.has(id)) return;
           seen.add(id);
-          const daySec = li.closest('.day');
+          const daySec = li.closest('[data-date]');
           const dateLabel = daySec ? (daySec.querySelector('h2')?.childNodes[0]?.textContent || daySec.dataset.date || '').trim() : '';
           const when = (li.querySelector('.when')?.textContent || '').trim();
           const aEl = li.querySelector('.what a');
@@ -17747,7 +17663,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       const epoch = li.dataset.epoch ? parseInt(li.dataset.epoch, 10) : 0;
       let dt = epoch > 0 ? new Date(epoch * 1000) : null;
       if (!dt || isNaN(dt.getTime())) {{
-        const dStr = li.closest('.day')?.dataset.date;
+        const dStr = li.closest('[data-date]')?.dataset.date;
         if (dStr && dStr !== 'tba') dt = new Date(dStr + 'T19:00:00-04:00');
       }}
       const endEp = parseInt(li.dataset.endEpoch || '0', 10);
@@ -17760,67 +17676,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
       return d.getUTCFullYear() + pad(d.getUTCMonth()+1) + pad(d.getUTCDate()) + 'T' +
              pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z';
     }}
-
-    function downloadICS(title, dt, venue, url, endDt) {{
-      if (!dt || isNaN(dt.getTime())) return;
-      const start = toCalUTC(dt);
-      const end = toCalUTC(endDt || new Date(dt.getTime() + 2 * 3600 * 1000));
-      function cleanText(str) {{
-        return (str || '').split(String.fromCharCode(10)).join(' ')
-                          .split(String.fromCharCode(13)).join('')
-                          .split(',').join('\\\\,');
-      }}
-      const cleanTitle = cleanText(title || 'Event');
-      const cleanVenue = cleanText(venue || 'Boston, MA');
-      const cleanUrl = (url || '').split(String.fromCharCode(10)).join('')
-                                  .split(String.fromCharCode(13)).join('');
-      const ics = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Wicked Boston Events//EN',
-        'BEGIN:VEVENT',
-        'SUMMARY:' + cleanTitle,
-        'DTSTART:' + start,
-        'DTEND:' + end,
-        'LOCATION:' + cleanVenue,
-        'DESCRIPTION:' + cleanUrl,
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join(String.fromCharCode(13, 10));
-      const blob = new Blob([ics], {{ type: 'text/calendar;charset=utf-8' }});
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = (title.replace(/[^a-zA-Z0-9]/g, '_') || 'event') + '.ics';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    }}
-
-    document.addEventListener('click', (e) => {{
-      const gBtn = e.target.closest('.gcal-btn');
-      if (gBtn) {{
-        e.preventDefault();
-        const li = gBtn.closest('.event');
-        if (!li) return;
-        const m = extractEventMetaFromLi(li);
-        if (!m.dt) return;
-        const start = toCalUTC(m.dt);
-        const end = toCalUTC(m.end);
-        const loc = `${{m.venue}}, ${{m.city.charAt(0).toUpperCase() + m.city.slice(1)}}, MA`;
-        const nl = String.fromCharCode(10);
-        const details = `Details & Tickets: ${{m.url}}` + nl + nl + `Discovered on Wicked Boston Events`;
-        const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${{encodeURIComponent(m.title)}}&dates=${{start}}/${{end}}&details=${{encodeURIComponent(details)}}&location=${{encodeURIComponent(loc)}}`;
-        window.open(gUrl, '_blank', 'noopener');
-        return;
-      }}
-      const btn = e.target.closest('.ics-btn');
-      if (!btn) return;
-      e.preventDefault();
-      const li = btn.closest('.event');
-      if (!li) return;
-      const m = extractEventMetaFromLi(li);
-      downloadICS(m.title, m.dt, m.venue, m.url, m.end);
-    }});
 
     const btnViewList = document.getElementById('btn-view-list');
     if (btnViewList) {{
@@ -18715,6 +18570,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
       else if (schemeQuery.addListener) schemeQuery.addListener(followDevice);
     }} catch (_) {{}}
 
+{ux_home.HOME_JS}
     loadUpvoteState();
     loadLocalCommunityEvents();
     syncInitialUpvotes();

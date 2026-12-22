@@ -78,7 +78,7 @@ def _privacy_main():
   aren't sent to us. Clearing the site's data in your browser removes them.</li>
   <li><strong>The weekly email.</strong> If you sign up on our newsletter page, your email address and the
   subscriptions you pick are stored by HubSpot, our email provider, and used only to send that email. Every email
-  has an unsubscribe link. HubSpot's form loads only on the sign-up page and may set its own cookies there.</li>
+  has an unsubscribe link. HubSpot's form loads only on the sign-up page, or when you press the weekly email button on another page, and may set its own cookies there.</li>
   <li><strong>Event and venue submissions.</strong> If you submit an event or suggest a venue, the details you
   type (title, venue, address, date, time, price, link, description) are published on the site. We don't ask for
   your name or email address.{" Submissions go through a Cloudflare Worker and a GitHub Actions workflow that adds them to the calendar." if FLYER_UPLOAD else ""}</li>{flyer}
@@ -164,7 +164,8 @@ def _terms_main():
   is our work; our pages contain marked entries that let us recognize copies, and we will ask hosts and app
   stores to take copied listings down. Search engines may index the site as usual. If you'd like to use the
   data, write to {_mail()}.</p>
-  <p>Event descriptions and images belong to their owners.</p>
+  <p>Event descriptions and images belong to their owners. Some film posters come from
+  <a href="https://www.themoviedb.org/" rel="noopener">TMDB</a>: this product uses the TMDB API but is not endorsed or certified by TMDB.</p>
 
   <h2>Liability</h2>
   <p>To the extent the law allows, {SITE_NAME} and its operator aren't liable for any loss or damage arising from
@@ -264,7 +265,7 @@ def render_policy_page(page, site_url=None, nav_html=None):
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <script>try{{var t=localStorage.getItem('{CITY_PARAM}_events_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}}catch(e){{}}</script>
-<style>{_CSS}{_SHARED_HEADER_CSS if nav_html else ""}</style>
+<style>{_CSS}{_SHARED_HEADER_CSS + __import__("hub_theme").SITE_CSS if nav_html else ""}</style>
 {__import__("hub_theme").THEME_HEAD_JS if nav_html else ""}
 </head>
 <body>

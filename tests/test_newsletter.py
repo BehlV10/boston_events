@@ -20,8 +20,10 @@ class SignupBox(unittest.TestCase):
 
     def test_loads_no_third_party_script(self):
         html = newsletter.newsletter_signup_html("../")
-        self.assertNotIn("hsforms", html)
-        self.assertNotIn("<script", html)
+        self.assertNotIn("<script src", html)
+        self.assertNotIn("<iframe", html)
+        # HubSpot's script is only added by the button's click handler
+        self.assertLess(html.index("addEventListener('click'"), html.index("hsforms"))
 
     def test_on_hub_page_before_footer(self):
         page = template.render_hub_page("edm", [], site_url="https://example.com")

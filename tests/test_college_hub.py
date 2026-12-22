@@ -194,11 +194,12 @@ class CollegeHub(unittest.TestCase):
         # The bar links the finished pages only (see tests/test_hub_nav.py)
         self.assertIn('<a href="../college/" class="active" aria-current="page">College</a>', self.html)
         self.assertIn('<a href="../edm/"', self.html)
-        self.assertNotIn('<a href="../cambridge-events-tonight/"', self.html)
+        bar = self.html[self.html.index('<nav class="hub-nav'):self.html.index('class="hub-more-btn"')]
+        self.assertNotIn('<a href="../cambridge-events-tonight/"', bar)
         self.assertIn("markets-festivals", self.html)
         self.assertIn("kids-family", self.html)
         self.assertIn("summer-camps", self.html)
-        self.assertNotIn("board-games", self.html)
+        self.assertNotIn("board-games", bar)
 
     def test_sidebar_and_city_ordering(self):
         self.assertIn('class="ch-sidebar"', self.html)
