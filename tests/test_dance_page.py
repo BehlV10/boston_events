@@ -32,6 +32,10 @@ class WhatCounts(unittest.TestCase):
                   night("Bachata Level 1 Class", "Dance Studio", 20, cat="dance")):
             self.assertFalse(dp.is_dance_party(e), e["name"])
 
+    def test_royale_concerts_are_not_club_nights(self):
+        for name, hour, want in (("feeble little horse", 20, False), ("James Hype", 22, True), ("90s Day Party", 15, True), ("Black Tie Winter Gala", 19, True)):
+            self.assertEqual(dp.is_dance_party(night(name, "Royale", hour, cat="music", genre="electronic")), want, name)
+
     def test_sound(self):
         self.assertEqual(dp.sound_of(night("Friday", music_tags=["Techno", "House"])), "house")
         self.assertEqual(dp.sound_of(night("elements: Boston Drum & Bass")), "bass")

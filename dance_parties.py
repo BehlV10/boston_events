@@ -65,6 +65,9 @@ def is_dance_party(e):
     lesson = bool(_LESSON.search(title))
     if _BRUNCH_PARTY.search(title) and cat == "clubbing":
         return True
+    if hour is not None and 4 <= hour < 21 and "royale" in (e.get("venue") or "").lower() and not e.get("music_tags") \
+            and not re.search(r"(?i)\b(?:gala|ball|party|rave)\b", title) and not _DAY_PARTY.search(title):
+        return False   # Royale is a concert hall until its club nights open at 9 or 10; its calendar tags both electronic
     if hour is not None and 4 <= hour < 19 and not e.get("music_tags") and not _DAY_PARTY.search(title):
         return False   # an afternoon "Annual Xmas party" is a get-together, not a dance floor
     if _is_edm_event(e):
