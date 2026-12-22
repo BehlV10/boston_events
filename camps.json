@@ -42,7 +42,7 @@
     "https://www.cambridgema.gov/Services/summercampsandprograms",
     "https://www.finditcambridge.org/programs/dhsp-summer-camps-and-programs-lottery"
    ],
-   "checked": "2026-11-11",
+   "checked": "2026-12-21",
    "lat": 42.3703,
    "lng": -71.1017
   },
@@ -126,10 +126,10 @@
    "ages": "Grades K–8",
    "age_min": 5,
    "age_max": 13,
-   "season": 2026,
-   "dates": "Weekly, Jun 22–Aug 14, 2026",
+   "season": 2027,
+   "dates": "Weekly, Jun 28–Aug 13, 2027; no program Jul 5",
    "hours": "8:30 AM–3:30 PM (extra care 7:30 AM–5:30 PM)",
-   "price": "$250/week residents, $295 non-residents",
+   "price": "$250/week residents, $295 non-residents; short week Jul 6–9 $205/$250",
    "week_low": 250,
    "week_high": 295,
    "sliding": false,
@@ -138,24 +138,26 @@
    "signup": "First come; closes the Wednesday before each week",
    "events": [
     {
-     "label": "Residents opened",
-     "when": "Jan 1, 2026",
+     "label": "Residents register",
+     "date": "2027-01-01",
+     "time": "12:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     },
     {
-     "label": "Non-residents opened",
-     "when": "Feb 1, 2026",
+     "label": "Non-residents register",
+     "date": "2027-02-01",
+     "time": "12:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     }
    ],
-   "note": null,
+   "note": "The town plans two more weeks, Aug 16–27, 2027; details not posted yet.",
    "url": "https://www.watertown-ma.gov/1432/Pequossette-Summer-Recreation-Program",
    "sources": [
     "https://www.watertown-ma.gov/1432/Pequossette-Summer-Recreation-Program"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.3704,
    "lng": -71.1866
   },
@@ -170,10 +172,10 @@
    "ages": "Ages 5–14 (CIT 14–15)",
    "age_min": 5,
    "age_max": 15,
-   "season": 2026,
-   "dates": "Two-week commitments; 2026 calendar on town site",
+   "season": 2027,
+   "dates": "Eight one-week sessions, Jun 21–Aug 13, 2027; no camp Jul 5",
    "hours": "9:00 AM–3:30 PM (extended to 5:30 PM, $150/week)",
-   "price": "$365/week; Adventure Camp $475/week; CIT $50 for two weeks",
+   "price": "2027 rates post Jan 13. In 2026: $365/week; Adventure Camp $475/week",
    "week_low": 365,
    "week_high": 475,
    "sliding": false,
@@ -182,25 +184,27 @@
    "signup": "First come",
    "events": [
     {
-     "label": "Residents opened",
-     "when": "Feb 10 at 8 AM",
+     "label": "Residents register",
+     "date": "2027-01-25",
+     "time": "08:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     },
     {
-     "label": "Non-residents opened",
-     "when": "Feb 24 at 8 AM",
+     "label": "Non-residents register",
+     "date": "2027-02-08",
+     "time": "08:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     }
    ],
-   "note": "Page doesn't state the year; dates fit 2026. $100 per week cancellation fee until Jun 1.",
+   "note": "$100 per week cancellation fee until Jun 1; no refunds after.",
    "url": "https://belmont-ma.gov/2098/Summer-Camps",
    "sources": [
     "https://belmont-ma.gov/2098/Summer-Camps",
     "https://belmont-ma.gov/2161/Summer-Camp-Registration"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.3965,
    "lng": -71.1772
   },
@@ -215,30 +219,38 @@
    "ages": "Entering grades 1–5",
    "age_min": 6,
    "age_max": 10,
-   "season": 2026,
-   "dates": "Summer 2026 at Lincoln-Eliot School",
+   "season": 2027,
+   "dates": "Weekly, Jul 6–Aug 13, 2027 at Lincoln-Eliot School",
    "hours": "8:30 AM–3:30 PM (extended 8:00 AM–5:30 PM)",
-   "price": "$360/week; extended PM $110/week",
-   "week_low": 360,
-   "week_high": 360,
+   "price": "$375/week residents, $395 non-residents; short first week $300/$320",
+   "week_low": 375,
+   "week_high": 395,
    "sliding": false,
-   "aid": null,
-   "residents": null,
-   "signup": "Register at newtonmarec.com",
+   "aid": "Scholarships on some camps; apply by Apr 16",
+   "residents": "Residents register first",
+   "signup": "First come at newtonmarec.com; $30 deposit per week",
    "events": [
     {
-     "label": "Registration opened",
-     "when": "Jan 28, 2026",
+     "label": "Residents register",
+     "date": "2027-01-27",
+     "time": "17:30",
      "kind": "open",
-     "season": 2026
+     "season": 2027
+    },
+    {
+     "label": "Non-residents register",
+     "date": "2027-03-01",
+     "kind": "open",
+     "season": 2027
     }
    ],
    "note": null,
-   "url": "https://newtonma.myrec.com/documents/2026_albemarle_acres_summer_program_flyer.pdf",
+   "url": "https://newtonma.myrec.com/info/activities/program_details.aspx?ProgramID=30213",
    "sources": [
-    "https://newtonma.myrec.com/documents/2026_albemarle_acres_summer_program_flyer.pdf"
+    "https://newtonma.myrec.com/info/activities/program_details.aspx?ProgramID=30213",
+    "https://newtonma.myrec.com/info/activities/program_details.aspx?ProgramID=30714"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.3584,
    "lng": -71.2091
   },
@@ -250,33 +262,41 @@
    "kind": "city",
    "focus": "adventure",
    "type": "Day",
-   "ages": "Up to 8th grade; check flyer for entry grades",
-   "age_min": null,
-   "age_max": null,
-   "season": 2026,
-   "dates": "Weekly; 2026 calendar in flyer",
+   "ages": "Entering grades 5–8",
+   "age_min": 10,
+   "age_max": 13,
+   "season": 2027,
+   "dates": "Weekly, Jul 12–Aug 20, 2027",
    "hours": "8:30 AM–3:30 PM",
-   "price": "$440/week",
-   "week_low": 440,
-   "week_high": 440,
+   "price": "$460/week residents, $480 non-residents",
+   "week_low": 460,
+   "week_high": 480,
    "sliding": false,
    "aid": null,
-   "residents": null,
-   "signup": "Register by week for any number of weeks",
+   "residents": "Residents register first",
+   "signup": "First come; any number of weeks, paid in full",
    "events": [
     {
-     "label": "Registration opened",
-     "when": "Jan 28, 2026",
+     "label": "Residents register",
+     "date": "2027-01-27",
+     "time": "18:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
+    },
+    {
+     "label": "Non-residents register",
+     "date": "2027-03-01",
+     "kind": "open",
+     "season": 2027
     }
    ],
-   "note": "Trip-based camp.",
-   "url": "https://newtonma.myrec.com/documents/2026_camp_extreme_flyer.pdf",
+   "note": "A field trip every day, from Lower Falls Community Center.",
+   "url": "https://newtonma.myrec.com/info/activities/program_details.aspx?ProgramID=30211",
    "sources": [
-    "https://newtonma.myrec.com/documents/2026_camp_extreme_flyer.pdf"
+    "https://newtonma.myrec.com/info/activities/program_details.aspx?ProgramID=30211",
+    "https://newtonma.myrec.com/info/activities/program_details.aspx?ProgramID=30714"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.3533,
    "lng": -71.2065
   },
@@ -487,7 +507,7 @@
     "https://ymcaboston.org/youth-and-family/camps/day-camps/huntington-camp-guide/",
     "https://ymcaboston.org/youth-and-family/camps/day-camps/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3414,
    "lng": -71.0877
   },
@@ -535,7 +555,7 @@
     "https://ymcaboston.org/youth-and-family/camps/day-camps/dorchester-camp-guide/",
     "https://ymcaboston.org/youth-and-family/camps/day-camps/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.2882,
    "lng": -71.0734
   },
@@ -583,7 +603,7 @@
     "https://ymcaboston.org/youth-and-family/camps/day-camps/roxbury-camp-guide/",
     "https://ymcaboston.org/youth-and-family/camps/day-camps/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3168,
    "lng": -71.0858
   },
@@ -631,7 +651,7 @@
     "https://ymcaboston.org/youth-and-family/camps/day-camps/wang-camp-guide/",
     "https://ymcaboston.org/youth-and-family/camps/day-camps/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3496,
    "lng": -71.0628
   },
@@ -679,7 +699,7 @@
     "https://ymcaboston.org/youth-and-family/camps/day-camps/waltham-camp-guide/",
     "https://ymcaboston.org/youth-and-family/camps/day-camps/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3995,
    "lng": -71.2427
   },
@@ -727,7 +747,7 @@
     "https://ymcaboston.org/youth-and-family/camps/day-camps/ns-camp-guide/",
     "https://ymcaboston.org/youth-and-family/camps/day-camps/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.4746,
    "lng": -71.1711
   },
@@ -775,7 +795,7 @@
     "https://ymcaboston.org/youth-and-family/camps/day-camps/parkway-camp-guide/",
     "https://ymcaboston.org/youth-and-family/camps/day-camps/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.2796,
    "lng": -71.1555
   },
@@ -840,9 +860,9 @@
    "ages": "Ages 4–14",
    "age_min": 4,
    "age_max": 14,
-   "season": 2026,
-   "dates": null,
-   "hours": null,
+   "season": 2027,
+   "dates": "Jun 21–Aug 28, 2027",
+   "hours": "8:00 AM–4:00 PM (PM care to 5:30)",
    "price": null,
    "week_low": null,
    "week_high": null,
@@ -852,51 +872,27 @@
    "signup": "First come",
    "events": [
     {
-     "label": "Registration opened",
-     "when": "Jan 12 (year not stated)",
+     "label": "Members register",
+     "date": "2027-01-11",
      "kind": "open",
-     "season": 2026
+     "season": 2027
+    },
+    {
+     "label": "Non-members register",
+     "date": "2027-02-22",
+     "kind": "open",
+     "season": 2027
     }
    ],
    "note": null,
    "url": "https://www.ymcametronorth.org/summer-camp/camp-melstone/about-camp-melstone/",
    "sources": [
-    "https://www.ymcametronorth.org/summer-camp/camp-melstone/about-camp-melstone/"
-   ],
-   "checked": "2026-11-07",
-   "lat": 42.4632,
-   "lng": -71.0583
-  },
-  {
-   "id": "camp-nansema",
-   "name": "Camp Nansema (YMCA of Metro North)",
-   "town": "Woburn",
-   "area": "north",
-   "kind": "ymca",
-   "focus": "traditional",
-   "type": "Day",
-   "ages": null,
-   "age_min": null,
-   "age_max": null,
-   "season": 2026,
-   "dates": "Jun 15–Aug 28, 2026",
-   "hours": "8:00 AM–4:00 PM (PM care to 5:30)",
-   "price": null,
-   "week_low": null,
-   "week_high": null,
-   "sliding": false,
-   "aid": "Financial assistance; members save up to $90 per week",
-   "residents": null,
-   "signup": null,
-   "events": [],
-   "note": null,
-   "url": "https://www.ymcametronorth.org/summer-camp/",
-   "sources": [
+    "https://www.ymcametronorth.org/summer-camp/camp-melstone/about-camp-melstone/",
     "https://www.ymcametronorth.org/summer-camp/"
    ],
-   "checked": "2026-11-07",
-   "lat": 42.4746,
-   "lng": -71.1711
+   "checked": "2026-12-21",
+   "lat": 42.4632,
+   "lng": -71.0583
   },
   {
    "id": "camp-chickami",
@@ -942,7 +938,7 @@
    "sources": [
     "https://wsymca.org/camps/chickami"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3618,
    "lng": -71.3283
   },
@@ -990,7 +986,7 @@
    "sources": [
     "https://wsymca.org/camps/pikati"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3533,
    "lng": -71.1894
   },
@@ -1063,28 +1059,29 @@
    "ages": "Ages 5–15",
    "age_min": 5,
    "age_max": 15,
-   "season": 2026,
-   "dates": "Sessions Jun 22–Aug 28, 2026",
-   "hours": "8:30 AM–5:30 PM",
-   "price": "$182–$910 per session ($185–$925 in JP)",
-   "week_low": 182,
-   "week_high": 910,
+   "season": 2027,
+   "dates": "Two-week sessions Jun 28–Aug 20, 2027; one-week sessions Jun 21–25 and Aug 23–27",
+   "hours": "8:30 AM–5:15 PM; specialty weeks to 5:30",
+   "price": "$95–$475 for one week, $189–$945 for two; specialty weeks $103–$515",
+   "week_low": 95,
+   "week_high": 515,
    "sliding": true,
    "aid": "Sliding scale pricing: families choose a tier",
    "residents": null,
    "signup": "First come; opens online at 6 AM on the set date",
    "events": [
     {
-     "label": "Early bird for sliding-scale Tiers 1–3",
-     "when": "Jan 8–20, 2026",
+     "label": "Early bird for sliding-scale Tiers 1–3 opens",
+     "date": "2027-01-07",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     },
     {
      "label": "General registration",
-     "when": "Jan 28 at 6 AM",
+     "date": "2027-01-27",
+     "time": "06:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     }
    ],
    "note": "Register for at most 4 weeks per child. Session length varies.",
@@ -1092,7 +1089,7 @@
    "sources": [
     "https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/boston-nature-center/camp/programs-pricing"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.2789,
    "lng": -71.1011
   },
@@ -1110,9 +1107,9 @@
    "season": 2027,
    "dates": "Sessions Jun 21–Aug 20, 2027; no camp Jul 5",
    "hours": "8:30 AM–3:00 PM",
-   "price": "$142–$710 weekly; $285–$1,675 for two-week sessions",
-   "week_low": 142,
-   "week_high": 838,
+   "price": "$108–$720 weekly; $260–$1,445 for two-week sessions",
+   "week_low": 108,
+   "week_high": 723,
    "sliding": true,
    "aid": "Sliding scale pricing: families choose a tier",
    "residents": null,
@@ -1145,7 +1142,7 @@
    "sources": [
     "https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/drumlin-farm/camp/programs-pricing"
    ],
-   "checked": "2026-11-11",
+   "checked": "2026-12-21",
    "lat": 42.4172,
    "lng": -71.3328
   },
@@ -1160,22 +1157,23 @@
    "ages": "Ages 5–16",
    "age_min": 5,
    "age_max": 16,
-   "season": 2026,
-   "dates": "Weekly, Jun 22–Aug 21, 2026; no camp Jul 3",
+   "season": 2027,
+   "dates": "Weekly, Jun 21–Aug 20, 2027",
    "hours": "8:45 AM–4:15 PM (care 7:45 AM–6:00 PM)",
-   "price": "$102–$512/week",
-   "week_low": 102,
-   "week_high": 512,
+   "price": "$104–$520/week",
+   "week_low": 104,
+   "week_high": 520,
    "sliding": true,
    "aid": "Sliding scale pricing: families choose a tier",
    "residents": null,
    "signup": "First come; opens online at 6 AM on the set date",
    "events": [
     {
-     "label": "Online registration",
-     "when": "Jan 14, 2026 at 6 AM",
+     "label": "Online registration opens",
+     "date": "2027-01-13",
+     "time": "06:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     }
    ],
    "note": null,
@@ -1183,7 +1181,7 @@
    "sources": [
     "https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/moose-hill/camp/programs-pricing"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.1332,
    "lng": -71.2065
   },
@@ -1198,22 +1196,23 @@
    "ages": "Ages 4–14",
    "age_min": 4,
    "age_max": 14,
-   "season": 2026,
-   "dates": "Jun 22–Aug 21, 2026; mostly two-week sessions",
+   "season": 2027,
+   "dates": "Two-week sessions Jun 28–Aug 20, 2027; 3-day mini camps Jun 23–25",
    "hours": "9:00 AM–3:30 PM (After Camp to 5:30)",
-   "price": "$164–$820 for one week; $328–$1,788 for two",
-   "week_low": 164,
-   "week_high": 894,
+   "price": "$340–$1,700 for two weeks; Trekkers $371–$1,855; 3-day mini camp $102–$510",
+   "week_low": 170,
+   "week_high": 928,
    "sliding": true,
    "aid": "Sliding scale pricing: families choose a tier",
    "residents": null,
    "signup": "First come; opens online at 6 AM on the set date",
    "events": [
     {
-     "label": "Online registration",
-     "when": "Jan 21, 2026 at 6 AM",
+     "label": "Online registration opens",
+     "date": "2027-01-20",
+     "time": "06:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     }
    ],
    "note": null,
@@ -1221,7 +1220,7 @@
    "sources": [
     "https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/habitat/camp/programs-pricing"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.4047,
    "lng": -71.1668
   },
@@ -1288,22 +1287,23 @@
    "ages": "Ages 4.5–15",
    "age_min": 5,
    "age_max": 15,
-   "season": 2026,
-   "dates": "Weekly, Jun 22–Aug 21, 2026; no camp Jul 3",
+   "season": 2027,
+   "dates": "Weekly, Jun 21–Aug 20, 2027; no camp Jul 5",
    "hours": "9:00 AM–3:00 PM (care 7:30 AM–5:30 PM)",
-   "price": "$103–$515/week; teens $113–$565",
-   "week_low": 103,
-   "week_high": 565,
+   "price": "$108–$540/week; teens $120–$600",
+   "week_low": 108,
+   "week_high": 600,
    "sliding": true,
    "aid": "Sliding scale pricing: families choose a tier",
    "residents": null,
    "signup": "First come; opens online at 6 AM on the set date",
    "events": [
     {
-     "label": "Online registration",
-     "when": "Jan 21, 2026 at 6 AM",
+     "label": "Online registration opens",
+     "date": "2027-01-20",
+     "time": "06:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     }
    ],
    "note": null,
@@ -1311,7 +1311,7 @@
    "sources": [
     "https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/blue-hills-trailside-museum/camp/programs-pricing"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.2173,
    "lng": -71.1002
   },
@@ -1326,22 +1326,23 @@
    "ages": "Ages 5–14",
    "age_min": 5,
    "age_max": 14,
-   "season": 2026,
-   "dates": "Jun 22–Aug 21, 2026",
-   "hours": "8:30 AM–3:00 PM",
-   "price": "$114–$570/week; two-week $226–$1,130",
-   "week_low": 114,
-   "week_high": 570,
+   "season": 2027,
+   "dates": "Jun 21–Aug 20, 2027",
+   "hours": "8:30 AM–3:00 PM (after camp to 4:00)",
+   "price": "$116–$580/week; two-week $232–$1,160",
+   "week_low": 116,
+   "week_high": 580,
    "sliding": true,
    "aid": "Sliding scale pricing: families choose a tier",
    "residents": null,
    "signup": "First come; opens online at 6 AM on the set date",
    "events": [
     {
-     "label": "Online registration",
-     "when": "Jan 21, 2026 at 6 AM",
+     "label": "Online registration opens",
+     "date": "2027-01-20",
+     "time": "06:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     }
    ],
    "note": null,
@@ -1349,7 +1350,7 @@
    "sources": [
     "https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/ipswich-river/camp/programs-pricing"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.6393,
    "lng": -70.9324
   },
@@ -1551,7 +1552,7 @@
     "https://www.summeratpark.org/",
     "https://www.summeratpark.org/important-information"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3195,
    "lng": -71.1352
   },
@@ -1597,7 +1598,7 @@
    "sources": [
     "https://fessendensummercamps.org/tuition-registration/dates-and-rates/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3541,
    "lng": -71.2227
   },
@@ -1643,7 +1644,7 @@
    "sources": [
     "https://bvrcamp.org/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3213,
    "lng": -71.1546
   },
@@ -1682,7 +1683,7 @@
     "https://www.tchs.org/summer-camp",
     "https://www.tchs.org/summer-camp/summer-at-chs-registration"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3275,
    "lng": -71.1611
   },
@@ -1855,7 +1856,7 @@
    "age_max": 15,
    "season": 2027,
    "dates": "Jun 28–Aug 20, 2027; no camp Jul 5",
-   "hours": null,
+   "hours": "9:00 AM–3:45 PM",
    "price": null,
    "week_low": null,
    "week_high": null,
@@ -1865,15 +1866,31 @@
    "signup": "First come",
    "events": [
     {
-     "label": "Returning families (exact date TBD)",
-     "when": "Early January 2027",
+     "label": "Sibling day (returning families, more than one child)",
+     "date": "2027-01-04",
+     "time": "09:00",
      "kind": "open",
      "season": 2027
     },
     {
-     "label": "Open registration (a week later)",
-     "when": "January 2027",
+     "label": "Priority registration (returning families)",
+     "date": "2027-01-06",
+     "time": "09:00",
      "kind": "open",
+     "season": 2027
+    },
+    {
+     "label": "General registration",
+     "date": "2027-01-13",
+     "time": "09:00",
+     "kind": "open",
+     "season": 2027
+    },
+    {
+     "label": "Single weeks open if two-week sessions have space",
+     "date": "2027-02-15",
+     "time": "09:00",
+     "kind": "info",
      "season": 2027
     }
    ],
@@ -1882,7 +1899,7 @@
    "sources": [
     "https://www.summerfenn.org/"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.4788,
    "lng": -71.3498
   },
@@ -1914,7 +1931,7 @@
     "https://www.belmontday.org/summer/belmont-day-camp/",
     "https://www.belmontday.org/summer/dates-and-rates/"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.4078,
    "lng": -71.1963
   },
@@ -1941,25 +1958,27 @@
    "signup": "First come",
    "events": [
     {
-     "label": "Returning campers",
-     "when": "Jan 20, 2026 at 10 AM",
+     "label": "Returning campers register",
+     "date": "2027-01-19",
+     "time": "10:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     },
     {
-     "label": "Community",
-     "when": "Jan 22, 2026 at 10 AM",
+     "label": "Community registration",
+     "date": "2027-01-21",
+     "time": "10:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     }
    ],
-   "note": "On Beacon Hill.",
+   "note": "On Beacon Hill. The camp guide with dates and prices is still 2026's.",
    "url": "https://www.hillhouseboston.org/camps",
    "sources": [
     "https://www.hillhouseboston.org/camps",
     "https://www.hillhouseboston.org/Assets/Hill+House+Digital+Assets/2026+Hill+House+Camp+Guide.pdf"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.3582,
    "lng": -71.0712
   },
@@ -2050,7 +2069,7 @@
     "https://www.zoonewengland.org/media/goqpuclj/fpz-zoocamp-2027-sliding-scale.pdf",
     "https://www.zoonewengland.org/media/zach1pm4/sz-zoocamp-2027-sliding-scale.pdf"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3045,
    "lng": -71.0886
   },
@@ -2068,7 +2087,7 @@
    "season": 2026,
    "dates": "Jun 15–Aug 21, 2026 at Cambridge Friends School; 2027 not posted",
    "hours": "8:00 AM–6:00 PM, lunch included",
-   "price": "Day Pass $134/day; $119/day if you buy 15+; Summer Pass $3,570",
+   "price": "Day Pass $140/day; $125/day if you buy 15+; Summer Pass $3,750 (2026 rates)",
    "week_low": null,
    "week_high": null,
    "sliding": false,
@@ -2089,7 +2108,7 @@
     "https://steveandkatescamp.com/cambridge/",
     "https://steveandkatescamp.com/fees/financial-aid/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3831,
    "lng": -71.1325
   },
@@ -2116,18 +2135,19 @@
    "signup": "Waitlist, in order received",
    "events": [
     {
-     "label": "Waitlist opened",
-     "when": "Feb 9, 2026 at 9 AM",
+     "label": "Waitlist opens",
+     "date": "2027-02-08",
+     "time": "09:00",
      "kind": "open",
-     "season": 2026
+     "season": 2027
     }
    ],
-   "note": "Page is headed 2027 but still shows some 2026 dates.",
+   "note": "2027 dates not posted yet. Acceptances begin the first week of March.",
    "url": "https://www.cambridgeymca.org/child-care/summer-program/",
    "sources": [
     "https://www.cambridgeymca.org/child-care/summer-program/"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.3653,
    "lng": -71.1054
   },
@@ -2153,12 +2173,12 @@
    "residents": null,
    "signup": "Opens to the public in February; balance due Apr 15",
    "events": [],
-   "note": "French, Mandarin and Spanish immersion classrooms available.",
-   "url": "https://cambridge-ellis.org/programs/summer-programs",
+   "note": "The school has taken down its summer page; 2027 isn't posted. French, Mandarin and Spanish immersion classrooms available.",
+   "url": "https://cambridge-ellis.org/programs",
    "sources": [
-    "https://cambridge-ellis.org/programs/summer-programs"
+    "https://cambridge-ellis.org/programs"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.3736,
    "lng": -71.1118
   },
@@ -2216,8 +2236,9 @@
    "signup": "First come; expect a busy opening day",
    "events": [
     {
-     "label": "Summer 2027 registration opens",
-     "when": "January 2027",
+     "label": "Registration opens (members as of Dec 31, 2026)",
+     "date": "2027-01-11",
+     "time": "12:00",
      "kind": "open",
      "season": 2027
     }
@@ -2228,7 +2249,7 @@
     "https://www.gsema.org/en/activities-and-camp/summer-camp/day.html",
     "https://www.gsema.org/en/activities-and-camp/summer-camp.html"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 42.3855,
    "lng": -71.2185
   },
@@ -2315,23 +2336,23 @@
    "kind": "nonprofit",
    "focus": "traditional",
    "type": "Day",
-   "ages": null,
-   "age_min": null,
-   "age_max": null,
+   "ages": "Ages 6–13",
+   "age_min": 6,
+   "age_max": 13,
    "season": 2027,
-   "dates": null,
-   "hours": null,
-   "price": "$600 registration fee per two-week session (2026 page)",
-   "week_low": null,
-   "week_high": null,
+   "dates": "Four two-week sessions, Jun 28–Aug 20, 2027; closed Jul 5",
+   "hours": "8:15 AM–4:15 PM (extended care 7:15 AM–5:30 PM)",
+   "price": "$630 per two-week session; extended care $110, lunch $70",
+   "week_low": 315,
+   "week_high": 315,
    "sliding": false,
    "aid": null,
    "residents": null,
    "signup": null,
    "events": [
     {
-     "label": "Summer 2027 registration opens",
-     "when": "February 2027",
+     "label": "Registration opens",
+     "date": "2027-02-22",
      "kind": "open",
      "season": 2027
     }
@@ -2341,7 +2362,7 @@
    "sources": [
     "https://bgcpawt.org/summer-programs/"
    ],
-   "checked": "2026-11-07",
+   "checked": "2026-12-21",
    "lat": 41.8384,
    "lng": -71.2678
   },
@@ -2455,7 +2476,7 @@
    "sources": [
     "https://bbnsummer.com/dates-registration/"
    ],
-   "checked": "2026-11-27",
+   "checked": "2026-12-21",
    "lat": 42.3735,
    "lng": -71.1394
   }

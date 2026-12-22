@@ -144,6 +144,23 @@ class IssueBody(unittest.TestCase):
         self.assertLess(len(body), 60000, "GitHub issue bodies max out at 65,536 characters")
 
 
+class BotChecks(unittest.TestCase):
+    """LexRec's page (Dec 2026) answered 200 with a "checking your browser" page, listed as a changed camp page."""
+    CHECK = ["Just a moment…", "Checking your browser. This usually takes a few seconds.", "Loading..."]
+
+    def test_a_bot_check_page_is_not_the_camps_page(self):
+        self.assertTrue(w.is_bot_check(self.CHECK))
+        self.assertFalse(w.is_bot_check(PAGE_2027))
+        self.assertFalse(w.is_bot_check(["Checking your browser settings for our portal"] + PAGE_2026 * 10))
+
+    def test_it_is_listed_to_check_by_hand_not_as_changed(self):
+        flags, state = run([camp()], {URL: ("blocked", [])}, {"pages": {URL: {"fp": w.EMPTY_FP, "changed_on": "2026-11-10"}}})
+        self.assertEqual(flags["c1"], ["link"])
+        # The real page is back: nothing to compare it with, so nothing "changed".
+        flags, _ = run([camp(checked="2026-11-12")], {URL: ("ok", PAGE_2026)}, state, date(2026, 11, 18))
+        self.assertNotIn("c1", flags)
+
+
 class NothingWritesCampData(unittest.TestCase):
     """camps.json is edited by hand from the camps' own pages; no script may rewrite it."""
 
@@ -161,6 +178,15 @@ class Workflow(unittest.TestCase):
         self.assertIn("issues: write", src)
         self.assertNotIn("contents: write", src)  # it can't push changes to camps.json
         self.assertIn("scripts/camps_watch.py", src)
+
+
+class FreshnessCheck(unittest.TestCase):
+    def test_reads_the_build_date_the_feed_really_has(self):
+        """Cloudflare Pages sends no Last-Modified, so issue #207 stayed open while the site was fresh."""
+        src = open(os.path.join(ROOT, ".github", "workflows", "site-freshness.yml")).read()
+        self.assertIn("<lastBuildDate>", src)
+        self.assertNotIn('=="last-modified"', src)
+        self.assertIn("<lastBuildDate>{now_rfc822}</lastBuildDate>", open(os.path.join(ROOT, "export_feeds.py"), encoding="utf-8").read())
 
 
 if __name__ == "__main__":
