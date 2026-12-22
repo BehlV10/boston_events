@@ -32,6 +32,7 @@ from scrapers import (
     is_standing_exhibit,
     fix_doubled_url,
     _is_wrong_listing,
+    live_link,
     sanitize_event_url,
     is_utility_event,
     is_deal_event,
@@ -9442,7 +9443,7 @@ def group_by_date(results):
                     entry[k] = unescape(entry[k])
             if entry.get("url"):
                 entry["url"] = fix_doubled_url(entry["url"])
-            entry["url"] = sanitize_event_url(entry.get("url"), fallback=r.get("url"))
+            entry["url"] = live_link(sanitize_event_url(entry.get("url"), fallback=r.get("url")))
             entry["venue"] = e.get("venue") or r["venue"]
             if _BARE_CITY_VENUE_RE.match(e.get("venue") or ""):
                 entry["_venue_bare_city"] = True  # "Cat Tour" @ "Somerville" (Do617): not a place

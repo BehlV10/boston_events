@@ -512,6 +512,18 @@ def sanitize_event_url(url, fallback=None):
     return u
 
 
+def live_link(url, _cache={}):
+    """The link to print for an event: the site's front page while its own page is gone (scripts/check_pages.py
+    keeps .cache/dead_links.json). Used by the page build only, so events.json keeps the source's link."""
+    if "links" not in _cache:
+        try:
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".cache", "dead_links.json"), encoding="utf-8") as f:
+                _cache["links"] = json.load(f)
+        except (OSError, ValueError):
+            _cache["links"] = {}
+    return _cache["links"].get(url, url)
+
+
 _EXHIBIT_URL_RE = re.compile(r"revolutionaryspaces\.org/explore/exhibits/", re.I)
 _MUSEUMISH_VENUE_RE = re.compile(r"museum|athen|meeting\s+house|hall\s+of\s+fame|gallery|historical\s+society", re.I)
 _GENERIC_CAMPAIGN_RE = re.compile(r"^\s*(?:winter\s+)?coat\s+drive\s*!?\s*$", re.I)
