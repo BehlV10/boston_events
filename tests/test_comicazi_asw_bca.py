@@ -70,7 +70,7 @@ class AllSheWroteTest(unittest.TestCase):
             got = S.scrape_all_she_wrote("https://www.allshewrotebooks.com/events", S.UA_CHROME)
         self.assertEqual([(e["venue"], e["price"]) for e in got], [
             ("All She Wrote Books", None), ("Dani's Queer Bar", "$7.18–$21.77"), ("Museum of Science", None)])
-        self.assertEqual(got[0]["url"], "https://www.allshewrotebooks.com/event-details/qsbc")
+        self.assertEqual(got[0]["url"], "https://www.allshewrotebooks.com/events-1/qsbc")
         self.assertEqual(got[2]["url"], "https://www.mos.org/events/klune")
         self.assertEqual(resolve_event_geo(got[0])["address"], "75 Washington St, Somerville")
         self.assertEqual(resolve_event_geo(got[1])["address"], "909 Boylston St, Boston")

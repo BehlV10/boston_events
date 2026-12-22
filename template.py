@@ -31,6 +31,7 @@ from scrapers import (
     is_service_ad,
     is_standing_exhibit,
     fix_doubled_url,
+    _is_wrong_listing,
     sanitize_event_url,
     is_utility_event,
     is_deal_event,
@@ -9432,7 +9433,7 @@ def group_by_date(results):
                 continue
             if is_service_ad(name, e.get("venue")):
                 continue
-            if is_commercial_trip(name, r["venue"]) or online_only(e):
+            if is_commercial_trip(name, r["venue"]) or _is_wrong_listing(e) or online_only(e):
                 continue
             entry = {"venue_url": r["url"], **e, "_source_venue": r["venue"]}
             # Some sources send pre-escaped text ("R&amp;B Jam"); the page escapes again on render
