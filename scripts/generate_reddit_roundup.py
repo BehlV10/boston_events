@@ -387,7 +387,8 @@ def build(week_start):
         "",
         f"That's {shown} of the {total:,} events on this week. Everything else is searchable by "
         f"neighborhood, T line, free or kids at **[wickedbostonevents.com]({SITE})** "
-        f"(independent and ad-free; it pulls from 200+ venue, library, museum and community calendars daily).",
+        f"(independent and ad-free; it pulls from 200+ venue, library, museum and community calendars daily). "
+        f"Short on time? [Our picks for tonight and this weekend]({SITE}/picks/).",
     ]
     body = "\n".join(out) + "\n"
     needs_blurb = [e for d in week for e in days[d] if _is_major(e) and not e.get("_highlight")]
