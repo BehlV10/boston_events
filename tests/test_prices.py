@@ -290,6 +290,20 @@ class PaidMealsAndPerksTest(unittest.TestCase):
         self.assertEqual(_eventbrite_org_json_events(chunk % "65.00", "")[0]["price"], "Free \u2013 $65")
         self.assertEqual(_eventbrite_org_json_events(chunk % "0.00", "")[0]["price"], "Free")
 
+    def test_greenway_rides_cost_money(self):
+        for name in ("The Greenway Carousel", "The Frostival Ferris Wheel"):
+            self.assertFalse(_is_event_free(self.ev(name, venue="Rose Kennedy Greenway")), name)
+        self.assertTrue(_is_event_free(self.ev("FREE RIDES: The Greenway Carousel", venue="Rose Kennedy Greenway")))
+
+    def test_closure_notices_are_not_events(self):
+        from scrapers import is_placeholder_or_closed_event as gone
+        for name in ("Museums Closed", "Library Closed", "Closed Dec 24 & 25 & 26", "12/27 Closed at 8pm", "CLOSED CHRISTMAS EVE",
+                     "We are closed \u2013 CHRISTMAS EVE", "HOLIDAY BREAK | CLOSED | DEC 21ST \u2013 25TH", "Holiday: New Year's Day",
+                     "NORWOOD AND SOUTHIE TAPROOM CLOSED ALL DAY", "Free Admission - Dummy Event to Copy"):
+            self.assertTrue(gone(name), name)
+        for name in ("Behind Closed Doors: A Speakeasy Dinner", "Holiday Pop-Up Market", "Eyes Wide Closed", "Closed Captioned Screening: Elf"):
+            self.assertFalse(gone(name), name)
+
     def test_another_listings_price_counts_only_for_the_same_show(self):
         alt = lambda name: [{"name": name, "price": "$25", "url": "https://example.com/2"}]
         self.assertFalse(_is_event_free(self.ev("2AR - VENU Unfiltered - CIR3", _alt_sources=alt("2AR - Venu Unfiltered - feat. CIR3"))))

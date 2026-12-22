@@ -1,4 +1,5 @@
 """Dance-party sources: 19hz Massachusetts, Scorpion Bar's own page, RA's age, sound and promoter."""
+import re
 import unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
@@ -30,6 +31,12 @@ class NineteenHz(unittest.TestCase):
         self.assertEqual((e["name"], e["venue"], e["price"], e["age"], e["promoter"], e["music_tags"], e["category"]),
                          ("Heat 7 Year Anniversary", "Bijou Nightclub", "$15+", "21+", "Heat Records", ["house", "techno"], "clubbing"))
         self.assertEqual(e["url"], "https://posh.vip/e/heat-7")
+
+    def test_open_cells_as_19hz_writes_them(self):
+        rows = [_tr("Sat: Dec 26 (10pm-2am)", n, f"https://ra.co/events/{i}", "Memoire (Boston)", "house", "$20 | 21+", "Crew") for i, n in enumerate(("One", "Two"))]
+        got = _rows(*(re.sub("</t[dr]>", "", r) for r in rows))
+        self.assertEqual([(e["name"], e["venue"], e["price"], e["promoter"]) for e in got],
+                         [("One", "Mémoire Boston", "$20", "Crew"), ("Two", "Mémoire Boston", "$20", "Crew")])
 
     def test_only_the_boston_area_and_only_nights_out(self):
         self.assertEqual(_rows(
@@ -85,6 +92,14 @@ def _shown(ours, leads, source="Royale Boston"):
 
 
 class Folding(unittest.TestCase):
+    def test_a_mistyped_time_is_still_the_same_night(self):
+        t = datetime(2026, 12, 31, 21, tzinfo=EASTERN)
+        mk = lambda name, venue, when, src: {"name": name, "venue": venue, "_time": when, "date": when.isoformat(), "category": "clubbing",
+                                             "_source_venue": src, "url": f"https://e.co/{src[:3]}"}
+        ours = mk("Mourning Night NYE - Y2K27", "Middle East - Downstairs", t, "Middle East")
+        got = template.fold_leads([ours, mk("Mourning Night - Y2k27 - New Year's Eve!", "Middle East", t.replace(hour=11), D.LEADS_SOURCE)])
+        self.assertEqual(got, [ours])
+
     def test_same_room_same_night_is_one_listing_with_19hz_details(self):
         [e] = _shown([_night("New Year's Eve 2027 with HIZZY & DJRM", "Royale", 21)],
                      [_night("Royale", "Royale", 21, age="21+", music_tags=["house"], promoter="Joonbug", price="$23")])
@@ -128,6 +143,17 @@ class Scorpion(unittest.TestCase):
 
 
 class AddedPromotersAndVenues(unittest.TestCase):
+    def test_squarespace_list_layout_has_only_items(self):
+        ms = lambda days: int((datetime.now(timezone.utc) + timedelta(days=days)).timestamp() * 1000)
+        items = [{"title": " R&amp;B REMIX ", "startDate": ms(3), "endDate": ms(3), "fullUrl": "/new-events/rb"},
+                 {"title": "Last month", "startDate": ms(-30), "endDate": ms(-30), "fullUrl": "/new-events/old"}]
+        with mock.patch.object(S, "_SESSION") as session:
+            session.get.return_value.json.return_value = {"items": items}
+            got = S.scrape_squarespace_events("https://www.mixx360.com/new-events", "ua")
+            self.assertEqual([(e["name"], e["url"]) for e in got], [("R&B REMIX", "https://www.mixx360.com/new-events/rb")])
+            session.get.return_value.json.return_value = {"upcoming": [], "past": items, "items": items}
+            self.assertEqual(S.scrape_squarespace_events("https://www.mixx360.com/new-events", "ua"), [])
+
     def test_mixx_360_and_balkan_nights_are_read(self):
         urls = {v["name"]: v["url"] for v in S._ALL_VENUES}
         self.assertEqual(urls["MIXX 360 Nightlife (own calendar)"], "https://www.mixx360.com/new-events")

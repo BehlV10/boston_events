@@ -50,6 +50,10 @@ class Venues(unittest.TestCase):
         self.assertEqual(list(venues), ["the-sinclair"])
         self.assertEqual(venues["the-sinclair"]["city"], "cambridge")
 
+    def test_a_town_is_named_once(self):
+        self.assertEqual(venue_pages._where_line({"neighborhood": "Somerville", "city": "somerville"}), "Somerville")
+        self.assertEqual(venue_pages._where_line({"neighborhood": "Harvard Square", "city": "cambridge"}), "Harvard Square, Cambridge")
+
     def test_pin_of_uses_the_venue_field_only(self):
         self.assertIsNone(venues_geo._pin_of({"venue": "", "name": "Live at The Sinclair"}))
         self.assertEqual(venues_geo._pin_of({"venue": "the sinclair"})[0], "The Sinclair")
