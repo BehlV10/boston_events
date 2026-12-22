@@ -848,6 +848,10 @@ def _same_show(a, b):
     return bool(wa and wb) and len(wa & wb) * 2 >= max(len(wa), len(wb))
 
 
+# $4 a ride (December 2026); the Greenway's other events are free, and its "FREE RIDES" days say so.
+_PAID_RIDE_RE = re.compile(r"\bgreenway carousel\b|\bferris wheel\b", re.I)
+
+
 def _free_label_is_wrong(e):
     """The listing is marked free, but its own words or another listing of it ask for money.
     The same rules as nyc_events' _free_kind: keep them in step."""
@@ -856,6 +860,8 @@ def _free_label_is_wrong(e):
     desc = e.get("description") or ""
     url = e.get("url") or ""
     text = f"{name} {desc}".replace("\uff04", "$")
+    if _PAID_RIDE_RE.search(name) and not _says_free_entry(name):
+        return True
     if _is_paid_meal(e) or _NOT_FREE_RE.search(price) or _NOT_FREE_RE.search(text):
         return True
     if _FREE_TIER_RE.search(price) or _FREE_TIER_RE.search(name) or (not price and _FREE_TIER_RE.search(desc)):

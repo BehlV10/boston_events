@@ -371,6 +371,16 @@ def fetch_soup(url, ua):
     return BeautifulSoup(resp.content, "html.parser")
 
 
+# Notices that a place is shut, listed as if they were events ("Museums Closed", "Closed Dec 24 & 25 & 26",
+# "We are closed \u2013 CHRISTMAS EVE", "Holiday: Christmas Day"), and an organizer's "Dummy event to copy".
+_CLOSURE_NOTICE_RE = re.compile(
+    r"^\s*[\[(]?closed\s*(?:[-\u2013\u2014:|]|(?:christmas|new year|thanksgiving|winter|for|dec|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov)\b)|"
+    r"[-\u2013\u2014:|]\s*closed\b|(?<!wide )\bclosed\s*(?:$|[,\u2013\u2014|]|\s-\s)|\bclosed (?:for\b|all day\b|at \d)|"
+    r"^\s*holiday:|\bdummy event\b",
+    re.IGNORECASE,
+)
+
+
 def is_placeholder_or_closed_event(title: str) -> bool:
     """Detect dummy calendar placeholders, cancellations, closures, and private events."""
     if not title:
@@ -403,6 +413,9 @@ def is_placeholder_or_closed_event(title: str) -> bool:
 
     # 3. Check calendar placeholder
     if re.search(r"\bcheck\s+(our\s+)?calendar\b", t, re.I):
+        return True
+
+    if _CLOSURE_NOTICE_RE.search(t):
         return True
 
     # 4. Standalone or holiday closures: "club closed", "closed for Thanksgiving", "closed for private event"
