@@ -230,6 +230,32 @@ class CollectAndEventsTests(unittest.TestCase):
         del pages["https://g.example/exhibitions/upcoming"]
         self.assertEqual([s["title"] for s in ex.scrape_venue(venue, TODAY, pages.__getitem__)], ["Now Show"])
 
+    def test_follow_reads_dates_from_each_show_page(self):
+        pages = {"https://f.example/exhibitions": '<a href="/exhibitions/one?utm_source=x">One</a><a href="/exhibitions/one">One</a><a href="/exhibitions/old">Old</a>',
+                 "https://f.example/exhibitions/one": "<main><h1>One Show</h1><p>December 1, 2026 - February 7, 2027</p></main>",
+                 "https://f.example/exhibitions/old": "<main><h1>Old Show</h1><p>March 1 - April 7, 2024</p></main>"}
+        venue = {"name": "F", "page": "https://f.example/exhibitions", "follow": True}
+        got = ex.scrape_venue(venue, TODAY, pages.__getitem__)
+        self.assertEqual([(s["title"], s["url"], s["end"]) for s in got], [("One Show", "https://f.example/exhibitions/one", "2027-02-07")])
+
+    def test_dates_split_by_tags_and_comments(self):
+        from bs4 import BeautifulSoup
+        html = ("<div><h2>Blue Rooms</h2><!-- POST BODY --><p>On view <strong>December 4th</strong> through "
+                "<strong>January 15th</strong></p></div>")
+        got = ex.extract_text(BeautifulSoup(html, "html.parser"), "https://t.example/", TODAY)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got], [("Blue Rooms", "2026-12-04", "2027-01-15")])
+
+    def test_squarespace_event_card(self):
+        from bs4 import BeautifulSoup
+        html = ('<article><a href="/exhibitions/blue-hour"><h2>Blue Hour</h2></a><time class="event-date" datetime="2026-12-04">Dec 4</time>'
+                ' to <time class="event-date" datetime="2027-01-30">Jan 30</time><a href="/exhibitions/blue-hour?format=ical">ICS</a></article>')
+        got = ex.extract(BeautifulSoup(html, "html.parser"), "https://s.example/exhibitions", None, TODAY)
+        self.assertEqual([(s["title"], s["start"], s["end"]) for s in got], [("Blue Hour", "2026-12-04", "2027-01-30")])
+
+    def test_through_inside_a_title(self):
+        self.assertEqual(ex._clean_title("Community Building Through Cookbooks"), "Community Building Through Cookbooks")
+        self.assertEqual(ex._clean_title("Jane Doe through January 5"), "Jane Doe")
+
     def test_page_renders(self):
         shows = ex.collect(self.snap, self.venues, TODAY)
         html = ex.body_html(shows, TODAY)

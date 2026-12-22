@@ -1098,22 +1098,24 @@
   {
    "name": "MIT Museum",
    "kind": "museum",
-   "page": "https://mitmuseum.mit.edu/exhibitions",
-   "manual": true,
+   "page": "https://mitmuseum.mit.edu/",
    "address": "314 Main St, Cambridge, MA 02142",
    "hood": "Kendall Square",
    "lat": 42.362419,
-   "lng": -71.086474
+   "lng": -71.086474,
+   "link": "^/exhibitions/[a-z0-9]",
+   "follow": true
   },
   {
    "name": "Boston Athenaeum",
    "kind": "museum",
-   "page": "https://bostonathenaeum.org/whats-on/exhibitions",
-   "manual": true,
+   "page": "https://bostonathenaeum.org/whats-on/exhibitions/",
    "address": "10½ Beacon St, Boston, MA 02108",
    "hood": "Beacon Hill",
    "lat": 42.358149,
-   "lng": -71.062063
+   "lng": -71.062063,
+   "link": "/exhibitions/[a-z0-9]",
+   "follow": true
   },
   {
    "name": "Emerson Contemporary, Media Art Gallery",
@@ -1200,48 +1202,6 @@
   }
  ],
  "shows": [
-  {
-   "venue": "MIT Museum",
-   "title": "Crochet Coral Reef",
-   "url": "https://mitmuseum.mit.edu/exhibitions/crochet-coral-reef",
-   "start": "2026-08-14",
-   "end": "2027-02-15"
-  },
-  {
-   "venue": "MIT Museum",
-   "title": "Sensing Oceans",
-   "url": "https://mitmuseum.mit.edu/exhibitions/sensing-oceans",
-   "start": "2026-09-30",
-   "end": "2027-02-21"
-  },
-  {
-   "venue": "MIT Museum",
-   "title": "Water Lines: Architecture at the Edge",
-   "url": "https://mitmuseum.mit.edu/exhibitions/water-lines-architecture-at-the-edge",
-   "start": "2026-12-17",
-   "end": "2027-06-27"
-  },
-  {
-   "venue": "Boston Athenaeum",
-   "title": "Playing on the Page",
-   "url": "https://bostonathenaeum.org/whats-on/exhibitions/playing-on-the-page/",
-   "start": "2026-11-17",
-   "end": "2027-05-14"
-  },
-  {
-   "venue": "Boston Athenaeum",
-   "title": "Edith Johnston: Strange Visitor",
-   "url": "https://bostonathenaeum.org/whats-on/exhibitions/edith-johnston-strange-visitor/",
-   "start": "2026-11-24",
-   "end": "2027-02-27"
-  },
-  {
-   "venue": "Boston Athenaeum",
-   "title": "Beyond Goodnight Moon: The World of Margaret Wise Brown",
-   "url": "https://bostonathenaeum.org/whats-on/exhibitions/beyond-goodnight-moon-the-world-of-margaret-wise-brown/",
-   "start": "2027-01-26",
-   "end": "2027-05-22"
-  },
   {
    "venue": "Emerson Contemporary, Media Art Gallery",
    "title": "Keiken: No Moon Is Mine",

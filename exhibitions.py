@@ -42,7 +42,7 @@ _MDY = rf"{_WEEKDAY}(?P<m1>{_MON})\s+(?P<d1>{_DAY})(?:,?\s+(?P<y1>{_YEAR}))?"
 _DMY = rf"{_WEEKDAY}(?P<d2>{_DAY})\s+(?P<m2>{_MON})(?:,?\s+(?P<y2>{_YEAR}))?"
 _NUM = r"(?P<nm>[01]?\d)[./](?P<nd>[0-3]?\d)[./](?P<ny>20\d\d|\d\d)\b"
 _ONE = rf"(?:{_MDY}|{_DMY}|{_NUM})"
-_SEP = r"\s*(?:–|—|-|to|through|thru|until)\s*"
+_SEP = r"\s*(?:–|—|-|~|to|through|thru|until)\s*"
 
 
 def _named(pattern, suffix):
@@ -294,7 +294,7 @@ def extract(soup, page, link_re=None, today=None, offsite=False):
 
 
 _TEXT_BAD_RE = re.compile(r"(?i)^(?:opening reception|reception|event details|details|dates?|here|more info|"
-                          r"click here|learn more|rsvp|free|exhibitions?|now showing|current|upcoming|on view now|"
+                          r"click here|click (?:on |the )?(?:image|photo|picture).*|learn more|rsvp|free|exhibitions?|now showing|current|upcoming|on view now|"
                           r"current exhibitions?|upcoming exhibitions?|launch pad gallery|main gallery|project space|"
                           r"gallery [a-z0-9]|front gallery|back gallery|hours.*|opening.*|artists? talks?.*|back|meet the artist.*|"
                           r"open .*day.*|.*\b(?:am|pm)\b.*|\(.*|curated by.*|"
@@ -308,11 +308,12 @@ def extract_text(soup, page, today=None, limit=6, title_after=False):
     titled by the rest of the line or the nearest heading above it (below it for a venue marked
     "title_after", which prints the dates first), linked to a nearby page of the same site or else the
     page itself. Used by venues marked "mode": "text"."""
+    from bs4 import Comment
     today = today or date.today()
     for bad in soup(["script", "style", "nav", "footer", "noscript", "header"]):
         bad.decompose()
     out, seen = [], set()
-    nodes = [n for n in soup.find_all(string=True) if n.strip()]
+    nodes = [n for n in soup.find_all(string=True) if n.strip() and not isinstance(n, Comment)]
     # Dates split by tags ("On view <strong>December 4th</strong> through <strong>January 15th</strong>") are read as one line
     has = lambda t: _RANGE_RE.search(t) or _SHORT_MDY_RE.search(t) or _SHORT_DMY_RE.search(t)
     flat = lambda t: re.sub(r"\s+", " ", t.replace("\xa0", " ")).strip()
@@ -366,6 +367,45 @@ def extract_text(soup, page, today=None, limit=6, title_after=False):
                     "image": None, "text": line[:400]})
         if len(out) >= limit:
             break
+    return out
+
+
+FOLLOW_MAX = 12
+
+
+def extract_follow(soup, page, link_re, today, fetch):
+    """For a venue whose list has links but no dates (marked "follow"): opens each show's own page, at most
+    FOLLOW_MAX, and takes its heading and the first run it prints."""
+    from bs4 import BeautifulSoup
+    for bad in soup(["script", "style", "nav", "footer", "noscript"]):
+        bad.decompose()
+    rx = re.compile(link_re or _DEFAULT_LINK, re.I)
+    links = []
+    for a in soup.find_all("a", href=True):
+        link = re.split(r"[?&]utm_|#", urljoin(page, a["href"].strip()))[0]
+        path = urlparse(link).path
+        if _host(link) == _host(page) and rx.search(path) and path.rstrip("/") != urlparse(page).path.rstrip("/") \
+                and link not in links:
+            links.append(link)
+    out = []
+    for link in links[:FOLLOW_MAX]:
+        try:
+            html = fetch(link)
+        except Exception:  # noqa: BLE001 - one show page never blocks the rest
+            continue
+        show = BeautifulSoup(html, "html.parser")
+        og = show.find("meta", attrs={"property": "og:title"})
+        for bad in show(["script", "style", "nav", "footer", "noscript"]):
+            bad.decompose()
+        head = show.find("h1")
+        title = _clean_title(head.get_text(" ", strip=True) if head else "")
+        if not title or _BAD_TITLE_RE.match(title):
+            title = _clean_title(re.split(r"\s+[|–—]\s+", (og.get("content") or "") if og else "")[0])
+        text = (show.find("main") or show.find("article") or show).get_text(" ", strip=True)[:3000]
+        start, end = parse_run(text, today)
+        if title and end and not _JUNK_TITLE_RE.search(title):
+            out.append({"title": title[:200], "url": link, "start": start.isoformat() if start else None,
+                        "end": end.isoformat(), "image": image_from_html(html, link) or None, "text": title})
     return out
 
 
@@ -535,7 +575,9 @@ def scrape_venue(venue, today, fetch=_fetch_html):
             if i == 0:
                 raise
             continue
-        if venue.get("mode") == "text":
+        if venue.get("follow"):
+            got = extract_follow(soup, page, venue.get("link"), today, fetch)
+        elif venue.get("mode") == "text":
             got = extract_text(soup, page, today, title_after=venue.get("title_after", False))
         else:
             got = extract(soup, page, venue.get("link"), today, offsite=venue.get("offsite", False))
