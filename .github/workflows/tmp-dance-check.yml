@@ -19,7 +19,7 @@ jobs:
           r = S._SESSION.get("https://19hz.info/eventlisting_Massachusetts.php", headers={"User-Agent": S.UA_CHROME}, timeout=20)
           print(r.status_code, len(r.text)); i = r.text.find("<td"); print(r.text[i-60:i+1200])
           rows = D.parse_19hz(r.text); print("19hz", len(rows))
-          for e in rows: print(e["date"][:16], e["name"][:50], "|", e["venue"], "|", e.get("price"), e.get("age"), e["url"][:60])
+          import json; print("JSONROWS " + json.dumps(rows))
           for v in S._ALL_VENUES:
               if any(k in v["name"] for k in ("MIXX", "Balkan", "Urban Elev", "Scorpion Bar B")):
                   try:
