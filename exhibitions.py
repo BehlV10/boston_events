@@ -302,12 +302,12 @@ _TEXT_BAD_RE = re.compile(r"(?i)^(?:opening reception|reception|event details|de
                           r".*\bis (?:pleased|proud|delighted|honou?red) to (?:present|announce).*)$")
 
 
-def extract_text(soup, page, today=None, limit=6, title_after=False):
+def extract_text(soup, page, today=None, limit=6, title_after=False, artist_line=False):
     """For a small gallery that prints its current show on the page with no link to a show page
     ("Todd Pavlisko | November 6 – December 19, 2026"): each short line holding a date range becomes a show,
     titled by the rest of the line or the nearest heading above it (below it for a venue marked
     "title_after", which prints the dates first), linked to a nearby page of the same site or else the
-    page itself. Used by venues marked "mode": "text"."""
+    page itself. Used by venues marked "mode": "text". "artist_line": the artist is on the line above the title."""
     from bs4 import Comment
     today = today or date.today()
     for bad in soup(["script", "style", "nav", "footer", "noscript", "header"]):
@@ -348,6 +348,10 @@ def extract_text(soup, page, today=None, limit=6, title_after=False):
             for other in near:  # the heading or line just above (or below) the dates
                 if ok(_clean_title(other)):
                     title = _clean_title(other)
+                    above = nodes.index(other) - 1
+                    artist = _clean_title(nodes[above]) if artist_line and above >= 0 else ""
+                    if ok(artist) and not re.search(r"(?i)exhibitions?$|^learn more|^read more|^skip to", artist):
+                        title = f"{artist}: {title}"
                     break
         if not title or _JUNK_TITLE_RE.search(title + " " + line) or title.lower() in seen:
             continue
@@ -364,10 +368,48 @@ def extract_text(soup, page, today=None, limit=6, title_after=False):
             el = el.parent
         seen.add(title.lower())
         out.append({"title": title, "url": link, "start": start.isoformat(), "end": end.isoformat(),
-                    "image": None, "text": line[:400]})
+                    "image": None, "text": line[:400],
+                    "near": " ".join(flat(n) for n in nodes[max(0, i - 2):last + 2])[:400]})
         if len(out) >= limit:
             break
     return out
+
+
+def extract_inertia(soup, page):
+    """For a site built with Inertia (Perrotin): the page carries its shows as data, with dates and city."""
+    el = soup.find(attrs={"data-page": True})
+    props = (json.loads(el["data-page"]).get("props") or {}) if el else {}
+    out = []
+    for x in [*(props.get("currentExhibitions") or ()), *(props.get("upcomingExhibitions") or ())]:
+        name, own = (re.sub(r"\b[^\W\d_]{3,}\b", lambda m: m[0].capitalize() if m[0].isupper() else m[0], re.sub(r"\s+", " ", x.get(k) or "").strip()) for k in ("title", "original_title"))
+        if not (name and x.get("end_date") and x.get("slug") and x.get("id")):
+            continue
+        out.append({"title": name if own in ("", name) else f"{name}: {own}",
+                    "url": urljoin(page, f"/en/exhibitions/{x['slug']}/{x['id']}"),
+                    "start": (x.get("start_date") or "")[:10] or None, "end": x["end_date"][:10],
+                    "image": x.get("cover_landscape") or x.get("image"),
+                    "text": f"{x.get('venue') or ''}, {x.get('city') or ''}, {x.get('country') or ''}"})
+    return out
+
+
+def extract_folder(raw, page):
+    """For a site built with folder.studio (Jeffrey Deitch), whose page is filled in from a data address
+    (the venue's "data"): each show has its opening and closing day and its street address."""
+    out = []
+    for path, x in json.loads(raw).items():
+        if not isinstance(x, dict) or x.get("template") != "exhibition" or not (x.get("title") and x.get("closingdate")):
+            continue
+        pics = [f["url"] for f in (x.get("files") or {}).values() if isinstance(f, dict) and f.get("type") == "image"]
+        out.append({"title": x["title"].strip(), "url": urljoin(page, path), "start": x.get("openingdate") or None,
+                    "end": x["closingdate"], "image": urljoin(page, pics[0]) if pics else None,
+                    "text": x.get("location") or ""})
+    return out
+
+
+def _day_first(html):
+    """5.11.2026 (5 November) as 11/5/2026, for a venue marked "day_first"."""
+    html = re.sub(r"\b(\d{1,2})\.(\d{1,2})(?=\s*[-–]\s*\d{1,2}\.\d{1,2}\.(20\d\d)\b)", r"\2/\1/\3", html)
+    return re.sub(r"\b(\d{1,2})\.(\d{1,2})\.(20\d\d)\b", r"\2/\1/\3", html)
 
 
 FOLLOW_MAX = 12
@@ -405,7 +447,8 @@ def extract_follow(soup, page, link_re, today, fetch):
         start, end = parse_run(text, today)
         if title and end and not _JUNK_TITLE_RE.search(title):
             out.append({"title": title[:200], "url": link, "start": start.isoformat() if start else None,
-                        "end": end.isoformat(), "image": image_from_html(html, link) or None, "text": title})
+                        "end": end.isoformat(), "image": image_from_html(html, link) or None, "text": title,
+                        "near": text[:300]})
     return out
 
 
@@ -528,6 +571,8 @@ def in_town(show, venue):
     text = show.get("text") or ""
     if venue.get("skip") and re.search(venue["skip"], text + " " + (show.get("title") or ""), re.I):
         return False
+    if venue.get("only"):  # a gallery in several cities: how its cards write the space here ("New York, 22nd Street")
+        return bool(re.search(venue["only"], text + " " + (show.get("url") or "")))
     if venue.get("only_nyc"):
         return bool(_NYC_RE.search(text))  # a gallery in several cities: the card must say New York
     if re.search(r",\s*(?:USA|US|UK|France|Canada)\b", text):
@@ -570,25 +615,39 @@ def scrape_venue(venue, today, fetch=_fetch_html):
     shows, found = [], []
     for i, page in enumerate([venue["page"], *venue.get("also", ())]):  # also: a separate "upcoming" page
         try:
-            soup = BeautifulSoup(fetch(page), "html.parser")
+            html = fetch(venue.get("data") or page)
+            soup = BeautifulSoup(_day_first(html) if venue.get("day_first") else html, "html.parser")
         except Exception:  # noqa: BLE001 - only the main page decides whether the venue could be read
             if i == 0:
                 raise
             continue
         if venue.get("follow"):
             got = extract_follow(soup, page, venue.get("link"), today, fetch)
+        elif venue.get("mode") == "folder":
+            got = extract_folder(html, page)
+        elif venue.get("mode") == "inertia":
+            got = extract_inertia(soup, page)
         elif venue.get("mode") == "text":
-            got = extract_text(soup, page, today, title_after=venue.get("title_after", False))
+            got = extract_text(soup, page, today, limit=30 if venue.get("only") else 6,
+                               title_after=venue.get("title_after", False), artist_line=venue.get("artist_line", False))
         else:
             got = extract(soup, page, venue.get("link"), today, offsite=venue.get("offsite", False))
-        found += [s for s in got if s["title"].lower() not in {x["title"].lower() for x in found}]
+        for s in got:
+            if s["title"].lower() not in {x["title"].lower() for x in found}:
+                found.append(s)
     for s in found:
+        near = s.pop("near", None)
+        if near and venue.get("only"):
+            s["text"] = near  # the city is on a line of its own beside the dates
         if _norm(s["title"]) == _norm(venue["name"]):
             continue  # text mode took the gallery's own name for a title
         if keep(s, today) and in_town(s, venue):
             s["title"] = _venue_suffix_off(s["title"], venue["name"])
             if venue.get("strip"):
                 s["title"] = re.sub(venue["strip"], "", s["title"]).strip(" :,–—-") or s["title"]
+            s["title"] = re.sub(r"\s+:\s+", ": ", s["title"])
+            if venue.get("recase") and (s["title"].isupper() or s["title"].islower()):
+                s["title"] = re.sub(r"[^\W\d_]+(?:['’][^\W\d_]+)?", lambda m: m[0].capitalize(), s["title"])
             s["address"] = card_address(s, venue)
             shows.append(s)
     return shows
@@ -1311,6 +1370,31 @@ def _street_label(stops):
     return f"{side.pop()} {lo}{sfx(lo)}–{hi}{sfx(hi)} St" if lo != hi else f"{side.pop()} {lo}{sfx(lo)} St"
 
 
+WALK_END_KM = 0.7
+
+
+def _trim_ends(stops, legs, min_stops):
+    """Drops a first or last stop that is a long walk from the rest of its group."""
+    stops = list(stops)
+    for end, near in ((0, 1), (-1, -2)):
+        while len(stops) > min_stops and len(stops) > 2 \
+                and _leg_m(stops[end]["ll"], stops[near]["ll"], legs)[0] > WALK_END_KM * 1000 \
+                and stops[end]["area"] in WALK_DENSE_AREAS:
+            stops.pop(end)
+    return stops
+
+
+def _main_streets(stops):
+    """The two streets most of a walk's stops are on: "Walker St & White St"."""
+    count = {}
+    for st in stops:
+        m = re.match(r"\d[\d-]*\s+([^,]+)", st["address"])
+        if m:
+            count[m.group(1).strip()] = count.get(m.group(1).strip(), 0) + 1
+    top = sorted(count, key=lambda k: -count[k])[:2]
+    return " & ".join(top)
+
+
 def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS, legs=None):
     """Self-guided gallery walks: galleries showing something now, grouped by walking distance (within a borough or
     town), each group in a short walking order and split at its longest gaps into walks of at most max_stops.
@@ -1335,6 +1419,7 @@ def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS, legs
         for group in _clusters(venues, WALK_LINK_KM if area in WALK_DENSE_AREAS else WALK_LINK_SPARSE_KM):
             pieces = _split(_route(group), max_stops, min_stops)
             for stops in pieces:
+                stops = _trim_ends(stops, legs, min_stops)
                 measured = [_leg_m(a["ll"], b["ll"], legs) for a, b in zip(stops, stops[1:])]
                 km = sum(m for m, _ in measured) / 1000
                 if km > WALK_MAX_KM:
@@ -1355,6 +1440,10 @@ def walks(shows, today, max_stops=WALK_MAX_STOPS, min_stops=WALK_MIN_STOPS, legs
             for i, w in enumerate(same):
                 part = ("north", "south")[i] if len(same) == 2 else f"part {i + 1}"
                 w["label"] = f"{label} · {part}" if label else part
+            by_street = [_main_streets(w["stops"]) for w in same]
+            if len(same) > 2 and all(by_street) and len(set(by_street)) == len(same):
+                for w, streets in zip(same, by_street):
+                    w["label"] = streets
     out.sort(key=lambda w: (area_key(w["area"]), -w["shows"], w["hood"], w["label"]))
     return out
 
