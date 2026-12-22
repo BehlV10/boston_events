@@ -60,7 +60,7 @@ class SavedPagePrices(unittest.TestCase):
 
     @saved_pages(clock="saved")
     def test_life_drawing_uses_its_own_page_then_the_homepage(self):
-        url = "https://www.lifedrawingboston.com/calendar?format=json"
+        url = "https://www.lifedrawingboston.com/calendar"
         evs = scrapers.scrape_life_drawing_boston(url, UA_CHROME)
         prices = {(e["name"], e["price"]) for e in evs}
         self.assertIn(("Tuesday Night", "$15"), prices)

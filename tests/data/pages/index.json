@@ -21,15 +21,15 @@
    "type": "application/json",
    "file": "boston_figure_art_center.json"
   },
-  "GET https://www.upstairsatbow.com/public-events?format=json": {
+  "GET https://www.upstairsatbow.com/public-events": {
    "status": 200,
-   "type": "application/json",
-   "file": "upstairs_at_bow.json"
+   "type": "text/html; charset=utf-8",
+   "file": "upstairs_at_bow.html"
   },
-  "GET https://www.lifedrawingboston.com/calendar?format=json": {
+  "GET https://www.lifedrawingboston.com/calendar": {
    "status": 200,
-   "type": "application/json",
-   "file": "life_drawing_boston.json"
+   "type": "text/html; charset=utf-8",
+   "file": "life_drawing_boston.html"
   },
   "GET https://tickettailor.com/events/bowmarket": {
    "status": 200,
@@ -234,10 +234,10 @@
    "type": "text/html; charset=utf-8",
    "file": "life_drawing_boston_home.html"
   },
-  "GET https://www.wearelous.com/lous-live?format=json": {
+  "GET https://www.wearelous.com/lous-live": {
    "status": 200,
-   "type": "application/json",
-   "file": "lous.json"
+   "type": "text/html; charset=utf-8",
+   "file": "lous.html"
   },
   "GET https://www.centralsquaretheater.org/shows/": {
    "status": 200,
@@ -298,6 +298,26 @@
    "status": 200,
    "type": "text/html; charset=utf-8",
    "file": "westie617.html"
+  },
+  "GET https://www.wearelous.com/lous-live/midnightinstereo-nyedanceparty": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lous_midnightinstereo_nyedanceparty.html"
+  },
+  "GET https://www.wearelous.com/lous-live/blue-light-bandits-january": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lous_blue_light_bandits_january.html"
+  },
+  "GET https://www.wearelous.com/lous-live/gaga-brunch-january2027": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lous_gaga_brunch_january2027.html"
+  },
+  "GET https://www.wearelous.com/lous-live/latin-night-january": {
+   "status": 200,
+   "type": "text/html; charset=utf-8",
+   "file": "lous_latin_night_january.html"
   }
  }
 }

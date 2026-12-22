@@ -39,15 +39,14 @@ class IdleHandsTest(unittest.TestCase):
         self.assertIn("Malden", geo["address"])
 
     def test_scrape_idle_hands(self):
-        fake_events = [
-            {"title": "Merry Makers Market", "startDate": 1794670200973, "endDate": 1794686400973,
-             "fullUrl": "/events/merry-makers-market", "body": "<p>Local artisan holiday market</p>"},
-            {"title": "RUN CLUB", "startDate": 1794958200363, "endDate": 1794961800363,
-             "fullUrl": "/events/run-club", "body": "<p>Free weekly fun run!</p>"},
-        ]
+        page = "".join(f'''<article class="eventlist-event eventlist-event--upcoming">
+            <a class="eventlist-title-link" href="/events/{slug}">{title}</a><time class="event-date" datetime="{day}"></time>
+            <time class="event-time-localized-start">{start}</time><time class="event-time-localized-end">{end}</time>
+            <div class="eventlist-excerpt">{text}</div></article>''' for title, slug, day, start, end, text in [
+                ("Merry Makers Market", "merry-makers-market", "2026-11-14", "11:30 AM", "4:00 PM", "Local artisan holiday market"),
+                ("RUN CLUB", "run-club", "2026-11-17", "6:30 PM", "7:30 PM", "Free weekly fun run!")])
         with mock.patch.object(S, "_SESSION") as session:
-            mock_resp = mock.Mock(status_code=200)
-            mock_resp.json.return_value = {"upcoming": fake_events}
+            mock_resp = mock.Mock(status_code=200, content=page)
             session.get.return_value = mock_resp
 
             events = S.scrape_idle_hands("https://www.idlehandscraftales.com/events", "ua")
