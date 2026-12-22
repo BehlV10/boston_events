@@ -9,6 +9,7 @@ Search uses a word index (search_index.txt, see build_search_index): a sorted wo
 word, the numbers of the events that contain it. Sorted words make prefix lookups a binary search, which
 is what a trie would give, in far less memory. The index holds words and numbers only, no titles or
 links; the page opens just the day files (days/<date>.html) that have matches."""
+import event_panel
 import re
 import unicodedata
 from datetime import timedelta
@@ -360,7 +361,7 @@ HOME_CSS = r"""
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
   }
-"""
+""" + event_panel.SWIPE_CSS
 
 
 
@@ -413,7 +414,7 @@ def top_bar_css():
 """
 
 
-HOME_JS = r"""
+HOME_JS = event_panel.SWIPE_JS + r"""
     // ---- ux_home.py ----
     const uxEl = id => document.getElementById(id);
     const uxCalm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1318,6 +1319,7 @@ HOME_JS = r"""
       btn.textContent = 'Link copied';
       setTimeout(() => { btn.textContent = 'Share'; }, 1800);
     }
+    evSwipeClose(uxPanel);
     uxPanel.addEventListener('click', e => {
       if (e.target === uxPanel || e.target.closest('.ev-x')) { uxPanel.close(); return; }
       const b = e.target.closest('button');

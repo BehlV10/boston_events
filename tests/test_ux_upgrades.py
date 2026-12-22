@@ -169,6 +169,13 @@ class ReviewFixesTest(unittest.TestCase):
         self.assertIn('.ev-map .leaflet-tile-pane { filter:', css)   # only the streets are darkened
         self.assertNotRegex(css, r'\.ev-map \{ filter:')
 
+    def test_swiping_the_sheet_down_closes_it(self):
+        for js, css in ((__import__("ux_home").HOME_JS, __import__("ux_home").HOME_CSS), (__import__("event_panel").script(), __import__("event_panel").CSS)):
+            self.assertEqual(js.count("function evSwipeClose("), 1)
+            self.assertRegex(js, r"evSwipeClose\((?:box|uxPanel)\);")
+            self.assertIn("box.scrollTop <= 0", js)   # further down the sheet, the finger scrolls
+            self.assertIn(".ev-top::before", css)
+
     def test_no_button_for_zero_started_events_and_city_time(self):
         import hub_theme
         import ux_home
