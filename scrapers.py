@@ -6336,13 +6336,9 @@ def scrape_city_winery(url, ua):
 
 
 def scrape_balance_patch(url, ua):
-    """Squarespace events collection JSON (?format=json-pretty). Currently empty — keeps hook in place."""
-    r = _SESSION.get(url, params={"format": "json-pretty"}, timeout=15,
-                     headers={"User-Agent": ua, "Accept": "application/json"})
-    r.raise_for_status()
-    data = r.json() or {}
+    """Squarespace events page. Currently empty — keeps hook in place."""
     events = []
-    for item in data.get("items", []) or []:
+    for item in squarespace_items(url, ua):
         start_ms = item.get("startDate")
         if not start_ms:
             continue
@@ -8681,106 +8677,68 @@ def _lous_admission(text):
     return lo if lo == hi else f"{lo}–{hi}"
 
 
+LOUS_DAYS = 90  # its page shows no descriptions, and the prices are in them
+
+
 def scrape_lous(url, ua):
     """Lou's in Harvard Square — live music calendar and weekend brunches."""
-    json_url = f"{url.split('?')[0]}?format=json"
-    try:
-        resp = _SESSION.get(json_url, headers={"User-Agent": ua}, timeout=12)
-        resp.raise_for_status()
-        data = resp.json()
-        items = data.get("upcoming") or data.get("items") or []
-        events = []
-        weekdays_pattern = r"^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s*[\u2013\u2014\-:]\s*"
-        for item in items:
-            raw_title = item.get("title") or ""
-            import html as py_html
-            raw_title = py_html.unescape(raw_title).replace("\xa0", " ").strip()
-            clean_title = re.sub(weekdays_pattern, "", raw_title, flags=re.I).strip()
-            if not clean_title:
-                clean_title = raw_title
-
-            start_ts = item.get("startDate")
-            if not start_ts:
-                continue
-            dt = datetime.fromtimestamp(start_ts / 1000, timezone.utc)
-
-            full_url = item.get("fullUrl") or ""
-            event_url = f"https://www.wearelous.com{full_url}" if full_url else url
-
-            # Extract body/excerpt description
-            body_html = item.get("body") or item.get("excerpt") or ""
-            desc = admission = None
-            if body_html:
-                b_soup = BeautifulSoup(body_html, "html.parser")
-                for tag in b_soup(["script", "style"]):
-                    tag.decompose()
-                desc_text = b_soup.get_text(" ", strip=True)
-                desc_text = re.sub(r"^(LEARN MORE\s*\|\s*TICKETS\s*)+", "", desc_text, flags=re.I).strip()
-                admission = _lous_admission(desc_text)
-                if desc_text:
-                    desc = desc_text[:250]
-
-            if "latin dance night" in clean_title.lower() and "salsa" in (full_url + " " + (desc or "")).lower():
-                clean_title = "Latin Dance Night: Salsa, Bachata & Merengue"
-
-            price = None
-            if desc:
-                p_m = re.search(r"(\$\d+(?:\s*[\u2013\-]\s*\$?\d+)?)", desc)
-                if p_m:
-                    price = p_m.group(1)
-            price = price or admission
-
-            cat = "music"
-            t_lower = (clean_title + " " + raw_title).lower()
-            if "brunch" in t_lower:
-                cat = "food"
-            elif "dance" in t_lower or "salsa" in t_lower:
-                cat = "dance"
-            elif "dj" in t_lower or "late night" in t_lower:
-                cat = "clubbing"
-
-            events.append({
-                "name": clean_title,
-                "date": dt.isoformat(),
-                "url": event_url,
-                "venue": "Lou's (Harvard Square)",
-                "price": price,
-                "description": desc,
-                "category": cat,
-            })
-        if events:
-            return events
-    except Exception:
-        pass
-
-    # Fallback to HTML time tags if format=json is unavailable
-    resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=12)
-    resp.raise_for_status()
-    soup = BeautifulSoup(resp.text, "html.parser")
     events = []
-    for card in soup.select(".eventlist-column-info, .eventlist-event"):
-        title_el = card.select_one(".eventlist-title, h1, h2")
-        time_el = card.select_one("time.event-date, time")
-        if not title_el or not time_el:
+    weekdays_pattern = r"^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\s*[\u2013\u2014\-:]\s*"
+    for item in squarespace_items(url, ua, days=LOUS_DAYS):
+        raw_title = item.get("title") or ""
+        raw_title = html.unescape(raw_title).replace("\xa0", " ").strip()
+        clean_title = re.sub(weekdays_pattern, "", raw_title, flags=re.I).strip()
+        if not clean_title:
+            clean_title = raw_title
+
+        start_ts = item.get("startDate")
+        if not start_ts:
             continue
-        raw_title = title_el.get_text(" ", strip=True)
-        date_str = time_el.get("datetime")
-        if not date_str:
-            continue
-        try:
-            d = datetime.strptime(date_str[:10], "%Y-%m-%d").date()
-            dt = datetime(d.year, d.month, d.day, 20, 0, tzinfo=EASTERN)
-        except Exception:
-            continue
-        a = title_el.find("a")
-        event_url = urljoin(url, a["href"]) if (a and a.get("href")) else url
+        dt = datetime.fromtimestamp(start_ts / 1000, timezone.utc)
+
+        full_url = item.get("fullUrl") or ""
+        event_url = f"https://www.wearelous.com{full_url}" if full_url else url
+
+        # Extract body/excerpt description
+        body_html = item.get("body") or item.get("excerpt") or ""
+        desc = admission = None
+        if body_html:
+            b_soup = BeautifulSoup(body_html, "html.parser")
+            for tag in b_soup(["script", "style"]):
+                tag.decompose()
+            desc_text = b_soup.get_text(" ", strip=True)
+            desc_text = re.sub(r"^(LEARN MORE\s*\|\s*TICKETS\s*)+", "", desc_text, flags=re.I).strip()
+            admission = _lous_admission(desc_text)
+            if desc_text:
+                desc = desc_text[:250]
+
+        if "latin dance night" in clean_title.lower() and "salsa" in (full_url + " " + (desc or "")).lower():
+            clean_title = "Latin Dance Night: Salsa, Bachata & Merengue"
+
+        price = None
+        if desc:
+            p_m = re.search(r"(\$\d+(?:\s*[\u2013\-]\s*\$?\d+)?)", desc)
+            if p_m:
+                price = p_m.group(1)
+        price = price or admission
+
+        cat = "music"
+        t_lower = (clean_title + " " + raw_title).lower()
+        if "brunch" in t_lower:
+            cat = "food"
+        elif "dance" in t_lower or "salsa" in t_lower:
+            cat = "dance"
+        elif "dj" in t_lower or "late night" in t_lower:
+            cat = "clubbing"
+
         events.append({
-            "name": raw_title,
-            "date": dt.astimezone(timezone.utc).isoformat(),
+            "name": clean_title,
+            "date": dt.isoformat(),
             "url": event_url,
             "venue": "Lou's (Harvard Square)",
-            "price": None,
-            "category": "music",
+            "price": price,
+            "description": desc,
+            "category": cat,
         })
     return events
 
@@ -9056,20 +9014,24 @@ def scrape_seatgeek(_url, _ua):
     return events
 
 
+def squarespace_items(url, ua, days=0):
+    """The events on a Squarespace site's public events page (squarespace_pages.py), with their links as the site
+    writes them ("/events/x"). Squarespace's robots.txt closes the ?format=json copy of the same calendar. days: how
+    far ahead to read the text of events whose description the page leaves out, for a reader that uses it."""
+    import squarespace_pages
+
+    def get(u):
+        resp = _SESSION.get(u, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
+        resp.raise_for_status()
+        return resp.content  # bytes: the parser reads the page's own charset
+    items = squarespace_pages.fetch_items(url.split("?")[0], get, EASTERN, CACHE_DIR, days)
+    return [{**item, "fullUrl": urlparse(item["fullUrl"]).path} for item in items]
+
+
 def scrape_squarespace_events(url, ua):
-    """Squarespace events collections expose ?format=json with an `upcoming` array.
-    startDate is a ms-since-epoch integer."""
-    sep = "&" if "?" in url else "?"
-    resp = _SESSION.get(url + sep + "format=json", headers={"User-Agent": ua, "Accept": "application/json"}, timeout=15)
-    resp.raise_for_status()
-    data = resp.json()
-    root = url.split("?")[0].rsplit("/", 1)[0]
+    """A Squarespace events page. startDate is a ms-since-epoch integer."""
     events = []
-    upcoming = data.get("upcoming") or []
-    if "upcoming" not in data and "past" not in data:  # a list layout (MIXX 360) has only `items`, old nights included
-        floor = (datetime.now(timezone.utc) - timedelta(hours=12)).timestamp() * 1000
-        upcoming = [ev for ev in data.get("items") or [] if isinstance(ev.get("startDate"), (int, float)) and ev["startDate"] > floor]
-    for ev in upcoming:
+    for ev in squarespace_items(url, ua):
         ts = ev.get("startDate")
         iso = None
         if isinstance(ts, (int, float)):
@@ -11785,45 +11747,41 @@ def scrape_bow_market(url, ua):
     seen = set()
 
     # 1. Primary: Upstairs at Bow official Squarespace public events
-    upstairs_url = "https://www.upstairsatbow.com/public-events?format=json"
+    upstairs_url = "https://www.upstairsatbow.com/public-events"
     try:
-        resp = _SESSION.get(upstairs_url, headers={"User-Agent": ua or UA_CHROME}, timeout=10)
-        if resp.status_code == 200:
-            d = resp.json()
-            items = d.get("upcoming", []) or d.get("items", []) or []
-            for item in items:
-                title = item.get("title")
-                start_ms = item.get("startDate")
-                if not title or not start_ms:
-                    continue
-                dt = datetime.fromtimestamp(start_ms / 1000.0, tz=timezone.utc).astimezone(EASTERN)
-                if dt < now:
-                    continue
-                cat = "community"
-                low = title.lower()
-                if "tango" in low or "dance" in low or "milonga" in low:
-                    cat = "dance"
-                elif "comedy" in low or "improv" in low:
-                    cat = "comedy"
-                elif "art" in low or "auction" in low:
-                    cat = "art"
-                elif "music" in low or "concert" in low:
-                    cat = "music"
+        for item in squarespace_items(upstairs_url, ua):
+            title = item.get("title")
+            start_ms = item.get("startDate")
+            if not title or not start_ms:
+                continue
+            dt = datetime.fromtimestamp(start_ms / 1000.0, tz=timezone.utc).astimezone(EASTERN)
+            if dt < now:
+                continue
+            cat = "community"
+            low = title.lower()
+            if "tango" in low or "dance" in low or "milonga" in low:
+                cat = "dance"
+            elif "comedy" in low or "improv" in low:
+                cat = "comedy"
+            elif "art" in low or "auction" in low:
+                cat = "art"
+            elif "music" in low or "concert" in low:
+                cat = "music"
 
-                ev_url = "https://www.upstairsatbow.com" + (item.get("fullUrl") or "/public-events")
-                key = (dt.date().isoformat(), title.strip().lower())
-                if key in seen:
-                    continue
-                seen.add(key)
-                events.append({
-                    "name": title.strip(),
-                    "date": dt.isoformat(),
-                    "url": ev_url,
-                    "venue": "Upstairs at Bow",
-                    "price": None,
-                    "category": cat,
-                    "description": f"{title} at Upstairs at Bow (Bow Market, Union Square Somerville).",
-                })
+            ev_url = "https://www.upstairsatbow.com" + (item.get("fullUrl") or "/public-events")
+            key = (dt.date().isoformat(), title.strip().lower())
+            if key in seen:
+                continue
+            seen.add(key)
+            events.append({
+                "name": title.strip(),
+                "date": dt.isoformat(),
+                "url": ev_url,
+                "venue": "Upstairs at Bow",
+                "price": None,
+                "category": cat,
+                "description": f"{title} at Upstairs at Bow (Bow Market, Union Square Somerville).",
+            })
     except Exception as exc:
         print(f"Error fetching Upstairs at Bow: {exc}")
 
@@ -12440,12 +12398,8 @@ def scrape_pandemonium(url, ua, days=45):
 
 def scrape_remnant(url, ua):
     """Remnant Brewing — splits events between Bow Market (Somerville) and Remnant Satellite (Cambridge)."""
-    sep = "&" if "?" in url else "?"
-    resp = _SESSION.get(url + sep + "format=json", headers={"User-Agent": ua, "Accept": "application/json"}, timeout=15)
-    resp.raise_for_status()
-    data = resp.json()
     events = []
-    for ev in data.get("upcoming", []) or []:
+    for ev in squarespace_items(url, ua):
         ts = ev.get("startDate")
         iso = None
         if isinstance(ts, (int, float)):
@@ -13898,11 +13852,8 @@ def scrape_berklee(url, ua):
 
 def scrape_the_bebop(url, ua):
     """The Bebop — live music bar next to Berklee on Boylston St (jazz, blues, folk, funk)."""
-    target_url = "https://www.thebebopboston.com/new-events?format=json"
     try:
-        resp = _SESSION.get(target_url, headers={"User-Agent": ua or UA_CHROME}, timeout=10)
-        resp.raise_for_status()
-        data = resp.json()
+        items = squarespace_items("https://www.thebebopboston.com/new-events", ua, days=90)
     except Exception:
         return []
 
@@ -13910,7 +13861,7 @@ def scrape_the_bebop(url, ua):
     now = datetime.now(timezone.utc)
     cutoff = now + timedelta(days=90)
     seen = set()
-    for item in data.get("items", []):
+    for item in items:
         title = re.sub(r"\s+", " ", (item.get("title") or "").strip())
         if not title:
             continue
@@ -13926,7 +13877,7 @@ def scrape_the_bebop(url, ua):
         if key in seen:
             continue
         seen.add(key)
-        desc = re.sub(r"<[^>]+>", " ", item.get("excerpt") or item.get("body") or "").strip()
+        desc = html.unescape(re.sub(r"<[^>]+>", " ", item.get("excerpt") or item.get("body") or "")).strip()
         events.append({
             "name": title,
             "date": dt.isoformat(),
@@ -14237,11 +14188,8 @@ def scrape_trumba(url, ua):
 
 def scrape_squarespace(url, ua):
     """Generic Squarespace calendar scraper (e.g. The Bebop, Remnant Satellite, Portico Brewing)."""
-    target_url = url if "format=json" in url else (f"{url}?format=json" if "?" not in url else f"{url}&format=json")
     try:
-        resp = _SESSION.get(target_url, headers={"User-Agent": ua or UA_CHROME}, timeout=10)
-        resp.raise_for_status()
-        data = resp.json()
+        items = squarespace_items(url, ua)
     except Exception:
         return []
 
@@ -14252,7 +14200,6 @@ def scrape_squarespace(url, ua):
     now = datetime.now(timezone.utc)
     cutoff = now + timedelta(days=90)
     seen = set()
-    items = data.get("upcoming", []) or data.get("items", [])
     for item in items:
         title = re.sub(r"\s+", " ", (item.get("title") or "").strip())
         if not title or is_placeholder_or_closed_event(title):
@@ -15899,12 +15846,8 @@ def scrape_life_drawing_boston(url, ua):
     """Life Drawing Boston at The Loov (Somerville) — figure drawing & portrait club."""
     events = []
     now = datetime.now(timezone.utc)
-    target_url = url if "format=json" in url else url.rstrip("/") + "/?format=json"
     try:
-        resp = _SESSION.get(target_url, headers={"User-Agent": ua or UA_CHROME}, timeout=15)
-        if resp.status_code != 200:
-            return events
-        data = resp.json()
+        items = squarespace_items(url, ua, days=90)
     except Exception:
         return events
 
@@ -15920,7 +15863,6 @@ def scrape_life_drawing_boston(url, ua):
     except Exception as exc:
         print(f"Life Drawing Boston prices: {exc}")
 
-    items = data.get("upcoming", []) or data.get("items", [])
     seen = set()
     for item in items:
         title = (item.get("title") or "").strip()
@@ -17556,7 +17498,7 @@ _ALL_VENUES = [
     {"name": "Village Social Club", "url": "https://calendar.google.com/calendar/ical/va8lree72bp7a14v0ftkfic0os%40group.calendar.google.com/public/basic.ics", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music"},
     {"name": "Boston Shows (venues we can't read)", "url": "https://bostonshows.org/", "ua": UA_CHROME, "scraper": scrape_boston_shows_gaps, "default_category": "music"},
     {"name": "Luthier Collective", "url": "https://www.evabroadwaystrings.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_events, "default_category": "music"},
-    {"name": "Life Drawing Boston", "url": "https://www.lifedrawingboston.com/calendar?format=json", "ua": UA_CHROME, "scraper": scrape_life_drawing_boston, "default_category": "art"},
+    {"name": "Life Drawing Boston", "url": "https://www.lifedrawingboston.com/calendar", "ua": UA_CHROME, "scraper": scrape_life_drawing_boston, "default_category": "art"},
     {"name": "Boston Figure Art Center", "url": "https://www.bostonfac.com/figuresessions", "ua": UA_CHROME, "scraper": scrape_bostonfac, "default_category": "art"},
     {"name": "The Platform Kendall", "url": "https://www.theplatformkendall.org/event-listing/", "ua": UA_CHROME, "scraper": scrape_the_platform_kendall, "default_category": "stage"},
     {"name": "Partiful Boston", "url": "https://partiful.com/explore/l/bos/events", "ua": UA_CHROME, "scraper": scrape_partiful, "default_category": "community"},

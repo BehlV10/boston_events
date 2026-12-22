@@ -144,15 +144,16 @@ class Scorpion(unittest.TestCase):
 
 
 class AddedPromotersAndVenues(unittest.TestCase):
-    def test_squarespace_list_layout_has_only_items(self):
-        ms = lambda days: int((datetime.now(timezone.utc) + timedelta(days=days)).timestamp() * 1000)
-        items = [{"title": " R&amp;B REMIX ", "startDate": ms(3), "endDate": ms(3), "fullUrl": "/new-events/rb"},
-                 {"title": "Last month", "startDate": ms(-30), "endDate": ms(-30), "fullUrl": "/new-events/old"}]
+    def test_squarespace_month_layout_lists_old_nights_too(self):
+        line = lambda days: (datetime.now(timezone.utc) + timedelta(days=days)).strftime("%A, %B %d, %Y, 9:00 PM – 9:00 PM")
+        nights = "".join(f'<li><h1><a href="/new-events/{slug}">{title}</a></h1><div></div><div>{line(days)}</div></li>'
+                         for title, slug, days in ((" R&amp;B REMIX ", "rb", 3), ("Last month", "old", -30)))
         with mock.patch.object(S, "_SESSION") as session:
-            session.get.return_value.json.return_value = {"items": items}
+            session.get.return_value.content = f"<noscript><ul>{nights}</ul></noscript>"
             got = S.scrape_squarespace_events("https://www.mixx360.com/new-events", "ua")
             self.assertEqual([(e["name"], e["url"]) for e in got], [("R&B REMIX", "https://www.mixx360.com/new-events/rb")])
-            session.get.return_value.json.return_value = {"upcoming": [], "past": items, "items": items}
+            session.get.return_value.content = '''<article class="eventlist-event eventlist-event--past">
+                <a class="eventlist-title-link" href="/new-events/old">Last month</a></article>'''
             self.assertEqual(S.scrape_squarespace_events("https://www.mixx360.com/new-events", "ua"), [])
 
     def test_mixx_360_and_balkan_nights_are_read(self):
