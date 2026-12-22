@@ -1,4 +1,4 @@
-"""The trial list layouts (clean_layout.py): off by default, and their rows keep everything the card had."""
+"""The home page list (clean_layout.py): on by default, and its rows keep everything the card had."""
 import os
 import sys
 import tempfile
@@ -28,10 +28,16 @@ class CleanLayout(unittest.TestCase):
                     page += f.read()
         return page
 
-    def test_off_unless_asked(self):
+    def test_the_home_page_uses_it(self):
         page = self.page("")
-        self.assertNotIn("data-layout", page)
-        self.assertNotIn("cl-bar", page)
+        self.assertIn('data-layout="ledger"', page)
+        self.assertNotIn("cl-bar", self.page("off"))   # the page from before, at /redesign/today/
+
+    def test_near_me_and_drop_pin_are_on_the_page(self):
+        """They are among the most used buttons, so they never sit inside a menu."""
+        bar = clean_layout.bar_html()
+        self.assertLess(bar.index('class="cl-near"'), bar.index('id="cl-menus"'))
+        self.assertEqual(bar.count('class="cl-near"'), 1)
 
     def test_row_is_short_and_the_rest_is_kept(self):
         page = self.page("ledger")

@@ -1,13 +1,13 @@
-"""/redesign/: the home page in two trial layouts (clean_layout.py), so visitors can compare them with today's page.
+"""/redesign/: the home page (clean_layout.py) beside a by-hour version and the page from before, so visitors can compare.
 
-    /redesign/        A, one line per event
-    /redesign/?v=b    B, grouped by hour
-    /redesign/today/  today's page with the same switch on top, so nobody loses the comparison
+    /redesign/        A, one line per event: the home page since December 2026
+    /redesign/?v=b    B, the same page grouped by hour
+    /redesign/today/  the home page from before, with its own later days
 
-A and B are the same file: the rows are identical and data-layout, set from the address before anything draws,
-decides the rest. Today's page is a copy of the finished home page and loads the home page's own later days. Same
-events, search, filters, map and saved stars as the home page. Kept out of search engines, the sitemap and the menus.
-Ported from nyc_events (#519, #529). To take the page down, delete its step in server.export_html and this file.
+A and B are a copy of the finished home page and load its later days: the rows are identical and data-layout, set from
+the address before anything draws, decides the rest. Same events, search, filters, map and saved stars throughout. Kept
+out of search engines, the sitemap and the menus. To take the page down, delete its step in server.export_html, this
+file, and the CLEAN_LAYOUT=off cards in template.py.
 """
 import json
 import os
@@ -35,7 +35,7 @@ PICK_LAYOUT = """<script>
 
 SWITCH = """
   <div class="rd-bar" id="rd-bar"><b>Which layout do you like?</b>
-    <nav aria-label="Layouts to compare"><a href="/redesign/" data-v="a">A<span>: one line each</span></a><a href="/redesign/?v=b" data-v="b">B<span>: by hour</span></a><a href="/redesign/today/" data-v="now">Today's page</a></nav>
+    <nav aria-label="Layouts to compare"><a href="/redesign/" data-v="a">A<span>: one line each</span></a><a href="/redesign/?v=b" data-v="b">B<span>: by hour</span></a><a href="/redesign/today/" data-v="now">Old page</a></nav>
   </div>
 """
 
@@ -91,26 +91,26 @@ def _on_trial(html, path, here, extra_head=""):
     return _swap(html, start, SWITCH_JS.replace("__HERE__", here) + start)
 
 
-def today_page(home):
-    """Today's page from the finished home page. Its later days and search index are the home page's own files."""
+def layouts_page(home):
+    """A and B from the finished home page. Their later days and search index are the home page's own files."""
     home = _swap(home, "fetch(`days/", "fetch(`/days/")
     home = _swap(home, "fetch('deferred_days.html')", "fetch('/deferred_days.html')")
     home = _swap(home, "const uxIndexUrl = \"", "const uxIndexUrl = \"/")
-    return _on_trial(home, f"{FOLDER}/{TODAY}/", "'now'")
+    return _on_trial(home, f"{FOLDER}/", "(clHours ? 'b' : 'a')", PICK_LAYOUT)
 
 
 def build(data, out):
-    """Writes the page, its later days and its search index into `out`; returns the page."""
+    """Writes the page from before, its later days and its search index into `out`; returns the page."""
     import template
     from affiliate import rewrite_html
     venues, weather, lucky = (data.get("venues"), data.get("weather"), data.get("luckyseat")) if isinstance(data, dict) else (data, None, None)
     was = os.environ.get("CLEAN_LAYOUT")
-    os.environ["CLEAN_LAYOUT"] = "ledger"
+    os.environ["CLEAN_LAYOUT"] = "off"
     try:
         html = rewrite_html(template.render_page(venues or [], weather=weather, luckyseat_shows=lucky or [], out_dir=out))
     finally:
         os.environ.pop("CLEAN_LAYOUT") if was is None else os.environ.update(CLEAN_LAYOUT=was)
-    html = _on_trial(html, f"{FOLDER}/", "(clHours ? 'b' : 'a')", PICK_LAYOUT)
+    html = _on_trial(html, f"{FOLDER}/{TODAY}/", "'now'")
     days = os.path.join(out, "days")
     for path in [os.path.join(out, "deferred_days.html"), *(os.path.join(days, n) for n in (os.listdir(days) if os.path.isdir(days) else []))]:
         with open(path, encoding="utf-8") as f:
@@ -126,8 +126,8 @@ def write(base_dir, source_json="events.json"):
     """Builds from the crawl file itself, since rendering the home page works on its own copy of the events."""
     with open(source_json, encoding="utf-8") as f:
         data = json.load(f)
-    out = os.path.join(base_dir, FOLDER)
-    shutil.rmtree(out, ignore_errors=True)
+    shutil.rmtree(os.path.join(base_dir, FOLDER), ignore_errors=True)
+    out = os.path.join(base_dir, FOLDER, TODAY)
     os.makedirs(out)
     return build(data, out)
 
@@ -139,21 +139,21 @@ def start(base_dir, source_json="events.json"):
 
 
 def finish(process, base_dir, home, timeout=300):
-    """Waits for start(), which has had the whole home page export to work in, then adds today's page from the home page's
+    """Waits for start(), which has had the whole home page export to work in, then adds A and B from the home page's
     html. If either fails there's no /redesign/ at all, and the rest of the site goes out as usual."""
     out = os.path.join(base_dir, FOLDER)
     try:
         ok = process.wait(timeout=timeout) == 0
         if ok:
-            page = today_page(home)
-            os.makedirs(os.path.join(out, TODAY), exist_ok=True)
-            with open(os.path.join(out, TODAY, "index.html"), "w", encoding="utf-8") as f:
+            page = layouts_page(home)
+            os.makedirs(out, exist_ok=True)
+            with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
                 f.write(page)
     except subprocess.TimeoutExpired:
         process.kill()
         ok = False
     except (OSError, ValueError) as exc:
-        print(f"Warning: today's page for /redesign/: {exc}")
+        print(f"Warning: layouts A and B for /redesign/: {exc}")
         shutil.rmtree(out, ignore_errors=True)
         ok = False
     print("wrote /redesign/" if ok else "Warning: /redesign/ was not built")

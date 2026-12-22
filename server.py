@@ -282,7 +282,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
     if not luckyseat:
         luckyseat = fetch_luckyseat_boston()
 
-    # /redesign/, the trial layouts visitors are asked about (redesign.py): built alongside, only with the real site
+    # /redesign/, the home page beside the one from before (redesign.py): built alongside, only with the real site
     trial = None
     if os.path.basename(path) == "index.html" and os.path.exists(source_json):
         try:

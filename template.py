@@ -10136,7 +10136,7 @@ def _featured_guides_html(today=None):
 
 def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     """The home page. Its later days and search index are written to out_dir (this folder unless told otherwise)."""
-    clean = clean_layout.mode()   # the trial list layouts at /redesign/; "" is the normal page
+    clean = clean_layout.mode()   # the one-line rows; "" is the page from before (CLEAN_LAYOUT=off)
     highlights = _load_highlights()
     if not any(r.get("venue") == "Community Submissions" for r in results):
         comm = _load_community_events()

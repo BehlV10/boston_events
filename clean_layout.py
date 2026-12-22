@@ -1,9 +1,10 @@
-"""PROTOTYPE: a cleaner home page list. Off unless the page is built with CLEAN_LAYOUT set.
+"""The home page list: one line per event (layout A, chosen December 2026 after a trial at /redesign/).
 
-    CLEAN_LAYOUT=ledger   one line per event, grouped by city and category as today
-    CLEAN_LAYOUT=hours    the same rows under big hour headings, a few per hour, whatever the category
+    ledger   one line per event, grouped by area and category. What the home page uses
+    hours    the same rows under big hour headings: /redesign/?v=b, set in the browser (redesign.py)
 
-With CLEAN_LAYOUT unset, template.py's output is byte for byte what it was. Ported from nyc_events (#519).
+CLEAN_LAYOUT=off builds the cards from before, kept at /redesign/today/ while people compare them.
+Same file as nyc_events with small differences.
 
 Three parts:
   row()      a card is time, title, venue and area, price, and the star. Everything else the old
@@ -20,7 +21,7 @@ MODES = ("ledger", "hours")
 
 
 def mode():
-    m = os.environ.get("CLEAN_LAYOUT", "").strip().lower()
+    m = os.environ.get("CLEAN_LAYOUT", "").strip().lower() or "ledger"
     return m if m in MODES else ""
 
 
@@ -65,7 +66,7 @@ def row(*, li_open, when, title_link, venue_html, area, price_html, price_text, 
     cost = f'<span class="cost-n{" free" if free_kind else ""}">{escape(price)}</span>' if price else ""
     pick_html = f'<span class="pick" title="{escape(pick)}">★ Pick</span>' if pick else ""
     more = "".join(x for x in (price_html, kind_html, badges, also_listed, cal_html) if x)
-    return (f'{li_open}<div class="when">{when_html(when)}</div>'
+    return (f'{li_open}<div class="when{'' if when[:1].isdigit() else ' word'}">{when_html(when)}</div>'
             f'<div class="what">{title_link}{pick_html}</div>'
             f'<div class="venue-tag"><span class="kind">{escape(kind)}<i> · </i></span>{venue_html}<span class="subarea-tag">{escape(area)}</span>'
             f'<span class="vt2"></span></div>'
@@ -91,6 +92,7 @@ def bar_html():
         {menu("more", "More", ' data-wide')}
         {menu("all", "Filters", ' data-phone')}
         <span class="cl-gap" data-wide></span>
+        <span class="cl-near"></span>
         <span class="cl-map"></span>
         {menu("view", "Sort", ' data-wide')}
       </div>
@@ -100,7 +102,7 @@ def bar_html():
       <div class="cl-head"><b id="cl-title">Filters</b><button type="button" id="cl-x" aria-label="Close">✕</button></div>
       <div class="cl-body">
         <section class="cl-menu" id="cl-date"><div class="cl-days"></div><div class="cl-two"><div class="cl-cal"></div><div class="cl-time"><h3>Time of day</h3></div></div></section>
-        <section class="cl-menu" id="cl-area"><div class="cl-near"></div></section>
+        <section class="cl-menu" id="cl-area"></section>
         <section class="cl-menu" id="cl-price"><h3>Price</h3><div class="cl-price"></div></section>
         <section class="cl-menu" id="cl-type"></section>
         <section class="cl-menu" id="cl-more"></section>
@@ -112,7 +114,7 @@ def bar_html():
 
 
 CSS = r"""
-  /* ---- clean_layout.py (prototype) ---- */
+  /* ---- clean_layout.py ---- */
   @font-face { font-family:"Barlow Condensed"; font-weight:700; font-display:swap; src:url("static/fonts/barlow-condensed-700.woff2") format("woff2"); }
   :root { --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif; --cl-top:52px; }
   .layout { grid-template-columns:minmax(0, 1fr) 240px; padding-top:16px; }
@@ -121,23 +123,23 @@ CSS = r"""
   /* The bar */
   .cl-bar { position:sticky; top:var(--cl-top); z-index:900; background:var(--bg); border-bottom:1px solid var(--border); }
   .cl-in { max-width:1320px; margin:0 auto; padding:9px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-  .cl-find { flex:1 1 250px; max-width:360px; min-width:0; }
+  .cl-find { flex:1 1 180px; min-width:0; }
   .cl-find #search-input { padding:9px 40px 9px 13px; font-size:15px; min-height:40px; }
   .cl-find .search-status { position:absolute; }
-  .cl-ctl { flex:1 1 auto; display:flex; align-items:center; gap:6px; min-width:0; }
+  .cl-ctl { flex:0 1 auto; display:flex; align-items:center; gap:6px; min-width:0; }
   .cl-gap { flex:1; }
   .cl-quick, .cl-map, .cl-price, .cl-days, .cl-near { display:flex; gap:6px; }
-  .cl-bar .cl-btn, .cl-bar .quick-btn, .cl-bar .map-toggle-btn, .cl-days button, .cl-near .view-btn {
+  .cl-bar .cl-btn, .cl-bar .quick-btn, .cl-bar .map-toggle-btn, .cl-days button, .cl-bar .cl-near .view-btn {
     display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 13px; font:inherit; font-size:14px; font-weight:600; line-height:1;
     color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:10px; box-shadow:none; cursor:pointer; white-space:nowrap; }
-  .cl-bar .cl-btn:hover, .cl-bar .quick-btn:hover, .cl-bar .map-toggle-btn:hover, .cl-days button:hover, .cl-near .view-btn:hover { border-color:var(--accent); color:var(--fg); }
+  .cl-bar .cl-btn:hover, .cl-bar .quick-btn:hover, .cl-bar .map-toggle-btn:hover, .cl-days button:hover, .cl-bar .cl-near .view-btn:hover { border-color:var(--accent); color:var(--fg); }
   .cl-btn i { font-style:normal; font-size:11px; color:var(--muted); }
   .cl-btn .cl-label { overflow:hidden; text-overflow:ellipsis; max-width:170px; line-height:1.3; }
   .cl-btn .cl-n:empty { display:none; }
   .cl-btn .cl-n { min-width:18px; padding:2px 5px; border-radius:9px; background:var(--accent); color:var(--bg); font-size:12px; text-align:center; font-variant-numeric:tabular-nums; }
   .cl-bar .cl-btn.on { border-color:var(--accent); color:var(--accent); }
   .cl-bar .cl-btn[aria-expanded="true"] { background:var(--card-hover); border-color:var(--accent); }
-  .cl-bar .quick-btn[aria-pressed="true"], .cl-bar .map-toggle-btn.active, .cl-days button.active, .cl-near .view-btn.active { background:var(--accent) !important; border-color:var(--accent); color:var(--bg); }
+  .cl-bar .quick-btn[aria-pressed="true"], .cl-bar .map-toggle-btn.active, .cl-days button.active, .cl-bar .cl-near .view-btn.active { background:var(--accent) !important; border-color:var(--accent); color:var(--bg); }
   .cl-mag, [data-phone] { display:none !important; }
   .cl-chips { flex-basis:100%; min-width:0; }
   .cl-chips:has(#active-tags[hidden]) { display:none; }
@@ -169,8 +171,6 @@ CSS = r"""
   .cl-cal .mini-cal, .cl-time .timeframe-popover { display:block !important; width:auto; max-height:none; margin:0; padding:0; border:0; background:none; box-shadow:none; position:static; }
   .cl-cal .mini-cal-grid .d { padding:8px 0; font-size:13px; font-variant-numeric:tabular-nums; }
   .cl-time .time-quick { display:grid; grid-template-columns:1fr 1fr; }
-  .cl-near { margin-bottom:14px; }
-  .cl-near .view-btn { flex:1; }
   .cl-menu .location-chips-bar, .cl-menu .subarea-chips-bar.has-chips { display:flex !important; flex-wrap:wrap; white-space:normal; padding:0; margin-bottom:14px; border:0; background:none; }
   .cl-menu .subarea-chips-bar:not(.has-chips) { display:none !important; }
   .cl-menu .loc-chip, .cl-menu .sub-chip { min-height:36px; font-size:13.5px; border-radius:9px; }
@@ -212,6 +212,7 @@ CSS = r"""
   .event, .event:hover { display:grid; grid-template-columns:68px minmax(0, 1fr) minmax(0, 310px) 74px 34px; column-gap:14px; align-items:baseline; padding:8px 0; margin:0; border:0 !important; border-top:1px solid var(--border) !important; border-radius:0; background:none; box-shadow:none; font-size:15px; line-height:1.35; }
   .event:hover { background:var(--card-hover) !important; }
   .event .when { padding:0; text-align:right; color:var(--fg); font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .event .when.word { white-space:normal; font-size:13px; line-height:1.25; }
   .event .when i { font-style:normal; font-size:12px; font-weight:500; color:var(--muted); }
   .event .when-tail, .event .when .when-alt { display:none; }
   .event .what { display:block; padding:0; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; }
@@ -238,7 +239,7 @@ CSS = r"""
   .event .desc, main .event .curator-note { display:none !important; }
   body.cl-desc .event .desc { display:-webkit-box !important; grid-column:2 / 4; margin:2px 0 0; font-size:13.5px; }
   .row-more { display:none !important; }
-  .bucket-more { min-height:44px; margin:8px 0 6px; border-width:1px; border-radius:10px; border-color:var(--border-hover); background:none; font-size:14px; font-weight:600; color:var(--fg); }
+  .bucket-more { min-height:46px; margin:8px 0 6px; border-width:1px; border-radius:10px; font-size:14.5px; }
   .bucket-more:hover { color:var(--bg); }
   .event.past-time .when::after { content:none; }
   .past-events-banner { margin:8px 0 !important; padding:6px 0 !important; border:0 !important; background:none !important; }
@@ -285,7 +286,7 @@ CSS = r"""
     .event .venue-tag { grid-area:2 / 2 / 3 / 4; }
     .event .cost { grid-area:1 / 3; } .event .star-btn { grid-area:1 / 4 / 3 / 5; }
   }
-  @media (max-width:960px) and (min-width:861px) { .cl-find { flex-basis:100%; max-width:none; } }
+  @media (max-width:1120px) and (min-width:861px) { .cl-find { flex-basis:100%; } .cl-ctl { flex:1 0 100%; } }
   @media (min-width:861px) {
     body.map-open .layout { grid-template-columns:minmax(0, 1fr); }
     body.map-open .event, body.map-open .event:hover, [data-layout="hours"] body.map-open .hour .event { grid-template-columns:68px minmax(0, 1fr) auto 34px; }
@@ -299,8 +300,9 @@ CSS = r"""
     [data-wide] { display:none !important; }
     .cl-btn[data-phone] { display:inline-flex !important; }
     h3[data-phone] { display:flex !important; }
-    /* The search box scrolls away and the row of buttons stays; the magnifier brings the box back. */
-    .cl-bar { top:-54px; }
+    /* The search box, Near Me and Drop Pin scroll away and the row of buttons stays; the magnifier brings them back. */
+    .cl-bar { top:-104px; }
+    .cl-find .cl-near { margin-top:6px; } .cl-bar .cl-near .view-btn { flex:1; }
     .cl-bar.find { top:0; }
     .cl-in { padding:8px 12px; gap:6px; }
     .cl-find { flex:1 0 100%; max-width:none; }
@@ -324,7 +326,7 @@ CSS = r"""
     .cl-days { display:grid; grid-template-columns:1fr 1fr; }
     .cl-menu .location-chips-bar { display:grid !important; grid-template-columns:1fr 1fr; gap:8px; }
     .cl-menu .transit-chip { min-height:44px; font-size:14px; }
-    .cl-days button, .cl-near .view-btn, .cl-menu .loc-chip, .cl-menu .sub-chip, .cl-price .quick-btn { min-height:44px; }
+    .cl-days button, .cl-bar .cl-near .view-btn, .cl-menu .loc-chip, .cl-menu .sub-chip, .cl-price .quick-btn { min-height:44px; }
     .cl-menu .chk, .cl-menu .lgbtq-toggle, .cl-menu .free-toggle, .cl-menu .soldout-skip-toggle { min-height:44px; font-size:15px; }
     .cl-price { margin-bottom:16px; } .cl-price .quick-btn { flex:1; }
     .cl-cal .mini-cal-grid .d { padding:11px 0; font-size:14px; }
@@ -337,7 +339,7 @@ CSS = r"""
     .bucket { margin:0 0 0 -12px; padding:0 0 0 9px; border-left-width:3px !important; }
     .bucket-head { min-height:36px; padding:0; }
     .event, .event:hover, body.map-open .event, [data-layout="hours"] .hour .event { grid-template-columns:58px minmax(0, 1fr) auto 34px; column-gap:8px; padding:7px 0; align-items:baseline; border-left:0 !important; }
-    .event .when { grid-area:1 / 1; font-size:14px; } .event .when i { font-size:11px; }
+    .event .when { grid-area:1 / 1 / 3 / 2; font-size:14px; } .event .when i { font-size:11px; }
     .event .what { grid-area:1 / 2 / 2 / 4; } .event .what > a, [data-theme] .event .what > a { font-size:15px; line-height:1.3; display:inline; }
     .event .cost { grid-area:2 / 3; font-size:14px; }
     .event .venue-tag, body.simple-view .event .venue-tag, body.map-open .event .venue-tag { grid-area:2 / 2; font-size:13.5px; line-height:1.4; }
@@ -354,7 +356,7 @@ CSS = r"""
 
 # Runs before ux_home.HOME_JS, in the same script: functions there are declared, so they can be wrapped first.
 JS_PRE = r"""
-    // ---- clean_layout.py (prototype) ----
+    // ---- clean_layout.py ----
     const clHours = document.documentElement.dataset.layout === 'hours';
     // The panel shows what the row leaves out: the listing's own price wording, type, badges, other listings, the map jump.
     const clPanelWas = uxOpenPanel;
@@ -424,7 +426,7 @@ JS_PRE = r"""
 
 # Runs after hashToState(), before the first apply().
 JS_POST = r"""
-    // ---- clean_layout.py (prototype): the page's own controls move into the bar ----
+    // ---- clean_layout.py: the page's own controls move into the bar ----
     {
       const one = s => document.querySelector(s), bar = uxEl('cl-bar'), menus = uxEl('cl-menus');
       // Undo ux_home's phone or computer layout: one arrangement serves both here
@@ -447,7 +449,8 @@ JS_POST = r"""
       one('.cl-time').append(customTimeRangeDiv);
       uxEl('mini-cal').removeAttribute('hidden');
       uxEl('cl-area').append(uxEl('location-chips'), uxEl('subarea-chips-bar'));
-      one('.cl-near').append(uxEl('btn-near-me'), uxEl('btn-drop-pin'));
+      const near = one('.cl-near');
+      near.append(uxEl('btn-near-me'), uxEl('btn-drop-pin'));
       const several = document.createElement('details');
       several.className = 'cl-more-areas';
       several.innerHTML = '<summary>Pick several areas</summary>';
@@ -475,8 +478,10 @@ JS_POST = r"""
       find.addEventListener('input', () => { const q = uxWords(find.value).join(' '); venueList.querySelectorAll('.chk').forEach(l => { l.hidden = !!q && !(' ' + uxWords(l.textContent).join(' ')).includes(' ' + q); l.style.display = l.hidden ? 'none' : ''; }); });
 
       const placePrice = () => (uxPhone.matches ? one('.cl-price') : one('.cl-quick')).append(uxEl('quick-free'), uxEl('quick-under20'));
-      placePrice();
-      uxPhone.addEventListener('change', () => { close(); placeThemes(); placePrice(); size(); apply(false); });
+      // Near Me and Drop Pin: beside Map on a computer, a row of their own under the search box on a phone
+      const placeNear = () => (uxPhone.matches ? one('.cl-find').append(near) : one('.cl-map').before(near));
+      placePrice(); placeNear();
+      uxPhone.addEventListener('change', () => { close(); placeThemes(); placePrice(); placeNear(); size(); apply(false); });
 
       // ---- Menus ----
       const buttons = Array.from(bar.querySelectorAll('[data-menu]')), titles = { date: 'When', area: 'Where', all: 'Filters' };
@@ -511,7 +516,7 @@ JS_POST = r"""
       // composedPath: a click can redraw the thing that was clicked before this runs
       document.addEventListener('click', e => { const p = e.composedPath(); if (!p.includes(menus) && !buttons.some(b => p.includes(b))) close(); });
       menus.addEventListener('click', e => {   // one choice is the whole job in these
-        if (e.target.closest('.cl-days button, .cl-near button, .view-toggle .view-btn')) close();
+        if (e.target.closest('.cl-days button, .view-toggle .view-btn')) close();
       });
 
       // ---- What each button says ----
@@ -562,7 +567,7 @@ JS_POST = r"""
 
       // ---- Sticky: the day headings stop right under the bar, whatever its height ----
       const root = document.documentElement.style;
-      const size = () => root.setProperty('--cl-h', `${bar.offsetHeight - (uxPhone.matches && !bar.classList.contains('find') ? 54 : 0) - 1}px`);
+      const size = () => root.setProperty('--cl-h', `${bar.offsetHeight - (uxPhone.matches && !bar.classList.contains('find') ? 104 : 0) - 1}px`);
       new ResizeObserver(size).observe(bar);
       const edge = document.createElement('div');
       bar.before(edge);
@@ -570,7 +575,7 @@ JS_POST = r"""
         const stuck = !x.isIntersecting && x.boundingClientRect.top < 60;
         bar.classList.toggle('stuck', stuck);
         if (!stuck) bar.classList.remove('find');
-      }, { rootMargin: uxPhone.matches ? '54px 0px 0px 0px' : '-52px 0px 0px 0px' }).observe(edge);
+      }, { rootMargin: uxPhone.matches ? '104px 0px 0px 0px' : '-52px 0px 0px 0px' }).observe(edge);
       uxEl('cl-mag').addEventListener('click', () => { bar.classList.add('find'); size(); searchInput.focus({ preventScroll: true }); });
       searchInput.addEventListener('blur', () => { if (!searchInput.value) { bar.classList.remove('find'); size(); } });
 
