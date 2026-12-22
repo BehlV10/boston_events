@@ -17,9 +17,10 @@
   <array>
     <string>/bin/sh</string>
     <string>-c</string>
-    <string>cd "$HOME/Library/Application Support/wickedbostonevents/posh-repo" &amp;&amp; git pull -q --rebase origin main &amp;&amp; /usr/bin/python3 -I scripts/snapshot_posh.py --commit</string>
+    <string>cd "$HOME/Library/Application Support/wickedbostonevents/posh-repo" &amp;&amp; /usr/bin/python3 scripts/launchd/when_online.py /usr/bin/python3 -I scripts/snapshot_posh.py --commit</string>
   </array>
-  <!-- Daily at 12:45 local (NYC's job is 12:30 Mon/Thu, so the two don't overlap). A missed run (Mac asleep) runs on wake. -->
+  <!-- Daily at 12:45 local (NYC's job is 12:30 Mon/Thu, so the two don't overlap). A missed run (Mac asleep) runs on wake. when_online.py waits for a
+       connection and repeats a run that sleep or a drop cut off. -->
   <key>StartCalendarInterval</key>
   <dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>45</integer></dict>
   <key>StandardOutPath</key><string>/tmp/wickedbostonevents-posh-snapshot.out</string>
