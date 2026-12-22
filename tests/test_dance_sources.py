@@ -73,16 +73,15 @@ class NineteenHz(unittest.TestCase):
             session.get.return_value = r
             D.scrape_19hz("https://19hz.info/x", "ua")
 
-    def test_switched_off_and_ranked_below_every_other_source(self):
-        self.assertNotIn(D.LEADS_SOURCE, [v["name"] for v in S._ALL_VENUES])
-        self.assertIn(D.LEADS_SOURCE, [v["name"] for v in S._OFF_VENUES])
+    def test_on_and_ranked_below_every_other_source(self):
+        self.assertIn(D.LEADS_SOURCE, [v["name"] for v in S._ALL_VENUES])
         self.assertLess(template._source_priority(D.LEADS_SOURCE), template._source_priority("SeatGeek"))
 
 
 def _night(name, venue, hour=22, minute=0, days=4, **kw):
     t = (datetime.now(EASTERN) + timedelta(days=days)).replace(hour=hour, minute=minute, second=0, microsecond=0)
     return {"name": name, "venue": venue, "date": t.astimezone(timezone.utc).isoformat(), "category": "clubbing",
-            "url": f"https://example.com/{abs(hash((name, venue)))}", "price": None, **kw}
+            "price": None, **{"url": f"https://example.com/{abs(hash((name, venue)))}", **kw}}
 
 
 def _shown(ours, leads, source="Royale Boston"):
@@ -110,6 +109,14 @@ class Folding(unittest.TestCase):
     def test_a_night_nothing_else_has_stays(self):
         names = {e["name"] for e in _shown([_night("Barely Alive", "Royale")], [_night("Sirocco Sessions", "Caveau")])}
         self.assertEqual(names, {"Barely Alive", "Sirocco Sessions"})
+
+    def test_a_wrong_date_for_a_page_we_have_goes(self):
+        """19hz had Sirocco Sessions on Jan 22 and Arcane's Redux on Jan 16; their own pages say Mar 26 and Feb 12."""
+        for page, source in (("https://posh.vip/e/sirocco-sessions-1", "Posh Boston"), ("https://ra.co/events/2574977", "Resident Advisor Boston")):
+            real, wrong = _night("Sirocco Sessions", "Caveau", days=30, url=page), _night("Sirocco Sessions", "Caveau", days=9, url=page)
+            with self.subTest(page):
+                self.assertEqual([e["date"] for e in _shown([dict(real)], [dict(wrong)], source)], [real["date"]])
+                self.assertEqual(len(_shown([dict(real)], [dict(wrong, url=page + "0")], source)), 2)   # another page is another night
 
     def test_two_unlisted_parties_stay_two(self):
         ours = [_night("Infra & Fender Bender present: Temudo, PHIL TY", "Location TBA")]

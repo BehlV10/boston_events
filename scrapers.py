@@ -17524,12 +17524,10 @@ def scrape_boston_playwrights(url, ua, venue="Boston Playwrights' Theatre", addr
 from dance_sources import LEADS_SOURCE, scrape_19hz, scrape_scorpion  # noqa: E402  (they import this module when called)
 
 # Readers that work but are switched off. To turn one on, move its row into _ALL_VENUES.
-# 19hz is another site's event list, so reading it is the site owner's call.
-_OFF_VENUES = [
-    {"name": LEADS_SOURCE, "url": "https://19hz.info/eventlisting_Massachusetts.php", "ua": UA_CHROME, "scraper": scrape_19hz, "default_category": "clubbing"},
-]
-
 _ALL_VENUES = [
+    # Another site's club list, read only to fill gaps: fold_leads() (template.py) drops each night one of the sources
+    # below has. When a room keeps showing up from here, look for its own calendar first.
+    {"name": LEADS_SOURCE, "url": "https://19hz.info/eventlisting_Massachusetts.php", "ua": UA_CHROME, "scraper": scrape_19hz, "default_category": "clubbing"},
     # Added from the Boston Shows coverage check: venues' own calendars
     {"name": "The Substation (Roslindale)", "url": "https://thesubstation.space/events-all", "ua": UA_CHROME, "scraper": scrape_substation, "default_category": "community"},
     {"name": "Distraction Brewing", "url": "https://distractionbrewingco.com/events", "ua": UA_CHROME, "scraper": scrape_distraction_brewing, "default_category": "community"},
