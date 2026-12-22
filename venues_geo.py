@@ -548,6 +548,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "conte forum": (42.3353, -71.1667, "Chestnut Hill / Brighton", "140 Commonwealth Ave, Chestnut Hill", "Conte Forum"),
     "matthews arena": (42.3413, -71.0847, "Fenway / Northeastern", "238-262 St Botolph St, Boston", "Matthews Arena"),
     "cabot center": (42.3392, -71.0886, "Fenway / Northeastern", "400 Huntington Ave, Boston", "Cabot Center"),
+    "solomon court": (42.3392, -71.0886, "Fenway / Northeastern", "400 Huntington Ave, Boston", "Cabot Center"),  # the court in Cabot Center
     "cousens gymnasium": (42.4086, -71.1171, "Medford / Tufts", "161 College Ave, Medford", "Cousens Gymnasium"),
     "ellis oval": (42.4085, -71.1180, "Medford / Tufts", "161 College Ave, Medford", "Ellis Oval"),
     "malkin athletic center": (42.3712, -71.1194, "Harvard Square", "39 Holyoke St, Cambridge", "Malkin Athletic Center"),

@@ -7195,6 +7195,13 @@ def scrape_emerson_colonial(url, ua):
     return events
 
 
+_BROADWAY_IN_BOSTON_THEATERS = (
+    ("colonial", "Emerson Colonial Theatre"), ("charles playhouse", "Charles Playhouse"), ("74 warrenton", "Charles Playhouse"),
+    ("wang", "Boch Center Wang Theatre"), ("shubert", "Boch Center Shubert Theatre"), ("cutler", "Cutler Majestic Theatre"),
+    ("wilbur", "The Wilbur"), ("opera house", "Citizens Bank Opera House"), ("539 washington", "Citizens Bank Opera House"),
+)
+
+
 def scrape_broadway_in_boston(url, ua):
     """Broadway In Boston at Citizens Bank Opera House (Washington St, Boston).
     Scrapes official broadway.com/shows/ for performances and curtain times."""
@@ -7237,12 +7244,12 @@ def scrape_broadway_in_boston(url, ua):
                 continue
 
             desc_el = ssoup.select_one(".engagement-detail-overview__content") or ssoup.select_one(".engagement-detail-synopsis")
-            desc = desc_el.get_text(" ", strip=True)[:400] if desc_el else f"{title} presented by Broadway In Boston at Citizens Bank Opera House."
+            desc = desc_el.get_text(" ", strip=True)[:400] if desc_el else f"{title} presented by Broadway In Boston."
 
             loc_text = ssoup.select_one(".engagement-detail-info").get_text(" ", strip=True) if ssoup.select_one(".engagement-detail-info") else ""
-            venue_name = "Citizens Bank Opera House"
-            if "colonial" in loc_text.lower():
-                venue_name = "Emerson Colonial Theatre"
+            # The series plays several theaters; Late Nite Catechism (Charles Playhouse) once showed at the Opera House
+            loc_low = loc_text.lower()
+            venue_name = next((name for word, name in _BROADWAY_IN_BOSTON_THEATERS if word in loc_low), None)
 
             og_meta = ssoup.find("meta", attrs={"property": "og:image"}) or ssoup.find("meta", attrs={"name": "twitter:image"})
             show_img = _extract_image_url(og_meta.get("content") if og_meta else None)
@@ -7286,12 +7293,14 @@ def scrape_broadway_in_boston(url, ua):
                     ev_dict = {
                         "name": title,
                         "date": dt.astimezone(timezone.utc).isoformat(),
-                        "venue": venue_name,
+                        "venue": venue_name or "Broadway In Boston",
                         "url": t_url,
                         "category": "theater",
                         "price": None,
                         "description": desc,
                     }
+                    if not venue_name:
+                        ev_dict["venue_unknown"] = True  # another listing of the show can supply the theater
                     if show_img:
                         ev_dict["image"] = show_img
                     events.append(ev_dict)
@@ -14321,15 +14330,52 @@ def _scrape_somerville_city_page(url, ua):
             continue
         seen.add(key)
 
+        if _CITY_CLOSURE_RE.match(title):
+            continue  # "Holiday: Christmas Day": the offices are closed, nobody is hosting anything
         events.append({
             "name": html.unescape(title).strip()[:160],
             "date": iso_date,
             "url": ev_url,
-            "venue": "Somerville City Hall",
-            # City events are free, but Nibble Kitchen's cooking classes cost about $70
+            # City events are free unless their page says otherwise; Nibble Kitchen's cooking classes cost about $70
             "price": None if re.match(r"\s*nibble\b", title, re.I) else "Free",
         })
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        for e, place in zip(events, ex.map(lambda e: _somerville_city_place(e["url"], ua), events)):
+            e.update(place)
+            if not e.get("venue"):
+                # Public meetings are at City Hall or online; anything else could be anywhere
+                e.update({"venue": "Somerville City Hall"} if _CITY_MEETING_RE.search(e["name"]) else {"venue": "City of Somerville", "venue_unknown": True})
     return events
+
+
+_CITY_CLOSURE_RE = re.compile(r"(?i)^\s*(?:holiday\s*:.*|christmas (?:eve|day)|new year'?s (?:eve|day)|thanksgiving(?: day)?)\s*$")
+_CITY_MEETING_RE = re.compile(r"(?i)\b(?:meeting|hearing|committee|commission|council meeting|board)\b")
+
+
+def _somerville_city_place(url, ua):
+    """Where an event is and what it costs, from its own page: the list says neither, and "Somerville City Hall"
+    was wrong for Festivus (Statue Park) and bingo at the Ralph & Jenny Center ($1 a card)."""
+    try:
+        soup = fetch_soup(url, ua)
+    except Exception:
+        return {}
+    out = {}
+    link = soup.select_one("a[href*='google.com/maps?q=']")
+    lines = [re.sub(r"\s+", " ", t).strip() for t in link.stripped_strings] if link else []
+    lines = [t for t in lines if t and t != "," and t.lower() not in ("united states", "map marker")]
+    if lines:
+        out["venue"] = lines[0]
+        street = next((t for t in lines if re.match(r"\d+\s+\w", t)), None)
+        if street:
+            out["address"] = street if re.search(r"(?i)somerville", street) else f"{street}, Somerville"
+    cost = soup.find(re.compile(r"^h[2-5]$"), string=re.compile(r"(?i)^\s*cost\s*:?\s*$"))
+    cost = cost.find_next(["p", "div"]) if cost else None
+    text = cost.get_text(" ", strip=True) if cost else ""
+    if "$" in text:
+        out["price"] = text[:40]
+    elif re.search(r"(?i)\bfree\b", text):
+        out["price"] = "Free"
+    return out
 
 
 def _drop_generic_meeting_copies(events):
