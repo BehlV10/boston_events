@@ -34,7 +34,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "288 green st": (42.3649, -71.1026, "Central Square", "288 Green St, Cambridge", "288 Green St"),
     "city tap fort point": (42.3501, -71.0471, "Fort Point", "10 Boston Wharf Rd, Boston", "City Tap Fort Point"),
     "westin copley place": (42.3485, -71.0772, "Back Bay", "10 Huntington Ave, Boston", "Westin Copley Place"),
-    "lou's": (42.3747, -71.1206, "Harvard Square", "50 Church St, Cambridge", "Lou's (Harvard Square)"),
+    "lou's": (42.37353, -71.12023, "Harvard Square", "13 Brattle St, Cambridge, MA 02138", "Lou's (Harvard Square)"),
     "club passim": (42.3741, -71.1204, "Harvard Square", "47 Palmer St, Cambridge", "Club Passim"),
     "the comedy studio": (42.3727, -71.1196, "Harvard Square", "5 John F. Kennedy St, Cambridge", "The Comedy Studio"),
     "brattle theatre": (42.3740, -71.1208, "Harvard Square", "40 Brattle St, Cambridge", "Brattle Theatre"),
@@ -726,8 +726,8 @@ VENUE_RULES = [
     ("wally", (42.3409, -71.0827, "South End", "427 Massachusetts Ave, Boston", "Wally's Café")),
     ("natural history", (42.3787, -71.1155, "Harvard Square", "26 Oxford St, Cambridge", "Harvard Museum of Natural History")),
     ("peabody museum", (42.3785, -71.1152, "Harvard Square", "11 Divinity Ave, Cambridge", "Peabody Museum")),
-    ("lou's", (42.3747, -71.1206, "Harvard Square", "50 Church St, Cambridge", "Lou's (Harvard Square)")),
-    ("wearelous", (42.3747, -71.1206, "Harvard Square", "50 Church St, Cambridge", "Lou's (Harvard Square)")),
+    ("lou's", (42.37353, -71.12023, "Harvard Square", "13 Brattle St, Cambridge, MA 02138", "Lou's (Harvard Square)")),
+    ("wearelous", (42.37353, -71.12023, "Harvard Square", "13 Brattle St, Cambridge, MA 02138", "Lou's (Harvard Square)")),
     ("modern theatre", (42.3533, -71.0622, "Downtown Crossing", "525 Washington St, Boston", "Modern Theatre")),
     ("high street place", (42.3537, -71.0543, "Downtown / Financial District", "100 High St, Boston", "High Street Place")),
     ("havana club", (42.3649, -71.1026, "Central Square", "288 Green St, Cambridge", "Havana Club")),
@@ -1065,7 +1065,11 @@ VENUE_RULES = [
     ("harvard square", (42.3736, -71.1190, "Harvard Square", "Harvard Square, Cambridge", "Harvard Square")),
     ("harvard yard", (42.3744, -71.1169, "Harvard Square", "Harvard Yard, Cambridge", "Harvard Yard")),
     ("harvard/central pogo", (42.3736, -71.1190, "Harvard Square", "Harvard Square & Harvard Yard, Cambridge", "Harvard Square (Harvard/Central PoGO)")),
-    ("first parish", (42.3746, -71.1190, "Harvard Square", "3 Church St, Cambridge", "First Parish in Cambridge")),
+    # Not plain "first parish": Dorchester, Malden and many more towns have one
+    ("first parish church", (42.3746, -71.1190, "Harvard Square", "3 Church St, Cambridge", "First Parish in Cambridge")),
+    ("first parish in cambridge", (42.3746, -71.1190, "Harvard Square", "3 Church St, Cambridge", "First Parish in Cambridge")),
+    ("first parish cambridge", (42.3746, -71.1190, "Harvard Square", "3 Church St, Cambridge", "First Parish in Cambridge")),
+    ("first parrish church in harvard", (42.3746, -71.1190, "Harvard Square", "3 Church St, Cambridge", "First Parish in Cambridge")),
     ("science center", (42.3764, -71.1166, "Harvard Square", "1 Oxford St, Cambridge", "Harvard Science Center")),
     ("tony demarco", (42.3632, -71.0548, "North End", "193 Hanover St, Boston", "North End (Tony DeMarco Statue)")),
     ("439 tremont", (42.3468, -71.0685, "South End", "439 Tremont St, Boston", "439 Tremont St (South End)")),
@@ -1239,6 +1243,8 @@ def flag_shared_source_points(events_or_venues) -> int:
         evs = item.get("events") if isinstance(item, dict) and "events" in item else [item]
         src = item.get("venue", "") if isinstance(item, dict) and "events" in item else ""
         for e in evs or []:
+            if e.get("pin_from_address"):
+                continue  # geocoded from its street address: neighbours in one building share a point rightly
             lat = e.get("lat") or e.get("latitude")
             lng = e.get("lng") or e.get("lon") or e.get("longitude")
             if lat is None or lng is None:
@@ -1247,7 +1253,7 @@ def flag_shared_source_points(events_or_venues) -> int:
                 key = _point_key(lat, lng)
             except (ValueError, TypeError):
                 continue
-            v_lower = (e.get("venue") or e.get("_source_venue") or src or "").strip().lower()
+            v_lower = (e.get("venue") or e.get("_source_venue") or src or "").strip().lower().replace("’", "'")
             entry = _exact_venue_match(v_lower) or _rule_match(v_lower)
             by_point.setdefault(key, {})[entry[4] if entry else re.sub(r"[^a-z0-9]", "", v_lower)] = entry
     _SHARED_SOURCE_POINTS.clear()
@@ -1302,9 +1308,10 @@ def resolve_event_geo_uncached(event: Dict[str, Any]) -> Optional[Dict[str, Any]
     4. Venue-name pattern on the source/presenter name or title (last resort: "Sing-A-Long
        LIVE" in a title must not place a Lynn show at Long Live Roxbury).
     """
-    venue_raw = (event.get("venue") or "").strip()
-    source_raw = (event.get("_source_venue") or "").strip()
-    title_raw = (event.get("name") or event.get("title") or "").strip()
+    # Feeds write "Lou’s", the tables below "Lou's"
+    venue_raw = (event.get("venue") or "").strip().replace("’", "'")
+    source_raw = (event.get("_source_venue") or "").strip().replace("’", "'")
+    title_raw = (event.get("name") or event.get("title") or "").strip().replace("’", "'")
 
     # Discard non-physical venues
     v_lower = venue_raw.lower()
