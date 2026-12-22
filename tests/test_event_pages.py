@@ -178,6 +178,33 @@ class PageContentTest(unittest.TestCase):
         chips = self._section('class="chips"', "</ul>")
         self.assertIn('href="../../cambridge/"', chips)
 
+    def test_the_venue_page_and_what_the_place_is(self):
+        import venue_info
+        import venue_pages
+
+        events = [_ev("Quiet Show", 1, 20), _ev("Loud Show", 2, 20, description="Bring earplugs.")]
+        venue_pages.venue_index(events)
+        pages = event_pages.event_page_index(events)
+        html = {p["events"][0]["title"]: event_pages.render_event_page(p, SITE) for p in pages.values()}
+        line = venue_info.info_for("the-sinclair")["about"]
+        for title, page in html.items():
+            self.assertIn('<a href="../../venues/the-sinclair/">The Sinclair</a>', page)
+            self.assertIn("All events at The Sinclair", page)
+            self.assertIn("neighborhoods/harvard-square/", page)
+            self.assertEqual(page.count(line), 1, title)
+        quiet, loud = html["Quiet Show"], html["Loud Show"]
+        self.assertLess(quiet.index(line), quiet.index("<dt>Where"))   # no description: the place comes first
+        self.assertGreater(loud.index(line), loud.index("<dt>Where"))
+
+    def test_at_place(self):
+        for venue, place in (("Main Stage, City Winery Boston", "City Winery Boston"), ("Sinclair", "The Sinclair"),
+                             ("The Middle East - Upstairs", "Middle East - Upstairs"), ("Mr Dooleys", "Mr. Dooley's"),
+                             ("Boston Common Frog Pond", "Boston Common")):
+            self.assertTrue(event_pages._at_place(venue, place), venue)
+        for venue, place in (("AMC Boston Common 19", "Boston Common"), ("The Westin Copley Place, Boston", "Copley Square"),
+                             ("The Wellington", "The Well (Tremont St)"), ("The Sinclair", ""), ("", "The Sinclair")):
+            self.assertFalse(event_pages._at_place(venue, place), venue)
+
     def test_every_guide_linked_exists(self):
         from template import HUBS
 
