@@ -222,7 +222,7 @@ class TestBostonEvents(unittest.TestCase):
         html = render_page([ev("The Sinclair", "Indie Rock Night", "https://sinclaircambridge.com/event/1"),
                             ev("The Boston Calendar", "Indie Rock Night", "https://www.thebostoncalendar.com/events/indie-rock-night")])
         self.assertIn('rel="noopener">Indie Rock Night</a>', html)
-        self.assertIn("also on", html)
+        self.assertNotIn("also on", html)
 
     def test_template_rendering(self):
         """render_page() must render complete HTML without template exceptions."""

@@ -322,7 +322,7 @@ HOME_CSS = r"""
     .event .vt2 { min-height:26px; }
     .event .vt2 .subarea-tag { min-width:44px; }
     .event .vt2 .when-alt { flex-shrink:0; max-width:55%; }
-    .event .vt2 .subarea-tag i, .event .venue-via { display:none; }
+    .event .vt2 .subarea-tag i { display:none; }
     .event .vt2 .venue-map-jump { margin:0; padding:0; }
     .what .star-btn { top:2px; right:-2px; padding:0; width:44px; height:44px; font-size:20px; text-align:center; }
     .venue-tag .cal-btn { position:relative; margin:0 0 0 4px; padding:0 4px; background:none; border:0; font-size:14px; }

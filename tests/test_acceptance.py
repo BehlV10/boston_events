@@ -56,7 +56,7 @@ class CardRenderingAcceptance(unittest.TestCase):
             return T.render_page(venues)
 
     def test_merged_card_shows_its_title(self):
-        """Bachata Room at La Fábrica Central showed "$15 ↻ weekly" with no title: the "also on"
+        """Bachata Room at La Fábrica Central showed "$15 ↻ weekly" with no title: the old "also on"
         loop overwrote the title link (138 of 924 homepage cards)."""
         when = _soon().isoformat()
         src = lambda source, url: {"venue": source, "url": "https://" + re.sub(r"\W+", "", source.lower()) + ".test",
@@ -70,7 +70,8 @@ class CardRenderingAcceptance(unittest.TestCase):
         cards = [c for c in re.findall(r'<li class="event".*?</li>', html, re.S) if "La Fábrica Central" in c]
         self.assertEqual(len(cards), 1)
         self.assertIn(">Bachata Room Boston</a>", cards[0])
-        self.assertIn("also on", cards[0])
+        self.assertNotIn("also on", cards[0])      # one link per card, as on the New York site
+        self.assertNotIn("(via ", cards[0])
         untitled = re.findall(r'</button><a href="[^"]*" target="_blank" rel="noopener"><(?:span|div)', html)
         self.assertEqual(untitled, [])
 

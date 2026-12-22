@@ -9767,25 +9767,19 @@ def render_page(results, weather=None, luckyseat_shows=None):
         recur_flag = "hourly" if is_hourly else ("weekly" if recurring else "once")
         recur_badge = '<span class="recur">↻ hourly</span>' if is_hourly else ""
         alts = e.get("_alt_sources") or []
-        alt_html = also_listed_html = ""
+        also_listed_html = ""
         if alts:
-            alt_parts, other_titles = [], []
+            other_titles = []
             for a in alts:
                 if not a.get("url") or _is_resale_link(a):
                     continue
                 v_name = escape(a.get("venue") or "source")
-                a_price = f" ({escape(a['price'])})" if a.get("price") and a["price"] != e.get("price") else ""
                 # Not "link": that holds the card's own title link, rendered below
                 alt_a = f'<a href="{escape(a["url"])}" target="_blank" rel="noopener">'
                 if _titles_unrelated(raw_title, a.get("name")):
                     # Merged as the same time & place but titled differently: maybe a different
                     # event (or a tour name vs the band). Show its title so it's never hidden.
                     other_titles.append(f'{alt_a}{escape(a["name"])}</a> <span class="also-src">({v_name})</span>')
-                else:
-                    alt_parts.append(f'{alt_a}{v_name}{a_price}</a>')
-            if alt_parts:
-                alt_joined = " · ".join(alt_parts)
-                alt_html = f'<span class="alt-sources">also on {alt_joined}</span>'
             if other_titles:
                 also_listed_html = f'<span class="also-listed">Also listed: {" · ".join(other_titles)}</span>'
 
@@ -9837,17 +9831,16 @@ def render_page(results, weather=None, luckyseat_shows=None):
 
         else:
             venue_link = ""
-        # Beside the area, not the venue: on phones the venue shares its line with the price and type
-        via_html = ""
+        # The calendar we read it from isn't on the card (the details panel names the site); search still finds it
+        via_html, from_calendar = "", ""
         if e.get("_is_community"):
             via_html = ' <span class="badge-community" title="Community submitted event"><span class="chip-icon">👤 </span>Community</span>'
         elif venue and source and source.lower() != venue.lower() and not any(agg in source.lower() for agg in ["ticketmaster", "eventbrite", "do617", "boston calendar", "boston shows"]):
-            via_html = f' <span class="venue-via">(via {escape(source)})</span>'
+            from_calendar = source
 
-        # "also on" carries its own " · " so hiding it on phones takes the dot with it
-        extra_html = f'<span class="also-on"> · {alt_html}</span>' if alt_html else ""
-        if also_listed_html:
-            extra_html += also_listed_html if alt_html else f" · {also_listed_html}"
+        # One link per card: other listings of the same event (guides, second sellers) aren't shown.
+        # "Also listed" stays: a differently titled merge might be a separate event.
+        extra_html = f" · {also_listed_html}" if also_listed_html else ""
 
         cal_html = ('<button type="button" class="cal-btn" aria-label="Add to calendar" title="Add to calendar" aria-haspopup="menu" aria-expanded="false">📅</button>'
                     if e.get("date") else "")
@@ -9903,7 +9896,7 @@ def render_page(results, weather=None, luckyseat_shows=None):
         extra_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if slug and has_pic else "")
         low = ux_home.lowest_price(e.get("price"), is_free)
         rendered_cards.append({
-            "main": f'{raw_title} {venue} {source if via_html else ""} {sub_name or ""} {CITY_LABELS.get(city, "") if city != "other" else ""} '
+            "main": f'{raw_title} {venue} {source if via_html else from_calendar} {sub_name or ""} {CITY_LABELS.get(city, "") if city != "other" else ""} '
                     f'{cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre in MUSIC_GENRES else ""} {school_label(school) if college_tag else ""}',
             "more": desc,
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", lgbtq_attr), ("under20", low is not None and low < 20),
@@ -11324,7 +11317,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
   .venue-link:hover {{ color: var(--fg); border-bottom-color: var(--fg); }}
   .subarea-tag i {{ font-style: normal; }}
   .vt1, .vt2 {{ display: contents; }}
-  .venue-via {{ color: var(--muted); font-size: 11px; opacity: 0.85; font-style: italic; }}
   .venue-online {{ color: var(--muted); font-size: 11px; }}
   .cat-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid; }}
   .venue-tag .college-tag {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid var(--border); color: var(--muted); text-decoration: none; }}
@@ -11336,9 +11328,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
   .cal-btn {{ background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 500; text-decoration: none; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 3px; font-family: inherit; transition: all 0.15s ease; }}
   .cal-btn:hover {{ color: #fff; border-color: var(--accent); background: rgba(93,155,255,0.15); }}
   .recur {{ display:inline-block; margin-left: 8px; background: rgba(255,122,178,0.14); color: #ff7ab2; font-size: 10px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.02em; }}
-  .alt-sources {{ color: var(--muted); font-size: 11px; }}
-  .alt-sources a {{ color: var(--accent); text-decoration: none; }}
-  .alt-sources a:hover {{ text-decoration: underline; }}
   .also-listed {{ display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }}
   .also-listed a {{ color: var(--accent); text-decoration: none; }}
   .also-listed a:hover {{ text-decoration: underline; }}
@@ -11357,9 +11346,9 @@ def render_page(results, weather=None, luckyseat_shows=None):
     max-width: 100%;
   }}
   /* Phones: just title, price, time and venue. The "Why we recommend" note stays; the
-     scraped description and "(via source)" are clutter on a small screen. */
+     scraped description is clutter on a small screen. */
   @media (max-width: 640px) {{
-    .event .desc, .event .venue-via, .event .also-on {{ display: none; }}
+    .event .desc {{ display: none; }}
   }}
   .bucket.empty {{ display: none; }}
 
@@ -11853,7 +11842,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
   }}
   body.simple-view li.event .desc,
   body.simple-view li.event .curator-note,
-  body.simple-view li.event .alt-sources,
   body.simple-view li.event .also-listed,
   body.simple-view li.event .badge-highlight,
   body.simple-view li.event .recur,
@@ -11861,7 +11849,6 @@ def render_page(results, weather=None, luckyseat_shows=None):
   body.simple-view li.event .genre-pill,
   body.simple-view li.event .college-pill,
   body.simple-view li.event .subarea-tag,
-  body.simple-view li.event .venue-via,
   body.simple-view li.event .venue-map-jump,
   body.simple-view li.event .price {{
     display: none !important;
