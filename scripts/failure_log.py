@@ -117,7 +117,19 @@ def write_csv(path, fields, rows):
     os.replace(tmp, path)
 
 
-def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, now=None):
+EXHIBITION = "Exhibitions: "
+
+
+def exhibition_rows(today=None):
+    """Venues of the exhibitions page that need a look (blank for weeks, or a hand-kept museum running out of shows)."""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import exhibitions as ex
+    today = today or datetime.now(timezone.utc).date()
+    return [{"source": EXHIBITION + name, "status": "empty", "error": why, "url": url}
+            for name, why, url in ex.watch_list(ex.load_snapshot(), ex.load_venues(), today)]
+
+
+def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, now=None, extra=None):
     with open(status_path, encoding="utf-8") as f:
         report = json.load(f)
     rows = report.get("sources") or []
@@ -126,6 +138,7 @@ def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, 
     today = ran_at[:10]
     counts = {k: sum(1 for r in rows if r.get("status") == k) for k in ("ok", "empty", "refused", "error", "skipped")}
     failing = {r["source"]: r for r in rows if r.get("source") and is_failure(r)}
+    failing.update({r["source"]: r for r in extra or ()})
     summary = (f"{site}: {len(rows)} sources, {counts['ok']} ok, {counts['empty']} empty, "
                f"{counts['refused']} refused, {counts['error']} errors, {counts['skipped']} skipped; {len(failing)} failing")
     print(summary)
@@ -178,6 +191,8 @@ def run(status_path, site, where, deployed, log_dir=DEFAULT_DIR, dry_run=False, 
             created += 1
 
     working = {r["source"] for r in rows if r.get("source") and not is_failure(r)}
+    if extra is not None:
+        working |= {name for name in existing if (name or "").startswith(EXHIBITION) and name not in failing}
     for name, row in existing.items():
         if name in working and row.get("Status") != "Recovered":
             row["Status"] = "Recovered"
@@ -205,7 +220,12 @@ def main(argv=None):
         print(f"{a.status} not found; skipping failure log.")
         return 0
     try:
-        run(a.status, a.site, a.where, a.deployed, log_dir=a.dir, dry_run=a.dry_run)
+        extra = exhibition_rows()
+    except Exception as e:
+        extra = None
+        print(f"Exhibition venues not checked: {e}")
+    try:
+        run(a.status, a.site, a.where, a.deployed, log_dir=a.dir, dry_run=a.dry_run, extra=extra)
     except Exception as e:  # never block the deploy
         print(f"Failure log skipped: {e}")
     return 0

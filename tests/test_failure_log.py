@@ -85,6 +85,16 @@ class FailureLogTest(unittest.TestCase):
         self.assertEqual((new["Follow-up"], new["Times failed"], new["Link"], new["Error detail"]),
                          ("To do", "1", "https://www.example.com/x", "boom"))
 
+    def test_exhibition_venues_that_need_a_look(self):
+        row = {"source": fl.EXHIBITION + "Quiet Room", "status": "empty", "error": "no shows read for 25 days", "url": "https://q.org"}
+        fl.run(self.path, "NYC Fun Events", "Local Mac", False, log_dir=self.dir, extra=[row])
+        self.assertEqual(self._failures()["Exhibitions: Quiet Room"]["Follow-up"], "To do")
+        self.report["generated_at"] = "2026-11-30T10:00:00+00:00"
+        with open(self.path, "w") as f:
+            json.dump(self.report, f)
+        fl.run(self.path, "NYC Fun Events", "Local Mac", False, log_dir=self.dir, extra=[])
+        self.assertEqual(self._failures()["Exhibitions: Quiet Room"]["Status"], "Recovered")
+
     def test_dry_run_writes_nothing(self):
         fl.run(self.path, "NYC Fun Events", "Local Mac", False, log_dir=self.dir, dry_run=True)
         self.assertFalse(os.path.exists(self.runs_path))

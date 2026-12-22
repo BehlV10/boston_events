@@ -122,7 +122,7 @@
    "hood": "Harvard Square",
    "free": true,
    "link": "/exhibits/[^/?#]*[a-z0-9]/?$",
-   "skip": "\\bVirtual:",
+   "skip": "\\bVirtual:|Cooking Up Change",
    "lat": 42.37409,
    "lng": -71.116716,
    "tags": [
@@ -303,31 +303,20 @@
    "hood": "SoWa",
    "free": true,
    "mode": "text",
-   "address": "460 Harrison Ave, Boston, MA 02118",
-   "lat": 42.342582,
-   "lng": -71.065403
+   "address": "450 Harrison Ave #1, Boston, MA 02118",
+   "lat": 42.342839,
+   "lng": -71.065081
   },
   {
    "name": "Anderson Yezerski Gallery",
    "kind": "gallery",
-   "page": "https://andersonyezerski.com/",
+   "page": "https://andersonyezerski.com/upcoming",
    "address": "460 Harrison Ave, Boston, MA 02118",
    "hood": "SoWa",
    "free": true,
-   "mode": "text",
    "lat": 42.342582,
-   "lng": -71.065403
-  },
-  {
-   "name": "LaiSun Keane",
-   "kind": "gallery",
-   "page": "https://www.laisunkeane.com/exhibitions/",
-   "address": "460 Harrison Ave, Boston, MA 02118",
-   "hood": "SoWa",
-   "free": true,
-   "mode": "text",
-   "lat": 42.342582,
-   "lng": -71.065403
+   "lng": -71.065403,
+   "link": "/upcoming/"
   },
   {
    "name": "Lanoue Gallery",
@@ -345,26 +334,14 @@
    "page": "https://www.clairecarino.com/exhibitions",
    "hood": "SoWa",
    "free": true,
-   "mode": "text",
    "address": "450 Harrison Ave Suite 29, Boston, MA 02118",
-   "lat": 42.342839,
-   "lng": -71.065081
-  },
-  {
-   "name": "Abakus Projects",
-   "kind": "gallery",
-   "page": "https://www.abakusprojects.com/exhibitions",
-   "hood": "SoWa",
-   "free": true,
-   "mode": "text",
-   "address": "450 Harrison Ave #309A, Boston, MA 02118",
    "lat": 42.342839,
    "lng": -71.065081
   },
   {
    "name": "M Fine Arts Galerie",
    "kind": "gallery",
-   "page": "https://www.mfinearts.com/exhibitions",
+   "page": "https://www.mfinearts.com/",
    "hood": "SoWa",
    "free": true,
    "mode": "text",
@@ -388,32 +365,27 @@
    "kind": "gallery",
    "page": "https://www.ellenmillergallery.com/",
    "free": true,
-   "mode": "text"
+   "mode": "text",
+   "address": "460 Harrison Ave A16, Boston, MA 02118",
+   "hood": "SoWa",
+   "lat": 42.342582,
+   "lng": -71.065403
   },
   {
    "name": "New England Art Center",
    "kind": "gallery",
-   "page": "https://newenglandartcenter.com/",
+   "page": "https://newenglandartcenter.com/exhibitions/",
    "hood": "SoWa",
    "free": true,
-   "mode": "text",
    "address": "460C Harrison Ave, Boston, MA 02118",
    "lat": 42.342582,
    "lng": -71.065403,
    "tags": [
     "local"
-   ]
-  },
-  {
-   "name": "Gallery Kayafas",
-   "kind": "gallery",
-   "page": "https://www.gallerykayafas.com/",
-   "address": "450 Harrison Ave, Boston, MA 02118",
-   "hood": "SoWa",
-   "free": true,
-   "mode": "text",
-   "lat": 42.342839,
-   "lng": -71.065081
+   ],
+   "link": "^/[a-z0-9]+(?:-[a-z0-9]+){2,}/$",
+   "strip": "(?i)^TAG (?:\\| The Art )?Gallery Presents\\s+",
+   "skip": "EventThem|Newton|New York|Art Fair"
   },
   {
    "name": "Gallery NAGA",
@@ -486,27 +458,12 @@
    "lng": -71.082094
   },
   {
-   "name": "International Poster Gallery",
-   "kind": "gallery",
-   "page": "https://www.internationalposter.com/exhibitions/",
-   "address": "205 Newbury St, Boston, MA 02116",
-   "hood": "Newbury Street",
-   "free": true,
-   "mode": "text",
-   "lat": 42.350273,
-   "lng": -71.080202,
-   "tags": [
-    "design"
-   ]
-  },
-  {
    "name": "Galerie d'Orsay",
    "kind": "gallery",
    "page": "https://www.galerie-dorsay.com/exhibitions",
    "address": "33 Newbury St, Boston, MA 02116",
    "hood": "Newbury Street",
    "free": true,
-   "mode": "text",
    "lat": 42.352349,
    "lng": -71.072551
   },
@@ -617,9 +574,726 @@
    ],
    "lat": 42.375961,
    "lng": -71.133413
+  },
+  {
+   "name": "Davis Museum",
+   "kind": "museum",
+   "page": "https://www.wellesley.edu/davismuseum/art/exhibitions",
+   "site": "https://www.wellesley.edu/davismuseum",
+   "address": "106 Central St, Wellesley, MA 02481",
+   "hood": "Wellesley",
+   "hours": "Tu-Su 11:00-18:00",
+   "free": true,
+   "lat": 42.295896,
+   "lng": -71.299126
+  },
+  {
+   "name": "Kniznick Gallery",
+   "kind": "gallery",
+   "page": "https://www.brandeis.edu/wsrc/kniznick-gallery/current-exhibitions.html",
+   "site": "https://www.brandeis.edu/wsrc/kniznick-gallery/",
+   "address": "515 South St, Waltham, MA 02453",
+   "hood": "Waltham",
+   "hours": "Mo-Th 10:00-16:00",
+   "free": true,
+   "mode": "text",
+   "lat": 42.362481,
+   "lng": -71.260363
+  },
+  {
+   "name": "Griffin Museum of Photography",
+   "kind": "museum",
+   "page": "https://griffinmuseum.org/current-exhibitions/",
+   "site": "https://griffinmuseum.org/",
+   "address": "67 Shore Rd, Winchester, MA 01890",
+   "hood": "Winchester",
+   "hours": "We-Su 12:00-16:00",
+   "tags": [
+    "photo"
+   ],
+   "skip": "Virtual Gallery|Absurdity",
+   "places": [
+    {
+     "match": "Jenks Center",
+     "name": "Jenks Center",
+     "address": "109 Skillings Rd, Winchester, MA 01890",
+     "hood": "Winchester",
+     "lat": 42.45483,
+     "lng": -71.134453
+    }
+   ],
+   "lat": 42.454703,
+   "lng": -71.136035,
+   "also": [
+    "https://griffinmuseum.org/upcoming-exhibitions/"
+   ]
+  },
+  {
+   "name": "Panopticon Gallery",
+   "kind": "gallery",
+   "page": "https://www.panopticongallery.com/",
+   "site": "https://www.panopticongallery.com/",
+   "address": "502c Commonwealth Ave, Boston, MA 02215",
+   "hood": "Kenmore Square",
+   "free": true,
+   "tags": [
+    "photo"
+   ],
+   "mode": "text",
+   "lat": 42.348735,
+   "lng": -71.095123
+  },
+  {
+   "name": "Robert Klein Gallery",
+   "kind": "gallery",
+   "page": "https://www.robertkleingallery.com/exhibitions",
+   "site": "https://www.robertkleingallery.com/",
+   "address": "38 Newbury St, Suite 402, Boston, MA 02116",
+   "hood": "Newbury Street",
+   "hours": "We-Sa 13:00-17:00",
+   "free": true,
+   "tags": [
+    "photo"
+   ],
+   "places": [
+    {
+     "match": "580 Washington",
+     "name": "Millennium Place",
+     "address": "580 Washington St, Boston, MA 02111",
+     "hood": "Downtown",
+     "lat": 42.353466,
+     "lng": -71.062369
+    },
+    {
+     "match": "SEA-DAR|580 Harrison",
+     "name": "RKG x SEA-DAR The Project Space",
+     "address": "580 Harrison Ave, Boston, MA 02118",
+     "hood": "SoWa",
+     "lat": 42.340684,
+     "lng": -71.067853
+    }
+   ],
+   "lat": 42.35218,
+   "lng": -71.072732
+  },
+  {
+   "name": "Boston Public Library",
+   "kind": "gallery",
+   "page": "https://www.bpl.org/current-exhibitions/",
+   "site": "https://www.bpl.org/",
+   "address": "700 Boylston St, Boston, MA 02116",
+   "hood": "Back Bay",
+   "link": "/events/[0-9a-f]{24}$",
+   "offsite": true,
+   "strip": "^Art Exhibition — ",
+   "skip": "Becoming Boston|Where Workshop|First Night",
+   "places": [
+    {
+     "match": "Jamaica Plain",
+     "name": "Jamaica Plain Branch",
+     "address": "30 South St, Jamaica Plain, MA 02130",
+     "hood": "Jamaica Plain",
+     "lat": 42.309242,
+     "lng": -71.115502
+    },
+    {
+     "match": "West Roxbury",
+     "name": "West Roxbury Branch",
+     "address": "1961 Centre St, West Roxbury, MA 02132",
+     "hood": "West Roxbury",
+     "lat": 42.283343,
+     "lng": -71.157192
+    },
+    {
+     "match": "Hyde Park",
+     "name": "Hyde Park Branch",
+     "address": "35 Harvard Ave, Hyde Park, MA 02136",
+     "hood": "Hyde Park",
+     "lat": 42.256802,
+     "lng": -71.122259
+    }
+   ],
+   "lat": 42.349436,
+   "lng": -71.079557
+  },
+  {
+   "name": "Atlantic Works Gallery",
+   "kind": "gallery",
+   "page": "https://www.atlanticworks.org/",
+   "site": "https://www.atlanticworks.org/",
+   "address": "80 Border St, East Boston, MA 02128",
+   "hood": "East Boston",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "title_after": true,
+   "skip": "Dominic Killiany",
+   "mode": "text",
+   "lat": 42.375414,
+   "lng": -71.039831
+  },
+  {
+   "name": "Mobilia Gallery",
+   "kind": "gallery",
+   "page": "https://www.mobilia-gallery.com/mobilia-exhibits/current-exhibits/",
+   "site": "https://www.mobilia-gallery.com/",
+   "address": "348 Huron Ave, Cambridge, MA 02138",
+   "hood": "Huron Village",
+   "hours": "Tu-Fr 11:00-17:00; Sa 10:00-16:00",
+   "free": true,
+   "tags": [
+    "craft"
+   ],
+   "link": "/exhibits/",
+   "lat": 42.381192,
+   "lng": -71.138051
+  },
+  {
+   "name": "Multicultural Arts Center",
+   "kind": "gallery",
+   "page": "https://multiculturalartscenter.org/exhibitions/",
+   "site": "https://multiculturalartscenter.org/",
+   "address": "41 2nd St, Cambridge, MA 02141",
+   "hood": "East Cambridge",
+   "hours": "Tu-Fr 10:00-18:00",
+   "tags": [
+    "local"
+   ],
+   "mode": "text",
+   "lat": 42.369743,
+   "lng": -71.07893
+  },
+  {
+   "name": "Harvard Radcliffe Institute",
+   "kind": "gallery",
+   "page": "https://www.radcliffe.harvard.edu/events-and-exhibitions",
+   "site": "https://www.radcliffe.harvard.edu/",
+   "address": "8 Garden St, Cambridge, MA 02138",
+   "hood": "Harvard Square",
+   "free": true,
+   "link": "-exhibition$",
+   "places": [
+    {
+     "match": "Poorvu|Schlesinger Library",
+     "name": "Poorvu Gallery, Schlesinger Library",
+     "address": "3 James St, Cambridge, MA 02138",
+     "hood": "Harvard Square",
+     "lat": 42.375614,
+     "lng": -71.123265
+    }
+   ],
+   "lat": 42.37608,
+   "lng": -71.121358
+  },
+  {
+   "name": "McCormick Gallery, Boston Architectural College",
+   "kind": "gallery",
+   "page": "https://the-bac.edu/info-for/campus-and-community/exhibits-at-the-mccormick-gallery",
+   "site": "https://the-bac.edu/",
+   "address": "320 Newbury St, Boston, MA 02115",
+   "hood": "Newbury Street",
+   "free": true,
+   "tags": [
+    "design"
+   ],
+   "link": "mccormick-gallery-exhibit",
+   "lat": 42.348695,
+   "lng": -71.085698
+  },
+  {
+   "name": "Suffolk University Gallery",
+   "kind": "gallery",
+   "page": "https://sites.suffolk.edu/gallery/exhibitions/upcoming-shows/",
+   "site": "https://sites.suffolk.edu/gallery/",
+   "address": "8 Ashburton Pl, 6th Floor, Boston, MA 02108",
+   "hood": "Beacon Hill",
+   "hours": "Mo-Fr 11:00-15:00",
+   "mode": "text",
+   "lat": 42.359153,
+   "lng": -71.062135,
+   "also": [
+    "https://sites.suffolk.edu/gallery/exhibitions/current-show/"
+   ]
+  },
+  {
+   "name": "Pao Arts Center",
+   "kind": "gallery",
+   "page": "https://paoartscenter.org/events-exhibits",
+   "site": "https://paoartscenter.org/",
+   "address": "99 Albany St, Boston, MA 02111",
+   "hood": "Chinatown",
+   "hours": "We,Fr,Sa 13:00-17:00; Th 13:00-18:00",
+   "tags": [
+    "local"
+   ],
+   "link": "^/events/20\\d\\d/[a-z]",
+   "lat": 42.34896,
+   "lng": -71.060316
+  },
+  {
+   "name": "ShowUp",
+   "kind": "gallery",
+   "page": "https://www.beacongallery.com/",
+   "site": "https://www.beacongallery.com/",
+   "address": "524B Harrison Ave, Boston, MA 02118",
+   "hood": "SoWa",
+   "hours": "Th-Sa 12:00-17:00; Su 11:00-16:00",
+   "free": true,
+   "title_after": true,
+   "mode": "text",
+   "lat": 42.341767,
+   "lng": -71.066429
+  },
+  {
+   "name": "Steven Zevitas Gallery",
+   "kind": "gallery",
+   "page": "https://www.stevenzevitasgallery.com/exhibitions",
+   "site": "https://www.stevenzevitasgallery.com/",
+   "address": "450 Harrison Ave #47, Boston, MA 02118",
+   "hood": "SoWa",
+   "free": true,
+   "link": "^/[a-z0-9-]+/?$",
+   "lat": 42.342839,
+   "lng": -71.065081
+  },
+  {
+   "name": "Boston Cyberarts",
+   "kind": "gallery",
+   "page": "https://www.bostoncyberarts.org/exhibitions",
+   "site": "https://www.bostoncyberarts.org/",
+   "address": "141 Green St, Jamaica Plain, MA 02130",
+   "hood": "Jamaica Plain",
+   "tags": [
+    "media"
+   ],
+   "mode": "text",
+   "lat": 42.310782,
+   "lng": -71.107856
+  },
+  {
+   "name": "Gallery A2 at Artisans Asylum",
+   "kind": "gallery",
+   "page": "https://artisansasylum.com/gallery-a2",
+   "site": "https://artisansasylum.com/",
+   "address": "96 Holton St, Boston, MA 02135",
+   "hood": "Brighton",
+   "hours": "We-Th 16:00-20:00",
+   "tags": [
+    "local"
+   ],
+   "mode": "text",
+   "lat": 42.36039,
+   "lng": -71.137782
+  },
+  {
+   "name": "Storefront Art Projects",
+   "kind": "gallery",
+   "page": "https://www.storefrontartprojects.com/",
+   "site": "https://www.storefrontartprojects.com/",
+   "address": "83 Spring St, Watertown, MA 02472",
+   "hood": "Watertown",
+   "hours": "Th,Sa 13:00-16:00",
+   "title_after": true,
+   "mode": "text",
+   "lat": 42.367734,
+   "lng": -71.182142
+  },
+  {
+   "name": "Drive-by Projects",
+   "kind": "gallery",
+   "page": "https://drive-byprojects.com/current-art-projects/",
+   "site": "https://drive-byprojects.com/",
+   "address": "81 Spring St, Watertown, MA 02472",
+   "hood": "Watertown",
+   "hours": "Fr 12:00-16:00",
+   "free": true,
+   "link": "/current_project/",
+   "lat": 42.367692,
+   "lng": -71.182191
+  },
+  {
+   "name": "Whistler House Museum of Art",
+   "kind": "museum",
+   "page": "https://www.whistlerhouse.org/",
+   "site": "https://www.whistlerhouse.org/",
+   "address": "243 Worthen St, Lowell, MA 01852",
+   "hood": "Lowell",
+   "hours": "We-Sa 11:00-16:00",
+   "link": "/exhibit/",
+   "strip": "^Featured Exhibits: ",
+   "lat": 42.645015,
+   "lng": -71.314462
+  },
+  {
+   "name": "New England Quilt Museum",
+   "kind": "museum",
+   "page": "https://www.neqm.org/",
+   "site": "https://www.neqm.org/",
+   "address": "18 Shattuck St, Lowell, MA 01852",
+   "hood": "Lowell",
+   "hours": "Tu-Sa 10:00-16:00",
+   "tags": [
+    "craft"
+   ],
+   "lat": 42.645276,
+   "lng": -71.312286
+  },
+  {
+   "name": "Loading Dock Gallery",
+   "kind": "gallery",
+   "page": "https://www.theloadingdockgallery.com/",
+   "site": "https://theloadingdockgallery.com/",
+   "address": "122 Western Ave, Lowell, MA 01851",
+   "hood": "Lowell",
+   "hours": "We-Fr 12:00-17:30; Sa-Su 10:00-15:30",
+   "tags": [
+    "local"
+   ],
+   "lat": 42.640149,
+   "lng": -71.319341
+  },
+  {
+   "name": "The Brush Art Gallery & Studios",
+   "kind": "gallery",
+   "page": "https://www.thebrush.org/exhibits.htm",
+   "site": "https://www.thebrush.org/",
+   "address": "256 Market St, Lowell, MA 01852",
+   "hood": "Lowell",
+   "tags": [
+    "local"
+   ],
+   "title_after": true,
+   "mode": "text",
+   "lat": 42.644557,
+   "lng": -71.312259
+  },
+  {
+   "name": "Concord Museum",
+   "kind": "museum",
+   "page": "https://www.concordmuseum.org/",
+   "site": "https://www.concordmuseum.org/",
+   "address": "53 Cambridge Tpke, Concord, MA 01742",
+   "hood": "Concord",
+   "hours": "Mo-Su 10:00-16:00",
+   "tags": [
+    "history"
+   ],
+   "mode": "text",
+   "lat": 42.457547,
+   "lng": -71.342384
+  },
+  {
+   "name": "LexArt",
+   "kind": "gallery",
+   "page": "https://www.lexart.org/exhibits-events",
+   "site": "https://www.lexart.org/",
+   "address": "130 Waltham St, Lexington, MA 02421",
+   "hood": "Lexington",
+   "hours": "Tu-Su 11:00-17:00",
+   "free": true,
+   "tags": [
+    "local"
+   ],
+   "title_after": true,
+   "mode": "text",
+   "lat": 42.445411,
+   "lng": -71.228589
+  },
+  {
+   "name": "deCordova Sculpture Park and Museum",
+   "kind": "museum",
+   "page": "https://thetrustees.org/program/decordova-exhibitions/",
+   "site": "https://thetrustees.org/place/decordova/",
+   "address": "51 Sandy Pond Rd, Lincoln, MA 01773",
+   "hood": "Lincoln",
+   "tags": [
+    "sculpture",
+    "outdoor"
+   ],
+   "lat": 42.428374,
+   "lng": -71.312449
+  },
+  {
+   "name": "Addison Gallery of American Art",
+   "kind": "museum",
+   "page": "https://addison.andover.edu/exhibition-pages/on-view-now/",
+   "site": "https://addison.andover.edu/",
+   "address": "3 Chapel Ave, Andover, MA 01810",
+   "hood": "Andover",
+   "hours": "Tu-Sa 10:00-17:00; Su 13:00-17:00",
+   "free": true,
+   "lat": 42.648939,
+   "lng": -71.133732
+  },
+  {
+   "name": "Cape Ann Museum",
+   "kind": "museum",
+   "page": "https://www.capeannmuseum.org/exhibitions/",
+   "site": "https://www.capeannmuseum.org/",
+   "address": "27 Pleasant St, Gloucester, MA 01930",
+   "hood": "Gloucester",
+   "hours": "Tu-Su 10:00-17:00",
+   "skip": "150 Years",
+   "lat": 42.613999,
+   "lng": -70.661848
+  },
+  {
+   "name": "The James Library & Center for the Arts",
+   "kind": "gallery",
+   "page": "https://www.jameslibrary.org/art-gallery",
+   "site": "https://www.jameslibrary.org/",
+   "address": "24 West St, Norwell, MA 02061",
+   "hood": "Norwell",
+   "hours": "Tu-Fr 13:00-17:00; Sa 11:00-13:00",
+   "tags": [
+    "local"
+   ],
+   "link": "/events/[a-z]",
+   "lat": 42.161328,
+   "lng": -70.794427
+  },
+  {
+   "name": "Brickbottom Gallery",
+   "kind": "gallery",
+   "page": "https://www.brickbottom.org/our-exhibitions",
+   "site": "https://www.brickbottom.org/",
+   "address": "1 Fitchburg St, C111, Somerville, MA 02143",
+   "hood": "Somerville",
+   "hours": "Fr-Su 12:00-17:00",
+   "tags": [
+    "local"
+   ],
+   "link": "/our-exhibitions/[a-z]",
+   "lat": 42.375814,
+   "lng": -71.08435
+  },
+  {
+   "name": "HallSpace",
+   "kind": "gallery",
+   "page": "https://www.hallspace.org/",
+   "site": "https://www.hallspace.org/",
+   "address": "950 Dorchester Ave, Dorchester, MA 02125",
+   "hood": "Dorchester",
+   "hours": "Fr-Sa 12:00-17:00",
+   "title_after": true,
+   "mode": "text",
+   "lat": 42.318197,
+   "lng": -71.056649
+  },
+  {
+   "name": "Mosesian Center for the Arts",
+   "kind": "gallery",
+   "page": "https://www.mosesianarts.org/exhibitions/",
+   "site": "https://www.mosesianarts.org/",
+   "address": "321 Arsenal St, Watertown, MA 02472",
+   "hood": "Watertown",
+   "hours": "Tu-Fr 12:00-18:00",
+   "free": true,
+   "link": "/events/[a-z]",
+   "skip": "Mapping: The Land",
+   "lat": 42.364155,
+   "lng": -71.171005
+  },
+  {
+   "name": "MIT Museum",
+   "kind": "museum",
+   "page": "https://mitmuseum.mit.edu/",
+   "address": "314 Main St, Cambridge, MA 02142",
+   "hood": "Kendall Square",
+   "lat": 42.362419,
+   "lng": -71.086474,
+   "link": "^/exhibitions/[a-z0-9]",
+   "follow": true
+  },
+  {
+   "name": "Boston Athenaeum",
+   "kind": "museum",
+   "page": "https://bostonathenaeum.org/whats-on/exhibitions/",
+   "address": "10½ Beacon St, Boston, MA 02108",
+   "hood": "Beacon Hill",
+   "lat": 42.358149,
+   "lng": -71.062063,
+   "link": "/exhibitions/[a-z0-9]",
+   "follow": true
+  },
+  {
+   "name": "Emerson Contemporary, Media Art Gallery",
+   "kind": "gallery",
+   "page": "https://emersoncontemporary.org/",
+   "manual": true,
+   "address": "25 Avery St, Boston, MA 02111",
+   "hood": "Downtown",
+   "lat": 42.353338,
+   "lng": -71.062707
+  },
+  {
+   "name": "13FOREST Gallery",
+   "kind": "gallery",
+   "page": "https://13forest.com/exhibitions",
+   "manual": true,
+   "address": "167A Massachusetts Ave, Arlington, MA 02474",
+   "hood": "Arlington",
+   "lat": 42.405128,
+   "lng": -71.141337,
+   "free": true
+  },
+  {
+   "name": "Gallery 344 (Cambridge Arts)",
+   "kind": "gallery",
+   "page": "https://www.cambridgema.gov/arts/publicart/gallery344",
+   "manual": true,
+   "address": "344 Broadway, Cambridge, MA 02139",
+   "hood": "Cambridge",
+   "lat": 42.370054,
+   "lng": -71.103038,
+   "free": true
+  },
+  {
+   "name": "Boston City Hall Galleries",
+   "kind": "gallery",
+   "page": "https://www.boston.gov/departments/arts-and-culture/city-hall-galleries",
+   "manual": true,
+   "address": "1 City Hall Sq, Boston, MA 02201",
+   "hood": "Downtown",
+   "free": true,
+   "lat": 42.36038,
+   "lng": -71.058
+  },
+  {
+   "name": "Belmont Gallery of Art",
+   "kind": "gallery",
+   "page": "https://www.belmontgallery.org/",
+   "manual": true,
+   "address": "19 Moore St, 3rd floor, Belmont, MA 02478",
+   "hood": "Belmont",
+   "lat": 42.397097,
+   "lng": -71.176875
+  },
+  {
+   "name": "Arts at the Armory, ROOTED Cafe",
+   "kind": "gallery",
+   "page": "https://artsatthearmory.org/our-programs/rotating-exhibits/",
+   "manual": true,
+   "address": "191 Highland Ave, Somerville, MA 02143",
+   "hood": "Somerville",
+   "lat": 42.389482,
+   "lng": -71.106228
+  },
+  {
+   "name": "Arts League of Lowell",
+   "kind": "gallery",
+   "page": "https://www.artsleagueoflowell.org/gallery/future",
+   "manual": true,
+   "address": "307 Market St, Lowell, MA 01852",
+   "hood": "Lowell",
+   "lat": 42.645254,
+   "lng": -71.314249
+  },
+  {
+   "name": "ArtSpace Maynard",
+   "kind": "gallery",
+   "page": "https://artspacema.org/on-view/",
+   "manual": true,
+   "address": "15 Nason St, Maynard, MA 01754",
+   "hood": "Maynard",
+   "lat": 42.432469,
+   "lng": -71.453702
   }
  ],
- "shows": [],
+ "shows": [
+  {
+   "venue": "Emerson Contemporary, Media Art Gallery",
+   "title": "Keiken: No Moon Is Mine",
+   "url": "https://emersoncontemporary.org/",
+   "start": "2027-01-26",
+   "end": "2027-03-27"
+  },
+  {
+   "venue": "13FOREST Gallery",
+   "title": "Plenty 2026",
+   "url": "https://13forest.com/exhibitions",
+   "start": "2026-11-21",
+   "end": "2027-01-08"
+  },
+  {
+   "venue": "Gallery 344 (Cambridge Arts)",
+   "title": "Joyful Anarchy: Mitch Ryerson - Playgrounds",
+   "url": "https://www.cambridgema.gov/arts/publicart/gallery344",
+   "start": "2026-09-21",
+   "end": "2026-12-31"
+  },
+  {
+   "venue": "Boston City Hall Galleries",
+   "title": "2026 Emerging Artists Exhibition",
+   "url": "https://www.boston.gov/departments/arts-and-culture/city-hall-galleries",
+   "start": "2026-12-07",
+   "end": "2027-02-26"
+  },
+  {
+   "venue": "Belmont Gallery of Art",
+   "title": "Shared Stories",
+   "url": "https://www.belmontgallery.org/",
+   "start": "2026-10-10",
+   "end": "2027-01-30"
+  },
+  {
+   "venue": "Arts at the Armory, ROOTED Cafe",
+   "title": "Yaiza Senent Valero",
+   "url": "https://artsatthearmory.org/our-programs/rotating-exhibits/",
+   "start": "2026-12-09",
+   "end": "2027-02-05"
+  },
+  {
+   "venue": "Arts League of Lowell",
+   "title": "City, Sea or Land",
+   "url": "https://www.artsleagueoflowell.org/gallery/future",
+   "start": "2027-01-08",
+   "end": "2027-02-28"
+  },
+  {
+   "venue": "ArtSpace Maynard",
+   "title": "Giving Heart: Small Works Show",
+   "url": "https://artspacema.org/on-view/",
+   "start": "2026-11-13",
+   "end": "2027-01-16"
+  },
+  {
+   "venue": "Boston Public Library",
+   "title": "50 Years of First Night",
+   "url": "https://www.bpl.org/current-exhibitions/",
+   "start": "2026-12-04",
+   "end": "2027-01-04"
+  },
+  {
+   "venue": "Boston Public Library",
+   "title": "Where Workshop",
+   "url": "https://bpl.bibliocommons.com/events/6af88d036d7b4d002c674d1c",
+   "start": "2026-10-30",
+   "end": "2028-02-01"
+  },
+  {
+   "venue": "Robert Klein Gallery",
+   "title": "Richard Yee: Between Two Shores",
+   "url": "https://www.robertkleingallery.com/exhibitions",
+   "start": "2026-10-10",
+   "end": "2027-01-31"
+  },
+  {
+   "venue": "Steven Zevitas Gallery",
+   "title": "Ineke Knudsen: Curtain Call",
+   "url": "https://www.stevenzevitasgallery.com/exhibitions",
+   "start": null,
+   "end": "2026-12-31"
+  },
+  {
+   "venue": "Cape Ann Museum",
+   "title": "150 Years and Beyond: Highlights from the Library and Archives",
+   "url": "https://www.capeannmuseum.org/exhibition/150-years-and-beyond-highlights-from-the-library-and-archives/",
+   "start": "2026-11-14",
+   "end": "2027-04-25"
+  }
+ ],
  "shows_checked": "2026-12-20",
  "hours_checked": "2026-12-20"
 }
