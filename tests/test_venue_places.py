@@ -34,6 +34,14 @@ def census(matched, lat=42.4, lng=-71.1):
     return r
 
 
+def state(*found, kind="PointAddress"):
+    """The state's address list: found = (address, lat, lng) candidates."""
+    r = MagicMock()
+    r.json.return_value = {"candidates": [{"address": a, "location": {"x": lng, "y": lat}, "attributes": {"Addr_type": kind}}
+                                          for a, lat, lng in found]}
+    return r
+
+
 ZEBRA = ("Zebra Dance Hall (Malden)", "349 Washington St, Malden", 42.4271, -71.0690)
 
 
@@ -92,16 +100,45 @@ class Geocoding(unittest.TestCase):
             path = os.path.join(d, "c.json")
             events = [ev(*ZEBRA[:2]), ev(*ZEBRA[:2])]
             self.assertEqual(self.run_pass([feed("Guide", *events)], s, path), 2)
-            self.assertEqual(s.get.call_count, 1)
+            self.assertEqual(s.get.call_count, 2)  # the state's list, then the Census
             self.assertEqual(G.resolve_event_geo(events[0])["lat"], 42.4)
             again = ev(*ZEBRA[:2])
             self.run_pass([feed("Guide", again)], s, path)
-            self.assertEqual((s.get.call_count, again["lat"]), (1, 42.4))
+            self.assertEqual((s.get.call_count, again["lat"]), (2, 42.4))
 
-    def test_a_listing_with_its_own_point_is_left_alone(self):
+    def test_the_states_building_beats_the_census_estimate(self):
+        def at(address, *found, **kind):
+            s = MagicMock()
+            s.get.return_value = state(*found, **kind)
+            return P.state_point(P.street_address(address), s)
+        sixty = ("60 SEAPORT BLVD, SOUTH BOSTON, MA, 02210", 42.35285, -71.04716)
+        self.assertEqual(at("60 Seaport Blvd, Boston, MA 02210", sixty), ([42.35285, -71.04716], True))
+        self.assertEqual(at("60 Seaport Blvd, Boston", sixty, kind="StreetAddress"), (None, False))
+        # Its near misses
+        for address, other in (("96 Holton St, Boston", "96 BOLTON ST, SOUTH BOSTON, MA, 02127"),
+                               ("65 N Harvard St, Boston", "65 HARVARD ST, BOSTON, MA, 02111"),
+                               ("15 Elm St, Somerville", "15 ELM AVENUE, SOMERVILLE, MA, 02143"),
+                               ("888 Main St, Mansfield", "888 MAIN STREET, MARSHFIELD, MA, 02050")):
+            self.assertEqual(at(address, (other, 42.3, -71.1)), (None, False), address)
+        # One address in two neighborhoods: the one it names, or no answer
+        two = ("690 WASHINGTON ST, BOSTON, MA, 02111", 42.3509, -71.0628), ("690 WASHINGTON ST, DORCHESTER, MA, 02124", 42.28765, -71.07087)
+        self.assertEqual(at("690 Washington St, Dorchester", *two), ([42.28765, -71.07087], True))
+        self.assertEqual(at("690 Washington St, Boston", *two), (None, True))
+        self.assertEqual(at("1 Broadway, Cambridge", ("1 BROADWAY COURT, CAMBRIDGE, MA, 02138", 42.375, -71.115),
+                            ("1 BROADWAY, CAMBRIDGE, MA, 02142", 42.3628, -71.0842)), ([42.3628, -71.0842], True))
+
+    def test_a_sources_point_far_from_its_own_address_is_replaced(self):
+        s = MagicMock()
+        s.get.return_value = state(("349 WASHINGTON STREET, MALDEN, MA, 02148", 42.4275, -71.0689))
+        near, far = ev(*ZEBRA), ev("Zebra Annex", ZEBRA[1], 42.4648, -70.9512)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.run_pass([feed("Guide", near, far)], s, os.path.join(d, "c.json")), 1)
+        self.assertEqual((near["lat"], far["lat"]), (ZEBRA[2], 42.4275))
+
+    def test_a_curated_venue_is_not_looked_up(self):
         s = MagicMock()
         with tempfile.TemporaryDirectory() as d:
-            self.assertEqual(self.run_pass([feed("Guide", ev(*ZEBRA), ev("Symphony Hall", "301 Massachusetts Ave, Boston"))],
+            self.assertEqual(self.run_pass([feed("Guide", ev("Symphony Hall", "301 Massachusetts Ave, Boston"))],
                                            s, os.path.join(d, "c.json")), 0)
         s.get.assert_not_called()
 
@@ -128,7 +165,7 @@ class Geocoding(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "c.json")
             self.assertEqual(self.run_pass([feed("Guide", *events)], s, path), 0)
-            self.assertEqual(s.get.call_count, 3)
+            self.assertEqual(s.get.call_count, 6)  # both services, three times
             with open(path) as f:
                 self.assertEqual(json.load(f), {})
 

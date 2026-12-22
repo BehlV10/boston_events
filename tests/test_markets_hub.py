@@ -209,8 +209,8 @@ class NearMeAndGeocoding(unittest.TestCase):
         greek_ev = _ev("Arlington Greek Cuisine Fall Fest", 1, venue="Saint Athanasius the Great Greek Orthodox Church", category="markets")
         greek_ev.update(_time=t, date=t.isoformat())
         card_html = template._render_market_card(greek_ev, "2026-11-13")
-        self.assertIn('data-lat="42.4172"', card_html)
-        self.assertIn('data-lng="-71.1643"', card_html)
+        self.assertIn('data-lat="42.42306"', card_html)
+        self.assertIn('data-lng="-71.17614"', card_html)
 
         # An event with no geocoded venue must NOT get fake city_defaults
         unknown_ev = _ev("Mysterious Suburban Flea", 1, venue="Nowhere In Particular 123", category="markets")

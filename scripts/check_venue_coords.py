@@ -5,11 +5,14 @@
                                                           # OpenStreetMap (1 request/s, ~10 min) and save
                                                           # tests/data/venue_osm.json for the offline test
     python3 scripts/check_venue_coords.py --apply-osm     # move curated points onto trustworthy OSM matches
+    python3 scripts/check_venue_coords.py --refresh-state # look every curated street address up in the state's
+                                                          # address list (MassGIS, seconds) and save
+                                                          # tests/data/venue_state.json for the offline test
     python3 scripts/check_venue_coords.py                 # report: curated vs saved OSM results, and
                                                           # curated vs coordinates scraped sources report
 
 tests/test_venue_coords.py fails when a venue drifts from its saved OSM point, so after moving a venue,
-fixing an address or adding venues, rerun --refresh-osm (or add the address to OSM_WRONG below
+fixing an address or adding venues, rerun --refresh-state and --refresh-osm (or add the address to OSM_WRONG below
 when OSM matched a different building).
 """
 import json
@@ -24,18 +27,29 @@ from collections import defaultdict
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+import venue_places  # noqa: E402
 import venues_geo as G  # noqa: E402
 
 SNAPSHOT = os.path.join(ROOT, "tests", "data", "venue_osm.json")
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 USER_AGENT = "wickedbostonevents-venue-check/1.0 (+https://www.wickedbostonevents.com)"
+STATE_SNAPSHOT = os.path.join(ROOT, "tests", "data", "venue_state.json")
 REPORT_METERS = 200
+# Venues whose street address is a whole campus or complex: our pin is the building. Name -> what the address is.
+NOT_AT_ITS_ADDRESS = {
+    "Gillette Stadium": "Patriot Place's address",
+    "Lawler Arena": "Merrimack College's address",
+    "Staake Gymnasium (Babson)": "Babson College's address",
+    "Babson Athletics": "Babson College's address",
+    "Bentley Arena": "Bentley University's address",
+}
 
 
 def curated_entries():
     """Every curated (lat, lng, neighborhood, address, name) with where it's defined."""
     out = [(f"VENUE_COORDINATES[{k!r}]", v) for k, v in G.VENUE_COORDINATES.items()]
     out += [(f"VENUE_RULES[{n!r}]", v) for n, v in G.VENUE_RULES]
+    out += [(f"BPL_BRANCHES[{b[0]!r}]", (*b[1:], f"Boston Public Library ({b[0]})")) for b in G.BPL_BRANCHES]
     return out
 
 
@@ -51,6 +65,7 @@ OSM_WRONG = {
     '25 School St, Boston': 'OSM picked School St in Dorchester',
     '11 Beacon St, Boston': 'OSM put 11 Beacon St in Back Bay; it is by the State House',
     '1 Broadway, Everett': "OSM's 1 Broadway is a house up the street; the venue is inside Encore Boston Harbor",
+    '41 Hampshire St, Cambridge': "OSM's 41 Hampshire St is by Inman Square; the state's list and Google have it near Kendall",
     '256 Marginal St, East Boston': 'OSM matched the Lightship Nantucket berthed at the same shipyard',
 }
 GENERIC_WORDS = {"boston", "cambridge", "somerville", "public", "library", "center", "centre", "club",
@@ -131,6 +146,38 @@ def refresh_osm():
     _save({a: snap[a] for a in addrs if a in snap})
 
 
+def refresh_state():
+    """The state's point for every curated street address (None when it doesn't list that exact address)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    import requests
+    session = requests.Session()
+
+    def look(addr):
+        parts = venue_places.street_address(addr) or venue_places.street_address(f"{addr}, MA")
+        return addr, venue_places.state_point(parts, session, 30)[0] if parts else None
+
+    addrs = sorted({v[3] for _, v in curated_entries() if street_address(v[3])})
+    with ThreadPoolExecutor(4) as pool:
+        snap = dict(pool.map(look, addrs))
+    with open(STATE_SNAPSHOT, "w") as f:
+        json.dump(snap, f, ensure_ascii=False)
+        f.write("\n")
+    print(f"{len(addrs)} street addresses, {sum(bool(p) for p in snap.values())} in the state's list")
+
+
+def off_their_address(meters):
+    """[(where, name, address, distance)] of the curated pins further than `meters` from the state's point."""
+    with open(STATE_SNAPSHOT) as f:
+        snap = json.load(f)
+    out = []
+    for where, (lat, lng, _, addr, name) in curated_entries():
+        at = snap.get(addr)
+        if at and name not in NOT_AT_ITS_ADDRESS and G._meters(lat, lng, *at) > meters:
+            out.append((where, name, addr, round(G._meters(lat, lng, *at))))
+    return out
+
+
 def _save(snap):
     os.makedirs(os.path.dirname(SNAPSHOT), exist_ok=True)
     with open(SNAPSHOT, "w") as f:
@@ -187,7 +234,11 @@ def report():
 
 
 if __name__ == "__main__":
-    if "--refresh-osm" in sys.argv:
+    if "--refresh-state" in sys.argv:
+        refresh_state()
+        for where, name, addr, d in off_their_address(150):
+            print(f"{d:>6} m  {name}  {addr}  {where}")
+    elif "--refresh-osm" in sys.argv:
         refresh_osm()
     elif "--apply-osm" in sys.argv:
         apply_osm()

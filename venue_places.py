@@ -2,8 +2,10 @@
 
 Two passes over a finished crawl, after every source has been read:
 
-1. pin_addresses(): a listing with a street address and no usable point gets one from the US Census geocoder
-   (free, no key). Answers are kept in .cache/venues/_geocodes.json, so each address is asked once.
+1. pin_addresses(): a listing with a street address and no usable point gets the building's point from the state's
+   address list (MassGIS), or failing that the US Census geocoder's estimate along the street. Both are free, no key.
+   A source's own point far from the address it gives is replaced too. Answers are kept in
+   .cache/venues/_geocodes.json, so each address is asked once.
 2. share_places(): a listing that only names its venue takes the pin and address our other sources give for that
    venue. Meetup's "Ultimate Tango School of Dance (Malden)" comes with 349 Washington St from one feed and with
    nothing from another.
@@ -20,11 +22,14 @@ import unicodedata
 
 import venues_geo
 
+MASSGIS = ("https://arcgisserver.digital.mass.gov/arcgisserver/rest/services/MassGISStatewideGeocodeService"
+           "/GeocodeServer/findAddressCandidates")
 CENSUS = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
 GEOCODE_BUDGET_SECS = 150   # the whole crawl has 25 minutes; what doesn't fit is asked on the next run
 RETRY_MISS_SECS = 30 * 86400
 SAME_PLACE_METERS = 150
 OTHER_BRANCH_METERS = 300
+WRONG_POINT_METERS = 300    # a source's own point this far from its own address is a mistake (or another town's centre)
 
 # ---- towns and addresses ------------------------------------------------------------------------
 
@@ -85,7 +90,8 @@ def town_in(text):
 
 
 def street_address(text):
-    """{"house", "street", "town", "zip"} of a street address in Massachusetts, or None."""
+    """{"house", "street", "town", "zip", "area"} of a street address in Massachusetts, or None. "area" is the part of
+    Boston or Newton it names: 690 Washington St is a different building in Dorchester than downtown."""
     text = _clean(text)
     if not text or _ELSEWHERE_RE.search(text):
         return None
@@ -100,12 +106,15 @@ def street_address(text):
     town = town_in(rest) or town_in(text[:m.start()])
     if not town and not zips:
         return None
-    return {"house": m.group(1), "street": street, "town": town, "zip": zips[0] if zips else None}
+    parts = [re.sub(r"\bma\b\.?|\b0\d{4}\b", " ", p).strip(" .") for p in re.split(r"[,()]", rest.lower())]
+    area = next((p for p in parts if p in _TOWNS and p not in _TOWNS.values()), None)
+    return {"house": m.group(1), "street": street, "town": town, "zip": zips[0] if zips else None, "area": area}
 
 
 _STREET_WORDS = {"street": "st", "avenue": "ave", "av": "ave", "boulevard": "blvd", "road": "rd", "place": "pl",
                  "parkway": "pkwy", "drive": "dr", "lane": "ln", "terrace": "ter", "square": "sq", "plaza": "plz",
                  "highway": "hwy", "court": "ct", "turnpike": "tpke", "circle": "cir", "saint": "st", "mount": "mt",
+                 "wharf": "whrf",
                  "north": "n", "south": "s", "east": "e", "west": "w"}
 
 
@@ -150,6 +159,66 @@ def _accept(parts, match):
     return [round(lat, 6), round(lng, 6)]
 
 
+def _directions(street):
+    return {w[0] for w in re.findall(r"\b(north|south|east|west|[nsew])\b", street.lower())}
+
+
+def _same_street(a, b):
+    """N Harvard St isn't Harvard St, and Elm St isn't Elm Ave; "Commercial Street" is "Commercial St"."""
+    kinds = set(_STREET_WORDS.values())
+    a_words, b_words = _street_words(a), _street_words(b)
+    a_name, b_name = ([w for w in words if w not in kinds] or list(words) for words in (a_words, b_words))
+    if not a_name or a_name != b_name or _directions(a) != _directions(b):
+        return False
+    a_kind, b_kind = (words[-1] if words[-1] in kinds else None for words in (a_words, b_words))
+    return not (a_kind and b_kind) or a_kind == b_kind
+
+
+def state_point(parts, session, timeout=10):
+    """([lat, lng] or None, True when that's final) from the state's address list, which has the building itself. The
+    service also offers near misses (Bolton St for Holton St), so the house, street and town must be the ones we asked
+    for. Several such addresses far apart ("690 Washington St, Boston") are no answer."""
+    query = f"{parts['house']} {parts['street']}, {parts.get('area') or parts['town'] or ''}, MA {parts['zip'] or ''}".strip()
+    r = session.get(MASSGIS, params={"SingleLine": query, "outSR": 4326, "outFields": "Addr_type", "maxLocations": 20,
+                                     "f": "json"}, timeout=timeout)
+    r.raise_for_status()
+    found = []
+    for c in r.json().get("candidates") or []:
+        fields = [f.strip() for f in _clean(c.get("address")).split(",")]
+        if (c.get("attributes") or {}).get("Addr_type") != "PointAddress" or len(fields) < 4:
+            continue
+        house, _, street = fields[0].partition(" ")
+        place, zip_code = fields[1].lower(), fields[-1]
+        if house != parts["house"] or not _same_street(parts["street"], street):
+            continue
+        if parts["town"] and _TOWNS.get(place) != parts["town"] and zip_code != parts["zip"]:
+            continue
+        found.append((place, zip_code, _street_words(street) == _street_words(parts["street"]), [round(float(c["location"]["y"]), 6), round(float(c["location"]["x"]), 6)]))
+    # The exact name first: "1 Broadway" before "1 Broadway Court"
+    for i, want in ((2, True), (1, parts["zip"]), (0, parts.get("area"))):
+        if want and any(f[i] == want for f in found):
+            found = [f for f in found if f[i] == want]
+    found = [f[3] for f in found]
+    if not found:
+        return None, False
+    lat, lng = found[0]
+    if any(venues_geo._meters(lat, lng, *p) > SAME_PLACE_METERS for p in found) \
+            or not (venues_geo.MIN_LAT <= lat <= venues_geo.MAX_LAT and venues_geo.MIN_LNG <= lng <= venues_geo.MAX_LNG):
+        return None, True
+    return [lat, lng], True
+
+
+def locate(parts, session):
+    """What we remember for an address: {"at": [lat, lng] or None, "by": who said so}. "by" is None while the state's
+    list couldn't be read, so it is asked again next time."""
+    try:
+        at, final = state_point(parts, session)
+        by = "state" if final else "census"
+    except Exception:
+        at, final, by = None, False, None
+    return {"at": at if final else geocode(parts, session), "by": by}
+
+
 def geocode(parts, session, timeout=10):
     """[lat, lng] for street_address() parts, or None when the Census doesn't know that exact address."""
     r = session.get(CENSUS, params={"address": _query(parts, parts["town"]), "benchmark": "Public_AR_Current",
@@ -177,7 +246,8 @@ def _place_now(e, source):
 
 
 def pin_addresses(results, session, cache_path, budget=GEOCODE_BUDGET_SECS, gap=0.15, now=None):
-    """Pin listings that have a street address and no reliable point. Returns how many were pinned."""
+    """Pin listings that have a street address and no reliable point, or a point of their own that is somewhere else.
+    Returns how many were pinned."""
     now = now or time.time()
     try:
         with open(cache_path, encoding="utf-8") as f:
@@ -189,15 +259,17 @@ def pin_addresses(results, session, cache_path, budget=GEOCODE_BUDGET_SECS, gap=
         source = r.get("venue") or ""
         for e in r.get("events") or []:
             geo, solid = _place_now(e, source)
-            if solid:
-                continue
-            parts = street_address(e.get("address")) or street_address(e.get("venue"))
+            own = venues_geo._native_point(e) if solid and not e.get("pin_from_address") else None
+            if solid and not (own and abs(own[0] - geo["lat"]) < 2e-5 and abs(own[1] - geo["lng"]) < 2e-5):
+                continue  # one of our curated venues
+            parts = street_address(e.get("address")) or (None if solid else street_address(e.get("venue")))
             if parts:
-                wanted.append((e, _query(parts, parts["town"]).lower(), parts))
+                wanted.append((e, _query(parts, parts["area"] or parts["town"]).lower(), parts, own))
     started, asked, failures = time.monotonic(), 0, 0
-    for key, parts in {key: parts for _, key, parts in wanted}.items():
+    # Listings with no point of their own first
+    for key, parts in {key: parts for _, key, parts, _ in sorted(wanted, key=lambda w: w[3] is not None)}.items():
         hit = cache.get(key)
-        if hit and (hit.get("at") or now - hit.get("ts", 0) < RETRY_MISS_SECS):
+        if hit and hit.get("by") and (hit.get("at") or now - hit.get("ts", 0) < RETRY_MISS_SECS):
             continue
         if time.monotonic() - started > budget or failures >= 3:
             break
@@ -205,13 +277,16 @@ def pin_addresses(results, session, cache_path, budget=GEOCODE_BUDGET_SECS, gap=
             time.sleep(gap)
         asked += 1
         try:
-            cache[key] = {"at": geocode(parts, session), "ts": now}
+            cache[key] = {**locate(parts, session), "ts": now}
             failures = 0
         except Exception:  # service trouble: asked again next run
             failures += 1
     pinned = 0
-    for e, key, _parts in wanted:
-        at = (cache.get(key) or {}).get("at")
+    for e, key, _parts, own in wanted:
+        hit = cache.get(key) or {}
+        at = hit.get("at")
+        if own and (hit.get("by") != "state" or not at or venues_geo._meters(*own, *at) <= WRONG_POINT_METERS):
+            continue
         if at:
             e["lat"], e["lng"] = at
             e["pin_from_address"] = True

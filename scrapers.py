@@ -10720,7 +10720,7 @@ def scrape_stocking_stuffer_market(url, ua):
         url, ua,
         name="Stocking Stuffer Holiday Market",
         default_venue="Park-9 Dog Bar",
-        default_addr="48 Commercial St, Everett, MA",
+        default_addr="48 Waters Ave, Everett, MA",
         schedule=[
             (datetime(2026, 11, 21, 15, 0, tzinfo=EASTERN), datetime(2026, 11, 21, 19, 0, tzinfo=EASTERN)),
         ],
