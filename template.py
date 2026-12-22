@@ -707,7 +707,96 @@ _FREE_DESC_PHRASES = [
 ]
 
 
-def _is_event_free(e):
+# "Free" about an extra, not about getting in ("FREE BUFFET", "Free Shirt Friday", "classes with free milonga").
+_FREE_PERK_RE = re.compile(
+    r"\bfree\s+(?:(?:welcome|champagne)\s+)?(?:drinks?|shots?|champagne|buffet|apps|appetizers|(?:t-?)?shirts?|milonga|slot play|"
+    r"parking|biscuits?)\b", re.I)
+
+
+def _says_free_entry(text):
+    """mentions_free, minus the free extras."""
+    return mentions_free(_FREE_PERK_RE.sub(" ", text or ""))
+
+
+# A meal or a menu special posted as an event ("$15 Lunch Special", "Bottomless Brunch"). Its "Free" only means
+# there's no door charge or that booking a table costs nothing; you still pay for the food.
+_MEAL_RE = re.compile(
+    r"\bbottomless\b|\bprix[- ]fixe\b|\bomakase\b|\ball[- ]you[- ]can[- ]eat\b|\bfeast of the (?:seven|7) fishes\b|"
+    r"\b(?:holiday|dinner|lunch|brunch) buffet\b|\bdinner show\b|\b(?:lunch|brunch|dinner) specials?\b", re.I)
+# These can also be the backdrop of a free event ("$1 Wings & Karaoke", "Jazz Brunch"), so an activity in the name wins.
+_FOOD_NAME_RE = re.compile(
+    r"\b(?:lunch|brunch|dinner)\b|\btaco tuesdays?\b|\bwing wednesdays?\b|\b(?:half|1/2)[- ]?(?:off|priced?)\b|"
+    r"\bhappy hour deals?\b|\bfree biscuits?\b|"
+    r"\$\d+(?:\.\d\d)?\s+(?:\S+\s+)?(?:oysters?|wings?|tacos?|burgers?|pizzas?|apps|appetizers|cocktails?|martinis?|margaritas?)\b", re.I)
+_ACTIVITY_RE = re.compile(
+    r"\b(?:comedy|stand-?up|improv|music|jazz|bluegrass|concert|band|dj|party|parties|drag|trivia|bingo|kar(?:ao|oa)ke|open mic|games?|"
+    r"danc(?:e|ing)|bailamos|bailemos|salsa|bachata|tango|show|session|entertainment|watch|class|workshop|talks?|discussion|tour|walk|run|"
+    r"book|film|movie|meet-?up|social|mixer|networking|training|tech|founders?|leaders?|games|service|mass|worship)\b", re.I)
+# Meals somebody else pays for, or that everyone brings.
+_SHARED_MEAL_RE = re.compile(
+    r"\bhomemade\b|\bpot-?luck\b|\bblood\b|\bgiveaway\b|\bluncheon\b|\bseniors?\b|\bveterans?\b|"
+    r"\bcommunity (?:meal|dinner|lunch|brunch|supper|breakfast)\b|\bsoup kitchen\b|\bfood (?:pantry|drive|distribution)\b", re.I)
+_FREE_DOOR_RE = re.compile(r"\bno cover\b|\bfree (?:entry|entrance|admission|to attend|and open)\b|\badmission is free\b", re.I)
+
+
+def _is_paid_meal(e):
+    """True when the event is a meal or a food special that you pay for, whatever its price field says."""
+    name = e.get("name") or ""
+    desc = e.get("description") or ""
+    if not _MEAL_RE.search(name):
+        if not _FOOD_NAME_RE.search(name) or _ACTIVITY_RE.search(name):
+            return False
+        if (e.get("category") or "") in ("music", "comedy", "theater", "dance", "clubbing", "party"):
+            return False   # "Brunch: Eddie Seville" is a free set over brunch
+    if _says_free_entry(name) or _SHARED_MEAL_RE.search(f"{name} {desc}") or _FREE_DOOR_RE.search(desc):
+        return False
+    # Hosts invite you to these ("Finance Leaders' Dinner"), so a free one is free
+    return not re.search(r"(?:^|[/.])(?:lu\.ma|luma\.com|partiful\.com)/", e.get("url") or "", re.I)
+
+
+# Any dollar amount except a prize or a discount ("earn a $1 gift card per book", "$50 bar tab for the winners").
+_ANY_AMOUNT_RE = re.compile(r"\$\s?[1-9][\d,]*(?:\.\d+)?(?![\d,.]*\d)(?!\s*(?:gift|prize|in prizes|off\b|bar tab|cash prize))", re.I)
+# "Free" that isn't: the event is included with a paid ticket, or only some people get in free.
+_NOT_FREE_RE = re.compile(
+    r"\b(?:included\s+with|free\s+with|with|price\s+of)\s+(?:paid\s+|museum\s+|general\s+|regular\s+)?admission\b|"
+    r"admission to the grounds|\bfree (?:for|to) (?:ages|kids|children|members|students|seniors|veterans|those|under)\b|"
+    r"\bmembers?[- ]only\b|\bmember[- ]exclusive\b",
+    re.I,
+)
+# Free to get in, but you must buy something ("1-drink min", "FREE show (w/ one item minimum)").
+_MIN_SPEND_RE = re.compile(
+    r"\b(?:(?:\d|one|two)[- ]?(?:drink|item)|drink|food|item|bar)\s+min(?:imum|\.|\b)|"
+    r"\b(?:\d|one|two)[- ]?(?:drink|item)\s+min|minimum (?:purchase|spend|food|drink)|purchase required",
+    re.I,
+)
+_NO_MIN_RE = re.compile(r"\bno\s+(?:\w+\s+){0,3}minimums?\b", re.I)
+# The listing's own words ask for money, whatever its price field says. Checked in December 2026 against every event
+# marked free: Meetup calls an event free whenever Meetup itself doesn't collect the fee ("$5 for 5 minutes", poker
+# buy-ins, a $30 dinner), and some organizers post the paid tickets somewhere else.
+_PAY_ANYWAY_RE = re.compile(
+    r"\$\s?\d+(?:\.\d\d)?\s*(?:for\s+(?:\d+|one|five)\s+(?:min|song)|if you (?:arrive|sign)|includes? \d|to (?:attend|enter|play|join|perform)|"
+    r"at the door|cover\b|entry|admission|per person|pp\b|cash|prix fixe|(?:bottomless )?brunch|buy-?in)|"
+    r"\$\s?\d+(?:\.\d\d)?\s*(?:&|and)\s*under!|\$\s?\d+(?:\.\d\d)?\s+(?:ayce|ramen|\w+day soccer|soccer)|"
+    r"\$?\d+\s?[/-]\s?\$?\d+\s+(?:nlh?|no[- ]limit|pot[- ]limit|plo)\b|\b(?:hold'?em|omaha|poker)\b.*\b(?:game|rake)\b|"
+    r"(?:cost|fee|price|cover|tickets?)\s*(?::|is|are)\s*\$\s?[1-9]|all you can eat[^.$]{0,30}\$\s?[1-9]|prix fixe|"
+    r"\b(?:to attend,? )?(?:get|buy) (?:your )?tickets (?:to this event|at\b|here\b|on\b)|must use this link|and the cover charge|场地费|"
+    r"\$\s?\d+[^.$\n]{0,25}\bget in free\b|\bdues must be paid\b|\bpayment process\b|\bfor this dinner\b|\bwetravel\.com\b|现价|\$\s?\d+\s*/\s*人|"
+    r"\b\d{1,2}-day\b[^.]{0,60}\b(?:adventure|safari|retreat|getaway)\b|"
+    r"\bladies free\b(?!\s+(?:entry\s+)?(?:before|until|till|b4)\b)|\bfree for (?:the )?(?:ladies|audience members under)",
+    re.I,
+)
+# A meal out arranged on Meetup: joining costs nothing, dinner does
+_MEETUP_MEAL_RE = re.compile(
+    r"\b(?:dinner|brunch|lunch|ayce|omakase|hot ?pot|dim sum|izakaya|ramen|sushi|bbq|steak ?house|restaurant|food crawl|"
+    r"bar crawl|ski|snowboard|broadway|theat(?:er|re) outing|cruise(?! run)|escape room|bowling)\b", re.I)
+# ... and groups that only meet over a meal ("ethnyc-dining-out-meetups", "manhattan-ethnic-foodies")
+_MEETUP_MEAL_GROUP_RE = re.compile(r"meetup\.com/[^/]*(?:dining|dinners|foodies|restaurants?)\b[^/]*/", re.I)
+_BUY_SOMETHING_RE = re.compile(r"\$\s?\d+(?:\.\d\d)?\s+(?:\w+\s+){0,2}(?:purchase|minimum|min\b)|\bwith \$\s?\d+ (?:bar )?purchase", re.I)
+# A free tier next to paid ones ("Free - $28.52", "No cover / $10"): most people will pay, so it isn't free.
+_FREE_TIER_RE = re.compile(r"(?:free|no cover)\s*(?:[-–/]|or|to)\s*\$\s?[1-9]", re.I)
+
+def _free_signal(e):
+    """True when the listing says getting in costs nothing (before its own words are weighed against that)."""
     price = (e.get("price") or "").strip().lower()
     if price:
         if any(k in price for k in ["free", "no cover", "complimentary", "pay what you can"]):
@@ -737,7 +826,7 @@ def _is_event_free(e):
     ]):
         return True
 
-    if mentions_free(name):
+    if _says_free_entry(name):
         return True
 
     if any(p in desc for p in _FREE_DESC_PHRASES):
@@ -746,9 +835,47 @@ def _is_event_free(e):
     if _FREE_ACTIVITY_RE.search(name):
         sells_tickets = any(_TICKET_LINK_RE.search(u) for u in urls)
         charges_admission = any(k in venue or k in source for k in _ADMISSION_VENUES)
-        return not (admission_price(desc) or sells_tickets or charges_admission)
+        # With no price given, any amount in the text ("get your tickets here! ($20)") is reason enough to doubt
+        return not (admission_price(desc) or _ANY_AMOUNT_RE.search(desc) or sells_tickets or charges_admission)
 
     return False
+
+
+def _same_show(a, b):
+    """Two titles that share at least half their words. Listings merged by mistake don't, and their price isn't this event's."""
+    generic = {"new", "year", "years", "s", "eve", "nye", "2027", "2026", "party", "the", "at", "a", "and", "of", "in", "with"}
+    wa, wb = (set(re.findall(r"[a-z0-9]+", (t or "").lower())) - generic for t in (a, b))
+    return bool(wa and wb) and len(wa & wb) * 2 >= max(len(wa), len(wb))
+
+
+def _free_label_is_wrong(e):
+    """The listing is marked free, but its own words or another listing of it ask for money.
+    The same rules as nyc_events' _free_kind: keep them in step."""
+    price = (e.get("price") or "").strip()
+    name = e.get("name") or ""
+    desc = e.get("description") or ""
+    url = e.get("url") or ""
+    text = f"{name} {desc}".replace("\uff04", "$")
+    if _is_paid_meal(e) or _NOT_FREE_RE.search(price) or _NOT_FREE_RE.search(text):
+        return True
+    if _FREE_TIER_RE.search(price) or _FREE_TIER_RE.search(name) or (not price and _FREE_TIER_RE.search(desc)):
+        return True
+    if price.lower() in ("free", "free!") and any(
+            re.match(r"\s*(?:from\s+)?\$\s?[1-9]", a.get("price") or "", re.I) and _same_show(name, a.get("name") or name)
+            for a in e.get("_alt_sources") or []):
+        return True
+    if _says_free_entry(name) and not re.search(r"\bladies free\b", name, re.I):
+        return False
+    if _BUY_SOMETHING_RE.search(text):
+        return False   # free to get in with a small purchase
+    if _PAY_ANYWAY_RE.search(text) or (admission_price(desc) and not _FREE_DOOR_RE.search(desc)):
+        return True
+    return bool((_MEETUP_MEAL_GROUP_RE.search(url) or ("meetup.com" in url and _MEETUP_MEAL_RE.search(name)))
+                and not _SHARED_MEAL_RE.search(name) and not mentions_free(desc))
+
+
+def _is_event_free(e):
+    return _free_signal(e) and not _free_label_is_wrong(e)
 
 
 def get_site_url():
@@ -9473,6 +9600,8 @@ def group_by_date(results):
                 entry["category"] = "deals"
             elif is_kid_family_event(name, entry.get("venue")):
                 entry["category"] = "family"
+            if (entry.get("price") or "").strip().lower() in ("free", "free!") and _free_label_is_wrong(entry):
+                entry["price"] = ""   # its own words ask for money, so don't print "Free" either
             if is_gallery_run(name, r["venue"]):
                 # A show a feed lists every day is one "On view now" entry, not a card a day
                 k = (name.strip().lower(), (entry["venue"] or "").strip().lower())

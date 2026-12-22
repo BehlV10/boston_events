@@ -231,5 +231,70 @@ class ComedyStudioLocationTest(unittest.TestCase):
         self.assertEqual(resolve_transit_lines(city, slug, e, geo), "red")
 
 
+class PaidMealsAndPerksTest(unittest.TestCase):
+    """Restaurant deals and paid outings that a feed marks "Free" because entry or the RSVP costs nothing."""
+
+    def ev(self, name, price="Free", **kw):
+        return {"name": name, "price": price, "venue": "Somewhere", "_source_venue": "Somewhere",
+                "url": "https://example.com/event", **kw}
+
+    def test_restaurant_deals_are_not_free(self):
+        for name in ("$15 Lunch Special\u2014real BBQ", "Wing Wednesdays", "Taco Tuesday at The Chester Tavern",
+                     "1/2 OFF APPS at The Chester Tavern", "Monday Free Biscuit", "New Year, New Brunch Plans!",
+                     "Papi Juancho Bottomless Brunch at Blend Williamsburg", "SHE ATE! The Drag Dinner Show",
+                     "Christmas Eve Feast of the Seven Fishes at Pasta Eater",
+                     "Christmas Eve at Reunion BBQ Holiday Buffet & Community Table"):
+            self.assertFalse(_is_event_free(self.ev(name)), name)
+
+    def test_free_events_with_food_or_an_amount_stay_free(self):
+        for e in (self.ev("Free Christmas Dinner"),
+                  self.ev("$1 Wings & Karaoke Wednesdays", description="$1 wings, dine-in only."),
+                  self.ev("Gypsy Jazz Brunch at The Bebop!"),
+                  self.ev("New Year\u2019s Day Brunch including Live Entertainment by Lynda D\u2019Amour"),
+                  self.ev("Black Veterans Appreciation Luncheon"),
+                  self.ev("Let's Share a Homemade Brunch!!"),
+                  self.ev("Finance Leaders' Dinner", url="https://lu.ma/i2jsadgm"),
+                  self.ev("Keyboard Karaoke", description="RSVP to unlock a $14 cocktail."),
+                  self.ev("Small Works: $100 & Under", description="An art show of small works."),
+                  self.ev("Tarot Swap Meet", description="Tarot readings are $40. Free entry."),
+                  self.ev("Community Yoga", price="Free (suggested donation $10)")):
+            self.assertTrue(_is_event_free(e), e["name"])
+
+    def test_a_free_extra_is_not_free_entry(self):
+        for name in ("SUNDAY DANCE PARTY MATINEE FREE BUFFET 2 DJs", "TANGO GROUP CLASSES WITH FREE MILONGA",
+                     "Indoor Volleyball Open Play - Free Shirt Friday"):
+            self.assertFalse(_is_event_free(self.ev(name, price=None)), name)
+
+    def test_the_text_asks_for_money(self):
+        self.assertFalse(_is_event_free(self.ev("Open mic Thursdays", price=None, description="Show up at the Producers club. $5")))
+        self.assertTrue(_is_event_free(self.ev("Tuesday Book Swap", price=None, description="Earn a $1 gift card per book.")))
+        self.assertFalse(_is_event_free(self.ev("Mama-Rama", description="Indie rock. $15 - Moms get in free!")))
+        self.assertFalse(_is_event_free(self.ev("Iceland Glaciers", description="This 7-day, all-inclusive, multi-sport adventure")))
+        self.assertFalse(_is_event_free(self.ev("SAME DIRT", url="https://www.meetup.com/maison-vin-nyc-byob-wine-dinners/events/1/")))
+
+    def test_cheapest_tier_is_not_free(self):
+        self.assertFalse(_is_event_free(self.ev("Climbing Meet-Up", price="Free \u2013 $25")))
+
+    def test_api_agrees_with_the_site(self):
+        from export_api import _is_free
+        self.assertTrue(_is_free(self.ev("Free Christmas Dinner")))
+        self.assertFalse(_is_free(self.ev("$15 Lunch Special")))
+        self.assertFalse(_is_free(self.ev("Climbing Meet-Up", price="Free \u2013 $25")))
+
+    def test_prices_that_are_not_free(self):
+        from scrapers import _eventbrite_org_json_events, _parse_bc_admission
+        self.assertEqual(_parse_bc_admission("Admission: FREE"), "Free")
+        self.assertEqual(_parse_bc_admission("Free with museum admission"), "Free with admission")
+        chunk = ('"eventbrite_event_id":"1","name":"Holiday Buffet","url":"https://www.eventbrite.com/e/1","start_date":"2026-12-24",'
+                 '"ticket_availability":{"minimum_ticket_price":{"major_value":"0.00"},"maximum_ticket_price":{"major_value":"%s"}}')
+        self.assertEqual(_eventbrite_org_json_events(chunk % "65.00", "")[0]["price"], "Free \u2013 $65")
+        self.assertEqual(_eventbrite_org_json_events(chunk % "0.00", "")[0]["price"], "Free")
+
+    def test_another_listings_price_counts_only_for_the_same_show(self):
+        alt = lambda name: [{"name": name, "price": "$25", "url": "https://example.com/2"}]
+        self.assertFalse(_is_event_free(self.ev("2AR - VENU Unfiltered - CIR3", _alt_sources=alt("2AR - Venu Unfiltered - feat. CIR3"))))
+        self.assertTrue(_is_event_free(self.ev("Stitch 'n Sketch", _alt_sources=alt("Wednesday Medium Pose"))))
+
+
 if __name__ == "__main__":
     unittest.main()
