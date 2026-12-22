@@ -73,8 +73,9 @@ class NineteenHz(unittest.TestCase):
             session.get.return_value = r
             D.scrape_19hz("https://19hz.info/x", "ua")
 
-    def test_registered_below_every_other_source(self):
-        self.assertIn(D.LEADS_SOURCE, [v["name"] for v in S._ALL_VENUES])
+    def test_switched_off_and_ranked_below_every_other_source(self):
+        self.assertNotIn(D.LEADS_SOURCE, [v["name"] for v in S._ALL_VENUES])
+        self.assertIn(D.LEADS_SOURCE, [v["name"] for v in S._OFF_VENUES])
         self.assertLess(template._source_priority(D.LEADS_SOURCE), template._source_priority("SeatGeek"))
 
 
