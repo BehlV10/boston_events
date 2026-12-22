@@ -25,3 +25,7 @@ cloudflare-worker/.dev.vars
 # Small copies of the carousel pictures (carousel_images.py) and the main page's search words, rebuilt and deployed, not committed
 /carousel/
 /search_index.txt
+
+# The files sitemap.xml lists and the page dates behind them (sitemaps.py), rebuilt and deployed, not committed
+/sitemap-*.xml
+/sitemap_dates.json
