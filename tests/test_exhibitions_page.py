@@ -334,6 +334,7 @@ class WalkTests(unittest.TestCase):
         self.assertEqual(ex.area_of("250 Bedford Park Blvd W, Bronx, NY 10468"), "The Bronx")
         self.assertEqual(ex.area_of("25 Lowell St, Cambridge, MA 02138"), "Cambridge")
         self.assertEqual(ex.area_of("38 White Street, New York, NY"), "Manhattan")
+        self.assertEqual(ex.area_of("80 Border St, East Boston, MA 02128"), "Boston")
         self.assertEqual(ex.area_of(""), "")
 
     def test_card_naming_another_space_loses_its_pin(self):

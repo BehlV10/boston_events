@@ -91,6 +91,7 @@ def parse_run(text, today):
     January 2027", "October 4–31, 2026", "Through January 24", "Opens March 12, 2027". Either may be None."""
     text = re.sub(r"\s+", " ", (text or "").replace("\xa0", " ").replace("\u2009", " ").replace("\u202f", " "))
     text = text.replace("\u2013", "–").replace("\u2014", "—")
+    text = re.sub(r"(?i)\s+(?:at\s+|@\s*)?\d{1,2}(?::\d\d)?\s*[ap]\.?m\b\.?(?=\s*(?:–|—|-|to\b|through\b)\s*(?:[a-z]{3,9}|\d))", "", text)
     m = _RANGE_RE.search(text)
     if m:
         a, b = _one(m, "a"), _one(m, "b")
@@ -197,11 +198,12 @@ def _image(box, base):
 
 
 def _clean_title(t):
-    t = re.sub(r"\s+", " ", (t or "").replace("\xa0", " ")).strip()
+    t = re.sub(r"\s+", " ", (t or "").replace("\xa0", " ").replace("\ufeff", "").replace("\u200b", "")).strip()
     t = re.sub(r"(?i)^(?:new york|nyc)\s*[-–:,]\s*[\w ]{0,20}?(?::\s*|\s+-\s+|\s(?=[A-Z]))", "", t)
     t = _NOISE_RE.sub("", re.sub(r"(?i)^save the date\s*[:!–—-]\s*", "", t))
     # A card with no heading runs its title into the dates
-    t = re.split(rf"\s+(?:through|thru|until|opens|opening|on view|ongoing)\b|\s+{_ONE}", t, maxsplit=1, flags=re.I)[0]
+    t = re.split(rf"\s+(?:(?:through|thru|until)(?=\s*(?:$|\d|{_MON}(?!\w)|spring|summer|fall|autumn|winter|early|late|mid|the end|{_WEEKDAY}{_MON}))|"
+                 rf"(?:opens|opening|on view|ongoing)\b)|\s+{_ONE}", t, maxsplit=1, flags=re.I)[0]
     words = t.split()
     half = len(words) // 2
     if half and len(words) % 2 == 0 and words[:half] == words[half:]:  # image alt + title
@@ -254,6 +256,8 @@ def extract(soup, page, link_re=None, today=None, offsite=False):
     out, seen = [], set()
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
+        if "format=ical" in href:
+            continue  # Squarespace's "add to calendar" twin of the same show
         link = urljoin(page, href).split("#")[0]
         path = urlparse(link).path
         if not rx.search(path) or path.rstrip("/") == page_path or link in seen:
@@ -263,7 +267,7 @@ def extract(soup, page, link_re=None, today=None, offsite=False):
         box, text = a, ""
         while box is not None and box.name not in ("body", "[document]"):
             links = {urljoin(page, x["href"].strip()).split("#")[0] for x in box.find_all("a", href=True)
-                     if rx.search(urlparse(urljoin(page, x["href"].strip())).path)}
+                     if "format=ical" not in x["href"] and rx.search(urlparse(urljoin(page, x["href"].strip())).path)}
             if len(links | {link}) > 1:
                 break
             candidate = box.get_text(" ", strip=True)
@@ -275,6 +279,11 @@ def extract(soup, page, link_re=None, today=None, offsite=False):
         if not text or len(text) > 900:
             continue
         start, end = parse_run(text, today)
+        # Squarespace prints "Dec 5 to Jan 11" without years; its time tags carry them
+        stamps = sorted({t["datetime"][:10] for t in box.select('time[class*="event"][datetime], [class*="event"] time[datetime]')
+                         if re.match(r"20\d\d-\d\d-\d\d", t["datetime"])})
+        if len(stamps) > 1:
+            start, end = date.fromisoformat(stamps[0]), date.fromisoformat(stamps[-1])
         title = _title(a, box)
         if not title or len(title) < 3 or _DATEISH_TITLE_RE.match(title) or _JUNK_TITLE_RE.search(title):
             continue
@@ -304,8 +313,25 @@ def extract_text(soup, page, today=None, limit=6, title_after=False):
         bad.decompose()
     out, seen = [], set()
     nodes = [n for n in soup.find_all(string=True) if n.strip()]
+    # Dates split by tags ("On view <strong>December 4th</strong> through <strong>January 15th</strong>") are read as one line
+    has = lambda t: _RANGE_RE.search(t) or _SHORT_MDY_RE.search(t) or _SHORT_DMY_RE.search(t)
+    flat = lambda t: re.sub(r"\s+", " ", t.replace("\xa0", " ")).strip()
+    pos = {id(n): k for k, n in enumerate(nodes)}
+    joined = {}
+    for el in soup.find_all(["p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "div"]):
+        t = flat(el.get_text(" "))
+        if len(t) > 160 or not has(t) or any(has(flat(n)) for n in el.find_all(string=True)) \
+                or any(has(flat(c.get_text(" "))) for c in el.find_all(["p", "h1", "h2", "h3", "h4", "h5", "h6", "li", "div"])):
+            continue
+        ks = [pos[id(n)] for n in el.find_all(string=True) if id(n) in pos]
+        dk = [k for k in ks if _ANY_RE.search(flat(nodes[k]))]
+        if dk:
+            joined[dk[0]] = (t, dk[-1])
     for i, node in enumerate(nodes):
-        line = re.sub(r"\s+", " ", node.replace("\xa0", " ")).strip()
+        line = flat(node)
+        last = i
+        if i in joined:
+            line, last = joined[i]
         if len(line) > 160 or not (_RANGE_RE.search(line) or _SHORT_MDY_RE.search(line) or _SHORT_DMY_RE.search(line)):
             continue
         start, end = parse_run(line, today)
@@ -317,7 +343,7 @@ def extract_text(soup, page, today=None, limit=6, title_after=False):
         title = _clean_title(re.sub(r"(?i)\b(?:on view|on exhibition|exhibition dates?|dates?)\s*:?", "", line))
         if not ok(title):
             title = ""
-            near = nodes[i + 1:i + 6] if title_after else list(reversed(nodes[max(0, i - 4):i]))
+            near = nodes[last + 1:last + 6] if title_after else list(reversed(nodes[max(0, i - 4):i]))
             for other in near:  # the heading or line just above (or below) the dates
                 if ok(_clean_title(other)):
                     title = _clean_title(other)
@@ -827,6 +853,8 @@ def categorize(show, venue):
 _NYC_ZIP_AREAS = (("100", "Manhattan"), ("101", "Manhattan"), ("102", "Manhattan"), ("103", "Staten Island"),
                   ("104", "The Bronx"), ("112", "Brooklyn"), ("110", "Queens"), ("111", "Queens"), ("113", "Queens"),
                   ("114", "Queens"), ("116", "Queens"))
+_BOSTON_NEIGHBORHOODS = {"Allston", "Brighton", "Charlestown", "Dorchester", "East Boston", "Hyde Park", "Jamaica Plain",
+                         "Mattapan", "Roslindale", "Roxbury", "South Boston", "West Roxbury"}  # postal names inside Boston
 AREA_ORDER = ("Manhattan", "Brooklyn", "Queens", "The Bronx", "Staten Island", "Boston", "Cambridge", "Somerville")
 
 
@@ -843,6 +871,8 @@ def area_of(address):
     if not m:
         return ""
     town = m.group(1).strip()
+    if town in _BOSTON_NEIGHBORHOODS:
+        return "Boston"
     return {"New York": "Manhattan", "Bronx": "The Bronx"}.get(town, town)
 
 
