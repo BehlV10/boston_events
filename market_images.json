@@ -235,6 +235,10 @@
     "checked": "2026-12-20",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xENtMAM": {
+    "checked": "2026-12-22",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEcPMAU": {
     "checked": "2026-12-04",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
@@ -406,6 +410,10 @@
   "https://therockwell.org/calendar/its-goes-on-and-on-telethon/": {
     "checked": "2026-12-13",
     "image": "https://therockwell.org/wp-content/uploads/2026/10/BRIAR-TELETHON-1080X1080.png"
+  },
+  "https://therockwell.org/calendar/j-f-harris/": {
+    "checked": "2026-12-22",
+    "image": "https://therockwell.org/wp-content/uploads/2026/10/rockwell-calendar-1080x1080-1.jpg"
   },
   "https://therockwell.org/calendar/janine-harouni/": {
     "checked": "2026-12-06",
@@ -679,6 +687,10 @@
     "checked": "2026-12-04",
     "image": "https://www.centralsquaretheater.org/wp-content/uploads/2026/05/2026-arcadia-1500x550-1.jpg"
   },
+  "https://www.clubcafe.com/events/boston-drag-brunch-122726/": {
+    "checked": "2026-12-22",
+    "image": "https://www.clubcafe.com/wp-content/uploads/2026/01/FBdragbrunch1227-720x410.jpg"
+  },
   "https://www.emmanuelmusic.org/bach-notes/bwv-121": {
     "checked": "2026-12-20",
     "image": ""
@@ -730,6 +742,10 @@
   "https://www.meetup.com/bostongaymers/events/317708039/": {
     "checked": "2026-12-20",
     "image": "https://secure.meetupstatic.com/photos/event/b/3/2/3/600_523185859.jpeg"
+  },
+  "https://www.meetup.com/fellowship-of-the-tortoise/events/317704333/": {
+    "checked": "2026-12-22",
+    "image": "https://secure.meetupstatic.com/photos/event/5/b/6/600_537421462.jpeg"
   },
   "https://www.meetup.com/meetup-com-its-a-vibe-tribe/events/317352571/": {
     "checked": "2026-12-04",
