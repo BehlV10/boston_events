@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Get a built site ready for Cloudflare Pages: plant the canary listings, then take the bulk data and
-the source lists out.
+the source lists out. Also adds tally.js, the anonymous click totals, to every page.
 
 Canaries (canary_events.json): made-up weekly listings, one hidden card per matching day in index.html,
 deferred_days.html and days/*.html. Each sits inside its own <template>: browsers keep template contents inert
@@ -149,6 +149,29 @@ def plant(root, canaries=None):
     return total
 
 
+TALLY_TAG = '<script defer src="/tally.js"></script>'
+
+
+def add_tally(root):
+    """Load tally.js (the anonymous click totals, see /privacy/) on every full page. Done here, not in each
+    page's template, so only the published site counts: test builds and backup copies don't."""
+    n = 0
+    for folder, _dirs, names in os.walk(root):
+        for name in names:
+            if not name.endswith(".html"):
+                continue
+            path = os.path.join(folder, name)
+            with open(path, encoding="utf-8", newline="") as f:
+                text = f.read()
+            i = text.rfind("</body>")
+            if i < 0 or TALLY_TAG in text:   # day fragments have no </body>
+                continue
+            with open(path, "w", encoding="utf-8", newline="") as f:
+                f.write(text[:i] + TALLY_TAG + "\n" + text[i:])
+            n += 1
+    return n
+
+
 def prune(root):
     removed = []
     for d in PRIVATE_DIRS:
@@ -168,5 +191,6 @@ if __name__ == "__main__":
     if len(sys.argv) != 2 or not os.path.isdir(sys.argv[1]):
         raise SystemExit(__doc__)
     print(f"Canary listings planted: {plant(sys.argv[1])}")
+    print(f"Pages with click totals: {add_tally(sys.argv[1])}")
     gone = prune(sys.argv[1])
     print(f"Kept out of the deploy ({len(gone)}): {', '.join(gone) or 'nothing'}")
