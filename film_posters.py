@@ -170,7 +170,15 @@ def _lookup_batch(names):
 
 
 def tmdb_token():
-    return os.environ.get("TMDB_READ_TOKEN", "").strip()
+    return re.sub(r"^Bearer\s+", "", os.environ.get("TMDB_READ_TOKEN", "").strip().strip("\"'")).strip()
+
+
+def _tmdb_auth(token):
+    """(query parameters, headers) that sign a request: TMDB gives out a long read access token and a
+    32-character API key, and either works."""
+    if re.fullmatch(r"[0-9a-fA-F]{32}", token):
+        return {"api_key": token}, {}
+    return {}, {"Authorization": f"Bearer {token}"}
 
 
 def pick_tmdb(results, title, year="", current=False, this_year=None):
@@ -202,9 +210,10 @@ def _tmdb_lookup(name, current=False, token=None):
     """The TMDB film for a listing name, or None. Raises on network trouble or a refused token."""
     import requests
     year = _year(name)
+    key, sign = _tmdb_auth(token or tmdb_token())
     for t in _titles(name):
-        r = requests.get(TMDB_SEARCH_URL, params={"query": t, "include_adult": "false"}, timeout=20,
-                         headers={**HEADERS, "Accept": "application/json", "Authorization": f"Bearer {token or tmdb_token()}"})
+        r = requests.get(TMDB_SEARCH_URL, params={"query": t, "include_adult": "false", **key}, timeout=20,
+                         headers={**HEADERS, "Accept": "application/json", **sign})
         if r.status_code in (401, 403, 429):
             raise RateLimited(f"TMDB answered {r.status_code}")
         r.raise_for_status()

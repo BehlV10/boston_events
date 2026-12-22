@@ -15,6 +15,10 @@ def main(limit=400):
     if not fp.tmdb_token():
         print("TMDB_READ_TOKEN is not set")
         return 0
+    token = fp.tmdb_token()
+    kind = "a 32-character API key" if fp._tmdb_auth(token)[0] else \
+        "a read access token" if token.count(".") == 2 and token.startswith("ey") else "neither a TMDB API key nor a read access token"
+    print(f"The secret looks like {kind}")
     misses = [k for k, v in sorted(fp._load().items()) if not v.get("url")][:limit]
     found = 0
     for k in misses:

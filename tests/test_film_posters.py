@@ -76,6 +76,12 @@ class PickTmdb(unittest.TestCase):
         new = self.film("Rose", 2026, 0)
         self.assertIs(fp.pick_tmdb([new, self.film("Rose", 1979, 500)], "Rose", current=True, this_year=2026), new)
 
+    def test_either_kind_of_key_signs_the_request(self):
+        self.assertEqual(fp._tmdb_auth("0123456789abcdef" * 2)[1], {})
+        self.assertEqual(fp._tmdb_auth("eyJ.a.b"), ({}, {"Authorization": "Bearer eyJ.a.b"}))
+        with mock.patch.dict(os.environ, {"TMDB_READ_TOKEN": ' "Bearer eyJ.a.b" '}):
+            self.assertEqual(fp.tmdb_token(), "eyJ.a.b")
+
     def test_original_title(self):
         anno = self.film("Year One", 1974, 40, original_title="Anno uno")
         self.assertIs(fp.pick_tmdb([anno], "Anno Uno"), anno)
