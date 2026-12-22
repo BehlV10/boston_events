@@ -154,6 +154,7 @@
           const img = new Image();
           img.alt = ''; img.referrerPolicy = 'no-referrer';
           img.onerror = () => pic.remove();
+          img.onload = () => { if (img.naturalWidth < 400) pic.remove(); };   // a thumbnail, blurry at this size
           img.src = hero.getAttribute('src');
           pic.appendChild(img);
         }
@@ -166,7 +167,9 @@
         b.setAttribute('aria-pressed', on ? 'true' : 'false');
       }
       async function share(btn) {
-        const ev = host.info(current()), url = ev.slug ? page(ev.slug) : ev.url || location.href;
+        const ev = host.info(current()), own = ev.slug ? page(ev.slug) : '';
+        // The organizer's own link, unless it isn't about this event (sharePage: a calendar, a search)
+        const url = ev.url && !(own && ev.sharePage) ? ev.url : own || location.href;
         if (navigator.share && matchMedia('(pointer: coarse)').matches) {
           try { await navigator.share({ title: ev.title, url }); } catch (_) {}
           return;
