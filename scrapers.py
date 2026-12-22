@@ -8740,7 +8740,7 @@ def _ticketmaster_pages(key):
             },
             timeout=15,
         )
-        if page and resp.status_code != 200:
+        if page and resp.status_code not in (200, 401, 403):
             break
         resp.raise_for_status()
         data = resp.json()
@@ -8772,10 +8772,12 @@ def hide_keys(error):
 
 def _ticketmaster_key():
     """The Ticketmaster Discovery API key, from the TICKETMASTER_API_KEY secret (never in the repo).
-    Without it the source raises, so it keeps its last good events and source health shows why."""
+    Without a usable one the source raises, so it keeps its last good events and source health shows why."""
     key = (os.environ.get("TICKETMASTER_API_KEY") or "").strip()
     if not key:
         raise RuntimeError("TICKETMASTER_API_KEY is not set")
+    if not key.isalnum():  # the secret once held the command that sets it, not the key
+        raise RuntimeError("TICKETMASTER_API_KEY isn't a key: it has spaces or symbols. Set the secret again")
     return key
 
 
@@ -13836,10 +13838,14 @@ def scrape_ticketmaster_discovery(url, ua):
             headers={"User-Agent": ua or UA_CHROME, "Accept": "application/json"},
             timeout=15,
         )
-        resp.raise_for_status()
-        data = resp.json()
+        if resp.status_code not in (401, 403):
+            resp.raise_for_status()
+            data = resp.json()
     except Exception:
         return []
+    # Our key was turned down: say so, so the source keeps its last good events and health shows why
+    if resp.status_code in (401, 403):
+        raise RuntimeError(f"Ticketmaster refused our API key ({resp.status_code})")
 
     # "Slipknot: (sic)est Stadium Tour - Platinum Tickets" is the dynamic-price copy of the same
     # show: drop the suffix and take it only when there's no regular listing that day.
