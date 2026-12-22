@@ -12844,5 +12844,514 @@
     "start_date": "2026-12-28",
     "expires": "2026-12-31",
     "from_post": true
+  },
+  {
+    "id": "2027-01-01-dcr-first-day-skate",
+    "match": {
+      "name_contains": "dcr first day skate"
+    },
+    "badge": "Editor's Pick",
+    "note": "Start 2027 on the ice with a free New Year's Day community skate at the outdoor DCR rink.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-dcr-first-day-hike-blue-hills-reservatio",
+    "match": {
+      "name_contains": "dcr first day hike, blue hills reservation (milton"
+    },
+    "badge": "Editor's Pick",
+    "note": "Shake off New Year's Eve with a guided morning group hike through the Blue Hills trails.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-megalopolis-fantastic-fest-presents",
+    "match": {
+      "name_contains": "megalopolis \u2014 fantastic fest presents"
+    },
+    "badge": "Editor's Pick",
+    "note": "Ring in the new year with a special big-screen New Year's Day celebration of Francis Ford Coppola's sprawling sci-fi epic.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-sowa-first-friday",
+    "match": {
+      "name_contains": "sowa first friday"
+    },
+    "badge": "Editor's Pick",
+    "note": "Wander open artist studios along Harrison Avenue for the first First Friday gallery crawl of the year.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-the-vinyl-social-presents-lakay-konpa-vo",
+    "match": {
+      "name_contains": "the vinyl social presents: lakay konpa vol. 5 - soup joumou, champagne & vinyls"
+    },
+    "badge": "Editor's Pick",
+    "note": "Celebrate New Year's Day with traditional soup joumou, champagne, and konpa records spun on vinyl.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-laugh-boston-chris-tabb",
+    "match": {
+      "name_contains": "chris tabb"
+    },
+    "badge": "Editor's Pick",
+    "note": "Kick off the year with a New Year's Day stand-up headlining set from Boston comedy regular Chris Tabb.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-new-year-s-celebration-concert",
+    "match": {
+      "name_contains": "new year's celebration concert"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston Baroque welcomes 2027 with its annual New Year's Day classical concert inside Harvard's historic Sanders Theatre.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-duck-soup",
+    "match": {
+      "name_contains": "duck soup"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch the Marx Brothers' anarchic political satire on the big screen for a classic New Year's Day matinee.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-ward-hayden-the-outliers-new-year-s-day",
+    "match": {
+      "name_contains": "ward hayden & the outliers new years day",
+      "venue_contains": "Lizard Lounge"
+    },
+    "badge": "Editor's Pick",
+    "note": "Local roots-country outfit Ward Hayden & The Outliers return for their annual New Year's Day Hank Williams tribute show.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-star-family-singers-beetsblog-miss-bones",
+    "match": {
+      "name_contains": "star family singers / beetsblog / miss bones / jetties"
+    },
+    "badge": "Editor's Pick",
+    "note": "Four indie acts share an intimate New Year's night bill at Inman Square's cozy listening room.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-100-first-jokes-stand-up",
+    "match": {
+      "name_contains": "100 first jokes (stand-up)"
+    },
+    "badge": "Editor's Pick",
+    "note": "Local comedians take the stage to test-drive brand-new jokes for the very first time in 2027.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-251st-flag-raising-at-prospect-hill",
+    "match": {
+      "name_contains": "251st flag raising at prospect hill",
+      "venue_contains": "Prospect Hill Tower"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join historic reenactors, music, and a community procession marking the 251st anniversary of George Washington's 1776 flag raising.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-shit-faced-shakespeare-romeo-and-juliet",
+    "match": {
+      "name_contains": "shit-faced shakespeare\u00ae: romeo and juliet"
+    },
+    "badge": "Editor's Pick",
+    "note": "A classically trained cast attempts Shakespeare's tragic romance while one genuinely intoxicated actor throws every scene off the rails.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-the-slutcracker",
+    "match": {
+      "name_contains": "the slutcracker",
+      "venue_contains": "Somerville Theatre"
+    },
+    "badge": "Editor's Pick",
+    "note": "Somerville's beloved, adults-only burlesque parody of *The Nutcracker* plays its final holiday weekend in Davis Square.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-01",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-relaxed-screenings-pee-wee-s-big-adventu",
+    "match": {
+      "name_contains": "relaxed screenings: pee-wee\u2019s big adventure"
+    },
+    "badge": "Editor's Pick",
+    "note": "Revisit Tim Burton's delightfully weird 1985 comedy classic at a sensory-friendly morning screening.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-the-frostival-ferris-wheel-final-day",
+    "match": {
+      "name_contains": "the frostival ferris wheel"
+    },
+    "badge": "Editor's Pick",
+    "note": "Take a last free spin on the Greenway's seasonal Ferris wheel before its winter run wraps up.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-winter-highlights-tour",
+    "match": {
+      "name_contains": "winter highlights tour"
+    },
+    "badge": "Editor's Pick",
+    "note": "Explore the Arboretum's winter bark, evergreens, and standout cold-weather specimens on a free guided walk.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-learn-to-curl-with-the-north-end-curling",
+    "match": {
+      "name_contains": "learn to curl with the north end curling club!"
+    },
+    "badge": "Editor's Pick",
+    "note": "Try your hand at sliding stones and sweeping on the ice with hands-on instruction from Boston's local curling club.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-the-cretins-hammered-saint-taken-by-vult",
+    "match": {
+      "name_contains": "the cretins, hammered saint, taken by vultures, disco volante, mister wonderful"
+    },
+    "badge": "Editor's Pick",
+    "note": "Five local punk and garage-rock bands pack the bill for an afternoon-into-evening showcase at JP's classic dive.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-invasion-of-the-body-snatchers-1978-gues",
+    "match": {
+      "name_contains": "invasion of the body snatchers (1978) \u2014 guest selects"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch Philip Kaufman's paranoid 1978 sci-fi horror classic on the big screen as a special guest-curated screening.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-boston-college-men-s-basketball-vs-north",
+    "match": {
+      "name_contains": "boston college men's basketball vs north carolina"
+    },
+    "badge": "Editor's Pick",
+    "note": "ACC men's basketball comes to Chestnut Hill as the Eagles host the UNC Tar Heels.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-laugh-boston-steven-rogers",
+    "match": {
+      "name_contains": "steven rogers"
+    },
+    "badge": "Editor's Pick",
+    "note": "Fast-talking New York stand-up Steven Rogers brings his sharp, self-deprecating storytelling to Seaport.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-ram-pbr-boston-pbr-unleash-the-beast",
+    "match": {
+      "name_contains": "unleash the beast"
+    },
+    "badge": "Editor's Pick",
+    "note": "Professional Bull Riders take over TD Garden for a high-energy night of 8-second rides and arena action.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-blue-light-bandits",
+    "match": {
+      "name_contains": "blue light bandits \u2013 in the performance space"
+    },
+    "badge": "Editor's Pick",
+    "note": "Funk- and soul-infused indie groove band blue light bandits play an early evening set in Lou's performance space.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-live-jazz-donna-byrne-quartet",
+    "match": {
+      "name_contains": "live jazz: donna byrne quartet"
+    },
+    "badge": "Editor's Pick",
+    "note": "Acclaimed jazz vocalist Donna Byrne leads her quartet for an intimate evening of standards and swing in Central Square.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-black-helicopter",
+    "match": {
+      "name_contains": "black helicopter"
+    },
+    "badge": "Editor's Pick",
+    "note": "Boston noise-rock veterans Black Helicopter headline a loud Saturday night bill upstairs at the Middle East.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-kabir-sen-the-krush-factory",
+    "match": {
+      "name_contains": "kabir sen & the krush factory"
+    },
+    "badge": "Editor's Pick",
+    "note": "MC Kabir Sen teams up with live backing band The Krush Factory for a high-energy hip-hop and funk set.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-02",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-free-museum-of-science-imax-movies",
+    "match": {
+      "name_contains": "free museum of science imax movies"
+    },
+    "badge": "Editor's Pick",
+    "note": "All daytime giant-screen Omni dome films are free for the first Sunday of the month.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-the-road-to-revolution-final-day",
+    "match": {
+      "name_contains": "the road to revolution: massachusetts and the independence movement"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch the closing day of this exhibit tracing Massachusetts' pivotal role in the independence movement.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-emmanuel-music-cantata-bach-bwv-153",
+    "match": {
+      "name_contains": "emmanuel music cantata: bach schau, lieber gott, wie meine feind, bwv 153"
+    },
+    "badge": "Editor's Pick",
+    "note": "Hear J.S. Bach's New Year cantata *Schau, lieber Gott, wie meine Feind* performed live in its intended liturgical setting.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-queer-autistic-board-game-day",
+    "match": {
+      "name_contains": "queer autistic board game day"
+    },
+    "badge": "Editor's Pick",
+    "note": "Drop in for a welcoming, low-key Sunday afternoon of tabletop games and community hangout at the library.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-lydian-string-quartet-presents-beethoven",
+    "match": {
+      "name_contains": "lydian string quartet presents beethoven +"
+    },
+    "badge": "Editor's Pick",
+    "note": "The chamber ensemble pairs Beethoven string quartets with contemporary repertoire inside Goethe-Institut's Back Bay townhouse.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-boston-university-men-s-hockey-vs-mcgill",
+    "match": {
+      "name_contains": "boston university men's"
+    },
+    "badge": "Editor's Pick",
+    "note": "The Terriers face off against Montreal's McGill University in an afternoon exhibition match at their cozy campus rink.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-david-cloud-berman-day",
+    "match": {
+      "name_contains": "david cloud berman day"
+    },
+    "badge": "Editor's Pick",
+    "note": "Local musicians gather at O'Brien's to celebrate the songwriting and legacy of Silver Jews and Purple Mountains frontman David Berman.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-perfect-blue-subtitled",
+    "match": {
+      "name_contains": "perfect blue (subtitled"
+    },
+    "badge": "Editor's Pick",
+    "note": "Satoshi Kon's influential 1997 psychological anime thriller returns to the big screen for a 30th-anniversary screening.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-chrisette-michele",
+    "match": {
+      "name_contains": "chrisette michele"
+    },
+    "badge": "Editor's Pick",
+    "note": "Soulful R&B vocalist Chrisette Michele takes the City Winery main stage for an intimate seated evening performance.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-au-origins-unearthed-final-day",
+    "match": {
+      "name_contains": "au: origins unearthed"
+    },
+    "badge": "Editor's Pick",
+    "note": "Final day to see this mineralogical exhibition tracing the natural origins and scientific story of gold.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-fabio-pirozzolo-presents-world-review-up",
+    "match": {
+      "name_contains": "fabio pirozzolo presents: world review upstairs at mccarthy's"
+    },
+    "badge": "Editor's Pick",
+    "note": "Percussionist Fabio Pirozzolo hosts an afternoon world-music showcase in the upstairs room at McCarthy's.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-sunday-best-w-headliner-dan-crohn",
+    "match": {
+      "name_contains": "sunday best w/ headliner dan crohn"
+    },
+    "badge": "Editor's Pick",
+    "note": "Veteran Boston comic Dan Crohn headlines a Sunday evening stand-up showcase in Harvard Square.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-inimigos-do-fim-tipton-tsiganov-lockwood",
+    "match": {
+      "name_contains": "\"inimigos do fim!\" - tipton-tsiganov-lockwood-barata quartet"
+    },
+    "badge": "Editor's Pick",
+    "note": "Four improvisers team up for an intimate early-evening quartet set at Inman Square's Lilypad.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-bida-contra-dance",
+    "match": {
+      "name_contains": "bida contra dance"
+    },
+    "badge": "Editor's Pick",
+    "note": "Show up solo or with a partner for live folk music and lively, beginner-friendly contra dancing.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-slc-punk-watch-party-unplugged-performan",
+    "match": {
+      "name_contains": "'slc punk' watch party + unplugged performances"
+    },
+    "badge": "Editor's Pick",
+    "note": "Watch the 1998 cult punk classic alongside live unplugged musical sets in Davis Square.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-03-mama-rama-pew-pew-tiny-very-tall-uncommo",
+    "match": {
+      "name_contains": "mama-rama: pew pew, tiny very tall, uncommon rat"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch three local bands for free in the basement space beneath Redbones BBQ.",
+    "start_date": "2027-01-03",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-02-mexodus",
+    "match": {
+      "name_contains": "mexodus"
+    },
+    "badge": "Editor's Pick",
+    "note": "A live-looped hip-hop musical telling the overlooked story of the Underground Railroad that ran south into Mexico.",
+    "start_date": "2027-01-02",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-the-devils",
+    "match": {
+      "name_contains": "the devils"
+    },
+    "badge": "Editor's Pick",
+    "note": "Ken Russell's wild, rarely screened 1971 historical drama gets a multi-night repertory run at the Brattle.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-03",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-01-winter-oasis",
+    "match": {
+      "name_contains": "winter oasis"
+    },
+    "badge": "Editor's Pick",
+    "note": "Sip seasonal cocktails surrounded by twinkling winter decor and 360-degree skyline views atop the Prudential Tower.",
+    "start_date": "2027-01-01",
+    "expires": "2027-01-03",
+    "from_post": true
   }
 ]
