@@ -734,20 +734,14 @@ class TestBostonEvents(unittest.TestCase):
             self.assertEqual(bso_events[0]["genre"], "classical")
 
         # 2. Test The Bebop scraper
-        mock_bebop = {
-            "items": [
-                {
-                    "title": "Gypsy Jazz Brunch",
-                    "startDate": int((datetime.now(timezone.utc) + timedelta(days=2)).timestamp() * 1000),
-                    "fullUrl": "/new-events/gypsy-jazz-brunch",
-                    "excerpt": "Live acoustic gypsy jazz every Sunday.",
-                }
-            ]
-        }
+        day = (datetime.now(timezone.utc) + timedelta(days=2)).date()
+        bebop_page = f'''<article class="eventlist-event eventlist-event--upcoming"><a class="eventlist-title-link" href="/new-events/gypsy-jazz-brunch">Gypsy Jazz Brunch</a>
+                <time class="event-date" datetime="{day}"></time><time class="event-time-localized">7:00 PM</time>
+                <div class="eventlist-excerpt">Live acoustic gypsy jazz every Sunday.</div><div class="eventlist-description"></div></article>'''
         with patch("scrapers._SESSION.get") as mock_get:
             mock_resp = MagicMock()
             mock_resp.status_code = 200
-            mock_resp.json.return_value = mock_bebop
+            mock_resp.content = bebop_page
             mock_get.return_value = mock_resp
 
             bebop_events = scrape_the_bebop("https://thebebopboston.com/new-events", "TestUA")
@@ -848,19 +842,12 @@ class TestBostonEvents(unittest.TestCase):
             self.assertEqual(trumba_events[0]["venue"], "Granoff Music Center")
 
         # 6. Test Squarespace scraper (Remnant Satellite / Portico)
-        mock_sq_json = {
-            "upcoming": [
-                {
-                    "title": "Jazz Jam Session at Satellite",
-                    "startDate": int((datetime.now(timezone.utc) + timedelta(days=2)).timestamp() * 1000),
-                    "fullUrl": "/live/jazz-jam-session",
-                }
-            ]
-        }
+        sq_page = f'''<article class="eventlist-event eventlist-event--upcoming"><a class="eventlist-title-link" href="/live/jazz-jam-session">Jazz Jam Session at Satellite</a>
+                <time class="event-date" datetime="{day}"></time><time class="event-time-localized">7:00 PM</time></article>'''
         with patch("scrapers._SESSION.get") as mock_get:
             mock_resp = MagicMock()
             mock_resp.status_code = 200
-            mock_resp.json.return_value = mock_sq_json
+            mock_resp.content = sq_page
             mock_get.return_value = mock_resp
 
             sq_events = scrape_squarespace("https://www.remnantsomerville.com/live", "TestUA")
@@ -2477,7 +2464,7 @@ class TestBostonEvents(unittest.TestCase):
     def test_life_drawing_boston_scraper(self):
         """Verify Life Drawing Boston scraper parses upcoming sessions with correct art category and coordinates."""
         from scrapers import scrape_life_drawing_boston
-        events = scrape_life_drawing_boston("https://www.lifedrawingboston.com/calendar?format=json", UA_CHROME)
+        events = scrape_life_drawing_boston("https://www.lifedrawingboston.com/calendar", UA_CHROME)
         self.assertIsInstance(events, list)
         self.assertGreater(len(events), 0, "Life Drawing Boston should return upcoming sessions")
         for ev in events:
