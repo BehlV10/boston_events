@@ -85,12 +85,17 @@ def _privacy_main():
   country, browser, device type and how fast the page loaded. We also count visits from our host's standard server
   logs (pages requested and device type). Those logs include IP addresses, which we use only to count visitors once
   and don't copy or keep ourselves.</li>
+  <li><strong>Click counts.</strong> When you open an event's details or follow a link to its organizer or ticket
+  site, we add one to that day's total for the event, the page you were on and the site the link goes to. Only the
+  totals are kept: no cookies, no IDs, no IP addresses and nothing that links one click to another. Your IP address
+  is checked for a moment to block spam and isn't stored.</li>
   <li><strong>Settings on your device.</strong> Your theme, saved categories and venues, starred events
   (My Schedule) and any events you add are kept in your browser's local storage. They stay on your device and
   aren't sent to us. Clearing the site's data in your browser removes them.{schedule}</li>
   <li><strong>The weekly email.</strong> If you sign up on our newsletter page, your email address and the
-  subscriptions you pick are stored by HubSpot, our email provider, and used only to send that email. Every email
-  has an unsubscribe link. HubSpot's form loads only on the sign-up page, or when you press the weekly email button on another page, and may set its own cookies there.</li>
+  subscriptions you pick are stored by HubSpot, our email provider, and used only for that email. HubSpot records
+  which emails you open and which links in them you click, so we can see what readers like. Every email has an
+  unsubscribe link. HubSpot's form loads only on the sign-up page, or when you press the weekly email button on another page, and may set its own cookies there.</li>
   <li><strong>Event and venue submissions.</strong> If you submit an event or suggest a venue, the details you
   type (title, venue, address, date, time, price, link, description) are published on the site. We don't ask for
   your name or email address.{limits}{" Submissions go through a Cloudflare Worker and a GitHub Actions workflow that adds them to the calendar." if FLYER_UPLOAD else ""}</li>{flyer}
@@ -123,7 +128,7 @@ def _privacy_main():
   <ul>
   <li>Newsletter addresses: until you unsubscribe or ask us to delete yours.</li>
   <li>Published submissions: while the event is listed; ask us and we'll remove one.</li>
-  <li>Server logs: up to about a month, under Cloudflare's log retention. Our own visit counts are daily totals
+  <li>Server logs: up to about a month, under Cloudflare's log retention. Our own visit and click counts are daily totals
   with nothing about you in them.</li>
   {"<li>Flyer abuse limits: 48 hours for upload counts and 30 days for the hashed log.</li>" if FLYER_UPLOAD else ""}
   </ul>
