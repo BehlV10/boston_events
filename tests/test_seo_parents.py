@@ -27,11 +27,13 @@ class SitemapTest(unittest.TestCase):
     def test_every_public_page_is_listed(self):
         with tempfile.TemporaryDirectory() as d:
             server.write_sitemap(os.path.join(d, "sitemap.xml"), "https://www.wickedbostonevents.com",
-                                 extra_paths=["e/a-show/"])
+                                 extra_paths=["e/a-show/", "venues/the-sinclair/"])
             with open(os.path.join(d, "sitemap-guides.xml")) as f:
                 xml = f.read()
             with open(os.path.join(d, "sitemap-events.xml")) as f:
-                self.assertIn("<loc>https://www.wickedbostonevents.com/e/a-show/</loc>", f.read())
+                self.assertEqual(re.findall(r"<loc>([^<]+)</loc>", f.read()), ["https://www.wickedbostonevents.com/e/a-show/"])
+            with open(os.path.join(d, "sitemap-places.xml")) as f:
+                self.assertIn("<loc>https://www.wickedbostonevents.com/venues/the-sinclair/</loc>", f.read())
         base = "https://www.wickedbostonevents.com/"
         from guide_pages import guide_paths
         from roundup_guide import roundup_guide_paths  # /highlights/ + weekend/weekday guides (50059f2)

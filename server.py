@@ -443,7 +443,8 @@ def export_html(path="index.html", force=False, source_json="events.json"):
 
 def write_sitemap(path, site_url=None, extra_paths=()):
     """sitemap.xml (an index) and one file per kind of page beside it, with the date each page last changed
-    (sitemaps.py). extra_paths: event pages. The hidden roundup/ pages are left out."""
+    (sitemaps.py). extra_paths: event pages (e/...), and venue and neighborhood pages. The hidden roundup/
+    pages are left out."""
     import sitemaps
     from guide_pages import guide_paths
     from policy_pages import PAGES as policy_paths
@@ -452,8 +453,11 @@ def write_sitemap(path, site_url=None, extra_paths=()):
     base = (site_url or "https://www.wickedbostonevents.com").rstrip("/")
     guides = ["", "newsletter/", *roundup_guide_paths(), *guide_paths(), "free-museum-days/", "exhibitions/"]
     guides += [f"{p}/" for p in [*policy_paths, *HUBS]]
-    return sitemaps.write_sitemaps(os.path.dirname(os.path.abspath(path)), base,
-                                   {"guides": guides, "events": extra_paths})
+    return sitemaps.write_sitemaps(os.path.dirname(os.path.abspath(path)), base, {
+        "guides": guides,
+        "places": [p for p in extra_paths if not p.startswith("e/")],
+        "events": [p for p in extra_paths if p.startswith("e/")],
+    })
 
 
 def _hub_events(venues):
