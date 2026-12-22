@@ -297,6 +297,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             import event_pages
             event_index = event_pages.event_page_index(hub_events)
             event_pages.tag_pages(hub_events, event_index)
+            event_pages.tag_pages(flat_events, event_index)   # the API day files link each event's page (export_api)
         except Exception as e:  # noqa: BLE001 - the panel works without the event's page
             print(f"Warning: failed to index event pages: {e}")
         for hub_slug in HUBS:
