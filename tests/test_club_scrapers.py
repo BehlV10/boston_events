@@ -81,14 +81,41 @@ class Bijou(unittest.TestCase):
             requested.append(url)
             final, html = pages[url]
             return _resp(html, final)
-        with patch.object(S, "fetch_soup", return_value=site), patch.object(S._SESSION, "get", side_effect=get):
+        snapshot = [{"name": n, "venue": v, "url": u, "date": t_22, "price": "$20+", "category": "clubbing"} for n, v, u in (
+            ("Marsh", "Bijou Nightclub & Lounge", "https://posh.vip/e/marsh"),
+            ("Jamback again", "Bijou Nightclub & Lounge", "https://posh.vip/e/jamback-1"), ("Lufer", "bsmnt", "https://posh.vip/e/lufer-2"))]
+        with patch.object(S, "fetch_soup", return_value=site), patch.object(S._SESSION, "get", side_effect=get), \
+                patch.object(S, "scrape_posh_snapshot", return_value=snapshot):
             evs = S.scrape_bijou("https://www.bijouboston.com", "UA")
         self.assertEqual(len(requested), 3)  # each Posh link once; the private-events page is not a show
         by_name = {e["name"]: e for e in evs}
-        self.assertEqual(set(by_name), {"CNRY PRESENTS: REPLAY", "Jamback"})
+        self.assertEqual(set(by_name), {"CNRY PRESENTS: REPLAY", "Jamback", "Marsh"})  # later nights from its Posh page
         self.assertEqual(datetime.fromisoformat(by_name["CNRY PRESENTS: REPLAY"]["date"]).astimezone(EASTERN).hour, 15)
         self.assertEqual(by_name["CNRY PRESENTS: REPLAY"]["price"], "$30")
         self.assertTrue(all(e["venue"] == "Bijou Nightclub" and e["category"] == "clubbing" for e in evs))
+
+
+class Grand(unittest.TestCase):
+    PAGE = """<div itemscope itemtype="https://schema.org/Event" role="listitem"><a href="https://www.ticketmaster.com/event/0100" itemprop="offers">BUY</a>
+      <a href="https://speakeasygo.com/x">VIP</a><img alt="HILLS" class="event-image" src="https://cdn.example/h.avif"/>
+      <time data-raw="{start}" itemprop="startDate"></time><p itemprop="name">HILLS</p>
+      <div itemprop="location"><meta content="The Grand Boston" itemprop="name"/></div><time data-raw="{end}" itemprop="endDate"></time></div>"""
+
+    def _read(self, days):
+        d = datetime.now(EASTERN) + timedelta(days=days)
+        page = self.PAGE.format(start=f"{d:%Y-%m-%d} 22:00", end=f"{d + timedelta(days=1):%Y-%m-%d} 2:00")
+        with patch.object(S, "fetch_soup", return_value=BeautifulSoup(page, "html.parser")):
+            return S.scrape_grand("https://www.thegrandboston.com/events", "UA")
+
+    def test_reads_each_night_from_its_own_page(self):
+        [e] = self._read(45)
+        start, end = (datetime.fromisoformat(e[k]).astimezone(EASTERN) for k in ("date", "end"))
+        self.assertEqual((e["name"], start.hour, end.hour, (end - start).total_seconds()), ("HILLS", 22, 2, 4 * 3600))
+        self.assertEqual((e["url"], e["image"], e["price"]), ("https://www.ticketmaster.com/event/0100", "https://cdn.example/h.avif", None))
+
+    def test_an_empty_page_is_an_error_so_the_last_list_stays(self):
+        with self.assertRaises(ValueError):
+            self._read(-3)
 
 
 class SissyKs(unittest.TestCase):
@@ -102,6 +129,8 @@ class Sources(unittest.TestCase):
     def test_registered(self):
         by_name = {v["name"]: v for v in S._ALL_VENUES}
         self.assertIs(by_name["Bijou Nightclub"]["scraper"], S.scrape_bijou)
+        self.assertIs(by_name["The Grand Boston"]["scraper"], S.scrape_grand)
+        self.assertIn("Caveau", by_name)
         self.assertIs(by_name["Sissy K's"]["scraper"], S.scrape_sissy_ks)
         for org in ("6one7 Productions (Venu & Icon)", "Dope Entertainment (Venu, Icon, Clerys)"):
             self.assertIs(by_name[org]["scraper"], S.scrape_eventbrite_org)
