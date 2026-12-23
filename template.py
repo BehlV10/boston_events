@@ -10154,6 +10154,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     tba = [e for e in tba if not e.get("film_only")]
     ongoing = [e for e in ongoing if not e.get("film_only")]
     recurring_keys = compute_recurring(dated)
+    show_runs = compute_runs([e for _, evs in dated for e in evs])
     total = sum(len(v) for _, v in dated) + len(tba)
     failed = [r for r in results if r.get("error")]
     all_venue_names = list(dict.fromkeys(r["venue"] for r in results))  # one box per source name
@@ -10386,6 +10387,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         note_html = f'<div class="curator-note"><span class="note-label">Why we recommend:</span> {escape(note)}</div>' if note else ""
 
         extra_attrs = ux_home.price_attr(e.get("price"), is_free)
+        if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
+            extra_attrs += ' data-run="1"'
         if e.get("_show_id"):
             extra_attrs += f' data-show="{e["_show_id"]}"'
         slug, has_pic = page_slugs.get(event_pages.series_key(e), ("", False))
@@ -10435,7 +10438,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             bucket_events = by_bucket.get(bname) or []
             if not bucket_events:
                 continue
-            bucket_events.sort(key=event_sort_key)
+            # Under Stage, shows with the same start time go one-off, weekly, then long run (4+ dates in two weeks)
+            bucket_events.sort(key=lambda e: (*event_sort_key(e), (2 if run_key(e) in show_runs else int(is_recurring(e))) if bname == "Stage" else 0))
             ux_home.mark_repeat_shows(bucket_events, "s")
             cats = dict(CATEGORY_BUCKETS).get(bname, [])
             accent = CATEGORY_STYLES.get(cats[0], CATEGORY_STYLES["other"])[0] if cats else CATEGORY_STYLES["other"][0]

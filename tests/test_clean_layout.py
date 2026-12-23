@@ -1,5 +1,6 @@
 """The home page list (clean_layout.py): on by default, and its rows keep everything the card had."""
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -32,6 +33,25 @@ class CleanLayout(unittest.TestCase):
         page = self.page("")
         self.assertIn('data-layout="ledger"', page)
         self.assertNotIn("cl-bar", self.page("off"))   # the page from before, at /redesign/today/
+
+    def test_same_start_goes_one_off_then_weekly_then_long_run(self):
+        day = (datetime.now(EASTERN) + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
+        shows = [("Alpha Musical", 20, range(6)), ("Bravo Showcase", 20, (0, 7, 14)), ("Zulu Solo Play", 20, (0,)),
+                 ("Early Musical", 19, range(6)), ("Late Solo Play", 21, (0,))]
+        results = [{"venue": "Feed", "url": "", "events": [
+            {"name": n, "venue": f"{n} Theater (Boston, MA)", "category": "theater", "url": f"https://example.com/{i}/{d}",
+             "date": (day.replace(hour=h) + timedelta(days=d)).isoformat()}
+            for i, (n, h, days) in enumerate(shows) for d in days]}]
+        with mock.patch.dict(globals(), {"RESULTS": results}):
+            page = self.page("")
+        rows = re.findall(r'<li class="event.*?</li>', page, re.S)
+        first = {}
+        for r in rows:
+            name = next((n for n, _, _ in shows if n in r), None)
+            if name and name not in first:
+                first[name] = 'data-run="1"' in r
+        self.assertEqual(list(first), ["Early Musical", "Zulu Solo Play", "Bravo Showcase", "Alpha Musical", "Late Solo Play"])
+        self.assertEqual({n for n, run in first.items() if run}, {"Early Musical", "Alpha Musical"})
 
     def test_near_me_and_drop_pin_are_on_the_page(self):
         """They are among the most used buttons, so they never sit inside a menu."""
