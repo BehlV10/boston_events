@@ -156,6 +156,7 @@ class Redesign(unittest.TestCase):
         self.assertEqual(got["backToHours"], [True, 0])
         self.assertEqual(got["aByHour"], [3, "Sort: by hour"])   # one time view, the same in A and B
         self.assertEqual(got["nearKinds"], 3)             # by distance, each row says what kind of event it is
+        self.assertEqual(got["nearOff"], [False, 0, 3])   # a second press turns Near Me off again
         areas = got["areas"]
         self.assertEqual(areas["one"], ["A", 1])          # the area, and "all of it" among its neighborhoods
         self.assertEqual(areas["two"], ["A+B", 2])

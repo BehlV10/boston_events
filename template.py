@@ -18136,7 +18136,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     const btnNearMe = document.getElementById('btn-near-me');
     if (btnNearMe) {{
       btnNearMe.addEventListener('click', () => {{
-        if (!nearMeActive || pinCoords) toggleNearMe();
+        toggleNearMe();
       }});
     }}
 

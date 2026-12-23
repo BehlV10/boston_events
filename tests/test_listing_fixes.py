@@ -49,6 +49,19 @@ class TicketmasterPrices(unittest.TestCase):
 class TicketmasterCategories(unittest.TestCase):
     """Ticketmaster's segment/genre decides the category; it used to be "music" for everything."""
 
+    def test_arts_and_theatre_is_the_stage_not_visual_art(self):
+        day = (scrapers.datetime.now(scrapers.EASTERN) + scrapers.timedelta(days=7)).date().isoformat()
+        genres = ["Miscellaneous", "Dance", "Theatre", "Comedy", "Fine Art"]
+        shows = [{"name": f"Show {g}", "url": "https://www.ticketmaster.com/event/x",
+                  "dates": {"start": {"dateTime": f"{day}T00:30:00Z", "localDate": day}},
+                  "classifications": [{"segment": {"name": "Arts & Theatre"}, "genre": {"name": g}}],
+                  "_embedded": {"venues": [{"name": "Emerson Colonial Theatre", "city": {"name": "Boston"}}]}} for g in genres]
+        with mock.patch.object(scrapers, "_SESSION") as session, mock.patch.dict("os.environ", {"TICKETMASTER_API_KEY": "test"}):
+            session.get.return_value = mock.Mock(status_code=200)
+            session.get.return_value.json.return_value = {"_embedded": {"events": shows}, "page": {"totalPages": 1}}
+            got = {e["name"]: e["category"] for e in scrapers.scrape_ticketmaster("", "ua")}
+        self.assertEqual([got.get(f"Show {g}") for g in genres], ["theater", "theater", "theater", "comedy", "arts"])
+
     def test_stand_up_is_comedy_not_music(self):
         self.assertEqual(scrapers.ticketmaster_category("Arts & Theatre", "Comedy", "Comedy"), "comedy")
         self.assertEqual(scrapers.ticketmaster_category("Arts & Theatre", "Theatre", "Comedy"), "comedy")

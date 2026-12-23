@@ -8925,7 +8925,8 @@ def scrape_ticketmaster(_url, _ua):
             elif "music" in seg or "music" in genre:
                 cat = "music"
             elif "art" in seg:
-                cat = "arts"
+                # The "Arts & Theatre" segment is stage shows ("Oh, Mary!", Shen Yun) unless it says fine art
+                cat = "arts" if "fine art" in genre else "theater"
 
         ev_dict = {
             "name": ev.get("name"),
