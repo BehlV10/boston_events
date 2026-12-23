@@ -44,4 +44,11 @@ out.near = await run(`(async () => {
   return [document.querySelectorAll('.near-me-stream .hour').length, document.querySelectorAll('.near-events-list .event').length];
 })()`);
 out.backToHours = await run(`(async () => { document.getElementById('btn-by-time').click(); ${nap}; return [document.querySelectorAll('.hour .event').length > 0, document.querySelectorAll('.near-events-list').length]; })()`);
+await open("?a=1");
+out.aByHour = await run(`(async () => { document.getElementById('btn-by-time').click(); ${nap}; return [document.querySelectorAll('.hour .event').length, document.querySelector('[data-menu="view"] .cl-label').textContent]; })()`);
+out.nearKinds = await run(`(async () => {
+  navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 40.7295, longitude: -73.9965, accuracy: 10 } });
+  document.getElementById('btn-near-me').click(); ${nap};
+  return Array.from(document.querySelectorAll('.near-events-list .kind')).filter(k => k.offsetHeight && k.textContent.trim()).length;
+})()`);
 done(out);

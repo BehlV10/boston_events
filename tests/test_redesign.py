@@ -38,12 +38,12 @@ class Redesign(unittest.TestCase):
         os.mkdir(cls.out), os.mkdir(cls.home_out)
         with mock.patch.object(template, "fetch_luckyseat_boston", return_value=[]), \
                 mock.patch.object(template, "_load_community_events", return_value=[]):
-            cls.page = redesign.build(RESULTS, cls.out)
+            cls.today = redesign.build(RESULTS, cls.out)   # the page from before
             cls.home = template.render_page(RESULTS["venues"], weather=RESULTS["weather"], out_dir=cls.home_out)
-        cls.today = redesign.today_page(cls.home)
+        cls.page = redesign.layouts_page(cls.home)
 
     def test_links_and_pictures_start_at_the_site_root(self):
-        texts = {"today": self.today}
+        texts = {"layouts": self.page}
         for folder, _, names in os.walk(self.out):
             for name in names:
                 with open(os.path.join(folder, name), encoding="utf-8") as f:
@@ -55,7 +55,7 @@ class Redesign(unittest.TestCase):
         self.assertIn('href="/privacy/"', self.page)
         self.assertRegex(self.page, r"url\('/banner")
         self.assertNotIn("URL(/", self.page)
-        self.assertIn('const uxIndexUrl = "search_index.txt?v=', self.page)   # its own days and search index sit beside it
+        self.assertIn('const uxIndexUrl = "search_index.txt?v=', self.today)   # its own days and search index sit beside it
 
     def test_both_layouts_and_not_for_search_engines(self):
         self.assertIn('data-layout="ledger"', self.page)
@@ -63,25 +63,27 @@ class Redesign(unittest.TestCase):
         self.assertIn('content="noindex', self.page)
         self.assertNotIn("canonical", self.page)
 
-    def test_todays_page_keeps_the_switch(self):
+    def test_the_old_page_keeps_the_switch(self):
         for page in (self.page, self.today):
             self.assertIn('href="/redesign/today/" data-v="now"', page)
             self.assertIn('class="banner', page)
         self.assertNotIn("rd-bar", self.home)
+        self.assertIn('data-layout="ledger"', self.home)   # the home page is A
+        self.assertNotIn("cl-bar", self.today)
         self.assertNotIn('data-layout="', self.today.split("<body>")[0])
         self.assertIn('content="noindex', self.today)
         self.assertNotIn("canonical", self.today)
         # The home page's own later days and search index, not copies
-        self.assertIn("fetch(`/days/${date}.html`)", self.today)
-        self.assertIn("fetch('/deferred_days.html')", self.today)
-        self.assertIn('const uxIndexUrl = "/search_index.txt?v=', self.today)
+        self.assertIn("fetch(`/days/${date}.html`)", self.page)
+        self.assertIn("fetch('/deferred_days.html')", self.page)
+        self.assertIn('const uxIndexUrl = "/search_index.txt?v=', self.page)
 
-    def test_todays_page_is_added_when_the_trial_is_ready(self):
+    def test_the_layouts_are_added_when_the_old_page_is_ready(self):
         ready = mock.Mock(**{"wait.return_value": 0})
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             self.assertTrue(redesign.finish(ready, tmp, self.home))
-            with open(os.path.join(tmp, "redesign", "today", "index.html"), encoding="utf-8") as f:
-                self.assertEqual(f.read(), self.today)
+            with open(os.path.join(tmp, "redesign", "index.html"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), self.page)
             self.assertFalse(redesign.finish(ready, tmp, "<html>changed</html>"))   # never a switch with a dead button
             self.assertFalse(os.path.exists(os.path.join(tmp, "redesign")))
 
@@ -123,7 +125,9 @@ class Redesign(unittest.TestCase):
             os.makedirs(os.path.join(tmp, "redesign"))
             with mock.patch.object(template, "fetch_luckyseat_boston", return_value=[]), \
                 mock.patch.object(template, "_load_community_events", return_value=[]):
-                redesign.build({"weather": {"temp": 40}, "venues": [{"venue": "Test feed", "url": "", "events": events}]}, os.path.join(tmp, "redesign"))
+                home = template.render_page([{"venue": "Test feed", "url": "", "events": events}], weather={"temp": 40}, out_dir=tmp)
+            with open(os.path.join(tmp, "redesign", "index.html"), "w", encoding="utf-8") as f:
+                f.write(redesign.layouts_page(home))
 
             class Quiet(http.server.SimpleHTTPRequestHandler):
                 def __init__(self, *a, **k):
@@ -150,6 +154,8 @@ class Redesign(unittest.TestCase):
         self.assertEqual(got["categoryAfterReload"], 0)   # B sorted by category stays that way
         self.assertEqual(got["near"], [0, 3])             # by distance: no leftover hours on top
         self.assertEqual(got["backToHours"], [True, 0])
+        self.assertEqual(got["aByHour"], [3, "Sort: by hour"])   # one time view, the same in A and B
+        self.assertEqual(got["nearKinds"], 3)             # by distance, each row says what kind of event it is
 
 
 if __name__ == "__main__":

@@ -10136,7 +10136,7 @@ def _featured_guides_html(today=None):
 
 def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     """The home page. Its later days and search index are written to out_dir (this folder unless told otherwise)."""
-    clean = clean_layout.mode()   # the trial list layouts at /redesign/; "" is the normal page
+    clean = clean_layout.mode()   # the one-line rows; "" is the page from before (CLEAN_LAYOUT=off)
     highlights = _load_highlights()
     if not any(r.get("venue") == "Community Submissions" for r in results):
         comm = _load_community_events()
@@ -17069,9 +17069,11 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
               near.items.forEach(item => {{
                 const clone = item.ev.cloneNode(true);
                 clone.classList.remove('hidden', 'over');
+                const bucket = item.ev.closest('.bucket');
+                if (bucket) clone.style.setProperty('--row-c', bucket.style.getPropertyValue('--accent'));
                 if (item.dist < 9999) {{
                   const away = origin.kind === 'pin' ? 'from pin' : 'away';
-                  const dStr = item.dist < 0.1 ? `< 0.1 mi ${{away}}` : `${{item.dist.toFixed(1)}} mi ${{away}}`;
+                  const dStr = item.dist < 0.1 ? `< 0.1 mi` : `${{item.dist.toFixed(1)}} mi`;
                   let badge = clone.querySelector('.dist-badge');
                   if (!badge) {{
                     badge = document.createElement('span');
@@ -17080,7 +17082,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
                     if (vTag) (vTag.querySelector('.vt2') || vTag).insertBefore(badge, vTag.querySelector('.cal-btn'));
                   }}
                   badge.title = `${{item.dist.toFixed(2)}} miles ${{away}}`;
-                  badge.innerHTML = `<span class="chip-icon">📍 </span>${{dStr}}`;
+                  badge.innerHTML = `<span class="chip-icon">📍 </span>${{dStr}}<span class="dist-word"> ${{away}}</span>`;
                 }}
                 item.clone = clone;
                 frag.appendChild(clone);
