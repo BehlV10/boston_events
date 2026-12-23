@@ -3,7 +3,7 @@
 the source lists out. Also adds tally.js, the anonymous click totals, to every page.
 
 Canaries (canary_events.json): made-up weekly listings, one hidden card per matching day in index.html,
-deferred_days.html and days/*.html, and in /redesign/'s. Each sits inside its own <template>: browsers keep template contents inert
+deferred_days.html and days/*.html. Each sits inside its own <template>: browsers keep template contents inert
 (never rendered, never matched by the page's querySelectorAll, so no counts or map pins), while a
 scraper parsing the HTML reads an ordinary event card. (<noscript> is not enough: the homepage clones
 its days from a <template>, where noscript contents become live elements.) Its link
@@ -127,13 +127,6 @@ def plant_canaries(text, canaries):
 
 
 def _day_pages(root):
-    trial = os.path.join(root, "redesign")   # the trial layouts (redesign.py) carry every listing too
-    for folder in (root, trial, os.path.join(trial, "today")):
-        if os.path.isdir(folder):
-            yield from _folder_day_pages(folder)
-
-
-def _folder_day_pages(root):
     for name in sorted(os.listdir(root)):
         if name == "index.html" or re.fullmatch(r"deferred_days(_\d+)?\.html", name):
             yield os.path.join(root, name)
