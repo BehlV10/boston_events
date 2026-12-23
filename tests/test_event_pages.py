@@ -90,6 +90,15 @@ class EventPagesTest(unittest.TestCase):
             self.assertIn('content="noindex, follow"', day_html)
             self.assertIn("Late Show", day_html)
 
+    def test_a_bad_character_stops_no_page(self):
+        self.events[0]["about"] = "The social where music is the prior\ud835"
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.object(event_pages, "_live_urls", return_value=None):
+                paths = event_pages.write_event_pages(d, self.events, SITE)
+            self.assertEqual(len(paths), 2)
+            for p in paths:
+                self.assertTrue(os.path.isfile(os.path.join(d, p, "index.html")))
+
     def test_cap_and_past_dates(self):
         self.assertEqual(len(event_pages.event_page_index(self.events, max_pages=1)), 1)
         later = self.events[0]["_time"] + timedelta(hours=3)

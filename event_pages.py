@@ -903,7 +903,7 @@ def write_event_pages(base_dir, events, site_url, now=None, pages=None):
     def put(rel, html):
         d = os.path.join(root, rel)
         os.makedirs(d, exist_ok=True)
-        with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as f:
+        with open(os.path.join(d, "index.html"), "w", encoding="utf-8", errors="replace") as f:  # one bad character mustn't stop every later page
             f.write(html)
 
     put("", render_day_directory(days, site_url))
