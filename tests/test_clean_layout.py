@@ -33,6 +33,13 @@ class CleanLayout(unittest.TestCase):
         self.assertIn('data-layout="ledger"', page)
         self.assertNotIn("cl-bar", self.page("off"))   # the page from before, at /redesign/today/
 
+    def test_everything_shares_one_page_width(self):
+        """The bar, the list and the site name start on the same edge, on big screens too."""
+        self.assertIn("--page-w:", clean_layout.CSS)
+        for part in (".layout {", ".cl-in {", ".banner-inner {"):
+            rule = clean_layout.CSS.split(part, 1)[1].split("}", 1)[0]
+            self.assertIn("var(--page-w)", rule, part)
+
     def test_near_me_and_drop_pin_are_on_the_page(self):
         """They are among the most used buttons, so they never sit inside a menu."""
         bar = clean_layout.bar_html()

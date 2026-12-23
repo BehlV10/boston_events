@@ -116,13 +116,14 @@ def bar_html():
 CSS = r"""
   /* ---- clean_layout.py ---- */
   @font-face { font-family:"Barlow Condensed"; font-weight:700; font-display:swap; src:url("static/fonts/barlow-condensed-700.woff2") format("woff2"); }
-  :root { --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif; --cl-top:52px; }
-  .layout { grid-template-columns:minmax(0, 1fr) 240px; padding-top:16px; }
+  :root { --head:"Barlow Condensed","Arial Narrow","Roboto Condensed",sans-serif; --cl-top:52px; --page-w:clamp(1320px, calc(100vw - 120px), 1500px); }
+  .layout { grid-template-columns:minmax(0, 1fr) 240px; max-width:var(--page-w); padding-top:16px; }
+  .banner-inner { max-width:calc(var(--page-w) - 48px); }   /* the site name starts where the list does */
   aside.filters, .home-bar, main > .view-switch-bar, main > .tag-row { display:none !important; }
 
   /* The bar */
   .cl-bar { position:sticky; top:var(--cl-top); z-index:900; background:var(--bg); border-bottom:1px solid var(--border); }
-  .cl-in { max-width:1320px; margin:0 auto; padding:9px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .cl-in { max-width:var(--page-w); margin:0 auto; padding:9px 24px; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
   .cl-find { flex:1 1 180px; min-width:0; }
   .cl-find #search-input { padding:9px 40px 9px 13px; font-size:15px; min-height:40px; }
   .cl-find .search-status { position:absolute; }
@@ -280,6 +281,11 @@ CSS = r"""
   .ev-body .cl-facts > * { margin:0; }
   .ev-body .cl-onmap { min-height:36px; padding:0 12px; border:1px solid var(--border); border-radius:9px; background:none; color:var(--accent); font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
 
+  /* Big screens: the extra width goes to names and venues */
+  @media (min-width:1500px) {
+    .event, .event:hover { grid-template-columns:68px minmax(0, 1fr) minmax(0, 390px) 74px 34px; }
+    .hour .event { grid-template-columns:68px minmax(0, 1fr) minmax(0, 410px) 74px 34px; }
+  }
   @media (max-width:1180px) and (min-width:861px) {
     .cl-find { flex:1 1 150px; }
     .cl-bar .cl-btn, .cl-bar .quick-btn, .cl-bar .map-toggle-btn { padding:0 9px; font-size:13.5px; }
