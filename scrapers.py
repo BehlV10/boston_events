@@ -26,6 +26,7 @@ from dateutil import parser
 
 import event_details
 import editor_desk
+from pro_games import is_pro_game
 from scrape_run import RUN
 from online_only import drop_online_only, online_only
 
@@ -18537,6 +18538,8 @@ _CINEMA_VENUES = (
 
 
 def infer_category(name, venue, default=None):
+    if is_pro_game(name):
+        return "sports"
     if is_utility_event(name):
         return "services"
     if is_kid_family_event(name, venue):

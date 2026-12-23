@@ -53,6 +53,7 @@ from venues_geo import resolve_event_geo, nearest_curated_venue, flag_shared_sou
 from lgbtq import is_lgbtq_event
 import area_pick
 import clean_layout
+from pro_games import is_pro_game
 import ux_home
 from college import (
     is_college_event,
@@ -147,6 +148,8 @@ def _books_or_talks(e, cat):
 
 def _effective_category(e):
     name = e.get("name") or ""
+    if is_pro_game(name):
+        return "sports"
     if is_daily_attraction(name):
         return "experiences"
     if is_santa_visit(name):
