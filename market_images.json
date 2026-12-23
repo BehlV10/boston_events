@@ -39,6 +39,10 @@
     "checked": "2026-12-22",
     "image": "https://bceagles.com/images/logos/site/site.png"
   },
+  "https://bceagles.com/calendar.aspx?game_id=27025&sport_id=11": {
+    "checked": "2026-12-23",
+    "image": "https://bceagles.com/images/logos/site/site.png"
+  },
   "https://bceagles.com/calendar.aspx?game_id=27144&sport_id=24": {
     "checked": "2026-12-22",
     "image": "https://bceagles.com/images/logos/site/site.png"
@@ -297,6 +301,10 @@
   },
   "https://cart.bostonballet.org/41278/41306": {
     "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://cart.bostonballet.org/41278/41307": {
+    "checked": "2026-12-23",
     "image": ""
   },
   "https://cart.bostonballet.org/41278/41309": {
@@ -857,6 +865,10 @@
   },
   "https://ticket.americanrepertorytheater.org/7703/7810": {
     "checked": "2026-12-20",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7811": {
+    "checked": "2026-12-23",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
   "https://ticket.americanrepertorytheater.org/7703/7877": {
