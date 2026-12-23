@@ -59,14 +59,6 @@ class PlantCanariesTest(unittest.TestCase):
                     f.write(_day("2026-12-24"))
             self.assertEqual(prepare_deploy.plant(d, [CANARY]), 3)
 
-    def test_the_trial_layouts_get_canaries_too(self):
-        with tempfile.TemporaryDirectory() as d:
-            for rel in ["index.html", "redesign/index.html", "redesign/days/2026-12-24.html", "redesign/today/index.html"]:
-                os.makedirs(os.path.dirname(os.path.join(d, rel)), exist_ok=True)
-                with open(os.path.join(d, rel), "w") as f:
-                    f.write(_day("2026-12-24"))
-            self.assertEqual(prepare_deploy.plant(d, [CANARY]), 4)
-
     def test_repo_canaries_are_well_formed(self):
         canaries = prepare_deploy.load_canaries()
         self.assertGreaterEqual(len(canaries), 2)

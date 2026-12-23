@@ -382,7 +382,6 @@ class FilmOnlyKeptOutOfOtherOutputsTests(unittest.TestCase):
             with open(src, "w") as f:
                 json.dump(payload, f)
             with patch.object(server, "render_page", return_value=""), \
-                    patch("redesign.start", return_value=None), \
                     patch.object(server, "HUBS", {}), \
                     patch.object(server, "write_sitemap"), \
                     patch("event_pages._live_urls", return_value=None), \

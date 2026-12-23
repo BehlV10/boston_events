@@ -39,3 +39,9 @@
 /weekday-guide /highlights/ 301
 /weekday-guide/ /highlights/ 301
 /weekday-guide/* /highlights/ 301
+# /staging: the test copy of the site, with changes that aren't live yet (.github/workflows/staging.yml)
+/staging https://staging.wicked-boston-events.pages.dev/ 302
+/staging/* https://staging.wicked-boston-events.pages.dev/:splat 302
+# The layout trial is over
+/redesign / 301
+/redesign/* / 301

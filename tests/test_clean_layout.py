@@ -32,7 +32,7 @@ class CleanLayout(unittest.TestCase):
     def test_the_home_page_uses_it(self):
         page = self.page("")
         self.assertIn('data-layout="ledger"', page)
-        self.assertNotIn("cl-bar", self.page("off"))   # the page from before, at /redesign/today/
+        self.assertNotIn("cl-bar", self.page("off"))   # the page from before
 
     def test_same_start_goes_one_off_then_weekly_then_long_run(self):
         day = (datetime.now(EASTERN) + timedelta(days=1)).replace(minute=0, second=0, microsecond=0)
