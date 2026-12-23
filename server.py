@@ -560,7 +560,7 @@ def run_diagnostics(filter_name=None):
     for v in targets:
         t0 = time.time()
         try:
-            evs = v["scraper"](v["url"], v["ua"])
+            evs = v["scraper"](v["url"], v["ua"], **v.get("kwargs", {}))
             dur = time.time() - t0
             count = len(evs)
             total_events += count

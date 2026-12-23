@@ -3924,8 +3924,9 @@ def scrape_tribe_ical(url, ua):
     return out
 
 
-def scrape_ical(url, ua):
-    """Fetch and parse a public iCal (.ics) feed — works for Google Calendar and others."""
+def scrape_ical(url, ua, page=None):
+    """Fetch and parse a public iCal (.ics) feed — works for Google Calendar and others.
+    page: where an event with no link of its own sends people; the feed's own address downloads a file."""
     resp = _SESSION.get(url, headers={"User-Agent": ua, "Accept": "text/calendar,*/*"}, timeout=15)
     if resp.status_code in (429, 403):
         return []
@@ -3978,10 +3979,7 @@ def scrape_ical(url, ua):
             starts = [d for d in starts if d.astimezone(timezone.utc) not in excluded]
         event_url = _ical_text(ev, "URL")
         if not event_url.startswith("http") or "google.com/calendar" in event_url or event_url.endswith(".ics"):
-            if "theanchorboston" in url:
-                event_url = "https://www.theanchorboston.com/calendar"
-            else:
-                event_url = url
+            event_url = page or re.sub(r"\?ical=1$", "", url)
         desc = _ical_text(ev, "DESCRIPTION")
         clean_desc = _clean_ical_description(desc)
         price = None
@@ -17534,7 +17532,7 @@ _ALL_VENUES = [
     {"name": "Music on Centre", "url": "https://bostoncoffeehouses.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_music_on_centre, "default_category": "music"},
     {"name": "Edward M. Kennedy Institute", "url": "https://www.emkinstitute.org/events", "ua": UA_CHROME, "scraper": scrape_kennedy_institute, "default_category": "community"},
     {"name": "Dorchester Historical Society", "url": "https://www.dorchesterhistoricalsociety.org/", "ua": UA_CHROME, "scraper": scrape_dorchester_historical, "default_category": "art"},
-    {"name": "Square Root", "url": "https://tockify.com/api/feeds/ics/sqrozzietester", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music"},
+    {"name": "Square Root", "url": "https://tockify.com/api/feeds/ics/sqrozzietester", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music", "kwargs": {"page": "https://squarerootrozzie.com/events/"}},
     {"name": "POSTunderground", "url": "https://postunderground.com/", "ua": UA_CHROME, "scraper": scrape_postunderground, "default_category": "music"},
     {"name": "Lower Mills Tavern", "url": "https://www.lowermillstavern.com/livemusicschedule/", "ua": UA_CHROME, "scraper": scrape_lower_mills_tavern, "default_category": "music"},
     {"name": "King's Chapel", "url": "https://www.kings-chapel.org/music/tuesday-recitals", "ua": UA_CHROME, "scraper": scrape_kings_chapel, "default_category": "music"},
@@ -17542,7 +17540,7 @@ _ALL_VENUES = [
     {"name": "GBH Events", "url": "https://www.wgbh.org/events", "ua": UA_CHROME, "scraper": scrape_gbh_events, "default_category": "music"},
     {"name": "Jazz Urbane Cafe", "url": "https://www.jazzurbanecafe.com/events", "ua": UA_CHROME, "scraper": scrape_jazz_urbane, "default_category": "music"},
     {"name": "Medford Brewing Company", "url": "https://medfordbrew.com/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_medford_brewing, "default_category": "music"},
-    {"name": "Village Social Club", "url": "https://calendar.google.com/calendar/ical/va8lree72bp7a14v0ftkfic0os%40group.calendar.google.com/public/basic.ics", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music"},
+    {"name": "Village Social Club", "url": "https://calendar.google.com/calendar/ical/va8lree72bp7a14v0ftkfic0os%40group.calendar.google.com/public/basic.ics", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music", "kwargs": {"page": "https://www.villagesocialclub.com/event-calendar/"}},
     {"name": "Boston Shows (venues we can't read)", "url": "https://bostonshows.org/", "ua": UA_CHROME, "scraper": scrape_boston_shows_gaps, "default_category": "music"},
     {"name": "Luthier Collective", "url": "https://www.evabroadwaystrings.com/events", "ua": UA_CHROME, "scraper": scrape_squarespace_events, "default_category": "music"},
     {"name": "Life Drawing Boston", "url": "https://www.lifedrawingboston.com/calendar", "ua": UA_CHROME, "scraper": scrape_life_drawing_boston, "default_category": "art"},
@@ -17593,8 +17591,8 @@ _ALL_VENUES = [
     {"name": "FERAL", "url": "https://www.eventbrite.com/o/feral-events-71015854393", "ua": UA_CHROME, "scraper": scrape_feral, "default_category": "clubbing"},
     {"name": "Don't Tell Aunty", "url": "https://www.eventbrite.com/o/dont-tell-aunty-121023442169", "ua": UA_CHROME, "scraper": scrape_dont_tell_aunty, "default_category": "clubbing"},
     {"name": "Boston LGBTQ+ Nightlife", "url": "https://www.eventbrite.com/d/ma--boston/lgbtq-nightlife/", "ua": UA_CHROME, "scraper": scrape_boston_queer_nightlife, "default_category": "clubbing"},
-    {"name": "Midway Cafe", "url": "https://tockify.com/api/feeds/ics/midwaycafejp", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music"},
-    {"name": "The Beehive", "url": "https://tockify.com/api/feeds/ics/beehive", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music"},
+    {"name": "Midway Cafe", "url": "https://tockify.com/api/feeds/ics/midwaycafejp", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music", "kwargs": {"page": "https://midwaycafe.com/"}},
+    {"name": "The Beehive", "url": "https://tockify.com/api/feeds/ics/beehive", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music", "kwargs": {"page": "https://www.beehiveboston.com/musiccalendar"}},
     {"name": "The Rockwell", "url": "https://therockwell.org/calendar/?ical=1", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "theater"},
     {"name": "O'Brien's Pub", "url": "https://obrienspubboston.com/", "ua": UA_CHROME, "scraper": scrape_obriens_pub, "default_category": "music"},
     {"name": "Jordan Hall (NEC)", "url": "https://www.trumba.com/calendars/nec.json", "ua": UA_CHROME, "scraper": scrape_nec_trumba, "default_category": "classical"},
@@ -17627,7 +17625,7 @@ _ALL_VENUES = [
     {"name": "UMass Boston Beacons Athletics", "url": "https://beaconsathletics.com/calendar.ashx/calendar.ics", "ua": UA_CHROME, "scraper": scrape_college_athletics, "default_category": "sports"},
     {"name": "Babson Beavers Athletics", "url": "https://babsonathletics.com/calendar.ashx/calendar.ics", "ua": UA_CHROME, "scraper": scrape_college_athletics, "default_category": "sports"},
     {"name": "Venture Café Cambridge", "url": "https://community.venturecafecambridge.org/", "ua": UA_CHROME, "scraper": scrape_venture_cafe, "default_category": "community"},
-    {"name": "The Anchor Boston", "url": "https://calendar.google.com/calendar/ical/theanchorbostonma%40gmail.com/public/basic.ics", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "community"},
+    {"name": "The Anchor Boston", "url": "https://calendar.google.com/calendar/ical/theanchorbostonma%40gmail.com/public/basic.ics", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "community", "kwargs": {"page": "https://theanchorboston.com/calendar"}},
     {"name": "Artisans Asylum", "url": "https://www.eventbrite.com/o/artisans-asylum-inc-18841526871", "ua": UA_CHROME, "scraper": scrape_eventbrite_org, "default_category": "community"},
     {"name": "ManRay Cambridge", "url": "https://manrayclub.com/monthly-calendar/", "ua": UA_CHROME, "scraper": scrape_manray, "default_category": "clubbing"},
     {"name": "Middlesex Lounge", "url": "https://www.msexcambridge.com", "ua": UA_CHROME, "scraper": scrape_middlesex, "default_category": "clubbing"},
@@ -19440,7 +19438,7 @@ def _scrape_one(v, force=False):
     # 2. Live scrape from external website
     try:
         # Read again when this computer slept or lost its connection meanwhile
-        events = dedupe(RUN.steady(name, lambda: v["scraper"](v["url"], v["ua"]), final=(SiteRefused,)))
+        events = dedupe(RUN.steady(name, lambda: v["scraper"](v["url"], v["ua"], **v.get("kwargs", {})), final=(SiteRefused,)))
         events = _normalize_and_filter_events(events, v)
         dur = round(time.time() - t0, 2)
 
