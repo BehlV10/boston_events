@@ -32,7 +32,8 @@ def about_text(raw):
     `description`, which is short, printed on the cards and read when sorting events into categories."""
     if not raw:
         return None
-    text = str(raw).replace("\\n", " ").replace("\\r", " ").replace('\\"', '"')
+    # A page that cuts its text off mid-character leaves half of a fancy letter, which no file can be written with
+    text = re.sub("[\ud800-\udfff]", "", str(raw)).replace("\\n", " ").replace("\\r", " ").replace('\\"', '"')
     text = re.sub(r"<(?:style|script)\b.*?</(?:style|script)>", " ", text, flags=re.S | re.I)
     text = html.unescape(html.unescape(re.sub(r"<[^>]+>", " ", text)))
     text = re.sub(r"<[^>]+>|\*{2,}|_{2,}|`", " ", text)
