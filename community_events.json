@@ -1,19 +1,5 @@
 [
   {
-    "name": "Free Family Iris Viewing at Eye Candy Iris \u2014 Newburyport Yuletide Sip & Stroll",
-    "venue": "Eye Candy Iris, Newburyport",
-    "date": "2026-12-18T18:00:00-05:00",
-    "url": "https://eyecandyiris.com/events/yuletide-invitation-night-2/",
-    "category": "art",
-    "price": "Free",
-    "city": "other",
-    "address": "2 Market Square, Newburyport, MA 01950",
-    "description": "What colors are hiding in your eyes? During Newburyport\u2019s Yuletide Sip & Stroll, families can see their own irises under magnification and compare tiny rings, flecks and patterns. Explore the connection between those details and photographic art at Eye Candy Iris, 2 Market Square, Newburyport. Drop in Friday, December 18, from 6 to 9 p.m. Iris viewing is free. Photos and artwork are optional purchases.",
-    "_is_community": true,
-    "_source_venue": "Community Submission",
-    "submitted_at": "2026-12-17T06:00:46.884292+00:00"
-  },
-  {
     "name": "Learn to Curl with the North End Curling Club!",
     "venue": "Steriti Memorial Rink, North End",
     "date": "2026-12-22T18:15:00-05:00",
@@ -54,6 +40,20 @@
     "_is_community": true,
     "_source_venue": "Community Submission",
     "submitted_at": "2026-12-21T20:17:51.461444+00:00"
+  },
+  {
+    "name": "Tasting Notes: What makes a life well lived?",
+    "venue": "Remnant Brewing",
+    "date": "2027-01-25T19:00:00-05:00",
+    "url": "https://tastingnotes.events/#sessions",
+    "category": "books",
+    "price": "$35",
+    "city": "somerville",
+    "address": "2 Bow Market Way, Union Square",
+    "description": "A short talk on how a few philosophers have answered the question, then small-group discussion over drinks. No philosophy background needed. Doors open at 6:30 pm, the talk starts at 7:00 pm, and we finish at 8:30 pm.",
+    "_is_community": true,
+    "_source_venue": "Community Submission",
+    "submitted_at": "2026-12-23T00:26:51.550339+00:00"
   },
   {
     "name": "Anime Boston",
