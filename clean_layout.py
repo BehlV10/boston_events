@@ -1,9 +1,9 @@
-"""The home page list: one line per event (layout A, chosen December 2026 after a trial at /redesign/).
+"""The home page list: one line per event (layout A, chosen December 2026).
 
     ledger   one line per event, grouped by area and category, or under big hour headings (Sort: by hour)
-    hours    the same page opened by hour: /redesign/?v=b, set in the browser (redesign.py)
+    hours    the same page opened by hour (data-layout="hours")
 
-CLEAN_LAYOUT=off builds the cards from before, kept at /redesign/today/ while people compare them.
+CLEAN_LAYOUT=off builds the cards from before.
 Same file as nyc_events with small differences.
 
 Three parts:

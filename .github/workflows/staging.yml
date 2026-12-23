@@ -1,0 +1,80 @@
+name: Staging site
+
+# The test copy of the site: https://www.wickedbostonevents.com/staging (https://staging.wicked-boston-events.pages.dev).
+# It is the live site's code plus whatever has been merged into the `staging` branch, with the same listings.
+#
+#   Try a change:   merge its branch into `staging` and push. It shows up here once this run finishes.
+#   Make it live:   merge the same branch into `main`, by pull request as usual.
+#   Drop a change:  revert its merge on `staging`, or reset `staging` to `main` to start clean.
+#
+# Nothing here touches the live site: it publishes to the "staging" copy only, saves nothing and pings no one.
+
+on:
+  push:
+    branches: [staging]
+  schedule:
+    - cron: "40 11 * * *"   # each morning, so the listings stay current
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: true
+
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+          fetch-depth: 0
+
+      - name: Add the latest live code to the changes being tried
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git log --first-parent --format=%s origin/main..HEAD | sed -E 's/^Staging: //' | grep -vE "^Merge (branch 'main'|remote-tracking branch 'origin/main')|\[skip ci\]" > "$RUNNER_TEMP/changes.txt" || true
+          cat "$RUNNER_TEMP/changes.txt"
+          git merge --no-edit origin/main || { echo "::error::staging conflicts with main. Merge main into staging by hand, or reset staging."; exit 1; }
+
+      - name: Listings
+        run: |
+          test "$(wc -c < events.json)" -gt 100000   # the live site's listings, in main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Small carousel pictures from the live builds
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            carousel
+          key: carousel-${{ runner.os }}-staging
+          restore-keys: |
+            carousel-${{ runner.os }}-
+
+      - run: python server.py export html index.html && cp index.html events.html
+
+      - name: Publish the staging copy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          test "$(wc -c < index.html)" -gt 100000
+          out="$RUNNER_TEMP/cf-site"; mkdir -p "$out"
+          rsync -a --exclude='.*' --exclude='*.py' --exclude='*.pyc' --exclude='__pycache__' \
+            --exclude='tests/' --exclude='scripts/' --exclude='connector/' --exclude='monitoring/' --exclude='notion-worker/' \
+            --exclude='cloudflare-worker/' --exclude='node_modules/' --exclude='reddit/' --exclude='CNAME' --exclude='Dockerfile' \
+            --exclude='fly.toml' --exclude='requirements.txt' --exclude='geocode_cache.json' ./ "$out/"
+          python scripts/prepare_deploy.py "$out"
+          python scripts/mark_staging.py "$out" https://www.wickedbostonevents.com "$RUNNER_TEMP/changes.txt"
+          # "staging" is a preview copy; only "main" is the live site
+          deploy() { npx --yes wrangler@4 pages deploy "$out" --project-name wicked-boston-events --branch staging --commit-dirty=true; }
+          deploy || { echo "Upload failed; retrying in 30s..."; sleep 30; deploy; }
