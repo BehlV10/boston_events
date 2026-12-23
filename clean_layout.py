@@ -135,6 +135,7 @@ CSS = r"""
   .cl-bar .cl-btn:hover, .cl-bar .quick-btn:hover, .cl-bar .map-toggle-btn:hover, .cl-days button:hover, .cl-bar .cl-near .view-btn:hover { border-color:var(--accent); color:var(--fg); }
   .cl-btn i { font-style:normal; font-size:11px; color:var(--muted); }
   .cl-btn .cl-label { overflow:hidden; text-overflow:ellipsis; max-width:170px; line-height:1.3; }
+  @media (max-width:1399px) { .cl-btn .cl-label { max-width:120px; } }
   .cl-btn .cl-n:empty { display:none; }
   .cl-btn .cl-n { min-width:18px; padding:2px 5px; border-radius:9px; background:var(--accent); color:var(--bg); font-size:12px; text-align:center; font-variant-numeric:tabular-nums; }
   .cl-bar .cl-btn.on { border-color:var(--accent); color:var(--accent); }
@@ -152,7 +153,7 @@ CSS = r"""
   .cl-menus[hidden] { display:none; }
   .cl-menus[data-open="date"] { width:min(620px, calc(100vw - 32px)); }
   .cl-menus[data-open="view"] { width:270px; }
-  .cl-body { overflow-y:auto; overscroll-behavior:contain; padding:14px; }
+  .cl-body { overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border-hover) transparent; overscroll-behavior:contain; padding:14px; }
   .cl-head { display:none; }
   .cl-menu { display:none; }
   .cl-menus[data-open="date"] #cl-date, .cl-menus[data-open="area"] #cl-area, .cl-menus[data-open="type"] #cl-type, .cl-menus[data-open="more"] #cl-more, .cl-menus[data-open="view"] #cl-view,
@@ -174,7 +175,7 @@ CSS = r"""
   .cl-menu .location-chips-bar, .cl-menu .subarea-chips-bar.has-chips { display:flex !important; flex-wrap:wrap; white-space:normal; padding:0; margin-bottom:14px; border:0; background:none; }
   .cl-menu .subarea-chips-bar:not(.has-chips) { display:none !important; }
   .cl-menu .loc-chip, .cl-menu .sub-chip { min-height:36px; font-size:13.5px; border-radius:9px; }
-  .cl-more-areas > summary { cursor:pointer; font-size:14px; font-weight:600; margin-bottom:8px; color:var(--muted); }
+  .cl-menu .sub-break { display:block; flex-basis:100%; height:0; margin-top:6px; border-top:1px solid var(--border); }
   .cl-menu .view-switch-bar { display:block; padding:0; border:0; background:none; }
   .cl-menu .view-toggle, .cl-menu .view-actions { display:flex; flex-direction:column; align-items:stretch; gap:2px; padding:0; margin:0; border:0; border-radius:0; background:none !important; box-shadow:none; }
   .cl-menu .view-actions { margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
@@ -311,6 +312,7 @@ CSS = r"""
     .cl-find #search-kbd { display:none; }
     .cl-ctl { flex:1 0 100%; gap:6px; }
     .cl-ctl .cl-btn { flex:1 1 auto; min-width:0; min-height:44px; padding:0 9px; gap:5px; }
+    .cl-ctl .cl-btn[data-menu="area"] { flex-shrink:30; }   /* a long neighborhood name gives way, not the other buttons */
     .cl-ctl .cl-map { flex:0 0 auto; }
     .cl-map .map-toggle-btn { min-height:44px; padding:0 13px; }
     .cl-bar.stuck .cl-ctl .cl-btn i { display:none; }
@@ -455,11 +457,7 @@ JS_POST = r"""
       uxEl('cl-area').append(uxEl('location-chips'), uxEl('subarea-chips-bar'));
       const near = one('.cl-near');
       near.append(uxEl('btn-near-me'), uxEl('btn-drop-pin'));
-      const several = document.createElement('details');
-      several.className = 'cl-more-areas';
-      several.innerHTML = '<summary>Pick several areas</summary>';
-      several.append(group('city-all'));
-      uxEl('cl-area').append(several, one('.transit-filter-group'));
+      uxEl('cl-area').append(one('.transit-filter-group'));
       uxEl('cl-type').append(group('cat-all'));
       uxEl('cl-more').append(group('lgbtq-only-chk'), document.querySelector('.recur-chk').closest('.filter-group'), group('venue-all'));
       uxEl('cl-view').append(document.querySelector('.view-switch-bar'));
@@ -546,7 +544,9 @@ JS_POST = r"""
         const day = one('.cl-days [data-when].active'), picked = timeFilter === 'day' || timeFilter === 'range';
         const hours = timeFrom !== null || timeTo !== null;
         say('date', picked ? plain(uxEl('cal-toggle').textContent) : day ? plain(day.dataset.when === 'weekend' ? 'This weekend' : day.textContent) : 'Any date', picked || hours || (day && day.dataset.when !== 'today'));
-        const area = uxEl('area-label').textContent;
+        // Two names don't fit the bar on a phone or a small computer; the menu shows which they are
+        const picks = uxHoods().length + uxCities().filter(c => !uxHoods().some(h => uxHoodCity[h] === c)).length, tight = !matchMedia('(min-width:1400px)').matches;
+        const area = tight && !uxLine() && !uxNoArea() && picks > 1 ? `${picks} areas` : uxEl('area-label').textContent;
         say('area', area, area !== 'All areas');
         const cats = clCatLabel(), styles = [genreBoxes, artsBoxes].some(l => Array.from(l).some(b => !b.checked));
         say('type', cats || (styles ? 'Some styles' : 'All types'), cats || styles);

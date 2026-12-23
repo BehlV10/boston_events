@@ -517,7 +517,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
       const on = boxes => Array.from(boxes).filter(b => b.checked).map(b => b.value);
       const cities = on(cityBoxes), cats = on(catBoxes), genres = on(genreBoxes), arts = on(artsBoxes);
       const byCity = cities.length && cities.length < cityBoxes.length;
-      const byHood = activeSubarea && activeSubarea !== 'all', byCat = isCatFilteredFn(), byLine = activeTransit !== 'all';
+      const byHood = uxHoods().length > 0, byCat = isCatFilteredFn(), byLine = activeTransit !== 'all';
       const byGenre = genres.length < genreBoxes.length, byArt = arts.length < artsBoxes.length;
       const anyOf = keys => {
         const hit = new Uint8Array(uxIndex.total);
@@ -535,7 +535,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
         sets() {
           const out = [];
           if (byCity) out.push(anyOf(cities.map(c => ':c-' + c)));
-          if (byHood) out.push(anyOf([':s-' + activeSubarea]));
+          if (byHood) { const at = new Set(uxHoods().map(h => uxHoodCity[h])); out.push(anyOf([...uxHoods().map(h => ':s-' + h), ...cities.filter(c => !at.has(c)).map(c => ':c-' + c)])); }
           if (byLine) out.push(anyOf([':t-' + activeTransit]));
           if (byCat) out.push(anyOf(cats.map(c => ':b-' + uxSlug(c))));
           if (byGenre) out.push(within(MUSIC_BUCKET, genres.map(g => ':g-' + g)));
@@ -893,8 +893,6 @@ HOME_JS = event_panel.SWIPE_JS + r"""
       return tags.length;
     }
 
-    const uxLine = () => activeTransit === 'all' ? '' : activeTransit[0].toUpperCase() + activeTransit.slice(1) + ' Line';
-
     // ---- Area remembered between visits ----
     const UX_AREA_KEY = 'boston_saved_area';
     function uxSaveArea() {
@@ -911,6 +909,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
         if (!known.length) return;
         cityBoxes.forEach(b => { b.checked = known.includes(b.value); });
         activeSubarea = typeof saved.sub === 'string' ? saved.sub : 'all';
+        uxFixHoods(true);
       } catch (_) {}
     }
     document.addEventListener('click', e => {
@@ -932,9 +931,8 @@ HOME_JS = event_panel.SWIPE_JS + r"""
       if (today) today.textContent = uxHour(Date.now()) >= 17 ? 'Tonight' : 'Today';
       [['quick-free', freeOnlyChk && freeOnlyChk.checked], ['quick-picks', featuredOnly],
        ['quick-lgbtq', lgbtqOnlyChk && lgbtqOnlyChk.checked], ['quick-under20', uxUnder20]].forEach(([id, on]) => uxEl(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
-      const cities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
-      const hood = activeSubarea !== 'all' && Object.values(SUBAREAS_DATA).flat().find(x => x[0] === activeSubarea);
-      uxEl('area-label').textContent = activeTransit !== 'all' ? uxLine() : hood ? hood[1] : cities.length === cityBoxes.length || !cities.length ? 'All areas' : cities.length === 1 ? CITY_LABELS_MAP[cities[0]] : `${cities.length} areas`;
+      uxEl('area-label').textContent = uxAreaLabel();
+      transitChips.forEach(chip => uxLight(chip, chip.dataset.transit === activeTransit));
       subareaBar.classList.toggle('has-chips', !!subareaBar.innerHTML && !!renderedSubareaCity);
       uxEl('btn-view-list').classList.toggle('active', !nearMeActive && !uxByTime);
       uxEl('btn-by-time').classList.toggle('active', !nearMeActive && uxByTime);
@@ -1077,7 +1075,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
         if (r.height && r.top <= line) bucket = b;
       });
       const pill = bucket && bucket.closest('.city-section').querySelector('.city-pill');
-      const area = activeSubarea === 'all' && pill ? pill.textContent.trim() : uxEl('area-label').textContent;
+      const area = pill && !(uxHoods().length === 1 && uxCities().length === 1) ? pill.textContent.trim() : uxEl('area-label').textContent;
       const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
       set(now.children[0], uxDayWord(day.dataset.date, 0));
       set(now.children[1], area);

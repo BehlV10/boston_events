@@ -51,4 +51,26 @@ out.nearKinds = await run(`(async () => {
   document.getElementById('btn-near-me').click(); ${nap};
   return Array.from(document.querySelectorAll('.near-events-list .kind')).filter(k => k.offsetHeight && k.textContent.trim()).length;
 })()`);
+// Area buttons: any mix on and off, "All" clears the picks (area_pick.py)
+await open("?area=1");
+out.areas = await run(`(async () => {
+  const chip = q => document.querySelector(q), lit = () => Array.from(document.querySelectorAll('.loc-chip.active'), c => c.dataset.city).join('+');
+  const shown = () => Array.from(document.querySelectorAll('.event')).filter(e => e.offsetHeight).map(e => e.dataset.city).sort().join('+');
+  const tap = async q => { chip(q).click(); ${nap}; };
+  const [a, b] = chip('.loc-chip[data-city="manhattan"]') ? ['manhattan', 'brooklyn'] : ['cambridge', 'somerville'], got = {};
+  const city = c => '.loc-chip[data-city="' + c + '"]', short = t => t.split(a).join('A').split(b).join('B');
+  await tap(city(a)); got.one = [lit(), document.querySelectorAll('.sub-chip.active').length];
+  await tap(city(b)); got.two = [lit(), new Set(shown().split('+')).size];
+  const hood = Array.from(document.querySelectorAll('.event')).find(e => e.dataset.city === a).dataset.subarea;
+  await tap('.sub-chip[data-subarea="' + hood + '"]');
+  got.hood = [lit(), Array.from(document.querySelectorAll('.event')).filter(e => e.offsetHeight && e.dataset.city === a).every(e => e.dataset.subarea === hood), shown().includes(b),
+    chip('.sub-chip[data-city="' + a + '"][data-subarea="all"]').classList.contains('active'), chip('.sub-chip[data-city="' + b + '"][data-subarea="all"]').classList.contains('active')];
+  const hash = new URLSearchParams(location.hash.slice(1)); got.link = [hash.get('city').split(',').length, hash.get('sub') === hood];
+  await tap('.sub-chip[data-city="' + a + '"][data-subarea="all"]'); got.hoodOff = [lit(), new URLSearchParams(location.hash.slice(1)).has('sub')];
+  await tap(city('all')); got.all = [lit(), document.querySelectorAll('.sub-chip').length];
+  await tap(city(a)); await tap(city(a)); got.lastOff = lit();
+  for (const c of Array.from(document.querySelectorAll('.loc-chip'), x => x.dataset.city).filter(c => c !== 'all' && c !== 'other')) await tap(city(c));
+  got.every = lit();
+  return JSON.parse(short(JSON.stringify(got)));
+})()`);
 done(out);

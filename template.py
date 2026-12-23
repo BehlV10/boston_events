@@ -51,6 +51,7 @@ from scrapers import (
 import venue_places
 from venues_geo import resolve_event_geo, nearest_curated_venue, flag_shared_source_points
 from lgbtq import is_lgbtq_event
+import area_pick
 import clean_layout
 import ux_home
 from college import (
@@ -15295,7 +15296,11 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     const CITY_LABELS_MAP = {json.dumps(CITY_LABELS)};
     let activeSubarea = 'all';
     let renderedSubareaCity = null;
-    const quickChips = document.querySelectorAll('#quick-chips .chip[data-time]');
+    const uxAllAreas = checked => !checked.length || checked.length === cityBoxes.length;
+    const uxSetAllAreas = () => cityBoxes.forEach(b => {{ b.checked = true; }});
+    const uxLine = () => activeTransit === 'all' ? '' : activeTransit[0].toUpperCase() + activeTransit.slice(1) + ' Line';
+    const uxClearLine = () => {{ activeTransit = 'all'; }};
+{area_pick.JS}    const quickChips = document.querySelectorAll('#quick-chips .chip[data-time]');
     const quickPopularChip = document.getElementById('quick-popular-chip');
     const quickFeaturedChip = document.getElementById('quick-featured-chip');
     const quickActiveGenreChip = document.getElementById('quick-active-genre-chip');
@@ -16349,73 +16354,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       }}
     }}
 
-    function renderSubareaChips(city) {{
-      if (!subareaBar) return;
-      if (!city || city === 'all' || !SUBAREAS_DATA[city]) {{
-        subareaBar.style.display = 'none';
-        subareaBar.innerHTML = '';
-        renderedSubareaCity = null;
-        activeSubarea = 'all';
-        return;
-      }}
-
-      if (renderedSubareaCity === city) {{
-        subareaBar.querySelectorAll('.sub-chip').forEach(b => {{
-          b.classList.toggle('active', b.dataset.subarea === activeSubarea);
-        }});
-        return;
-      }}
-
-      renderedSubareaCity = city;
-      const subs = SUBAREAS_DATA[city] || [];
-      const cityLabel = (CITY_LABELS_MAP && CITY_LABELS_MAP[city]) || city;
-      let html = `<button type="button" class="sub-chip ${{activeSubarea === 'all' ? 'active' : ''}}" data-subarea="all"><span class="chip-icon">📍 </span>All ${{cityLabel}}</button>`;
-      subs.forEach(s => {{
-        const slug = s[0];
-        const name = s[1];
-        const icon = s[2] || '📍';
-        const isAct = (activeSubarea === slug);
-        html += `<button type="button" class="sub-chip ${{isAct ? 'active' : ''}}" data-subarea="${{slug}}"><span class="chip-icon">${{icon}} </span>${{name}}</button>`;
-      }});
-      subareaBar.innerHTML = html;
-      subareaBar.style.display = 'flex';
-
-      subareaBar.querySelectorAll('.sub-chip').forEach(btn => {{
-        btn.addEventListener('click', () => {{
-          const targetSub = btn.dataset.subarea;
-          if (activeSubarea === targetSub && targetSub !== 'all') {{
-            activeSubarea = 'all';
-          }} else {{
-            activeSubarea = targetSub;
-          }}
-          subareaBar.querySelectorAll('.sub-chip').forEach(b => {{
-            b.classList.toggle('active', b.dataset.subarea === activeSubarea);
-          }});
-          apply();
-        }});
-      }});
-    }}
-
-    function updateLocChipsUI() {{
-      const allCities = cityBoxes.length;
-      const checkedCities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
-      locChips.forEach(chip => {{
-        const city = chip.dataset.city;
-        if (city === 'all') {{
-          chip.classList.toggle('active', (checkedCities.length === allCities || checkedCities.length === 0) && activeTransit === 'all');
-        }} else {{
-          chip.classList.toggle('active', checkedCities.length === 1 && checkedCities[0] === city && activeTransit === 'all');
-        }}
-      }});
-      transitChips.forEach(chip => {{
-        chip.classList.toggle('active', chip.dataset.transit === activeTransit);
-      }});
-      if (checkedCities.length === 1 && activeTransit === 'all') {{
-        renderSubareaChips(checkedCities[0]);
-      }} else {{
-        renderSubareaChips('all');
-      }}
-    }}
 
     function updateSearchUI() {{
       const val = searchInput.value.trim();
@@ -16503,7 +16441,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       const allCities = Array.from(cityBoxes).map(b => b.value);
       const checkedCities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
       if (checkedCities.length > 0 && checkedCities.length < allCities.length) params.set('city', checkedCities.join(','));
-      if (activeSubarea && activeSubarea !== 'all') params.set('sub', activeSubarea);
+      // With neighborhoods picked the link always names the boroughs too: the others show whole
+      if (uxHoods().length) {{ params.set('city', checkedCities.join(',')); params.set('sub', uxHoods().join(',')); }}
       if (activeTransit && activeTransit !== 'all') params.set('line', activeTransit);
 
       if (timeFrom !== null || timeTo !== null) {{
@@ -16652,6 +16591,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
         if (hasParam('sub')) {{
           activeSubarea = getParam('sub');
+          uxFixHoods(hasParam('city'));
         }} else {{
           activeSubarea = 'all';
         }}
@@ -16886,7 +16826,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
               const venueOk = venues.has(m.venue);
               const recurOk = recurs.has(m.recur);
-              const subareaOk = (activeSubarea === 'all') || (m.subarea === activeSubarea);
+              const subareaOk = uxHoodOk(cCity, m.subarea);
               const transitOk = (activeTransit === 'all') || (m.transit.indexOf(activeTransit) !== -1);
               let todOk = true;
               if (timeFrom !== null || timeTo !== null) {{
@@ -17693,27 +17633,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       apply();
     }});
 
-    locChips.forEach(chip => {{
-      chip.addEventListener('click', () => {{
-        const targetCity = chip.dataset.city;
-        activeSubarea = 'all';
-        activeTransit = 'all';
-        if (targetCity === 'all') {{
-          cityBoxes.forEach(b => {{ b.checked = true; }});
-        }} else {{
-          const checked = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
-          if (checked.length === 1 && checked[0] === targetCity) {{
-            cityBoxes.forEach(b => {{ b.checked = true; }});
-          }} else {{
-            cityBoxes.forEach(b => {{
-              b.checked = (b.value === targetCity);
-            }});
-          }}
-        }}
-        apply();
-      }});
-    }});
-
+    // (lit in uxSync, with the area buttons)
     transitChips.forEach(chip => {{
       chip.addEventListener('click', () => {{
         const line = chip.dataset.transit;
