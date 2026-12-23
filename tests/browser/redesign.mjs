@@ -73,4 +73,23 @@ out.areas = await run(`(async () => {
   got.every = lit();
   return JSON.parse(short(JSON.stringify(got)));
 })()`);
+// By hour, same start time: one-night events first, then weekly, then long runs, which only open an hour if there's room
+await open("?hours=1");
+out.hourOrder = await run(`(async () => {
+  const li = Array.from(document.querySelectorAll('.day:not(.empty) .cities .event')).find(e => e.offsetHeight), day = li.closest('.day'), ul = li.parentElement;
+  const add = (name, recur, longRun, mins) => {
+    const c = li.cloneNode(true);
+    c.dataset.recur = recur; c.dataset.epoch = Math.floor(Date.now() / 3600000) * 3600 + 90000 + mins * 60; c.dataset.t = name;
+    delete c.dataset.highlight; delete c.dataset.run; if (longRun) c.dataset.run = '1';
+    ul.append(c);
+  };
+  day.querySelectorAll('.cities .event').forEach(e => e.remove());
+  for (const n of [1, 2, 3, 4]) add('run' + n, 'once', true, 0);
+  add('week', 'weekly', false, 0);
+  for (const n of [1, 2, 3, 4]) add('one' + n, 'once', false, n === 4 ? 30 : 0);
+  document.getElementById('btn-by-time').click(); ${nap};
+  const names = () => Array.from(day.querySelectorAll('.hour .event'), e => e.dataset.t).join(' ');
+  const first = names(); day.querySelector('.hour .bucket-more').click(); ${nap};
+  return [first, names()];
+})()`);
 done(out);

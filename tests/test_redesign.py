@@ -165,6 +165,7 @@ class Redesign(unittest.TestCase):
         self.assertEqual(areas["all"], ["all", 0])        # "All" turns the picks off
         self.assertEqual(areas["lastOff"], "all")         # and the last pick turned off brings it back
         self.assertEqual(areas["every"], "all")
+        self.assertEqual(got["hourOrder"], ["one1 one2 one3 week run1 one4", "one1 one2 one3 week run1 run2 run3 run4 one4"])
 
 
 if __name__ == "__main__":

@@ -385,7 +385,9 @@ JS_PRE = r"""
       citiesDiv.style.display = 'none';
       stream.style.display = 'block';
       const cards = Array.from(citiesDiv.querySelectorAll('.event:not(.hidden)')).filter(ev => !ev.closest('.empty'));
-      const byStart = (a, b) => (+a.dataset.epoch || 9e12) - (+b.dataset.epoch || 9e12);
+      // Same start time: one-night events, then weekly ones, then shows that play most nights (Broadway, a tour)
+      const repeats = li => li.dataset.run ? 2 : li.dataset.recur === 'once' ? 0 : 1;
+      const byStart = (a, b) => (+a.dataset.epoch || 9e12) - (+b.dataset.epoch || 9e12) || repeats(a) - repeats(b);
       const groups = new Map(), opened = day._hours || (day._hours = new Set());
       cards.sort(byStart).forEach(li => {
         const e = +li.dataset.epoch || 0, key = !e ? 'any' : uxStarted(li) ? 'on' : Math.floor(e / 3600);
@@ -393,11 +395,14 @@ JS_PRE = r"""
         groups.get(key).push(li);
       });
       const order = Array.from(groups.keys()).sort((a, b) => (a === 'any' ? 1 : b === 'any' ? -1 : a === 'on' ? -1 : b === 'on' ? 1 : a - b));
-      const lead = list => {   // our picks first, then one from each category in turn
-        const picks = list.filter(li => li.dataset.highlight), lanes = new Map();
-        list.filter(li => !li.dataset.highlight).forEach(li => { const b = li.dataset.bucket; lanes.has(b) ? lanes.get(b).push(li) : lanes.set(b, [li]); });
-        const out = picks.slice(0, CL_PER_HOUR);
-        while (out.length < CL_PER_HOUR && Array.from(lanes.values()).some(l => l.length)) lanes.forEach(l => { if (l.length && out.length < CL_PER_HOUR) out.push(l.shift()); });
+      const lead = list => {   // our picks first, then one from each category in turn; long runs only when there's room
+        const out = list.filter(li => li.dataset.highlight).slice(0, CL_PER_HOUR);
+        [li => repeats(li) < 2, li => repeats(li) === 2].forEach(turn => {
+          const lanes = new Map();
+          list.filter(li => !li.dataset.highlight && turn(li)).forEach(li => { const b = li.dataset.bucket; lanes.has(b) ? lanes.get(b).push(li) : lanes.set(b, [li]); });
+          lanes.forEach(l => l.sort((a, b) => repeats(a) - repeats(b)));
+          while (out.length < CL_PER_HOUR && Array.from(lanes.values()).some(l => l.length)) lanes.forEach(l => { if (l.length && out.length < CL_PER_HOUR) out.push(l.shift()); });
+        });
         return out.sort(byStart);
       };
       stream.replaceChildren(...order.map(key => {
