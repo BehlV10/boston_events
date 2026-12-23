@@ -8378,6 +8378,7 @@
   .cl-bar .cl-btn:hover, .cl-bar .quick-btn:hover, .cl-bar .map-toggle-btn:hover, .cl-days button:hover, .cl-bar .cl-near .view-btn:hover { border-color:var(--accent); color:var(--fg); }
   .cl-btn i { font-style:normal; font-size:11px; color:var(--muted); }
   .cl-btn .cl-label { overflow:hidden; text-overflow:ellipsis; max-width:170px; line-height:1.3; }
+  @media (max-width:1399px) { .cl-btn .cl-label { max-width:120px; } }
   .cl-btn .cl-n:empty { display:none; }
   .cl-btn .cl-n { min-width:18px; padding:2px 5px; border-radius:9px; background:var(--accent); color:var(--bg); font-size:12px; text-align:center; font-variant-numeric:tabular-nums; }
   .cl-bar .cl-btn.on { border-color:var(--accent); color:var(--accent); }
@@ -8395,7 +8396,7 @@
   .cl-menus[hidden] { display:none; }
   .cl-menus[data-open="date"] { width:min(620px, calc(100vw - 32px)); }
   .cl-menus[data-open="view"] { width:270px; }
-  .cl-body { overflow-y:auto; overscroll-behavior:contain; padding:14px; }
+  .cl-body { overflow-y:auto; scrollbar-width:thin; scrollbar-color:var(--border-hover) transparent; overscroll-behavior:contain; padding:14px; }
   .cl-head { display:none; }
   .cl-menu { display:none; }
   .cl-menus[data-open="date"] #cl-date, .cl-menus[data-open="area"] #cl-area, .cl-menus[data-open="type"] #cl-type, .cl-menus[data-open="more"] #cl-more, .cl-menus[data-open="view"] #cl-view,
@@ -8417,7 +8418,7 @@
   .cl-menu .location-chips-bar, .cl-menu .subarea-chips-bar.has-chips { display:flex !important; flex-wrap:wrap; white-space:normal; padding:0; margin-bottom:14px; border:0; background:none; }
   .cl-menu .subarea-chips-bar:not(.has-chips) { display:none !important; }
   .cl-menu .loc-chip, .cl-menu .sub-chip { min-height:36px; font-size:13.5px; border-radius:9px; }
-  .cl-more-areas > summary { cursor:pointer; font-size:14px; font-weight:600; margin-bottom:8px; color:var(--muted); }
+  .cl-menu .sub-break { display:block; flex-basis:100%; height:0; margin-top:6px; border-top:1px solid var(--border); }
   .cl-menu .view-switch-bar { display:block; padding:0; border:0; background:none; }
   .cl-menu .view-toggle, .cl-menu .view-actions { display:flex; flex-direction:column; align-items:stretch; gap:2px; padding:0; margin:0; border:0; border-radius:0; background:none !important; box-shadow:none; }
   .cl-menu .view-actions { margin-top:8px; padding-top:8px; border-top:1px solid var(--border); }
@@ -8554,6 +8555,7 @@
     .cl-find #search-kbd { display:none; }
     .cl-ctl { flex:1 0 100%; gap:6px; }
     .cl-ctl .cl-btn { flex:1 1 auto; min-width:0; min-height:44px; padding:0 9px; gap:5px; }
+    .cl-ctl .cl-btn[data-menu="area"] { flex-shrink:30; }   /* a long neighborhood name gives way, not the other buttons */
     .cl-ctl .cl-map { flex:0 0 auto; }
     .cl-map .map-toggle-btn { min-height:44px; padding:0 13px; }
     .cl-bar.stuck .cl-ctl .cl-btn i { display:none; }
@@ -13214,6 +13216,86 @@
     const CITY_LABELS_MAP = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Somerville", "other": "Other"};
     let activeSubarea = 'all';
     let renderedSubareaCity = null;
+    const uxAllAreas = checked => !checked.length || checked.length === cityBoxes.length;
+    const uxSetAllAreas = () => cityBoxes.forEach(b => { b.checked = true; });
+    const uxLine = () => activeTransit === 'all' ? '' : activeTransit[0].toUpperCase() + activeTransit.slice(1) + ' Line';
+    const uxClearLine = () => { activeTransit = 'all'; };
+
+    // ---- area_pick.py ----
+    const uxHoodCity = Object.fromEntries(Object.entries(SUBAREAS_DATA).flatMap(([city, list]) => list.map(s => [s[0], city])));
+    const uxHoodName = slug => (SUBAREAS_DATA[uxHoodCity[slug]].find(s => s[0] === slug) || [])[1];
+    const uxCities = () => Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
+    const uxHoods = () => activeSubarea && activeSubarea !== 'all' ? activeSubarea.split(',').filter(s => s in uxHoodCity) : [];
+    const uxSetHoods = list => { activeSubarea = list.length ? list.join(',') : 'all'; };
+    const uxNoArea = () => uxAllAreas(uxCities()) && !uxHoods().length;   // everywhere: "All" is on
+    // Runs for every card, so what's picked is only worked out again when it changes
+    let uxHoodKey = null, uxHoodSet = new Set(), uxHoodIn = new Set();
+    function uxHoodOk(city, hood) {
+      if (activeSubarea === 'all') return true;
+      if (activeSubarea !== uxHoodKey) { uxHoodKey = activeSubarea; uxHoodSet = new Set(uxHoods()); uxHoodIn = new Set(uxHoods().map(s => uxHoodCity[s])); }
+      return !uxHoodIn.has(city) || uxHoodSet.has(hood);
+    }
+    // A link can name neighborhoods without their borough
+    function uxFixHoods(cityGiven) {
+      const hoods = uxHoods();
+      uxSetHoods(hoods);
+      const at = new Set(hoods.map(s => uxHoodCity[s]));
+      if (hoods.length) cityBoxes.forEach(b => { b.checked = at.has(b.value) || (cityGiven && b.checked); });
+    }
+    function uxAreaLabel() {
+      if (uxLine()) return uxLine();
+      if (uxNoArea()) return 'All areas';
+      const hoods = uxHoods(), names = uxCities().flatMap(c => {
+        const own = hoods.filter(s => uxHoodCity[s] === c);
+        return own.length ? own.map(uxHoodName) : [CITY_LABELS_MAP[c]];
+      });
+      return names.length <= 2 ? names.join(' + ') : `${names.length} areas`;
+    }
+    function uxPickCity(city) {
+      if (city === 'all') { uxSetAllAreas(); uxSetHoods([]); return; }
+      const box = Array.from(cityBoxes).find(b => b.value === city);
+      if (!box) return;
+      if (uxNoArea()) cityBoxes.forEach(b => { b.checked = b === box; });
+      else {
+        box.checked = !box.checked;
+        if (!box.checked) uxSetHoods(uxHoods().filter(s => uxHoodCity[s] !== city));
+      }
+      // Every borough on by hand, or none left, is the same as "All"
+      const all = Array.from(locChips, c => c.dataset.city).filter(c => c !== 'all' && c !== 'other'), on = new Set(uxCities());
+      if (!on.size || (!on.has('other') && !uxHoods().length && all.every(c => on.has(c)))) uxSetAllAreas();
+    }
+    function uxPickHood(city, hood) {
+      const hoods = uxHoods();
+      uxSetHoods(hood === 'all' ? hoods.filter(s => uxHoodCity[s] !== city) : hoods.includes(hood) ? hoods.filter(s => s !== hood) : [...hoods, hood]);
+    }
+    function uxLight(chip, on) {
+      chip.classList.toggle('active', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    function renderSubareaChips() {
+      if (!subareaBar) return;
+      const chips = new Set(Array.from(locChips, c => c.dataset.city)), everywhere = uxNoArea() || !!uxLine();
+      const cities = everywhere ? [] : uxCities().filter(c => chips.has(c) && SUBAREAS_DATA[c]), key = cities.join(',') || null;
+      if (key !== renderedSubareaCity || !key) {
+        renderedSubareaCity = key;
+        subareaBar.style.display = key ? 'flex' : 'none';
+        subareaBar.innerHTML = cities.map((c, i) => (i ? '<span class="sub-break"></span>' : '')
+          + `<button type="button" class="sub-chip" data-city="${c}" data-subarea="all"><span class="chip-icon">📍 </span>All ${CITY_LABELS_MAP[c] || c}</button>`
+          + SUBAREAS_DATA[c].map(s => `<button type="button" class="sub-chip" data-city="${c}" data-subarea="${s[0]}">${s[2] || '📍'} ${s[1]}</button>`).join('')).join('');
+      }
+      const hoods = uxHoods();
+      subareaBar.querySelectorAll('.sub-chip').forEach(b => uxLight(b, b.dataset.subarea === 'all' ? !hoods.some(s => uxHoodCity[s] === b.dataset.city) : hoods.includes(b.dataset.subarea)));
+    }
+    function updateLocChipsUI() {
+      const on = uxCities(), all = uxNoArea();
+      locChips.forEach(chip => uxLight(chip, !uxLine() && (chip.dataset.city === 'all' ? all : !all && on.includes(chip.dataset.city))));
+      renderSubareaChips();
+    }
+    locChips.forEach(chip => chip.addEventListener('click', () => { uxClearLine(); uxPickCity(chip.dataset.city); apply(); }));
+    if (subareaBar) subareaBar.addEventListener('click', e => {
+      const chip = e.target.closest('.sub-chip');
+      if (chip) { uxPickHood(chip.dataset.city, chip.dataset.subarea); apply(); }
+    });
     const quickChips = document.querySelectorAll('#quick-chips .chip[data-time]');
     const quickPopularChip = document.getElementById('quick-popular-chip');
     const quickFeaturedChip = document.getElementById('quick-featured-chip');
@@ -14268,73 +14350,6 @@
       }
     }
 
-    function renderSubareaChips(city) {
-      if (!subareaBar) return;
-      if (!city || city === 'all' || !SUBAREAS_DATA[city]) {
-        subareaBar.style.display = 'none';
-        subareaBar.innerHTML = '';
-        renderedSubareaCity = null;
-        activeSubarea = 'all';
-        return;
-      }
-
-      if (renderedSubareaCity === city) {
-        subareaBar.querySelectorAll('.sub-chip').forEach(b => {
-          b.classList.toggle('active', b.dataset.subarea === activeSubarea);
-        });
-        return;
-      }
-
-      renderedSubareaCity = city;
-      const subs = SUBAREAS_DATA[city] || [];
-      const cityLabel = (CITY_LABELS_MAP && CITY_LABELS_MAP[city]) || city;
-      let html = `<button type="button" class="sub-chip ${activeSubarea === 'all' ? 'active' : ''}" data-subarea="all"><span class="chip-icon">📍 </span>All ${cityLabel}</button>`;
-      subs.forEach(s => {
-        const slug = s[0];
-        const name = s[1];
-        const icon = s[2] || '📍';
-        const isAct = (activeSubarea === slug);
-        html += `<button type="button" class="sub-chip ${isAct ? 'active' : ''}" data-subarea="${slug}"><span class="chip-icon">${icon} </span>${name}</button>`;
-      });
-      subareaBar.innerHTML = html;
-      subareaBar.style.display = 'flex';
-
-      subareaBar.querySelectorAll('.sub-chip').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetSub = btn.dataset.subarea;
-          if (activeSubarea === targetSub && targetSub !== 'all') {
-            activeSubarea = 'all';
-          } else {
-            activeSubarea = targetSub;
-          }
-          subareaBar.querySelectorAll('.sub-chip').forEach(b => {
-            b.classList.toggle('active', b.dataset.subarea === activeSubarea);
-          });
-          apply();
-        });
-      });
-    }
-
-    function updateLocChipsUI() {
-      const allCities = cityBoxes.length;
-      const checkedCities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
-      locChips.forEach(chip => {
-        const city = chip.dataset.city;
-        if (city === 'all') {
-          chip.classList.toggle('active', (checkedCities.length === allCities || checkedCities.length === 0) && activeTransit === 'all');
-        } else {
-          chip.classList.toggle('active', checkedCities.length === 1 && checkedCities[0] === city && activeTransit === 'all');
-        }
-      });
-      transitChips.forEach(chip => {
-        chip.classList.toggle('active', chip.dataset.transit === activeTransit);
-      });
-      if (checkedCities.length === 1 && activeTransit === 'all') {
-        renderSubareaChips(checkedCities[0]);
-      } else {
-        renderSubareaChips('all');
-      }
-    }
 
     function updateSearchUI() {
       const val = searchInput.value.trim();
@@ -14422,7 +14437,8 @@
       const allCities = Array.from(cityBoxes).map(b => b.value);
       const checkedCities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
       if (checkedCities.length > 0 && checkedCities.length < allCities.length) params.set('city', checkedCities.join(','));
-      if (activeSubarea && activeSubarea !== 'all') params.set('sub', activeSubarea);
+      // With neighborhoods picked the link always names the boroughs too: the others show whole
+      if (uxHoods().length) { params.set('city', checkedCities.join(',')); params.set('sub', uxHoods().join(',')); }
       if (activeTransit && activeTransit !== 'all') params.set('line', activeTransit);
 
       if (timeFrom !== null || timeTo !== null) {
@@ -14571,6 +14587,7 @@
 
         if (hasParam('sub')) {
           activeSubarea = getParam('sub');
+          uxFixHoods(hasParam('city'));
         } else {
           activeSubarea = 'all';
         }
@@ -14805,7 +14822,7 @@
 
               const venueOk = venues.has(m.venue);
               const recurOk = recurs.has(m.recur);
-              const subareaOk = (activeSubarea === 'all') || (m.subarea === activeSubarea);
+              const subareaOk = uxHoodOk(cCity, m.subarea);
               const transitOk = (activeTransit === 'all') || (m.transit.indexOf(activeTransit) !== -1);
               let todOk = true;
               if (timeFrom !== null || timeTo !== null) {
@@ -15612,27 +15629,7 @@
       apply();
     });
 
-    locChips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        const targetCity = chip.dataset.city;
-        activeSubarea = 'all';
-        activeTransit = 'all';
-        if (targetCity === 'all') {
-          cityBoxes.forEach(b => { b.checked = true; });
-        } else {
-          const checked = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
-          if (checked.length === 1 && checked[0] === targetCity) {
-            cityBoxes.forEach(b => { b.checked = true; });
-          } else {
-            cityBoxes.forEach(b => {
-              b.checked = (b.value === targetCity);
-            });
-          }
-        }
-        apply();
-      });
-    });
-
+    // (lit in uxSync, with the area buttons)
     transitChips.forEach(chip => {
       chip.addEventListener('click', () => {
         const line = chip.dataset.transit;
@@ -17217,7 +17214,7 @@
       const on = boxes => Array.from(boxes).filter(b => b.checked).map(b => b.value);
       const cities = on(cityBoxes), cats = on(catBoxes), genres = on(genreBoxes), arts = on(artsBoxes);
       const byCity = cities.length && cities.length < cityBoxes.length;
-      const byHood = activeSubarea && activeSubarea !== 'all', byCat = isCatFilteredFn(), byLine = activeTransit !== 'all';
+      const byHood = uxHoods().length > 0, byCat = isCatFilteredFn(), byLine = activeTransit !== 'all';
       const byGenre = genres.length < genreBoxes.length, byArt = arts.length < artsBoxes.length;
       const anyOf = keys => {
         const hit = new Uint8Array(uxIndex.total);
@@ -17235,7 +17232,7 @@
         sets() {
           const out = [];
           if (byCity) out.push(anyOf(cities.map(c => ':c-' + c)));
-          if (byHood) out.push(anyOf([':s-' + activeSubarea]));
+          if (byHood) { const at = new Set(uxHoods().map(h => uxHoodCity[h])); out.push(anyOf([...uxHoods().map(h => ':s-' + h), ...cities.filter(c => !at.has(c)).map(c => ':c-' + c)])); }
           if (byLine) out.push(anyOf([':t-' + activeTransit]));
           if (byCat) out.push(anyOf(cats.map(c => ':b-' + uxSlug(c))));
           if (byGenre) out.push(within(MUSIC_BUCKET, genres.map(g => ':g-' + g)));
@@ -17593,8 +17590,6 @@
       return tags.length;
     }
 
-    const uxLine = () => activeTransit === 'all' ? '' : activeTransit[0].toUpperCase() + activeTransit.slice(1) + ' Line';
-
     // ---- Area remembered between visits ----
     const UX_AREA_KEY = 'boston_saved_area';
     function uxSaveArea() {
@@ -17611,6 +17606,7 @@
         if (!known.length) return;
         cityBoxes.forEach(b => { b.checked = known.includes(b.value); });
         activeSubarea = typeof saved.sub === 'string' ? saved.sub : 'all';
+        uxFixHoods(true);
       } catch (_) {}
     }
     document.addEventListener('click', e => {
@@ -17632,9 +17628,8 @@
       if (today) today.textContent = uxHour(Date.now()) >= 17 ? 'Tonight' : 'Today';
       [['quick-free', freeOnlyChk && freeOnlyChk.checked], ['quick-picks', featuredOnly],
        ['quick-lgbtq', lgbtqOnlyChk && lgbtqOnlyChk.checked], ['quick-under20', uxUnder20]].forEach(([id, on]) => uxEl(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
-      const cities = Array.from(cityBoxes).filter(b => b.checked).map(b => b.value);
-      const hood = activeSubarea !== 'all' && Object.values(SUBAREAS_DATA).flat().find(x => x[0] === activeSubarea);
-      uxEl('area-label').textContent = activeTransit !== 'all' ? uxLine() : hood ? hood[1] : cities.length === cityBoxes.length || !cities.length ? 'All areas' : cities.length === 1 ? CITY_LABELS_MAP[cities[0]] : `${cities.length} areas`;
+      uxEl('area-label').textContent = uxAreaLabel();
+      transitChips.forEach(chip => uxLight(chip, chip.dataset.transit === activeTransit));
       subareaBar.classList.toggle('has-chips', !!subareaBar.innerHTML && !!renderedSubareaCity);
       uxEl('btn-view-list').classList.toggle('active', !nearMeActive && !uxByTime);
       uxEl('btn-by-time').classList.toggle('active', !nearMeActive && uxByTime);
@@ -17777,7 +17772,7 @@
         if (r.height && r.top <= line) bucket = b;
       });
       const pill = bucket && bucket.closest('.city-section').querySelector('.city-pill');
-      const area = activeSubarea === 'all' && pill ? pill.textContent.trim() : uxEl('area-label').textContent;
+      const area = pill && !(uxHoods().length === 1 && uxCities().length === 1) ? pill.textContent.trim() : uxEl('area-label').textContent;
       const set = (el, t) => { if (el.textContent !== t) el.textContent = t; };
       set(now.children[0], uxDayWord(day.dataset.date, 0));
       set(now.children[1], area);
@@ -18110,11 +18105,7 @@
       uxEl('cl-area').append(uxEl('location-chips'), uxEl('subarea-chips-bar'));
       const near = one('.cl-near');
       near.append(uxEl('btn-near-me'), uxEl('btn-drop-pin'));
-      const several = document.createElement('details');
-      several.className = 'cl-more-areas';
-      several.innerHTML = '<summary>Pick several areas</summary>';
-      several.append(group('city-all'));
-      uxEl('cl-area').append(several, one('.transit-filter-group'));
+      uxEl('cl-area').append(one('.transit-filter-group'));
       uxEl('cl-type').append(group('cat-all'));
       uxEl('cl-more').append(group('lgbtq-only-chk'), document.querySelector('.recur-chk').closest('.filter-group'), group('venue-all'));
       uxEl('cl-view').append(document.querySelector('.view-switch-bar'));
@@ -18201,7 +18192,9 @@
         const day = one('.cl-days [data-when].active'), picked = timeFilter === 'day' || timeFilter === 'range';
         const hours = timeFrom !== null || timeTo !== null;
         say('date', picked ? plain(uxEl('cal-toggle').textContent) : day ? plain(day.dataset.when === 'weekend' ? 'This weekend' : day.textContent) : 'Any date', picked || hours || (day && day.dataset.when !== 'today'));
-        const area = uxEl('area-label').textContent;
+        // Two names don't fit the bar on a phone or a small computer; the menu shows which they are
+        const picks = uxHoods().length + uxCities().filter(c => !uxHoods().some(h => uxHoodCity[h] === c)).length, tight = !matchMedia('(min-width:1400px)').matches;
+        const area = tight && !uxLine() && !uxNoArea() && picks > 1 ? `${picks} areas` : uxEl('area-label').textContent;
         say('area', area, area !== 'All areas');
         const cats = clCatLabel(), styles = [genreBoxes, artsBoxes].some(l => Array.from(l).some(b => !b.checked));
         say('type', cats || (styles ? 'Some styles' : 'All types'), cats || styles);
