@@ -10191,6 +10191,15 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     for slug, pg in event_index.items():
         page_slugs[event_pages.series_key(pg["events"][0])] = (slug, bool(event_pages._image(pg["events"][0])))
 
+    # A few odd, small or free events above the search box (finds.py).
+    home_finds_html = ""
+    try:
+        import finds
+        home_finds_html = finds.home_html(
+            dated, slug_of=lambda e: (page_slugs.get(event_pages.series_key(e)) or (None,))[0])
+    except Exception as ex:  # noqa: BLE001 - this block is extra; never stop the page
+        print(f"Warning: homepage finds failed: {ex}")
+
     rendered_cards = []  # words of every card in page order, for the search index
 
     def render_event(e):
@@ -14639,6 +14648,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       </div>
     </aside>
     <main id="main" tabindex="-1">
+      {home_finds_html}
       <div class="home-search" role="search">
         <div class="search-input-wrap">
           <input type="search" id="search-input" placeholder="Search every date: events, venues, bands" aria-label="Search events" autocomplete="off" enterkeyhint="search">
