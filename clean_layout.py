@@ -1,7 +1,7 @@
 """The home page list: one line per event (layout A, chosen December 2026 after a trial at /redesign/).
 
-    ledger   one line per event, grouped by area and category. What the home page uses
-    hours    the same rows under big hour headings: /redesign/?v=b, set in the browser (redesign.py)
+    ledger   one line per event, grouped by area and category, or under big hour headings (Sort: by hour)
+    hours    the same page opened by hour: /redesign/?v=b, set in the browser (redesign.py)
 
 CLEAN_LAYOUT=off builds the cards from before, kept at /redesign/today/ while people compare them.
 Same file as nyc_events with small differences.
@@ -244,10 +244,12 @@ CSS = r"""
   .event.past-time .when::after { content:none; }
   .past-events-banner { margin:8px 0 !important; padding:6px 0 !important; border:0 !important; background:none !important; }
   .near-events-list, .time-list { list-style:none; margin:0; padding:0; }
-  /* Sorted by distance: how far takes the neighborhood's place, and never gets cut off */
+  /* Sorted by distance: the type leads, and how far takes the neighborhood's place and never gets cut off */
   .near-events-list .event .venue-tag { display:flex; flex-wrap:nowrap; align-items:baseline; gap:8px; }
   .near-events-list .event .venue-tag > a { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .near-events-list .event .subarea-tag { display:none; }
+  .near-events-list .event .kind { margin-right:-4px; }
+  .near-events-list .dist-word, .near-events-list .dist-badge .chip-icon { display:none; }
   .near-events-list .event .vt2 { flex:none; }
   .search-day { padding:4px 20px 12px; }
   .search-day h3, .search-head h2, .ongoing h2 { font-family:var(--head); font-size:25px; line-height:1.1; }
@@ -265,11 +267,10 @@ CSS = r"""
   .hour-n.word { font-size:27px; }
   .hour ul { list-style:none; margin:0; padding:4px 0 10px; }
   .hour .event:first-child { border-top:0 !important; }
-  [data-layout="hours"] .hour .event { grid-template-columns:68px minmax(0, 1fr) minmax(0, 340px) 74px 34px; }
-  [data-layout="hours"] .time-stream .event .kind { display:inline; font-weight:600; color:var(--row-c, var(--muted)); }
-  [data-layout="hours"] .near-events-list .event .kind { display:none; }   /* the venue and distance need the room */
+  .hour .event { grid-template-columns:68px minmax(0, 1fr) minmax(0, 340px) 74px 34px; }
+  :is(.hour, .near-events-list) .event .kind { display:inline; flex:none; font-weight:600; color:var(--row-c, var(--muted)); }
   .event .kind i { font-style:normal; font-weight:400; color:var(--muted); }
-  [data-theme="light"][data-layout="hours"] .time-stream .event .kind { color:color-mix(in srgb, var(--row-c, #555) 55%, #000); }
+  [data-theme="light"] :is(.hour, .near-events-list) .event .kind { color:color-mix(in srgb, var(--row-c, #555) 55%, #000); }
   .hour .bucket-more { width:auto; min-height:36px; margin:0 0 14px; padding:0 14px; }
 
   /* The details panel's extra lines */
@@ -282,14 +283,14 @@ CSS = r"""
     .cl-find { flex:1 1 150px; }
     .cl-bar .cl-btn, .cl-bar .quick-btn, .cl-bar .map-toggle-btn { padding:0 9px; font-size:13.5px; }
     /* Two lines per event: title and price, then the venue */
-    .event, .event:hover, [data-layout="hours"] .hour .event { grid-template-columns:68px minmax(0, 1fr) auto 34px; }
+    .event, .event:hover, .hour .event { grid-template-columns:68px minmax(0, 1fr) auto 34px; }
     .event .venue-tag { grid-area:2 / 2 / 3 / 4; }
     .event .cost { grid-area:1 / 3; } .event .star-btn { grid-area:1 / 4 / 3 / 5; }
   }
   @media (max-width:1120px) and (min-width:861px) { .cl-find { flex-basis:100%; } .cl-ctl { flex:1 0 100%; } }
   @media (min-width:861px) {
     body.map-open .layout { grid-template-columns:minmax(0, 1fr); }
-    body.map-open .event, body.map-open .event:hover, [data-layout="hours"] body.map-open .hour .event { grid-template-columns:68px minmax(0, 1fr) auto 34px; }
+    body.map-open .event, body.map-open .event:hover, body.map-open .hour .event { grid-template-columns:68px minmax(0, 1fr) auto 34px; }
     body.map-open .event .venue-tag { grid-area:2 / 2 / 3 / 4; }
     body.map-open .event .cost { grid-area:1 / 3; } body.map-open .event .star-btn { grid-area:1 / 4 / 3 / 5; }
     body.map-open #map-view-wrapper { top:calc(var(--cl-top) + var(--cl-h, 59px) + 10px) !important; grid-row-start:1 !important; }
@@ -338,7 +339,7 @@ CSS = r"""
     .city-head { min-height:44px; padding:10px 0 0; font-size:23px; }
     .bucket { margin:0 0 0 -12px; padding:0 0 0 9px; border-left-width:3px !important; }
     .bucket-head { min-height:36px; padding:0; }
-    .event, .event:hover, body.map-open .event, [data-layout="hours"] .hour .event { grid-template-columns:58px minmax(0, 1fr) auto 34px; column-gap:8px; padding:7px 0; align-items:baseline; border-left:0 !important; }
+    .event, .event:hover, body.map-open .event, .hour .event { grid-template-columns:58px minmax(0, 1fr) auto 34px; column-gap:8px; padding:7px 0; align-items:baseline; border-left:0 !important; }
     .event .when { grid-area:1 / 1 / 3 / 2; font-size:14px; } .event .when i { font-size:11px; }
     .event .what { grid-area:1 / 2 / 2 / 4; } .event .what > a, [data-theme] .event .what > a { font-size:15px; line-height:1.3; display:inline; }
     .event .cost { grid-area:2 / 3; font-size:14px; }
@@ -347,6 +348,11 @@ CSS = r"""
     .event .star-btn::after { content:""; position:absolute; inset:-5px -6px -5px -4px; }
     body.cl-desc .event .desc { grid-area:3 / 2 / 4 / 5; font-size:13px; }
     .event .pick { font-size:12px; margin-left:6px; }
+    /* How far sits under the time, so the type and venue have the line to themselves */
+    .near-events-list .event { position:relative; } .near-events-list .event .venue-tag { gap:6px; }
+    .near-events-list .event .vt2 { position:absolute; left:0; bottom:8px; width:58px; text-align:right; }
+    .near-events-list .event .dist-badge { display:inline; margin:0; padding:0; border:0; background:none; font-size:12px; }
+    .near-events-list .event .when.word { font-size:11.5px; white-space:nowrap; }
     .hour { display:block; }
     .hour-n { top:calc(var(--cl-h, 60px) + 28px); z-index:1; display:flex; align-items:baseline; gap:4px; padding:7px 0 3px; background:var(--card); font-size:31px; }
     .hour-n small { font-size:17px; margin:0; } .hour-n span { margin:0 0 0 6px; }
@@ -372,10 +378,8 @@ JS_PRE = r"""
     };
     // Hour by hour: every hour opens with a few picks from different categories, the rest one tap away.
     const CL_PER_HOUR = 6;
-    const clStreamWas = uxTimeStream;
     uxTimeStream = function (day, stream, citiesDiv) {
       stream.classList.add('time-stream');
-      if (!clHours) return clStreamWas(day, stream, citiesDiv);
       citiesDiv.style.display = 'none';
       stream.style.display = 'block';
       const cards = Array.from(citiesDiv.querySelectorAll('.event:not(.hidden)')).filter(ev => !ev.closest('.empty'));
@@ -465,6 +469,8 @@ JS_POST = r"""
       words.id = 'cl-desc'; words.title = ''; words.className = ''; words.textContent = 'Show descriptions'; words.setAttribute('aria-pressed', 'false');
       simple.replaceWith(words);
       words.addEventListener('click', () => { const on = document.body.classList.toggle('cl-desc'); words.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      uxEl('btn-by-time').querySelector('span').textContent = 'By hour';
+      uxEl('btn-by-time').title = 'Events under each hour, a few of every kind first';
       // Distance is a way to sort, so it's in Sort as well; this presses the Near Me button in the Area menu
       const nearest = document.createElement('button');
       nearest.type = 'button'; nearest.className = 'view-btn'; nearest.id = 'cl-nearest'; nearest.textContent = 'Nearest to me';
@@ -550,7 +556,7 @@ JS_POST = r"""
         const all = more + (cats || styles ? 1 : 0) + (freeOnlyChk.checked ? 1 : 0) + (uxUnder20 ? 1 : 0);
         say('all', 'Filters', all, all);
         nearest.classList.toggle('active', nearMeActive && !pinCoords);
-        say('view', `Sort: ${nearMeActive ? 'nearest' : uxByTime ? (clHours ? 'by hour' : 'start time') : 'category'}`, nearMeActive);
+        say('view', `Sort: ${nearMeActive ? 'nearest' : uxByTime ? 'by hour' : 'category'}`, nearMeActive);
         uxEl('cl-done').textContent = document.body.classList.contains('searching') ? 'Show results' : `Show ${total.toLocaleString()} event${total === 1 ? '' : 's'}`;
         // The time window gets a tag on every screen here: its button only shows the date
         const row = uxEl('active-tags');

@@ -154,6 +154,8 @@ class Redesign(unittest.TestCase):
         self.assertEqual(got["categoryAfterReload"], 0)   # B sorted by category stays that way
         self.assertEqual(got["near"], [0, 3])             # by distance: no leftover hours on top
         self.assertEqual(got["backToHours"], [True, 0])
+        self.assertEqual(got["aByHour"], [3, "Sort: by hour"])   # one time view, the same in A and B
+        self.assertEqual(got["nearKinds"], 3)             # by distance, each row says what kind of event it is
 
 
 if __name__ == "__main__":
