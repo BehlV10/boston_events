@@ -132,7 +132,7 @@
    "name": "Mamma Mia! ABBA Fabulous Brunch - Holiday Edition! - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": null,
+   "lottery": 21,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48514-mamma-mia-abba-fabulous-brunch-holiday-edition"
   },
@@ -241,5 +241,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-23T02:44:56+00:00"
+ "fetched_at": "2026-12-23T15:46:01+00:00"
 }
