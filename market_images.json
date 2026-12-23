@@ -287,6 +287,10 @@
     "checked": "2026-12-22",
     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJ6s-dJjttFQhDH3yyQQEj4pDmtNVwq3Veey3IuPrzBg&s=10"
   },
+  "https://cambridgepl.libcal.com/event/18028530": {
+    "checked": "2026-12-23",
+    "image": "https://libapps.s3.amazonaws.com/accounts/191445/images/vr_headset.jpg"
+  },
   "https://cambridgepl.libcal.com/event/18031321": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/data/feat_img/3963/7052/1762983709.jpg"
@@ -885,6 +889,10 @@
   },
   "https://ticket.americanrepertorytheater.org/7703/7794": {
     "checked": "2026-12-20",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7795": {
+    "checked": "2026-12-23",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
   "https://ticket.americanrepertorytheater.org/7703/7806": {
