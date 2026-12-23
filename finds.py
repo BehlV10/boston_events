@@ -50,6 +50,8 @@ KINDS = [
     ("Odd bits of the city", r"secret (?:show|tunnel|garden|history|subway)|hidden (?:history|city)|cemetery (?:tour|walk|concert)|(?:in|from) the crypt|crypt sessions|catacomb\w*|subway (?:history|art|car)|nostalgia train|lighthouse|tugboat|power ?house tour|behind the scenes"),
     ("Comedy with rules", r"roast battle|comedy (?:game show|experiment|bingo)|(?:stoned|drunk|high) .*(?:comedy|philosoph|shakespeare)|improvised (?:musical|shakespeare|opera|d&d)|game show"),
 ]
+# Good, but on somewhere every night of the week, so the rarer kinds go ahead of them
+_COMMON = {"Comedy with rules", "Drag with a twist", "Burlesque and variety", "Out loud and unscripted", "Anime and sci-fi"}
 _KINDS = [(label, re.compile(pat, re.I)) for label, pat in KINDS]
 
 # Known to everyone already, or an ad dressed as an event
@@ -105,6 +107,8 @@ def _score(e, today):
     s -= 9 * (e["_time"].date() - today).days
     if (e.get("description") or e.get("about")):
         s += 6
+    if kind(e) in _COMMON:
+        s -= 20
     return s
 
 
@@ -119,6 +123,12 @@ def why(e, repeat=None):
     if repeat == "one-off" and not _REGULAR_RE.search(e.get("name") or "") and not re.search("meetup|library", e.get("_source_venue") or "", re.I):
         bits.append("one time only")
     return ", ".join(b for b in bits if b)
+
+
+def _same_venue(a, b):
+    """"The Tiny Cupboard" and "The Tiny Cupboard Comedy Club & Game Bar" are one place."""
+    short, long = sorted((a, b), key=len)
+    return a == b or (len(short.split()) > 1 and long.startswith(short + " "))
 
 
 def _day_groups(dated):
@@ -142,7 +152,7 @@ def choose(dated, now=None, limit=LIMIT):
     out, venues, kinds = [], set(), {}
     for e in sorted(pool, key=lambda e: (-_score(e, today) - (10 if repeat(e) == "one-off" else 0), e["_time"])):
         v, k = event_rank.venue_key(e.get("venue") or e.get("_source_venue")), kind(e)
-        if v in venues or kinds.get(k, 0) >= MAX_PER_KIND:
+        if any(_same_venue(v, seen) for seen in venues) or kinds.get(k, 0) >= MAX_PER_KIND:
             continue
         venues.add(v)
         kinds[k] = kinds.get(k, 0) + 1

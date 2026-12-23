@@ -55,6 +55,15 @@ class Choosing(unittest.TestCase):
         self.assertEqual(sum("Puppet" in n for n in got), 1)
         self.assertEqual(len({"Circuit Hacking Night", "Seance Night"} & set(got)), 1)
 
+    def test_one_venue_under_two_names(self):
+        got = {n for n, _ in chosen(ODD + [ev("Seance Night", "The Tiny Cupboard (Brooklyn, NY)"),
+                                           ev("Clothing Swap", "The Tiny Cupboard Comedy Club & Game Bar")])}
+        self.assertEqual(len({"Seance Night", "Clothing Swap"} & got), 1)
+
+    def test_rarer_kinds_go_ahead_of_nightly_ones(self):
+        got = [n for n, _ in chosen(ODD + [ev("Roast Battle", "Comedy Bar", price="Free")], limit=3)]
+        self.assertNotIn("Roast Battle", got)
+
     def test_one_time_only_is_not_said_of_repeats_or_clubs(self):
         got = dict(chosen(ODD + [ev("*Circuit Hacking Night!", "Maker's Space", 18, day=7),
                                  ev("Fermentation Club", "Brewery")]))
