@@ -51,6 +51,11 @@ out.nearKinds = await run(`(async () => {
   document.getElementById('btn-near-me').click(); ${nap};
   return Array.from(document.querySelectorAll('.near-events-list .kind')).filter(k => k.offsetHeight && k.textContent.trim()).length;
 })()`);
+out.nearOff = await run(`(async () => {
+  const btn = document.getElementById('btn-near-me'); btn.click(); ${nap};
+  return [btn.classList.contains('active'), Array.from(document.querySelectorAll('.near-events-list')).filter(x => x.offsetHeight).length,
+    Array.from(document.querySelectorAll('.event')).filter(e => e.offsetHeight).length];
+})()`);
 // Area buttons: any mix on and off, "All" clears the picks (area_pick.py)
 await open("?area=1");
 out.areas = await run(`(async () => {
