@@ -59,6 +59,13 @@ class CleanLayout(unittest.TestCase):
         self.assertLess(bar.index('class="cl-near"'), bar.index('id="cl-menus"'))
         self.assertEqual(bar.count('class="cl-near"'), 1)
 
+    def test_everything_shares_one_page_width(self):
+        """The bar, the list and the site name start on the same edge, on big screens too."""
+        self.assertIn("--page-w:", clean_layout.CSS)
+        for part in (".layout {", ".cl-in {", ".banner-inner {"):
+            rule = clean_layout.CSS.split(part, 1)[1].split("}", 1)[0]
+            self.assertIn("var(--page-w)", rule, part)
+
     def test_row_is_short_and_the_rest_is_kept(self):
         page = self.page("ledger")
         self.assertIn('data-layout="ledger"', page)
