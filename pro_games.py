@@ -18,6 +18,13 @@ _CITY_TEAMS = (r"utah (?:jazz|mammoth)|orlando magic|miami heat|sacramento kings
                r"nashville predators|st\.? louis (?:blues|cardinals)|winnipeg jets|calgary flames|colorado avalanche|"
                r"seattle (?:kraken|storm|mariners)|san jose sharks|vegas golden knights|anaheim ducks|philadelphia eagles|"
                r"connecticut sun|indiana fever|las vegas aces")
+# Short names that can mean other things: they count in "Eagles v 49ers", where the other side is clearly a team,
+# and never after "at" ("Jazz at Patriots Hall")
+_SHORT_RE = re.compile(r"(?i)\b(?:jazz|mammoth|magic|heat|kings|angels|rams|chargers|suns|bulls|bears|cubs|hawks|braves|falcons|rockets|texans|"
+                       r"wizards|capitals|nationals|commanders|warriors|thunder|wild|twins|vikings|stars|cowboys|sabres|bills|hurricanes|panthers|"
+                       r"lightning|rays|senators|predators|blues|cardinals|flames|avalanche|kraken|mariners|sharks|golden knights|ducks|eagles|"
+                       r"rangers|devils|giants|jets|liberty|sirens|fleet|revolution|saints|ravens|browns|titans|colts|jaguars|raiders|lions|"
+                       r"guardians|tigers|royals|padres|rockies|diamondbacks|brewers|pirates|reds|marlins|blue jays|athletics)\b")
 _TEAM_RE = re.compile(rf"(?i)\b(?:{_HOME}|{_NICKNAMES}|{_CITY_TEAMS})\b")
 _HOME_RE = re.compile(rf"(?i)\b(?:{_HOME})\b")
 _VERSUS_RE = re.compile(r"(?i)\s(vs?\.?|at|@)\s")
@@ -34,4 +41,8 @@ def is_pro_game(title):
     a, b = title[:m.start()], title[m.end():]
     if _TEAM_RE.search(a) and _TEAM_RE.search(b):
         return True
-    return m.group(1).lower().startswith("v") and bool(_HOME_RE.search(a) or _HOME_RE.search(b))
+    if not m.group(1).lower().startswith("v"):
+        return False
+    if _TEAM_RE.search(a) and _SHORT_RE.search(b) or _SHORT_RE.search(a) and _TEAM_RE.search(b):
+        return True
+    return bool(_HOME_RE.search(a) or _HOME_RE.search(b))
