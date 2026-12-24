@@ -125,10 +125,30 @@ try {
       const p = glMap.project([mapVenues[${target}].lng, mapVenues[${target}].lat]); return { x: r.left + p.x, y: r.top + p.y }; })()`);
     await click(pt.x, pt.y);
   } else {
-    const pt = await evaluate(`(() => { leafletMap.setView([mapVenues[${target}].lat, mapVenues[${target}].lng], 16, { animate: false });
-      const r = document.getElementById('leaflet-map').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
-    await sleep(400);
-    await click(pt.x + 4, pt.y + 4);
+    await evaluate(`leafletMap.setView([mapVenues[${target}].lat, mapVenues[${target}].lng], 16, { animate: false }), 0`);
+    // Click where the marker is now, not where the map's middle was: on a slow runner the page can
+    // still be moving, and a click measured before that lands on empty map.
+    const spot = `(() => {
+      const m = Array.from(document.querySelectorAll('.venue-marker')).find(e => e.title.startsWith(mapVenues[${target}].name));
+      if (!m) return null;
+      const r = m.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const hit = document.elementFromPoint(x, y);
+      return { x, y, onMarker: !!hit && m.contains(hit), hit: hit && String(hit.className).slice(0, 60) };
+    })()`;
+    for (out.clickTries = 1; out.clickTries <= 3; out.clickTries++) {
+      let last = null;
+      for (let i = 0; i < 25; i++) {
+        const now = await evaluate(spot);
+        const still = now && last && now.x === last.x && now.y === last.y;
+        last = now;
+        if (still && now.onMarker) break;
+        await sleep(200);
+      }
+      out.clickSpot = last;  // printed with a failure
+      if (!last) break;
+      await click(last.x, last.y);
+      if (await waitFor("!!document.querySelector('.leaflet-popup a.popup-title')", 3000)) break;
+    }
   }
   await sleep(600);
   out.popupLinks = await evaluate(`Array.from(document.querySelectorAll('${out.engine === "gl" ? ".gl-venue-popup" : ".leaflet-popup"} a.popup-title'))
