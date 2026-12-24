@@ -2,7 +2,9 @@
 
 The page builds them from the rows it is showing, so they follow the chosen date, area and filters, and a
 show that has started drops out. Which three: the strongest by event_rank, one per venue and different kinds
-of event first. Shows that run for weeks stay out (template.is_featured_pick). "See all" turns on the page's
+of event first. Sports stay out (fans know about the game), and so do shows that run for weeks
+(template.is_featured_pick). A venue this visitor's strip had the day before is used only when nothing else is
+left; the browser remembers that (localStorage). "See all" turns on the page's
 own picks filter. The same file is used in nyc_events and boston_events.
 """
 CSS = r"""
@@ -40,14 +42,24 @@ JS = r"""
       const OP_MAX = 3, OP_MIN = 2, box = document.createElement('section');
       const picksOnly = () => typeof picksOnlyChk !== 'undefined' ? !!(picksOnlyChk && picksOnlyChk.checked) : featuredOnly;
       const text = (li, s) => { const x = li.querySelector(s); return x ? x.textContent.trim() : ''; };
-      let cards = [], was = '';
+      let cards = [], was = '', seen = {};   // {date: venues its strip has shown}
+      try { seen = JSON.parse(localStorage.getItem('picks_strip_venues')) || {}; } catch (_) {}
+      const venueOf = li => text(li, '.venue-link') || li.dataset.venue;
+      const dayBefore = iso => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
+      const remember = iso => {
+        const all = new Set([...(seen[iso] || []), ...cards.map(venueOf)]);
+        if (all.size === (seen[iso] || []).length) return;
+        seen[iso] = Array.from(all);
+        Object.keys(seen).forEach(d => { if (d < dayBefore(todayISO)) delete seen[d]; });
+        try { localStorage.setItem('picks_strip_venues', JSON.stringify(seen)); } catch (_) {}
+      };
       box.className = 'op';
-      const choose = rows => {
+      const choose = (rows, before) => {
         const out = [], venues = new Set(), kinds = new Set();
         const best = rows.slice().sort((a, b) => (+b.dataset.rank || 0) - (+a.dataset.rank || 0) || a.dataset.epoch - b.dataset.epoch);
-        [true, false].forEach(newKind => best.forEach(li => {
-          const v = text(li, '.venue-link') || li.dataset.venue, k = li.dataset.bucket;
-          if (out.length >= OP_MAX || venues.has(v) || (newKind && kinds.has(k))) return;
+        [[true, true], [false, true], [false, false]].forEach(([newKind, newVenue]) => best.forEach(li => {
+          const v = venueOf(li), k = li.dataset.bucket;
+          if (out.length >= OP_MAX || venues.has(v) || (newKind && kinds.has(k)) || (newVenue && before.includes(v))) return;
           venues.add(v); kinds.add(k); out.push(li);
         }));
         return out.sort((a, b) => a.dataset.epoch - b.dataset.epoch);
@@ -56,7 +68,7 @@ JS = r"""
         const day = picksOnly() || starredOnly || nearMeActive || document.body.classList.contains('searching') ? null
           : Array.from(document.querySelectorAll('main > .day[data-date]:not(.empty)')).find(d => d.offsetParent && /^\d/.test(d.dataset.date));
         const now = Date.now() / 1000, rows = day ? Array.from(day.querySelectorAll('.cities .event[data-highlight]:not(.hidden)')) : [];
-        cards = choose(rows.filter(li => li.dataset.feature && !li.classList.contains('soldout') && +li.dataset.epoch > now));
+        cards = choose(rows.filter(li => li.dataset.feature && li.dataset.cat !== 'sports' && !li.classList.contains('soldout') && +li.dataset.epoch > now), day ? seen[dayBefore(day.dataset.date)] || [] : []);
         if (cards.length < OP_MIN) { box.remove(); was = ''; return; }
         const iso = day.dataset.date, diff = Math.round((parseISO(iso) - parseISO(todayISO)) / 86400000);
         const when = diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : 'for ' + DAYS_FULL[parseISO(iso).getDay()];
@@ -70,6 +82,7 @@ JS = r"""
         const h2 = day.querySelector('h2');
         if (html !== was) { box.innerHTML = html; was = html; }   // redrawn only when it changes, so a swipe or focus isn't lost
         if (h2.nextElementSibling !== box) h2.after(box);
+        remember(iso);
       };
       box.setAttribute('aria-labelledby', 'op-title');
       box.addEventListener('click', e => {

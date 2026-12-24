@@ -17,8 +17,8 @@ class PicksStrip(unittest.TestCase):
         self.assertIn(picks_strip.JS, self.page(""))
         self.assertNotIn("picks_strip.py", self.page("off"))   # it reads that list's rows
 
-    def test_long_runs_sold_out_and_started_shows_stay_out(self):
-        for part in ("li.dataset.feature", "contains('soldout')", "+li.dataset.epoch > now"):
+    def test_long_runs_sports_sold_out_and_started_shows_stay_out(self):
+        for part in ("li.dataset.feature", "li.dataset.cat !== 'sports'", "contains('soldout')", "+li.dataset.epoch > now"):
             self.assertIn(part, picks_strip.JS)
 
 
