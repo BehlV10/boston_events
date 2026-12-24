@@ -17,6 +17,11 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import listing_checks  # noqa: E402
+
+LISTINGS_LABEL = "listing-check"
+
 # source name in events.json -> (issue label, what to check when it breaks)
 WATCHED = {
     "Resident Advisor Boston": (
@@ -30,6 +35,9 @@ WATCHED = {
         "The site reads posh_snapshot.json, which the Mac refreshes (scripts/snapshot_posh.py, daily at 12:45). "
         "If it's stale the Mac job stopped: check /tmp/wickedbostonevents-posh-snapshot.err, then run "
         "`launchctl kickstart gui/$(id -u)/com.wickedbostonevents.posh-snapshot`."),
+    "Country Dance Society (CDS Boston)": ("cds-boston", "Read from its events API by social_dances.scrape_cds_boston."),
+    "NEFFA Thursday Contra": ("neffa-contra", "Read from neffa.org/events by social_dances.parse_neffa."),
+    "Boston Swing Central": ("boston-swing-central", "Read from the dated posts on its home page by social_dances.parse_swing_central."),
 }
 
 
@@ -62,6 +70,18 @@ def plan(venues, open_issues):
     return actions
 
 
+def plan_listings(venues, open_issues):
+    """One issue while any listing contradicts itself (listing_checks.py); closed once none does."""
+    odd = listing_checks.problems(venues)
+    if odd and LISTINGS_LABEL not in open_issues:
+        rows = "".join(f"- **{p['source']}**: [{p['title']}]({p['url']}) ({str(p['date'] or '')[:10]}): {p['problem']}\n" for p in odd[:40])
+        return [("open", "Listing check", LISTINGS_LABEL,
+                 "These listings contradict themselves. The reader of their source may be misreading its page.\n\n" + rows)]
+    if not odd and LISTINGS_LABEL in open_issues:
+        return [("close", "Listing check", LISTINGS_LABEL, "No listing contradicts itself in today's build.")]
+    return []
+
+
 def _gh(*args):
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout
 
@@ -74,25 +94,26 @@ def main(argv=None, gh=_gh, env=os.environ):
     live = bool(env.get("GH_TOKEN"))
     open_issues = {}
     if live:
-        for label, _ in WATCHED.values():
+        for label in [label for label, _ in WATCHED.values()] + [LISTINGS_LABEL]:
             found = json.loads(gh("issue", "list", "--label", label, "--state", "open", "--json", "number") or "[]")
             if found:
                 open_issues[label] = found[0]["number"]
     run_url = ""
     if env.get("GITHUB_RUN_ID"):
         run_url = f"{env.get('GITHUB_SERVER_URL', 'https://github.com')}/{env.get('GITHUB_REPOSITORY')}/actions/runs/{env['GITHUB_RUN_ID']}"
-    for action, source, label, detail in plan(venues, open_issues):
+    for action, source, label, detail in plan(venues, open_issues) + plan_listings(venues, open_issues):
         body = detail + (f"\n\nBuild: {run_url}" if run_url else "")
         print(f"{action}: {source} [{label}]")
         if not live:
             continue
         if action == "open":
             try:
-                gh("label", "create", label, "--color", "d93f0b", "--description", f"{source} source is failing")
+                gh("label", "create", label, "--color", "d93f0b", "--description", f"{source}: something to fix")
             except subprocess.CalledProcessError:
                 pass  # already exists
-            gh("issue", "create", "--label", label, "--title", f"{source} scraper is failing",
-               "--body", body + "\n\nThis issue closes itself once the source works again.")
+            gh("issue", "create", "--label", label, "--title",
+               "Listings that contradict themselves" if label == LISTINGS_LABEL else f"{source} scraper is failing",
+               "--body", body + "\n\nThis issue closes itself once it is fixed.")
         else:
             gh("issue", "close", str(open_issues[label]), "--comment", body)
     return 0

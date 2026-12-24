@@ -437,6 +437,12 @@
   "match": "152, Hampden Street, Roxbury, Boston, Suffolk County, Massachusetts, 02118, United States",
   "type": "building/yes"
  },
+ "1555 Massachusetts Ave, Cambridge": {
+  "lat": 42.377915,
+  "lng": -71.119689,
+  "match": "Harvard-Epworth United Methodist Church, 1555, Massachusetts Avenue, Baldwin, Cambridge, Middlesex County, Massachusetts",
+  "type": "amenity/place_of_worship"
+ },
  "158 Brighton Ave, Allston": {
   "lat": 42.352657,
   "lng": -71.132637,
@@ -1333,6 +1339,12 @@
   "match": "Bukowski Tavern, 50, Dalton Street, Back Bay, Boston, Suffolk County, Massachusetts, 02115, United States",
   "type": "club/mug"
  },
+ "50 Paul Revere Rd, Arlington": {
+  "lat": 42.423477,
+  "lng": -71.18391,
+  "match": "Park Avenue Congregational Church, 50, Paul Revere Road, Arlington Heights, Arlington, Middlesex County, Massachusetts, ",
+  "type": "amenity/place_of_worship"
+ },
  "50 Pleasant St, Malden": {
   "lat": 42.426533,
   "lng": -71.068621,
@@ -1635,6 +1647,12 @@
   "type": "amenity/bar"
  },
  "738 Massachusetts Ave, Cambridge (Downstairs)": null,
+ "74 Walden St, Concord": {
+  "lat": 42.457895,
+  "lng": -71.34914,
+  "match": "Scout House, 74, Walden Street, Concord, Middlesex County, Massachusetts, 01742, United States",
+  "type": "building/civic"
+ },
  "74 Warrenton St, Boston": {
   "lat": 42.349936,
   "lng": -71.066094,
