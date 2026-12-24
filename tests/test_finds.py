@@ -76,6 +76,11 @@ class Choosing(unittest.TestCase):
 
 
 class Block(unittest.TestCase):
+    def setUp(self):   # the block is off on the page; this is about what it says when on
+        p = mock.patch.object(finds, "ON", True)
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_links_to_the_event_page_and_has_no_email_box(self):
         with mock.patch.object(picks, "_eligible", lambda e: True):
             html = finds.home_html([(NOW.date(), ODD)], NOW, slug_of=lambda e: "puppet-opera" if "Puppet" in e["name"] else None)

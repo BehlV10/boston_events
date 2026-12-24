@@ -16,7 +16,7 @@ from html import escape
 import event_rank
 import picks
 
-ON = True
+ON = False          # off since the "Our picks" strip took its place (picks_strip.py)
 LIMIT = 6
 MIN_SHOWN = 3
 MAX_PRICE = 40
