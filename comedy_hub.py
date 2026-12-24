@@ -813,6 +813,9 @@ def _classify_style(e):
 
 
 def _price_num(price):
+    # "Free - $251.81": the only number is the dearest tier (often a table), so it is no starting price
+    if (price or "").strip().lower().startswith("free"):
+        return None
     m = _PRICE_NUM_RE.search(price or "")
     if not m:
         return None

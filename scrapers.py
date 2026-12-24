@@ -2736,6 +2736,27 @@ _ADMISSION_PRICE_RE = re.compile(
 )
 
 
+_FREE_RANGE = re.compile(r"(?i)^free\s*[-–]\s*\$")
+_STATED_CHARGE = re.compile(r"(?i)\$\s?(\d{1,3}(?:\.\d\d)?)\s+(?:music (?:charge|fee)|cover(?: charge)?)\b")
+_FREE_EARLY = re.compile(r"(?i)\b(?:free (?:entry )?(?:before|until|till|b4)|no cover (?:before|until|till|b4))\b")
+
+
+def use_stated_charges(results):
+    """A "Free - $251.81" range is a free reservation next to a table package; when the listing names the
+    charge at the door ("$15 Music Charge"), that is the price."""
+    n = 0
+    for r in results:
+        for e in r.get("events") or []:
+            if not _FREE_RANGE.match(str(e.get("price") or "")):
+                continue
+            text = f"{e.get('name') or ''} {e.get('description') or ''}"
+            charges = {m.group(1) for m in _STATED_CHARGE.finditer(text)}
+            if len(charges) == 1 and not _FREE_EARLY.search(text):
+                e["price"] = f"${charges.pop()}"
+                n += 1
+    return n
+
+
 def admission_price(text):
     """'$10 CASH ONLY cover' -> '$10'; 'Tickets $15 adv / $20 door' -> '$15–$20'; None if no admission price."""
     amounts = sorted({float(a) for m in _ADMISSION_PRICE_RE.finditer(text or "")
@@ -19794,6 +19815,7 @@ def _do_scrape_all(force=False):
         print(f"moved shows: dropped {moved} listings still on the old date")
     # Last of the page reads: nice to have, so everything above gets the time first
     _run_pass("event_details", event_details.fill, results)
+    _run_pass("stated_charges", use_stated_charges, results)
     # After every source and page has given the places it knows
     import venue_places
     _run_pass("venue_places", venue_places.apply, results, _SESSION, CACHE_DIR)
