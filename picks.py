@@ -103,15 +103,19 @@ def choose(events, limit, per_day=None, max_per_category=MAX_PER_CATEGORY, min_r
     return sorted(out, key=lambda e: e["_time"])
 
 
-def tonight(dated, now=None, limit=TONIGHT_LIMIT):
+def tonight_events(dated, now=None):
+    """Every listing from TONIGHT_FROM_HOUR today (or an hour ago, later in the evening) to TONIGHT_UNTIL_HOUR."""
     now = now or datetime.now(EASTERN)
     dated = _dated(dated)
     _ranked(dated)
     start = now.replace(hour=TONIGHT_FROM_HOUR, minute=0, second=0, microsecond=0)
     end = (now + timedelta(days=1)).replace(hour=TONIGHT_UNTIL_HOUR, minute=0, second=0, microsecond=0)
     start = max(start, now - timedelta(hours=1))
-    events = [e for _d, evs in dated for e in evs if e.get("_time") and start <= e["_time"] < end]
-    return choose(events, limit)
+    return [e for _d, evs in dated for e in evs if e.get("_time") and start <= e["_time"] < end]
+
+
+def tonight(dated, now=None, limit=TONIGHT_LIMIT):
+    return choose(tonight_events(dated, now), limit)
 
 
 def weekend(dated, now=None, limit=WEEKEND_LIMIT):

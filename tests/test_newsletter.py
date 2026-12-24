@@ -36,8 +36,7 @@ class SignupBox(unittest.TestCase):
         self.assertIn('href="../newsletter/"', page)
 
     def test_on_guide_month_page_with_right_depth(self):
-        page = guide_pages._page("https://example.com", "things-to-do/december/", "T", "D", "H", "L",
-                                 "", {}, depth=2)
+        page = guide_pages._page("https://example.com", "things-to-do/december/", "T", "D", "<main></main>", {}, depth=2)
         self.assertIn('href="../../newsletter/"', page)
 
 

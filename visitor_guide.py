@@ -1,390 +1,832 @@
-"""The year-round visitor's guide on /things-to-do/: neighborhoods, museums, shows, cheap
-tickets and passes, food, getting around, seasons, day trips and tips, with a table of contents.
+"""The visitor's guide on /things-to-do/: ready-made days out, a photo grid and map of the sights, neighborhoods,
+museums, shows, cheap tickets, food, getting around, seasons, day trips and questions.
 
-The content is written for visitors and new residents. It names long-running places and programs
-only, and anything with a price or a schedule says to check before going, since those change.
-render() is shared with nyc_events (visitor_guide.py there, with New York content).
+The words are in visitor_guide_data.py. This module draws them and mixes in what the site knows today:
+- tonight's and the weekend's picks (picks.py), and what's on this evening near the end of each day out,
+- how many events each neighborhood has this week, and its next few (neighborhood_pages.neighborhood_index),
+- how many shows each museum has on view (exhibitions.py) and when it's next free (free_museum_days.py).
+Any of those can be missing: live_data() gives an empty entry, and the page is the plain guide without it.
 
-GUIDE: [section], where a section is {"id", "title", "intro", "parts": [part]} and a part is
-{"title" (optional), "intro" (optional), "items": [(name, url or "", line)], "tips": [text],
- "table": (headers, rows)}. URLs starting with "../" are pages on this site.
+Photos are Wikimedia Commons files under free licences (visitor_guide_photos.json), credited at the end of the page.
+Card pictures use the featured cards' markup, so carousel_images.localize makes small copies on this site; the hero
+picture is loaded from Commons.
+
+Without script everything is on the page. With it: one day out at a time, the filters and map, and My plan (hearts,
+kept in this browser; #plan=met,esb in the address is a plan someone shared).
 """
+import json
+import math
+import os
+from datetime import datetime, timedelta
 from html import escape
 
-LAST_REVIEWED = "November 2026"
+import line_icons
+from visitor_guide_data import (AIRPORTS, DEALS_MUSEUMS, DEALS_SHOWS, FAQ, FOOD, FOOD_TIPS, HOODS, LAST_REVIEWED, MUSEUMS,
+                                PLACES, PLANS, SEASONS, SHOWS, TAGS, TRANSIT, TRANSIT_TIPS, TRIPS)
 
-GUIDE = [
-    {"id": "first-visit", "title": "If you only have a day or two",
-     "intro": "Boston is small and walkable: most of the classics sit within a two-mile walk of each other, "
-              "so you can see a lot on foot and use the T for the longer hops.",
-     "parts": [
-         {"title": "Day one: the historic core",
-          "items": [
-              ("Walk the Freedom Trail", "https://www.thefreedomtrail.org/",
-               "Start on Boston Common and follow the red line 2.5 miles past the State House, Old State House, "
-               "Faneuil Hall and the North End to Charlestown. Walking it is free; plan 3 to 4 hours with stops."),
-              ("Lunch in the North End", "",
-               "Pizza or a lobster roll, then a cannoli. The neighborhood is the trail's halfway point."),
-              ("Boston Common & the Public Garden", "",
-               "America's oldest public park, and the garden next door with the Swan Boats (spring to early fall) "
-               "and the Make Way for Ducklings statues."),
-              ("Evening in Back Bay or the Seaport", "",
-               "Newbury Street and Copley Square for shops and dinner, or the Seaport for waterfront bars and the ICA."),
-          ]},
-         {"title": "Day two: pick a lane",
-          "items": [
-              ("Art", "", "The Museum of Fine Arts and the Isabella Stewart Gardner Museum are a five-minute walk apart in the Fenway."),
-              ("Cambridge", "../cambridge/", "Harvard Yard, the free Harvard Art Museums, bookstores and an evening show at a Harvard Square club."),
-              ("A game or a show", "", "Fenway Park in season, the Celtics or Bruins at TD Garden, or a Broadway tour in the Theater District."),
-              ("The harbor", "", "A ferry to the Harbor Islands in summer, or the Harborwalk from the Aquarium to the Seaport any time."),
-          ]},
-     ]},
+PHOTOS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "visitor_guide_photos.json")
+HERO = "hero"
+NEARBY_MILES = 0.8        # this evening's events near the last stop of a day out
+WALK_MAX_MIN = 25         # a longer leg says to take the T
 
-    {"id": "getting-around", "title": "Getting around",
-     "intro": "You rarely need a car in Boston, and parking downtown is scarce and expensive.",
-     "parts": [
-         {"items": [
-             ("The T (subway, bus and ferry)", "https://www.mbta.com/fares/charlie/tap-ride",
-              "Tap a contactless credit card, phone or watch at the gates and on buses; a CharlieCard works too. "
-              "Tap-to-pay doesn't work on the Commuter Rail, which has its own tickets (the mTicket app)."),
-             ("From Logan Airport", "https://www.massport.com/logan-airport/to-from-logan/",
-              "The Silver Line SL1 bus runs from the terminals to South Station, and a free airport shuttle connects "
-              "to the Blue Line at Airport station. Water taxis cross the harbor in a few minutes."),
-             ("Walking", "", "The fastest way around downtown, the North End, Beacon Hill and Back Bay. Wear real shoes: brick sidewalks and cobblestones."),
-             ("Bluebikes", "https://www.bluebikes.com/", "Bike share with docks all over Boston, Cambridge and Somerville; day passes in the app."),
-             ("Commuter Rail & ferries", "https://www.mbta.com/",
-              "Trains to Salem, Concord, Rockport and Providence; seasonal ferries to Salem, Provincetown and the Harbor Islands."),
-         ],
-          "tips": ["The T stops running around 12:30 to 1am. After that it's rideshare or a long walk.",
-                   "Cambridge and Somerville are separate cities, but the T, Bluebikes and our calendar treat the whole area as one.",
-                   "Plan for traffic on Storrow Drive and the tunnels at rush hour; the Red and Orange lines are usually faster."]},
-     ]},
-
-    {"id": "neighborhoods", "title": "Neighborhood by neighborhood",
-     "intro": "What to see and where to eat in each part of town. Restaurants change: check hours before you go, "
-              "and book ahead for dinner on weekends.",
-     "parts": [
-         {"title": "Downtown, Faneuil Hall & the Waterfront",
-          "items": [
-              ("Faneuil Hall & Quincy Market", "", "The historic market hall, a food colonnade and street performers. Busy, touristy and still fun once."),
-              ("Rose Kennedy Greenway", "https://www.rosekennedygreenway.org/", "A park over the old highway with a carousel, fountains, food trucks and summer markets."),
-              ("New England Aquarium", "https://www.neaq.org/", "The four-story ocean tank, penguins and harbor seals on Central Wharf."),
-              ("Boston Public Market & Haymarket", "https://bostonpublicmarket.org/",
-               "An indoor market of New England food makers, and next door the open-air Haymarket produce stalls on Fridays and Saturdays."),
-              ("Eat: Union Oyster House", "https://www.unionoysterhouse.com/", "Open since 1826; chowder and oysters at the raw bar in a building older than the country."),
-              ("Eat: James Hook & Co.", "", "A lobster pound on Atlantic Avenue with no-frills lobster rolls by the water."),
-          ]},
-         {"title": "North End",
-          "intro": "Boston's Italian neighborhood and its oldest. Narrow streets, packed restaurants and the second half of the Freedom Trail.",
-          "items": [
-              ("Paul Revere House & Old North Church", "https://www.paulreverehouse.org/", "Revere's 1680 house and the steeple of \"one if by land, two if by sea.\""),
-              ("Eat: Neptune Oyster", "https://www.neptuneoyster.com/", "The famous warm-buttered lobster roll. Small, no reservations at peak times: go early or late."),
-              ("Eat: Regina Pizzeria", "https://www.pizzeriaregina.com/", "The original Thacher Street location, making brick-oven pies since 1926."),
-              ("Cannoli: Mike's, Modern or Bova's", "",
-               "Mike's Pastry has the line and the boxes, Modern Pastry fills them to order, and Bova's Bakery is open around the clock."),
-          ],
-          "tips": ["Late summer brings the religious feasts, like the Saint Anthony's Feast in late August: processions, music and street food."]},
-         {"title": "Beacon Hill",
-          "items": [
-              ("Acorn Street & Louisburg Square", "", "Gas lamps, brick rowhouses and the most photographed lane in the city. Be quiet; people live here."),
-              ("Massachusetts State House", "https://www.sec.state.ma.us/trs/", "The gold dome on the Common; free tours on weekdays."),
-              ("Museum of African American History", "https://www.maah.org/", "The African Meeting House and the Black Heritage Trail start here."),
-              ("Charles Street", "", "Antique shops, cafes and a neighborhood main street at the foot of the hill."),
-          ]},
-         {"title": "Back Bay",
-          "items": [
-              ("Copley Square", "", "Trinity Church, the Boston Public Library and the Boston Marathon finish line on Boylston Street."),
-              ("Boston Public Library", "https://www.bpl.org/", "Free to walk in: the reading room of Bates Hall, the murals and a courtyard café."),
-              ("Newbury Street", "", "Eight blocks of shops and galleries in brownstones, from the Public Garden to Mass Ave."),
-              ("Commonwealth Avenue Mall", "", "A tree-lined walking boulevard, especially good when the magnolias bloom in spring."),
-              ("View Boston", "https://www.viewboston.com/", "The observation deck at the top of the Prudential Center."),
-              ("Eat: Saltie Girl", "https://www.saltiegirl.com/", "Seafood bar known for its tinned fish and lobster roll."),
-          ]},
-         {"title": "South End",
-          "items": [
-              ("Victorian rowhouse streets", "", "The country's largest Victorian brownstone neighborhood, with small parks on every other block."),
-              ("SoWa Open Market", "https://www.sowaboston.com/", "Sunday market of makers, vintage, farmers and food trucks, May through October."),
-              ("SoWa Art + Design District", "", "Artist studios open to the public on First Fridays."),
-              ("Eat: Toro, Myers + Chang, Flour", "", "Tapas at Toro, Taiwanese-inspired small plates at Myers + Chang, and Flour Bakery's sticky buns."),
-          ]},
-         {"title": "Fenway & Kenmore",
-          "items": [
-              ("Fenway Park", "https://www.mlb.com/redsox/ballpark/tours", "The oldest ballpark in the majors. Games April to early fall, tours all year."),
-              ("Museum of Fine Arts", "https://www.mfa.org/", "One of the great encyclopedic museums: Egyptian, Impressionist and American wings."),
-              ("Isabella Stewart Gardner Museum", "https://www.gardnermuseum.org/", "A Venetian palazzo around a flowering courtyard, still hung exactly as she left it."),
-              ("Back Bay Fens", "", "Part of Olmsted's Emerald Necklace, with the Victory Gardens and a rose garden."),
-              ("Eat: Eastern Standard", "https://www.easternstandardboston.com/", "The Kenmore Square brasserie and bar that fills up before and after games."),
-          ]},
-         {"title": "Seaport & Fort Point",
-          "items": [
-              ("Institute of Contemporary Art", "https://www.icaboston.org/", "Contemporary art in a cantilevered building over the harbor."),
-              ("Boston Tea Party Ships & Museum", "https://www.bostonteapartyship.com/", "Replica ships and a theatrical retelling on Fort Point Channel."),
-              ("Boston Children's Museum", "https://bostonchildrensmuseum.org/", "Three floors of climbing and play, next to the giant milk bottle."),
-              ("Harborwalk", "", "Waterfront path from the North End through the Seaport, with views of planes landing at Logan."),
-              ("Eat: Row 34", "https://www.row34.com/", "An oyster bar and beer list in a Fort Point warehouse."),
-          ]},
-         {"title": "South Boston & Castle Island",
-          "items": [
-              ("Castle Island & Fort Independence", "", "A loop walk around an old granite fort, with the harbor on every side."),
-              ("Eat: Sullivan's", "", "Hot dogs and fried clams at Castle Island, open from late winter through the fall since 1951."),
-          ]},
-         {"title": "Chinatown & the Theater District",
-          "items": [
-              ("Chinatown Gate", "", "The paifang on Beach Street marks a dense neighborhood of bakeries, noodle shops and dim sum halls."),
-              ("Eat: dim sum and dumplings", "", "Weekend dim sum at the big banquet halls, and soup dumplings at the small spots on Beach Street."),
-              ("The Theater District", "", "Broadway tours at the Emerson Colonial, Citizens Bank Opera House and Wang Theatre, all a few blocks apart."),
-          ]},
-         {"title": "Charlestown",
-          "items": [
-              ("USS Constitution", "https://www.navy.mil/USS-Constitution/", "\"Old Ironsides,\" the oldest commissioned warship afloat. Free to board with photo ID."),
-              ("USS Constitution Museum", "https://ussconstitutionmuseum.org/", "Hands-on museum next to the ship in the Navy Yard."),
-              ("Bunker Hill Monument", "https://www.nps.gov/bost/", "Free; climb the 294 steps for the view."),
-          ]},
-         {"title": "East Boston",
-          "items": [
-              ("Piers Park", "", "The best skyline view in the city, one Blue Line stop from downtown."),
-              ("Eat: Santarpio's", "", "Thin, charred pizza and grilled lamb skewers, here since 1903."),
-          ]},
-         {"title": "Jamaica Plain",
-          "items": [
-              ("Arnold Arboretum", "https://arboretum.harvard.edu/", "Harvard's 281-acre tree collection, free and open every day. Lilac Sunday is in May."),
-              ("Jamaica Pond", "", "A 1.5-mile loop with boat rentals in summer."),
-              ("Samuel Adams Brewery", "https://www.samueladams.com/", "Tours and a taproom at the original Boston Beer brewery."),
-          ]},
-         {"title": "Cambridge: Harvard Square",
-          "intro": "Across the Charles River, ten minutes on the Red Line.",
-          "items": [
-              ("Harvard Yard", "https://www.harvard.edu/visit/", "Free to walk; student-led tours start at the Smith Campus Center."),
-              ("Harvard Art Museums", "https://harvardartmuseums.org/", "Free admission, with a strong collection of European, Asian and modern art."),
-              ("Harvard Museum of Natural History", "https://hmnh.harvard.edu/", "Dinosaurs, minerals and the Glass Flowers."),
-              ("Bookstores", "", "Harvard Book Store, the Grolier Poetry Book Shop and the Harvard Coop."),
-              ("Club Passim & the Brattle Theatre", "../film/", "A folk club in a basement since 1958, and a repertory cinema showing 35mm prints."),
-              ("Eat: Pinocchio's & Felipe's", "", "A Sicilian slice at Pinocchio's and burritos on the roof at Felipe's Taqueria."),
-          ]},
-         {"title": "Cambridge: Kendall, Central & Inman",
-          "items": [
-              ("MIT Museum", "https://mitmuseum.mit.edu/", "Robots, holograms and kinetic sculpture in Kendall Square."),
-              ("Central Square", "", "The area's live-music corner: The Middle East's three stages and bars with bands most nights."),
-              ("Eat: Toscanini's", "", "Ice cream in Central Square, burnt caramel being the order."),
-              ("Eat: Oleana & Sofra", "", "Eastern Mediterranean dinner at Oleana in Inman Square, and pastries at its sister bakery Sofra."),
-          ]},
-         {"title": "Somerville",
-          "intro": "Boston's neighbor to the northwest: younger, full of bars and good food. Red, Orange and Green Line stops.",
-          "items": [
-              ("Davis Square", "", "The Somerville Theatre for movies and concerts, plus bars and cafes around the T stop."),
-              ("Union Square & Bow Market", "", "A courtyard of tiny food stalls, shops and a comedy room, and a Saturday farmers market in season."),
-              ("Assembly Row", "", "Outlets, a cinema and a riverside park on the Orange Line."),
-              ("Eat: Sarma", "", "Mediterranean meze in Winter Hill, one of the area's most-loved restaurants."),
-          ]},
-     ]},
-
-    {"id": "museums", "title": "Museums",
-     "intro": "Most museums have a free or discounted night; see Cheap tickets & passes below.",
-     "parts": [
-         {"items": [
-             ("Museum of Fine Arts", "https://www.mfa.org/", "Plan half a day. The Art of the Americas wing and the Impressionists are the highlights."),
-             ("Isabella Stewart Gardner Museum", "https://www.gardnermuseum.org/", "Timed tickets; the courtyard alone is worth it. Named Isabella? You get in free."),
-             ("Institute of Contemporary Art", "https://www.icaboston.org/", "Contemporary art and a harbor view from the glass-walled media room."),
-             ("Museum of Science", "https://www.mos.org/", "Hands-on science, the Hayden Planetarium and the Mugar Omni dome theater."),
-             ("New England Aquarium", "https://www.neaq.org/", "Plus the Simons IMAX theater and harbor whale watches in season."),
-             ("JFK Presidential Library & Museum", "https://www.jfklibrary.org/", "I.M. Pei's building at Columbia Point, on the Red Line plus a free shuttle."),
-             ("Harvard Art Museums", "https://harvardartmuseums.org/", "Free, and rarely crowded."),
-             ("MIT Museum", "https://mitmuseum.mit.edu/", "Science and technology for adults and kids."),
-             ("Mapparium", "https://www.marybakereddylibrary.org/", "A three-story stained-glass globe you walk through, at the Christian Science Plaza."),
-             ("Boston Children's Museum", "https://bostonchildrensmuseum.org/", "For kids up to about ten."),
-         ]},
-     ]},
-
-    {"id": "shows", "title": "Shows, music, comedy & sports",
-     "intro": "Our calendar lists every show; these are the places to know.",
-     "parts": [
-         {"title": "Theater",
-          "items": [
-              ("Broadway in Boston", "https://www.broadwayinboston.com/", "Touring Broadway shows at the Emerson Colonial, Citizens Bank Opera House and Wang Theatre."),
-              ("The Huntington", "https://www.huntingtontheatre.org/", "Boston's flagship nonprofit theater, often sending new plays on to New York."),
-              ("American Repertory Theater", "https://americanrepertorytheater.org/", "Harvard's theater in Cambridge, a launchpad for Broadway musicals."),
-              ("SpeakEasy Stage & Lyric Stage", "", "Smaller companies doing recent off-Broadway hits and musicals."),
-              ("Blue Man Group", "https://www.blueman.com/boston", "A long-running show at the Charles Playhouse."),
-          ]},
-         {"title": "Music & dance",
-          "items": [
-              ("Boston Symphony Orchestra & the Pops", "https://www.bso.org/", "Symphony Hall's acoustics are among the best in the world; the Pops play spring and holidays."),
-              ("Boston Ballet", "https://www.bostonballet.org/", "The Nutcracker every December at the Citizens Bank Opera House."),
-              ("Big concert rooms", "../music/", "MGM Music Hall at Fenway, the Roadrunner, House of Blues and the Leader Bank Pavilion in summer."),
-              ("Clubs", "../music/", "The Paradise, Royale, Brighton Music Hall, the Sinclair, the Middle East and Club Passim."),
-              ("Jazz", "../jazz/", "Wally's Cafe in the South End has had live jazz nightly since 1947."),
-          ]},
-         {"title": "Comedy",
-          "items": [
-              ("Comedy clubs", "../comedy/", "Laugh Boston in the Seaport, the Comedy Studio in Harvard Square, Improv Asylum in the North End, and big names at the Wilbur."),
-          ]},
-         {"title": "Sports",
-          "items": [
-              ("Red Sox", "https://www.mlb.com/redsox", "Fenway Park, April to early fall."),
-              ("Celtics & Bruins", "", "TD Garden above North Station, fall through spring."),
-              ("Boston Marathon", "https://www.baa.org/", "Patriots' Day, the third Monday in April. Watch from Boylston Street or the Newton hills."),
-              ("Head of the Charles", "https://www.hocr.org/", "The world's biggest rowing regatta, on a weekend in October. Free to watch from the bridges."),
-          ]},
-     ]},
-
-    {"id": "deals", "title": "Cheap tickets & passes",
-     "intro": "Ways to see shows and museums for less. Prices and rules change, so check each link before you count on it.",
-     "parts": [
-         {"title": "Shows",
-          "table": (("Program", "What you get", "How"), [
-              ("LuckySeat lotteries", "Discounted seats to Broadway in Boston tours", "Enter online for the date you want; we list open lotteries on the <a href=\"../\">main calendar</a>. <a href=\"https://www.luckyseat.com/\" target=\"_blank\" rel=\"noopener\">luckyseat.com</a>"),
-              ("The Huntington: HYPE", "$40 tickets for ages 40 and under; $25 for full-time students", "Any performance, with ID. <a href=\"https://www.huntingtontheatre.org/ticketing-services/discount-tickets/\" target=\"_blank\" rel=\"noopener\">Discount programs</a>"),
-              ("BSO under 40", "$30 tickets to select concerts", "Promo code at checkout, proof of age at the door. <a href=\"https://www.bso.org/special-ticket-opportunities\" target=\"_blank\" rel=\"noopener\">Special tickets</a>"),
-              ("BSO rush", "$15 day-of tickets for some Thursday, Friday and Sunday concerts", "At the Symphony Hall box office on the day."),
-              ("Lyric Stage", "$35 tickets for ages 35 and under", "<a href=\"https://www.lyricstage.com/tickets/lyric-for-all/\" target=\"_blank\" rel=\"noopener\">Lyric for All</a>"),
-              ("BosTix", "Half-price day-of tickets to theater, comedy and music", "ArtsBoston's booths at Faneuil Hall and Copley Square, and online."),
-              ("Student & rush tickets", "Most theaters hold some", "Ask the box office; A.R.T., SpeakEasy and the Boston Ballet all have programs."),
-          ])},
-         {"title": "Museums",
-          "table": (("Where", "Deal", "Notes"), [
-              ("Harvard Art Museums", "Free every day", "No ticket needed."),
-              ("ICA", "Free Thursday evenings, 5 to 9pm", "Timed tickets can run out; reserve online."),
-              ("Isabella Stewart Gardner Museum", "Free evenings on select Thursdays; free on your birthday and for anyone named Isabella", "Check the museum's site for this month's dates."),
-              ("Museum of Fine Arts", "Free community days on some holidays", "Usually MLK Day, Memorial Day, Juneteenth and Indigenous Peoples' Day."),
-              ("Harvard Museum of Natural History & Peabody", "Free for Massachusetts residents at set times", "Sunday mornings and Wednesday afternoons; bring proof of residency."),
-              ("Library museum passes", "Free or reduced admission to dozens of museums", "With a Boston, Cambridge or Somerville library card. <a href=\"https://www.bpl.org/museum-passes/\" target=\"_blank\" rel=\"noopener\">BPL museum passes</a>"),
-              ("CityPASS & Go City", "Bundled tickets to the big attractions", "Worth it only if you'll see three or more paid sights in a few days."),
-          ])},
-         {"title": "Always free",
-          "items": [
-              ("The Freedom Trail, the Common and the Public Garden", "", ""),
-              ("Boston Public Library, the State House and the Bunker Hill Monument", "", ""),
-              ("USS Constitution and the Arnold Arboretum", "", ""),
-              ("Free events this week", "../free/", "Concerts, museum nights, talks and festivals, updated daily."),
-          ]},
-     ]},
-
-    {"id": "food", "title": "Food & drink",
-     "intro": "The dishes Boston is known for, and where locals send visitors.",
-     "parts": [
-         {"items": [
-             ("Lobster rolls", "", "Neptune Oyster (hot with butter), Row 34, Saltie Girl and James Hook & Co. Ask for it warm with butter or cold with mayo."),
-             ("Clam chowder & oysters", "", "Union Oyster House, Legal Sea Foods and any raw bar with local oysters like Wellfleets and Duxburys."),
-             ("Pizza", "", "Regina in the North End, Santarpio's in East Boston, Pinocchio's in Harvard Square."),
-             ("Cannoli & pastry", "", "Mike's, Modern and Bova's in the North End; Flour and Tatte across the city."),
-             ("Roast beef", "", "The North Shore's own sandwich: a \"three-way\" with sauce, mayo and cheese at Kelly's on Revere Beach."),
-             ("Dim sum & dumplings", "", "Chinatown, especially on weekend mornings."),
-             ("Ice cream", "", "Toscanini's in Cambridge and J.P. Licks, which started in Jamaica Plain. New Englanders eat it all winter."),
-             ("Food halls & markets", "", "Boston Public Market, Bow Market in Somerville, Haymarket on weekends and SoWa on summer Sundays."),
-             ("Breweries", "", "Harpoon in the Seaport, Samuel Adams in Jamaica Plain, Trillium in Fort Point and a cluster of taprooms in Somerville."),
-         ],
-          "tips": ["Book weekend dinners a week or more ahead for popular spots; many take walk-ins at the bar.",
-                   "Tip 18 to 20 percent at restaurants and bars. Boston adds a meals tax to the menu price."]},
-     ]},
-
-    {"id": "seasons", "title": "Through the year",
-     "intro": "What's on each season. Our calendar has the dates.",
-     "parts": [
-         {"items": [
-             ("Spring", "", "The Boston Marathon on Patriots' Day, Red Sox opening day, the Swan Boats' return, magnolias on Commonwealth Avenue and Lilac Sunday at the Arboretum."),
-             ("Summer", "../markets-festivals/", "Harborfest and the Pops' Fourth of July fireworks on the Esplanade, free Shakespeare on the Common, North End feasts, outdoor movies and Harbor Islands ferries."),
-             ("Fall", "", "Foliage, apple picking, the Head of the Charles, Halloween in Salem (book early; it's packed all October) and the start of the Celtics and Bruins."),
-             ("Winter", "../holiday/", "Skating on the Frog Pond, the Common's tree lighting, holiday markets, the Nutcracker and First Night on New Year's Eve."),
-         ]},
-     ]},
-
-    {"id": "day-trips", "title": "Day trips",
-     "intro": "All reachable without a car unless noted.",
-     "parts": [
-         {"items": [
-             ("Salem", "", "Witch trials history and the Peabody Essex Museum; 30 minutes on the Commuter Rail, or a summer ferry."),
-             ("Concord & Lexington", "https://www.nps.gov/mima/", "Minute Man National Historical Park, Walden Pond and the homes of Alcott, Emerson and Thoreau. Easiest by car."),
-             ("Provincetown & Cape Cod", "", "A fast ferry from the Seaport reaches Provincetown in about 90 minutes, late spring to fall."),
-             ("Rockport & Gloucester", "", "Fishing towns at the end of the Commuter Rail's Newburyport/Rockport Line, with beaches and lobster shacks."),
-             ("Plymouth", "", "Plymouth Rock, the Mayflower II and Plimoth Patuxet Museums; by car or the Kingston Line."),
-             ("Portland, Maine", "https://www.amtrakdowneaster.com/", "About two and a half hours on the Downeaster from North Station."),
-         ]},
-     ]},
-
-    {"id": "tips", "title": "Local tips",
-     "intro": "",
-     "parts": [
-         {"tips": [
-             "Dress in layers. Weather swings fast, the wind off the harbor is cold, and summers can be humid.",
-             "Bars close at 2am, and the T stops around 12:30 to 1am, so plan the ride home.",
-             "Sunday mornings are quiet, and some shops open late; brunch is the main event.",
-             "Book popular things ahead in high season: Fenway tours, the Gardner, whale watches, Salem in October.",
-             "Locals cross mid-block and drivers expect it. Look both ways anyway.",
-             "\"Wicked\" means very. \"The T\" is the subway. \"Packie\" is a liquor store. \"Comm Ave\" is Commonwealth Avenue.",
-         ]},
-     ]},
-]
+SECTIONS = (("this-week", "On now"), ("first-visit", "Plan a day"), ("sights", "Sights & map"), ("neighborhoods", "Neighborhoods"),
+            ("museums", "Museums"), ("shows", "Shows & sports"), ("deals", "Save money"), ("food", "Food"), ("getting-around", "Getting around"),
+            ("seasons", "Seasons"), ("day-trips", "Day trips"), ("tips", "Questions"))
 
 
-def _link(name, url):
+def load_photos(path=PHOTOS_FILE):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)["photos"]
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
+PHOTOS = load_photos()
+
+
+# ---------- what's on, from the rest of the site ----------
+
+def live_data(dated=None, hoods=None, now=None):
+    """{"now", "tonight", "weekend", "near", "hoods", "on_view", "free"}, each filled on its own."""
+    import picks
+    from scrapers import EASTERN
+
+    now = now or datetime.now(EASTERN)
+    live = {"now": now, "tonight": [], "weekend": [], "near": {}, "hoods": {}, "on_view": {}, "free": {}}
+
+    def step(name, fn):
+        try:
+            live[name] = fn()
+        except Exception as e:  # noqa: BLE001 - one missing block must not cost the page
+            print(f"Warning: visitor's guide without {name}: {e}")
+
+    if dated:
+        step("tonight", lambda: picks.tonight(dated, now))
+        step("weekend", lambda: picks.weekend(dated, now, limit=8))
+        step("near", lambda: _near_plans(dated, now))
+    if hoods:
+        step("hoods", lambda: _hood_weeks(hoods, now))
+    step("on_view", lambda: _on_view(now.date()))
+    step("free", lambda: _next_free(now))
+    return live
+
+
+def _near_plans(dated, now):
+    """{plan id: this evening's best two events within NEARBY_MILES of its last stop}."""
+    import event_pages
+    import picks
+
+    pool = picks.tonight_events(dated, now)
+    pinned = [(e, pin) for e in pool for pin in [event_pages._pin(e)] if pin]
+    out = {}
+    for plan in PLANS:
+        end = PLACES[plan["stops"][-1][1]][1:3]
+        free_only = plan["id"] == "free"
+        near = [e for e, pin in pinned if event_pages._miles(end, pin) <= NEARBY_MILES
+                and (not free_only or picks._price(e) == "Free")]
+        out[plan["id"]] = picks.choose(near, 2, max_per_category=1, min_rank=0)
+    return out
+
+
+def _hood_weeks(hoods, now):
+    """{hood title: (events this week, the next three)}; an event on two of its pages counts once."""
+    import neighborhood_pages
+    import picks
+
+    out = {}
+    for title, _photo, _line, slugs, *_rest in HOODS:
+        events = list({id(e): e for s in slugs if s in hoods for e in hoods[s]["events"]}.values())
+        if events:
+            soon = [e for e in events if e["_time"].date() < now.date() + timedelta(days=7)]   # so "Tue" is this Tuesday
+            out[title] = (neighborhood_pages.event_count({"events": events}), picks.choose(soon, 3, max_per_category=1, min_rank=0))
+    return out
+
+
+def _on_view(today):
+    import exhibitions
+
+    out = {}
+    for s in exhibitions.collect(exhibitions.load_snapshot(), exhibitions.load_venues(), today):
+        if exhibitions.status(s, today)[0] != "soon":
+            out[s["venue"]] = out.get(s["venue"], 0) + 1
+    return out
+
+
+def _over(e, now):
+    """True for an entry whose hours today ("4–5:30 PM") have passed."""
+    import free_museum_days as fmd
+
+    end = (e["time"] or "").split("–")
+    return e["date"] == now.date() and len(end) == 2 and fmd._start_minutes(end[1].strip()) <= now.hour * 60 + now.minute
+
+
+def _next_free(now, days=14):
+    """{museum: its next free or pay-what-you-wish entry in the next two weeks}; one for everyone beats one for residents."""
+    import free_museum_days as fmd
+
+    data, today = fmd.load(), now.date()
+    out = {}
+    for e in fmd.occurrences(data, today, today + timedelta(days=days)):
+        if _over(e, now):
+            continue
+        old = out.get(e["museum"])
+        if not old or ("everyone" in e["who"] and "everyone" not in old["who"]):
+            out[e["museum"]] = e
+    return out
+
+
+# ---------- pieces ----------
+
+def _a(name, url, cls=""):
+    c = f' class="{cls}"' if cls else ""
     if not url:
-        return escape(name)
-    if url.startswith(".."):
-        return f'<a href="{escape(url)}">{escape(name)}</a>'
-    return f'<a href="{escape(url)}" target="_blank" rel="noopener">{escape(name)}</a>'
+        return f"<span{c}>{escape(name)}</span>" if cls else escape(name)
+    ext = "" if url.startswith(("..", "#")) else ' target="_blank" rel="noopener"'
+    return f'<a{c} href="{escape(url)}"{ext}>{escape(name)}</a>'
 
 
-def _part_html(part):
+def _pic(key, alt="", icon="pin"):
+    """A card's picture: the div and img are written the way carousel_images looks for them."""
+    p = PHOTOS.get(key)
+    return _pic_src(p["src"] if p else "", alt, icon)
+
+
+def _pic_src(src, alt="", icon="pin"):
+    if not src or not src.startswith("http"):
+        return f'<div class="ch-feat-media" aria-hidden="true">{line_icons.tag(icon)}</div>'
+    return (f'<div class="ch-feat-media"><img src="{escape(src)}" alt="{escape(alt)}" loading="lazy" decoding="async" '
+            f'onerror="this.remove()">{line_icons.tag(icon)}</div>')
+
+
+def _table(table, cls=""):
+    heads, rows = table
+    th = "".join(f'<th scope="col">{escape(h)}</th>' for h in heads)
+    # Cells are written in visitor_guide_data.py (trusted), so they may carry a link.
+    trs = "".join("<tr>" + "".join(f'<td data-h="{escape(h)}">{c}</td>' for h, c in zip(heads, row)) + "</tr>" for row in rows)
+    return f'<table class="vg-table {cls}"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table>'
+
+
+def _tips(tips):
+    return '<ul class="vg-tips">' + "".join(f"<li>{escape(t)}</li>" for t in tips) + "</ul>"
+
+
+def _section(sid, title, intro, body):
+    lead = f'<p class="vg-intro">{intro}</p>' if intro else ""
+    return f'<section class="vg-section" id="{sid}"><h2>{escape(title)}</h2>{lead}{body}</section>'
+
+
+def toc_html():
+    lis = "".join(f'<li><a href="#{i}">{escape(t)}</a></li>' for i, t in SECTIONS)
+    return f'<nav class="vg-toc" aria-label="In this guide"><ol>{lis}</ol></nav>'
+
+
+def _event_link(e, prefix="../"):
+    import picks
+
+    href, external = picks._href(e, prefix)
+    return escape(href), ' target="_blank" rel="noopener"' if external else ""
+
+
+def _event_line(e, with_day=False):
+    """A one-line event inside another card."""
+    import picks
+    from venue_pages import display_venue
+
+    href, ext = _event_link(e)
+    venue = display_venue(e.get("venue") or e.get("_source_venue") or "")
+    return (f'<li data-epoch="{int(e["_time"].timestamp())}"><a href="{href}"{ext}><b>{escape(picks._when(e, with_day))}</b> '
+            f'{escape(e["name"].strip())}</a><span>{escape(venue)}</span></li>')
+
+
+# ---------- sections ----------
+
+def hero_html(live):
+    p = PHOTOS.get(HERO)
+    img = ""
+    if p:
+        big = p["src"].replace("/500px-", "/1920px-")
+        mid = p["src"].replace("/500px-", "/1280px-")
+        img = (f'<img src="{escape(mid)}" srcset="{escape(mid)} 1280w, {escape(big)} 1920w" sizes="100vw" fetchpriority="high" '
+               'alt="The Boston skyline across the Charles River" onerror="this.remove()">')
+    return f"""<div class="vg-hero">{img}<div class="vg-hero-in">
+  <h1>Things to Do</h1>
+  <p>Boston, Cambridge and Somerville for visitors: days out you can follow, the sights on one map, and what's on while you're here.</p>
+  <p class="vg-hero-go"><a class="vg-btn" href="#first-visit">Plan a day</a><a class="vg-btn vg-btn-2" href="#this-week">See what's on tonight</a></p>
+</div></div>"""
+
+
+_ICONS = {"music": "music", "stage": "ticket", "arts": "palette", "games": "dice", "outdoors": "tree", "food": "glass", "markets": "bag", "kids": "balloon"}
+
+
+def event_kind(e):
+    import guide_hubs
+
+    return guide_hubs._kind_of(e)
+
+
+def _event_cards(events, with_day):
+    import picks
+    from venue_pages import display_venue
+
     out = []
-    if part.get("title"):
-        out.append(f'<h3>{escape(part["title"])}</h3>')
-    if part.get("intro"):
-        out.append(f'<p class="vg-intro">{escape(part["intro"])}</p>')
-    if part.get("items"):
-        lis = "".join(
-            f'<li><strong>{_link(n, u)}</strong>' + (f'<span class="vg-line">{escape(line)}</span>' if line else "") + "</li>"
-            for n, u, line in part["items"])
-        out.append(f'<ul class="vg-list">{lis}</ul>')
-    if part.get("table"):
-        heads, rows = part["table"]
-        th = "".join(f"<th>{escape(h)}</th>" for h in heads)
-        # Table cells are written in this file (trusted), so they may carry a link.
-        trs = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in row) + "</tr>" for row in rows)
-        out.append(f'<div class="vg-table-wrap"><table class="vg-table"><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div>')
-    if part.get("tips"):
-        out.append('<ul class="vg-tips">' + "".join(f"<li>{escape(t)}</li>" for t in part["tips"]) + "</ul>")
+    for e in events:
+        href, ext = _event_link(e)
+        bits = [b for b in (display_venue(e.get("venue") or e.get("_source_venue") or ""), picks._price(e)) if b]
+        out.append(f'<li data-epoch="{int(e["_time"].timestamp())}"><a class="vg-ev" href="{href}"{ext}>'
+                   f'{_pic_src(e.get("image") or "", "", _ICONS.get(event_kind(e), "ticket"))}<span class="vg-ev-in"><span class="vg-when">{escape(picks._when(e, with_day))}</span>'
+                   f'<strong>{escape(e["name"].strip())}</strong><span class="vg-line">{escape(" · ".join(bits))}</span></span></a></li>')
     return "".join(out)
 
 
-def toc_html(guide, extra=()):
-    """extra: (id, title) entries added after the guide's own sections (e.g. this week's picks)."""
-    entries = [(s["id"], s["title"]) for s in guide] + list(extra)
-    lis = "".join(f'<li><a href="#{escape(i)}">{escape(t)}</a></li>' for i, t in entries)
-    return f'<nav class="vg-toc" aria-label="Contents"><h2>In this guide</h2><ol>{lis}</ol></nav>'
+def this_week_html(live):
+    links = (("../today/", "Everything today"), ("../this-weekend/", "This weekend"), ("../free/", "Free events"),
+             ("../highlights/", "Highlights"), ("../theater/", "Theater"), ("../", "Full calendar"))
+    rows = ""
+    for events, title, day in ((live["tonight"], "Tonight", False), (live["weekend"], "This weekend", True)):
+        if events:
+            rows += (f'<div class="vg-evs"><h3>{title}</h3><ul class="vg-row" tabindex="0" aria-label="{title}">{_event_cards(events, day)}</ul></div>')
+    more = '<p class="vg-chips">' + "".join(f'<a class="vg-chip" href="{u}">{escape(t)}</a>' for u, t in links) + "</p>"
+    return _section("this-week", "This week's events", "A few picks from the calendar, which is updated every day.", rows + more)
 
 
-def sections_html(guide):
-    return "".join(
-        f'<section class="vg-section" id="{escape(s["id"])}"><h2>{escape(s["title"])}</h2>'
-        + (f'<p class="vg-intro">{escape(s["intro"])}</p>' if s.get("intro") else "")
-        + "".join(_part_html(p) for p in s["parts"]) + "</section>"
-        for s in guide)
+def _leg(a, b):
+    """The line between two stops: minutes on foot, or T directions."""
+    import event_pages
+
+    mins = event_pages._walk_min(event_pages._miles(a[1:3], b[1:3]))
+    if mins <= WALK_MAX_MIN:
+        return f'<span class="vg-leg">About {max(5, round(mins / 5) * 5)} min on foot</span>'
+    url = (f"https://www.google.com/maps/dir/?api=1&origin={a[1]},{a[2]}&destination={b[1]},{b[2]}&travelmode=transit")
+    return f'<span class="vg-leg"><a href="{escape(url)}" target="_blank" rel="noopener">T directions</a></span>'
+
+
+def plans_html(live):
+    tabs, panels = [], []
+    for i, plan in enumerate(PLANS):
+        tabs.append(f'<a class="vg-tab" href="#plan-{plan["id"]}" data-plan="{plan["id"]}">{_pic(plan["photo"])}'
+                    f'<span><small>{escape(plan["for"])}</small><strong>{escape(plan["title"])}</strong></span></a>')
+        stops, prev = [], None
+        for when, pid, text in plan["stops"]:
+            p = PLACES[pid]
+            leg = _leg(prev, p) if prev else ""
+            stops.append(f'<li>{leg}<div class="vg-stop">{_pic(p[4], p[0])}<div><span class="vg-when">{escape(when)}</span>'
+                         f'<h4>{_a(p[0], p[5])}</h4><p>{escape(text)}</p></div></div></li>')
+            prev = p
+        near = live["near"].get(plan["id"])
+        evening = (f'<div class="vg-near"><h4>On tonight near the last stop</h4><ul>{"".join(_event_line(e) for e in near)}</ul></div>') if near else ""
+        panels.append(f'<article class="vg-plan" id="plan-{plan["id"]}"><h3>{escape(plan["title"])}</h3><p class="vg-intro">{escape(plan["intro"])}</p>'
+                      f'<ol class="vg-stops">{"".join(stops)}</ol>{evening}'
+                      f'<p class="vg-plan-go"><button type="button" class="vg-btn" data-show="{plan["id"]}" hidden>See this day on the map</button></p></article>')
+    return _section("first-visit", "Plan a day",
+                    "Pick one and follow it. Boston is small: walk within an area, and take the T between.",
+                    f'<div class="vg-tabs">{"".join(tabs)}</div>{"".join(panels)}')
+
+
+def _place_card(pid):
+    name, _lat, _lng, area, photo, url, allow, tags, line = PLACES[pid]
+    import event_pages
+
+    near = event_pages.stations_near(PLACES[pid][1:3], limit=1)
+    sub = f'<span class="vg-sub">{escape(near[0][0])} ({escape(", ".join(near[0][1]))})</span>' if near else ""
+    free = '<span class="vg-free">Free</span>' if "free" in tags.split() else ""
+    return (f'<li class="vg-place" id="p-{pid}" data-id="{pid}" data-tags="{tags}">{_pic(photo, name)}'
+            f'<button type="button" class="vg-heart" aria-pressed="false" aria-label="Save {escape(name)} to my plan" hidden>♡</button>'
+            f'<div class="vg-place-in"><h3>{_a(name, url)}</h3><p class="vg-line">{escape(area)} · {escape(allow)}</p>'
+            f'<p>{escape(line)}</p><p class="vg-place-foot">{free}{sub}</p></div></li>')
+
+
+def sights_html():
+    chips = "".join(f'<button type="button" class="vg-chip" data-tag="{t}">{escape(label)}</button>' for t, label in TAGS)
+    data = {"places": {k: [p[0], p[1], p[2]] for k, p in PLACES.items()},
+            "plans": {p["id"]: [p["title"], [s[1] for s in p["stops"]]] for p in PLANS}}
+    return _section(
+        "sights", "Sights & map", "Tap the hearts to build your own plan, then open it as a route in Google Maps.",
+        f"""<div class="vg-bar" id="vg-bar" hidden><button type="button" class="vg-chip" data-tag="all">All {len(PLACES)}</button>{chips}
+  <button type="button" class="vg-chip vg-mine" data-tag="mine">♥ My plan <span id="vg-n">0</span></button>
+  <button type="button" class="vg-chip vg-map-btn" id="vg-map-btn" aria-pressed="false">Map</button></div>
+<div class="vg-route" id="vg-route" hidden><strong id="vg-route-t"></strong><span id="vg-route-a"></span></div>
+<div class="vg-explore"><ul class="vg-places" id="vg-places">{"".join(_place_card(k) for k in PLACES)}</ul>
+<p id="vg-more" hidden><button type="button" class="vg-chip"></button></p>
+<div class="vg-map-wrap" id="vg-map-wrap" hidden><div id="vg-map" role="region" aria-label="Map of the sights"></div></div></div>
+<p class="vg-empty" id="vg-empty" hidden>Nothing saved yet. Tap the heart on any sight to add it here.</p>
+<script type="application/json" id="vg-data">{json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>""")
+
+
+def _hood_list(title, items):
+    lis = "".join(f'<li><strong>{_a(n, u)}</strong> <span>{escape(line)}</span></li>' for n, u, line in items)
+    return f"<div><h4>{title}</h4><ul class=\"vg-dots\">{lis}</ul></div>"
+
+
+def hoods_html(live):
+    cards = []
+    for title, photo, line, slugs, see, eat, tip in HOODS:
+        n, nxt = live["hoods"].get(title, (0, []))
+        badge = f'<span class="vg-badge">{n:,} events this week</span>' if n else ""
+        week = ""
+        if n:
+            import neighborhood_pages
+
+            pages = "".join(f'<a class="vg-chip" href="../neighborhoods/{s}/">{escape(neighborhood_pages.area_info(s)["short"])}</a>'
+                            for s in slugs if neighborhood_pages.area_info(s))
+            week = (f'<div><h4>On this week</h4><ul class="vg-near-list">{"".join(_event_line(e, True) for e in nxt)}</ul>'
+                    f'<p class="vg-chips">{pages}</p></div>')
+        note = f'<p class="vg-note">{escape(tip)}</p>' if tip else ""
+        cards.append(f'<details class="vg-hood" name="vg-hood"><summary>{_pic(photo)}<span class="vg-hood-t"><strong>{escape(title)}</strong>'
+                     f'<span>{escape(line)}</span>{badge}</span></summary><div class="vg-hood-in">{_hood_list("See", see)}{_hood_list("Eat", eat)}{week}{note}</div></details>')
+    return _section("neighborhoods", "Neighborhoods",
+                    'Open one for what to see, where to eat and what\'s on there. <a href="../neighborhoods/">Every neighborhood\'s week</a> has its own page.',
+                    f'<div class="vg-hoods">{"".join(cards)}</div>')
+
+
+def _free_text(e, today):
+    import free_museum_days as fmd
+
+    d = e["date"]
+    day = "today" if d == today else d.strftime("%a") if (d - today).days < 7 else f"{d.strftime('%b')} {d.day}"
+    kind = "Free" if e["kind"] == "free" else "Pay what you wish"
+    who = "" if "everyone" in e["who"] else " · " + (fmd.AUDIENCE_LABEL.get(e["who"][0]) or "some visitors")
+    return f'{kind} {day}{", " + e["time"] if e["time"] else ""}{who}'
+
+
+def museums_html(live):
+    today, rows = live["now"].date(), []
+    for name, photo, url, line, free_name, show_name in MUSEUMS:
+        tags = []
+        e = live["free"].get(free_name)
+        if e:
+            tags.append(f'<a class="vg-tag vg-tag-free" href="../free-museum-days/">{escape(_free_text(e, today))}</a>')
+        n = live["on_view"].get(show_name)
+        if n:
+            tags.append(f'<a class="vg-tag" href="../exhibitions/">{n} show{"s" if n != 1 else ""} on view</a>')
+        rows.append(f'<li class="vg-mus">{_pic(photo, name)}<div><h3>{_a(name, url)}</h3><p>{escape(line)}</p><p class="vg-tags">{"".join(tags)}</p></div></li>')
+    return _section("museums", "Museums",
+                    'Free times come from our list of <a href="../free-museum-days/">free museum days</a>; every show is on <a href="../exhibitions/">Exhibitions</a>.',
+                    f'<ul class="vg-muses">{"".join(rows)}</ul>')
+
+
+def shows_html():
+    cards = "".join(f'<li><a class="vg-show" href="{u}">{_pic(photo, "", "music")}<span><strong>{escape(n)}</strong><span class="vg-line">{escape(line)}</span></span></a></li>'
+                    for n, photo, u, line in SHOWS)
+    return _section("shows", "Shows, music, comedy & sports", "Each one opens our listings, with tonight's times and tickets.", f'<ul class="vg-shows">{cards}</ul>')
+
+
+def seasons_html(today):
+    now = next(i for i, s in enumerate(SEASONS) if today.month in s[1])
+    cards = []
+    for k in range(4):   # this season first
+        name, _months, photo, line, items = SEASONS[(now + k) % 4]
+        badge = '<span class="vg-badge">Now</span>' if k == 0 else ""
+        cards.append(f'<li class="vg-season">{_pic(photo)}<div><h3>{name} {badge}</h3><p>{escape(line)}</p>'
+                     f'<ul class="vg-dots">{"".join(f"<li>{_a(n, u)}</li>" for n, u in items)}</ul></div></li>')
+    return _section("seasons", "Through the year", "", f'<ul class="vg-seasons">{"".join(cards)}</ul>')
+
+
+def credits_html():
+    used = [HERO] + [p["photo"] for p in PLANS] + [p[4] for p in PLACES.values()] + [h[1] for h in HOODS] + [m[1] for m in MUSEUMS]
+    used += [s[1] for s in SHOWS] + [s[2] for s in SEASONS] + [t[1] for t in TRIPS]
+    lis = []
+    for key in dict.fromkeys(used):
+        p = PHOTOS.get(key)
+        if p:
+            lic = f'<a href="{escape(p["license_url"])}" rel="license noopener" target="_blank">{escape(p["license"])}</a>' if p["license_url"] else escape(p["license"])
+            title = os.path.splitext(p["page"].split("File:")[1])[0]
+            from urllib.parse import unquote
+            lis.append(f'<li><a href="{escape(p["page"])}" target="_blank" rel="noopener">{escape(unquote(title).replace("_", " "))}</a>, {escape(p["by"])}, {lic}</li>')
+    return f'<details class="vg-credits"><summary>Photo credits</summary><p>From Wikimedia Commons, cropped to fit.</p><ul>{"".join(lis)}</ul></details>'
+
+
+def sights_ld(site_url):
+    """The sights as a schema.org list of attractions."""
+    items = [{"@type": "ListItem", "position": i, "item": dict(
+        {"@type": "TouristAttraction", "name": p[0], "description": p[8], "geo": {"@type": "GeoCoordinates", "latitude": p[1], "longitude": p[2]}},
+        **({"sameAs": p[5]} if p[5] else {}), **({"isAccessibleForFree": True} if "free" in p[7].split() else {}))}
+        for i, p in enumerate(PLACES.values(), 1)]
+    data = {"@type": "ItemList", "name": "Things to do in Boston", "url": f"{site_url.rstrip('/')}/things-to-do/",
+            "itemListElement": items}
+    return data
+
+
+def body_html(live, extra=""):
+    """extra: more HTML placed after the common questions (guide_pages.py: month pages and other listings)."""
+    today = live["now"].date()
+    food = ('<ul class="vg-foods">' + "".join(f'<li><span aria-hidden="true">{i}</span><div><h3>{escape(n)}</h3><p>{escape(line)}</p></div></li>' for i, n, line in FOOD)
+            + "</ul>" + _tips(FOOD_TIPS))
+    transit = "".join(f"<li><h3>{_a(n, u)}</h3><p>{escape(line)}</p></li>" for n, u, line in TRANSIT)
+    trips = "".join(f'<li>{_pic(photo, n)}<div><h3>{escape(n)}</h3><p class="vg-line">{escape(how)}</p><p>{escape(line)}</p></div></li>' for n, photo, how, line in TRIPS)
+    faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in FAQ)
+    return "".join((
+        hero_html(live), toc_html(), '<div class="vg-main">', this_week_html(live), plans_html(live), sights_html(),
+        hoods_html(live), museums_html(live), shows_html(),
+        _section("deals", "Save money on tickets", "Prices and rules change, so check each link before you count on it.",
+                 f'<h3>Shows</h3>{_table(DEALS_SHOWS)}<h3>Museums</h3>{_table(DEALS_MUSEUMS)}'
+                 '<p class="vg-chips"><a class="vg-chip" href="../theater/">Theater deals</a><a class="vg-chip" href="../free-museum-days/">Free museum days</a>'
+                 '<a class="vg-chip" href="../free/">Free events</a></p>'),
+        _section("food", "Food & drink", 'What the city is known for. For tastings, classes and dinners, see <a href="../food-drink/">food events</a>.', food),
+        _section("getting-around", "Getting around", "The T gets you almost everywhere, and you never need a car.",
+                 f'<ul class="vg-three">{transit}</ul><h3>From the airport</h3>{_table(AIRPORTS)}{_tips(TRANSIT_TIPS)}'),
+        seasons_html(today),
+        _section("day-trips", "Day trips", "All possible without a car.", f'<ul class="vg-trips">{trips}</ul>'),
+        _section("tips", "Common questions", "", f'<div class="vg-faq">{faq}</div>'), extra,
+        f'<p class="vg-reviewed">Guide last checked {LAST_REVIEWED}. Prices, hours and programs change, so check each link before you go.</p>',
+        credits_html(), "</div>"))
 
 
 CSS = """
-  .vg-toc { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; margin: 18px 0 26px; }
-  .vg-toc h2 { font-size: 15px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
-  .vg-toc ol { margin: 0; padding-left: 20px; columns: 2 220px; column-gap: 28px; }
-  .vg-toc li { margin: 3px 0; break-inside: avoid; }
-  .vg-toc a { text-decoration: none; }
-  .vg-toc a:hover { text-decoration: underline; }
-  .vg-section { margin: 34px 0 0; scroll-margin-top: 80px; }
-  .vg-section h2 { font-size: 24px; margin: 0 0 6px; }
-  .vg-section h3 { font-size: 17px; margin: 22px 0 6px; }
-  .vg-intro { color: var(--muted); margin: 0 0 10px; }
-  .vg-list { list-style: none; margin: 0 0 12px; padding: 0; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
-  .vg-list li { padding: 10px 14px; border-top: 1px solid var(--border); }
-  .vg-list li:first-child { border-top: 0; }
-  .vg-list strong, .vg-list strong a { color: var(--fg); }
-  .vg-list strong a { text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
-  .vg-line { display: block; color: var(--muted); font-size: 14.5px; margin-top: 2px; }
-  .vg-tips { margin: 8px 0 12px; padding-left: 20px; }
-  .vg-tips li { margin: 5px 0; }
-  .vg-table-wrap { overflow-x: auto; margin: 0 0 12px; border: 1px solid var(--border); border-radius: 12px; }
-  .vg-table { width: 100%; border-collapse: collapse; font-size: 14.5px; background: var(--card); }
-  .vg-table th { text-align: left; font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--border); }
-  .vg-table td { padding: 10px 12px; border-top: 1px solid var(--border); vertical-align: top; }
-  .vg-table td:first-child { font-weight: 650; white-space: nowrap; }
-  .vg-reviewed { color: var(--muted); font-size: 13px; margin-top: 26px; }
-  @media (max-width: 640px) { .vg-table td:first-child { white-space: normal; } .vg-toc ol { columns: 1; } }
+  :root { --green:#4ade80; }
+  [data-theme="light"] { --green:#15803d; }
+  .vg-page { max-width:none; padding:0 0 40px; }
+  .vg-main { max-width:1120px; margin:0 auto; padding:0 20px; }
+  .vg-page ul, .vg-page ol { list-style:none; margin:0; padding:0; }
+  .vg-page h3, .vg-page h4, .vg-page p { margin:0; }
+  .vg-page a { color:var(--accent); }
+  .vg-page [hidden] { display:none !important; }
+  .vg-page .ch-feat-media { position:relative; overflow:hidden; display:grid; place-items:center; font-size:34px; background:linear-gradient(135deg, #24304a, #3b4f78); }
+  .vg-page .ch-feat-media img { z-index:1; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+  .vg-hero { position:relative; min-height:min(56vh, 480px); display:flex; align-items:flex-end; background:#16233c; overflow:hidden; }
+  .vg-hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .vg-hero::after { content:""; position:absolute; inset:0; background:linear-gradient(to top, rgba(6,10,20,.86), rgba(6,10,20,.35) 55%, rgba(6,10,20,0)); }
+  .vg-hero-in { position:relative; z-index:1; width:100%; max-width:1120px; margin:0 auto; padding:120px 20px 34px; color:#fff; }
+  .vg-hero h1 { margin:0 0 8px; font-size:clamp(38px, 7vw, 64px); line-height:1.02; letter-spacing:-.02em; }
+  .vg-hero p { max-width:560px; font-size:clamp(16px, 2.2vw, 19px); }
+  .vg-hero .vg-hero-go { display:flex; flex-wrap:wrap; gap:10px; margin-top:18px; }
+  .vg-page .vg-btn { display:inline-flex; align-items:center; min-height:46px; padding:0 20px; border:0; border-radius:10px; background:var(--accent); color:#0c0e14; font:inherit; font-size:16px; font-weight:700; text-decoration:none; cursor:pointer; }
+  [data-theme="light"] .vg-page .vg-btn { color:#fff; }
+  .vg-page .vg-hero .vg-btn-2 { background:#fff; color:#161a24; }
+  .vg-toc { position:sticky; top:0; z-index:500; background:var(--bg); border-bottom:1px solid var(--border); }
+  .vg-toc ol { display:flex; gap:2px; max-width:1120px; margin:0 auto; padding:0 12px; overflow-x:auto; scrollbar-width:none; }
+  .vg-toc ol::-webkit-scrollbar { display:none; }
+  .vg-toc a { display:flex; align-items:center; min-height:48px; padding:0 9px; white-space:nowrap; font-size:14px; font-weight:600; color:var(--muted); text-decoration:none; border-bottom:3px solid transparent; border-top:3px solid transparent; }
+  .vg-toc a:hover { color:var(--fg); }
+  .vg-toc a[aria-current] { color:var(--fg); border-bottom-color:var(--accent); }
+  .vg-section { padding-top:52px; scroll-margin-top:20px; }
+  .vg-section > h2 { font-size:clamp(25px, 4vw, 32px); line-height:1.15; letter-spacing:-.01em; margin:0 0 6px; }
+  .vg-section > h3, .vg-decks h3 { font-size:18px; margin:26px 0 10px; }
+  .vg-page .vg-intro { color:var(--muted); margin:0 0 18px; max-width:680px; }
+  .vg-line { color:var(--muted); font-size:14px; }
+  .vg-when { font-size:13.5px; font-weight:700; color:var(--accent); }
+  .vg-chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .vg-page .vg-chip { display:inline-flex; align-items:center; gap:6px; min-height:40px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:var(--card); color:var(--fg); font:inherit; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; cursor:pointer; }
+  .vg-page .vg-chip:hover { border-color:var(--accent); }
+  .vg-page .vg-chip[aria-pressed="true"] { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+  .vg-badge { display:inline-block; padding:2px 9px; border-radius:999px; background:var(--accent); color:#0c0e14; font-size:12.5px; font-weight:700; }
+  [data-theme="light"] .vg-badge { color:#fff; }
+
+  .vg-evs + .vg-evs { margin-top:20px; }
+  .vg-evs h3 { font-size:18px; margin-bottom:10px; }
+  .vg-page .vg-row { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(230px, 1fr); gap:12px; overflow-x:auto; scroll-snap-type:x proximity; padding-bottom:8px; }
+  .vg-row li { scroll-snap-align:start; min-width:0; }
+  .vg-page .vg-ev { display:flex; flex-direction:column; height:100%; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); color:var(--fg); text-decoration:none; }
+  .vg-ev:hover, .vg-show:hover { border-color:var(--accent) !important; }
+  .vg-ev .ch-feat-media { height:130px; }
+  .vg-ev-in { display:flex; flex-direction:column; gap:2px; padding:10px 12px 12px; }
+  .vg-ev strong { font-size:15.5px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .vg-ev .vg-line { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .vg-evs + .vg-chips { margin-top:14px; }
+
+  .vg-tabs { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
+  .vg-page .vg-tab { position:relative; display:block; height:150px; border-radius:12px; overflow:hidden; color:#fff; text-decoration:none; }
+  .vg-tab .ch-feat-media { position:absolute; inset:0; }
+  .vg-tab > span { z-index:2; position:absolute; inset:auto 0 0; padding:40px 11px 10px; background:linear-gradient(to top, rgba(6,10,20,.9), rgba(6,10,20,0)); }
+  .vg-tab small { display:block; font-size:12.5px; opacity:.9; }
+  .vg-tab strong { display:block; font-size:15px; line-height:1.2; }
+  .vg-tab[aria-selected="true"] { outline:3px solid var(--accent); outline-offset:2px; }
+  .vg-plan { margin-top:22px; padding:22px; border:1px solid var(--border); border-radius:16px; background:var(--card); scroll-margin-top:70px; }
+  .vg-plan > h3 { font-size:22px; }
+  .vg-page .vg-stops { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:18px 24px; }
+  .vg-stops > li { display:flex; flex-direction:column; justify-content:flex-end; gap:8px; }
+  .vg-leg { font-size:13.5px; color:var(--muted); }
+  .vg-stop { display:grid; grid-template-columns:112px minmax(0, 1fr); gap:12px; flex:1; }
+  .vg-stop .ch-feat-media { height:100px; border-radius:10px; }
+  .vg-stop h4 { font-size:16.5px; line-height:1.25; }
+  .vg-stop p { font-size:14.5px; margin-top:3px; }
+  .vg-page h3 > a, .vg-page h4 > a { color:var(--fg); text-decoration:underline; text-decoration-color:var(--border); text-underline-offset:3px; }
+  .vg-page h3 > a:hover, .vg-page h4 > a:hover { color:var(--accent); text-decoration-color:currentColor; }
+  .vg-near { margin-top:20px; padding-top:16px; border-top:1px solid var(--border); }
+  .vg-near h4 { font-size:15px; margin-bottom:6px; }
+  .vg-near li, .vg-near-list li { padding:4px 0; font-size:14.5px; line-height:1.4; }
+  .vg-near li a, .vg-near-list li a { color:var(--fg); text-decoration:none; }
+  .vg-near li a:hover, .vg-near-list li a:hover { text-decoration:underline; }
+  .vg-near b, .vg-near-list b { color:var(--accent); }
+  .vg-near li span, .vg-near-list li span { display:block; color:var(--muted); font-size:13.5px; }
+  .vg-plan-go:has(button:not([hidden])) { margin-top:18px; }
+
+  .vg-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+  .vg-mine span { min-width:1em; text-align:center; }
+  .vg-route { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:14px; padding:12px 16px; border:1px solid var(--accent); border-radius:12px; background:var(--card); }
+  .vg-route span { display:flex; flex-wrap:wrap; gap:8px; }
+  .vg-explore { display:grid; grid-template-columns:minmax(0, 1fr); gap:18px; }
+  .vg-page .vg-places { display:grid; grid-template-columns:repeat(auto-fill, minmax(250px, 1fr)); gap:14px; align-content:start; }
+  .vg-place { position:relative; display:flex; flex-direction:column; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); scroll-margin-top:70px; }
+  .vg-place.on { border-color:var(--accent); box-shadow:0 0 0 2px var(--accent); }
+  .vg-place > .ch-feat-media { height:150px; }
+  .vg-place-in { display:flex; flex-direction:column; gap:4px; flex:1; padding:12px 14px 14px; font-size:14.5px; }
+  .vg-place h3 { font-size:16.5px; line-height:1.25; }
+  .vg-place-foot { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:auto !important; padding-top:6px; font-size:13px; color:var(--muted); }
+  .vg-free { color:var(--green); font-weight:700; }
+  .vg-heart { z-index:2; position:absolute; top:8px; right:8px; width:44px; height:44px; border:0; border-radius:50%; background:rgba(8,12,22,.62); color:#fff; font-size:22px; line-height:1; cursor:pointer; }
+  .vg-heart[aria-pressed="true"] { background:#fff; color:#d6204e; }
+  .vg-map-wrap { position:relative; isolation:isolate; height:420px; border-radius:14px; overflow:hidden; border:1px solid var(--border); }
+  #vg-map { width:100%; height:100%; background:var(--card); }
+  html:not([data-theme="light"]) #vg-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg); }
+  #vg-map .vg-pin { display:grid; place-items:center; width:30px !important; height:30px !important; margin:-15px 0 0 -15px !important; border-radius:50%; background:#2563eb; border:2.5px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.4); color:#fff; font:700 13px/1 system-ui, sans-serif; }
+  #vg-map .vg-pin.mine { background:#d6204e; }
+  #vg-more { text-align:center; }
+  .vg-empty { padding:26px; text-align:center; color:var(--muted); border:1px dashed var(--border); border-radius:12px; }
+  @media (min-width:900px) {
+    .vg-map-btn { display:none !important; }
+    .vg-explore.has-map { grid-template-columns:minmax(0, 1fr) minmax(0, 42%); }
+    .vg-explore.has-map .vg-places { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .vg-map-wrap { position:sticky; top:64px; height:calc(100vh - 84px); max-height:760px; }
+  }
+
+  .vg-hoods { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-flow:dense; gap:12px; }
+  .vg-hood { border-radius:14px; overflow:hidden; background:var(--card); border:1px solid var(--border); }
+  .vg-hood summary { position:relative; display:block; height:190px; cursor:pointer; list-style:none; }
+  .vg-hood summary::-webkit-details-marker { display:none; }
+  .vg-hood summary .ch-feat-media { position:absolute; inset:0; }
+  .vg-hood-t { z-index:2; position:absolute; inset:auto 0 0; padding:56px 14px 12px; color:#fff; background:linear-gradient(to top, rgba(6,10,20,.92), rgba(6,10,20,0)); font-size:13.5px; line-height:1.35; }
+  .vg-hood-t strong { display:block; font-size:18px; line-height:1.2; margin-bottom:2px; }
+  .vg-hood-t > span:not(.vg-badge) { display:block; }
+  .vg-hood-t .vg-badge { margin-top:7px; background:#fff; color:#161a24; }
+  .vg-hood summary::after { content:"+"; z-index:3; position:absolute; top:10px; right:10px; width:32px; height:32px; display:grid; place-items:center; border-radius:50%; background:rgba(8,12,22,.62); color:#fff; font-size:20px; }
+  .vg-hood[open] { grid-column:1 / -1; }
+  .vg-hood[open] summary::after { content:"\\2212"; }
+  @media (min-width:641px) {
+    .vg-hood[open] summary { display:flex; align-items:center; gap:20px; height:150px; border-bottom:1px solid var(--border); }
+    .vg-hood[open] summary .ch-feat-media { position:relative; inset:auto; flex:0 0 250px; height:100%; }
+    .vg-hood[open] .vg-hood-t { position:static; padding:0 56px 0 0; background:none; color:var(--fg); font-size:15px; }
+    .vg-hood[open] .vg-hood-t strong { font-size:22px; }
+    .vg-hood[open] .vg-badge { background:var(--fg); color:var(--bg); }
+  }
+  .vg-hood-in { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px 28px; padding:20px; font-size:15px; }
+  .vg-hood-in h4 { font-size:15px; margin-bottom:6px; }
+  .vg-hood-in .vg-chips { margin-top:10px; }
+  .vg-note { grid-column:1 / -1; padding-top:14px !important; border-top:1px solid var(--border); }
+  .vg-dots li { padding:4px 0; line-height:1.45; }
+  .vg-dots li span { color:var(--muted); }
+  .vg-dots strong a { color:var(--fg); }
+
+  .vg-page .vg-muses { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px 28px; }
+  .vg-mus, .vg-trips li { display:grid; grid-template-columns:132px minmax(0, 1fr); gap:14px; }
+  .vg-mus .ch-feat-media, .vg-trips .ch-feat-media { height:96px; border-radius:10px; }
+  .vg-mus h3, .vg-trips h3 { font-size:16.5px; line-height:1.25; }
+  .vg-mus p, .vg-trips p { font-size:14.5px; }
+  .vg-page .vg-tags { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:4px; }
+  .vg-page .vg-tag { font-size:13.5px; font-weight:600; }
+  .vg-page .vg-tag-free { color:var(--green); }
+  .vg-page .vg-shows { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; }
+  .vg-page .vg-show { display:block; height:100%; border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); color:var(--fg); text-decoration:none; }
+  .vg-show .ch-feat-media { height:130px; }
+  .vg-show > span { display:block; padding:11px 13px 14px; }
+  .vg-show strong { display:block; font-size:17px; }
+
+  .vg-table { width:100%; border-collapse:collapse; font-size:15px; background:var(--card); border:1px solid var(--border); border-radius:12px; border-spacing:0; }
+  .vg-table th { text-align:left; font-size:13.5px; color:var(--muted); padding:10px 14px; }
+  .vg-table td { padding:11px 14px; border-top:1px solid var(--border); vertical-align:top; }
+  .vg-table td:first-child { font-weight:700; }
+  .vg-decks { padding-top:14px; }
+  .vg-table + .vg-chips { margin-top:14px; }
+  .vg-page .vg-foods { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px 28px; }
+  .vg-foods li { display:flex; gap:12px; }
+  .vg-foods li > span { font-size:30px; line-height:1.1; }
+  .vg-foods h3, .vg-three h3 { font-size:16.5px; }
+  .vg-foods p, .vg-three p { font-size:14.5px; }
+  .vg-page .vg-three { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:20px 28px; }
+  .vg-page .vg-tips { list-style:disc; margin:20px 0 0; padding-left:20px; }
+  .vg-tips li { margin:6px 0; }
+  .vg-page .vg-seasons { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:14px; }
+  .vg-section > h2 + .vg-seasons, .vg-section > h2 + .vg-faq { margin-top:16px; }
+  .vg-season { border:1px solid var(--border); border-radius:12px; overflow:hidden; background:var(--card); font-size:14.5px; }
+  .vg-season .ch-feat-media { height:130px; }
+  .vg-season > div:last-child { padding:12px 14px 14px; }
+  .vg-season h3 { font-size:18px; margin-bottom:3px; }
+  .vg-season .vg-dots { margin-top:8px; }
+  .vg-page .vg-trips { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px 28px; }
+  .vg-faq details { border-top:1px solid var(--border); }
+  .vg-faq details:last-child { border-bottom:1px solid var(--border); }
+  .vg-faq summary { padding:14px 0; font-size:17px; font-weight:700; cursor:pointer; }
+  .vg-faq p { padding:0 0 16px; max-width:720px; }
+  .vg-page .vg-reviewed { color:var(--muted); font-size:14px; margin:34px 0 8px; }
+  .vg-credits { color:var(--muted); font-size:13px; }
+  .vg-credits summary { padding:8px 0; cursor:pointer; }
+  .vg-credits li { padding:3px 0; overflow-wrap:anywhere; }
+
+  @media (max-width:1000px) {
+    .vg-page .vg-hoods, .vg-page .vg-shows, .vg-page .vg-seasons { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+    .vg-page .vg-tabs { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:150px; overflow-x:auto; margin:0 -20px; padding:5px 20px 8px; scrollbar-width:none; }
+  }
+  @media (max-width:640px) {
+    .vg-main { padding:0 16px; }
+    .vg-hero { min-height:400px; }
+    .vg-hero-in { padding:110px 16px 26px; }
+    .vg-section { padding-top:42px; }
+    .vg-page .vg-row { grid-auto-columns:72%; margin:0 -16px; padding:0 16px 8px; scroll-padding:0 16px; }
+    .vg-page .vg-tabs { margin:0 -16px; padding:5px 16px 8px; }
+    .vg-plan { padding:16px; }
+    .vg-page .vg-stops, .vg-page .vg-muses, .vg-page .vg-foods, .vg-page .vg-three, .vg-page .vg-trips { grid-template-columns:minmax(0, 1fr); }
+    .vg-page .vg-bar { flex-wrap:nowrap; overflow-x:auto; margin:0 -16px 14px; padding:0 16px; scrollbar-width:none; }
+    .vg-page .vg-chip { min-height:44px; }
+    .vg-map-btn { order:-1; }
+    .vg-page .vg-places { grid-template-columns:minmax(0, 1fr); }
+    .vg-place { display:grid; grid-template-columns:112px minmax(0, 1fr); }
+    .vg-place > .ch-feat-media { height:100%; min-height:130px; }
+    .vg-heart { left:6px; right:auto; top:6px; }
+    .vg-map-wrap { height:min(62vh, 460px); }
+    .vg-hoods { gap:10px; }
+    .vg-hood summary { height:170px; }
+    .vg-hood-t { padding:40px 11px 10px; }
+    .vg-hood-t strong { font-size:16px; }
+    .vg-hood:not([open]) .vg-hood-t > span:not(.vg-badge) { display:none; }
+    .vg-hood-in { padding:16px; }
+    .vg-show .ch-feat-media { height:100px; }
+    .vg-page .vg-seasons { grid-template-columns:minmax(0, 1fr); }
+    .vg-table thead { display:none; }
+    .vg-table, .vg-table tbody, .vg-table tr, .vg-table td { display:block; }
+    .vg-table tr { padding:12px 14px; border-top:1px solid var(--border); }
+    .vg-table tr:first-child { border-top:0; }
+    .vg-table td { padding:1px 0; border:0; }
+    .vg-table td:nth-child(n+3) { color:var(--muted); font-size:14.5px; }
+  }
 """
+
+
+JS = r"""<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); }, all = function (s, r) { return [].slice.call((r || document).querySelectorAll(s)); };
+  var data = JSON.parse($('#vg-data').textContent), P = data.places, PLANS = data.plans, KEY = 'boston_guide_plan';
+
+  // Listings that started over an hour ago (the page is built twice a day), and a list with none left
+  var cut = Date.now() / 1000 - 3600;
+  all('.vg-page li[data-epoch]').forEach(function (li) { if (+li.dataset.epoch < cut) li.remove(); });
+  all('.vg-evs, .vg-near').forEach(function (b) { if (!$('li', b)) b.remove(); });
+
+  // Contents bar: marks the section on screen
+  var toc = $('.vg-toc ol'), links = all('.vg-toc a'), secs = links.map(function (a) { return $(a.getAttribute('href')); }), cur = null, tick = 0;
+  function spy() {
+    tick = 0;
+    var i = -1;
+    secs.forEach(function (s, k) { if (s.getBoundingClientRect().top < 140) i = k; });
+    if (i === cur) return;
+    cur = i;
+    links.forEach(function (a, k) { if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    if (i >= 0) toc.scrollLeft += links[i].getBoundingClientRect().left - toc.getBoundingClientRect().left - (toc.clientWidth - links[i].offsetWidth) / 2;
+  }
+  addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(spy); }, { passive: true });
+  spy();
+
+  // Days out: one at a time
+  var tabs = all('.vg-tab'), list = $('.vg-tabs');
+  list.setAttribute('role', 'tablist');
+  function pick(id, focus) {
+    tabs.forEach(function (t) {
+      var on = t.dataset.plan === id;
+      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+      $('#plan-' + t.dataset.plan).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', 'plan-' + t.dataset.plan);
+    $('#plan-' + t.dataset.plan).setAttribute('role', 'tabpanel');
+    t.addEventListener('click', function (e) { e.preventDefault(); pick(t.dataset.plan); });
+    t.addEventListener('keydown', function (e) {
+      var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (e.key === ' ') { e.preventDefault(); pick(t.dataset.plan); }
+      if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length].dataset.plan, true); }
+    });
+  });
+  var linked = /^#plan-(\w+)$/.exec(location.hash);
+  pick(linked && PLANS[linked[1]] ? linked[1] : tabs[0].dataset.plan);
+
+  // Sights: view is a tag, 'all', 'mine', 'shared' or 'plan:<id>'
+  function known(ids) { return ids.filter(function (k, i) { return Object.prototype.hasOwnProperty.call(P, k) && ids.indexOf(k) === i; }); }
+  function read() { try { var v = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(v) ? known(v) : []; } catch (e) { return []; } }
+  function write() { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {} }
+  var mine = read(), shared = known((/^#plan=([\w,]+)$/.exec(location.hash) || ['', ''])[1].split(','));
+  var view = shared.length ? 'shared' : 'top', long = false, cards = {}, wrap = $('#vg-map-wrap'), explore = $('.vg-explore'), wide = matchMedia('(min-width:900px)'), narrow = matchMedia('(max-width:640px)');
+  all('.vg-place').forEach(function (li) { cards[li.dataset.id] = li; });
+
+  function far(a, b) { var x = (P[a][2] - P[b][2]) * .74, y = P[a][1] - P[b][1]; return x * x + y * y; }
+  function ordered(ids) {   // from the southernmost, always on to the nearest one left
+    var left = ids.slice().sort(function (a, b) { return P[a][1] - P[b][1]; }), out = left.splice(0, 1);
+    while (left.length) {
+      left.sort(function (a, b) { return far(a, out[out.length - 1]) - far(b, out[out.length - 1]); });
+      out.push(left.shift());
+    }
+    return out;
+  }
+  function shown() {
+    if (view === 'mine') return ordered(mine);
+    if (view === 'shared') return shared;
+    if (view.indexOf('plan:') === 0) return PLANS[view.slice(5)][1];
+    return Object.keys(P).filter(function (k) { return view === 'all' || cards[k].dataset.tags.split(' ').indexOf(view) !== -1; });
+  }
+  function isRoute() { return view === 'mine' || view === 'shared' || view.indexOf('plan:') === 0; }
+  function mapsUrl(ids) {
+    var at = function (k) { return P[k][1] + ',' + P[k][2]; }, u = 'https://www.google.com/maps/dir/?api=1&destination=' + at(ids[ids.length - 1]);
+    if (ids.length > 1) u += '&origin=' + at(ids[0]);
+    if (ids.length > 2) u += '&waypoints=' + ids.slice(1, -1).map(at).join('%7C');
+    return u;
+  }
+  function chip(tag, text, on) {
+    var el = document.createElement(tag); el.className = 'vg-chip'; el.textContent = text;
+    if (tag === 'a') { el.href = on; el.target = '_blank'; el.rel = 'noopener'; } else { el.type = 'button'; el.onclick = on; }
+    return el;
+  }
+  function routeBar(ids) {
+    var bar = $('#vg-route'), acts = $('#vg-route-a');
+    bar.hidden = !isRoute() || !ids.length;
+    if (bar.hidden) return;
+    var plan = view.indexOf('plan:') === 0 && PLANS[view.slice(5)][0];
+    $('#vg-route-t').textContent = (plan || (view === 'shared' ? 'A plan shared with you' : 'My plan')) + ', ' + ids.length + (ids.length === 1 ? ' stop' : ' stops');
+    acts.textContent = '';
+    if (ids.length <= 11) acts.appendChild(chip('a', 'Open in Google Maps', mapsUrl(ids)));   // Google takes nine stops between the ends
+    if (view !== 'mine') acts.appendChild(chip('button', '♥ Save all', function () { mine = known(mine.concat(ids)); write(); set('mine'); }));
+    if (view === 'mine') {
+      acts.appendChild(chip('button', 'Copy link', function () {
+        var b = this, url = location.href.split('#')[0] + '#plan=' + ids.join(',');
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { b.textContent = 'Link copied'; }, function () { prompt('Copy this link', url); });
+      }));
+      acts.appendChild(chip('button', 'Clear', function () { mine = []; write(); draw(); }));
+    } else acts.appendChild(chip('button', 'Close', function () { set('top'); }));
+  }
+  function hearts() {
+    Object.keys(cards).forEach(function (k) {
+      var b = $('.vg-heart', cards[k]), on = mine.indexOf(k) !== -1;
+      b.hidden = false; b.setAttribute('aria-pressed', on); b.textContent = on ? '♥' : '♡';
+    });
+    $('#vg-n').textContent = mine.length;
+  }
+  function draw() {
+    var ids = shown(), box = $('#vg-places'), cut6 = narrow.matches && !long && !isRoute() && ids.length > 7;   // phones: six, then a button
+    all('.vg-bar [data-tag]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.tag === view); });
+    Object.keys(cards).forEach(function (k) { var at = ids.indexOf(k); cards[k].hidden = at === -1 || (cut6 && at > 5); cards[k].classList.remove('on'); });
+    (isRoute() ? ids : Object.keys(P)).forEach(function (k) { box.appendChild(cards[k]); });
+    $('#vg-more').hidden = !cut6; $('#vg-more button').textContent = 'Show all ' + ids.length;
+    $('#vg-empty').hidden = ids.length > 0;
+    hearts(); routeBar(ids); pins(ids, true);
+  }
+  function set(v) { view = v; long = false; draw(); }
+  $('#vg-more button').onclick = function () { long = true; draw(); };
+
+  // Map: Leaflet loads when the section is near (wide screens) or the Map button is pressed
+  var map = null, layer = null, loading = null;
+  function add(tag, props) { return new Promise(function (ok, no) { var el = Object.assign(document.createElement(tag), props); el.onload = ok; el.onerror = no; document.head.appendChild(el); }); }
+  function openMap() {
+    var btn = $('#vg-map-btn');
+    wrap.hidden = false; explore.classList.add('has-map'); btn.setAttribute('aria-pressed', 'true');
+    if (!wide.matches) explore.insertBefore(wrap, $('#vg-places'));
+    if (map) { map.invalidateSize(); pins(shown(), true); return; }
+    if (loading) return;
+    var base = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
+    loading = Promise.all([add('link', { rel: 'stylesheet', href: base + '.css' }), add('script', { src: base + '.js' })]).then(function () {
+      map = L.map('vg-map', { scrollWheelZoom: false }).setView([42.358, -71.07], 13);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
+      layer = L.layerGroup().addTo(map);
+      pins(shown(), true);
+    }).catch(function () { loading = null; closeMap(); });
+  }
+  function closeMap() { wrap.hidden = true; explore.classList.remove('has-map'); $('#vg-map-btn').setAttribute('aria-pressed', 'false'); }
+  function pins(ids, fit) {
+    if (!map || wrap.hidden) return;
+    layer.clearLayers();
+    if (!ids.length) return;
+    var route = isRoute();
+    if (route && ids.length > 1) L.polyline(ids.map(function (k) { return [P[k][1], P[k][2]]; }), { color: '#2563eb', weight: 3, dashArray: '6 7', interactive: false }).addTo(layer);
+    var go = function (k) { if (cards[k].hidden) { long = true; draw(); } cards[k].scrollIntoView({ block: 'center', behavior: 'smooth' }); };
+    ids.forEach(function (k, i) {
+      var m = L.marker([P[k][1], P[k][2]], { title: P[k][0], alt: P[k][0], icon: L.divIcon({ className: 'vg-pin' + (mine.indexOf(k) !== -1 ? ' mine' : ''), html: route ? String(i + 1) : '' }) }).addTo(layer);
+      var a = document.createElement('a'); a.href = '#p-' + k; a.textContent = P[k][0];
+      a.onclick = function (e) { e.preventDefault(); go(k); };
+      m.bindPopup(a).on('click', function () {
+        Object.keys(cards).forEach(function (c) { cards[c].classList.toggle('on', c === k); });
+        if (wide.matches) go(k);
+      });
+    });
+    if (fit) map.fitBounds(ids.map(function (k) { return [P[k][1], P[k][2]]; }), { padding: [36, 36], maxZoom: 15 });
+  }
+  $('#vg-map-btn').onclick = function () { if (wrap.hidden) openMap(); else closeMap(); };
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; }) && wide.matches) { io.disconnect(); openMap(); } }, { rootMargin: '500px' });
+    io.observe($('#sights'));
+  }
+
+  $('#vg-bar').hidden = false;
+  $('#vg-bar').addEventListener('click', function (e) { var b = e.target.closest('[data-tag]'); if (b) set(b.dataset.tag); });
+  $('#vg-places').addEventListener('click', function (e) {
+    var b = e.target.closest('.vg-heart'); if (!b) return;
+    var k = b.closest('.vg-place').dataset.id, at = mine.indexOf(k);
+    if (at === -1) mine.push(k); else mine.splice(at, 1);
+    write();
+    if (view === 'mine') draw(); else { hearts(); pins(shown(), false); }
+  });
+  all('[data-show]').forEach(function (b) {
+    b.hidden = false;
+    b.onclick = function () { set('plan:' + b.dataset.show); openMap(); $('#sights').scrollIntoView({ behavior: 'smooth' }); };
+  });
+  addEventListener('storage', function (e) { if (e.key === KEY) { mine = read(); draw(); } });
+  draw();
+  if (view === 'shared') $('#sights').scrollIntoView();
+})();
+</script>"""

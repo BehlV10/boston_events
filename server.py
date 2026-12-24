@@ -358,13 +358,6 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write policy pages: {e}")
 
-        # "Things to do in Boston" guide and month pages
-        try:
-            from guide_pages import write_guide_pages
-            write_guide_pages(base_dir, site_url)
-        except Exception as e:
-            print(f"Warning: failed to write things-to-do pages: {e}")
-
         # /free-museum-days/ from the hand-kept rules in free_museum_days.json
         try:
             import free_museum_days_page
@@ -387,6 +380,20 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             write_roundup_guides(base_dir, site_url)
         except Exception as e:
             print(f"Warning: failed to write weekend/weekday guide pages: {e}")
+
+        # "Things to do in Boston" guide and month pages, with what's on tonight and in each neighborhood
+        try:
+            from guide_pages import write_guide_pages
+            dated = sorted(_by_day(hub_events).items())
+            hoods = None
+            try:
+                import neighborhood_pages
+                hoods = neighborhood_pages.neighborhood_index(dated)
+            except Exception as e:  # noqa: BLE001 - the guide works without its neighborhood counts
+                print(f"Warning: things-to-do without neighborhoods: {e}")
+            write_guide_pages(base_dir, site_url, dated=dated, hoods=hoods)
+        except Exception as e:
+            print(f"Warning: failed to write things-to-do pages: {e}")
 
         # Small copies of the featured cards' pictures, once every guide is written
         try:
@@ -435,11 +442,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             print(f"Warning: failed to write venue pages: {e}")
         try:
             import neighborhood_pages
-            by_day = {}
-            for ev in hub_events:
-                if ev.get("_time"):
-                    by_day.setdefault(ev["_time"].date(), []).append(ev)
-            hoods = neighborhood_pages.neighborhood_index(sorted(by_day.items()))
+            hoods = neighborhood_pages.neighborhood_index(sorted(_by_day(hub_events).items()))
             _written, hood_rows = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
             place_paths += [row[0] for row in hood_rows]
             print(f"wrote neighborhood pages: {len(hoods)} neighborhoods, {len(hood_rows) - 1} in the sitemap")
@@ -511,6 +514,15 @@ def _api_events(venues, event_index=None):
         import event_pages
         event_pages.tag_pages(events, event_index)
     return events
+
+
+def _by_day(events):
+    """{date: events} for the timed ones."""
+    days = {}
+    for ev in events:
+        if ev.get("_time"):
+            days.setdefault(ev["_time"].date(), []).append(ev)
+    return days
 
 
 def _hub_events(venues):

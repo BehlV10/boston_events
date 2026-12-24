@@ -1,0 +1,355 @@
+{
+ "_note": "Landmark photos for /things-to-do/, all from Wikimedia Commons under free licences that need the credit shown on the page. src is Commons' own 500 px copy (carousel_images.localize makes the site's copy).",
+ "photos": {
+  "common": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Boston_Common_Lake_April_2025.jpg/500px-Boston_Common_Lake_April_2025.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Common_Lake_April_2025.jpg",
+   "by": "Gaby Azeem",
+   "license": "CC0",
+   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "statehouse": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Massachusetts_State_House_Boston_November_2016.jpg/500px-Massachusetts_State_House_Boston_November_2016.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Massachusetts_State_House_Boston_November_2016.jpg",
+   "by": "King of Hearts",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "acorn": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Acorn_Street%2C_Boston%2C_Massachusetts.jpg/500px-Acorn_Street%2C_Boston%2C_Massachusetts.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Acorn_Street,_Boston,_Massachusetts.jpg",
+   "by": "Das Nili",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "oldstate": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Old_State_House%2C_Washington_St%2C_Boston_%28493457%29_%2810773321993%29.jpg/500px-Old_State_House%2C_Washington_St%2C_Boston_%28493457%29_%2810773321993%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_State_House,_Washington_St,_Boston_(493457)_(10773321993).jpg",
+   "by": "Robert Linsdell from St. Andrews, Canada",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "faneuil": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Faneuil_Hall_%285813514354%29.jpg/500px-Faneuil_Hall_%285813514354%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Faneuil_Hall_(5813514354).jpg",
+   "by": "Eric Kilby from Somerville, MA, USA",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "greenway": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Greenway_Aerial_Shot.jpg/500px-Greenway_Aerial_Shot.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Greenway_Aerial_Shot.jpg",
+   "by": "Greenway Conservancy",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "aquarium": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/New_England_Aquarium_%2854960820818%29.jpg/500px-New_England_Aquarium_%2854960820818%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:New_England_Aquarium_(54960820818).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "revere": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/2017_Paul_Revere_House_from_east.jpg/500px-2017_Paul_Revere_House_from_east.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:2017_Paul_Revere_House_from_east.jpg",
+   "by": "Beyond My Ken",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "oldnorth": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Old_North_Church_exterior_street.jpg/500px-Old_North_Church_exterior_street.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_North_Church_exterior_street.jpg",
+   "by": "LEvalyn",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "constitution": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/USS_Constitution_fires_a_17-gun_salute.jpg/500px-USS_Constitution_fires_a_17-gun_salute.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:USS_Constitution_fires_a_17-gun_salute.jpg",
+   "by": "(U.S. Navy photo by Seaman Matthew R. Fairchild/Released) 140704-N-OG138-866",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "bunker": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Bunker_Hill_Monument_20201128_01.jpg/500px-Bunker_Hill_Monument_20201128_01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bunker_Hill_Monument_20201128_01.jpg",
+   "by": "Peacearth",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "bpl": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Bates_Hall_-_Boston_Public_Library_-_edit1.jpg/500px-Bates_Hall_-_Boston_Public_Library_-_edit1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bates_Hall_-_Boston_Public_Library_-_edit1.jpg",
+   "by": "Hari Krishnan",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "trinity": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Boston_Trinity_Church_Copley_Square_06.jpg/500px-Boston_Trinity_Church_Copley_Square_06.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Trinity_Church_Copley_Square_06.jpg",
+   "by": "Miguel Hermoso Cuesta",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "newbury": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Newbury_Street_Boston_May_2018.jpg/500px-Newbury_Street_Boston_May_2018.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Newbury_Street_Boston_May_2018.jpg",
+   "by": "King of Hearts",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "prudential": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/2017_Prudential_Skyline_-_Charles_River_Basin_%28NNE%29.jpg/500px-2017_Prudential_Skyline_-_Charles_River_Basin_%28NNE%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:2017_Prudential_Skyline_-_Charles_River_Basin_(NNE).jpg",
+   "by": "Beyond My Ken",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "symphony": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Boston_Symphony_Hall_from_the_south.jpg/500px-Boston_Symphony_Hall_from_the_south.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Symphony_Hall_from_the_south.jpg",
+   "by": "Digfarenough",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "fenway": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/131023-F-PR861-033_Hanscom_participates_in_World_Series_pregame_events.jpg/500px-131023-F-PR861-033_Hanscom_participates_in_World_Series_pregame_events.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:131023-F-PR861-033_Hanscom_participates_in_World_Series_pregame_events.jpg",
+   "by": "Rick Berry",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "mfa": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Museum_of_Fine_Arts%2C_Boston_%2854954248311%29.jpg/500px-Museum_of_Fine_Arts%2C_Boston_%2854954248311%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Museum_of_Fine_Arts,_Boston_(54954248311).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "gardner": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Isabella-Stewart-Gardner-Museum-Courtyard-08.jpg/500px-Isabella-Stewart-Gardner-Museum-Courtyard-08.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Isabella-Stewart-Gardner-Museum-Courtyard-08.jpg",
+   "by": "Sintakso",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "chinatown": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Boston_Chinatown_Paifang.jpg/500px-Boston_Chinatown_Paifang.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Chinatown_Paifang.jpg",
+   "by": "Ingfbruno",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "ica": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Institute_of_Contemporary_Art%2C_Boston.jpg/500px-Institute_of_Contemporary_Art%2C_Boston.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Institute_of_Contemporary_Art,_Boston.jpg",
+   "by": "Smart Destinations from Boston, USA",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "castle": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Fort_Independence_on_Castle_Island.JPG/500px-Fort_Independence_on_Castle_Island.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Fort_Independence_on_Castle_Island.JPG",
+   "by": "Chris Wood (User:chris_j_wood).",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "mos": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Museum_of_Science%2C_Boston_-_IMG_3975.jpg/500px-Museum_of_Science%2C_Boston_-_IMG_3975.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Museum_of_Science,_Boston_-_IMG_3975.jpg",
+   "by": "Daderot",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "esplanade": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Bostonstraight.jpg/500px-Bostonstraight.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Bostonstraight.jpg",
+   "by": "Riptor3000 at English Wikipedia",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "jfk": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/JFK_library_Stitch_Crop.jpg/500px-JFK_library_Stitch_Crop.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:JFK_library_Stitch_Crop.jpg",
+   "by": "Fcb981, this edit (cropped to pano, corrected distortion) by mixpix 18:33, 28 De",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "harvardyard": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Harvard_Yard_im_Sommer.jpg/500px-Harvard_Yard_im_Sommer.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Harvard_Yard_im_Sommer.jpg",
+   "by": "Marco Almbauer",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "harvardart": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Fogg_Art_Museum_-_Harvard_Art_Museums_%2854941056523%29.jpg/500px-Fogg_Art_Museum_-_Harvard_Art_Museums_%2854941056523%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Fogg_Art_Museum_-_Harvard_Art_Museums_(54941056523).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "natural": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Harvard_Museum_of_Natural_History_%2854940853196%29.jpg/500px-Harvard_Museum_of_Natural_History_%2854940853196%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Harvard_Museum_of_Natural_History_(54940853196).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "mit": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/%28USA-Massachusetts%29_MIT_Museum_Entrance_2024-06-11.jpg/500px-%28USA-Massachusetts%29_MIT_Museum_Entrance_2024-06-11.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:(USA-Massachusetts)_MIT_Museum_Entrance_2024-06-11.jpg",
+   "by": "S5A-0043",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "greatdome": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/MIT_Main_Campus_aerial.jpg/500px-MIT_Main_Campus_aerial.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:MIT_Main_Campus_aerial.jpg",
+   "by": "Nick Allen",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "mountauburn": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Boston_skyline_from_Mount_Auburn_October_2014_panorama.jpg/500px-Boston_skyline_from_Mount_Auburn_October_2014_panorama.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_skyline_from_Mount_Auburn_October_2014_panorama.jpg",
+   "by": "King of Hearts",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "davis": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Davis_Square_looking_south_down_Holland_St.jpg/500px-Davis_Square_looking_south_down_Holland_St.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Davis_Square_looking_south_down_Holland_St.jpg",
+   "by": "4300streetcar",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "arboretum": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Arnold_Arboretum_in_Autumn.jpg/500px-Arnold_Arboretum_in_Autumn.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Arnold_Arboretum_in_Autumn.jpg",
+   "by": "TanRo",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "zoo": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Giraffe_Cleaning_Himself_%2818144405505%29.jpg/500px-Giraffe_Cleaning_Himself_%2818144405505%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Giraffe_Cleaning_Himself_(18144405505).jpg",
+   "by": "Eric Kilby from Somerville, MA, USA",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "hero": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Charles_River_Esplanade_Boston_May_2018_panorama.jpg/500px-Charles_River_Esplanade_Boston_May_2018_panorama.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Charles_River_Esplanade_Boston_May_2018_panorama.jpg",
+   "by": "King of Hearts",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "northend": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Boston_-_North_End_%2848718567143%29.jpg/500px-Boston_-_North_End_%2848718567143%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_-_North_End_(48718567143).jpg",
+   "by": "Ajay Suresh from New York, NY, USA",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "southend": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Union_Park4.jpg/500px-Union_Park4.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Union_Park4.jpg",
+   "by": "Boston Starbucks Rebel at English Wikipedia",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "garden": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/TD_Garden_%2854960947755%29.jpg/500px-TD_Garden_%2854960947755%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:TD_Garden_(54960947755).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "wallys": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Wallys_Cafe%2C_Boston_MA.jpg/500px-Wallys_Cafe%2C_Boston_MA.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Wallys_Cafe,_Boston_MA.jpg",
+   "by": "John Phelan",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "wilbur": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Wilbur_Theatre_%2854954487524%29.jpg/500px-Wilbur_Theatre_%2854954487524%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Wilbur_Theatre_(54954487524).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "pem": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/The_Peabody_Essex_Museum_in_Salem%2C_MA.jpg/500px-The_Peabody_Essex_Museum_in_Salem%2C_MA.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Peabody_Essex_Museum_in_Salem,_MA.jpg",
+   "by": "Cathypem",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "frogpond": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Autumnrink.jpg/500px-Autumnrink.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Autumnrink.jpg",
+   "by": "Tkperlman",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "marathon": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Governor-healey-celebrates-129th-boston-marathon_54475694081_o.jpg/500px-Governor-healey-celebrates-129th-boston-marathon_54475694081_o.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Governor-healey-celebrates-129th-boston-marathon_54475694081_o.jpg",
+   "by": "Margot Murphy (Massachusetts Governor’s Press Office)",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "salem": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Federal_Street_District.jpg/500px-Federal_Street_District.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Federal_Street_District.jpg",
+   "by": "Fletcher6",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "concord": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Old_North_Bridge%2C_Concord_Massachusetts.jpg/500px-Old_North_Bridge%2C_Concord_Massachusetts.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_North_Bridge,_Concord_Massachusetts.jpg",
+   "by": "Phillip Capper from Wellington, New Zealand",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "islands": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/SpectacleIsland_9.8.24.jpg/500px-SpectacleIsland_9.8.24.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:SpectacleIsland_9.8.24.jpg",
+   "by": "Qworkqwork",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "rockport": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Rockport_Mass_harbour_and_Motif_1.JPG/500px-Rockport_Mass_harbour_and_Motif_1.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Rockport_Mass_harbour_and_Motif_1.JPG",
+   "by": "Unknown",
+   "license": "CC BY-SA 3.0",
+   "license_url": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "ptown": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/View_of_Provincetown_from_Pilgrim_Monument_looking_east%2C_MA%2C_USA_-_Sept%2C_2013.jpg/500px-View_of_Provincetown_from_Pilgrim_Monument_looking_east%2C_MA%2C_USA_-_Sept%2C_2013.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:View_of_Provincetown_from_Pilgrim_Monument_looking_east,_MA,_USA_-_Sept,_2013.jpg",
+   "by": "WestportWiki",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "portland": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Portland_Head_Light_October_2021.jpg/500px-Portland_Head_Light_October_2021.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Portland_Head_Light_October_2021.jpg",
+   "by": "King of Hearts",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "childrens": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Boston_Hood_Milk_Bottle_June_2026.jpg/500px-Boston_Hood_Milk_Bottle_June_2026.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Hood_Milk_Bottle_June_2026.jpg",
+   "by": "4300streetcar",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  }
+ }
+}
