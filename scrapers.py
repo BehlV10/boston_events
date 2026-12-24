@@ -4261,7 +4261,7 @@ def scrape_roxys_arcade(url, ua):
     # Recurring schedule verified from https://www.roxysarcade.com/event-schedule,
     # which gives no price or cover for any of them.
     # The games left in October 2026. While the page's notice says "before we reopen", only the Friday and
-    # Saturday nights are on, though the old weekly list is still printed below it. An unread page counts as closed.
+    # Saturday DJ nights are on, though the old weekly list is still printed below it. An unread page counts as closed.
     try:
         notice = " ".join(fetch_soup(url, ua).get_text(" ").split()).lower()
     except Exception:
@@ -4304,7 +4304,7 @@ def scrape_roxys_arcade(url, ua):
             })
         elif weekday == 5:
             is_last_sat = (cur + timedelta(days=7)).month != cur.month
-            if is_last_sat:
+            if is_last_sat and reopened:
                 events.append({
                     "name": "Super Smash Bros. Tournament with The Boston Gaymers",
                     "date": datetime(cur.year, cur.month, cur.day, 13, 0, tzinfo=EASTERN).isoformat(),
