@@ -1,17 +1,17 @@
 [
   {
-    "name": "Blue Man Group \u2013 A New Holiday Surprise",
-    "venue": "Boch Center - Wang Theatre",
-    "price": 49.0,
-    "url": "https://www.luckyseat.com/shows/bluemangroup-boston-2026Dec",
-    "closes": "2027-05-30T17:49:38.056777Z"
-  },
-  {
     "name": "Disney On Ice presents Find Your Hero",
     "venue": "Agganis Arena",
     "price": 29.0,
     "url": "https://www.luckyseat.com/shows/disneyonicepresentsfindyourhero-boston-2026Nov",
     "closes": "2027-05-29T17:25:33.409638Z"
+  },
+  {
+    "name": "PBR: Unleash the Beast",
+    "venue": "TD Garden",
+    "price": 49.0,
+    "url": "https://www.luckyseat.com/shows/pbrunleashthebeast-boston-2026Dec",
+    "closes": "2026-12-31T00:00:00Z"
   },
   {
     "name": "Sister's Christmas Catechism",
