@@ -31,6 +31,10 @@
     "checked": "2026-12-04",
     "image": "https://artsatthearmory.org/wp-content/uploads/2023/10/somerville-winter-farmers-market.webp"
   },
+  "https://artsemerson.org/events/wake/": {
+    "checked": "2026-12-24",
+    "image": "https://artsemerson.org/wp-content/uploads/2026/05/WAKE22-RuthMedjber-TIPB-Hero-5407-scaled.jpg"
+  },
   "https://bceagles.com/calendar.aspx?game_id=26934&sport_id=24": {
     "checked": "2026-12-22",
     "image": "https://bceagles.com/images/logos/site/site.png"
@@ -283,6 +287,10 @@
     "checked": "2026-12-22",
     "image": "https://lcimages.s3.amazonaws.com/data/feat_img/3963/7052/1611778564.jpg"
   },
+  "https://cambridgepl.libcal.com/event/17952985": {
+    "checked": "2026-12-24",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_07_07_14_19_30.png"
+  },
   "https://cambridgepl.libcal.com/event/18011400": {
     "checked": "2026-12-22",
     "image": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJ6s-dJjttFQhDH3yyQQEj4pDmtNVwq3Veey3IuPrzBg&s=10"
@@ -290,6 +298,10 @@
   "https://cambridgepl.libcal.com/event/18028530": {
     "checked": "2026-12-23",
     "image": "https://libapps.s3.amazonaws.com/accounts/191445/images/vr_headset.jpg"
+  },
+  "https://cambridgepl.libcal.com/event/18028640": {
+    "checked": "2026-12-24",
+    "image": "https://d68g328n4ug0e.cloudfront.net/gallery/3963/wool-637104_150.jpg"
   },
   "https://cambridgepl.libcal.com/event/18031321": {
     "checked": "2026-12-22",
@@ -301,6 +313,10 @@
   },
   "https://cambridgepl.libcal.com/event/18031494": {
     "checked": "2026-12-23",
+    "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/sCambridge_Public_Library_20200304@Keitaro_Yoshioka__004__1_.jpg"
+  },
+  "https://cambridgepl.libcal.com/event/18031500": {
+    "checked": "2026-12-24",
     "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/sCambridge_Public_Library_20200304@Keitaro_Yoshioka__004__1_.jpg"
   },
   "https://cambridgepl.libcal.com/event/18218602": {
@@ -915,6 +931,10 @@
     "checked": "2026-12-23",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
+  "https://ticket.americanrepertorytheater.org/7703/7812": {
+    "checked": "2026-12-24",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
   "https://ticket.americanrepertorytheater.org/7703/7877": {
     "checked": "2026-12-13",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
@@ -1267,6 +1287,10 @@
     "checked": "2026-12-22",
     "image": "https://secure.meetupstatic.com/photos/event/3/5/9/6/600_533113718.jpeg"
   },
+  "https://www.meetup.com/boston-web-dev-class/events/317671127/": {
+    "checked": "2026-12-24",
+    "image": "https://secure.meetupstatic.com/photos/event/d/3/3/0/600_536094064.jpeg"
+  },
   "https://www.meetup.com/bostongaymers/events/317708039/": {
     "checked": "2026-12-20",
     "image": "https://secure.meetupstatic.com/photos/event/b/3/2/3/600_523185859.jpeg"
@@ -1329,6 +1353,10 @@
   },
   "https://www.puppetshowplace.org/calendar/2026/12/23/the-holiday-sing-along-by-sarah-nolen-and-phil-berman": {
     "checked": "2026-12-22",
+    "image": "http://static1.squarespace.com/static/5321daaae4b0740a41873481/t/66213594c7c1f842293ac03d/1713452436565/spring+2024+Season+Social+Sharing+General.png?format=1500w"
+  },
+  "https://www.puppetshowplace.org/calendar/2026/12/24/the-holiday-sing-along-by-sarah-nolen-and-phil-berman": {
+    "checked": "2026-12-24",
     "image": "http://static1.squarespace.com/static/5321daaae4b0740a41873481/t/66213594c7c1f842293ac03d/1713452436565/spring+2024+Season+Social+Sharing+General.png?format=1500w"
   },
   "https://www.puppetshowplace.org/calendar/2026/12/31/puppet-showplace-at-first-night-boston-on-new-years-eve": {
