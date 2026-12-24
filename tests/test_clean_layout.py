@@ -86,6 +86,8 @@ class CleanLayout(unittest.TestCase):
         self.assertEqual(list(first), ["Bravo Picked", "Alpha Play", "Charlie Play", "Delta Picked Musical", "Echo Kept Musical", "Foxtrot Play"])
         self.assertEqual([n for n, r in first.items() if 'data-feature="1"' in r], ["Bravo Picked", "Echo Kept Musical"])
         self.assertIn("Our pick</span>", first["Delta Picked Musical"])
+        self.assertIn('data-highlight="true"', first["Delta Picked Musical"])   # gold, like every pick
+        self.assertIn(".event[data-highlight] { background", clean_layout.CSS.replace(".event[data-highlight], .event[data-highlight]:hover {", ".event[data-highlight] {"))
         self.assertLess(first["Bravo Picked"].index("Worth a trip."), first["Bravo Picked"].index('class="row-more"'))   # in the row, not only the panel
 
     def test_italics_in_a_note(self):
