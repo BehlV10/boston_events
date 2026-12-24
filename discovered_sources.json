@@ -241,6 +241,18 @@
       "found_via": "the r/BostonDancefloors weekend list",
       "check": "1 upcoming",
       "drop_re": "(?i)^(?:closed|private (?:party|event)|sunday prime event)$"
+    },
+    {
+      "name": "Niantic Campfire (Pokémon GO Greater Boston)",
+      "venue": "Niantic Campfire",
+      "url": "https://campfire.scopely.com/discover",
+      "scraper": "campfire",
+      "kwargs": {},
+      "default_category": "gaming",
+      "from_website": "https://campfire.scopely.com/discover",
+      "added": "2026-12-23",
+      "found_via": "Niantic Campfire public Discover GraphQL (Greater Boston & Cambridge/Harvard grid)",
+      "check": "14 upcoming (BOSTON Pokemon GO at Moakley Park, Revere/Chelsea PoGO, Salem Pokémon Go; auto-captures Harvard/Central PoGO, Allston/Brighton PoGO & Malden Pokémon Go when posted)"
     }
   ],
   "pending": [
