@@ -18,6 +18,9 @@ FILL_MIN_WORDS = 8      # a card has to say why
 _BIG_RE = re.compile(r"(?i)\b(?:wwe|aew|ufc)\b")
 _MATCH_RE = re.compile(r"(?i)\bvs?\.? |\bbowl:|\bwrestling\b|\bboxing\b")
 
+# A standing weekly night: some are listed every week without a check, so a holiday may find the place closed
+_WEEKLY_RE = re.compile(r"(?i)\b(?:weekly|every (?:week|(?:mon|tues|wednes|thurs|fri|satur|sun)day)|(?:mon|tues|wednes|thurs|fri|satur|sun)day nights?)\b")
+
 
 def is_game(e):
     """Something to watch two sides play: a pro or college game, wrestling, a fight."""
@@ -34,7 +37,8 @@ def mark(dated, is_pick, is_run):
         for e in sorted(events, key=lambda e: -e.get("_rank", 0)):
             if not left or e.get("_rank", 0) < FILL_MIN_RANK:
                 break
-            if len((e.get("description") or "").split()) >= FILL_MIN_WORDS and not (is_pick(e) or is_run(e) or is_game(e)) \
+            about = e.get("description") or ""
+            if len(about.split()) >= FILL_MIN_WORDS and not _WEEKLY_RE.search(f'{e.get("name")} {about}') and not (is_pick(e) or is_run(e) or is_game(e)) \
                     and picks._eligible(e):
                 e["_fill"] = True
                 left -= 1

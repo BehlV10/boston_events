@@ -32,7 +32,8 @@ class PicksStrip(unittest.TestCase):
     def test_spare_events_say_what_they_are(self):
         long = "A real sentence that says what this night is about."
         day = [{"name": n, "category": "music", "_rank": rank, "description": d} for n, rank, d in
-               (("Good", 70, long), ("Mute", 80, ""), ("Weak", 40, long), ("Ours", 90, long), ("Musical", 75, long))]
+               (("Good", 70, long), ("Mute", 80, ""), ("Weak", 40, long), ("Ours", 90, long), ("Musical", 75, long),
+                ("Live DJs", 85, "Friday night live DJ sets and arcade games in the back room."))]
         with mock.patch("picks._eligible", return_value=True):
             picks_strip.mark([(None, day)], lambda e: e["name"] == "Ours", lambda e: e["name"] == "Musical")
         self.assertEqual([e["name"] for e in day if e.get("_fill")], ["Good"])
