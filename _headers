@@ -6,6 +6,11 @@
 # Trial layouts and their day files (redesign.py)
 /redesign/*
   X-Robots-Tag: noindex
+# Staging preview of upcoming UI changes (staging.py)
+/staging
+  X-Robots-Tag: noindex
+/staging/*
+  X-Robots-Tag: noindex
 # Banner art: the pages' addresses carry ?v=<hash of the picture> (static_art.py), so a changed picture is a new address.
 /banner.webp
   Cache-Control: public, max-age=31536000, immutable

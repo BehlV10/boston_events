@@ -120,6 +120,12 @@ def shared_schedule():
     return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), "schedule"), "index.html")
 
 
+@app.get("/staging")
+@app.get("/staging/")
+def staging_preview():
+    return send_from_directory(os.path.join(os.path.dirname(os.path.abspath(__file__)), "staging"), "index.html")
+
+
 @app.get("/sitemap.xml")
 def sitemap_xml():
     return send_from_directory(os.path.dirname(os.path.abspath(__file__)), "sitemap.xml")
@@ -430,6 +436,19 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             picks_paths = [f"{picks.SLUG}/"]
         except Exception as e:  # noqa: BLE001 - the picks page is extra; never block the rest
             print(f"Warning: failed to write the picks page: {e}")
+
+        # /staging/: preview of upcoming/controversial UI changes before going live (staging.py)
+        if os.path.basename(path) == "index.html":
+            try:
+                import staging
+                slug_of = None
+                if event_index:
+                    import event_pages
+                    _slugs = {event_pages.series_key(pg["events"][0]): slug for slug, pg in event_index.items()}
+                    slug_of = lambda e: _slugs.get(event_pages.series_key(e))
+                staging.write(base_dir, html, dated=hub_events, slug_of=slug_of)
+            except Exception as e:  # noqa: BLE001 - staging is extra; never block the live site
+                print(f"Warning: /staging/ was not built: {e}")
 
         # A page per venue (/venues/) and per neighborhood (/neighborhoods/), as on the NYC site
         place_paths = []

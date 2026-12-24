@@ -216,10 +216,10 @@ def section_html(title, events, prefix="", more_href=None, more_label="See all",
             f'{cards_html(events, prefix, with_day, slug_of)}</section>')
 
 
-def home_html(dated, now=None, prefix="", slug_of=None):
+def home_html(dated, now=None, prefix="", slug_of=None, enabled=None):
     """The homepage block: tonight's picks, the weekend's (from Thursday on, or when tonight has none),
-    and the email strip. Empty unless HOME_PICKS."""
-    if not HOME_PICKS:
+    and the email strip. Empty unless HOME_PICKS (or enabled=True, as on /staging/)."""
+    if not (HOME_PICKS if enabled is None else enabled):
         return ""
     now = now or datetime.now(EASTERN)
     t = tonight(dated, now, limit=6)
