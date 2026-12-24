@@ -1599,7 +1599,7 @@ class TestBostonEvents(unittest.TestCase):
         closed = listed("EVENT SCHEDULE Come hang with us before we reopen in January with new games!")
         self.assertGreaterEqual(len(closed), 10)
         self.assertLessEqual({datetime.fromisoformat(e["date"]).weekday() for e in closed}, {4, 5})
-        self.assertFalse([e for e in closed if "arcade games" in e["description"]])
+        self.assertFalse([e for e in closed if "arcade games" in e["description"] or "Smash" in e["name"]])
 
         events = listed("EVENT SCHEDULE Mondays: Drag Trivia")
         self.assertIn("Karaoke Night at Roxy's Arcade", {e["name"] for e in events})
