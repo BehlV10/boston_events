@@ -12467,6 +12467,44 @@ def scrape_remnant(url, ua):
     return events
 
 
+# The feed names only a neighborhood. Rooms the organizer has named elsewhere (the Add Event form), by session.
+_TASTING_NOTES_ROOMS = {
+    "2027-01-25-union-square-somerville": ("Remnant Brewing", "2 Bow Market Way, Somerville, MA 02143"),
+}
+
+
+def scrape_tasting_notes(url, ua):
+    """Tasting Notes: a short philosophy talk and discussion over drinks, about twice a month, each time
+    in a different neighborhood. `url` is the JSON feed the site draws its own session list from."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua, "Accept": "application/json"}, timeout=20)
+    resp.raise_for_status()
+    events = []
+    for ev in resp.json().get("events") or []:
+        hood = (ev.get("neighborhood") or "").strip()
+        if not ev.get("starts_at") or not hood or ev.get("status") == "cancelled":
+            continue
+        start = datetime.fromisoformat(ev["starts_at"].replace("Z", "+00:00")).astimezone(EASTERN)
+        title = (ev.get("title") or "").strip()
+        if not title or title.lower() == "topic to be announced":
+            title = "A talk and conversation over drinks"
+        low = hood.lower()
+        city = next((c for c in ("cambridge", "somerville") if c in low), "boston")
+        venue, address = _TASTING_NOTES_ROOMS.get(ev.get("slug"), (f"Tasting Notes ({hood.split(',')[0]})", ""))
+        events.append({
+            "name": f"Tasting Notes: {title}",
+            "date": start.isoformat(),
+            "url": "https://tastingnotes.events/#sessions",
+            "venue": venue,
+            "address": address,
+            "neighborhood": hood.split(",")[0],
+            "city": city,
+            "price": "Sold out" if ev.get("sold_out") else ev.get("price_text") or None,
+            "category": "books",
+            "description": "A short talk on a philosophical question, then small-group discussion over drinks.",
+        })
+    return events
+
+
 def scrape_duck_duck_goofs(url, ua):
     """Duck Duck Goofs / Goofs Comedy Club in Union Square, Somerville."""
     evs = []
@@ -17578,6 +17616,7 @@ _ALL_VENUES = [
     {"name": "UnCommon Corner", "url": "https://uncommoncorner.org/events/list/?ical=1", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music"},
     {"name": "Roundhead Brewing", "url": "https://roundheadbrewing.com/events/list/?ical=1", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music"},
     {"name": "Tufts Music (Granoff Music Center)", "url": "https://www.trumba.com/calendars/tts-wms-managed-music.json", "ua": UA_CHROME, "scraper": scrape_trumba, "default_category": "classical"},
+    {"name": "Tasting Notes", "url": "https://tastingnotes.events/api/events", "ua": UA_CHROME, "scraper": scrape_tasting_notes, "default_category": "books"},
     {"name": "Remnant Satellite", "url": "https://www.remnantsomerville.com/live", "ua": UA_CHROME, "scraper": scrape_squarespace, "default_category": "music"},
     {"name": "Portico Brewing", "url": "https://porticobrewing.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace, "default_category": "music"},
     {"name": "Symphony Hall", "url": "https://www.bso.org/events", "ua": UA_CHROME, "scraper": scrape_symphony_hall, "default_category": "classical"},
