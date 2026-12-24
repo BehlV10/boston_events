@@ -12344,7 +12344,8 @@
     "note": "Somerville's long-running 18+ burlesque parody of *The Nutcracker* blends ballet, drag, pole dancing, and holiday subversion to Tchaikovsky's score.",
     "start_date": "2026-12-26",
     "expires": "2026-12-27",
-    "from_post": true
+    "from_post": true,
+    "feature_run": true
   },
   {
     "id": "2026-12-26-peter-pan-goes-wrong",
@@ -13000,7 +13001,8 @@
     "note": "Somerville's beloved, adults-only burlesque parody of *The Nutcracker* plays its final holiday weekend in Davis Square.",
     "start_date": "2027-01-01",
     "expires": "2027-01-01",
-    "from_post": true
+    "from_post": true,
+    "feature_run": true
   },
   {
     "id": "2027-01-02-relaxed-screenings-pee-wee-s-big-adventu",

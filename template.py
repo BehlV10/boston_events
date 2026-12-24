@@ -10017,6 +10017,13 @@ def is_dropped_run_pick(e, hl, runs):
             and (e.get("category") or "").lower() in SHOW_RUN_CATEGORIES)
 
 
+def is_featured_pick(e, hl, runs):
+    """True for a pick the home page brings forward (gold row, first in its hour). A show that plays night after
+    night keeps its "Our pick" label but stays put, unless its highlights.json entry says "feature_run": true."""
+    return bool(hl) and (bool(hl.get("feature_run")) or run_key(e) not in runs
+                         or (e.get("category") or "").lower() not in SHOW_RUN_CATEGORIES)
+
+
 def _load_highlights():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "highlights.json")
     if os.path.exists(path):
@@ -10396,11 +10403,13 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         tooltip = f"{b_text} — {note}" if (note and b_text) else (note or b_text or "Curated recommendation")
         hl_badge = f' <span class="badge-highlight" title="{escape(tooltip)}"><span class="chip-icon">✨ </span>{escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
         meetup_badge = ' <span class="badge-meetup" title="Meetup group event">Meetup</span>' if "meetup.com" in (ev_url or "").lower() else ""
-        note_html = f'<div class="curator-note"><span class="note-label">Why we recommend:</span> {escape(note)}</div>' if note else ""
+        note_html = f'<div class="curator-note"><span class="note-label">Why we recommend:</span> {clean_layout.note_text(note)}</div>' if note else ""
 
         extra_attrs = ux_home.price_attr(e.get("price"), is_free)
         if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
             extra_attrs += ' data-run="1"'
+        if clean and is_featured_pick(e, hl, show_runs):
+            extra_attrs += ' data-feature="1"'
         if e.get("_show_id"):
             extra_attrs += f' data-show="{e["_show_id"]}"'
         slug, has_pic = page_slugs.get(event_pages.series_key(e), ("", False))
@@ -10410,7 +10419,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         low = ux_home.lowest_price(e.get("price"), is_free)
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if via_html else from_calendar} {sub_name or ""} {CITY_LABELS.get(city, "") if city != "other" else ""} '
-                    f'{cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre in MUSIC_GENRES else ""} {school_label(school) if college_tag else ""}',
+                    f'{cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre in MUSIC_GENRES else ""} {school_label(school) if college_tag else ""} {ux_home.meetup_group_name(e)}',
             "more": desc,
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", lgbtq_attr), ("under20", low is not None and low < 20),
                                       # what the area, T line and category filters look for (HOME_JS uxNarrow)
@@ -10452,6 +10461,10 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
                 continue
             # Under Stage, shows with the same start time go one-off, weekly, then long run (4+ dates in two weeks)
             bucket_events.sort(key=lambda e: (*event_sort_key(e), (2 if run_key(e) in show_runs else int(is_recurring(e))) if bname == "Stage" else 0))
+            if clean:
+                bucket_events = clean_layout.picks_first(
+                    bucket_events, lambda e: is_featured_pick(e, _get_event_highlight(e, highlights), show_runs),
+                    lambda e: (*event_sort_key(e)[:2], e["_time"].replace(minute=0, second=0, microsecond=0) if e.get("_time") else None))
             ux_home.mark_repeat_shows(bucket_events, "s")
             cats = dict(CATEGORY_BUCKETS).get(bname, [])
             accent = CATEGORY_STYLES.get(cats[0], CATEGORY_STYLES["other"])[0] if cats else CATEGORY_STYLES["other"][0]
