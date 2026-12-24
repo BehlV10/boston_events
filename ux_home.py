@@ -25,7 +25,19 @@ def words(text):
     t = unicodedata.normalize("NFKD", str(text or "")).lower()
     t = "".join(c for c in t if not unicodedata.combining(c))
     t = re.sub(r"['’‘`]", "", t)
+    t = re.sub(r"\bboardgam", "board gam", t)  # "Boardgames" and "board games" find each other
     return re.findall(r"[a-z0-9]+", t)
+
+
+_MEETUP_GROUP_RE = re.compile(r"(?i)//(?:www\.)?meetup\.com/([\w-]+)/events/")
+
+
+def meetup_group_name(e):
+    """The Meetup group in an event's links, as words ("meetup.com/boardgames-boston/..." -> "boardgames boston"), so
+    a search finds "Light Game Night" by its group when the title and source don't say what it is."""
+    urls = [e.get("url")] + [a.get("url") for a in e.get("_alt_sources") or []]
+    slugs = dict.fromkeys(m.group(1).lower() for m in (_MEETUP_GROUP_RE.search(u or "") for u in urls) if m)
+    return " ".join(s.replace("-", " ") for s in slugs)
 
 
 def _b36(n):
@@ -424,7 +436,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
 
     function uxWords(text) {
       return (String(text || '').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '')
-        .replace(/['\u2019\u2018`]/g, '').match(/[a-z0-9]+/g)) || [];
+        .replace(/['\u2019\u2018`]/g, '').replace(/\bboardgam/g, 'board gam').match(/[a-z0-9]+/g)) || [];
     }
     function uxQueryWords(text) {
       const all = uxWords(text);
