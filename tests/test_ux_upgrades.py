@@ -3,6 +3,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -152,6 +154,34 @@ showPastToday = true; out.push(pick([-100, -60, ...soon])); console.log(JSON.str
 
 
 class ReviewFixesTest(unittest.TestCase):
+    def test_boardgames_is_found_as_board_games(self):
+        """"Boardgames at The Hugh" came up for "boardgame" but not for "board game"."""
+        import ux_home
+        for text in ("Boardgames", "board games", "Board-Games"):
+            self.assertEqual(ux_home.words(text), ["board", "games"])
+        self.assertEqual(ux_home.words("Skateboard games"), ["skateboard", "games"])
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node not installed")
+        js = re.search(r"function uxWords\(text\) \{.*?\n    \}", ux_home.HOME_JS, re.S).group(0)
+        out = subprocess.run([node, "-e", js + "console.log(JSON.stringify(['Boardgames at The Hugh', 'boardgame'].map(uxWords)))"],
+                             capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [ux_home.words("Boardgames at The Hugh"), ["board", "game"]])
+
+    def test_a_meetup_is_found_by_its_group(self):
+        """Light Game Night never says "board game"; its group, meetup.com/boardgames-boston, does."""
+        import ux_home
+        url = "https://www.meetup.com/boardgames-boston/events/315167947/"
+        self.assertEqual(ux_home.meetup_group_name({"url": url}), "boardgames boston")
+        self.assertEqual(ux_home.meetup_group_name({"url": "https://x.com/1", "_alt_sources": [{"url": url}]}), "boardgames boston")
+        self.assertEqual(ux_home.meetup_group_name({"url": "https://www.meetup.com/find/?keywords=games"}), "")
+        self.assertEqual(ux_home.meetup_group_name({}), "")
+        rows = [("Light Night", "Main Lobby", "music", 2, 19, {"url": url, "address": "325 Main St, Cambridge, MA 02142"})]
+        render_page(_payload(rows)["venues"])
+        with open(os.path.join(ROOT, "search_index.txt"), encoding="utf-8") as f:
+            words = {line.split("\t")[0] for line in f.read().split("\n")[1:]}
+        self.assertIn("board", words)
+
     def test_search_index_carries_area_and_category(self):
         cwd = os.getcwd()
         render_page(_payload([("Blue Note Trio", "The Sinclair", "music", 5, 20, {"address": "52 Church St, Cambridge, MA 02138"})])["venues"])
