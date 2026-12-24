@@ -10018,8 +10018,8 @@ def is_dropped_run_pick(e, hl, runs):
 
 
 def is_featured_pick(e, hl, runs):
-    """True for a pick the home page brings forward (gold row, first in its hour). A show that plays night after
-    night keeps its "Our pick" label but stays put, unless its highlights.json entry says "feature_run": true."""
+    """True for a pick that opens its hour on the home page. A show that plays night after night gets the gold row
+    like any pick but stays at its own time, unless its highlights.json entry says "feature_run": true."""
     return bool(hl) and (bool(hl.get("feature_run")) or run_key(e) not in runs
                          or (e.get("category") or "").lower() not in SHOW_RUN_CATEGORIES)
 
