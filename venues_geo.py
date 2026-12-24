@@ -182,6 +182,12 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "lizard lounge": (42.38209, -71.11937, "North Cambridge", "1667 Massachusetts Ave, Cambridge", "Lizard Lounge"),
     "central rock gym": (42.3940, -71.1516, "North Cambridge", "127 Smith Pl, Cambridge", "Central Rock Gym"),
 
+    # Contra, English country and swing dance halls, placed at their address (US Census geocoder, 2026-12-24)
+    "epic ballroom": (42.38752, -71.14085, "West Cambridge", "26 New St, Cambridge", "Epic Ballroom"),
+    "harvard-epworth united methodist church": (42.37829, -71.11997, "Harvard Square", "1555 Massachusetts Ave, Cambridge", "Harvard-Epworth United Methodist Church"),
+    "park avenue congregational church": (42.42313, -71.18273, "Arlington", "50 Paul Revere Rd, Arlington", "Park Avenue Congregational Church"),
+    "concord scout house": (42.45821, -71.34861, "Concord", "74 Walden St, Concord", "Concord Scout House"),
+
     # Davis Square & Teele Square
     "the burren": (42.39546, -71.12150, "Davis Square", "247 Elm St, Somerville", "The Burren"),
     "westie 617": (42.3937, -71.1194, "Davis Square", "351 Summer St, Somerville", "Westie 617"),

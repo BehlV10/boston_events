@@ -28,6 +28,7 @@ import event_details
 import editor_desk
 from pro_games import is_pro_game
 from scrape_run import RUN
+import listing_checks
 from online_only import drop_online_only, online_only
 
 
@@ -17556,6 +17557,7 @@ def scrape_boston_playwrights(url, ua, venue="Boston Playwrights' Theatre", addr
     return events
 
 
+from social_dances import scrape_cds_boston, scrape_neffa, scrape_swing_central  # noqa: E402
 from dance_sources import LEADS_SOURCE, scrape_19hz, scrape_scorpion  # noqa: E402  (they import this module when called)
 
 # Readers that work but are switched off. To turn one on, move its row into _ALL_VENUES.
@@ -17712,6 +17714,9 @@ _ALL_VENUES = [
     {"name": "Boston Electronic Dance Music", "url": "https://www.meetup.com/bostonedm/events/", "ua": UA_CHROME, "scraper": scrape_meetup_group, "default_category": "clubbing"},
     {"name": "Second Sun Rising", "url": "https://secondsunrising.com/", "ua": UA_CHROME, "scraper": scrape_second_sun_rising, "default_category": "dance"},
     {"name": "BIDA Contra Dance", "url": "https://www.bidadance.org/", "ua": UA_CHROME, "scraper": scrape_bida, "default_category": "dance"},
+    {"name": "Country Dance Society (CDS Boston)", "url": "https://www.cds-boston.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_cds_boston, "default_category": "dance"},
+    {"name": "NEFFA Thursday Contra", "url": "https://www.neffa.org/events/", "ua": UA_CHROME, "scraper": scrape_neffa, "default_category": "dance"},
+    {"name": "Boston Swing Central", "url": "https://www.bostonswingcentral.org/", "ua": UA_CHROME, "scraper": scrape_swing_central, "default_category": "dance"},
     {"name": "24 Hour Music", "url": "https://tickets.24hourmusic.com/", "ua": UA_CHROME, "scraper": scrape_24hour_music, "default_category": "music"},
     {"name": "Boston Public Library", "url": "https://bpl.bibliocommons.com/events/search/index", "ua": UA_CHROME, "scraper": scrape_bpl, "default_category": "community"},
     {"name": "Brookline Public Library", "url": "https://brooklinelibrary.libcal.com/rss.php?m=month&cid=20102", "ua": UA_CHROME, "scraper": scrape_brookline_library, "default_category": "community"},
@@ -18083,7 +18088,6 @@ VENUES = [v for v in _ALL_VENUES if not v.get("requires_env") or os.environ.get(
 # Rendered in the "Useful links & ongoing" section.
 STATIC_LINKS = [
     ("dance",   "Boston Lindy Hop — swing dances list", "https://bostonlindyhop.com/events/swing-dancing-in-boston/"),
-    ("dance",   "Boston Swing Central", "https://www.bostonswingcentral.org/"),
     ("dance",   "Boston Outdoor Bachata & Salsa (BOBAS) — Esplanade pop-up announcements", "https://www.instagram.com/bobas.dance/"),
     ("dance",   "Tango Society of Boston", "https://bostontango.org/"),
     ("theater", "American Repertory Theater", "https://americanrepertorytheater.org/shows-events/"),
@@ -19346,6 +19350,8 @@ def _normalize_and_filter_events(raw_events, v):
     for e in (raw_events or []):
         title = (e.get("name") or "").strip()
         if not title or is_placeholder_or_closed_event(title):
+            continue
+        if listing_checks.broken_title(title) or listing_checks.called_off(e.get("description")):
             continue
 
         # "[SOLD OUT] Show Name" -> "Show Name", with the sold-out note on the price, so an early
