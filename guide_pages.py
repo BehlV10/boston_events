@@ -1,9 +1,9 @@
 """Search landing pages for "things to do in Boston":
 
-    /things-to-do/                  this week's best picks plus an evergreen guide to the city
+    /things-to-do/                  the visitor's guide (visitor_guide.py): day plans, sights map, what's on
     /things-to-do/<month>/          the best picks for the current month and the next two
 
-Picks come from the Highlights page ranking (highlights_page.build_highlight_days): hand-picked
+Month pages' picks come from the Highlights page ranking (highlights_page.build_highlight_days): hand-picked
 events first, then the strongest other listings. Month URLs carry no year so they keep their
 links from one year to the next; the page title names the year. Month pages that fall out of
 the window are deleted on the next build.
@@ -23,7 +23,6 @@ from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 SLUG = "things-to-do"
 OLD_SLUG = "things-to-do-boston"  # the guide's old address; its pages now redirect here
 MONTHS_AHEAD = 3          # the current month and the next two
-WEEK_PER_DAY = 8          # picks per day on the main guide
 MONTH_PER_DAY = 10        # picks per day on a month page
 MONTH_SLUGS = ["january", "february", "march", "april", "may", "june", "july", "august",
                "september", "october", "november", "december"]
@@ -101,7 +100,7 @@ def _item_list(days, per_day, limit=30):
     return {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": items}
 
 
-def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
+def _page(site_url, path, title, description, main, ld, depth=1, css="", js=""):
     meta = build_seo_meta_tags(site_url=site_url, title=f"{title} · Wicked Boston Events", description=description,
                                path=path, image_url=f"{site_url}/og-image.jpg?v=2")
     up = "../" * depth
@@ -122,7 +121,7 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
 <link rel="manifest" href="/site.webmanifest">
 {hub_theme.THEME_HEAD_JS}
 <style>
-{PAGE_CSS}{EXTRA_CSS}{visitor_guide.CSS}{hub_theme.TOGGLE_CSS}
+{PAGE_CSS}{EXTRA_CSS}{hub_theme.TOGGLE_CSS}{css}
 </style>
 </head>
 <body>
@@ -130,13 +129,10 @@ def _page(site_url, path, title, description, h1, lede, body, ld, depth=1):
   <a class="logo" href="{up}"><span>Wicked</span> Boston Events</a>
 {nav}
 </header>
-<main>
-  <h1>{escape(h1)}</h1>
-  <p class="lede">{lede}</p>
-  {body}
-</main>
+{main}
 {newsletter_signup_html(up)}
 <footer>Gathered from 300+ local calendars. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
+{js}
 {hub_theme.THEME_TOGGLE_JS}
 </body>
 </html>
@@ -148,54 +144,27 @@ def _links_html(links, prefix=""):
         f'<li><a href="{escape(prefix + href)}">{escape(label)}</a></li>' for href, label in links) + "</ul>"
 
 
-def render_main_page(site_url, today, week_days, runs, months):
+def render_main_page(site_url, today, months, dated=None, hoods=None, now=None):
+    """The visitor's guide. dated and hoods (neighborhood_index) add what's on."""
     path = f"{SLUG}/"
     title = "Things to Do in Boston: A Visitor's Guide"
-    n = sum(len(_trim(d["picks"], WEEK_PER_DAY)) for d in week_days)
-    first, last = week_days[0]["date"], week_days[-1]["date"]
-    span = f"{first.strftime('%b %-d')}–{last.strftime('%-d') if last.month == first.month else last.strftime('%b %-d')}"
-    description = ("A local's guide to Boston, Cambridge & Somerville: neighborhoods, museums, shows, food, cheap tickets "
-                   f"and passes, getting around and day trips, plus this week's best events ({span}).")
-    lede = ("Everything we'd tell a friend visiting Boston: what to see in each neighborhood, where to eat, which museums "
-            "and shows are worth it, how to get cheap tickets and how to get around. "
-            f"<a href=\"#this-week\">This week's best events</a> ({escape(span)}) are at the end, updated every few hours.")
+    description = ("Things to do in Boston, Cambridge & Somerville: days out you can follow, the sights on one map, "
+                   "neighborhoods, museums, shows, cheap tickets, food and day trips, plus what's on tonight.")
     month_links = [(f"{m.strftime('%B').lower()}/", f"{m.strftime('%B %Y')}") for m in months]
-    runs_html = ""
-    if runs:
-        runs_html = f'<section class="runs"><h2>Running this week</h2><ul class="run-list">{"".join(_run_html(x) for x in runs)}</ul></section>'
-    body = (
-        visitor_guide.toc_html(visitor_guide.GUIDE, [("this-week", "This week's best events"), ("ahead", "Plan further ahead"),
-                                                     ("faq", "Common questions")])
-        + visitor_guide.sections_html(visitor_guide.GUIDE)
-        + f'<section class="vg-section" id="this-week"><h2>This week\'s best events</h2>{_day_sections(week_days, WEEK_PER_DAY)}'
-        f'<p class="more">More each day on the <a href="../highlights/">Highlights page</a>, '
-        f'and everything on the <a href="../">full calendar</a>.</p>{runs_html}</section>'
-        f'<section class="guide vg-section" id="ahead"><h2>Plan further ahead</h2><p>The best picks month by month.</p>{_links_html(month_links)}'
-        f'<h2 style="margin-top:22px">Browse by day, place or kind</h2>{_links_html(GUIDE_LINKS)}</section>'
-        '<section class="guide faq vg-section" id="faq"><h2>Common questions</h2><dl>'
-        '<dt>What is there to do in Boston this weekend?</dt><dd>See <a href="../this-weekend/">things to do this weekend</a> '
-        'for every listing, or the picks above for the short list.</dd>'
-        '<dt>What free things are there to do in Boston?</dt><dd>Walking the Freedom Trail, the Public Garden, the Boston Public Library '
-        'and the Arnold Arboretum are always free. Free concerts, museum nights and festivals are on our <a href="../free/">free events page</a>.</dd>'
-        '<dt>What is there to do in Boston tonight?</dt><dd><a href="../today/">Boston events today &amp; tonight</a> '
-        'lists everything still to come today, with times and prices.</dd>'
-        '</dl></section>'
-        f'<p class="vg-reviewed">Guide last reviewed {visitor_guide.LAST_REVIEWED}. Places and prices change; check before you go.</p>')
+    ahead = (f'<section class="vg-section" id="ahead"><h2>Plan further ahead</h2><p class="vg-intro">The best picks month by month.</p>'
+             f'{_links_html(month_links)}<h3>Browse by day, place or kind</h3>{_links_html(GUIDE_LINKS)}</section>')
+    main = f'<main class="vg-page">{visitor_guide.body_html(visitor_guide.live_data(dated, hoods, now), extra=ahead)}</main>'
     ld = {
         "@context": "https://schema.org",
         "@graph": [
             {"@type": "CollectionPage", "name": title, "description": description, "url": f"{site_url}/{path}",
-             "isPartOf": {"@type": "WebSite", "name": "Wicked Boston Events", "url": f"{site_url}/"},
-             "mainEntity": _item_list(week_days, WEEK_PER_DAY)},
+             "isPartOf": {"@type": "WebSite", "name": "Wicked Boston Events", "url": f"{site_url}/"}},
+            visitor_guide.sights_ld(site_url),
             {"@type": "FAQPage", "mainEntity": [
-                {"@type": "Question", "name": "What free things are there to do in Boston?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "Walking the Freedom Trail, the Public Garden, the Boston Public Library and the Arnold Arboretum are always free. Free concerts, museum nights and festivals are listed on the Wicked Boston Events free events page."}},
-                {"@type": "Question", "name": "What is there to do in Boston this weekend?",
-                 "acceptedAnswer": {"@type": "Answer", "text": "Wicked Boston Events lists every concert, comedy show, market and free event in Boston, Cambridge and Somerville this weekend, with a short list of the best picks each day."}},
-            ]},
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in visitor_guide.FAQ]},
         ],
     }
-    return _page(site_url, path, title, description, "Things to Do", lede, body, ld)
+    return _page(site_url, path, title, description, main, ld, css=visitor_guide.CSS, js=visitor_guide.JS)
 
 
 def render_month_page(site_url, first, days, runs, months):
@@ -219,7 +188,8 @@ def render_month_page(site_url, first, days, runs, months):
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title, "description": description,
           "url": f"{site_url}/{path}", "isPartOf": {"@type": "WebSite", "name": "Wicked Boston Events", "url": f"{site_url}/"},
           "mainEntity": _item_list(days, MONTH_PER_DAY)}
-    return _page(site_url, path, title, description, title, lede, body, ld, depth=2)
+    main = f'<main><h1>{escape(title)}</h1><p class="lede">{lede}</p>{body}</main>'
+    return _page(site_url, path, title, description, main, ld, depth=2)
 
 
 def _runs_between(runs, a, b):
@@ -257,7 +227,7 @@ def _write_old_redirects(base_dir, site_url, keep):
             f.write(_redirect_html(site_url, target, 2))
 
 
-def write_guide_pages(base_dir, site_url=None, today=None):
+def write_guide_pages(base_dir, site_url=None, today=None, dated=None, hoods=None, now=None):
     site_url = (site_url or get_site_url()).rstrip("/")
     today = today or datetime.now(EASTERN).date()
     months = _month_starts(today)
@@ -267,8 +237,7 @@ def write_guide_pages(base_dir, site_url=None, today=None):
 
     root = os.path.join(base_dir, SLUG)
     os.makedirs(root, exist_ok=True)
-    week = [by_date[today + timedelta(days=i)] for i in range(7) if today + timedelta(days=i) in by_date]
-    html = render_main_page(site_url, today, week, _runs_between(runs, today, today + timedelta(days=6)), months)
+    html = render_main_page(site_url, today, months, dated, hoods, now)
     with open(os.path.join(root, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
     print(f"wrote {SLUG}/index.html: {len(html):,} bytes")
