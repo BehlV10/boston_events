@@ -10169,6 +10169,9 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     try:
         import event_rank
         event_rank.tag(dated)   # which picks go in the strip on top (picks_strip.py)
+        _picks = _load_highlights()
+        if clean and _picks:
+            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks), lambda e: run_key(e) in show_runs)
     except Exception as ex:  # noqa: BLE001 - only the order of the strip; never stop the page
         print(f"Warning: ranking the picks failed: {ex}")
     total = sum(len(v) for _, v in dated) + len(tba)
@@ -10415,7 +10418,9 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
             extra_attrs += ' data-run="1"'
         if clean and is_featured_pick(e, hl, show_runs):
-            extra_attrs += f' data-feature="1" data-rank="{e.get("_rank", 0)}"'
+            extra_attrs += ' data-feature="1"'
+        if clean:
+            extra_attrs += picks_strip.attrs(e, is_featured_pick(e, hl, show_runs))
         if e.get("_show_id"):
             extra_attrs += f' data-show="{e["_show_id"]}"'
         slug, has_pic = page_slugs.get(event_pages.series_key(e), ("", False))

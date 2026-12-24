@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,8 +19,23 @@ class PicksStrip(unittest.TestCase):
         self.assertNotIn("picks_strip.py", self.page("off"))   # it reads that list's rows
 
     def test_long_runs_sports_sold_out_and_started_shows_stay_out(self):
-        for part in ("li.dataset.feature", "li.dataset.cat !== 'sports'", "contains('soldout')", "+li.dataset.epoch > now"):
+        for part in ("li.dataset.feature", "!li.dataset.game", "contains('soldout')", "+li.dataset.epoch > now"):
             self.assertIn(part, picks_strip.JS)
+
+    def test_games_are_not_skate_nights(self):
+        for title in ("Miami Heat at Boston Celtics", "New York Knicks vs. Brooklyn Nets", "WWE Holiday Live Tour",
+                      "Fenway Bowl: James Madison vs Pittsburgh"):
+            self.assertTrue(picks_strip.is_game({"name": title, "category": "sports"}), title)
+        for title, cat in (("How the Grinch Stole Skate Night", "sports"), ("Drag Queens vs. Drag Kings", "comedy")):
+            self.assertFalse(picks_strip.is_game({"name": title, "category": cat}), title)
+
+    def test_spare_events_say_what_they_are(self):
+        long = "A real sentence that says what this night is about."
+        day = [{"name": n, "category": "music", "_rank": rank, "description": d} for n, rank, d in
+               (("Good", 70, long), ("Mute", 80, ""), ("Weak", 40, long), ("Ours", 90, long), ("Musical", 75, long))]
+        with mock.patch("picks._eligible", return_value=True):
+            picks_strip.mark([(None, day)], lambda e: e["name"] == "Ours", lambda e: e["name"] == "Musical")
+        self.assertEqual([e["name"] for e in day if e.get("_fill")], ["Good"])
 
 
 if __name__ == "__main__":

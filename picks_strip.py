@@ -2,11 +2,51 @@
 
 The page builds them from the rows it is showing, so they follow the chosen date, area and filters, and a
 show that has started drops out. Which three: the strongest by event_rank, one per venue and different kinds
-of event first. Sports stay out (fans know about the game), and so do shows that run for weeks
-(template.is_featured_pick). A venue this visitor's strip had the day before is used only when nothing else is
+of event first. Games and wrestling stay out (fans know about them; a skate night may come in), and
+so do shows that run for weeks (template.is_featured_pick). When that leaves two picks, the day's strongest other
+event that says what it is takes the third card (mark()). A venue this visitor's strip had the day before is used only when nothing else is
 left; the browser remembers that (localStorage). "See all" turns on the page's
 own picks filter. The same file is used in nyc_events and boston_events.
 """
+import re
+
+from pro_games import is_pro_game
+
+FILL_PER_DAY = 8
+FILL_MIN_RANK = 55      # event_rank: a one-off from a place worth going to
+FILL_MIN_WORDS = 8      # a card has to say why
+_BIG_RE = re.compile(r"(?i)\b(?:wwe|aew|ufc)\b")
+_MATCH_RE = re.compile(r"(?i)\bvs?\.? |\bbowl:|\bwrestling\b|\bboxing\b")
+
+
+def is_game(e):
+    """Something to watch two sides play: a pro or college game, wrestling, a fight."""
+    title = e.get("name") or ""
+    return is_pro_game(title) or bool(_BIG_RE.search(title)) or ((e.get("category") or "").lower() == "sports" and bool(_MATCH_RE.search(title)))
+
+
+def mark(dated, is_pick, is_run):
+    """Set e["_fill"] on each day's few strongest events that aren't our picks, for a day that's a card short."""
+    import picks
+
+    for _day, events in dated:
+        left = FILL_PER_DAY
+        for e in sorted(events, key=lambda e: -e.get("_rank", 0)):
+            if not left or e.get("_rank", 0) < FILL_MIN_RANK:
+                break
+            if len((e.get("description") or "").split()) >= FILL_MIN_WORDS and not (is_pick(e) or is_run(e) or is_game(e)) \
+                    and picks._eligible(e):
+                e["_fill"] = True
+                left -= 1
+
+
+def attrs(e, featured):
+    """The row's attributes that the strip reads."""
+    if not featured and not e.get("_fill"):
+        return ""
+    return f' data-rank="{e.get("_rank", 0)}"' + ('' if featured else ' data-fill="1"') + (' data-game="1"' if is_game(e) else "")
+
+
 CSS = r"""
   /* ---- picks_strip.py ---- */
   .op { padding:12px 0 16px; border-bottom:1px solid var(--border); }
@@ -54,28 +94,32 @@ JS = r"""
         try { localStorage.setItem('picks_strip_venues', JSON.stringify(seen)); } catch (_) {}
       };
       box.className = 'op';
-      const choose = (rows, before) => {
+      const choose = (rows, spare, before) => {
         const out = [], venues = new Set(), kinds = new Set();
-        const best = rows.slice().sort((a, b) => (+b.dataset.rank || 0) - (+a.dataset.rank || 0) || a.dataset.epoch - b.dataset.epoch);
-        [[true, true], [false, true], [false, false]].forEach(([newKind, newVenue]) => best.forEach(li => {
+        const byRank = list => list.slice().sort((a, b) => (+b.dataset.rank || 0) - (+a.dataset.rank || 0) || a.dataset.epoch - b.dataset.epoch);
+        const take = list => [[true, true], [false, true], [false, false]].forEach(([newKind, newVenue]) => byRank(list).forEach(li => {
           const v = venueOf(li), k = li.dataset.bucket;
           if (out.length >= OP_MAX || venues.has(v) || (newKind && kinds.has(k)) || (newVenue && before.includes(v))) return;
           venues.add(v); kinds.add(k); out.push(li);
         }));
+        take(rows);
+        if (out.length >= OP_MIN) take(spare);   // most of the strip is always our own picks
         return out.sort((a, b) => a.dataset.epoch - b.dataset.epoch);
       };
       const draw = () => {
         const day = picksOnly() || starredOnly || nearMeActive || document.body.classList.contains('searching') ? null
           : Array.from(document.querySelectorAll('main > .day[data-date]:not(.empty)')).find(d => d.offsetParent && /^\d/.test(d.dataset.date));
         const now = Date.now() / 1000, rows = day ? Array.from(day.querySelectorAll('.cities .event[data-highlight]:not(.hidden)')) : [];
-        cards = choose(rows.filter(li => li.dataset.feature && li.dataset.cat !== 'sports' && !li.classList.contains('soldout') && +li.dataset.epoch > now), day ? seen[dayBefore(day.dataset.date)] || [] : []);
+        const open = li => !li.dataset.game && !li.classList.contains('soldout') && +li.dataset.epoch > now;
+        const spare = day ? Array.from(day.querySelectorAll('.cities .event[data-fill]:not(.hidden)')).filter(open) : [];
+        cards = choose(rows.filter(li => li.dataset.feature && open(li)), spare, day ? seen[dayBefore(day.dataset.date)] || [] : []);
         if (cards.length < OP_MIN) { box.remove(); was = ''; return; }
         const iso = day.dataset.date, diff = Math.round((parseISO(iso) - parseISO(todayISO)) / 86400000);
         const when = diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : 'for ' + DAYS_FULL[parseISO(iso).getDay()];
         const html = `<div class="op-h"><h3 id="op-title">Our picks ${when}</h3>${rows.length > cards.length ? `<button type="button">See all ${rows.length} →</button>` : ''}</div>
           <ul>${cards.map((li, i) => {
             const why = li.querySelector('.curator-note'), label = why && why.querySelector('.note-label'), a = li.querySelector('.what > a');
-            const note = why ? why.textContent.slice(label ? label.textContent.length : 0).trim() : '', area = text(li, '.subarea-tag');
+            const note = why ? why.textContent.slice(label ? label.textContent.length : 0).trim() : text(li, '.desc'), area = text(li, '.subarea-tag');
             return `<li><a href="${escapeHTML(a ? a.href : '#')}" data-i="${i}"><span class="op-t"><span>${escapeHTML(uxWhen(li).split(' · ')[0])}</span><span>${escapeHTML(text(li, '.cost'))}</span></span>
               <span class="op-n">${escapeHTML(uxTitle(li))}</span><span class="op-v">${escapeHTML([text(li, '.venue-link'), area].filter(Boolean).join(', '))}</span>${note ? `<span class="op-w">${escapeHTML(note)}</span>` : ''}</a></li>`;
           }).join('')}</ul>`;
