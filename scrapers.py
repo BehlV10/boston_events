@@ -4259,10 +4259,22 @@ def scrape_roxys_arcade(url, ua):
     events = []
     now = datetime.now(EASTERN)
     # Recurring schedule verified from https://www.roxysarcade.com/event-schedule,
-    # which gives no price or cover for any of them
+    # which gives no price or cover for any of them.
+    # The games left in October 2026. While the page's notice says "before we reopen", only the Friday and
+    # Saturday nights are on, though the old weekly list is still printed below it. An unread page counts as closed.
+    try:
+        notice = " ".join(fetch_soup(url, ua).get_text(" ").split()).lower()
+    except Exception:
+        notice = ""
+    reopened = "event schedule" in notice and "before we reopen" not in notice
+    games = " and retro arcade games" if reopened else ""
     for i in range(45):
         cur = now.date() + timedelta(days=i)
         weekday = cur.weekday()
+        if (cur.month, cur.day) in ((12, 24), (12, 25)):
+            continue   # the page gives no holiday hours
+        if not reopened and weekday not in (4, 5):
+            continue
         if weekday == 0:
             events.append({
                 "name": "Drag Trivia Hosted by Missy Steak",
@@ -4288,7 +4300,7 @@ def scrape_roxys_arcade(url, ua):
                 "venue": "Roxy's Arcade",
                 "category": "clubbing",
                 "url": "https://www.roxysarcade.com/event-schedule",
-                "description": "Friday night live DJ sets and retro arcade games at Roxy's Arcade in Central Square.",
+                "description": f"Friday night live DJ sets{games} at Roxy's Arcade in Central Square.",
             })
         elif weekday == 5:
             is_last_sat = (cur + timedelta(days=7)).month != cur.month
@@ -4307,7 +4319,7 @@ def scrape_roxys_arcade(url, ua):
                 "venue": "Roxy's Arcade",
                 "category": "clubbing",
                 "url": "https://www.roxysarcade.com/event-schedule",
-                "description": "Saturday night DJ dance party and retro arcade games at Roxy's Arcade in Central Square.",
+                "description": f"Saturday night DJ dance party{games} at Roxy's Arcade in Central Square.",
             })
     return events
 

@@ -9,6 +9,7 @@ import sys
 import unittest
 import unittest.mock
 from datetime import datetime, timezone, timedelta
+from bs4 import BeautifulSoup
 
 # Ensure project root is in sys.path
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -1591,8 +1592,18 @@ class TestBostonEvents(unittest.TestCase):
         names = [v["name"] for v in _ALL_VENUES]
         self.assertIn("Roxy's Arcade", names)
 
-        events = scrape_roxys_arcade("https://www.roxysarcade.com/event-schedule", UA_CHROME)
-        self.assertGreaterEqual(len(events), 10)
+        def listed(text):
+            with unittest.mock.patch("scrapers.fetch_soup", return_value=BeautifulSoup(f"<p>{text}</p>", "html.parser")):
+                return scrape_roxys_arcade("https://www.roxysarcade.com/event-schedule", UA_CHROME)
+
+        closed = listed("EVENT SCHEDULE Come hang with us before we reopen in January with new games!")
+        self.assertGreaterEqual(len(closed), 10)
+        self.assertLessEqual({datetime.fromisoformat(e["date"]).weekday() for e in closed}, {4, 5})
+        self.assertFalse([e for e in closed if "arcade games" in e["description"]])
+
+        events = listed("EVENT SCHEDULE Mondays: Drag Trivia")
+        self.assertIn("Karaoke Night at Roxy's Arcade", {e["name"] for e in events})
+        self.assertFalse([e for e in events + closed if e["date"][5:10] in ("12-24", "12-25")])
 
         first = events[0]
         self.assertEqual(first["venue"], "Roxy's Arcade")
