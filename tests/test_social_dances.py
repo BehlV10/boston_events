@@ -3,8 +3,9 @@ import json
 import os
 import re
 import sys
+import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from unittest import mock
 from zoneinfo import ZoneInfo
 
@@ -15,6 +16,7 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import listing_checks  # noqa: E402
 import scrapers as S  # noqa: E402
 import social_dances as D  # noqa: E402
+import snapshot_dances  # noqa: E402
 import source_alerts  # noqa: E402
 from venues_geo import resolve_event_geo  # noqa: E402
 
@@ -88,7 +90,39 @@ class CdsBoston(unittest.TestCase):
 
     def test_an_empty_answer_raises(self):
         with mock.patch.object(S, "scrape_tribe_rest_paged", lambda *a, **k: []), self.assertRaises(ValueError):
-            D.scrape_cds_boston("https://www.cds-boston.org/wp-json/tribe/events/v1/events", "ua")
+            D.fetch_cds_boston("ua")
+
+
+class SavedCopy(unittest.TestCase):
+    AT = datetime(2026, 12, 24, 17, tzinfo=timezone.utc)
+    DANCE = {"name": "Contra", "date": "2027-01-08T00:30:00+00:00"}
+
+    def read(self, data, days=0):
+        with tempfile.NamedTemporaryFile("w", suffix=".json") as fh:
+            json.dump(data, fh)
+            fh.flush()
+            return D.scrape_saved_dances("u", "ua", source="neffa", path=fh.name, now=self.AT + timedelta(days=days))
+
+    def test_reads_until_stale(self):
+        data = {"neffa": {"fetched_at": self.AT.isoformat(), "events": [self.DANCE, {"name": "Past", "date": "2026-12-20T00:30:00+00:00"}]}}
+        self.assertEqual(self.read(data), [self.DANCE])
+        with self.assertRaises(RuntimeError):
+            self.read(data, days=9)
+        with self.assertRaises(RuntimeError):
+            self.read({})
+
+    def test_a_failed_source_keeps_its_list_and_date(self):
+        def fail(ua):
+            raise ValueError("no events on its list")
+        old = {"neffa": {"fetched_at": self.AT.isoformat(), "events": [self.DANCE]}}
+        new, write = snapshot_dances.update(old, self.AT + timedelta(days=1), "ua", {"neffa": fail})
+        self.assertTrue(write)
+        self.assertEqual((new["neffa"]["events"], new["neffa"]["fetched_at"]), ([self.DANCE], self.AT.isoformat()))
+        self.assertIn("no events", new["neffa"]["error"])
+        self.assertFalse(snapshot_dances.update(old, self.AT + timedelta(days=1), "ua", {"neffa": lambda ua: [self.DANCE]})[1])
+
+    def test_the_committed_copy_covers_every_source(self):
+        self.assertEqual(set(D.load_snapshot()), set(D.FETCHERS))
 
 
 class Listed(unittest.TestCase):

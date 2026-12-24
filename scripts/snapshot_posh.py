@@ -169,12 +169,12 @@ def git(*args):
     return subprocess.run(["git", "-C", REPO, *args], check=True, capture_output=True, text=True).stdout
 
 
-def commit_and_push(message):
-    git("add", "posh_snapshot.json")
-    if not git("status", "--porcelain", "--", "posh_snapshot.json").strip():
+def commit_and_push(message, name="posh_snapshot.json"):
+    git("add", name)
+    if not git("status", "--porcelain", "--", name).strip():
         print("snapshot unchanged; nothing to commit")
         return
-    git("commit", "-q", "-m", f"{message} [skip ci]", "--", "posh_snapshot.json")
+    git("commit", "-q", "-m", f"{message} [skip ci]", "--", name)
     for attempt in range(3):
         try:
             git("push", "-q", "origin", "HEAD:main")
@@ -256,5 +256,18 @@ def main():
     return 0
 
 
+def also_dances():
+    """The dance organizers' calendars, on the same daily job. Its own process, and not -I: it needs bs4 from the user's site-packages."""
+    try:
+        subprocess.run([sys.executable, os.path.join(REPO, "scripts", "snapshot_dances.py"), "--commit"], timeout=600)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"Dance snapshot: {exc}", file=sys.stderr)
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        code = main()
+    finally:
+        if "--commit" in sys.argv:
+            also_dances()
+    sys.exit(code)
