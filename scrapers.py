@@ -428,6 +428,14 @@ def is_placeholder_or_closed_event(title: str) -> bool:
         return True
     if re.search(r"\bclosed\s+for\s+(the\s+)?holiday\b", t, re.I):
         return True
+    # 4b. Special / holiday / modified hours notices (not events)
+    if re.search(
+        r"\b(?:special|holiday|modified|reduced|limited|adjusted|shortened|extended)\s+hours\b|"
+        r"^\s*(?:taproom|brewery|bar|kitchen|store|shop|museum|gallery)?\s*hours\s*(?:$|[-\u2013\u2014:|(])",
+        t,
+        re.I,
+    ):
+        return True
 
     # 5. Standalone Private event / Private party
     if re.search(r"^\s*(\*{1,3}|\[|\()?\s*private\s+(event|party|rental|function)\s*(\*{1,3}|\]|\))?\s*$", t, re.I):
@@ -544,6 +552,15 @@ def live_link(url, _cache={}):
 
 _EXHIBIT_URL_RE = re.compile(r"revolutionaryspaces\.org/explore/exhibits/", re.I)
 _MUSEUMISH_VENUE_RE = re.compile(r"museum|athen|meeting\s+house|hall\s+of\s+fame|gallery|historical\s+society", re.I)
+_PUBLIC_DISPLAY_VENUE_RE = re.compile(
+    r"^(?:downtown\s+crossing|boston\s+common|public\s+garden|rose\s+(?:kennedy\s+)?greenway|"
+    r"commonwealth\s+ave(?:nue)?\s+mall|newbury\s+st(?:reet)?|copley\s+square)$",
+    re.I,
+)
+_ACTIVE_RUN_TITLE_RE = re.compile(
+    r"\b(?:market|pop[- ]?up|rink|skat\w*|festival|concert|show|tour|lounge|bar|fair|bazaar)\b",
+    re.I,
+)
 _GENERIC_CAMPAIGN_RE = re.compile(r"^\s*(?:winter\s+)?coat\s+drive\s*!?\s*$", re.I)
 
 
@@ -554,7 +571,9 @@ def is_standing_exhibit(e: dict) -> bool:
     Signals (any one):
       1. URL is an exhibit page on a known exhibit-hosting site (Revolutionary Spaces).
       2. Do617 listing whose URL start-date is >21 days before this occurrence, at a
-         museum-type venue (a months-long run, e.g. a photography exhibition).
+         museum-type venue (a months-long run, e.g. a photography exhibition) or a bare
+         public space/streetscape (e.g. month-long outdoor nutcracker statues) without an
+         active-event keyword (market, pop-up, rink, concert, tour).
       3. Generic donation-campaign title with no specific time/place (e.g. "Winter Coat Drive").
     """
     url = e.get("url") or ""
@@ -565,7 +584,10 @@ def is_standing_exhibit(e: dict) -> bool:
         return True
     m = re.search(r"do617\.com/events/(\d{4})/(\d{1,2})/(\d{1,2})/", url)
     raw = e.get("date")
-    if m and raw and _MUSEUMISH_VENUE_RE.search(e.get("venue") or ""):
+    venue = (e.get("venue") or "").strip()
+    is_museum = bool(_MUSEUMISH_VENUE_RE.search(venue))
+    is_public_display = bool(_PUBLIC_DISPLAY_VENUE_RE.match(venue)) and not _ACTIVE_RUN_TITLE_RE.search(name)
+    if m and raw and (is_museum or is_public_display):
         try:
             start = datetime(int(m.group(1)), int(m.group(2)), int(m.group(3))).date()
             occ = datetime.fromisoformat(str(raw).replace("Z", "+00:00")).date()
@@ -6580,6 +6602,8 @@ def scrape_tnew(url, ua, venue, venue_overrides=(), months=4):
                 dt = datetime.fromisoformat(re.sub(r"\.\d+", "", iso))
             except ValueError:
                 continue
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=EASTERN)
             status = (perf.get("performanceStatusMessage") or "").strip()
             ev = {
                 "name": title,
@@ -18433,7 +18457,10 @@ DEAL_EVENT_RE = re.compile(
     r"happy\s+hour\s+deals?|half[-\s]?price[ds]?\b|half\s+off|1/2\s+off|"
     r"\bbogo\s+(?!-)\w|\$\d+\s+(?:oysters|martinis|cocktails|margaritas|wings|tacos|burgers|pizza|apps|appetizers)\b|"
     r"\boysters\b.*\$\d|bottomless\s+(?:pasta|maki|steak|mimosas)|\bbottomless\s+brunch!|"
-    r"taco\s+tuesday|\bdiscount\b|free\s+biscuit|no\s+weigh\s+wednesday|\$\d+\s+girl\s+dinner",
+    r"taco\s+tuesday|\bdiscount\b|free\s+biscuit|no\s+weigh\s+wednesday|\$\d+\s+girl\s+dinner|"
+    r"\b(?:holiday|christmas(?:\s+eve|\s+day)?|thanksgiving|easter|new\s+year'?s(?:\s+eve|\s+day)?|"
+    r"mother'?s\s+day|father'?s\s+day|breakfast|brunch|lunch|dinner|sunday|all[- ]day)\s+buffet\b|"
+    r"^\s*buffet\b",
     re.IGNORECASE,
 )
 # A price mention inside a real ticketed show or activity ("Standup Comedy Show and $4 Drinks").

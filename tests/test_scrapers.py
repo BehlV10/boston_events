@@ -581,6 +581,11 @@ class TestBostonEvents(unittest.TestCase):
             "TBA",
             "Free Rock Climbing- Central Rock Cambridge",
             "Free Rock Climbing Class",
+            "Special Hours",
+            "South Boston Taproom Special Hours",
+            "Holiday Hours",
+            "Modified Hours for New Year's Eve",
+            "Taproom Hours: 12-4pm",
         ]
         for title in placeholders:
             self.assertTrue(is_placeholder_or_closed_event(title), f"Failed to detect placeholder: {title}")
@@ -598,6 +603,7 @@ class TestBostonEvents(unittest.TestCase):
             "Your Own Private Bookstore 11_20_26",
             "No Grave / Violabajo / Do Whatever Die Whenever",
             "Down in Davis Presents DOLLY PARTON SING ALONG BRUNCH (Postponed from Sept 25)",
+            "After Hours at the Museum",
         ]
         for title in real_events:
             self.assertFalse(is_placeholder_or_closed_event(title), f"False positive on real event: {title}")
@@ -2172,9 +2178,12 @@ class TestBostonEvents(unittest.TestCase):
         from scrapers import is_deal_event, CATEGORY_BUCKETS
         from template import group_by_date
         deals = ["Posto South End- Happy Hour Deals!", "$1 Oysters at Vera's!", "1/2 OFF APPS at The Chester Tavern",
-                 "BOGO Hot Dogs", "Bottomless Maki for $32 at Fat Baby", "$10 Martinis at Petula's"]
+                 "BOGO Hot Dogs", "Bottomless Maki for $32 at Fat Baby", "$10 Martinis at Petula's",
+                 "Christmas Buffet", "Christmas Eve at Reunion BBQ — Holiday Buffet & Community Table Experience",
+                 "Sunday Brunch Buffet"]
         events = ["BoGo - Boston Godot Developers Group!", "Boston Food Drive & Happy Hour", "Neurodivergent Happy Hour",
-                  "Fresh Goofs: Standup Comedy Show and $4 Drinks", "Boston Happy Hour Stroll in the South End"]
+                  "Fresh Goofs: Standup Comedy Show and $4 Drinks", "Boston Happy Hour Stroll in the South End",
+                  "Comedy Show & Dinner Buffet"]
         for n in deals:
             self.assertTrue(is_deal_event(n), n)
         for n in events:
@@ -2601,17 +2610,56 @@ class TestBostonEvents(unittest.TestCase):
             {"name": "The Road to Revolution", "url": "https://revolutionaryspaces.org/explore/exhibits/the-road-to-revolution/", "venue": "Old State House", "date": "2026-11-04T15:00:00+00:00"},
             {"name": "Where's Boston? 50 Years Later", "url": "https://do617.com/events/2026/6/15/wheres-boston-50-years-later-tickets", "venue": "Boston Athenæum", "date": "2026-11-04T13:00:00+00:00"},
             {"name": "Winter Coat Drive", "url": "https://do617.com/events/2026/11/3/winter-coat-drive-tickets", "venue": "Boston", "date": "2026-11-04T13:00:00+00:00"},
+            {"name": "Holiday Kingdom", "url": "https://do617.com/events/2026/11/30/holiday-kingdom-1796075674", "venue": "Downtown Crossing", "date": "2026-12-24T13:00:00+00:00"},
         ]
         keep = [
             {"name": "The Enigmatic Treasure of a Nubian Queen", "url": "https://hmsc.harvard.edu/2026/04/14/the-enigmatic-treasure-of-a-nubian-queen/", "venue": "Harvard Museum of Natural History", "date": "2026-11-04T16:00:00+00:00"},
             {"name": "Boston Lights: A Lantern Experience", "url": "https://do617.com/events/2026/8/14/boston-lights-a-lantern-experience-1785266685", "venue": "Franklin Park Zoo", "date": "2026-11-04T23:00:00+00:00"},
             {"name": "Gallery Talk", "url": "https://do617.com/events/2026/11/2/gallery-talk-tickets", "venue": "Boston Athenæum", "date": "2026-11-04T23:00:00+00:00"},
             {"name": "Coat Drive Volunteer Night at Allston Hall", "url": "https://do617.com/events/2026/11/4/x", "venue": "Allston Hall", "date": "2026-11-04T23:00:00+00:00"},
+            {"name": "Downtown Crossing Holiday Market", "url": "https://do617.com/events/2026/11/30/holiday-market-1", "venue": "Downtown Crossing", "date": "2026-12-24T16:00:00+00:00"},
         ]
         for e in drop:
             self.assertTrue(is_standing_exhibit(e), f"Should drop: {e['name']}")
         for e in keep:
             self.assertFalse(is_standing_exhibit(e), f"Should keep: {e['name']}")
+
+    def test_scrape_tnew_naive_datetime_uses_eastern(self):
+        """Boston Ballet's TNEW API sends naive iso8601DateString (no offset); treat as Eastern, not UTC."""
+        from unittest import mock
+        import scrapers
+
+        payload = {
+            "productions": [{
+                "productionTitle": "The Nutcracker",
+                "description": "",
+                "performances": [
+                    {
+                        "iso8601DateString": "2026-12-24T11:00:00",
+                        "performanceDate": "2026-12-24T11:00:00-05:00",
+                        "actionUrl": "https://cart.bostonballet.org/41278/41307",
+                        "isPerformanceVisible": True,
+                        "performanceStatusMessage": "Sold out",
+                    },
+                    {
+                        "iso8601DateString": "2027-01-29T19:30:00-05:00",
+                        "actionUrl": "https://cart.handelandhaydn.org/2127/2128",
+                        "isPerformanceVisible": True,
+                        "performanceStatusMessage": "",
+                    },
+                ],
+            }]
+        }
+
+        class FakeResp:
+            def raise_for_status(self): pass
+            def json(self): return payload
+
+        with mock.patch.object(scrapers._SESSION, "post", return_value=FakeResp()):
+            evs = scrapers.scrape_tnew("https://cart.bostonballet.org", "ua", venue="Citizens Opera House")
+        self.assertEqual(len(evs), 2)
+        self.assertEqual(evs[0]["date"], "2026-12-24T16:00:00+00:00")
+        self.assertEqual(evs[1]["date"], "2027-01-30T00:30:00+00:00")
 
     def test_fetch_soup_decodes_utf8_without_charset_header(self):
         """Pages that omit an HTTP charset must not be decoded as Latin-1 (mojibake)."""
