@@ -17479,7 +17479,7 @@ def scrape_boston_playwrights(url, ua, venue="Boston Playwrights' Theatre", addr
     return events
 
 
-from social_dances import scrape_cds_boston, scrape_neffa, scrape_swing_central  # noqa: E402
+from social_dances import scrape_saved_dances  # noqa: E402
 from dance_sources import LEADS_SOURCE, scrape_19hz, scrape_scorpion  # noqa: E402  (they import this module when called)
 
 # Readers that work but are switched off. To turn one on, move its row into _ALL_VENUES.
@@ -17635,9 +17635,9 @@ _ALL_VENUES = [
     {"name": "Boston Electronic Dance Music", "url": "https://www.meetup.com/bostonedm/events/", "ua": UA_CHROME, "scraper": scrape_meetup_group, "default_category": "clubbing"},
     {"name": "Second Sun Rising", "url": "https://secondsunrising.com/", "ua": UA_CHROME, "scraper": scrape_second_sun_rising, "default_category": "dance"},
     {"name": "BIDA Contra Dance", "url": "https://www.bidadance.org/", "ua": UA_CHROME, "scraper": scrape_bida, "default_category": "dance"},
-    {"name": "Country Dance Society (CDS Boston)", "url": "https://www.cds-boston.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_cds_boston, "default_category": "dance"},
-    {"name": "NEFFA Thursday Contra", "url": "https://www.neffa.org/events/", "ua": UA_CHROME, "scraper": scrape_neffa, "default_category": "dance"},
-    {"name": "Boston Swing Central", "url": "https://www.bostonswingcentral.org/", "ua": UA_CHROME, "scraper": scrape_swing_central, "default_category": "dance"},
+    {"name": "Country Dance Society (CDS Boston)", "url": "https://www.cds-boston.org/wp-json/tribe/events/v1/events", "ua": UA_CHROME, "scraper": scrape_saved_dances, "default_category": "dance", "kwargs": {"source": "cds"}},
+    {"name": "NEFFA Thursday Contra", "url": "https://www.neffa.org/events/", "ua": UA_CHROME, "scraper": scrape_saved_dances, "default_category": "dance", "kwargs": {"source": "neffa"}},
+    {"name": "Boston Swing Central", "url": "https://www.bostonswingcentral.org/", "ua": UA_CHROME, "scraper": scrape_saved_dances, "default_category": "dance", "kwargs": {"source": "swing_central"}},
     {"name": "24 Hour Music", "url": "https://tickets.24hourmusic.com/", "ua": UA_CHROME, "scraper": scrape_24hour_music, "default_category": "music"},
     {"name": "Boston Public Library", "url": "https://bpl.bibliocommons.com/events/search/index", "ua": UA_CHROME, "scraper": scrape_bpl, "default_category": "community"},
     {"name": "Brookline Public Library", "url": "https://brooklinelibrary.libcal.com/rss.php?m=month&cid=20102", "ua": UA_CHROME, "scraper": scrape_brookline_library, "default_category": "community"},

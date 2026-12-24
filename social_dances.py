@@ -7,6 +7,8 @@ swing_central   Boston Swing Central: Friday swing dances at Epic Ballroom, one 
 A page that no longer reads the way it did raises, so the last good list is kept and the crawl says why. What a dance costs
 and whether it is off is read by dance_text.py.
 """
+import json
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
@@ -135,7 +137,7 @@ def parse_swing_central(page, url, now=None):
     return events
 
 
-# --- Scrapers --------------------------------------------------------------------------------------
+# --- Reading the sites (from the Mac) and the saved copy (in the build) ------------------------------
 
 def _page(url, ua):
     from scrapers import _SESSION
@@ -144,23 +146,50 @@ def _page(url, ua):
     return resp.text
 
 
-def scrape_cds_boston(url, ua):
+def fetch_cds_boston(ua):
     from scrapers import scrape_tribe_rest_paged
-    events = scrape_tribe_rest_paged(url, ua, default_category="dance", days=60, max_pages=3, on_item=finish_cds)
+    events = scrape_tribe_rest_paged("https://www.cds-boston.org/wp-json/tribe/events/v1/events", ua, default_category="dance",
+                                     days=60, max_pages=3, on_item=finish_cds)
     if not events:   # the shared reader answers [] when the site fails; CDS dances every Wednesday
         raise ValueError("CDS Boston: no dances in the next 60 days")
     return events
 
 
-def scrape_neffa(url, ua):
-    try:
-        price = neffa_price(_page(urljoin(url, "/thursday-contras/"), ua))
-    except Exception as exc:
-        print(f"NEFFA prices: {exc}")
-        price = None
+def fetch_neffa(ua):
+    url = "https://www.neffa.org/events/"
     last = datetime.now(timezone.utc) + timedelta(days=90)
+    price = neffa_price(_page(urljoin(url, "/thursday-contras/"), ua))
     return [e for e in parse_neffa(_page(url, ua), url, price) if datetime.fromisoformat(e["date"]) <= last]
 
 
-def scrape_swing_central(url, ua):
+def fetch_swing_central(ua):
+    url = "https://www.bostonswingcentral.org/"
     return parse_swing_central(_page(url, ua), url)
+
+
+# These sites don't answer GitHub's servers (every connection timed out, 2026-12-24) but load normally from a home
+# connection. scripts/snapshot_dances.py reads them on the Mac each day and saves dance_snapshot.json for the build.
+SNAPSHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dance_snapshot.json")
+MAX_AGE_DAYS = 8
+FETCHERS = {"cds": fetch_cds_boston, "neffa": fetch_neffa, "swing_central": fetch_swing_central}
+
+
+def load_snapshot(path=None):
+    try:
+        with open(path or SNAPSHOT, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def scrape_saved_dances(url, ua, source=None, path=None, now=None):
+    """One organizer's dances from the saved copy. A copy not renewed for MAX_AGE_DAYS raises, which opens an issue."""
+    saved = load_snapshot(path).get(source) or {}
+    now = now or datetime.now(timezone.utc)
+    if not saved.get("fetched_at"):
+        raise RuntimeError(f"dance_snapshot.json has no {source}")
+    age = now - datetime.fromisoformat(saved["fetched_at"])
+    if age > timedelta(days=MAX_AGE_DAYS):
+        raise RuntimeError(f"dance_snapshot.json: {source} was last read {age.days} days ago ({saved.get('error') or 'the Mac job stopped'})")
+    return [dict(e) for e in saved.get("events") or [] if datetime.fromisoformat(e["date"]) >= now - timedelta(hours=6)]

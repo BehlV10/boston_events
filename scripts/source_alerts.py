@@ -22,6 +22,10 @@ import listing_checks  # noqa: E402
 
 LISTINGS_LABEL = "listing-check"
 
+_DANCE_HINT = ("The site doesn't answer GitHub's servers, so the build reads dance_snapshot.json, which the Mac refreshes daily with the "
+               "Posh job (scripts/snapshot_dances.py). Run `python3 scripts/snapshot_dances.py` to see what fails: a connection "
+               "problem, or a changed page (social_dances.py).")
+
 # source name in events.json -> (issue label, what to check when it breaks)
 WATCHED = {
     "Resident Advisor Boston": (
@@ -35,9 +39,9 @@ WATCHED = {
         "The site reads posh_snapshot.json, which the Mac refreshes (scripts/snapshot_posh.py, daily at 12:45). "
         "If it's stale the Mac job stopped: check /tmp/wickedbostonevents-posh-snapshot.err, then run "
         "`launchctl kickstart gui/$(id -u)/com.wickedbostonevents.posh-snapshot`."),
-    "Country Dance Society (CDS Boston)": ("cds-boston", "Read from its events API by social_dances.scrape_cds_boston."),
-    "NEFFA Thursday Contra": ("neffa-contra", "Read from neffa.org/events by social_dances.parse_neffa."),
-    "Boston Swing Central": ("boston-swing-central", "Read from the dated posts on its home page by social_dances.parse_swing_central."),
+    "Country Dance Society (CDS Boston)": ("cds-boston", _DANCE_HINT),
+    "NEFFA Thursday Contra": ("neffa-contra", _DANCE_HINT),
+    "Boston Swing Central": ("boston-swing-central", _DANCE_HINT),
 }
 
 

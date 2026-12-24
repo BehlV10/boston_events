@@ -1,0 +1,271 @@
+{
+ "cds": {
+  "events": [
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2026-12-31T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
+    "end": "2026-12-31T03:30:00+00:00",
+    "name": "Wednesday English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2/2026-12-30/",
+    "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "74 Walden Street, Concord, MA",
+    "category": "dance",
+    "date": "2027-01-02T18:30:00+00:00",
+    "description": "David Millstone calling. Music: Kate Barnes, Mary Lea, Catherine Miller and Robert Penny Sound by Dereck Kalish Terminology: positional with gender terms if necessary At the Concord Scout House. Admission: $15 for members, $20 for non-members, slidin",
+    "end": "2027-01-02T21:30:00+00:00",
+    "name": "Advanced English Dance Workshop with David Millstone",
+    "price": "$15–$20 (sliding scale $5–$25)",
+    "url": "https://www.cds-boston.org/event/advanced-english-dance-workshop-with-david-millstone/",
+    "venue": "Concord Scout House"
+   },
+   {
+    "address": "74 Walden Street, Concord, MA",
+    "category": "dance",
+    "date": "2027-01-03T00:30:00+00:00",
+    "description": "David Millstone calling. Music: Kate Barnes, Mary Lea, Catherine Miller and Robert Penny Sound by Dereck Kalish Terminology: positional with gender terms if necessary Admission: $15 for members, $20 for non-members, sliding scale of $5-25. (No advanc",
+    "end": "2027-01-03T04:00:00+00:00",
+    "name": "Holiday Gala with David Millstone (English country dance)",
+    "price": "$15–$20",
+    "url": "https://www.cds-boston.org/event/holiday-gala-with-david-millstone/",
+    "venue": "Concord Scout House"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-01-07T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
+    "end": "2027-01-07T03:30:00+00:00",
+    "name": "Wednesday English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2/2027-01-06/",
+    "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "1555 Massachusetts Avenue, Cambridge, MA",
+    "category": "dance",
+    "date": "2027-01-09T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7:10pm; please talk to the person at the door if interested. Tonight’s dance is mask optional, unless circumstances change as the date approaches. Please bring your own water bottle. Most dances are cal",
+    "end": "2027-01-09T02:30:00+00:00",
+    "name": "Harvard Square English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/harvard-square-english-dance-6-2-2/2027-01-08/",
+    "venue": "Harvard-Epworth United Methodist Church"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-01-14T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
+    "end": "2027-01-14T03:30:00+00:00",
+    "name": "Wednesday English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2/2027-01-13/",
+    "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-01-21T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
+    "end": "2027-01-21T03:30:00+00:00",
+    "name": "Wednesday English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2/2027-01-20/",
+    "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "1555 Massachusetts Avenue, Cambridge, MA",
+    "category": "dance",
+    "date": "2027-01-23T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7:10pm; please talk to the person at the door if interested. Tonight’s dance is mask optional, unless circumstances change as the date approaches. Please bring your own water bottle. Most dances are cal",
+    "end": "2027-01-23T02:30:00+00:00",
+    "name": "Harvard Square English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/harvard-square-english-dance-6-2-2/2027-01-22/",
+    "venue": "Harvard-Epworth United Methodist Church"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-01-28T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
+    "end": "2027-01-28T03:30:00+00:00",
+    "name": "Wednesday English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2/2027-01-27/",
+    "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "1555 Massachusetts Avenue, Cambridge, MA",
+    "category": "dance",
+    "date": "2027-01-30T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7:10pm; please talk to the person at the door if interested. Tonight’s dance is mask optional, unless circumstances change as the date approaches. Please bring your own water bottle. Most dances are cal",
+    "end": "2027-01-30T02:30:00+00:00",
+    "name": "Harvard Square English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/harvard-square-english-dance-6-2-2/2027-01-29/",
+    "venue": "Harvard-Epworth United Methodist Church"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-02-04T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
+    "end": "2027-02-04T03:30:00+00:00",
+    "name": "Wednesday English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2/2027-02-03/",
+    "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-02-11T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
+    "end": "2027-02-11T03:30:00+00:00",
+    "name": "Wednesday English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2/2027-02-10/",
+    "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "1555 Massachusetts Avenue, Cambridge, MA",
+    "category": "dance",
+    "date": "2027-02-13T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7:10pm; please talk to the person at the door if interested. Tonight’s dance is mask optional, unless circumstances change as the date approaches. Please bring your own water bottle. Most dances are cal",
+    "end": "2027-02-13T02:30:00+00:00",
+    "name": "Harvard Square English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/harvard-square-english-dance-6-2-2/2027-02-12/",
+    "venue": "Harvard-Epworth United Methodist Church"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-02-18T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
+    "end": "2027-02-18T03:30:00+00:00",
+    "name": "Wednesday English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2/2027-02-17/",
+    "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-02-20T18:30:00+00:00",
+    "description": "Teacher: Barbara Finney Musicians: Jean Monroe and Catherine Miller $10 The workshop is fast-paced to cover as much material as possible. We ask that anyone attending the workshop be familiar with and able to dance basic figures used in English Count",
+    "end": "2027-02-20T21:30:00+00:00",
+    "name": "Pre-ball workshop (English country dance)",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/pre-ball-workshop-7/",
+    "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-02-21T00:30:00+00:00",
+    "description": "Leader: Musicians: Admission: $10 (sliding scale $5-15) Please bring your own water bottle. For more information or questions, please see the series webpage . Tonight’s dances will be taught using a mix of gendered and non-gendered terminology.",
+    "end": "2027-02-21T03:30:00+00:00",
+    "name": "ACE (Advanced Challenging English) (English country dance)",
+    "price": "$10 (sliding scale $5–$15)",
+    "url": "https://www.cds-boston.org/event/ace-advanced-challenging-english-16/",
+    "venue": "Park Avenue Congregational Church"
+   }
+  ],
+  "fetched_at": "2026-12-24T06:35:41+00:00"
+ },
+ "neffa": {
+  "events": [
+   {
+    "address": "74 Walden St, Concord, MA 01742",
+    "category": "dance",
+    "date": "2027-01-08T00:30:00+00:00",
+    "description": "Tommy Linden and Kingfisher (Cecila Vacanti and Jeff Kaufman)",
+    "name": "Thursday Contra: Tommy Linden and Kingfisher",
+    "price": "$10–$15 sliding scale",
+    "url": "https://www.neffa.org/events/thursday-night-contra-tommy-linden-and-kingfisher/",
+    "venue": "Concord Scout House"
+   },
+   {
+    "address": "74 Walden St, Concord, MA 01742",
+    "category": "dance",
+    "date": "2027-01-22T00:30:00+00:00",
+    "description": "Ben Sachs-Hamilton and Crossover (Carol Bittenson, Len Bittenson, and Alex Cumming)",
+    "name": "Thursday Contra: Ben Sachs-Hamilton and Crossover",
+    "price": "$10–$15 sliding scale",
+    "url": "https://www.neffa.org/events/thursday-contra-ben-sachs-hamilton-and-crossover/",
+    "venue": "Concord Scout House"
+   },
+   {
+    "address": "74 Walden St, Concord, MA 01742",
+    "category": "dance",
+    "date": "2027-02-05T00:30:00+00:00",
+    "description": "Don Veino and Joy Factor (Rebecca Weiss, Gianna Marzilli Ericson, and Henry Yoshimura)",
+    "name": "Thursday Contra: Don Veino and Joy Factor",
+    "price": "$10–$15 sliding scale",
+    "url": "https://www.neffa.org/events/thursday-contra-don-veino-and-joy-factor/",
+    "venue": "Concord Scout House"
+   },
+   {
+    "address": "74 Walden St, Concord, MA 01742",
+    "category": "dance",
+    "date": "2027-02-19T00:30:00+00:00",
+    "description": "Elijah Jaime with Dave Langford, Cecily Mills, Stephen Bluestein and Max Newman",
+    "name": "Thursday Contra: Elijah Jaime, Dave Langford, Cecily Mills, Stephen Bluestein, Max Newman",
+    "price": "$10–$15 sliding scale",
+    "url": "https://www.neffa.org/events/thursday-contra-elijah-jaime-dave-langford-cecily-mills-stephen-bluestein/",
+    "venue": "Concord Scout House"
+   },
+   {
+    "address": "74 Walden St, Concord, MA 01742",
+    "category": "dance",
+    "date": "2027-03-05T00:30:00+00:00",
+    "description": "Steve Zakon-Anderson and Spintuition (Silas Hamilton, Samuel Foucher, and Willy Clemetson)",
+    "name": "Thursday Contra: Steve Zakon-Anderson and Spintuition",
+    "price": "$10–$15 sliding scale",
+    "url": "https://www.neffa.org/events/thursday-contra-steve-zakon-anderson-and-spintuition/",
+    "venue": "Concord Scout House"
+   },
+   {
+    "address": "74 Walden St, Concord, MA 01742",
+    "category": "dance",
+    "date": "2027-03-18T23:30:00+00:00",
+    "description": "Dereck Kalish and Here on the Hill (Tory Horner, Annie McDougall and Rosemary Powell )",
+    "name": "Thursday Contra: Dereck Kalish and Here on the Hill",
+    "price": "$10–$15 sliding scale",
+    "url": "https://www.neffa.org/events/thursday-contra-dereck-kalish-and-here-on-the-hill/",
+    "venue": "Concord Scout House"
+   }
+  ],
+  "fetched_at": "2026-12-24T06:35:41+00:00"
+ },
+ "swing_central": {
+  "events": [
+   {
+    "address": "26 New St, Cambridge, MA 02138",
+    "category": "dance",
+    "date": "2027-01-01T00:30:00+00:00",
+    "name": "New Year’s Eve Dance at Epic Ballroom (Swing Dance)",
+    "price": null,
+    "url": "https://www.bostonswingcentral.org/?p=2232",
+    "venue": "Epic Ballroom"
+   },
+   {
+    "address": "26 New St, Cambridge, MA 02138",
+    "category": "dance",
+    "date": "2027-01-02T01:00:00+00:00",
+    "name": "New Year DJ Jam (Swing Dance)",
+    "price": "$11–$13",
+    "url": "https://www.bostonswingcentral.org/?p=3440",
+    "venue": "Epic Ballroom"
+   }
+  ],
+  "fetched_at": "2026-12-24T06:35:41+00:00"
+ }
+}
