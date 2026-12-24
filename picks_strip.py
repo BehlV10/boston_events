@@ -13,13 +13,33 @@ import re
 from pro_games import is_pro_game
 
 FILL_PER_DAY = 8
-FILL_MIN_RANK = 55      # event_rank: a one-off from a place worth going to
+FILL_MIN_RANK = 50      # event_rank: a one-off, or better
 FILL_MIN_WORDS = 8      # a card has to say why
 _BIG_RE = re.compile(r"(?i)\b(?:wwe|aew|ufc)\b")
 _MATCH_RE = re.compile(r"(?i)\bvs?\.? |\bbowl:|\bwrestling\b|\bboxing\b")
 
 # A standing weekly night: some are listed every week without a check, so a holiday may find the place closed
-_WEEKLY_RE = re.compile(r"(?i)\b(?:weekly|every (?:week|(?:mon|tues|wednes|thurs|fri|satur|sun)day)|(?:mon|tues|wednes|thurs|fri|satur|sun)day nights?)\b")
+_DAY = r"(?:mon|tues|wednes|thurs|fri|satur|sun)day"
+_WEEKLY_RE = re.compile(rf"(?i)\b(?:weekly|every (?:week|night|{_DAY})|{_DAY}(?:s|'s| nights?))\b")
+# Ads for a club night rather than an event
+_AD_RE = re.compile(r"(?i)\d+%|\bfmi\b|\bvip\b|bottle service|guest ?list|\bnightlife\b|\bdrinks? specials?\b")
+_AD_SOURCE_RE = re.compile(r"(?i)\bposh\b")
+# On these days plenty is closed, so a filler has to say it's on for the day
+_HOLIDAYS = {(12, 24): r"christmas|x-?mas|holiday", (12, 25): r"christmas|x-?mas|holiday", (1, 1): r"new year", (7, 4): r"july 4|4th of july|fourth of july|independence"}
+
+
+def _filler(e):
+    """Can this event, not one of our picks, take a spare card? It has to say what it is, and be more than a
+    weekly night or an ad."""
+    about = e.get("description") or ""
+    text = f'{e.get("name")} {about}'
+    t = e.get("_time")
+    if len(about.split()) < FILL_MIN_WORDS or not t or _WEEKLY_RE.search(text) or _AD_RE.search(text) \
+            or _AD_SOURCE_RE.search(e.get("_source_venue") or ""):
+        return False
+    thanksgiving = t.month == 11 and t.weekday() == 3 and 22 <= t.day <= 28
+    named = "thanksgiving" if thanksgiving else _HOLIDAYS.get((t.month, t.day))
+    return not named or bool(re.search(named, text, re.I))
 
 
 def is_game(e):
@@ -37,8 +57,7 @@ def mark(dated, is_pick, is_run):
         for e in sorted(events, key=lambda e: -e.get("_rank", 0)):
             if not left or e.get("_rank", 0) < FILL_MIN_RANK:
                 break
-            about = e.get("description") or ""
-            if len(about.split()) >= FILL_MIN_WORDS and not _WEEKLY_RE.search(f'{e.get("name")} {about}') and not (is_pick(e) or is_run(e) or is_game(e)) \
+            if _filler(e) and not (is_pick(e) or is_run(e) or is_game(e)) \
                     and picks._eligible(e):
                 e["_fill"] = True
                 left -= 1

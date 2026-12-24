@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from datetime import datetime
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -31,12 +32,23 @@ class PicksStrip(unittest.TestCase):
 
     def test_spare_events_say_what_they_are(self):
         long = "A real sentence that says what this night is about."
-        day = [{"name": n, "category": "music", "_rank": rank, "description": d} for n, rank, d in
+        day = [{"name": n, "category": "music", "_rank": rank, "description": d, "_time": datetime(2026, 12, 12, 20)} for n, rank, d in
                (("Good", 70, long), ("Mute", 80, ""), ("Weak", 40, long), ("Ours", 90, long), ("Musical", 75, long),
                 ("Live DJs", 85, "Friday night live DJ sets and arcade games in the back room."))]
         with mock.patch("picks._eligible", return_value=True):
             picks_strip.mark([(None, day)], lambda e: e["name"] == "Ours", lambda e: e["name"] == "Musical")
         self.assertEqual([e["name"] for e in day if e.get("_fill")], ["Good"])
+
+    def test_filler_on_a_holiday_says_so_and_is_no_ad(self):
+        def ok(about, name="Night Out", source="The Club", day=25):
+            return picks_strip._filler({"name": name, "description": about, "_source_venue": source, "_time": datetime(2026, 12, day, 20)})
+        plain = "Board games and good company in a big friendly room."
+        self.assertFalse(ok(plain))
+        self.assertTrue(ok(plain, day=12))
+        self.assertTrue(ok(plain, name="Christmas Day Games"))
+        self.assertFalse(ok("Christmas night with 500% energy in the whole city, come and dance."))
+        self.assertFalse(ok(plain, name="Christmas Bash", source="Posh Boston"))
+        self.assertFalse(ok(plain + " Each and every Friday.", day=11))
 
 
 if __name__ == "__main__":
