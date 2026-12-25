@@ -283,15 +283,15 @@ DEALS_MUSEUMS = (("Where", "Deal", "Notes"), [
 ])
 
 FOOD = [
-    ("🦞", "Lobster rolls", "Warm with butter or cold with mayo: Neptune Oyster, Row 34, Saltie Girl or James Hook."),
-    ("🥣", "Chowder & oysters", "Union Oyster House, Legal Sea Foods, or any raw bar with Wellfleets and Duxburys."),
-    ("🍕", "Pizza", "Regina in the North End, Santarpio's in East Boston, Pinocchio's in Harvard Square."),
-    ("🧁", "Cannoli & pastry", "Mike's, Modern and Bova's; Flour and Tatte across the city."),
-    ("🥪", "Roast beef", "The North Shore's sandwich: a three-way with sauce, mayo and cheese, at Kelly's on Revere Beach."),
-    ("🥟", "Dim sum & dumplings", "Chinatown, especially on weekend mornings."),
-    ("🍦", "Ice cream", "Toscanini's and J.P. Licks. New Englanders eat it all winter."),
-    ("🏬", "Food halls", "Boston Public Market, Bow Market in Somerville, the Haymarket stalls and SoWa on summer Sundays."),
-    ("🍺", "Breweries", "Harpoon in the Seaport, Sam Adams in Jamaica Plain, Trillium in Fort Point and a cluster in Somerville."),
+    ("wave", "Lobster rolls", "Warm with butter or cold with mayo: Neptune Oyster, Row 34, Saltie Girl or James Hook."),
+    ("glass", "Chowder & oysters", "Union Oyster House, Legal Sea Foods, or any raw bar with Wellfleets and Duxburys."),
+    ("glass", "Pizza", "Regina in the North End, Santarpio's in East Boston, Pinocchio's in Harvard Square."),
+    ("glass", "Cannoli & pastry", "Mike's, Modern and Bova's; Flour and Tatte across the city."),
+    ("bag", "Roast beef", "The North Shore's sandwich: a three-way with sauce, mayo and cheese, at Kelly's on Revere Beach."),
+    ("glass", "Dim sum & dumplings", "Chinatown, especially on weekend mornings."),
+    ("spark", "Ice cream", "Toscanini's and J.P. Licks. New Englanders eat it all winter."),
+    ("bag", "Food halls", "Boston Public Market, Bow Market in Somerville, the Haymarket stalls and SoWa on summer Sundays."),
+    ("glass", "Breweries", "Harpoon in the Seaport, Sam Adams in Jamaica Plain, Trillium in Fort Point and a cluster in Somerville."),
 ]
 FOOD_TIPS = ["Book weekend dinners a week or more ahead for popular places. Many keep the bar for walk-ins.",
              "Tip 18 to 20 percent at restaurants and bars. Massachusetts adds a meals tax to the menu price."]

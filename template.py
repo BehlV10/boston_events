@@ -1206,7 +1206,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
     <div class="directory-grid">
       <!-- Locations & Neighborhoods -->
       <div class="directory-col">
-        <h3>📍 Browse by Neighborhood</h3>
+        <h3>Browse by Neighborhood</h3>
         <div class="directory-group">
           <strong class="directory-group-title"><a href="boston/">Boston</a></strong>
           <ul>
@@ -1242,7 +1242,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
 
       <!-- Categories & Vibes -->
       <div class="directory-col">
-        <h3>🎭 Browse by Category</h3>
+        <h3>Browse by Category</h3>
         <ul>
           <li><a href="music/">Live Music &amp; Concerts</a></li>
           <li><a href="comedy/">Stand-Up Comedy &amp; Improv</a></li>
@@ -1255,7 +1255,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
           <li><a href="highlights/">Curator's Highlights &amp; Picks</a></li>
         </ul>
 
-        <h3 style="margin-top:18px;">🎵 Music Subgenres</h3>
+        <h3 style="margin-top:18px;">Music Subgenres</h3>
         <ul class="genre-tag-list">
           <li><a href="#cat=Music+%26+nightlife&amp;genre=rock_indie">Indie &amp; Rock</a></li>
           <li><a href="#cat=Music+%26+nightlife&amp;genre=hiphop_rnb">Hip-Hop &amp; R&amp;B</a></li>
@@ -1265,7 +1265,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
           <li><a href="#cat=Music+%26+nightlife&amp;genre=classical">Classical &amp; Symphony</a></li>
         </ul>
 
-        <h3 style="margin-top:18px;">🔥 Programmatic Event Guides</h3>
+        <h3 style="margin-top:18px;">Programmatic Event Guides</h3>
         <ul>
           <li><a href="things-to-do/">Things to Do in Boston: Visitor's Guide</a></li>
           <li><a href="free-museum-days/">Free Museum Days in Boston</a></li>
@@ -1297,7 +1297,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
 
       <!-- Venues A-Z -->
       <div class="directory-col">
-        <h3>🏛️ Tracked Venues A–Z</h3>
+        <h3>Tracked Venues A–Z</h3>
         <p class="hint">Official box office feeds tracked and refreshed daily.</p>
         <ul class="venue-directory-list">
           {venues_html}
@@ -1451,11 +1451,11 @@ _EDM_NOT_CLUB_VENUES = re.compile(
 )
 
 _EDM_SUBGENRE_PATTERNS = [
-    ('techno', '⚡ Techno', '⚡', re.compile(r'(?i)\b(techno|acid\s+techno|hard\s+techno|industrial(\s+dance|\s+techno)?|ebm\b|dark\s+techno|minimal\s+techno|infra)\b')),
-    ('house', '🎛️ House', '🎛️', re.compile(r'(?i)\b(house\s+music|tech\s+house|deep\s+house|afro\s+house|acid\s+house|disco\s+house|prog(ressive)?\s+house|chicago\s+house|re:set|house\s+party)\b')),
-    ('bass', '🔊 Bass & D&B', '🔊', re.compile(r'(?i)\b(drum\s*(&|and)\s*bass|\bdnb\b|\bd&b\b|dubstep|riddim|breakbeat|bass\s+music|jungle|elements|bass\s+house|heavy\s+bass|bass[- ]filled|bass\s+drops?|future\s+bass|melodic\s+bass|midtempo|uk\s+garage|\bukg\b)\b')),
-    ('synth', '🌌 Synth & Darkwave', '🌌', re.compile(r'(?i)\b(synthwave|darkwave|electro|electropop|modular\s+synth|synthesizer|vaporwave|ebm|cyberpunk|manray)\b')),
-    ('club', '🪩 DJ Sets & Dance', '🪩', re.compile(r'(?i)\b(dj\s+(set|night|party|session|lineup|residency)|dance\s+party|club\s+night|all-night\s+dance|rave\b|boiler\s+room|turntablism|guest\s+dj|resident\s+dj|producer.{0,30}\bdj\b|\bdj\b.{0,30}producer|\bb2b\b|open\s+to\s+close)\b')),
+    ('techno', 'Techno', 'music', re.compile(r'(?i)\b(techno|acid\s+techno|hard\s+techno|industrial(\s+dance|\s+techno)?|ebm\b|dark\s+techno|minimal\s+techno|infra)\b')),
+    ('house', 'House', 'music', re.compile(r'(?i)\b(house\s+music|tech\s+house|deep\s+house|afro\s+house|acid\s+house|disco\s+house|prog(ressive)?\s+house|chicago\s+house|re:set|house\s+party)\b')),
+    ('bass', 'Bass & D&B', 'music', re.compile(r'(?i)\b(drum\s*(&|and)\s*bass|\bdnb\b|\bd&b\b|dubstep|riddim|breakbeat|bass\s+music|jungle|elements|bass\s+house|heavy\s+bass|bass[- ]filled|bass\s+drops?|future\s+bass|melodic\s+bass|midtempo|uk\s+garage|\bukg\b)\b')),
+    ('synth', 'Synth & Darkwave', 'music', re.compile(r'(?i)\b(synthwave|darkwave|electro|electropop|modular\s+synth|synthesizer|vaporwave|ebm|cyberpunk|manray)\b')),
+    ('club', 'DJ Sets & Dance', 'music', re.compile(r'(?i)\b(dj\s+(set|night|party|session|lineup|residency)|dance\s+party|club\s+night|all-night\s+dance|rave\b|boiler\s+room|turntablism|guest\s+dj|resident\s+dj|producer.{0,30}\bdj\b|\bdj\b.{0,30}producer|\bb2b\b|open\s+to\s+close)\b')),
 ]
 
 def _is_edm_event(e):
@@ -2427,23 +2427,23 @@ _NOT_MARKET_RE = re.compile(
     r"flea\s+(?:and\s+tick|treatment)|bazaar\s+magazine|haymarket\s+(?:station|square))\b")
 # First match wins: "Winter Farmers Market" is a farmers market, "Holiday Craft Fair" a holiday one.
 _MARKET_TYPES = (
-    ("farmers", "🥕 Farmers & Produce", re.compile(
+    ("farmers", "Farmers & Produce", re.compile(
         r"(?i)\b(?:farmers'?|farm\s+stand|farm\s+market|produce|fruit|apples?|orchard|berr(?:y|ies)|"
         r"harvest|greenmarket|haymarket|csa)\b")),
-    ("holiday", "🎄 Holiday & Winter", re.compile(
+    ("holiday", "Holiday & Winter", re.compile(
         r"(?i)\b(?:holiday|christmas|xmas|winter|snow|yule|hanukkah|chanukah|kwanzaa|diwali|lunar\s+new\s+year|"
         r"santa|jingle|festive|gift|merry|noel|advent|solstice|mistletoe|thanksgiving|stocking)\b")),
-    ("flea", "🧺 Flea, Vintage & Thrift", re.compile(
+    ("flea", "Flea, Vintage & Thrift", re.compile(
         r"(?i)\b(?:flea|vintage|antiques?|thrift|swap|yard\s+sale|record|vinyl|secondhand|second-hand|"
         r"used\s+books?|collectibles?|estate|free\s+market)\b")),
-    ("craft", "🎨 Craft, Art & Makers", re.compile(
+    ("craft", "Craft, Art & Makers", re.compile(
         r"(?i)\b(?:craft|crafts|artisan|makers?|maker's|handmade|art|artists'?|design|zine|jewelry|ceramics|"
         r"pottery|indie|small\s+business|local\s+business|shop\s+small|book\s+fair|plants?|pop[- ]?up)\b")),
-    ("night", "🌙 Night & Food Markets", re.compile(
+    ("night", "Night & Food Markets", re.compile(
         r"(?i)\b(?:night|food|eats|dumplings?|asian|street\s+food|cultural|bazaar|souk)\b")),
 )
-_FESTIVAL_TYPE = ("festival", "🎪 Festivals & Fairs")
-_MARKET_OTHER = ("other", "🛍️ Other markets")
+_FESTIVAL_TYPE = ("festival", "Festivals & Fairs")
+_MARKET_OTHER = ("other", "Other markets")
 
 
 def is_market(e):
@@ -2586,7 +2586,7 @@ _HUB_MARKET_JS = """<script>
       var marker = L.marker([lat, lng]);
       var popupHtml = '<div style="font-family:sans-serif;font-size:13px;line-height:1.4;">' +
                       '<strong style="font-size:14px;"><a href="' + url + '" target="_blank" rel="noopener" style="color:#b23a26;text-decoration:none;">' + title + '</a></strong><br>' +
-                      (venue ? '<span style="color:#6b5a4e;">📍 ' + venue + '</span><br>' : '') +
+                      (venue ? '<span style="color:#6b5a4e;">' + venue + '</span><br>' : '') +
                       (timeText ? '<span style="color:#2f6f4f;font-weight:700;">' + timeText + '</span><br>' : '') +
                       '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#b23a26;font-size:12px;font-weight:600;">Event Info →</a>' +
                       '</div>';
@@ -2595,7 +2595,7 @@ _HUB_MARKET_JS = """<script>
       bounds.push([lat, lng]);
       count++;
     });
-    if (mapStatus) mapStatus.textContent = '📍 Showing ' + count + ' markets & festivals on map';
+    if (mapStatus) mapStatus.textContent = 'Showing ' + count + ' markets & festivals on map';
     if (bounds.length) {
       leafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
     }
@@ -2627,7 +2627,7 @@ _HUB_MARKET_JS = """<script>
         var d = haversineMiles(userLat, userLng, lat, lng);
         c._dist = d;
         if (badge) {
-          badge.textContent = '📍 ' + formatDist(d);
+          badge.textContent = formatDist(d);
           badge.hidden = false;
         }
       } else {
@@ -2658,7 +2658,7 @@ _HUB_MARKET_JS = """<script>
     });
 
     if (nearInfo) {
-      nearInfo.textContent = '📍 Sorted by date, closest first from ' + originLabel;
+      nearInfo.textContent = 'Sorted by date, closest first from ' + originLabel;
       nearInfo.hidden = false;
     }
   }
@@ -2688,7 +2688,7 @@ _HUB_MARKET_JS = """<script>
     if (originSelect) originSelect.hidden = false;
     if (val === 'here') {
       if (navigator.geolocation) {
-        if (nearInfo) { nearInfo.textContent = '📍 Getting your location...'; nearInfo.hidden = false; }
+        if (nearInfo) { nearInfo.textContent = 'Getting your location...'; nearInfo.hidden = false; }
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             lastCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -3004,7 +3004,7 @@ def _render_market_card(e, day_attr, today=None, kind_of=None, label_of=None):
         <span class="mk-dist-badge" hidden></span>
       </div>
     </div>
-    <div class="hub-meta"><span class="hub-venue">📍 {venue}</span> <span class="hub-city">({place})</span></div>
+    <div class="hub-meta"><span class="hub-venue">{venue}</span> <span class="hub-city">({place})</span></div>
     {desc_html}
   </div>
 </article>"""
@@ -3014,7 +3014,7 @@ _MARKET_CITY_ORDER = ["boston", "cambridge", "somerville", "other"]
 _MARKET_CITY_LABELS = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Somerville", "other": "Nearby towns"}
 
 
-def _render_market_sections(daily, dated, card_limit, today=None, kind_of=None, label_of=None, daily_head="✨ Open every day"):
+def _render_market_sections(daily, dated, card_limit, today=None, kind_of=None, label_of=None, daily_head="Open every day"):
     """HTML for the "Open every day" strip, then each day, split by town."""
     out = []
     if daily:
@@ -3348,10 +3348,10 @@ _HUB_CITY_JS = """<script>
 # ---------------------------------------------------------------------------------------------
 
 _KID_AGE_BUCKETS = (  # key, label, (lo, hi) years
-    ("baby", "👶 Babies (0–1)", (0, 1.5)),
-    ("toddler", "🧸 Toddlers (1–3)", (1, 3)),
-    ("preschool", "🖍️ Preschool (3–5)", (3, 5)),
-    ("bigkid", "🎒 Kids (5–12)", (5, 12)),
+    ("baby", "Babies (0–1)", (0, 1.5)),
+    ("toddler", "Toddlers (1–3)", (1, 3)),
+    ("preschool", "Preschool (3–5)", (3, 5)),
+    ("bigkid", "Kids (5–12)", (5, 12)),
 )
 _KID_AGE_WORDS = (
     ("baby", r"\b(?:bab(?:y|ies)|newborns?|infants?|pre-?walkers?|lap ?(?:sit|time)|wee ones|0\s*[-–]\s*18 months)\b"),
@@ -3368,16 +3368,16 @@ _KID_RANGE_RES = (
 _KID_GRADE_RE = re.compile(r"(?i)\bgrades?\s*(k|pre-?k|\d{1,2})\s*(?:-|–|—|to|&)\s*(\d{1,2})\b")
 _KID_SINGLE_AGE_RE = re.compile(r"(?i)\bages?\s*(\d{1,2})\s*(?:\+|and up|& up|and older)")
 
-_KID_KINDS = (  # key, label, emoji, pattern (checked in order)
-    ("show", "Shows", "🎭", r"\b(?:puppets?|theat(?:er|re)|musical|magic(?:ian)?|circus|ballet|film|movie|cinema|perform(?:ance|ers)?|concert)\b"),
-    ("story", "Storytime", "📚", r"\b(?:stor(?:y|ies)|storytimes?|read(?:ing|-?alouds?)?|books?|lap ?time|tales|rhymes?)\b"),
-    ("music", "Music & movement", "🎵", r"\b(?:sing(?:-?along|ing)?|songs?|music(?:al)?|danc(?:e|ing)|movement|rave|jam|drums?|rhythm|beats|wiggles?|yoga|groove|ukulele|guitar)\b"),
-    ("nature", "Nature & animals", "🌿", r"\b(?:nature|walks?|hikes?|owls?|birds?|birding|gardens?|farm|goats?|animals?|zoo|aquarium|arboretum|ponds?|leaf|leaves|trails?|outdoors?|bugs?|insects?|trees?|turkeys?|fish|penguins?|seals?|whales?)\b"),
-    ("make", "Arts, crafts & STEAM", "🎨", r"\b(?:crafts?|art|arts|make|makers?|lego|paint(?:ing)?|draw(?:ing)?|build(?:ing|ers)?|steam|stem|science|scientists?|cook(?:ing)?|bak(?:e|ing)|sew(?:ing)?|clay|creat(?:e|ive|ivity)|engineer(?:ing)?|robots?|coding|experiments?|dinosaurs?|museum)\b"),
-    ("play", "Play & games", "🧸", r"\b(?:play(?:group|time|date)?s?|open gym|drop-?in|games?|puzzles?|blocks|chess|pokemon|pokémon|playground|sensory)\b"),
+_KID_KINDS = (  # key, label, icon, pattern (checked in order)
+    ("show", "Shows", "ticket", r"\b(?:puppets?|theat(?:er|re)|musical|magic(?:ian)?|circus|ballet|film|movie|cinema|perform(?:ance|ers)?|concert)\b"),
+    ("story", "Storytime", "book", r"\b(?:stor(?:y|ies)|storytimes?|read(?:ing|-?alouds?)?|books?|lap ?time|tales|rhymes?)\b"),
+    ("music", "Music & movement", "music", r"\b(?:sing(?:-?along|ing)?|songs?|music(?:al)?|danc(?:e|ing)|movement|rave|jam|drums?|rhythm|beats|wiggles?|yoga|groove|ukulele|guitar)\b"),
+    ("nature", "Nature & animals", "tree", r"\b(?:nature|walks?|hikes?|owls?|birds?|birding|gardens?|farm|goats?|animals?|zoo|aquarium|arboretum|ponds?|leaf|leaves|trails?|outdoors?|bugs?|insects?|trees?|turkeys?|fish|penguins?|seals?|whales?)\b"),
+    ("make", "Arts, crafts & STEAM", "palette", r"\b(?:crafts?|art|arts|make|makers?|lego|paint(?:ing)?|draw(?:ing)?|build(?:ing|ers)?|steam|stem|science|scientists?|cook(?:ing)?|bak(?:e|ing)|sew(?:ing)?|clay|creat(?:e|ive|ivity)|engineer(?:ing)?|robots?|coding|experiments?|dinosaurs?|museum)\b"),
+    ("play", "Play & games", "balloon", r"\b(?:play(?:group|time|date)?s?|open gym|drop-?in|games?|puzzles?|blocks|chess|pokemon|pokémon|playground|sensory)\b"),
 )
 _KID_KIND_RES = [(k, lbl, emo, re.compile("(?i)" + pat)) for k, lbl, emo, pat in _KID_KINDS]
-_KID_OTHER = ("other", "Everything else", "🎈")
+_KID_OTHER = ("other", "Everything else", "balloon")
 
 
 def _kid_tags(e):
@@ -4016,7 +4016,7 @@ def _edm_tags(e):
     text = f"{title} {v} {desc}"
     sub = "club"
     sub_label = "DJ Sets & Dance"
-    sub_emoji = "🪩"
+    sub_emoji = "music"
     for k, lbl, emo, rx in _EDM_SUBGENRE_PATTERNS:
         if rx.search(text):
             sub, sub_label, sub_emoji = k, lbl, emo
@@ -4066,8 +4066,8 @@ MUSIC_BIG_ROOMS = ("td garden", "mgm music hall", "house of blues", "roadrunner"
                    "xfinity center", "agganis", "orpheum", "wang theat", "chevalier theatre", "palladium",
                    "the cabot", "main stage, city winery", "symphony hall")
 LIST_HUB_CAROUSELS = {
-    "theater": (THEATER_BIG_ROOMS, "On stage · next three weeks", "🎭", True),
-    "music": (MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "🎵", False),
+    "theater": (THEATER_BIG_ROOMS, "On stage · next three weeks", "ticket", True),
+    "music": (MUSIC_BIG_ROOMS, "Big concerts · next three weeks", "music", False),
 }
 
 _EDM_CSS = """
@@ -5557,6 +5557,7 @@ _CAMPS_CSS = """
   }
   .camp-panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; }
   .camp-panel h2 { font-size: 22px; margin: 0 0 4px; color: #14532d; }
+  .camp-dates-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .camp-panel > p { margin: 0 0 12px; color: var(--muted); }
   .camp-date-list { list-style: none; margin: 0; padding: 0; }
   .camp-date-list li { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 4px 14px; padding: 12px 0; border-top: 1px solid #e7ede7; align-items: baseline; }
@@ -6022,7 +6023,7 @@ _CAMPS_FILTER_JS = """<script>
       bounds.push([lat, lng]);
       count++;
     });
-    if (mapStatus) mapStatus.textContent = '📍 Showing ' + count + ' camps on map';
+    if (mapStatus) mapStatus.textContent = 'Showing ' + count + ' camps on map';
     if (bounds.length) {
       leafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
     }
@@ -6054,7 +6055,7 @@ _CAMPS_FILTER_JS = """<script>
         var d = haversineMiles(userLat, userLng, lat, lng);
         c._dist = d;
         if (badge) {
-          badge.textContent = '📍 ' + formatDist(d);
+          badge.textContent = formatDist(d);
           badge.hidden = false;
         }
       } else {
@@ -6069,7 +6070,7 @@ _CAMPS_FILTER_JS = """<script>
       cardArr.forEach(function (c) { grid.appendChild(c); });
     }
     if (nearInfo) {
-      nearInfo.textContent = '📍 Sorted from ' + originLabel;
+      nearInfo.textContent = 'Sorted from ' + originLabel;
       nearInfo.hidden = false;
     }
   }
@@ -6092,7 +6093,7 @@ _CAMPS_FILTER_JS = """<script>
     if (originSelect) originSelect.hidden = false;
     if (val === 'here') {
       if (navigator.geolocation) {
-        if (nearInfo) { nearInfo.textContent = '📍 Getting location...'; nearInfo.hidden = false; }
+        if (nearInfo) { nearInfo.textContent = 'Getting location...'; nearInfo.hidden = false; }
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             lastCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -6351,8 +6352,8 @@ def _camp_card(c):
     today_iso = datetime.now(EASTERN).date().isoformat()
     name, url = escape(c["name"]), escape(c["url"])
     is_overnight = (c.get("type") == "Overnight")
-    type_badge = ('<span class="camp-badge camp-badge-overnight">⛺ Overnight Camp</span>'
-                  if is_overnight else '<span class="camp-badge camp-badge-day">☀️ Day Camp</span>')
+    type_badge = ('<span class="camp-badge camp-badge-overnight">Overnight Camp</span>'
+                  if is_overnight else '<span class="camp-badge camp-badge-day">Day Camp</span>')
     where = " · ".join([c["town"], "Overnight" if is_overnight else "Day camp", _CAMP_TYPE_WORDS[c["kind"]]])
     upcoming = [{"title": f"{c['name']}: {e['label']}", "date": e["date"], "time": e.get("time"), "url": c["url"]}
                 for e in c.get("events") or [] if e.get("date") and e["date"] >= today_iso]
@@ -6459,8 +6460,8 @@ def _camps_sections(camps):
     if later:
         items = "".join(f"<li><strong>{escape(e['when'])}:</strong> {escape(who)}, {escape(e['label'])}</li>" for who, e in later)
         later_html = f"<details><summary>Expected soon, no exact day yet</summary><ul>{items}</ul></details>"
-    dates = f"""<section class="camp-panel" aria-labelledby="camp-dates-h">
-    <h2 id="camp-dates-h">Next sign-up dates</h2>
+    dates = f"""<section class="camp-panel" aria-labelledby="camp-dates-h" data-foldbox="camp-dates">
+    <div class="camp-dates-head fold-head"><h2 id="camp-dates-h">Next sign-up dates ({len(rows)})</h2>{hub_theme.fold_button("sign-up dates", shut=True)}</div>
     <p>Popular camps fill fast, so add these to your calendar.</p>
     <ol class="camp-date-list">{''.join(rows)}</ol>
     <button type="button" id="camp-dates-more" class="camp-linkish camp-more" hidden>Show all</button>
@@ -6474,9 +6475,9 @@ def _camps_sections(camps):
     <div class="camps-filters" role="group" aria-label="Filter summer camps">
       <div class="camp-filter-group camp-near-group">
         <label class="camp-filter-label" for="camp-near-btn">Distance</label>
-        <button type="button" id="camp-near-btn" class="camp-near-btn">📍 Sort by Distance</button>
+        <button type="button" id="camp-near-btn" class="camp-near-btn">Sort by Distance</button>
         <select id="camp-origin" class="camp-select camp-origin-select" aria-label="Starting location" hidden>
-          <option value="here">📍 Current Location</option>
+          <option value="here">Current Location</option>
           <option value="42.3601,-71.0589">Boston (Downtown)</option>
           <option value="42.3736,-71.1190">Cambridge (Harvard Sq)</option>
           <option value="42.3967,-71.1223">Somerville (Davis Sq)</option>
@@ -6490,8 +6491,8 @@ def _camps_sections(camps):
         <label class="camp-filter-label" for="camp-type">Camp Format</label>
         <select id="camp-type" class="camp-select" data-group="camp_type" aria-label="Day or Overnight camp">
           <option class="camp-chip" data-group="camp_type" data-val="all" value="all">Any format</option>
-          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">☀️ Day camps</option>
-          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">⛺ Overnight</option>
+          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">Day camps</option>
+          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">Overnight</option>
         </select>
       </div>
       <div class="camp-filter-group camp-area-group">
@@ -6529,13 +6530,13 @@ def _camps_sections(camps):
     <div class="camps-count-bar">
       <span><span id="camp-results-count">{len(camps)}</span> camps</span>
       <div class="camp-view-toggle" role="group" aria-label="View mode">
-        <button type="button" id="camp-view-list" class="camp-view-btn active" aria-pressed="true">📋 List</button>
-        <button type="button" id="camp-view-map" class="camp-view-btn" aria-pressed="false">🗺️ Map</button>
+        <button type="button" id="camp-view-list" class="camp-view-btn active" aria-pressed="true">List</button>
+        <button type="button" id="camp-view-map" class="camp-view-btn" aria-pressed="false">Map</button>
       </div>
     </div>
     <div id="camp-map-wrap" class="camp-map-wrap" style="display:none;">
       <div class="camp-map-toolbar">
-        <span id="camp-map-status" class="camp-map-status">📍 Loading summer camps map...</span>
+        <span id="camp-map-status" class="camp-map-status">Loading summer camps map...</span>
         <button type="button" id="camp-map-close" class="camp-map-close-btn" aria-label="Close Map">✕ Close Map</button>
       </div>
       <div id="camp-leaflet-map" class="camp-leaflet-map" style="height:440px; width:100%;"></div>
@@ -6796,7 +6797,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <div class="hub-badges">{price_badge}</div>
     </div>
     <div class="hub-meta">
-      <span class="hub-venue">📍 {venue}</span>
+      <span class="hub-venue">{venue}</span>
       <span class="hub-city">({city_name})</span>
       {pills_html}
     </div>
@@ -6912,12 +6913,12 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
   <time class="hub-date">{time_display}</time>
   <div class="edm-card-body">
     <div class="edm-card-row-top">
-      <span class="edm-card-subgenre" style="color:var(--edm-band);"><span aria-hidden="true">{sub_emoji}</span> {escape(sub_label)}</span>
+      <span class="edm-card-subgenre" style="color:var(--edm-band);">{escape(sub_label)}</span>
       <h3 class="edm-card-title"><a href="{url}" target="_blank" rel="noopener">{title}</a></h3>
       <div class="hub-badges">{price_badge}</div>
     </div>
     <div class="edm-card-row-meta">
-      <span class="edm-card-venue">📍 {venue}</span>
+      <span class="edm-card-venue">{venue}</span>
       <span class="edm-card-neigh">{escape(neigh)}</span>
       <a href="{url}" target="_blank" rel="noopener" class="edm-ticket-link">Tickets / Info →</a>
     </div>
@@ -6979,13 +6980,13 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     elif is_camps:
         cards_html = []
         area_labels = {
-            "boston": "📍 Boston & Neighborhoods",
-            "cam_som": "📍 Cambridge & Somerville",
-            "west": "📍 Brookline, Newton & West Suburbs",
-            "north": "📍 North Suburbs (Arlington, Medford, Lexington)",
-            "south": "📍 South Shore & South Suburbs",
-            "north_shore": "📍 North Shore",
-            "away": "⛺ Overnight & Regional Camps"
+            "boston": "Boston & Neighborhoods",
+            "cam_som": "Cambridge & Somerville",
+            "west": "Brookline, Newton & West Suburbs",
+            "north": "North Suburbs (Arlington, Medford, Lexington)",
+            "south": "South Shore & South Suburbs",
+            "north_shore": "North Shore",
+            "away": "Overnight & Regional Camps"
         }
         area_order = ["boston", "cam_som", "west", "north", "south", "north_shore", "away"]
         by_area = {}
@@ -7009,7 +7010,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         if is_holiday:  # a nightly Christmas Carol is one card with its other dates, not 20
             mk_dated = _hh.collapse_runs(mk_dated, _series_key)
         cards_html = _render_market_sections(mk_daily, mk_dated, card_limit, kind_of=mk_kind_of, label_of=mk_label_of,
-                                             daily_head="✨ On all season" if is_holiday else "✨ Open every day")
+                                             daily_head="On all season" if is_holiday else "Open every day")
     elif is_college:
         def _render_col_card(e, day_iso):
             nonlocal college_free
@@ -7051,14 +7052,13 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             college_kinds[kind] = college_kinds.get(kind, 0) + 1
             college_areas_count[a_key] = college_areas_count.get(a_key, 0) + 1
 
-            kind_emojis = {"sports": "🏒", "performances": "🎻", "talks": "🎓", "campus": "🏛️"}
             kind_labels = {"sports": "Game", "performances": "Concert", "talks": "Lecture", "campus": "Campus"}
-            kind_badge = f'<span class="badge badge-kind">{kind_emojis.get(kind, "🎓")} {kind_labels.get(kind, kind.title())}</span>'
+            kind_badge = f'<span class="badge badge-kind">{kind_labels.get(kind, kind.title())}</span>'
             school_badge = f'<span class="badge badge-school">{escape(school_label(school))}</span>'
             badges_html = f"{school_badge}{kind_badge}{price_badge}"
 
             neigh, transit = college_transit_info(school, v_name)
-            transit_html = f'<span class="col-transit-tag">🚇 {escape(transit)}</span>' if transit else ""
+            transit_html = f'<span class="col-transit-tag">{escape(transit)}</span>' if transit else ""
             neigh_html = f'<span class="col-location-tag">· {escape(neigh)}</span>' if neigh else ""
 
             city = _event_city(e.get("venue"), e.get("_source_venue"), e)
@@ -7072,7 +7072,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <div class="hub-badges">{badges_html}</div>
     </div>
     <div class="hub-meta">
-      <span class="hub-venue">📍 {venue}</span>
+      <span class="hub-venue">{venue}</span>
       {neigh_html}
       {transit_html}
     </div>
@@ -7167,7 +7167,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <div class="hub-badges">{price_badge}</div>
     </div>
     <div class="hub-meta">
-      <span class="hub-venue">📍 {venue}</span>
+      <span class="hub-venue">{venue}</span>
       <span class="hub-city">({city_name})</span>
     </div>
     {desc_html}
@@ -7224,14 +7224,14 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                      else [(k, lbl) for k, lbl, _rx in _MARKET_TYPES] + [_FESTIVAL_TYPE, _MARKET_OTHER])
             counts = {k: joined.count(f'data-mtype="{k}"') for k, _ in kinds}
             kind_options = (
-                f'<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">{"🎄" if is_holiday else "🛍️"} All Types</option>'
+                f'<option class="hub-city-chip hub-type-chip active" data-mtype="all" value="all">All Types</option>'
                 + "".join(
                     f'<option class="hub-city-chip hub-type-chip" data-mtype="{k}" value="{k}">{lbl} ({counts[k]})</option>'
                     for k, lbl in kinds if counts[k]
                 )
             )
             city_options = (
-                '<option class="hub-city-chip active" data-city="all" value="all">📍 All Areas</option>'
+                '<option class="hub-city-chip active" data-city="all" value="all">All Areas</option>'
                 + "".join(
                     f'<option class="hub-city-chip" data-city="{k}" value="{k}">{lbl}</option>'
                     for k, lbl in _HUB_CITY_CHIPS if k != "all" and k in present
@@ -7245,9 +7245,9 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     <select id="mk-city-select" class="mk-select" aria-label="Filter by city">
       {city_options}
     </select>
-    <button type="button" id="mk-near-btn" class="mk-near-btn" title="Sort by distance from your location">📍 Near Me</button>
+    <button type="button" id="mk-near-btn" class="mk-near-btn" title="Sort by distance from your location">Near Me</button>
     <select id="mk-origin-select" class="mk-select mk-origin-select" aria-label="Choose starting point" hidden>
-      <option value="here">📍 My Current Location</option>
+      <option value="here">My Current Location</option>
       <option value="42.3601,-71.0589">Boston (Downtown / Common)</option>
       <option value="42.3519,-71.0469">Seaport</option>
       <option value="42.3653,-71.1030">Cambridge (Central Sq)</option>
@@ -7256,15 +7256,15 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <option value="42.3370,-71.1060">Brookline / Longwood</option>
     </select>
     <div class="mk-view-toggle" role="group" aria-label="View mode">
-      <button type="button" id="mk-view-list" class="mk-view-btn active" aria-pressed="true">📋 List</button>
-      <button type="button" id="mk-view-map" class="mk-view-btn" aria-pressed="false">🗺️ Map</button>
+      <button type="button" id="mk-view-list" class="mk-view-btn active" aria-pressed="true">List</button>
+      <button type="button" id="mk-view-map" class="mk-view-btn" aria-pressed="false">Map</button>
     </div>
     <button type="button" id="mk-reset-btn" class="mk-reset-btn" hidden>✕ Reset</button>
   </div>
   <div id="mk-near-info" class="mk-near-info" hidden></div>
   <div id="mk-map-wrap" class="mk-map-wrap" style="display:none;">
     <div class="mk-map-toolbar">
-      <span id="mk-map-status" class="mk-map-status">📍 Loading markets map...</span>
+      <span id="mk-map-status" class="mk-map-status">Loading markets map...</span>
       <button type="button" id="mk-map-close" class="mk-map-close-btn" aria-label="Close Map">✕ Close Map</button>
     </div>
     <div id="mk-leaflet-map" class="mk-leaflet-map" style="height:440px; width:100%;"></div>
@@ -7294,7 +7294,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                 _th_picker = (
                     '<div class="film-th-wrap">'
                     '<button type="button" id="film-th-btn" class="film-th-btn" aria-expanded="false" aria-controls="film-th-panel">'
-                    f'🎬 Theaters <span id="film-th-badge" class="film-th-badge">All ({len(_th_by_city)})</span> ▾</button>'
+                    f'Theaters <span id="film-th-badge" class="film-th-badge">All ({len(_th_by_city)})</span> ▾</button>'
                     '<div id="film-th-panel" class="film-th-panel" hidden>'
                     '<div class="film-th-actions">'
                     '<button type="button" id="film-th-all">Select all</button>'
@@ -7456,12 +7456,12 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             return f'<option class="kid-chip{active_cls}" data-group="{group}" data-val="{val}" value="{val}">{label}</option>'
 
         where = "".join(opt("city", k, lbl, is_active=(k == "all")) for k, lbl in _HUB_CITY_CHIPS if k == "all" or k in present)
-        ages = opt("age", "all", "👶 Any age", is_active=True) + "".join(
+        ages = opt("age", "all", "Any age", is_active=True) + "".join(
             opt("age", k, lbl) for k, lbl, _r in _KID_AGE_BUCKETS if kid_age_counts.get(k)) + (
-            opt("age", "family", "🏡 All Ages / Family") if kid_age_counts.get("family") else "")
-        kinds = opt("kind", "all", "🎨 Everything", is_active=True) + "".join(
-            opt("kind", k, f"{emo} {lbl}") for k, lbl, emo, _rx in _KID_KIND_RES if kid_kind_counts.get(k))
-        prices = opt("price", "all", "🎟️ Any price", is_active=True) + opt("price", "free", "💛 Free only")
+            opt("age", "family", "All Ages / Family") if kid_age_counts.get("family") else "")
+        kinds = opt("kind", "all", "Everything", is_active=True) + "".join(
+            opt("kind", k, lbl) for k, lbl, emo, _rx in _KID_KIND_RES if kid_kind_counts.get(k))
+        prices = opt("price", "all", "Any price", is_active=True) + opt("price", "free", "Free only")
         kids_sidebar_html = f"""<aside class="kids-sidebar" aria-label="Kids event filters">
     <div class="kids-filter-header">
       <h2 class="kids-sidebar-title">Filters</h2>
@@ -7471,7 +7471,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <div class="kid-filter-group">
         <label class="kid-filter-label" for="kid-when">Date</label>
         <select class="kid-select" id="kid-when" data-group="when" aria-label="Filter by Date">
-          <option class="kid-chip active" data-group="when" data-val="all" value="all">🗓️ Any day</option>
+          <option class="kid-chip active" data-group="when" data-val="all" value="all">Any day</option>
         </select>
       </div>
       <div class="kid-filter-group">
@@ -7504,7 +7504,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <h1>{escape(hub.get('h1') or hub['title'])} <span class="wave" aria-hidden="true">👋</span><small>in Boston, Cambridge, Somerville &amp; nearby</small></h1>
       <p>{hub['subtitle']}</p>
       <div class="kids-hero-bar">
-        <div class="kids-stats"><span class="kids-stat">🗓️ {n_cards} activities in the next {n_days} days</span><span class="kids-stat">💛 {kid_free} free</span><span class="kids-stat">📍 {len(kid_places)} places</span></div>
+        <div class="kids-stats"><span class="kids-stat">{n_cards} activities in the next {n_days} days</span><span class="kids-stat">{kid_free} free</span><span class="kids-stat">{len(kid_places)} places</span></div>
         <a href="../{hub['query']}" class="cta-btn">Full calendar →</a>
       </div>
     </div>
@@ -7513,20 +7513,20 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         import feature_carousel as _fc
         kids_head, kids_css, body_class = _EDM_FONTS, _EDM_CSS + _fc.FC_CSS, ' class="edm-hub"'
         subgenres_html = (
-            '<option class="edm-chip active" data-group="genre" data-val="all" value="all">⚡ All Electronic</option>'
+            '<option class="edm-chip active" data-group="genre" data-val="all" value="all">All Electronic</option>'
             + "".join(f'<option class="edm-chip" data-group="genre" data-val="{k}" value="{k}">{lbl}</option>'
                       for k, lbl, _emo, _rx in _EDM_SUBGENRE_PATTERNS if edm_sub_counts.get(k))
         )
-        areas_html = """<option class="edm-chip active" data-group="area" data-val="all" value="all">📍 All Areas</option>
+        areas_html = """<option class="edm-chip active" data-group="area" data-val="all" value="all">All Areas</option>
 <option class="edm-chip" data-group="area" data-val="cambridge" value="cambridge">Central Sq &amp; Cambridge</option>
 <option class="edm-chip" data-group="area" data-val="boston" value="boston">Downtown &amp; Seaport</option>
 <option class="edm-chip" data-group="area" data-val="somerville" value="somerville">Somerville</option>
 <option class="edm-chip" data-group="area" data-val="other" value="other">Greater Boston</option>"""
-        when_html = """<option class="edm-chip active" data-group="when" data-val="all" value="all">📅 All Dates</option>
-<option class="edm-chip" data-group="when" data-val="tonight" value="tonight">🔥 Tonight</option>
-<option class="edm-chip" data-group="when" data-val="weekend" value="weekend">🎉 This Weekend</option>"""
-        cost_html = """<option class="edm-chip active" data-group="cost" data-val="all" value="all">💵 All Prices</option>
-<option class="edm-chip" data-group="cost" data-val="free" value="free">💛 Free / No Cover</option>"""
+        when_html = """<option class="edm-chip active" data-group="when" data-val="all" value="all">All Dates</option>
+<option class="edm-chip" data-group="when" data-val="tonight" value="tonight">Tonight</option>
+<option class="edm-chip" data-group="when" data-val="weekend" value="weekend">This Weekend</option>"""
+        cost_html = """<option class="edm-chip active" data-group="cost" data-val="all" value="all">All Prices</option>
+<option class="edm-chip" data-group="cost" data-val="free" value="free">Free / No Cover</option>"""
         edm_sidebar_html = f"""<aside class="edm-sidebar" aria-label="Electronic &amp; EDM filters">
     <div class="edm-filter-header">
       <h2 class="edm-sidebar-title">Filters</h2>
@@ -7583,7 +7583,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <h1>{escape(hub.get('h1') or hub['title'])}<small>Boston · Cambridge · Somerville &amp; nearby</small></h1>
       <p>{hub['subtitle']}</p>
       <div class="mk-hero-bar">
-        <div class="mk-stats"><span class="mk-stat">{'🎄' if is_holiday else '🛍️'} {this_week} this week</span>{f'<span class="mk-stat">☀️ {open_today} open today</span>' if open_today else ''}<span class="mk-stat">📍 {len(towns)} neighborhoods &amp; towns</span></div>
+        <div class="mk-stats"><span class="mk-stat">{this_week} this week</span>{f'<span class="mk-stat">{open_today} open today</span>' if open_today else ''}<span class="mk-stat">{len(towns)} neighborhoods &amp; towns</span></div>
         <a href="../{hub['query']}" class="cta-btn">Full calendar →</a>
       </div>
     </div>
@@ -7595,14 +7595,14 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             active_cls = " active" if is_active else ""
             return f'<option class="hub-city-chip col-chip{active_cls}" data-group="{group}" data-val="{val}" value="{val}">{label}</option>'
 
-        areas = opt("area", "all", "📍 All Campuses", is_active=True) + "".join(
-            opt("area", k, f"{emo} {escape(lbl)}") for k, lbl, _sub, emo, _tr in COLLEGE_AREAS if college_areas_count.get(k))
-        schools = opt("school", "all", "🎓 All schools", is_active=True) + "".join(
+        areas = opt("area", "all", "All Campuses", is_active=True) + "".join(
+            opt("area", k, escape(lbl)) for k, lbl, _sub, emo, _tr in COLLEGE_AREAS if college_areas_count.get(k))
+        schools = opt("school", "all", "All schools", is_active=True) + "".join(
             opt("school", k, escape(short)) for k, (short, _full) in COLLEGE_SCHOOLS.items() if college_schools.get(k)) + (
             opt("school", "other", "Cross-campus") if college_schools.get("other") else "")
-        kinds = opt("kind", "all", "✨ Everything", is_active=True) + "".join(
-            opt("kind", k, f"{emo} {lbl}") for k, emo, lbl in COLLEGE_KINDS if college_kinds.get(k))
-        cost_chips = opt("free", "all", "🎟️ All prices", is_active=True) + (opt("free", "1", "💛 Free") if college_free else "")
+        kinds = opt("kind", "all", "Everything", is_active=True) + "".join(
+            opt("kind", k, lbl) for k, emo, lbl in COLLEGE_KINDS if college_kinds.get(k))
+        cost_chips = opt("free", "all", "All prices", is_active=True) + (opt("free", "1", "Free") if college_free else "")
 
         col_sidebar_html = f"""<aside class="col-sidebar" aria-label="College event filters">
     <div class="col-filter-header">
@@ -7641,11 +7641,11 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <p>{hub['subtitle']}</p>
       <div class="col-hero-bar">
         <div class="col-stats">
-          <span class="col-stat">🎓 14 Campuses</span>
-          <span class="col-stat">🗓️ {n_cards} events in {n_days} days</span>
-          <span class="col-stat">🏒 {college_kinds.get("sports", 0)} games</span>
-          <span class="col-stat">🎻 {college_kinds.get("performances", 0)} concerts</span>
-          <span class="col-stat">💛 {college_free} free admission</span>
+          <span class="col-stat">14 Campuses</span>
+          <span class="col-stat">{n_cards} events in {n_days} days</span>
+          <span class="col-stat">{college_kinds.get("sports", 0)} games</span>
+          <span class="col-stat">{college_kinds.get("performances", 0)} concerts</span>
+          <span class="col-stat">{college_free} free admission</span>
         </div>
       </div>
     </div>
@@ -8038,7 +8038,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
 </main>
 {newsletter_signup_html("../")}
 <footer>
-  <p><a href="../">Wicked Boston Events</a> · Independent Greater Boston Events Calendar · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
+  <p><a href="../">Wicked Boston Events</a> · Independent Greater Boston Events Calendar · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">Add to Home Screen</button></span></p>
 </footer>
 {hub_theme.THEME_TOGGLE_JS}
 <script>
@@ -10202,7 +10202,7 @@ def _featured_guides(today=None):
 def _featured_guides_html(today=None):
     cats = "".join(
         f'<div class="useful-cat useful-featured" style="margin-bottom:12px"><div class="useful-cat-head" style="color:{color}">'
-        f'<span class="chip-icon">{icon} </span>{escape(label)}</div><ul>'
+        f'{escape(label)}</div><ul>'
         + "".join(f'<li><a href="{href}">{escape(text)}</a></li>' for href, text in links)
         + "</ul></div>"
         for icon, label, color, links in _featured_guides(today)
@@ -10364,7 +10364,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             geo_attrs = f' data-lat="{geo["lat"]}" data-lng="{geo["lng"]}" data-venue-name="{escape(geo["venue"])}" data-neighborhood="{escape(geo["neighborhood"])}"'
             if _map_address(geo):
                 geo_attrs += f' data-address="{escape(_map_address(geo))}"'
-            geo_btn = ' <button type="button" class="venue-map-jump" title="View on Map"><span class="chip-icon">📍</span><span class="indie-jump-label">map</span></button>'
+            geo_btn = ' <button type="button" class="venue-map-jump" title="View on Map"><span class="indie-jump-label">map</span></button>'
 
         sub_name, sub_slug = resolve_subarea(city, e, geo)
         if city == "other":
@@ -10400,7 +10400,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
         if venue:
             if venue.lower() in ("zoom", "online", "virtual"):
-                venue_link = f'<span class="venue-online">💻 {escape(venue)}</span>'
+                venue_link = f'<span class="venue-online">{escape(venue)}</span>'
             else:
                 maps_url = _maps_link(venue, city, (geo or {}).get("address"))
                 venue_link = f'<a class="venue-link" href="{escape(maps_url)}" target="_blank" rel="noopener">{escape(venue)}</a>'
@@ -10410,7 +10410,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         # The calendar we read it from isn't on the card (the details panel names the site); search still finds it
         via_html, from_calendar = "", ""
         if e.get("_is_community"):
-            via_html = ' <span class="badge-community" title="Community submitted event"><span class="chip-icon">👤 </span>Community</span>'
+            via_html = ' <span class="badge-community" title="Community submitted event">Community</span>'
         elif venue and source and source.lower() != venue.lower() and not any(agg in source.lower() for agg in ["ticketmaster", "eventbrite", "do617", "boston calendar", "boston shows"]):
             from_calendar = source
 
@@ -10438,7 +10438,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             # A link only when the title is one: scripts take the first ".what a" as the event's own link
             tag = "a" if ev_url else "span"
             href = f' href="college/#school={school or "other"}" title="More college events"' if ev_url else ""
-            college_tag = (f'<{tag} class="college-tag"{href}><span class="chip-icon">🎓 </span>'
+            college_tag = (f'<{tag} class="college-tag"{href}>'
                            f'{escape(school_label(school))}</{tag}>')
         epoch_attr = f' data-epoch="{int(t_obj.timestamp())}"' if t_obj else ''
         end_dt = trusted_end(e) if t_obj else None
@@ -10461,7 +10461,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
         note = hl.get("note") if hl else None
         tooltip = f"{b_text} — {note}" if (note and b_text) else (note or b_text or "Curated recommendation")
-        hl_badge = f' <span class="badge-highlight" title="{escape(tooltip)}"><span class="chip-icon">✨ </span>{escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
+        hl_badge = f' <span class="badge-highlight" title="{escape(tooltip)}">{escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
         meetup_badge = ' <span class="badge-meetup" title="Meetup group event">Meetup</span>' if "meetup.com" in (ev_url or "").lower() else ""
         note_html = f'<div class="curator-note"><span class="note-label">Why we recommend:</span> {clean_layout.note_text(note)}</div>' if note else ""
 
@@ -10691,7 +10691,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
                     for n, u in pairs
                 )
                 parts.append(
-                    f'<div class="useful-cat"><div class="useful-cat-head" style="color:{color}"><span class="chip-icon">{icon} </span>{escape(cat)}</div><ul>{link_items}</ul></div>'
+                    f'<div class="useful-cat"><div class="useful-cat-head" style="color:{color}">{escape(cat)}</div><ul>{link_items}</ul></div>'
                 )
             useful_block = f'''
         <div class="useful-inner">
@@ -14683,11 +14683,11 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       <div class="filter-group">
         <label class="free-toggle" for="free-only-chk">
           <input type="checkbox" id="free-only-chk">
-          <span><span class="chip-icon">✨ </span>Free events only</span>
+          <span>Free events only</span>
         </label>
         <label class="lgbtq-toggle" for="lgbtq-only-chk">
           <input type="checkbox" id="lgbtq-only-chk">
-          <span><span class="chip-icon">🏳️‍🌈 </span>LGBTQ+ events only</span>
+          <span>LGBTQ+ events only</span>
         </label>
       </div>
       <div class="filter-group">
@@ -14695,9 +14695,9 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         <div style="display:none;">
           <label class="chk chk-saved" id="chk-saved-label">
             <input type="checkbox" id="saved-only-chk">
-            <span><span class="chip-icon">⭐ </span>Saved <span class="count" id="saved-count" style="display:none;">(0)</span></span>
+            <span>Saved <span class="count" id="saved-count" style="display:none;">(0)</span></span>
           </label>
-          <button type="button" class="btn-copy-plan-sidebar" id="btn-copy-plan" style="display:none;" title="Copy your saved events as a shareable text itinerary"><span class="chip-icon">📋 </span>Copy Plan</button>
+          <button type="button" class="btn-copy-plan-sidebar" id="btn-copy-plan" style="display:none;" title="Copy your saved events as a shareable text itinerary">Copy Plan</button>
         </div>
         <div class="chk-grid">
           {bucket_boxes}
@@ -14738,13 +14738,13 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
           <button type="button" data-when="tomorrow">Tomorrow</button>
           <button type="button" data-when="weekend"><span class="only-wide">This weekend</span><span class="only-phone">Weekend</span></button>
           <button type="button" data-when="week">Next 7 days</button>
-          <button type="button" id="cal-toggle" aria-expanded="false"><span class="chip-icon">📅 </span><span class="only-wide">Pick date</span><span class="only-phone">Date</span></button>
-          <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Only show events that start between certain hours"><span class="chip-icon">⏱️ </span>Time of day</button>
+          <button type="button" id="cal-toggle" aria-expanded="false"><span class="only-wide">Pick date</span><span class="only-phone">Date</span></button>
+          <button type="button" id="timeframe-toggle-btn" aria-expanded="false" title="Only show events that start between certain hours">Time of day</button>
           <button type="button" class="chip chip-active-genre" id="quick-active-genre-chip" style="display:none;" title="Click to clear genre filter"><span id="active-genre-label"></span> <span class="chip-icon" style="margin-left:4px;">✕</span></button>
           <span id="week-label" class="sr-only" aria-live="polite">Today, {today.strftime("%b %d")}</span>
         </div>
         <div class="quick-row" role="group" aria-label="Quick filters">
-          <button type="button" class="quick-btn only-phone" id="area-toggle" aria-expanded="false" aria-controls="location-chips"><span class="chip-icon">📍</span><span id="area-label">Area</span> ▾</button>
+          <button type="button" class="quick-btn only-phone" id="area-toggle" aria-expanded="false" aria-controls="location-chips"><span id="area-label">Area</span> ▾</button>
           <button type="button" class="quick-btn only-phone" id="mobile-filter-toggle">Filters <span id="mobile-filter-badge" class="count"></span></button>
           <button type="button" class="quick-btn" id="quick-free" aria-pressed="false">Free</button>
           <button type="button" class="quick-btn" id="quick-under20" aria-pressed="false" title="Free, or from under $20. Events with no listed price are left out.">Under $20</button>
@@ -14752,7 +14752,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
           <button type="button" class="quick-btn" id="quick-lgbtq" aria-pressed="false">LGBTQ+</button>
         </div>
       <div class="location-chips-bar" id="location-chips">
-        <button type="button" class="loc-chip active" data-city="all"><span class="chip-icon">📍 </span>All Areas</button>
+        <button type="button" class="loc-chip active" data-city="all">All Areas</button>
         <button type="button" class="loc-chip" data-city="boston"><span class="city-dot" style="background:#5d9bff"></span>Boston</button>
         <button type="button" class="loc-chip" data-city="cambridge"><span class="city-dot" style="background:#e05a6b"></span>Cambridge</button>
         <button type="button" class="loc-chip" data-city="somerville"><span class="city-dot" style="background:#f29e4c"></span>Somerville</button>
@@ -14762,7 +14762,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         <div class="timeframe-popover-head">
           <label class="timeframe-toggle" for="timeframe-enable-chk">
             <input type="checkbox" id="timeframe-enable-chk">
-            <span><span class="chip-icon">⏱️ </span>Starting between</span>
+            <span>Starting between</span>
           </label>
           <button type="button" class="btn-clear-time-range" id="btn-clear-time-window">Clear</button>
         </div>
@@ -14829,12 +14829,12 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             <span class="map-hint" id="map-venue-hint" hidden>· <strong id="map-venue-count"></strong> <span id="map-venue-noun"></span></span>
           </div>
           <div class="map-header-actions">
-            <button type="button" id="map-label-toggle-btn" class="map-tool-btn" title="Toggle between venue names and numbers only"><span class="chip-icon">🏷️ </span>Names: On</button>
-            <button type="button" id="map-recenter-btn" class="map-tool-btn" title="Center map on Boston"><span class="chip-icon">🎯 </span>Center Boston</button>
+            <button type="button" id="map-label-toggle-btn" class="map-tool-btn" title="Toggle between venue names and numbers only">Names: On</button>
+            <button type="button" id="map-recenter-btn" class="map-tool-btn" title="Center map on Boston">Center Boston</button>
           </div>
         </div>
         <div id="pin-hint" class="pin-hint" hidden>
-          <span><span class="chip-icon">📌 </span><strong>Tap the map to drop your pin.</strong> Events will be sorted by distance from it.</span>
+          <span><strong>Tap the map to drop your pin.</strong> Events will be sorted by distance from it.</span>
           <button type="button" id="pin-cancel-btn" class="map-tool-btn">Cancel</button>
         </div>
         <div id="leaflet-map" class="leaflet-map"></div>
@@ -14852,7 +14852,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       <div id="no-events-msg" class="no-events-msg" style="display: none;">
         <p data-msg="No events found for this selection."></p>
         <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="chip" id="no-events-week-btn"><span class="chip-icon">📅 </span>View Next 7 Days</button>
+          <button type="button" class="chip" id="no-events-week-btn">View Next 7 Days</button>
           <button type="button" class="chip" id="no-events-all-btn">All Upcoming</button>
           <button type="button" class="chip" id="no-events-reset-btn" style="display: none;"><span class="chip-icon">↺ </span>Reset All Filters</button>
         </div>
@@ -14874,7 +14874,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   <footer>
     {newsletter_signup_html()}
     <p>Wicked Boston Events · Live local music, comedy, arts, outdoors &amp; community events across Greater Boston.</p>
-    <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker. · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="footer-social-link">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
+    <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker. · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="footer-social-link">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">Add to Home Screen</button></span></p>
     <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="support/">Help &amp; contact</a> · <a href="support/#assistant">Use in Claude or ChatGPT</a></p>
   </footer>
   <div class="cal-menu" id="cal-menu" role="menu" aria-label="Add to calendar" hidden>
@@ -14920,10 +14920,10 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
       <div class="modal-tabs" role="tablist">
         <button type="button" class="modal-tab active" id="tab-btn-event" role="tab" aria-selected="true">
-          <span>📅</span> Add an Event
+          Add an Event
         </button>
         <button type="button" class="modal-tab" id="tab-btn-venue" role="tab" aria-selected="false">
-          <span>📍</span> Suggest a Venue
+          Suggest a Venue
         </button>
       </div>
 
@@ -14998,18 +14998,18 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
                 Category <span class="req">*</span>
               </label>
               <select id="ev-category" name="category" class="form-select" required>
-                <option value="music">🎵 Music / Concert</option>
-                <option value="comedy">🎙️ Comedy</option>
-                <option value="dance">💃 Dance / Social</option>
-                <option value="theater">🎭 Stage &amp; Theater</option>
-                <option value="art">🎨 Art &amp; Gallery</option>
-                <option value="food">🍷 Food &amp; Drink</option>
-                <option value="fitness">🏃 Fitness &amp; Outdoors</option>
-                <option value="books">📚 Books &amp; Talks</option>
-                <option value="gaming">🎲 Trivia &amp; Games</option>
-                <option value="community">🤝 Community &amp; Markets</option>
-                <option value="clubbing">🪩 Clubbing &amp; DJ</option>
-                <option value="other" selected>✨ Other</option>
+                <option value="music">Music / Concert</option>
+                <option value="comedy">Comedy</option>
+                <option value="dance">Dance / Social</option>
+                <option value="theater">Stage &amp; Theater</option>
+                <option value="art">Art &amp; Gallery</option>
+                <option value="food">Food &amp; Drink</option>
+                <option value="fitness">Fitness &amp; Outdoors</option>
+                <option value="books">Books &amp; Talks</option>
+                <option value="gaming">Trivia &amp; Games</option>
+                <option value="community">Community &amp; Markets</option>
+                <option value="clubbing">Clubbing &amp; DJ</option>
+                <option value="other" selected>Other</option>
               </select>
             </div>
             <div class="form-row">
@@ -15018,7 +15018,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
               </label>
               <div class="price-input-row">
                 <input type="text" id="ev-price" name="price" class="form-input" placeholder="e.g., Free or $15">
-                <button type="button" id="btn-quick-free" class="btn-pill-free">✨ Free</button>
+                <button type="button" id="btn-quick-free" class="btn-pill-free">Free</button>
               </div>
             </div>
           </div>
@@ -15043,12 +15043,12 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             <button type="button" class="btn-cancel" id="btn-cancel-submit">Cancel</button>
             <button type="submit" class="btn-primary-submit" id="btn-submit-action">
               <span class="btn-text">Publish Event ↗</span>
-              <span class="btn-spinner" style="display:none;">⏳ Adding...</span>
+              <span class="btn-spinner" style="display:none;">Adding...</span>
             </button>
           </div>
 
           <div class="form-footer-note">
-            <span>🛡️ Submissions are instantly verified and added to the live schedule.</span>
+            <span>Submissions are instantly verified and added to the live schedule.</span>
           </div>
         </form>
       </div>
@@ -15089,16 +15089,16 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
                 Primary Genre / Type
               </label>
               <select id="vn-category" name="category" class="form-select">
-                <option value="music" selected>🎵 Live Music &amp; Concerts</option>
-                <option value="comedy">🎙️ Comedy</option>
-                <option value="theater">🎭 Stage &amp; Theater</option>
-                <option value="dance">💃 Dance / Social</option>
-                <option value="food">🍺 Brewery / Bar / Food</option>
-                <option value="books">📚 Books &amp; Talks</option>
-                <option value="art">🎨 Gallery &amp; Art Space</option>
-                <option value="clubbing">🪩 Clubbing &amp; DJ</option>
-                <option value="community">🤝 Community &amp; Pop-up</option>
-                <option value="other">✨ Other</option>
+                <option value="music" selected>Live Music &amp; Concerts</option>
+                <option value="comedy">Comedy</option>
+                <option value="theater">Stage &amp; Theater</option>
+                <option value="dance">Dance / Social</option>
+                <option value="food">Brewery / Bar / Food</option>
+                <option value="books">Books &amp; Talks</option>
+                <option value="art">Gallery &amp; Art Space</option>
+                <option value="clubbing">Clubbing &amp; DJ</option>
+                <option value="community">Community &amp; Pop-up</option>
+                <option value="other">Other</option>
               </select>
             </div>
           </div>
@@ -15123,12 +15123,12 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             <button type="button" class="btn-cancel" id="btn-cancel-venue">Cancel</button>
             <button type="submit" class="btn-primary-submit" id="btn-submit-venue">
               <span class="btn-text">Submit Suggestion ↗</span>
-              <span class="btn-spinner" style="display:none;">⏳ Submitting...</span>
+              <span class="btn-spinner" style="display:none;">Submitting...</span>
             </button>
           </div>
 
           <div class="form-footer-note">
-            <span>💡 Suggested venues are reviewed and plugged into our automated 30-minute scrapers!</span>
+            <span>Suggested venues are reviewed and plugged into our automated 30-minute scrapers!</span>
           </div>
         </form>
       </div>
@@ -15354,7 +15354,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
       // Like "Pick date", the button itself shows the active range; a separate chip used to
       // wrap onto its own line, and the panel's Clear button turns the filter off
-      if (tfBtn) tfBtn.innerHTML = `<span class="chip-icon">⏱️ </span>${{timeRangeLabel() || 'Time of day'}}`;
+      if (tfBtn) tfBtn.innerHTML = `${{timeRangeLabel() || 'Time of day'}}`;
     }}
 
     function timeRangeLabel() {{
@@ -15816,14 +15816,14 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         if (timeFilter === 'range' && rangeStart && rangeEnd) {{
           const s = parseISO(rangeStart);
           const e = parseISO(rangeEnd);
-          calToggle.innerHTML = `<span class="chip-icon">📅 </span>${{fmtShort(s)}} – ${{fmtShort(e)}}`;
+          calToggle.innerHTML = `${{fmtShort(s)}} – ${{fmtShort(e)}}`;
           calToggle.classList.add('active');
         }} else if (timeFilter === 'day' && fmtISO(anchor) !== todayISO) {{
-          calToggle.innerHTML = `<span class="chip-icon">📅 </span>${{fmtShort(anchor)}}`;
+          calToggle.innerHTML = `${{fmtShort(anchor)}}`;
           calToggle.classList.add('active');
         }} else {{
           const phoneWeek = timeFilter === 'week' ? '7 days' : '';   // the phone keeps "Next 7 days" in the Filters sheet
-          calToggle.innerHTML = `<span class="chip-icon">📅 </span><span class="only-wide">Pick date</span><span class="only-phone">${{phoneWeek || 'Date'}}</span>`;
+          calToggle.innerHTML = `<span class="only-wide">Pick date</span><span class="only-phone">${{phoneWeek || 'Date'}}</span>`;
           calToggle.classList.remove('active');
         }}
         calToggle.classList.toggle('phone-on', timeFilter === 'week');
@@ -16354,7 +16354,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       let popupHtml = `<div class="map-popup">
           <div class="popup-head">
             <strong>${{escapeHTML(v.name)}}</strong>
-            ${{v.neighborhood ? `<span class="popup-neighborhood">📍 ${{escapeHTML(v.neighborhood)}}</span>` : ''}}
+            ${{v.neighborhood ? `<span class="popup-neighborhood">${{escapeHTML(v.neighborhood)}}</span>` : ''}}
           </div>
           <div class="popup-events">`;
 
@@ -16385,7 +16385,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       const panel = document.getElementById('map-selected-venue');
       if (!panel) return;
       document.getElementById('panel-venue-name').textContent = v.name;
-      document.getElementById('panel-venue-sub').textContent = v.neighborhood ? `📍 ${{v.neighborhood}} · ${{v.events.length}} event(s)` : `${{v.events.length}} event(s)`;
+      document.getElementById('panel-venue-sub').textContent = v.neighborhood ? `${{v.neighborhood}} · ${{v.events.length}} event(s)` : `${{v.events.length}} event(s)`;
 
       const list = document.getElementById('panel-events-list');
       list.innerHTML = v.events.map(ev => `
@@ -17077,7 +17077,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             const fromPin = origin.kind === 'pin';
             banner.innerHTML = `
               <div class="near-stream-info">
-                <span class="chip-icon">${{fromPin ? '📌' : '📍'}} </span>
+                
                 <span><strong>Sorted by distance from ${{fromPin ? 'your pin' : 'your location'}}</strong> (${{locatedCount}} events nearby)</span>
               </div>
               <div class="near-stream-actions">
@@ -17111,7 +17111,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
                     if (vTag) (vTag.querySelector('.vt2') || vTag).insertBefore(badge, vTag.querySelector('.cal-btn'));
                   }}
                   badge.title = `${{item.dist.toFixed(2)}} miles ${{away}}`;
-                  badge.innerHTML = `<span class="chip-icon">📍 </span>${{dStr}}<span class="dist-word"> ${{away}}</span>`;
+                  badge.innerHTML = `${{dStr}}<span class="dist-word"> ${{away}}</span>`;
                 }}
                 item.clone = clone;
                 frag.appendChild(clone);
@@ -18261,11 +18261,11 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       const isMobile = window.innerWidth <= 860 && !glMap;  // the vector map keeps one setting for every screen
       if (isMobile) {{
         const namesOn = mapEl.classList.contains('show-pin-names-mobile');
-        mapLabelToggleBtn.textContent = namesOn ? '🏷️ Names: On' : '🔢 Numbers Only';
+        mapLabelToggleBtn.textContent = namesOn ? 'Names: On' : 'Numbers Only';
         mapLabelToggleBtn.title = namesOn ? 'Switch to compact numbers only' : 'Show venue names on pins';
       }} else {{
         const namesOff = mapEl.classList.contains('hide-pin-names');
-        mapLabelToggleBtn.textContent = namesOff ? '🔢 Numbers Only' : '🏷️ Names: On';
+        mapLabelToggleBtn.textContent = namesOff ? 'Numbers Only' : 'Names: On';
         mapLabelToggleBtn.title = namesOff ? 'Show venue names on pins' : 'Switch to compact numbers only';
       }}
     }}
@@ -18584,14 +18584,14 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             venueTag.prepend(pBadge);
           }}
           pBadge.className = 'badge-glowing';
-          pBadge.textContent = '⚡ Trending';
+          pBadge.textContent = 'Trending';
         }} else if (count >= 3) {{
           if (!pBadge) {{
             pBadge = document.createElement('span');
             venueTag.prepend(pBadge);
           }}
           pBadge.className = 'badge-popular';
-          pBadge.textContent = '🔥 Popular';
+          pBadge.textContent = 'Popular';
         }} else if (pBadge) {{
           pBadge.remove();
         }}
@@ -18761,10 +18761,10 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         <div class="what">
           <a href="${{escapeHTML(ev.url || '#')}}" target="_blank" rel="noopener">${{escapeHTML(ev.name)}}</a>
           ${{priceTag}}
-          <span class="cat-pill" style="--cat-c:#4ade80; background:#4ade8018; border-color:#4ade8033; color:#4ade80">✨ Added Just Now</span>
+          <span class="cat-pill" style="--cat-c:#4ade80; background:#4ade8018; border-color:#4ade8033; color:#4ade80">Added Just Now</span>
           <div class="venue-tag">
             <a class="venue-link" href="${{mapsUrl}}" target="_blank" rel="noopener">${{escapeHTML(ev.venue)}}</a>
-            <span class="badge-community">👤 Community</span>
+            <span class="badge-community">Community</span>
           </div>
         </div>
         <div class="vote-wrap">
@@ -18922,7 +18922,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         }}
 
         // Submissions are checked by hand before they're published, so the event isn't shown here yet.
-        showFormStatus('🎉 Thanks! We got your event. We check each one by hand, and it will be on the site once it’s approved, usually within a day.', 'success');
+        showFormStatus('Thanks! We got your event. We check each one by hand, and it will be on the site once it’s approved, usually within a day.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();
@@ -19030,7 +19030,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
           }}
         }}
 
-        showVenueFormStatus('🎉 Venue suggestion received! Thank you for helping Wicked Boston Events grow.', 'success');
+        showVenueFormStatus('Venue suggestion received! Thank you for helping Wicked Boston Events grow.', 'success');
 
         setTimeout(() => {{
           closeSubmitModal();

@@ -171,8 +171,8 @@ class CollegeHub(unittest.TestCase):
 
     def test_cards_carry_school_kind_and_free_for_the_filters(self):
         self.assertIn('class="comedy-hub ch-college"', self.html)
-        self.assertIn('<span class="ch-tag school">🎓 BU</span>', self.html)
-        self.assertIn('<span class="ch-tag school">🎓 MIT</span>', self.html)
+        self.assertIn('<span class="ch-tag school">BU</span>', self.html)
+        self.assertIn('<span class="ch-tag school">MIT</span>', self.html)
         self.assertIn('<span class="ch-tag free">Free</span>', self.html)
         self.assertIn('<span class="ch-tag">Games</span>', self.html)
         self.assertIn('<span class="ch-tag">Talks &amp; lectures</span>', self.html)

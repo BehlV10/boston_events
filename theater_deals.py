@@ -20,6 +20,8 @@ import os
 import re
 import urllib.request
 
+import hub_theme
+
 SNAPSHOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "theater_deals.json")
 _UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
        "Chrome/130.0 Safari/537.36")
@@ -303,19 +305,19 @@ def _offer_chips(kind, offers):
 def _quick_links(city):
     if city == "nyc":
         links = [
-            ("🎟️ Broadway Direct lotteries", "https://lottery.broadwaydirect.com/"),
-            ("🎟️ Telecharge / Lucky Seat lotteries", "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY"),
-            ("⚡ Digital rush (SocialToaster)", "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY"),
-            ("📱 TodayTix rush &amp; lottery", TODAYTIX_URL["nyc"]),
-            ("🍀 Lucky Seat", "https://www.luckyseat.com/"),
-            ("📖 Every policy (Playbill)", PLAYBILL_POLICIES_URL),
+            ("Broadway Direct lotteries", "https://lottery.broadwaydirect.com/"),
+            ("Telecharge / Lucky Seat lotteries", "https://my.socialtoaster.com/st/lottery_select/?key=BROADWAY"),
+            ("Digital rush (SocialToaster)", "https://my.socialtoaster.com/st/rush_select/?key=BROADWAY"),
+            ("TodayTix rush &amp; lottery", TODAYTIX_URL["nyc"]),
+            ("Lucky Seat", "https://www.luckyseat.com/"),
+            ("Every policy (Playbill)", PLAYBILL_POLICIES_URL),
         ]
     else:
         links = [
-            ("🍀 Lucky Seat lotteries", "https://www.luckyseat.com/"),
-            ("📱 TodayTix Boston", TODAYTIX_URL["boston"]),
-            ("🎭 Broadway In Boston", "https://www.boston.broadway.com/"),
-            ("🎟️ ArtsBoston deals", "https://artsboston.org/"),
+            ("Lucky Seat lotteries", "https://www.luckyseat.com/"),
+            ("TodayTix Boston", TODAYTIX_URL["boston"]),
+            ("Broadway In Boston", "https://www.boston.broadway.com/"),
+            ("ArtsBoston deals", "https://artsboston.org/"),
         ]
     return "".join(f'<a class="td-quick" href="{u}" target="_blank" rel="noopener">{t}</a>' for t, u in links)
 
@@ -517,15 +519,15 @@ def render(city, today, snap=None, events=None, lucky=None):
         updated = f" · updated {_dt.datetime.fromisoformat(snap['fetched_at']).astimezone():%b %-d}"
     except (KeyError, TypeError, ValueError):
         pass
-    return f"""<section class="td-board" id="deals" aria-labelledby="td-title">
-  <div class="td-top">
-    <h2 id="td-title">{title}</h2>
-    <p class="td-sub">{when}{updated} · {len(cards)} shows</p>
+    return f"""<section class="td-board fold-peek" id="deals" data-foldbox="deals" aria-labelledby="td-title">
+  <div class="td-top fold-head">
+    <div><h2 id="td-title">{title}</h2>
+    <p class="td-sub">{when}{updated} · {len(cards)} shows</p></div>{hub_theme.fold_button("showtimes and deals", shut=True)}
   </div>
   <div class="td-quicks">{_quick_links(city)}</div>
   {_filters(counts)}
   <div class="td-grid{' td-collapsed' if len(cards) > 12 else ''}">{"".join(cards)}</div>
-  {f'<button type="button" class="td-all">Show all {len(cards)} shows</button>' if len(cards) > 12 else ''}
+  <button type="button" class="td-all">All {len(cards)} shows &amp; lottery links</button>
   {more_html}
   <p class="td-credit">{credit}</p>
 </section>
@@ -533,8 +535,11 @@ def render(city, today, snap=None, events=None, lucky=None):
 (function () {{
   var b = document.querySelector('.td-board'); if (!b) return;
   var grid = b.querySelector('.td-grid'), all = b.querySelector('.td-all');
-  function expand() {{ grid.classList.remove('td-collapsed'); if (all) all.hidden = true; }}
-  if (all) all.addEventListener('click', expand);
+  function expand() {{ grid.classList.remove('td-collapsed'); }}
+  all.addEventListener('click', function () {{
+    expand();
+    if (b.classList.contains('folded')) b.querySelector('.fold-btn').click();   // remembered, like any other section
+  }});
   b.querySelectorAll('.td-filter').forEach(function (btn) {{
     btn.addEventListener('click', function () {{
       var f = btn.getAttribute('data-f');
@@ -551,12 +556,19 @@ def render(city, today, snap=None, events=None, lucky=None):
 
 CSS = """
   .td-board { margin:22px 0 28px; padding:18px; border:1px solid var(--border); border-radius:16px; background:var(--card); }
+  /* The short version: filters and a row of shows to swipe through, then one button for the rest */
+  .td-board.folded .td-quicks, .td-board.folded .td-more, .td-board.folded .td-credit, .td-board.folded .fold-btn { display:none; }
+  .td-board.folded .td-filters { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } .td-board.folded .td-filter { flex:none; }
+  .td-board.folded .td-grid { display:flex; overflow-x:auto; scroll-snap-type:x proximity; align-items:stretch; padding-bottom:6px; }
+  .td-board.folded .td-show { flex:0 0 min(310px, 84%); box-sizing:border-box; scroll-snap-align:start; }
+  body .td-board:not(.folded) .td-grid:not(.td-collapsed) ~ .td-all { display:none; }
+  .td-top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
   .td-top h2 { margin:0 0 2px; font-size:clamp(18px,3.4vw,22px); }
   .td-sub { margin:0 0 12px; color:var(--muted); font-size:13px; }
-  .td-quicks { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
-  .td-quick { padding:8px 13px; border-radius:999px; background:var(--accent); color:var(--bg) !important; font-weight:700;
-              font-size:13.5px; text-decoration:none; white-space:nowrap; }
-  .td-quick:hover { filter:brightness(1.08); }
+  .td-quicks { display:flex; flex-wrap:wrap; gap:4px 18px; margin:0 0 12px; }
+  .td-quick { padding:4px 0; color:var(--fg); font-weight:600; font-size:14px; text-decoration:underline; text-underline-offset:4px;
+              text-decoration-color:color-mix(in srgb, currentColor 35%, transparent); }
+  .td-quick:hover { text-decoration-color:currentColor; }
   .td-filters { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 14px; }
   .td-filter { padding:5px 12px; border-radius:999px; border:1px solid var(--border); background:transparent; color:var(--fg);
                font:inherit; font-size:13px; cursor:pointer; }
@@ -565,9 +577,6 @@ CSS = """
   .td-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:12px; }
   .td-show { border:1px solid var(--border); border-radius:12px; padding:12px; background:var(--bg); display:flex; flex-direction:column; gap:9px; }
   .td-show[hidden], .td-collapsed .td-show:nth-child(n+13) { display:none; }
-  .td-all { display:block; margin:12px auto 0; padding:8px 18px; border-radius:999px; border:1px solid var(--accent);
-            background:transparent; color:var(--accent); font:inherit; font-weight:700; cursor:pointer; }
-  .td-all[hidden] { display:none; }
   .td-head h3 { margin:0; font-size:16px; line-height:1.25; }
   .td-head h3 a { color:var(--fg); text-decoration:none; }
   .td-head h3 a:hover { color:var(--accent); }
@@ -585,6 +594,8 @@ CSS = """
   .td-kind { font-size:10.5px; font-weight:800; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
   .td-rush .td-kind { color:#f59e0b; } .td-lottery .td-kind { color:#a78bfa; } .td-sro .td-kind { color:#34d399; }
   .td-todaytix .td-kind { color:#f472b6; } .td-deal .td-kind { color:#60a5fa; }
+  [data-theme="light"] .td-rush .td-kind { color:#b45309; } [data-theme="light"] .td-lottery .td-kind { color:#6d28d9; } [data-theme="light"] .td-sro .td-kind { color:#047857; }
+  [data-theme="light"] .td-todaytix .td-kind { color:#be185d; } [data-theme="light"] .td-deal .td-kind { color:#1d4ed8; }
   .td-none { color:var(--muted); font-size:12.5px; }
   .td-more { margin:14px 0 0; }
   .td-more summary { cursor:pointer; font-weight:700; }

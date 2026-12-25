@@ -25,6 +25,7 @@ Day pages (/e/ and /e/<date>/) list every event page by date, so crawlers reach 
 well as through the sitemap. They are noindex: the calendar and the hubs are meant to rank for
 "events today" searches.
 """
+import calendar
 import collections
 import hashlib
 import json
@@ -454,8 +455,9 @@ _PAGE_CSS = """
   .facts dd { margin:2px 0 0; }
   .dates { list-style:none; margin:0; padding:0; }
   .dates li { padding:2px 0; }
-  .go { display:inline-block; background:var(--accent); color:#fff; font-weight:700; text-decoration:none;
+  .go { display:inline-block; background:var(--accent); color:#0c0e14; font-weight:700; text-decoration:none;
         padding:12px 20px; border-radius:10px; margin:4px 0 8px; }
+  [data-theme="light"] .go { color:#fff; }
   .go:hover { filter:brightness(1.08); }
   .acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 20px; }
   .acts .go { margin:0; } .acts .ev-star { margin-left:0; }
@@ -501,11 +503,6 @@ _PAGE_CSS = """
   .about { white-space:pre-line; margin:0 0 22px; }
   .v-about { margin:0 0 22px; } .v-links { margin:-14px 0 22px; font-size:14px; color:var(--muted); } .v-links a { color:var(--accent); }
   .more { font-size:14px; }
-  .daylist { list-style:none; padding:0; margin:0; }
-  .daylist li { padding:6px 0; border-top:1px solid var(--border); }
-  .daylist li:first-child { border-top:0; }
-  .daylist a { color:var(--fg); }
-  .daylist small { color:var(--muted); }
   .ev-star { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 18px; margin-left:8px; border:1px solid var(--border);
     border-radius:999px; background:var(--card); font-weight:700; font-size:15px; vertical-align:middle; } .ev-star-i { font-size:18px; }
   footer { max-width:760px; margin:0 auto; padding:20px 16px; font-size:13px; color:var(--muted); }
@@ -513,7 +510,7 @@ _PAGE_CSS = """
 """
 
 
-def _shell(site_url, path, title, description, ld_blocks, main_html, depth, image=None, noindex=False):
+def _shell(site_url, path, title, description, ld_blocks, main_html, depth, image=None, noindex=False, css=""):
     from highlights_page import PAGE_CSS
     from template import _main_hub_nav, build_seo_meta_tags
 
@@ -538,7 +535,7 @@ def _shell(site_url, path, title, description, ld_blocks, main_html, depth, imag
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 {hub_theme.THEME_HEAD_JS}
 <style>
-{PAGE_CSS}{hub_theme.TOGGLE_CSS}{_PAGE_CSS}
+{PAGE_CSS}{hub_theme.TOGGLE_CSS}{_PAGE_CSS}{css}
 </style>
 </head>
 <body>
@@ -571,6 +568,47 @@ def _lines_html(lines):
     names += [x for x in lines if not x.startswith("Green-")]
     names.sort(key=lambda n: ("Red Mattapan Orange Green Blue Silver Commuter".split()).index(n.split()[0]))
     return "".join(f'<span class="rt r{n.split()[0]}">{escape(n)}</span>' for n in names)
+
+
+# /e/ (a calendar of days) and /e/<date>/ (everything on one day)
+_DAY_CSS = """
+  main { max-width:1100px; }
+  .lead { color:var(--muted); margin:0 0 18px; max-width:640px; }
+  .day-nav { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 18px; }
+  .day-nav a { display:inline-flex; align-items:center; min-height:44px; box-sizing:border-box; padding:0 16px; border:1px solid var(--border); border-radius:999px;
+    background:var(--card); color:var(--fg); font-size:14.5px; font-weight:600; text-decoration:none; }
+  .day-nav a:hover { border-color:var(--accent); }
+  .jump { position:sticky; top:0; z-index:4; display:flex; gap:8px; margin:0 -16px 8px; padding:10px 16px; overflow-x:auto; scrollbar-width:none;
+    background:var(--bg); border-bottom:1px solid var(--border); }
+  .jump::-webkit-scrollbar { display:none; }
+  .jump a { flex:none; padding:8px 14px; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--fg);
+    font-size:14px; font-weight:600; text-decoration:none; }
+  .jump a:hover { border-color:var(--accent); } .jump small, .part h2 small { color:var(--muted); font-weight:500; font-size:13px; margin-left:4px; }
+  .part { scroll-margin-top:64px; } .part h2 { font-size:21px; margin:26px 0 12px; }
+  .part .rows { display:grid; gap:10px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .part .rows li { min-width:0; content-visibility:auto; contain-intrinsic-size:auto 84px; }
+  .part .rows a, .part .rows li:first-child a { height:100%; box-sizing:border-box; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:var(--card); }
+  .part .rows a:hover { border-color:var(--accent); background:var(--card-hover); }
+  .part .pic { width:64px; height:64px; }
+  .part .rows b { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:15.5px; line-height:1.3; }
+  .part .rows div .at { color:var(--accent); font-size:13px; font-weight:700; }
+  .part .rows div span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .part details { margin-top:10px; } .part summary { list-style:none; }
+  .part summary::-webkit-details-marker { display:none; }
+  .part details[open] summary { display:none; }
+  @media (max-width:520px) { .day-nav { gap:6px; } .day-nav a { padding:0 12px; font-size:14px; } .part .pic { width:52px; height:52px; } .part .rows { gap:8px; } }
+  .months { display:grid; gap:20px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 440px), 1fr)); align-items:start; }
+  .month { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:16px; }
+  .month h2 { margin:0 0 12px; font-size:19px; }
+  .grid { display:grid; grid-template-columns:repeat(7, minmax(0, 1fr)); gap:4px; list-style:none; margin:0; padding:0; text-align:center; }
+  .grid .wd { font-size:12px; font-weight:600; color:var(--muted); padding-bottom:4px; }
+  .grid a, .grid .off { display:flex; flex-direction:column; justify-content:center; min-height:52px; border-radius:10px; }
+  .grid a { background:color-mix(in srgb, var(--accent) var(--v), var(--card)); color:var(--fg); text-decoration:none; font-weight:700; font-size:16px; line-height:1.2; }
+  .grid a:hover, .grid a:focus-visible { outline:2px solid var(--accent); }
+  .grid small { font-size:12px; font-weight:500; opacity:.85; }
+  .grid .off { color:var(--muted); opacity:.55; }
+  @media (max-width:520px) { .month { padding:12px 8px; } }
+"""
 
 
 # Category -> icon and hue of its tile in the lists
@@ -852,24 +890,79 @@ def _days(pages):
     return dict(sorted(by_day.items()))
 
 
-def render_day_page(day, rows, site_url):
+# Parts of a day, by the hour an event starts (untimed listings go last)
+_PARTS = (("after-midnight", "After midnight", 0, 5), ("morning", "Morning", 5, 12), ("afternoon", "Afternoon", 12, 17),
+          ("evening", "Evening", 17, 21), ("late", "Late night", 21, 24))
+
+
+_PART_SHOWN = 24   # listings of a part shown before "Show more" (the rest are in the page, folded)
+
+
+def _part(e):
+    if not _timed(e):
+        return "any-time"
+    return next(key for key, _label, lo, hi in _PARTS if lo <= _start(e).hour < hi)
+
+
+def _day_row(e, slug):
+    time = _clock(_start(e)) if _timed(e) else ("All day" if e.get("all_day") else "Time TBA")
+    price = _price_line(e)
+    bits = [_venue(e), price if len(price) <= 24 else ""]
+    return (f'<li><a href="../{slug}/">{_pic_html(e)}<div><span class="at">{escape(time)}</span><b>{escape(_title(e) or "Event")}</b>'
+            f'<span>{escape(" · ".join(b for b in bits if b))}</span></div></a></li>')
+
+
+def _part_html(key, label, items):
+    head, rest = items[:_PART_SHOWN], items[_PART_SHOWN:]
+    more = (f'<details><summary>{len(rest):,} more</summary><ul class="rows">{"".join(rest)}</ul></details>' if rest else "")
+    return f'<section class="part" id="{key}"><h2>{label} <small>{len(items):,}</small></h2><ul class="rows">{"".join(head)}</ul>{more}</section>'
+
+
+def render_day_page(day, rows, site_url, before=None, after=None):
+    """Everything on one day, by part of the day. before, after: the nearest days that have a page."""
+    prefix = "../../"
     rows = sorted(rows, key=lambda r: (_start(r[0]), _title(r[0]).lower()))
-    items = "".join(f'<li><a href="../{slug}/">{escape(_title(e))}</a> '
-                    f'<small>{escape(_when(e).split(" · ", 1)[-1])} · {escape(_venue(e))}</small></li>'
-                    for e, slug in rows)
+    parts = {}
+    for e, slug in rows:
+        parts.setdefault(_part(e), []).append(_day_row(e, slug))
+    shown = [(key, label, parts[key]) for key, label in [p[:2] for p in _PARTS] + [("any-time", "All day or time to be announced")] if key in parts]
+    jump = "".join(f'<a href="#{key}">{"Any time" if key == "any-time" else label}<small>{len(items):,}</small></a>' for key, label, items in shown)
+    body = "".join(_part_html(*part) for part in shown)
+    nav = "".join(f'<a href="../{d.isoformat()}/">{text}</a>' for d, text in (
+        (before, before and f"← {before.strftime('%a, %b %-d')}"), (after, after and f"{after.strftime('%a, %b %-d')} →")) if d)
     label = day.strftime("%A, %B %-d")
-    main = (f'<p class="crumbs"><a href="../../">All events</a> › <a href="../">Events by date</a></p>'
-            f'<h1>Boston events on {escape(label)}</h1><ul class="daylist">{items}</ul>')
+    main = (f'<p class="crumbs"><a href="{prefix}">All events</a> › <a href="../">Events by date</a></p>'
+            f"<h1>Boston events on {escape(label)}</h1>"
+            f'<p class="lead">{len(rows):,} {"event" if len(rows) == 1 else "events"}, by the time they start.</p>'
+            f'<nav class="day-nav" aria-label="Other days">{nav}<a href="../">Pick a date</a></nav>'
+            f'<nav class="jump" aria-label="Time of day">{jump}</nav>{body}')
     return _shell(site_url, f"{SLUG}/{day.isoformat()}/", f"Boston events on {label} · {SITE_NAME}",
-                  f"Every event on {label} in Boston, Cambridge and Somerville.", [], main, 2, noindex=True)
+                  f"Every event on {label} in Boston, Cambridge and Somerville.", [], main, 2, noindex=True, css=_DAY_CSS)
 
 
 def render_day_directory(days, site_url):
-    items = "".join(f'<li><a href="{d.isoformat()}/">{escape(d.strftime("%A, %B %-d"))}</a> '
-                    f"<small>{len(rows)} events</small></li>" for d, rows in days.items())
-    main = f'<p class="crumbs"><a href="../">All events</a></p><h1>Boston events by date</h1><ul class="daylist">{items}</ul>'
+    """/e/: a calendar for each month that has events, each day with its count. Busier days are drawn stronger."""
+    most = max((len(rows) for rows in days.values()), default=1)
+    months = []
+    for year, month in sorted({(d.year, d.month) for d in days}):
+        cells = [f'<li class="wd">{w}</li>' for w in ("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")]
+        for d in calendar.Calendar(firstweekday=6).itermonthdates(year, month):
+            if d.month != month:
+                cells.append("<li></li>" if d.day > 20 else "")   # the days before the 1st hold their place
+            elif d in days:
+                n = len(days[d])
+                cells.append(f'<li><a href="{d.isoformat()}/" style="--v:{8 + round(math.sqrt(n / most) * 26)}%" '
+                             f'aria-label="{escape(d.strftime("%A, %B %-d"))}, {n:,} {"event" if n == 1 else "events"}">{d.day}<small>{n:,}</small></a></li>')
+            else:
+                cells.append(f'<li><span class="off">{d.day}</span></li>')
+        name = datetime(year, month, 1).strftime("%B %Y")
+        months.append(f'<section class="month"><h2>{name}</h2><ul class="grid">{"".join(cells)}</ul></section>')
+    main = ('<p class="crumbs"><a href="../">All events</a></p><h1>Boston events by date</h1>'
+            '<p class="lead">Pick a day to see everything on. The small number is how many events we list.</p>'
+            '<nav class="day-nav" aria-label="Shortcuts"><a href="../today/">Today</a><a href="../this-weekend/">This weekend</a>'
+            f'<a href="../picks/">Our picks</a></nav><div class="months">{"".join(months)}</div>')
     return _shell(site_url, f"{SLUG}/", f"Boston events by date · {SITE_NAME}",
-                  "Every upcoming event in Boston, Cambridge and Somerville, by date.", [], main, 1, noindex=True)
+                  "Every upcoming event in Boston, Cambridge and Somerville, by date.", [], main, 1, noindex=True, css=_DAY_CSS)
 
 
 def page_paths(pages):
@@ -909,8 +1002,9 @@ def write_event_pages(base_dir, events, site_url, now=None, pages=None):
             f.write(html)
 
     put("", render_day_directory(days, site_url))
-    for day, rows in days.items():
-        put(day.isoformat(), render_day_page(day, rows, site_url))
+    order = list(days)
+    for i, (day, rows) in enumerate(days.items()):
+        put(day.isoformat(), render_day_page(day, rows, site_url, order[i - 1] if i else None, order[i + 1] if i + 1 < len(order) else None))
     for slug, page in pages.items():
         put(slug, render_event_page(page, site_url, around))
     paths = page_paths(pages)

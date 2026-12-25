@@ -11,6 +11,8 @@ kids, camps, markets, college, EDM) carries overrides for the mode it wasn't des
 to [data-theme=...].
 """
 
+import line_icons
+
 THEME_HEAD_JS = """<script>
 (function () {
   var t = null;
@@ -19,6 +21,75 @@ THEME_HEAD_JS = """<script>
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
 })();
 </script>"""
+
+# Sections above the listings that say much the same every day (a carousel, the Broadway board, what's on all
+# season) can be folded to their heading. The box is <... data-foldbox="key"> with a direct child .fold-head that
+# holds fold_button(key). What a visitor picks is kept per key, so a carousel hidden on one guide is hidden on all.
+# A box with .fold-peek styles its own short version instead of folding away (the Broadway board).
+# Everything stays in the page and open without scripts.
+FOLD_HEAD_JS = """<script>
+(function () {
+  var K = 'boston_events_folds', arrived = location.hash;   // some guides clear the hash while they load
+  function saved() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
+  function set(box, shut) {
+    var b = box.querySelector('.fold-btn');
+    box.classList.toggle('folded', shut);
+    if (b) { b.setAttribute('aria-expanded', shut ? 'false' : 'true'); b.firstChild.textContent = shut ? 'Show' : 'Hide'; }
+  }
+  // Runs right after the button is parsed, so a folded section never flashes open
+  window.nycFold = function (script, shut) {
+    var box = script.closest('[data-foldbox]'), was = saved()[box.getAttribute('data-foldbox')];
+    set(box, was === undefined ? shut : !!was);
+  };
+  window.nycUnfold = function (box) { if (box && box.classList.contains('folded')) set(box, false); };   // for this visit only
+  document.addEventListener('click', function (e) {
+    var head = e.target.closest('.fold-head'), btn = e.target.closest('.fold-btn');
+    if (!head || (!btn && e.target.closest('a, button'))) return;
+    var box = head.closest('[data-foldbox]'), shut = !box.classList.contains('folded'), all = saved();
+    set(box, shut);
+    all[box.getAttribute('data-foldbox')] = shut ? 1 : 0;
+    try { localStorage.setItem(K, JSON.stringify(all)); } catch (err) {}
+  });
+  function toHash(hash) {   // a link to something folded opens it
+    var t = hash.length > 1 && document.getElementById(hash.slice(1)), box = t && t.closest('[data-foldbox]');
+    if (box && box.classList.contains('folded')) { set(box, false); t.scrollIntoView(); }
+  }
+  document.addEventListener('DOMContentLoaded', function () { toHash(arrived); });
+  window.addEventListener('hashchange', function () { toHash(location.hash); });
+})();
+</script>"""
+THEME_HEAD_JS += FOLD_HEAD_JS
+
+
+def fold_button(what, shut=False):
+    """The Show/Hide button of a foldable section. what: names it for screen readers; shut: folded until a visitor opens it."""
+    return (f'<button type="button" class="fold-btn" aria-expanded="true"><span>Hide</span><span class="fold-sr"> {what}</span></button>'
+            f"<script>nycFold(document.currentScript, {'true' if shut else 'false'})</script>")
+
+
+FOLD_CSS = """
+  .fold-head { cursor:pointer; }
+  /* Buttons in a tint of the text's own color: a solid shape you can see while scrolling, in any theme, with no bright pill */
+  .fold-btn, body .td-all, body .ch-more-btn, body .th-more-btn, body .dp-more.ch-qk:not([hidden]), body .part summary {
+    display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; border:1px solid color-mix(in srgb, currentColor 28%, transparent);
+    background:color-mix(in srgb, currentColor 11%, transparent); color:inherit; cursor:pointer; filter:none; letter-spacing:0; text-transform:none;
+    font:700 15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .fold-btn { position:relative; flex:none; min-height:36px; margin:0; padding:0 12px; border-radius:8px; font-size:13.5px; }
+  .fold-btn::before { content:""; position:absolute; inset:-5px; }   /* a 44px tap area */
+  body .td-all, body .ch-more-btn, body .th-more-btn, body .dp-more.ch-qk:not([hidden]), body .part summary {
+    display:flex; width:100%; min-height:52px; margin:14px 0 0; padding:0 16px; border-radius:10px; }
+  .fold-btn::after, body .td-all::after, body .ch-more-btn::after, body .th-more-btn::after, body .dp-more.ch-qk::after, body .part summary::after {
+    content:""; flex:none; width:7px; height:7px; margin:-4px 0 0 10px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .fold-btn[aria-expanded="true"]::after { margin-top:4px; transform:rotate(225deg); }
+  .fold-head:hover .fold-btn, body .td-all:hover, body .ch-more-btn:hover, body .th-more-btn:hover, body .dp-more.ch-qk:hover, body .part summary:hover {
+    background:color-mix(in srgb, currentColor 19%, transparent); border-color:color-mix(in srgb, currentColor 50%, transparent); }
+  body .ch-more-btn[hidden], body .th-more-btn[hidden] { display:none; }
+  .fold-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .folded:not(.fold-narrow):not(.fold-peek) > :not(.fold-head) { display:none !important; }
+  .folded:not(.fold-narrow) .fold-extra { display:none !important; }
+  @media (min-width:821px) { .fold-narrow > .fold-head { cursor:auto; } .fold-narrow .fold-btn { display:none; } }
+  @media (max-width:820px) { .folded.fold-narrow > :not(.fold-head) { display:none !important; } }
+"""
 
 THEME_TOGGLE_HTML = ('<button type="button" class="hub-theme-toggle" id="hub-theme-toggle" '
                      'aria-label="Switch between light and dark mode" title="Light / dark mode">'
@@ -143,8 +214,9 @@ MORE_CSS = """
   }
 """
 
-SITE_CSS = MORE_CSS + """
+SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + """
   .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
+  [data-theme="light"] .skip-link { color:#ffffff; }
   .skip-link:focus { left:0; }
   main:focus { outline:none; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -397,7 +469,6 @@ STYLE_CSS["markets"] = """
   [data-theme="dark"] .markets-hub header { background:#1a1411 !important; }
   [data-theme="dark"] .markets-hub .logo { color:#f1e7de !important; }
   [data-theme="dark"] .markets-hub .hub-nav a.active,
-  [data-theme="dark"] .markets-hub .cta-btn,
   [data-theme="dark"] .mk-view-btn.active { color:#1a0f0b; }
   [data-theme="dark"] .markets-hub .hero { background:#211a16; box-shadow:0 10px 30px rgba(0,0,0,.4); }
   [data-theme="dark"] .mk-hero-art { filter:brightness(.8); }

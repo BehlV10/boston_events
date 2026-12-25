@@ -74,16 +74,16 @@ _SHOWS_RE = re.compile(
     r"burlesque|drag|recital|movies?|films?|screenings?|spectacular|cirque|shows)\b")
 
 HOLIDAY_KINDS = (
-    ("hmarket", "🛍️ Holiday markets"),
-    ("lights", "✨ Lights & tree lightings"),
-    ("shows", "🎭 Shows, concerts & movies"),
-    ("family", "🎅 Santa & family"),
-    ("workshops", "🎨 Holiday workshops"),
-    ("traditions", "🕎 Hanukkah, Kwanzaa & traditions"),
-    ("parties", "🍸 Parties, pop-up bars & dinners"),
-    ("tours", "🚶 Tours, walks & parades"),
-    ("nye", "🥂 New Year's Eve"),
-    ("hother", "🎄 More holiday fun"),
+    ("hmarket", "Holiday markets"),
+    ("lights", "Lights & tree lightings"),
+    ("shows", "Shows, concerts & movies"),
+    ("family", "Santa & family"),
+    ("workshops", "Holiday workshops"),
+    ("traditions", "Hanukkah, Kwanzaa & traditions"),
+    ("parties", "Parties, pop-up bars & dinners"),
+    ("tours", "Tours, walks & parades"),
+    ("nye", "New Year's Eve"),
+    ("hother", "More holiday fun"),
 )
 _KIND_LABELS = dict(HOLIDAY_KINDS)
 

@@ -30,9 +30,9 @@ EFFECTIVE_DATE = "December 22, 2026"
 PAGES = ("privacy", "terms", "support")
 
 _CSS = """
-  :root { --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#a3a9b8; --accent:#ff7a59; --line:#2a2f3a; }
-  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#fafaf7; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#c4452a; --line:#e3e3dc; } }
-  :root[data-theme="light"] { --bg:#fafaf7; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#c4452a; --line:#e3e3dc; }
+  :root { --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#a3a9b8; --accent:#5d9bff; --line:#2a2f3a; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f5f6fa; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#2563eb; --line:#dfe3ec; } }
+  :root[data-theme="light"] { --bg:#f5f6fa; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#2563eb; --line:#dfe3ec; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   header { display:flex; align-items:center; gap:16px; padding:14px 18px; border-bottom:1px solid var(--line); }

@@ -168,7 +168,7 @@ def _pick_html(p):
     title = escape(p["title"])
     head = f'<a href="{escape(p["url"])}" target="_blank" rel="noopener">{title}</a>' if p["url"] else title
     meta = " · ".join(escape(x) for x in (p["venue"], p["price"], p["area"]) if x)
-    badge = '<span class="pick-badge" title="Hand-chosen, with a note on why it\'s worth going">✨ Editor\'s pick</span>' if p["curated"] else ""
+    badge = '<span class="pick-badge" title="Hand-chosen, with a note on why it\'s worth going">Editor\'s pick</span>' if p["curated"] else ""
     note = f'<p class="pick-note">{escape(p["note"])}</p>' if p["note"] else ""
     when = escape(p["time"]) if p["time"] else "All day"
     return (f'<li class="pick" data-city="{p["city"]}" data-curated="{int(p["curated"])}">'
@@ -178,10 +178,10 @@ def _pick_html(p):
 
 
 def _editor_picks_note(curated):
-    """' · ✨ 2 editor's picks' after a day's pick count (was a bare '· 2 ✨')."""
+    """' · 2 editor's picks' after a day's pick count (was a bare '· 2 ✨')."""
     if not curated:
         return ""
-    return f" · ✨ {curated} editor's pick" + ("" if curated == 1 else "s")
+    return f" · {curated} editor's pick" + ("" if curated == 1 else "s")
 
 
 def render_highlights_page(site_url=None, today=None, days=None, runs=None):
@@ -249,7 +249,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
 <main>
   <h1>Boston Event Highlights</h1>
   <p class="lede">The best few things to do each day in Boston, Cambridge &amp; Somerville.
-  <strong>✨ Editor's picks</strong> (highlighted in gold) are hand-chosen, each with a note on why it's worth going.
+  <strong>Editor's picks</strong> (highlighted in gold) are hand-chosen, each with a note on why it's worth going.
   The rest are the next-strongest listings from 300+ local calendars, chosen automatically: big venues, one-off
   shows over weekly regulars, evenings over daytime. For everything, see the <a href="../">full calendar</a>.</p>
 
@@ -314,7 +314,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
         g.hidden = !g.querySelector('.pick:not([hidden])');
       }});
       var dc = sec.querySelector('.day-count');
-      if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's') + (c ? ' · ✨ ' + c + " editor's pick" + (c === 1 ? '' : 's') : '');
+      if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's') + (c ? ' · ' + c + " editor's pick" + (c === 1 ? '' : 's') : '');
       sec.hidden = !inRange || n === 0;
       if (!sec.hidden) {{ shown += n; nd++; }}
     }});

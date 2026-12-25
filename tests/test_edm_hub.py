@@ -36,7 +36,7 @@ class EdmHubTests(unittest.TestCase):
         ev_techno = {"name": "Hard Techno Night", "venue": "bsmnt", "_time": now}
         sub, lbl, emo, neigh, time_tag, is_free = template._edm_tags(ev_techno)
         self.assertEqual(sub, "techno")
-        self.assertEqual(lbl, "⚡ Techno")
+        self.assertEqual(lbl, "Techno")
 
         ev_house = {"name": "Deep House Sessions", "venue": "Phoenix Landing", "_time": now}
         sub_h, lbl_h, emo_h, neigh_h, _, _ = template._edm_tags(ev_house)

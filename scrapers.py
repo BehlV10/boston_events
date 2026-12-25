@@ -2776,13 +2776,21 @@ def use_stated_charges(results):
 _FOREIGN_PRICE = re.compile(r"^(?:from\s+)?(?:(?:EUR|GBP|CAD|AUD|CHF|JPY|INR|MXN)\b|[\u20ac\xa3\xa5\u20b9])\s*\d|^\d[\d.,]*\s*(?:(?:EUR|GBP)\b|[\u20ac\xa3])", re.I)
 
 
+# What some of our own readers put in the price field when there's no price
+_NOT_A_PRICE = re.compile(r"^(?:check link|class / workshop)$", re.I)
+
+
 def drop_foreign_prices(results):
+    """Also drops wording that isn't a price, and writes "$31.5" as "$31.50"."""
     n = 0
     for r in results:
         for e in r.get("events") or []:
-            if _FOREIGN_PRICE.match(str(e.get("price") or "").strip()):
+            price = str(e.get("price") or "").strip()
+            if _FOREIGN_PRICE.match(price) or _NOT_A_PRICE.match(price):
                 e["price"] = None
                 n += 1
+            elif re.search(r"\$\d+\.\d(?!\d)", price):
+                e["price"] = re.sub(r"(\$\d+\.\d)(?!\d)", r"\g<1>0", price)
     return n
 
 

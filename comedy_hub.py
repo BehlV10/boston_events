@@ -22,6 +22,8 @@ from urllib.parse import quote
 from scrapers import EASTERN, infer_music_genre
 import event_panel
 from venues_geo import resolve_event_geo
+import hub_theme
+import line_icons
 
 CARD_LIMIT = 1500
 INITIAL_PAGE_SIZE = 35     # "Load More" step, and the smallest first page
@@ -95,18 +97,18 @@ _PRICE_NUM_RE = re.compile(r"\$\s*(\d+(?:\.\d{2})?)")
 
 BOROUGH_ORDER = ("boston", "cambridge", "somerville", "brookline", "other")
 BOROUGH_DISPLAY = {
-    "boston": "🏙️ Boston",
-    "cambridge": "🎓 Cambridge",
-    "somerville": "🎨 Somerville",
-    "brookline": "🌳 Brookline",
-    "other": "📍 Greater Boston",
+    "boston": "Boston",
+    "cambridge": "Cambridge",
+    "somerville": "Somerville",
+    "brookline": "Brookline",
+    "other": "Greater Boston",
 }
 
-_COMEDY_STYLES = (("standup", "Stand-Up", "🎤"), ("improv", "Improv & Sketch", "🎭"), ("openmic", "Open Mic", "🎙️"))
-_MUSIC_STYLES = (("rock_indie", "Rock & Indie", "🎸"), ("jazz_blues", "Jazz & Blues", "🎷"), ("pop", "Pop", "🎤"),
-                 ("hiphop_rnb", "Hip-Hop & R&B", "🎧"), ("electronic", "Electronic & Club", "🎛️"),
-                 ("folk_trad", "Folk & Trad", "🪕"), ("latin_global", "Latin & Global", "🪇"),
-                 ("classical", "Classical", "🎻"), ("other", "Other Live Music", "🎵"))
+_COMEDY_STYLES = (("standup", "Stand-Up", "mic"), ("improv", "Improv & Sketch", "ticket"), ("openmic", "Open Mic", "mic"))
+_MUSIC_STYLES = (("rock_indie", "Rock & Indie", "music"), ("jazz_blues", "Jazz & Blues", "music"), ("pop", "Pop", "mic"),
+                 ("hiphop_rnb", "Hip-Hop & R&B", "music"), ("electronic", "Electronic & Club", "music"),
+                 ("folk_trad", "Folk & Trad", "music"), ("latin_global", "Latin & Global", "music"),
+                 ("classical", "Classical", "music"), ("other", "Other Live Music", "music"))
 
 
 def _music_style(e):
@@ -116,9 +118,9 @@ def _music_style(e):
 
 def _edm_styles():
     import template as _T
-    out = [(k, lbl.split(" ", 1)[1] if " " in lbl else lbl, emo) for k, lbl, emo, _rx in _T._EDM_SUBGENRE_PATTERNS]
+    out = [(k, lbl, "music") for k, lbl, _emo, _rx in _T._EDM_SUBGENRE_PATTERNS]
     if "club" not in {k for k, _l, _e in out}:
-        out.append(("club", "DJ Sets & Dance", "🪩"))
+        out.append(("club", "DJ Sets & Dance", "music"))
     return tuple(out)
 
 
@@ -127,12 +129,14 @@ def _edm_style(e):
     return _T._edm_tags(e)[0]
 
 
+_MARKET_ICONS = {"farmers": "tree", "holiday": "spark", "craft": "palette", "night": "moon", "festival": "ticket"}
+
+
 def _markets_styles():
     import template as _T
     out = []
     for k, lbl in [(k, lbl) for k, lbl, _rx in _T._MARKET_TYPES] + [_T._FESTIVAL_TYPE, _T._MARKET_OTHER]:
-        parts = lbl.split(" ", 1)
-        out.append((k, parts[1] if len(parts) > 1 else lbl, parts[0] if len(parts) > 1 else "🛍️"))
+        out.append((k, lbl, _MARKET_ICONS.get(k, "bag")))
     return tuple(out)
 
 
@@ -143,7 +147,7 @@ def _markets_style(e):
 
 def _kids_styles():
     import template as _T
-    return tuple((k, lbl, emo) for k, lbl, emo, _pat in _T._KID_KINDS) + (_T._KID_OTHER,)
+    return tuple((k, lbl, icon) for k, lbl, icon, _pat in _T._KID_KINDS) + (_T._KID_OTHER,)
 
 
 def _kids_style(e):
@@ -152,12 +156,12 @@ def _kids_style(e):
 
 
 _THEATER_STYLES = (
-    ("broadway", "Broadway & Musicals", "🎭"),
-    ("dance", "Dance & Ballet", "🩰"),
-    ("opera", "Opera & Classical", "🎼"),
-    ("cabaret", "Cabaret & Drag", "✨"),
-    ("plays", "Plays & Off-Broadway", "🎬"),
-    ("other", "Other Stage", "🎟️"),
+    ("broadway", "Broadway & Musicals", "ticket"),
+    ("dance", "Dance & Ballet", "ticket"),
+    ("opera", "Opera & Classical", "music"),
+    ("cabaret", "Cabaret & Drag", "mic"),
+    ("plays", "Plays & Off-Broadway", "ticket"),
+    ("other", "Other Stage", "ticket"),
 )
 _TH_DANCE_RE = re.compile(r"\b(ballet|nutcracker|dance|choreograph|alvin ailey|nycb|abt|flamenco|tango)\b", re.I)
 _TH_OPERA_RE = re.compile(r"\b(opera|metropolitan opera|symphony|philharmonic|oratorio|operetta|chamber)\b", re.I)
@@ -180,14 +184,14 @@ def _theater_style(e):
 
 
 _FREE_STYLES = (
-    ("music", "Live Music & DJs", "🎵"),
-    ("comedy", "Comedy & Open Mics", "🎤"),
-    ("art", "Art, Museums & Film", "🎨"),
-    ("talks", "Talks, Books & Tech", "📚"),
-    ("markets", "Markets & Food", "🛍️"),
-    ("family", "Kids & Family", "🧸"),
-    ("outdoors", "Outdoors & Sports", "🌳"),
-    ("community", "Community & Games", "🤝"),
+    ("music", "Live Music & DJs", "music"),
+    ("comedy", "Comedy & Open Mics", "mic"),
+    ("art", "Art, Museums & Film", "palette"),
+    ("talks", "Talks, Books & Tech", "book"),
+    ("markets", "Markets & Food", "bag"),
+    ("family", "Kids & Family", "balloon"),
+    ("outdoors", "Outdoors & Sports", "tree"),
+    ("community", "Community & Games", "people"),
 )
 
 
@@ -212,7 +216,7 @@ def _free_style(e):
 
 def _college_styles():
     from college import COLLEGE_KINDS
-    return tuple((k, lbl, emo) for k, emo, lbl in COLLEGE_KINDS)
+    return tuple((k, lbl, icon) for k, icon, lbl in COLLEGE_KINDS)
 
 
 def _college_style(e):
@@ -221,13 +225,13 @@ def _college_style(e):
 
 
 _HIGHLIGHTS_STYLES = (
-    ("music", "Live Music & DJs", "🎵"),
-    ("theater", "Theater & Dance", "🎭"),
-    ("comedy", "Comedy", "🎤"),
-    ("film_art", "Film & Art", "🎬"),
-    ("markets", "Markets & Food", "🛍️"),
-    ("talks", "Talks & Books", "📚"),
-    ("community", "Community & Sports", "✨"),
+    ("music", "Live Music & DJs", "music"),
+    ("theater", "Theater & Dance", "ticket"),
+    ("comedy", "Comedy", "mic"),
+    ("film_art", "Film & Art", "film"),
+    ("markets", "Markets & Food", "bag"),
+    ("talks", "Talks & Books", "book"),
+    ("community", "Community & Sports", "spark"),
 )
 
 
@@ -438,7 +442,7 @@ _BRICK_SVG = (
 
 COMEDY_CSS = f"""
 body.comedy-hub {{
-  --c-red: #E72C21;
+  --c-red: #DC281D;
   --c-red-hover: #C91F1A;
   --c-amber: #F59E0B;
   --c-amber-text: #F59E0B;
@@ -458,7 +462,7 @@ html[data-theme="light"] body.comedy-hub {{
   --c-surface-2: #f1f5f9;
   --c-border: #e2e8f0;
   --c-fg: #111827;
-  --c-muted: #64748b;
+  --c-muted: #5b6779;
   --c-amber-text: #b45309;
 }}
 body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
@@ -468,11 +472,11 @@ body.comedy-hub .hub-grid {{ display: block; }}
 body.comedy-hub.ch-music {{ --c-red: #6d4aff; --c-red-hover: #5835ee; --c-accent-rgb: 109,74,255; }}
 body.comedy-hub.ch-edm {{ --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-rgb: 192,38,211; }}
 body.comedy-hub.ch-markets {{ --c-red: #c2410c; --c-red-hover: #9a3412; --c-accent-rgb: 194,65,12; }}
-body.comedy-hub.ch-kids {{ --c-red: #0284c7; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }}
+body.comedy-hub.ch-kids {{ --c-red: #0276b3; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }}
 body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }}
 body.comedy-hub.ch-free {{ --c-red: #059669; --c-red-hover: #047857; --c-accent-rgb: 5,150,105; }}
 body.comedy-hub.ch-college {{ --c-red: #2563eb; --c-red-hover: #1d4ed8; --c-accent-rgb: 37,99,235; }}
-body.comedy-hub.ch-highlights {{ --c-red: #d97706; --c-red-hover: #b45309; --c-accent-rgb: 217,119,6; }}
+body.comedy-hub.ch-highlights {{ --c-red: #b45309; --c-red-hover: #92400e; --c-accent-rgb: 217,119,6; }}
 .ch-music .ch-hero {{
   background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
 }}
@@ -530,7 +534,8 @@ body.comedy-hub.ch-highlights {{ --c-red: #d97706; --c-red-hover: #b45309; --c-a
 .ch-card-actions .ev-star {{ width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--c-border); background: var(--c-surface); font-size: 17px; }}
 .ch-carousel-head {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }}
 .ch-eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }}
-.ch-arrows {{ display: flex; gap: 6px; }}
+.ch-arrows {{ display: flex; gap: 6px; align-items: center; color: #fff; }}
+.ch-carousel-head {{ gap: 10px; }} .ch-feat-box.folded .ch-carousel-head {{ margin-bottom: 0; }}
 .ch-arrow {{
   width: 32px; height: 32px; border-radius: 50%;
   border: 1px solid rgba(255,255,255,0.24); background: rgba(0,0,0,0.5);
@@ -628,6 +633,10 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   display: grid; grid-template-columns: 270px minmax(0, 1fr);
   gap: 24px; align-items: start;
 }}
+/* Boxes some guides put between the hero and the list: lined up with the list, not the window */
+.comedy-hub main > .fm-teaser, .comedy-hub main > .td-board {{
+  box-sizing: border-box; width: min(1220px, calc(100% - 40px)); margin: 22px auto 0;
+}}
 .ch-mob-bar {{ display: none; padding: 12px 14px 0; max-width: 1260px; margin: 0 auto; }}
 .ch-mob-btn {{
   width: 100%; padding: 10px 14px; border-radius: 10px;
@@ -675,7 +684,8 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
   margin-bottom: 10px;
 }}
-.ch-feed-count {{ font-size: 13.5px; color: var(--c-muted); font-weight: 600; }}
+/* Shrinks before "Near me" would drop to a line of its own on phones */
+.ch-feed-count {{ flex: 1 1 130px; min-width: 0; font-size: 13.5px; color: var(--c-muted); font-weight: 600; }}
 .ch-day-hdr {{
   font-family: 'Fredoka', system-ui, sans-serif;
   font-size: 20px; font-weight: 700; margin: 24px 0 10px; padding-bottom: 6px;
@@ -699,7 +709,7 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-thumb-ph {{ display: flex; align-items: center; justify-content: center; text-decoration: none;
   background: radial-gradient(circle at 50% 18%, rgba(255,210,140,0.34), rgba(255,210,140,0) 62%), linear-gradient(160deg, rgba(var(--c-accent-rgb, 231,44,33),.42) 0%, rgba(var(--c-accent-rgb, 231,44,33),.14) 100%), #17141a;
   border-color: rgba(var(--c-accent-rgb, 231,44,33),0.28); }}
-.ch-thumb-ph::after {{ content: attr(data-ph); font-size: 26px; line-height: 1; filter: drop-shadow(0 3px 8px rgba(0,0,0,0.55)); }}
+.ch-thumb-ph::after {{ content: ""; font-size: 24px; color: #fff; opacity: .8; }}
 .ch-card-main {{ min-width: 0; flex: 1; }}
 .ch-card-title {{ font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }}
 .ch-card-title a {{ color: var(--c-fg); text-decoration: none; }}
@@ -707,7 +717,7 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-card-meta {{ font-size: 13px; color: var(--c-muted); margin: 0; }}
 .ch-card-time {{ font-weight: 700; color: var(--c-amber-text); }}
 .ch-venue-btn {{
-  background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); font-weight: 600; cursor: pointer;
+  background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); font-weight: 600; cursor: pointer; text-align: left;
 }}
 .ch-venue-btn:hover {{ color: var(--c-red); text-decoration: underline; }}
 .ch-venue-page {{ color: var(--c-muted); font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }}
@@ -739,11 +749,6 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }}
 .ch-more-wrap {{ text-align: center; margin-top: 20px; }}
-.ch-more-btn {{
-  padding: 10px 26px; border-radius: 999px; border: 0;
-  background: var(--c-red); color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-}}
-.ch-more-btn:hover {{ background: var(--c-red-hover); }}
 .ch-empty {{
   background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;
   padding: 28px 18px; text-align: center; color: var(--c-muted);
@@ -770,6 +775,7 @@ a.ch-feat-media:hover img {{ transform: scale(1.03); }}
 .ch-layout ~ .hub-more-guides, main > .hub-more-guides {{ max-width: 1260px; margin: 40px auto 0; padding: 24px 20px 0; }}
 
 @media (max-width: 900px) {{
+  .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board {{ width: calc(100% - 28px); }}
   .ch-mob-bar {{ display: block; }}
   .ch-layout {{ grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin-top: 12px; }}
   .ch-sidebar {{ display: none; position: static; max-height: none; }}
@@ -939,7 +945,7 @@ def _build_featured_cards(rows, prof=None):
     """Big rooms, Editor's Picks and (comedy) higher-ticket advance-booking shows."""
     prof = prof or _profile("comedy")
     min_price = prof["feat_price"]
-    emoji = prof["styles"][0][2]
+    icon = prof["styles"][0][2]
     candidates = []
     seen = {}
     if prof.get("feat_skip_weekly"):
@@ -1022,7 +1028,7 @@ def _build_featured_cards(rows, prof=None):
                 "title": r["title"],
                 "venue": r["venue"],
                 "image": r.get("image") or "",
-                "tag": "✨ Editor's Pick" if r["pick"] else (prof["big_tag"] if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
+                "tag": "Editor's Pick" if r["pick"] else (prof["big_tag"] if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
                 "times": [],
             }
             order.append(key)
@@ -1047,8 +1053,8 @@ def _build_featured_cards(rows, prof=None):
         badge = f'<span class="ch-pick-pill">{escape(c["tag"])}</span>' if c["tag"] else ""
         media_inner = (
             f'<img src="{escape(c["image"])}" alt="{escape(c["title"])}" loading="lazy" '
-            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic\',textContent:\'{emoji}\'}}))">'
-            if c["image"] else f'<span class="ch-feat-mic" aria-hidden="true">{emoji}</span>'
+            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic li li-{icon}\'}}))">'
+            if c["image"] else line_icons.tag(icon, "ch-feat-mic")
         )
         media_box = (
             f'<a class="ch-feat-media" href="{escape(first_url)}" target="_blank" rel="noopener">'
@@ -1148,14 +1154,14 @@ def _build_onsale_strip(rows, prof, now_utc=None):
             f'<div class="ch-onsale-title">{title_html}</div>'
             f'<div class="ch-onsale-meta">{escape(r["venue"])} · Show {escape(r["date_short"])}</div>'
             f'<div class="ch-onsale-actions">'
-            f'<a class="ch-onsale-remind" href="{escape(remind_url)}" target="_blank" rel="noopener">🔔 + Remind me</a>'
+            f'<a class="ch-onsale-remind" href="{escape(remind_url)}" target="_blank" rel="noopener">+ Remind me</a>'
             f'{tix_link}</div>'
             '</article>'
         )
     return (
         '<div class="ch-onsale-wrap">'
         '<div class="ch-onsale-head">'
-        f'<span class="ch-eyebrow">🎟️ Going On Sale Soon ({len(cards)})</span>'
+        f'<span class="ch-eyebrow">Going On Sale Soon ({len(cards)})</span>'
         '<span class="ch-onsale-sub">High-demand drops · set a reminder before tickets open</span>'
         '</div>'
         f'<div class="ch-onsale-strip">{"".join(cards)}</div>'
@@ -1298,13 +1304,13 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         feat_html, feat_count = "", 0
     if feat_html:
         carousel_block = (
-            '<div class="ch-carousel-head">'
+            '<div class="ch-feat-box" data-foldbox="featured"><div class="ch-carousel-head fold-head">'
             f'<span class="ch-eyebrow">{prof["eyebrow"]}</span>'
             '<div class="ch-arrows">'
-            '<button type="button" class="ch-arrow" id="ch-prev" aria-label="Scroll left">‹</button>'
-            '<button type="button" class="ch-arrow" id="ch-next" aria-label="Scroll right">›</button>'
-            '</div></div>'
-            f'<div class="ch-carousel" id="ch-carousel">{feat_html}</div>'
+            '<button type="button" class="ch-arrow fold-extra" id="ch-prev" aria-label="Scroll left">‹</button>'
+            '<button type="button" class="ch-arrow fold-extra" id="ch-next" aria-label="Scroll right">›</button>'
+            f'{hub_theme.fold_button("featured events")}</div></div>'
+            f'<div class="ch-carousel" id="ch-carousel">{feat_html}</div></div>'
         )
 
     feat_stat = f'<span><strong>{feat_count}</strong> {prof["feat_label"]}</span>' if feat_count else ""
@@ -1441,7 +1447,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
 
     filters = (
         '<div class="ch-mob-bar">'
-        f'<button type="button" class="ch-mob-btn" id="ch-mob-toggle" aria-expanded="false" aria-controls="ch-sidebar"><span>⚙️ {prof["mob"]}</span><span id="ch-mob-status">All</span></button>'
+        f'<button type="button" class="ch-mob-btn" id="ch-mob-toggle" aria-expanded="false" aria-controls="ch-sidebar"><span>{prof["mob"]}</span><span id="ch-mob-status">All</span></button>'
         '</div>'
     )
 
@@ -1452,7 +1458,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         f'<div class="ch-quick" role="group" aria-label="Quick filters">{quick_html}</div>'
         f'<div class="ch-feed-head"><span class="ch-feed-count" id="ch-count" role="status">{count_text}</span>'
         '<div class="ch-near-wrap">'
-        '<button type="button" class="ch-near" id="ch-near" aria-pressed="false">📍 Near me</button>'
+        '<button type="button" class="ch-near" id="ch-near" aria-pressed="false">Near me</button>'
         f'<select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden>{radius_opts}</select>'
         '</div></div>'
         '<p class="ch-near-note" id="ch-near-note" role="status"></p>'
@@ -1544,9 +1550,9 @@ def card_html(s, v, styles=_COMEDY_STYLES, n=0):
     url, title = s.get("u") or "", s.get("t") or ""
     tags = ""
     if s.get("pk"):
-        tags += '<span class="ch-tag pick">✨ Editor\'s Pick</span>'
+        tags += '<span class="ch-tag pick">Editor\'s Pick</span>'
     if s.get("sl"):
-        tags += f'<span class="ch-tag school">🎓 {_h(s["sl"])}</span>'
+        tags += f'<span class="ch-tag school">{_h(s["sl"])}</span>'
     if s.get("f"):
         tags += '<span class="ch-tag free">Free</span>'
     tags += f'<span class="ch-tag">{_h(style_label)}</span>'
@@ -1624,7 +1630,7 @@ COMEDY_JS = """<script>
   var shownLimit = 0;            // 0 = the first page: all of the first day shown (firstPage)
   var ONE = 0;                   // one city on the page: no city headings
   var SHOWS = null, PAGES = [], VENUES = [], BORO_ORDER = [], BORO_DISPLAY = {};
-  var STYLES = [];               // [key, label, emoji] per style index
+  var STYLES = [];               // [key, label, icon] per style index
   var NOUN = listEl.getAttribute('data-noun') || 'shows';
   var PLACE = listEl.getAttribute('data-place') || 'venue';
   var pending = false;          // a filter changed before the data arrived
@@ -1771,8 +1777,8 @@ COMEDY_JS = """<script>
     distByVenue = pt ? VENUES.map(function (v) { return v.la == null ? null : miles(pt.lat, pt.lng, v.la, v.lo); }) : null;
     nearBtn.classList.toggle('on', !!pt);
     nearBtn.setAttribute('aria-pressed', pt ? 'true' : 'false');
-    if (pt) nearBtn.innerHTML = '<span class="ch-near-lbl">📍 ' + esc(pt.you ? 'Near you' : 'Near ' + pt.label) + '</span><span aria-hidden="true">✕</span>';
-    else nearBtn.textContent = '📍 Near me';
+    if (pt) nearBtn.innerHTML = '<span class="ch-near-lbl">' + esc(pt.you ? 'Near you' : 'Near ' + pt.label) + '</span><span aria-hidden="true">✕</span>';
+    else nearBtn.textContent = 'Near me';
     nearBtn.title = pt ? 'Stop filtering by distance' : '';
     radiusSel.hidden = !pt;
     if (pt) nearNote.textContent = '';
@@ -1781,11 +1787,11 @@ COMEDY_JS = """<script>
   nearBtn.addEventListener('click', function () {
     if (near) { setNear(null); return; }
     if (!navigator.geolocation) { nearNote.textContent = 'Location isn\\'t available here. Tap a club on the map and choose “Shows near here”.'; return; }
-    nearBtn.textContent = '📍 Finding you…';
+    nearBtn.textContent = 'Finding you…';
     navigator.geolocation.getCurrentPosition(function (pos) {
       setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, you: true });
     }, function () {
-      nearBtn.textContent = '📍 Near me';
+      nearBtn.textContent = 'Near me';
       nearNote.textContent = 'Couldn\\'t get your location. Tap a club on the map and choose “Shows near here”.';
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   });
@@ -1822,11 +1828,11 @@ COMEDY_JS = """<script>
   // Mirrors card_html() in comedy_hub.py, which builds the first page into the HTML.
   function cardHtml(s) {
     var v = VENUES[s.v] || { n: '' };
-    var st = STYLES[s.s || 0] || ['', '', '🎵'];
+    var st = STYLES[s.s || 0] || ['', '', 'music'];
     var styleLabel = esc(st[1]);
     var tags = '';
-    if (s.pk) tags += '<span class="ch-tag pick">✨ Editor\\'s Pick</span>';
-    if (s.sl) tags += '<span class="ch-tag school">🎓 ' + esc(s.sl) + '</span>';
+    if (s.pk) tags += '<span class="ch-tag pick">Editor\\'s Pick</span>';
+    if (s.sl) tags += '<span class="ch-tag school">' + esc(s.sl) + '</span>';
     if (s.f) tags += '<span class="ch-tag free">Free</span>';
     tags += '<span class="ch-tag">' + styleLabel + '</span>';
     var cta = s.so

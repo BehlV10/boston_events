@@ -68,8 +68,8 @@ JS = r"""
         renderedSubareaCity = key;
         subareaBar.style.display = key ? 'flex' : 'none';
         subareaBar.innerHTML = cities.map((c, i) => (i ? '<span class="sub-break"></span>' : '')
-          + `<button type="button" class="sub-chip" data-city="${c}" data-subarea="all"><span class="chip-icon">📍 </span>All ${CITY_LABELS_MAP[c] || c}</button>`
-          + SUBAREAS_DATA[c].map(s => `<button type="button" class="sub-chip" data-city="${c}" data-subarea="${s[0]}">${s[2] || '📍'} ${s[1]}</button>`).join('')).join('');
+          + `<button type="button" class="sub-chip" data-city="${c}" data-subarea="all">All ${CITY_LABELS_MAP[c] || c}</button>`
+          + SUBAREAS_DATA[c].map(s => `<button type="button" class="sub-chip" data-city="${c}" data-subarea="${s[0]}">${s[1]}</button>`).join('')).join('');
       }
       const hoods = uxHoods();
       subareaBar.querySelectorAll('.sub-chip').forEach(b => uxLight(b, b.dataset.subarea === 'all' ? !hoods.some(s => uxHoodCity[s] === b.dataset.city) : hoods.includes(b.dataset.subarea)));

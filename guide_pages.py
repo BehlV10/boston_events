@@ -175,7 +175,7 @@ def render_month_page(site_url, first, days, runs, months):
     description = (f"The best things to do in Boston, Cambridge & Somerville in {month} {first.year}: {n} picks for concerts, "
                    "comedy, theater, markets and free events, day by day.")
     lede = (f"The best of {escape(month)} {first.year} in Boston, Cambridge &amp; Somerville, day by day, picked from 300+ local calendars. "
-            "Later dates fill in as venues announce shows. <strong>✨ Editor's picks</strong> are hand-chosen with a note on why.")
+            "Later dates fill in as venues announce shows. <strong>Editor's picks</strong> are hand-chosen with a note on why.")
     other = [(f"../{m.strftime('%B').lower()}/", m.strftime("%B %Y")) for m in months if m != first]
     runs_html = ""
     if runs:

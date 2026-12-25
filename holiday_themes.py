@@ -393,6 +393,6 @@ def short_greeting(h):
 def greeting_html():
     from html import escape
     return "".join(
-        f'<div class="holiday-greeting" data-for="{h["key"]}"><span class="greeting-full">{h["emoji"]} {escape(h["greeting"])}</span>'
-        f'<span class="greeting-short">{h["emoji"]} {escape(short_greeting(h))}</span></div>'
+        f'<div class="holiday-greeting" data-for="{h["key"]}"><span class="greeting-full">{escape(h["greeting"])}</span>'
+        f'<span class="greeting-short">{escape(short_greeting(h))}</span></div>'
         for h in HOLIDAYS)

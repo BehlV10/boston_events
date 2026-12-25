@@ -68,7 +68,7 @@ def render(brand, slugs, links=()):
   main {{ max-width:560px; padding:32px 20px; text-align:center; }}
   h1 {{ font-size:1.6rem; margin:0 0 8px; }}
   p {{ opacity:.8; margin:0 0 20px; }}
-  .home {{ display:inline-block; padding:10px 18px; border-radius:999px; background:#5d9bff; color:#fff;
+  .home {{ display:inline-block; padding:10px 18px; border-radius:999px; background:#5d9bff; color:#0c0e14;
     text-decoration:none; font-weight:700; }}
   nav {{ margin-top:22px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }}
   nav a {{ padding:6px 12px; border-radius:999px; border:1px solid rgba(127,127,127,.35); color:inherit;

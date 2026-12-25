@@ -294,8 +294,8 @@ def render(slug, title, sub, places, stats, word, eyebrow, find, kinds=()):
 <div class="dp-wrap">
   <div class="dp-bar">
     <input class="v-find" id="v-find" type="search" placeholder="{escape(find)}" aria-label="Find a {word}">
-    <button type="button" class="ch-qk" id="dp-near" aria-pressed="false">📍 Near me</button>
-    <button type="button" class="ch-qk" id="dp-map-btn" aria-pressed="false">🗺️ Map</button>
+    <button type="button" class="ch-qk" id="dp-near" aria-pressed="false">Near me</button>
+    <button type="button" class="ch-qk" id="dp-map-btn" aria-pressed="false">Map</button>
   </div>
   {chips("city", cities, "City")}
   {chips("kind", kinds, "Kind of place")}

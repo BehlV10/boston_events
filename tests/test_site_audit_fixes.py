@@ -63,8 +63,8 @@ class MarketsActiveLink(unittest.TestCase):
 class EditorPicksLabel(unittest.TestCase):
     def test_count_says_what_it_counts(self):
         self.assertEqual(highlights_page._editor_picks_note(0), "")
-        self.assertEqual(highlights_page._editor_picks_note(1), " · ✨ 1 editor's pick")
-        self.assertEqual(highlights_page._editor_picks_note(40), " · ✨ 40 editor's picks")
+        self.assertEqual(highlights_page._editor_picks_note(1), " · 1 editor's pick")
+        self.assertEqual(highlights_page._editor_picks_note(40), " · 40 editor's picks")
 
 
 class LumaCents(unittest.TestCase):

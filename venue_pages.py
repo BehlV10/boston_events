@@ -390,6 +390,8 @@ _VENUE_CSS = """
   .v-side { position:sticky; top:16px; display:flex; flex-direction:column; gap:14px; }
   .v-card { border:1px solid var(--border); border-radius:14px; background:var(--card); padding:16px 18px; }
   .v-card h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  .v-card h2.fold-head { display:flex; align-items:center; justify-content:space-between; }
+  @media (max-width:820px) { .v-card.folded h2.fold-head { margin:0; } }
   .v-facts { margin:0; display:grid; gap:12px; }
   .v-facts div { display:grid; gap:2px; }
   .v-facts dt { font-size:12px; color:var(--muted); }
@@ -707,7 +709,7 @@ def render_venue_page(v, venues, site_url=None):
     btns = [f'<a class="v-btn primary" href="{escape(_directions_url(v))}" target="_blank" rel="noopener">Directions</a>',
             '<a class="v-btn" href="events.ics">Add to calendar</a>']
     side = (f'<aside class="v-side">{hours_html}'
-            f'<section class="v-card"><h2>Good to know</h2><dl class="v-facts">{facts_html}</dl></section>'
+            f'<section class="v-card fold-narrow" data-foldbox="venue-facts"><h2 class="fold-head">Good to know{hub_theme.fold_button("the venue")}</h2><dl class="v-facts">{facts_html}</dl></section>'
             f'<div class="v-btns">{"".join(btns)}</div></aside>')
 
     # Events, with category chips when there's more than one kind of listing.
