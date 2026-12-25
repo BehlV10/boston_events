@@ -79,8 +79,9 @@ class HubFiltersBrowserTests(unittest.TestCase):
             os.makedirs(hub_dir)
             with open(os.path.join(hub_dir, "index.html"), "w", encoding="utf-8") as f:
                 f.write(html)
-            with open(os.path.join(hub_dir, "shows.json"), "w", encoding="utf-8") as f:
-                f.write(extra["shows.json"])
+            for name, content in extra.items():   # shows.json and the details panel's panel.js
+                with open(os.path.join(hub_dir, name), "w", encoding="utf-8") as f:
+                    f.write(content)
 
             class QuietServer(http.server.ThreadingHTTPServer):
                 def handle_error(self, request, client_address):
@@ -185,6 +186,29 @@ class HubFiltersBrowserTests(unittest.TestCase):
         self.assertEqual(res["afterFree"], ["MIT Symphony Orchestra Concert"], res)
         self.assertEqual(res["afterToday"], ["MIT Symphony Orchestra Concert"], res)
         self.assertEqual(len(res["finalTitles"]), 2, res)
+
+
+    def test_near_me_and_phone_layout_in_browser(self):
+        """Near me sorts and hides nothing; phones get a bar, a filter sheet and a map view."""
+        tonight = _dt.datetime.now(_EST).replace(hour=23, minute=0, second=0, microsecond=0)
+        later = tonight.replace(hour=20) + _dt.timedelta(days=3)
+        ev = lambda name, venue, t, price: {  # noqa: E731
+            "name": name, "venue": venue, "date": t.isoformat(), "_time": t, "category": "music", "genre": "rock",
+            "price": price, "url": "https://example.com/" + name.split()[0].lower()}
+        far, close, first = "Far Band", "Close Band", "Tonight Band"
+        res = self._run_browser_check("music", [
+            ev(first, "The Sinclair", tonight, "Free"),
+            ev(far, "House of Blues Boston", later, "$45"),
+            ev(close, "Club Passim", later + _dt.timedelta(hours=1), "$20")], "far")
+        self.assertEqual(res["pageErrors"], [], res)
+        self.assertEqual(res["initial"], [first, far, close], res)
+        self.assertEqual(res["near"], {"titles": [first, close, far], "oneMile": [first, close], "off": 3, "miles": 0, "barHidden": True, "sidebar": True}, res)
+        tag = res["phone"].pop("tag")
+        self.assertRegex(tag, r"^(The Sinclair|House of Blues.*|Club Passim) ×$")
+        self.assertEqual(res["phone"], {
+            "first": 3, "inBar": True, "zoomSafe": True, "open": True, "show": "Show 1 result", "shut": True, "free": [first],
+            "button": "Filters (1)", "untagged": 3, "map": True, "nearOnMap": True, "nearInList": True, "panel": True,
+            "distanceInSheet": True, "overflow": 0}, res)
 
 
 if __name__ == "__main__":

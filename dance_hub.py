@@ -844,7 +844,7 @@ JS = r"""<script>
     pinFrom = root.dataset.view;
     if (!$('dp-map').offsetWidth) { setView('map'); toList(); }
     if (!map) return note('The map did not load. Reload the page to drop a pin.');
-    picking = true; root.classList.add('dp-picking'); nearLabels(); map.closePopup();
+    picking = true; root.classList.add('dp-picking'); nearLabels(); map.closePopup(); hideCard();
     note('Tap the map where you want to start from.');
     if ($('dp-map').getBoundingClientRect().top > innerHeight * 0.6) $('dp-map').scrollIntoView({ block: 'center' });
   }
@@ -1019,7 +1019,7 @@ JS = r"""<script>
       ev.preventDefault();
       var box = t.closest('.ev-panel'), to = +t.dataset.venue;
       if (!box) return toVenue(to);
-      window.addEventListener('popstate', function () { toVenue(to); }, { once: true });   // closing the details goes back one step first
+      window.addEventListener('popstate', function () { setTimeout(function () { toVenue(to); }, 60); }, { once: true });   // closing the details goes back one step first
       return box.close();
     }
     if (t.dataset.day) { st.when = t.dataset.day; setView('list', true); draw(); return phone() ? toList() : $('dp-count').scrollIntoView({ block: 'center' }); }

@@ -44,8 +44,15 @@ const send = (method, params = {}) => new Promise(r => {
 await send("Page.enable");
 await send("Network.enable");
 await send("Runtime.enable");
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
 await send("Page.navigate", { url });
-await sleep(1500);
+// However slow the machine: until the page is there, up to 15 seconds, then a moment for its data
+for (let i = 0; i < 100; i++) {
+  const r = await send("Runtime.evaluate", { returnByValue: true, expression: "document.readyState === 'complete' && !!document.getElementById('ch-search')" });
+  if (r.result?.result?.value) break;
+  await sleep(150);
+}
+await sleep(1000);
 
 const expr = `(async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -124,4 +131,47 @@ const r = (await send("Runtime.evaluate", { awaitPromise: true, returnByValue: t
 if (r.exceptionDetails) {
   done({ error: r.exceptionDetails.exception?.description || "eval error", showsStatus, pageErrors }, 1);
 }
-done({ ...r.result.value, showsStatus, pageErrors }, 0);
+const value = async expression => {
+  const x = (await send("Runtime.evaluate", { awaitPromise: true, returnByValue: true, expression })).result;
+  if (x.exceptionDetails) done({ error: x.exceptionDetails.exception?.description || "eval error", showsStatus, pageErrors }, 1);
+  return x.result.value;
+};
+// Near me puts each day closest first and hides nothing; the distance menu does the hiding. From Harvard Square.
+const near = await value(`(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = {};
+  const titles = () => Array.from(document.querySelectorAll('#ch-list .ch-card-title')).map(e => e.textContent.trim());
+  navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 42.3734, longitude: -71.1190 } });
+  $('ch-near').click(); await sleep(150); out.titles = titles();
+  $('ch-radius').value = '1'; $('ch-radius').dispatchEvent(new Event('change')); await sleep(150); out.oneMile = titles();
+  $('ch-near').click(); await sleep(150); out.off = titles().length; out.miles = document.querySelectorAll('.ch-dist').length;
+  out.barHidden = !document.querySelector('.ch-bar').offsetHeight; out.sidebar = !!document.querySelector('.ch-layout > .ch-sidebar').offsetHeight;
+  return out;
+})()`);
+// Phones: a bar and a sheet instead of the sidebar, the sort row, and the map as a view
+await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+await send("Page.navigate", { url: url + "?phone=1" });
+await sleep(1800);
+const phone = await value(`(async () => {
+  const sleep = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = {};
+  const titles = () => Array.from(document.querySelectorAll('#ch-list .ch-card-title')).map(e => e.textContent.trim());
+  out.first = titles().length; out.inBar = !!$('ch-search').closest('.ch-bar') && !!document.querySelector('.ch-bar .ch-quick');
+  out.zoomSafe = ['ch-search', 'ch-venue'].every(i => parseFloat(getComputedStyle($(i)).fontSize) >= 16);
+  $('ch-open-sheet').click(); await sleep(80); out.open = $('ch-sheet').open;
+  $('ch-free').click(); await sleep(80); out.show = $('ch-show').textContent; $('ch-show').click(); await sleep(80);
+  out.shut = !$('ch-sheet').open; out.free = titles();
+  $('ch-reset').click(); await sleep(80);
+  $('ch-venue').value = $('ch-venue').options[1].value; $('ch-venue').dispatchEvent(new Event('change')); await sleep(80);
+  out.tag = document.querySelector('.ch-active').textContent; out.button = $('ch-open-sheet').textContent;
+  document.querySelector('[data-chtag="venue"]').click(); await sleep(80); out.untagged = titles().length;
+  document.querySelector('[data-chview="map"]').click(); await sleep(300);
+  out.map = !!$('ch-map').offsetHeight && !$('ch-list').offsetHeight; out.nearOnMap = !!$('ch-near').closest('.ch-map-wrap');
+  document.querySelector('[data-chview="list"]').click(); await sleep(150); out.nearInList = !!$('ch-near').closest('.ch-feed-head');
+  document.querySelector('.ch-card .ch-card-meta').click(); await sleep(300); out.panel = !!document.querySelector('.ev-panel[open]');
+  document.querySelector('.ev-close').click(); await sleep(200);
+  navigator.geolocation.getCurrentPosition = ok => ok({ coords: { latitude: 42.3734, longitude: -71.1190 } });
+  $('ch-near').click(); await sleep(150);
+  out.distanceInSheet = !!$('ch-radius').closest('.ch-sheet') && !$('ch-dist-home').hidden;
+  out.overflow = document.documentElement.scrollWidth - innerWidth;
+  return out;
+})()`);
+done({ ...r.result.value, near, phone, showsStatus, pageErrors }, 0);
