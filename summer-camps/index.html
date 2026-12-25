@@ -804,6 +804,36 @@
   var light = t ? t === 'light' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
 })();
+</script><script>
+(function () {
+  var K = 'boston_events_folds', arrived = location.hash;   // some guides clear the hash while they load
+  function saved() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
+  function set(box, shut) {
+    var b = box.querySelector('.fold-btn');
+    box.classList.toggle('folded', shut);
+    if (b) { b.setAttribute('aria-expanded', shut ? 'false' : 'true'); b.firstChild.textContent = shut ? 'Show' : 'Hide'; }
+  }
+  // Runs right after the button is parsed, so a folded section never flashes open
+  window.nycFold = function (script, shut) {
+    var box = script.closest('[data-foldbox]'), was = saved()[box.getAttribute('data-foldbox')];
+    set(box, was === undefined ? shut : !!was);
+  };
+  window.nycUnfold = function (box) { if (box && box.classList.contains('folded')) set(box, false); };   // for this visit only
+  document.addEventListener('click', function (e) {
+    var head = e.target.closest('.fold-head'), btn = e.target.closest('.fold-btn');
+    if (!head || (!btn && e.target.closest('a, button'))) return;
+    var box = head.closest('[data-foldbox]'), shut = !box.classList.contains('folded'), all = saved();
+    set(box, shut);
+    all[box.getAttribute('data-foldbox')] = shut ? 1 : 0;
+    try { localStorage.setItem(K, JSON.stringify(all)); } catch (err) {}
+  });
+  function toHash(hash) {   // a link to something folded opens it
+    var t = hash.length > 1 && document.getElementById(hash.slice(1)), box = t && t.closest('[data-foldbox]');
+    if (box && box.classList.contains('folded')) { set(box, false); t.scrollIntoView(); }
+  }
+  document.addEventListener('DOMContentLoaded', function () { toHash(arrived); });
+  window.addEventListener('hashchange', function () { toHash(location.hash); });
+})();
 </script>
 
 <style>
@@ -1241,6 +1271,7 @@
   }
   .camp-panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px 20px; margin-bottom: 20px; }
   .camp-panel h2 { font-size: 22px; margin: 0 0 4px; color: #14532d; }
+  .camp-dates-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .camp-panel > p { margin: 0 0 12px; color: var(--muted); }
   .camp-date-list { list-style: none; margin: 0; padding: 0; }
   .camp-date-list li { display: grid; grid-template-columns: 190px minmax(0, 1fr) auto; gap: 4px 14px; padding: 12px 0; border-top: 1px solid #e7ede7; align-items: baseline; }
@@ -1592,13 +1623,79 @@
   .hub-more-panel ul { list-style:none; margin:0; padding:0; }
   .hub-more-panel .hub-more-grid a { display:block; padding:6px 0; border:0; background:none; border-radius:0; color:var(--fg); font-weight:600; text-decoration:none; white-space:normal; font-size:14.5px; }
   .hub-more-panel .hub-more-grid a:hover, .hub-more-panel .hub-more-grid a[aria-current] { color:var(--accent); text-decoration:underline; box-shadow:none; background:none; }
+  .hub-more-head .hub-more-hoods { width:auto; margin:0 4px 0 auto; padding:0 14px; font-weight:700; font-size:14.5px; color:var(--accent); }
+  .hood-menu-btn { flex:0 0 auto; border:0; background:none; color:var(--muted); font:inherit; font-weight:600; padding:5px 12px; white-space:nowrap; cursor:pointer; }
+  .hood-menu-btn:hover, .hood-menu-btn.active { color:var(--accent); }
+  .hood-menu { width:min(980px, calc(100vw - 24px)); }
+  .hood-menu-top { display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; margin:0 0 6px; }
+  .hub-more-panel .hood-menu-top a { padding:8px 0; border:0; background:none; border-radius:0; color:var(--accent); font-weight:600; font-size:14.5px; text-decoration:none; }
+  .hub-more-panel .hood-menu-top a:hover { text-decoration:underline; }
+  .hood-menu-top input { flex:1 1 220px; order:-1; min-height:42px; box-sizing:border-box; padding:0 2px; border:0; border-bottom:1px solid var(--border); border-radius:0; background:none; color:var(--fg); font:inherit; font-size:16px; }
+  .hood-menu-top input:focus { outline:none; border-bottom-color:var(--accent); }
+  .hood-menu section { padding:12px 0 10px; border-top:1px solid var(--border); }
+  .hood-menu section[hidden], .hood-menu li[hidden] { display:none; }
+  .hood-menu section ul { columns:4 190px; column-gap:24px; }
+  .hood-menu li { break-inside:avoid; }
+  .hub-more-panel.hood-menu section a { display:block; min-height:0; padding:5px 0; border:0; background:none; border-radius:0; box-shadow:none; color:var(--fg); font-weight:600; font-size:14.5px; line-height:1.35; white-space:normal; text-decoration:none; }
+  .hub-more-panel.hood-menu section .more a { color:var(--muted); font-weight:500; }
+  .hub-more-panel.hood-menu section a:hover { color:var(--accent); text-decoration:underline; }
+  .hood-menu-none { margin:14px 0; color:var(--muted); }
   @media (max-width:760px) {
+    .hood-menu-btn { min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:var(--bg); }
+    .hood-menu section ul { columns:2; column-gap:16px; }
+    .hub-more-panel.hood-menu a { padding:10px 0 !important; }
     .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .hub-more-panel { padding:14px 16px 20px; }
     .hub-more-panel .hub-more-grid a { padding:10px 0; }
   }
 
+  .fold-head { cursor:pointer; }
+  /* Buttons in a tint of the text's own color: a solid shape you can see while scrolling, in any theme, with no bright pill */
+  .fold-btn, body .td-all, body .ch-more-btn, body .th-more-btn, body .dp-more.ch-qk:not([hidden]), body .part summary {
+    display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; border:1px solid color-mix(in srgb, currentColor 28%, transparent);
+    background:color-mix(in srgb, currentColor 11%, transparent); color:inherit; cursor:pointer; filter:none; letter-spacing:0; text-transform:none;
+    font:700 15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .fold-btn { position:relative; flex:none; min-height:36px; margin:0; padding:0 12px; border-radius:8px; font-size:13.5px; }
+  .fold-btn::before { content:""; position:absolute; inset:-5px; }   /* a 44px tap area */
+  body .td-all, body .ch-more-btn, body .th-more-btn, body .dp-more.ch-qk:not([hidden]), body .part summary {
+    display:flex; width:100%; min-height:52px; margin:14px 0 0; padding:0 16px; border-radius:10px; }
+  .fold-btn::after, body .td-all::after, body .ch-more-btn::after, body .th-more-btn::after, body .dp-more.ch-qk::after, body .part summary::after {
+    content:""; flex:none; width:7px; height:7px; margin:-4px 0 0 10px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .fold-btn[aria-expanded="true"]::after { margin-top:4px; transform:rotate(225deg); }
+  .fold-head:hover .fold-btn, body .td-all:hover, body .ch-more-btn:hover, body .th-more-btn:hover, body .dp-more.ch-qk:hover, body .part summary:hover {
+    background:color-mix(in srgb, currentColor 19%, transparent); border-color:color-mix(in srgb, currentColor 50%, transparent); }
+  body .ch-more-btn[hidden], body .th-more-btn[hidden] { display:none; }
+  .fold-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .folded:not(.fold-narrow):not(.fold-peek) > :not(.fold-head) { display:none !important; }
+  .folded:not(.fold-narrow) .fold-extra { display:none !important; }
+  @media (min-width:821px) { .fold-narrow > .fold-head { cursor:auto; } .fold-narrow .fold-btn { display:none; } }
+  @media (max-width:820px) { .folded.fold-narrow > :not(.fold-head) { display:none !important; } }
+
+  .li-music,[data-ph="music"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M9 18V5l11-2v13"/%3E%3Ccircle cx="6" cy="18" r="3"/%3E%3Ccircle cx="17" cy="16" r="3"/%3E%3C/svg%3E')} .li-moon,[data-ph="moon"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/%3E%3C/svg%3E')} .li-mic,[data-ph="mic"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Crect x="9" y="2" width="6" height="12" rx="3"/%3E%3Cpath d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/%3E%3C/svg%3E')} .li-ticket,[data-ph="ticket"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M3 7a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z"/%3E%3Cpath d="M14 5v2M14 11v2M14 17v2"/%3E%3C/svg%3E')} .li-film,[data-ph="film"],.fh-ph,.film-poster-ph{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Crect x="3" y="4" width="18" height="16" rx="2"/%3E%3Cpath d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/%3E%3C/svg%3E')} .li-palette,[data-ph="palette"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M12 21a9 9 0 1 1 9-9c0 2-1.5 3-3.5 3H15a2 2 0 0 0-1.5 3.3A1.6 1.6 0 0 1 12 21z"/%3E%3Ccircle cx="7.5" cy="10.5" r="1"/%3E%3Ccircle cx="12" cy="7.5" r="1"/%3E%3Ccircle cx="16.5" cy="10.5" r="1"/%3E%3C/svg%3E')} .li-book,[data-ph="book"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/%3E%3C/svg%3E')} .li-people,[data-ph="people"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Ccircle cx="9" cy="8" r="3"/%3E%3Cpath d="M3 20a6 6 0 0 1 12 0"/%3E%3Ccircle cx="17" cy="9" r="2.5"/%3E%3Cpath d="M16 14.5a5 5 0 0 1 5 5.5"/%3E%3C/svg%3E')} .li-dice,[data-ph="dice"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Crect x="4" y="4" width="16" height="16" rx="3"/%3E%3Ccircle cx="9" cy="9" r="1"/%3E%3Ccircle cx="15" cy="15" r="1"/%3E%3Ccircle cx="15" cy="9" r="1"/%3E%3Ccircle cx="9" cy="15" r="1"/%3E%3C/svg%3E')} .li-ball,[data-ph="ball"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Ccircle cx="12" cy="12" r="9"/%3E%3Cpath d="M3.5 9h17M3.5 15h17M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/%3E%3C/svg%3E')} .li-tree,[data-ph="tree"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M12 3l6 9h-3l4 6H5l4-6H6z"/%3E%3Cpath d="M12 18v3"/%3E%3C/svg%3E')} .li-balloon,[data-ph="balloon"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M12 3a6 6 0 0 1 6 6c0 4-3 7-6 7s-6-3-6-7a6 6 0 0 1 6-6z"/%3E%3Cpath d="M12 16l-1 2h2l-1-2v5"/%3E%3C/svg%3E')} .li-bag,[data-ph="bag"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M5 8h14l-1 12H6z"/%3E%3Cpath d="M9 8V6a3 3 0 0 1 6 0v2"/%3E%3C/svg%3E')} .li-spark,[data-ph="spark"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/%3E%3C/svg%3E')} .li-wave,[data-ph="wave"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M3 15c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2M3 19c2 0 2-2 4.5-2s2.5 2 4.5 2 2-2 4.5-2 2.5 2 4.5 2M12 3v9M12 3l5 6h-5"/%3E%3C/svg%3E')} .li-calendar,[data-ph="calendar"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Crect x="4" y="5" width="16" height="16" rx="2"/%3E%3Cpath d="M4 10h16M9 3v4M15 3v4"/%3E%3C/svg%3E')} .li-pin,[data-ph="pin"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M12 21s7-6.6 7-11.5a7 7 0 0 0-14 0C5 14.4 12 21 12 21z"/%3E%3Ccircle cx="12" cy="9.5" r="2.5"/%3E%3C/svg%3E')} .li-glass,[data-ph="glass"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M7 3h10l-.7 6a4.3 4.3 0 0 1-8.6 0zM12 13.5V21M8.5 21h7"/%3E%3C/svg%3E')} .li-laptop,[data-ph="laptop"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Crect x="5" y="5" width="14" height="10" rx="1.5"/%3E%3Cpath d="M2.5 19h19"/%3E%3C/svg%3E')} .li-museum,[data-ph="museum"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M3 9l9-5 9 5zM5 20h14M4 20h16M6.5 9v8M10.2 9v8M13.8 9v8M17.5 9v8"/%3E%3C/svg%3E')} .li-star,[data-ph="star"]{--li:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9L3.500 9.7l5.9-.8z"/%3E%3C/svg%3E')}
+  .li, .ch-thumb-ph::after, .fc-ph::after { display:inline-block; flex:none; width:1.2em; height:1.2em; background:currentColor; vertical-align:-.22em; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
+  .hub-venue-link::before, .ch-near::before, .mk-near-btn::before, .camp-near-btn::before, .camp-where > a::before, .ch-qk#dp-near::before { content:""; display:inline-block; flex:none; width:1.1em; height:1.1em; margin-right:.3em; vertical-align:-.18em; background:currentColor; -webkit-mask:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M12 21s7-6.6 7-11.5a7 7 0 0 0-14 0C5 14.4 12 21 12 21z"/%3E%3Ccircle cx="12" cy="9.5" r="2.5"/%3E%3C/svg%3E') center/contain no-repeat; mask:url('data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"%3E%3Cpath d="M12 21s7-6.6 7-11.5a7 7 0 0 0-14 0C5 14.4 12 21 12 21z"/%3E%3Ccircle cx="12" cy="9.5" r="2.5"/%3E%3C/svg%3E') center/contain no-repeat; }
+
+  .fol { display:inline-flex; align-items:center; min-height:40px; padding:0 16px; border:1px solid var(--accent); border-radius:999px; background:none;
+    color:var(--accent); font:inherit; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  .fol[hidden] { display:none; }
+  .fol:hover { background:color-mix(in srgb, var(--accent) 14%, transparent); }
+  .fol[aria-pressed="true"] { background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--fg); }
+  .fol:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .ev-panel .fol { margin:8px 0 0; }
+  .fol-hide { min-height:40px; padding:0 12px; border:0; background:none; color:var(--muted); font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .fol-hide:hover { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
+  .fol-hide:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
+  .hood-hero > .fol { margin:14px 0 6px; }
+  .my-venues-pill { position:fixed; left:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:900; background:var(--card); color:var(--fg);
+    border:1px solid var(--accent); font-weight:700; font-size:14px; padding:11px 16px; border-radius:999px; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.35); }
+  .my-venues-pill[hidden] { display:none; }
+  .schedule-bar .my-venues-link { display:inline-flex; align-items:center; padding:0 10px; font-size:13px; font-weight:700; color:var(--fg); text-decoration:none; white-space:nowrap; }
+  .fol-toast { position:fixed; left:50%; transform:translateX(-50%); bottom:calc(76px + env(safe-area-inset-bottom, 0px)); z-index:10050; width:max-content; max-width:calc(100vw - 32px);
+    box-sizing:border-box; display:flex; align-items:center; gap:14px; padding:12px 16px; border-radius:12px; background:var(--fg); color:var(--bg); font-size:14px; line-height:1.4; box-shadow:0 8px 28px rgba(0,0,0,.4); }
+  .fol-toast a, .fol-toast button { color:inherit; background:none; border:0; padding:8px 0; font:inherit; font-weight:700; text-decoration:underline; text-underline-offset:3px; cursor:pointer; white-space:nowrap; }
+
   .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
+  [data-theme="light"] .skip-link { color:#ffffff; }
   .skip-link:focus { left:0; }
   main:focus { outline:none; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -1756,6 +1853,8 @@
   <a href="../" class="logo"><span>Wicked</span> Boston Events</a>
   <nav class="hub-nav camps-nav">
 <div class="hub-nav-links">    <a href="../">All Events</a>
+<button type="button" class="hood-menu-btn" popovertarget="hood-menu" aria-haspopup="true">Neighborhoods<span aria-hidden="true"> ▾</span></button>
+<a href="../my-venues/">My venues</a>
     <a href="../things-to-do/">Things to Do</a>
     <a href="../highlights/">Highlights</a>
     <a href="../music/">Music</a>
@@ -1765,9 +1864,8 @@
     <a href="../film/">Film</a>
     <a href="../exhibitions/">Exhibitions</a>
     <a href="../markets-festivals/">Markets &amp; Festivals</a>
-    <a href="../kids-family/">Kids &amp; Family</a>
-    <a href="../summer-camps/" class="active" aria-current="page">Summer Camps</a>
-    <a href="../college/">College</a></div><button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button><div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong><button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p><div class="hub-more-grid"><section><h3>When &amp; where</h3><ul><li><a href="../today/">Today</a></li><li><a href="../cambridge-events-tonight/">Cambridge tonight</a></li><li><a href="../this-weekend/">This weekend</a></li><li><a href="../free-this-weekend/">Free this weekend</a></li><li><a href="../free/">Free events</a></li><li><a href="../boston/">Boston</a></li><li><a href="../cambridge/">Cambridge</a></li><li><a href="../somerville/">Somerville</a></li><li><a href="../neighborhoods/">Neighborhoods</a></li><li><a href="../venues/">Venues</a></li><li><a href="../things-to-do/">Visitor&#x27;s guide</a></li></ul></section><section><h3>Music</h3><ul><li><a href="../music/">Live music</a></li><li><a href="../live-music-somerville/">Somerville music</a></li><li><a href="../jazz/">Jazz &amp; blues</a></li><li><a href="../classical/">Classical &amp; opera</a></li><li><a href="../metal/">Metal &amp; punk</a></li><li><a href="../goth/">Goth &amp; industrial</a></li><li><a href="../latin/">Latin nights</a></li><li><a href="../edm/">Dance parties</a></li></ul></section><section><h3>Going out</h3><ul><li><a href="../comedy/">Comedy</a></li><li><a href="../theater/">Theater</a></li><li><a href="../karaoke/">Karaoke &amp; open mics</a></li><li><a href="../trivia/">Trivia nights</a></li><li><a href="../board-games/">Games</a></li><li><a href="../dance/">Social dance</a></li><li><a href="../lgbtq/">LGBTQ+</a></li><li><a href="../food-drink/">Food &amp; drink</a></li></ul></section><section><h3>Arts &amp; ideas</h3><ul><li><a href="../exhibitions/">Exhibitions</a></li><li><a href="../free-museum-days/">Free museum days</a></li><li><a href="../art/">Art events</a></li><li><a href="../film/">Film</a></li><li><a href="../book/">Books &amp; readings</a></li><li><a href="../talks/">Talks &amp; lectures</a></li><li><a href="../college/">College events</a></li><li><a href="../tech/">Tech &amp; startups</a></li></ul></section><section><h3>Active &amp; hands-on</h3><ul><li><a href="../fitness/">Fitness &amp; outdoors</a></li><li><a href="../crafts/">Crafts &amp; workshops</a></li><li><a href="../markets-festivals/">Markets &amp; festivals</a></li><li><a href="../kids-family/">Kids &amp; family</a></li><li><a href="../summer-camps/" aria-current=page>Summer camps</a></li></ul></section><section><h3>Picks &amp; seasons</h3><ul><li><a href="../highlights/">Highlights</a></li><li><a href="../holiday/">Holiday events</a></li></ul></section></div></div>
+    <a href="../college/">College</a>
+    <a href="../summer-camps/" class="active" aria-current="page">Summer Camps</a></div><button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button><div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong><button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button><button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p><div class="hub-more-grid"><section><h3>When &amp; where</h3><ul><li><a href="../today/">Today</a></li><li><a href="../cambridge-events-tonight/">Cambridge tonight</a></li><li><a href="../this-weekend/">This weekend</a></li><li><a href="../free-this-weekend/">Free this weekend</a></li><li><a href="../free/">Free events</a></li><li><a href="../boston/">Boston</a></li><li><a href="../cambridge/">Cambridge</a></li><li><a href="../somerville/">Somerville</a></li><li><a href="../neighborhoods/">Neighborhoods</a></li><li><a href="../venues/">Venues</a></li><li><a href="../things-to-do/">Visitor&#x27;s guide</a></li></ul></section><section><h3>Music</h3><ul><li><a href="../music/">Live music</a></li><li><a href="../live-music-somerville/">Somerville music</a></li><li><a href="../jazz/">Jazz &amp; blues</a></li><li><a href="../classical/">Classical &amp; opera</a></li><li><a href="../metal/">Metal &amp; punk</a></li><li><a href="../goth/">Goth &amp; industrial</a></li><li><a href="../latin/">Latin nights</a></li><li><a href="../edm/">Dance parties</a></li></ul></section><section><h3>Going out</h3><ul><li><a href="../comedy/">Comedy</a></li><li><a href="../theater/">Theater</a></li><li><a href="../karaoke/">Karaoke &amp; open mics</a></li><li><a href="../trivia/">Trivia nights</a></li><li><a href="../board-games/">Games</a></li><li><a href="../dance/">Social dance</a></li><li><a href="../lgbtq/">LGBTQ+</a></li><li><a href="../food-drink/">Food &amp; drink</a></li></ul></section><section><h3>Arts &amp; ideas</h3><ul><li><a href="../exhibitions/">Exhibitions</a></li><li><a href="../free-museum-days/">Free museum days</a></li><li><a href="../art/">Art events</a></li><li><a href="../film/">Film</a></li><li><a href="../book/">Books &amp; readings</a></li><li><a href="../talks/">Talks &amp; lectures</a></li><li><a href="../college/">College events</a></li><li><a href="../tech/">Tech &amp; startups</a></li></ul></section><section><h3>Active &amp; hands-on</h3><ul><li><a href="../fitness/">Fitness &amp; outdoors</a></li><li><a href="../crafts/">Crafts &amp; workshops</a></li><li><a href="../markets-festivals/">Markets &amp; festivals</a></li><li><a href="../kids-family/">Kids &amp; family</a></li><li><a href="../summer-camps/" aria-current=page>Summer camps</a></li></ul></section><section><h3>Picks &amp; seasons</h3><ul><li><a href="../highlights/">Highlights</a></li><li><a href="../holiday/">Holiday events</a></li></ul></section></div></div><div class="hub-more-panel hood-menu" id="hood-menu" popover><p class="hub-more-head"><strong>Neighborhoods</strong><button type="button" popovertarget="hood-menu" popovertargetaction="hide" aria-label="Close">✕</button></p><p class="hood-menu-top"><a href="../neighborhoods/">See them on a map</a><a href="../neighborhoods/mix/">Combine a few</a><a href="../my-venues/">Follow yours</a></p><div class="hood-menu-list"><section data-boro="Boston"><h3>Boston</h3><ul><li><a href="../neighborhoods/downtown/">Downtown &amp; Financial District</a></li><li><a href="../neighborhoods/theater-district/">Theater District &amp; Chinatown</a></li><li><a href="../neighborhoods/beacon-hill/">Beacon Hill &amp; West End</a></li><li><a href="../neighborhoods/north-end/">North End</a></li><li><a href="../neighborhoods/back-bay/">Back Bay</a></li><li><a href="../neighborhoods/south-end/">South End</a></li><li><a href="../neighborhoods/fenway/">Fenway &amp; Kenmore</a></li><li><a href="../neighborhoods/seaport/">Seaport &amp; Fort Point</a></li><li><a href="../neighborhoods/south-boston/">South Boston</a></li><li><a href="../neighborhoods/allston/">Allston</a></li><li><a href="../neighborhoods/brighton/">Brighton</a></li><li><a href="../neighborhoods/jamaica-plain/">Jamaica Plain</a></li><li><a href="../neighborhoods/roxbury/">Roxbury</a></li><li><a href="../neighborhoods/dorchester/">Dorchester</a></li><li><a href="../neighborhoods/roslindale/">Roslindale</a></li><li><a href="../neighborhoods/charlestown/">Charlestown</a></li><li><a href="../neighborhoods/east-boston/">East Boston</a></li></ul></section><section data-boro="Cambridge"><h3>Cambridge</h3><ul><li><a href="../neighborhoods/harvard-square/">Harvard Square</a></li><li><a href="../neighborhoods/central-square/">Central Square</a></li><li><a href="../neighborhoods/kendall-square/">Kendall Square &amp; MIT</a></li><li><a href="../neighborhoods/inman-square/">Inman Square</a></li><li><a href="../neighborhoods/porter-square/">Porter Square</a></li><li><a href="../neighborhoods/east-cambridge/">East Cambridge</a></li></ul></section><section data-boro="Somerville"><h3>Somerville</h3><ul><li><a href="../neighborhoods/davis-square/">Davis Square</a></li><li><a href="../neighborhoods/union-square/">Union Square</a></li><li><a href="../neighborhoods/spring-winter-hill/">Spring Hill &amp; Winter Hill</a></li><li><a href="../neighborhoods/assembly-row/">Assembly Row &amp; East Somerville</a></li></ul></section><section data-boro="Brookline"><h3>Brookline</h3><ul><li><a href="../neighborhoods/brookline/">Brookline</a></li></ul></section></div></div>
       <button type="button" class="hub-theme-toggle" id="hub-theme-toggle" aria-label="Switch between light and dark mode" title="Light / dark mode"><span class="sun">☀️</span><span class="moon">🌙</span></button>
   </nav>
 </header>
@@ -1840,9 +1938,9 @@
     <div class="camps-filters" role="group" aria-label="Filter summer camps">
       <div class="camp-filter-group camp-near-group">
         <label class="camp-filter-label" for="camp-near-btn">Distance</label>
-        <button type="button" id="camp-near-btn" class="camp-near-btn">📍 Sort by Distance</button>
+        <button type="button" id="camp-near-btn" class="camp-near-btn">Sort by Distance</button>
         <select id="camp-origin" class="camp-select camp-origin-select" aria-label="Starting location" hidden>
-          <option value="here">📍 Current Location</option>
+          <option value="here">Current Location</option>
           <option value="42.3601,-71.0589">Boston (Downtown)</option>
           <option value="42.3736,-71.1190">Cambridge (Harvard Sq)</option>
           <option value="42.3967,-71.1223">Somerville (Davis Sq)</option>
@@ -1856,8 +1954,8 @@
         <label class="camp-filter-label" for="camp-type">Camp Format</label>
         <select id="camp-type" class="camp-select" data-group="camp_type" aria-label="Day or Overnight camp">
           <option class="camp-chip" data-group="camp_type" data-val="all" value="all">Any format</option>
-          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">☀️ Day camps</option>
-          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">⛺ Overnight</option>
+          <option class="camp-chip" data-group="camp_type" data-val="day" value="day">Day camps</option>
+          <option class="camp-chip" data-group="camp_type" data-val="overnight" value="overnight">Overnight</option>
         </select>
       </div>
       <div class="camp-filter-group camp-area-group">
@@ -1888,8 +1986,8 @@
     </div>
   </aside>
   <div class="camps-main-col">
-    <section class="camp-panel" aria-labelledby="camp-dates-h">
-    <h2 id="camp-dates-h">Next sign-up dates</h2>
+    <section class="camp-panel" aria-labelledby="camp-dates-h" data-foldbox="camp-dates">
+    <div class="camp-dates-head fold-head"><h2 id="camp-dates-h">Next sign-up dates (45)</h2><button type="button" class="fold-btn" aria-expanded="true"><span>Hide</span><span class="fold-sr"> sign-up dates</span></button><script>nycFold(document.currentScript, true)</script></div>
     <p>Popular camps fill fast, so add these to your calendar.</p>
     <ol class="camp-date-list"><li data-date="2027-01-01"><div class="camp-date-when">Fri, Jan 1 at 12 PM</div>
     <div class="camp-date-what"><a href="https://www.watertown-ma.gov/1432/Pequossette-Summer-Recreation-Program" target="_blank" rel="noopener">Pequossette Summer Program</a><span>Residents register</span></div>
@@ -1988,25 +2086,25 @@
     <div class="camps-count-bar">
       <span><span id="camp-results-count">58</span> camps</span>
       <div class="camp-view-toggle" role="group" aria-label="View mode">
-        <button type="button" id="camp-view-list" class="camp-view-btn active" aria-pressed="true">📋 List</button>
-        <button type="button" id="camp-view-map" class="camp-view-btn" aria-pressed="false">🗺️ Map</button>
+        <button type="button" id="camp-view-list" class="camp-view-btn active" aria-pressed="true">List</button>
+        <button type="button" id="camp-view-map" class="camp-view-btn" aria-pressed="false">Map</button>
       </div>
     </div>
     <div id="camp-map-wrap" class="camp-map-wrap" style="display:none;">
       <div class="camp-map-toolbar">
-        <span id="camp-map-status" class="camp-map-status">📍 Loading summer camps map...</span>
+        <span id="camp-map-status" class="camp-map-status">Loading summer camps map...</span>
         <button type="button" id="camp-map-close" class="camp-map-close-btn" aria-label="Close Map">✕ Close Map</button>
       </div>
       <div id="camp-leaflet-map" class="camp-leaflet-map" style="height:440px; width:100%;"></div>
     </div>
   <div class="hub-grid">
-    <div class="camp-loc-header" data-area="boston"><span>📍 Boston & Neighborhoods</span><span class="count">11</span></div>
+    <div class="camp-loc-header" data-area="boston"><span>Boston & Neighborhoods</span><span class="count">11</span></div>
 <article class="camp-card" data-id="camp-harbor-view" data-area="boston" data-kind="nonprofit" data-type="Day" data-season="2027" data-min="11" data-max="14" data-lo="0" data-help="0" data-lat="42.3195" data-lng="-70.9723" data-town="Boston" data-events="[]">
   <div class="camp-head">
     <div>
       <div class="camp-top-row">
         <h3><a href="https://campharborview.org/summer-camp/how-to-apply/" target="_blank" rel="noopener">Camp Harbor View</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Boston · Day camp · Nonprofit</p>
@@ -2023,7 +2121,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.boston.gov/bcyf-camp-joy" target="_blank" rel="noopener">BCYF Camp Joy</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Boston · Day camp · City or town program</p>
@@ -2040,7 +2138,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://ymcaboston.org/youth-and-family/camps/day-camps/huntington-camp-guide/" target="_blank" rel="noopener">Huntington Ave YMCA Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Boston · Day camp · YMCA</p>
@@ -2057,7 +2155,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://ymcaboston.org/youth-and-family/camps/day-camps/dorchester-camp-guide/" target="_blank" rel="noopener">Dorchester YMCA Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Dorchester · Day camp · YMCA</p>
@@ -2074,7 +2172,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://ymcaboston.org/youth-and-family/camps/day-camps/roxbury-camp-guide/" target="_blank" rel="noopener">Roxbury YMCA Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Roxbury · Day camp · YMCA</p>
@@ -2091,7 +2189,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://ymcaboston.org/youth-and-family/camps/day-camps/wang-camp-guide/" target="_blank" rel="noopener">Wang YMCA of Chinatown Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Boston · Day camp · YMCA</p>
@@ -2108,7 +2206,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://ymcaboston.org/youth-and-family/camps/day-camps/parkway-camp-guide/" target="_blank" rel="noopener">Parkway YMCA Day Camps</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">West Roxbury · Day camp · YMCA</p>
@@ -2125,7 +2223,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/boston-nature-center/camp/programs-pricing" target="_blank" rel="noopener">Boston Nature Center Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Mattapan &amp; Jamaica Plain · Day camp · Mass Audubon nature camp</p>
@@ -2142,7 +2240,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.hillhouseboston.org/camps" target="_blank" rel="noopener">Hill House Camps</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Boston · Day camp · Nonprofit</p>
@@ -2159,7 +2257,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://summercamp.bostonchildrensmuseum.org/overview" target="_blank" rel="noopener">Boston Children&#x27;s Museum Summer Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Boston · Day camp · Museum or zoo</p>
@@ -2176,7 +2274,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.zoonewengland.org/zoocamp" target="_blank" rel="noopener">ZooCamp (Zoo New England)</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Boston &amp; Stoneham · Day camp · Museum or zoo</p>
@@ -2188,13 +2286,13 @@
   <div class="camp-foot"><span class="camp-season y2027">2027 info</span><a class="camp-site" href="https://www.zoonewengland.org/zoocamp" target="_blank" rel="noopener">Camp site →</a>
     <span class="camp-sources">Checked Dec 21, 2026: <a href="https://www.zoonewengland.org/zoocamp" target="_blank" rel="noopener">source 1</a> · <a href="https://www.zoonewengland.org/media/goqpuclj/fpz-zoocamp-2027-sliding-scale.pdf" target="_blank" rel="noopener">source 2</a> · <a href="https://www.zoonewengland.org/media/zach1pm4/sz-zoocamp-2027-sliding-scale.pdf" target="_blank" rel="noopener">source 3</a></span></div>
 </article>
-<div class="camp-loc-header" data-area="cam_som"><span>📍 Cambridge & Somerville</span><span class="count">7</span></div>
+<div class="camp-loc-header" data-area="cam_som"><span>Cambridge & Somerville</span><span class="count">7</span></div>
 <article class="camp-card" data-id="cambridge-dhsp" data-area="cam_som" data-kind="city" data-type="Day" data-season="2026" data-min="5" data-max="14" data-lo="" data-help="1" data-lat="42.3703" data-lng="-71.1017" data-town="Cambridge" data-events="[]">
   <div class="camp-head">
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.cambridgema.gov/Services/summercampsandprograms" target="_blank" rel="noopener">Cambridge DHSP Summer Camps &amp; Programs</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Cambridge · Day camp · City or town program</p>
@@ -2211,7 +2309,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://somervillema.myrec.com/documents/somertime_handbook_2026.pdf" target="_blank" rel="noopener">Somertime Day Program</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Somerville · Day camp · City or town program</p>
@@ -2228,7 +2326,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://steveandkatescamp.com/cambridge/" target="_blank" rel="noopener">Steve &amp; Kate&#x27;s Camp Cambridge</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Cambridge · Day camp · Private camp</p>
@@ -2245,7 +2343,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.cambridgeymca.org/child-care/summer-program/" target="_blank" rel="noopener">Cambridge YMCA Summer Program</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Cambridge · Day camp · YMCA</p>
@@ -2262,7 +2360,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://cambridge-ellis.org/programs" target="_blank" rel="noopener">Cambridge-Ellis School Summer Program</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Cambridge · Day camp · Private camp</p>
@@ -2279,7 +2377,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://nuvusummer.org/" target="_blank" rel="noopener">NuVu Summer</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Cambridge · Day camp · Private camp</p>
@@ -2296,7 +2394,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://bbnsummer.com/dates-registration/" target="_blank" rel="noopener">Summer@BB&amp;N</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Cambridge · Day camp · Private camp</p>
@@ -2308,13 +2406,13 @@
   <div class="camp-foot"><span class="camp-season y2027">2027 info</span><a class="camp-site" href="https://bbnsummer.com/dates-registration/" target="_blank" rel="noopener">Camp site →</a>
     <span class="camp-sources">Checked Dec 21, 2026: <a href="https://bbnsummer.com/dates-registration/" target="_blank" rel="noopener">source 1</a></span></div>
 </article>
-<div class="camp-loc-header" data-area="west"><span>📍 Brookline, Newton & West Suburbs</span><span class="count">25</span></div>
+<div class="camp-loc-header" data-area="west"><span>Brookline, Newton & West Suburbs</span><span class="count">25</span></div>
 <article class="camp-card" data-id="pequossette" data-area="west" data-kind="city" data-type="Day" data-season="2027" data-min="5" data-max="13" data-lo="250" data-help="0" data-lat="42.3704" data-lng="-71.1866" data-town="Watertown" data-events="[{&quot;title&quot;: &quot;Pequossette Summer Program: Residents register&quot;, &quot;date&quot;: &quot;2027-01-01&quot;, &quot;time&quot;: &quot;12:00&quot;, &quot;url&quot;: &quot;https://www.watertown-ma.gov/1432/Pequossette-Summer-Recreation-Program&quot;}, {&quot;title&quot;: &quot;Pequossette Summer Program: Non-residents register&quot;, &quot;date&quot;: &quot;2027-02-01&quot;, &quot;time&quot;: &quot;12:00&quot;, &quot;url&quot;: &quot;https://www.watertown-ma.gov/1432/Pequossette-Summer-Recreation-Program&quot;}]">
   <div class="camp-head">
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.watertown-ma.gov/1432/Pequossette-Summer-Recreation-Program" target="_blank" rel="noopener">Pequossette Summer Program</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Watertown · Day camp · City or town program</p>
@@ -2331,7 +2429,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://belmont-ma.gov/2098/Summer-Camps" target="_blank" rel="noopener">Belmont Camp ROAR &amp; Adventure Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Belmont · Day camp · City or town program</p>
@@ -2348,7 +2446,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://newtonma.myrec.com/info/activities/program_details.aspx?ProgramID=30213" target="_blank" rel="noopener">Newton Albemarle Acres</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Newton · Day camp · City or town program</p>
@@ -2365,7 +2463,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://newtonma.myrec.com/info/activities/program_details.aspx?ProgramID=30211" target="_blank" rel="noopener">Newton Camp Extreme</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Newton · Day camp · City or town program</p>
@@ -2382,7 +2480,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://wellesleyma.gov/2208/CAMP-JOEY" target="_blank" rel="noopener">Wellesley Camp Joey</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Wellesley · Day camp · City or town program</p>
@@ -2399,7 +2497,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://ymcaboston.org/youth-and-family/camps/day-camps/waltham-camp-guide/" target="_blank" rel="noopener">Waltham YMCA Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Waltham · Day camp · YMCA</p>
@@ -2416,7 +2514,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://wsymca.org/camps/chickami" target="_blank" rel="noopener">Camp Chickami (West Suburban YMCA)</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Wayland · Day camp · YMCA</p>
@@ -2433,7 +2531,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://wsymca.org/camps/pikati" target="_blank" rel="noopener">Camp Pikati (West Suburban YMCA)</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Newton · Day camp · YMCA</p>
@@ -2450,7 +2548,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/drumlin-farm/camp/programs-pricing" target="_blank" rel="noopener">Drumlin Farm Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Lincoln · Day camp · Mass Audubon nature camp</p>
@@ -2467,7 +2565,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/habitat/camp/programs-pricing" target="_blank" rel="noopener">Habitat Nature Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Belmont · Day camp · Mass Audubon nature camp</p>
@@ -2484,7 +2582,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/broadmoor/camp/programs-pricing" target="_blank" rel="noopener">Broadmoor Nature Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Natick · Day camp · Mass Audubon nature camp</p>
@@ -2501,7 +2599,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.noblesdaycamp.org/registration/" target="_blank" rel="noopener">Nobles Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Dedham · Day camp · Private camp</p>
@@ -2518,7 +2616,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.summeratpark.org/" target="_blank" rel="noopener">Summer at Park</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Brookline · Day camp · Private camp</p>
@@ -2535,7 +2633,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://fessendensummercamps.org/tuition-registration/dates-and-rates/" target="_blank" rel="noopener">Fessenden Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">West Newton · Day camp · Private camp</p>
@@ -2552,7 +2650,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://bvrcamp.org/" target="_blank" rel="noopener">Beaver Summer Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Chestnut Hill · Day camp · Private camp</p>
@@ -2569,7 +2667,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.tchs.org/summer-camp" target="_blank" rel="noopener">The Chestnut Hill School Summer Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Chestnut Hill · Day camp · Private camp</p>
@@ -2586,7 +2684,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://sewataro.com/about-us/dates-tuition/dates-tuition" target="_blank" rel="noopener">Camp Sewataro</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Sudbury · Day camp · Private camp</p>
@@ -2603,7 +2701,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.tenacrecds.org/summer-programs/programs/dates-and-rates" target="_blank" rel="noopener">Tenacre Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Wellesley · Day camp · Private camp</p>
@@ -2620,7 +2718,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.runningbrook.org/tuition-information" target="_blank" rel="noopener">Running Brook Camps</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Waltham · Day camp · Private camp</p>
@@ -2637,7 +2735,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.summerfenn.org/" target="_blank" rel="noopener">Summer Fenn Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Concord · Day camp · Private camp</p>
@@ -2654,7 +2752,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.belmontday.org/summer/belmont-day-camp/" target="_blank" rel="noopener">Belmont Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Belmont · Day camp · Private camp</p>
@@ -2671,7 +2769,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://watertownbgc.org/wbgc-programs/summer/" target="_blank" rel="noopener">Club Adventure (Watertown Boys &amp; Girls Club)</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Watertown · Day camp · Nonprofit</p>
@@ -2688,7 +2786,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.gsema.org/en/activities-and-camp/summer-camp/day.html" target="_blank" rel="noopener">Girl Scouts Camp Cedar Hill</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Waltham · Day camp · Nonprofit</p>
@@ -2705,7 +2803,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://campnashobaday.com/about-nashoba/dates-tuition/" target="_blank" rel="noopener">Camp Nashoba Day</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Littleton · Day camp · Private camp</p>
@@ -2722,7 +2820,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.linxcamps.com/details/pricing" target="_blank" rel="noopener">LINX Camps</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Wellesley · Day camp · Private camp</p>
@@ -2734,13 +2832,13 @@
   <div class="camp-foot"><span class="camp-season y2027">2027 info</span><a class="camp-site" href="https://www.linxcamps.com/details/pricing" target="_blank" rel="noopener">Camp site →</a>
     <span class="camp-sources">Checked Nov 8, 2026: <a href="https://www.linxcamps.com/details/pricing" target="_blank" rel="noopener">source 1</a></span></div>
 </article>
-<div class="camp-loc-header" data-area="north"><span>📍 North Suburbs (Arlington, Medford, Lexington)</span><span class="count">5</span></div>
+<div class="camp-loc-header" data-area="north"><span>North Suburbs (Arlington, Medford, Lexington)</span><span class="count">5</span></div>
 <article class="camp-card" data-id="medford-park" data-area="north" data-kind="city" data-type="Day" data-season="2026" data-min="6" data-max="11" data-lo="250" data-help="1" data-lat="42.4184" data-lng="-71.1066" data-town="Medford" data-events="[]">
   <div class="camp-head">
     <div>
       <div class="camp-top-row">
         <h3><a href="https://medfordma.myrec.com/forms/6232_family_handbook_2026.pdf" target="_blank" rel="noopener">Medford Summer Park Program</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Medford · Day camp · City or town program</p>
@@ -2757,7 +2855,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.lexingtonma.gov/2503/LexRec-Summer-Day-Camp" target="_blank" rel="noopener">LexRec Summer Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Lexington · Day camp · City or town program</p>
@@ -2774,7 +2872,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://arlingtonma.myrec.com/documents/club_rec_parent_handbook_2026.pdf" target="_blank" rel="noopener">Arlington Club Rec</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Arlington · Day camp · City or town program</p>
@@ -2791,7 +2889,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://ymcaboston.org/youth-and-family/camps/day-camps/ns-camp-guide/" target="_blank" rel="noopener">North Suburban YMCA Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Woburn · Day camp · YMCA</p>
@@ -2808,7 +2906,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.ymcametronorth.org/summer-camp/camp-melstone/about-camp-melstone/" target="_blank" rel="noopener">Camp Melstone (YMCA of Metro North)</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Melrose · Day camp · YMCA</p>
@@ -2820,13 +2918,13 @@
   <div class="camp-foot"><span class="camp-season y2027">2027 info</span><a class="camp-site" href="https://www.ymcametronorth.org/summer-camp/camp-melstone/about-camp-melstone/" target="_blank" rel="noopener">Camp site →</a>
     <span class="camp-sources">Checked Dec 21, 2026: <a href="https://www.ymcametronorth.org/summer-camp/camp-melstone/about-camp-melstone/" target="_blank" rel="noopener">source 1</a> · <a href="https://www.ymcametronorth.org/summer-camp/" target="_blank" rel="noopener">source 2</a></span></div>
 </article>
-<div class="camp-loc-header" data-area="south"><span>📍 South Shore & South Suburbs</span><span class="count">6</span></div>
+<div class="camp-loc-header" data-area="south"><span>South Shore & South Suburbs</span><span class="count">6</span></div>
 <article class="camp-card" data-id="camp-quirk" data-area="south" data-kind="ymca" data-type="Day" data-season="2026" data-min="5" data-max="15" data-lo="325" data-help="1" data-lat="42.2476" data-lng="-71.0002" data-town="Quincy" data-events="[]">
   <div class="camp-head">
     <div>
       <div class="camp-top-row">
         <h3><a href="https://ssymca-media-offload.s3.amazonaws.com/wp-content/uploads/2025/12/01141305/2026-SSYMCA-Camp-Quirk-Guide_WEB.pdf" target="_blank" rel="noopener">South Shore YMCA Camp Quirk</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Quincy · Day camp · YMCA</p>
@@ -2843,7 +2941,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/moose-hill/camp/programs-pricing" target="_blank" rel="noopener">Moose Hill Nature Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Sharon · Day camp · Mass Audubon nature camp</p>
@@ -2860,7 +2958,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/blue-hills-trailside-museum/camp/programs-pricing" target="_blank" rel="noopener">Blue Hills Nature Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Milton · Day camp · Mass Audubon nature camp</p>
@@ -2877,7 +2975,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/stony-brook/camp/programs-pricing" target="_blank" rel="noopener">Stony Brook Nature Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Norfolk · Day camp · Mass Audubon nature camp</p>
@@ -2894,7 +2992,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/north-river/camp/programs-pricing" target="_blank" rel="noopener">North River Nature Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Marshfield · Day camp · Mass Audubon nature camp</p>
@@ -2911,7 +3009,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://everwooddaycamp.com/dates-enrollment/" target="_blank" rel="noopener">Everwood Day Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Sharon · Day camp · Private camp</p>
@@ -2923,13 +3021,13 @@
   <div class="camp-foot"><span class="camp-season y2027">2027 info</span><a class="camp-site" href="https://everwooddaycamp.com/dates-enrollment/" target="_blank" rel="noopener">Camp site →</a>
     <span class="camp-sources">Checked Nov 7, 2026: <a href="https://everwooddaycamp.com/dates-enrollment/" target="_blank" rel="noopener">source 1</a></span></div>
 </article>
-<div class="camp-loc-header" data-area="north_shore"><span>📍 North Shore</span><span class="count">2</span></div>
+<div class="camp-loc-header" data-area="north_shore"><span>North Shore</span><span class="count">2</span></div>
 <article class="camp-card" data-id="ipswich" data-area="north_shore" data-kind="nature" data-type="Day" data-season="2027" data-min="5" data-max="14" data-lo="116" data-help="1" data-lat="42.6393" data-lng="-70.9324" data-town="Topsfield" data-events="[{&quot;title&quot;: &quot;Ipswich River Nature Camp: Online registration opens&quot;, &quot;date&quot;: &quot;2027-01-20&quot;, &quot;time&quot;: &quot;06:00&quot;, &quot;url&quot;: &quot;https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/ipswich-river/camp/programs-pricing&quot;}]">
   <div class="camp-head">
     <div>
       <div class="camp-top-row">
         <h3><a href="https://www.massaudubon.org/places-to-explore/wildlife-sanctuaries/ipswich-river/camp/programs-pricing" target="_blank" rel="noopener">Ipswich River Nature Camp</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Topsfield · Day camp · Mass Audubon nature camp</p>
@@ -2946,7 +3044,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="http://www.camprotary.org" target="_blank" rel="noopener">Camp Rotary</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Boxford · Day camp · Nonprofit</p>
@@ -2958,13 +3056,13 @@
   <div class="camp-foot"><span class="camp-season y2027">2027 info</span><a class="camp-site" href="http://www.camprotary.org" target="_blank" rel="noopener">Camp site →</a>
     <span class="camp-sources">Checked Nov 7, 2026: <a href="http://www.camprotary.org" target="_blank" rel="noopener">source 1</a></span></div>
 </article>
-<div class="camp-loc-header" data-area="away"><span>⛺ Overnight & Regional Camps</span><span class="count">2</span></div>
+<div class="camp-loc-header" data-area="away"><span>Overnight & Regional Camps</span><span class="count">2</span></div>
 <article class="camp-card" data-id="north-woods" data-area="away" data-kind="ymca" data-type="Overnight" data-season="2027" data-min="8" data-max="16" data-lo="1350" data-help="0" data-lat="43.6841" data-lng="-71.2721" data-town="Lake Winnipesaukee, NH" data-events="[{&quot;title&quot;: &quot;YMCA North Woods Camp: Payment in full due&quot;, &quot;date&quot;: &quot;2027-04-01&quot;, &quot;time&quot;: null, &quot;url&quot;: &quot;https://camps.ymcaboston.org/north-woods/north-woods-dates-rates/&quot;}, {&quot;title&quot;: &quot;YMCA North Woods Camp: Open house&quot;, &quot;date&quot;: &quot;2027-04-25&quot;, &quot;time&quot;: &quot;13:00&quot;, &quot;url&quot;: &quot;https://camps.ymcaboston.org/north-woods/north-woods-dates-rates/&quot;}, {&quot;title&quot;: &quot;YMCA North Woods Camp: Open house&quot;, &quot;date&quot;: &quot;2027-05-02&quot;, &quot;time&quot;: &quot;13:00&quot;, &quot;url&quot;: &quot;https://camps.ymcaboston.org/north-woods/north-woods-dates-rates/&quot;}]">
   <div class="camp-head">
     <div>
       <div class="camp-top-row">
         <h3><a href="https://camps.ymcaboston.org/north-woods/north-woods-dates-rates/" target="_blank" rel="noopener">YMCA North Woods Camp</a></h3>
-        <span class="camp-badge camp-badge-overnight">⛺ Overnight Camp</span>
+        <span class="camp-badge camp-badge-overnight">Overnight Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Lake Winnipesaukee, NH · Overnight · YMCA</p>
@@ -2981,7 +3079,7 @@
     <div>
       <div class="camp-top-row">
         <h3><a href="https://bgcpawt.org/summer-programs/" target="_blank" rel="noopener">Camp Ramsbottom</a></h3>
-        <span class="camp-badge camp-badge-day">☀️ Day Camp</span>
+        <span class="camp-badge camp-badge-day">Day Camp</span>
         <span class="camp-dist-badge" hidden></span>
       </div>
       <p class="camp-where">Rehoboth · Day camp · Nonprofit</p>
@@ -3135,7 +3233,7 @@
       bounds.push([lat, lng]);
       count++;
     });
-    if (mapStatus) mapStatus.textContent = '📍 Showing ' + count + ' camps on map';
+    if (mapStatus) mapStatus.textContent = 'Showing ' + count + ' camps on map';
     if (bounds.length) {
       leafletMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
     }
@@ -3167,7 +3265,7 @@
         var d = haversineMiles(userLat, userLng, lat, lng);
         c._dist = d;
         if (badge) {
-          badge.textContent = '📍 ' + formatDist(d);
+          badge.textContent = formatDist(d);
           badge.hidden = false;
         }
       } else {
@@ -3182,7 +3280,7 @@
       cardArr.forEach(function (c) { grid.appendChild(c); });
     }
     if (nearInfo) {
-      nearInfo.textContent = '📍 Sorted from ' + originLabel;
+      nearInfo.textContent = 'Sorted from ' + originLabel;
       nearInfo.hidden = false;
     }
   }
@@ -3205,7 +3303,7 @@
     if (originSelect) originSelect.hidden = false;
     if (val === 'here') {
       if (navigator.geolocation) {
-        if (nearInfo) { nearInfo.textContent = '📍 Getting location...'; nearInfo.hidden = false; }
+        if (nearInfo) { nearInfo.textContent = 'Getting location...'; nearInfo.hidden = false; }
         navigator.geolocation.getCurrentPosition(
           function (pos) {
             lastCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
@@ -3412,10 +3510,10 @@
   render(false);
 })();
 </script>
-  <nav class="hub-more-guides" aria-label="Keep exploring"><h2>Keep exploring</h2><div class="hub-more-guides-grid"><a href="../kids-family/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🧸</span><span class="hub-guide-card-info"><strong>Kids &amp; family</strong><span>Storytimes, shows and museum days</span></span></a><a href="../free-museum-days/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🏛️</span><span class="hub-guide-card-info"><strong>Free museum days</strong><span>Which museums are free, and when</span></span></a><a href="../fitness/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🏃</span><span class="hub-guide-card-info"><strong>Fitness &amp; outdoors</strong><span>Run clubs, yoga and hikes</span></span></a><a href="../crafts/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🧶</span><span class="hub-guide-card-info"><strong>Crafts &amp; workshops</strong><span>Pottery, knitting, printmaking</span></span></a><a href="../free/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">✨</span><span class="hub-guide-card-info"><strong>Free events</strong><span>Concerts, talks, libraries and more</span></span></a><a href="../markets-festivals/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">🛍️</span><span class="hub-guide-card-info"><strong>Markets &amp; festivals</strong><span>Fleas, farmers markets and fairs</span></span></a></div></nav>
+  <nav class="hub-more-guides" aria-label="Keep exploring"><h2>Keep exploring</h2><div class="hub-more-guides-grid"><a href="../kids-family/" class="hub-guide-card"><span class="li li-balloon hub-guide-card-icon" aria-hidden="true"></span><span class="hub-guide-card-info"><strong>Kids &amp; family</strong><span>Storytimes, shows and museum days</span></span></a><a href="../free-museum-days/" class="hub-guide-card"><span class="li li-museum hub-guide-card-icon" aria-hidden="true"></span><span class="hub-guide-card-info"><strong>Free museum days</strong><span>Which museums are free, and when</span></span></a><a href="../fitness/" class="hub-guide-card"><span class="li li-ball hub-guide-card-icon" aria-hidden="true"></span><span class="hub-guide-card-info"><strong>Fitness &amp; outdoors</strong><span>Run clubs, yoga and hikes</span></span></a><a href="../crafts/" class="hub-guide-card"><span class="li li-palette hub-guide-card-icon" aria-hidden="true"></span><span class="hub-guide-card-info"><strong>Crafts &amp; workshops</strong><span>Pottery, knitting, printmaking</span></span></a><a href="../free/" class="hub-guide-card"><span class="li li-spark hub-guide-card-icon" aria-hidden="true"></span><span class="hub-guide-card-info"><strong>Free events</strong><span>Concerts, talks, libraries and more</span></span></a><a href="../markets-festivals/" class="hub-guide-card"><span class="li li-bag hub-guide-card-icon" aria-hidden="true"></span><span class="hub-guide-card-info"><strong>Markets &amp; festivals</strong><span>Fleas, farmers markets and fairs</span></span></a></div></nav>
 </main>
 <style>
-.nl-signup { max-width:600px; margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
+.nl-signup { box-sizing:border-box; width:min(600px, calc(100% - 32px)); margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
              background:linear-gradient(135deg, rgba(93,155,255,.16), rgba(245,195,91,.12));
              border:1px solid rgba(93,155,255,.35); }
 .nl-signup h2 { font-size:18px; margin:0 0 4px; color:var(--fg, #eef1f8); }
@@ -3429,9 +3527,9 @@
 .nl-inline[hidden] { display:none; }
 </style>
 <section class="nl-signup" aria-labelledby="nl-signup-title">
-  <h2 id="nl-signup-title">📬 Never miss a wicked good weekend</h2>
+  <h2 id="nl-signup-title">Never miss a wicked good weekend</h2>
   <p>The best of Boston in your inbox every week: shows, markets, free stuff and hidden gems.</p>
-  <a class="nl-signup-btn" href="../newsletter/">Get the weekly email ✨</a>
+  <a class="nl-signup-btn" href="../newsletter/">Get the weekly email</a>
   <div class="nl-inline" hidden></div>
 </section>
 <script>(function () {
@@ -3449,7 +3547,7 @@
   });
 })();</script>
 <footer>
-  <p><a href="../">Wicked Boston Events</a> · Independent Greater Boston Events Calendar · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">📲 Add to Home Screen</button></span></p>
+  <p><a href="../">Wicked Boston Events</a> · Independent Greater Boston Events Calendar · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">Add to Home Screen</button></span></p>
 </footer>
 <script>
 (function () {
@@ -3466,6 +3564,7 @@
 
   var logo = document.querySelector('header .logo'), root = logo ? logo.getAttribute('href') : '/';
   var KEYS = 'boston_starred_events', ROWS = 'boston_schedule_events';
+  var fol = document.createElement('script'); fol.src = root + 'my-venues/follow.js'; document.body.appendChild(fol);   // follow_pages.py
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function info(b) {
     try { var a = JSON.parse(b.getAttribute('data-star')); return { key: a[5], row: a }; } catch (e) { return null; }
@@ -3505,7 +3604,7 @@
       if ('serviceWorker' in navigator) navigator.serviceWorker.register(root + 'sw.js').catch(function () {});
     } else { saved.splice(at, 1); delete rows[i.key]; }
     try { localStorage.setItem(KEYS, JSON.stringify(saved)); localStorage.setItem(ROWS, JSON.stringify(rows)); } catch (e) {}
-    all(document); bar();
+    all(document); bar(); document.dispatchEvent(new CustomEvent('stars-saved'));   // follow_pages.py saves them online
   });
   all(document); bar();
   if (window.MutationObserver) new MutationObserver(function (list) {   // lists drawn after the page
@@ -3515,7 +3614,7 @@
       [].forEach.call(n.querySelectorAll('.ev-star'), function (b) { paint(b, s || (s = read(KEYS, []))); });
     }); });
   }).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener('storage', function () { all(document); bar(); });
+  ['storage', 'stars-change'].forEach(function (n) { (n === 'storage' ? window : document).addEventListener(n, function () { all(document); bar(); }); });
 })();
 </script><script>
 (function () {
