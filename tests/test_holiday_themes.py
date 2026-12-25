@@ -73,6 +73,14 @@ class HolidayAssetsTest(unittest.TestCase):
             if h.get("banner") is None:
                 self.assertIn(H.art_url(H.banner_url(h)), css)
 
+    def test_every_holiday_keeps_the_everyday_banner_height(self):
+        self.assertNotRegex(H.holiday_theme_css(), r"\.banner \{[^}]*min-height")
+
+    def test_phone_greetings_fit_beside_the_buttons(self):
+        for h in H.HOLIDAYS:
+            self.assertLessEqual(len(H.short_greeting(h)), 32, h["key"])
+            self.assertGreaterEqual(len(H.short_greeting(h)), 5, h["key"])
+
     def test_greetings_html(self):
         html = H.greeting_html()
         for h in H.HOLIDAYS:
