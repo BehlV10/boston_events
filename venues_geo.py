@@ -1274,6 +1274,46 @@ def _geo(entry):
     return {"lat": lat, "lng": lng, "venue": cname, "neighborhood": neigh, "address": addr}
 
 
+# One place listed under two names in the tables above used to get two venue pages: an exact match took one name and a
+# needle or another spelling took the other. {other name: the name the place keeps}. Every pin under the other name
+# becomes the kept name's pin, so all spellings land on one page, and _redirects sends the old page's address to the
+# kept one (both checked in tests/test_duplicate_venues.py). Only the same place under another spelling belongs here:
+# separately named rooms (the Middle East's, Underbones under Redbones) and neighbors in one building stay apart.
+SAME_VENUE = {
+    "City Tap Fort Point": "City Tap House",
+    "CCAE": "CCAE (Cambridge Center for Adult Education)",
+    "Cambridge Public Library": "Cambridge Public Library (Main)",
+    "Cambridge Public Library (O'Neill)": "Cambridge Public Library (O'Neill Branch)",
+    "ZuZu": "Middle East - ZuZu",
+    "Lamplighter Brewing Co.": "Lamplighter Brewing",
+    "Somerville Public Library (Central)": "Somerville Public Library",
+    "Scorpion Bar Boston": "Scorpion Bar",
+    "Huntington Theatre": "The Huntington Theatre",
+    "Hatch Memorial Shell": "Hatch Shell",
+    "Hatch Shell (Esplanade)": "Hatch Shell",
+    "Legacy Boston (FERAL)": "Legacy Boston",
+    "New England Conservatory": "New England Conservatory (NEC)",
+    "Harvard University (Harvard Square)": "Harvard University",
+    "1 Brattle Square": "One Brattle Square",
+}
+
+
+def _join_same_venues():
+    kept = {}
+    for pin in [*VENUE_COORDINATES.values(), *(p for _n, p in VENUE_RULES)]:
+        kept.setdefault(pin[4], pin)
+
+    def one(pin):
+        return kept[SAME_VENUE[pin[4]]] if pin[4] in SAME_VENUE else pin
+
+    for key, pin in VENUE_COORDINATES.items():
+        VENUE_COORDINATES[key] = one(pin)
+    VENUE_RULES[:] = [(needle, one(pin)) for needle, pin in VENUE_RULES]
+
+
+_join_same_venues()
+
+
 def _exact_venue_match(v_lower):
     norm_v = re.sub(r"[^\w\s]", "", v_lower).strip()
     for key in (v_lower, norm_v):
