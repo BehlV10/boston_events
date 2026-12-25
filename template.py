@@ -53,6 +53,7 @@ from venues_geo import resolve_event_geo, nearest_curated_venue, flag_shared_sou
 from lgbtq import is_lgbtq_event
 import area_pick
 import clean_layout
+import picks_strip
 import follow_pages
 from pro_games import is_pro_game
 import ux_home
@@ -10241,6 +10242,14 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     ongoing = [e for e in ongoing if not e.get("film_only")]
     recurring_keys = compute_recurring(dated)
     show_runs = compute_runs([e for _, evs in dated for e in evs])
+    try:
+        import event_rank
+        event_rank.tag(dated)   # which picks go in the strip on top (picks_strip.py)
+        _picks = _load_highlights()
+        if clean and _picks:
+            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks), lambda e: run_key(e) in show_runs)
+    except Exception as ex:  # noqa: BLE001 - only the order of the strip; never stop the page
+        print(f"Warning: ranking the picks failed: {ex}")
     total = sum(len(v) for _, v in dated) + len(tba)
     failed = [r for r in results if r.get("error")]
     all_venue_names = list(dict.fromkeys(r["venue"] for r in results))  # one box per source name
@@ -10477,6 +10486,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             extra_attrs += ' data-run="1"'
         if clean and is_featured_pick(e, hl, show_runs):
             extra_attrs += ' data-feature="1"'
+        if clean:
+            extra_attrs += picks_strip.attrs(e, is_featured_pick(e, hl, show_runs))
         if e.get("_show_id"):
             extra_attrs += f' data-show="{e["_show_id"]}"'
         slug, has_pic = page_slugs.get(event_pages.series_key(e), ("", False))
@@ -14641,7 +14652,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 {ux_home.HOME_CSS}{ux_home.top_bar_css()}
   /* Light theme overrides (light_theme.py) */
 {light_theme_css}
-{clean_layout.CSS if clean else ''}</style>
+{clean_layout.CSS + picks_strip.CSS if clean else ''}</style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to events</a>
@@ -19139,7 +19150,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     loadStarredState();
     initTimeDropdowns();
     hashToState();
-{clean_layout.JS_POST if clean else ''}    apply();
+{clean_layout.JS_POST + picks_strip.JS if clean else ''}    apply();
 
     window.addEventListener('beforeinstallprompt', function (e) {{
       e.preventDefault();
