@@ -1764,6 +1764,12 @@ def filter_events_for_hub(hub, events):
         from dance_parties import is_dance_party
         return [e for e in events if is_dance_party(e)]
 
+    if hub.get("style") == "music":
+        # DJ-only nights are the dance page's; a headliner is on both.
+        from dance_parties import headliner_test, only_a_dj_party
+        headliner = headliner_test(events)
+        events = [e for e in events if not only_a_dj_party(e) or headliner(e)]
+
     if hub.get("niche_filter"):
         niche = hub["niche_filter"]
         filtered = [e for e in events if _matches_niche(niche, e)]

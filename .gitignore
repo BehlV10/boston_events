@@ -16,6 +16,8 @@ days/
 # Cloudflare worker build output
 cloudflare-worker/node_modules/
 cloudflare-worker/.wrangler/
+list-worker/.wrangler/
+list-worker/node_modules/
 cloudflare-worker/dist/
 cloudflare-worker/.dev.vars
 

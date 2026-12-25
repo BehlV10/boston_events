@@ -67,6 +67,7 @@ class Facts(unittest.TestCase):
         self.assertFalse(dp.is_late(night("Usual", hour=22, hours=4)))
         self.assertFalse(dp.is_late(night("No end", hour=22)))
         self.assertIsNone(dp.end_of(night("Placeholder", hour=23, hours=1)))
+        self.assertIsNone(dp.end_of(night("Lineup TBA", hour=22, hours=2)))       # a day-only end read as midnight
 
     def test_promoter(self):
         self.assertEqual(dp.promoter_of(night("Kate Seo", promoter="Infra")), "Infra")
@@ -79,6 +80,31 @@ class Genres(unittest.TestCase):
         self.assertEqual(dance_hub.genres_of(night("elements: Boston Drum & Bass")), ["bass"])
         self.assertEqual(dance_hub.genres_of(night("Crypt - Weekly Goth Night", "ManRay")), ["goth"])
         self.assertEqual(dance_hub.genres_of(night("Icon Fridays")), [])
+
+    def test_bollywood_kpop_and_arabic_are_apart(self):
+        for name, want in (("Bollywood Night", "bollywood"), ("K-Pop Club Night", "kpop"), ("Habibi Come to Boston", "arabic")):
+            self.assertEqual(dance_hub.genres_of(night(name)), [want], name)
+
+    def test_a_known_dj(self):
+        self.assertIn("house", dance_hub.genres_of(night("Mark Farina at Bijou")))
+        self.assertLessEqual({k for _rx, k in dance_hub._DJS}, set(dance_hub.GENRE_KEYS))
+
+    def test_electronic_only_when_no_closer_style(self):
+        self.assertEqual(dance_hub.genres_of(night("Someone", music_tags=["Electronica"])), ["electronic"])
+        self.assertEqual(dance_hub.genres_of(night("Someone", music_tags=["Electronica", "Techno"])), ["techno"])
+
+
+class OnMusicToo(unittest.TestCase):
+    def test_dj_nights_leave_and_concerts_and_headliners_stay(self):
+        evs = [night("Icon Fridays", "Icon Nightclub"), night("90s Dance Party", "Somewhere", cat="music"), night("Steve Aoki", "Big Night Live", cat="music", genre="electronic"),
+               night("Miles Trio", "Middle East - Corner/Bakery", cat="music"), night("Chromeo", "House of Blues", 20, cat="music", genre="electronic")]
+        kept = [e["name"] for e in template.filter_events_for_hub(template.HUBS["music"], evs)]
+        self.assertEqual(kept, ["Steve Aoki", "Miles Trio", "Chromeo"])
+        self.assertEqual([dp.only_a_dj_party(e) for e in evs[:3]], [True, True, True])
+
+    def test_a_weekly_night_is_no_headliner(self):
+        evs = [night("LaFlamme", "Big Night Live", genre="electronic") for _ in range(3)]
+        self.assertFalse(dp.headliner_test(evs)(evs[0]))
 
 
 class OnePerParty(unittest.TestCase):
@@ -95,12 +121,25 @@ def feed():
             night("Deep After-hours", "Location TBA", 23, hours=5, music_tags=["House"]), night("LaFlamme", "Scorpion Bar Boston")]
 
 
+def busy_night():
+    """40 parties tonight and two tomorrow. Tonight lasts until 5 AM, as on the page."""
+    base = datetime.now(EASTERN) - timedelta(hours=5)
+    out = []
+    names = [f"{a} {b} Dance Party" for a in ("Amber", "Bronze", "Cobalt", "Denim", "Ebony", "Fuchsia", "Garnet", "Hazel", "Indigo", "Jade")
+             for b in ("Tiger", "Falcon", "Orchid", "Comet")]
+    for day, some in ((0, names), (1, names[:2])):
+        t = base.replace(hour=23, minute=0, second=0, microsecond=0) + timedelta(days=day)
+        out += [dict(night(n, f"Club {n[:-12]}"), _time=t, date=t.isoformat(), url=f"https://example.com/{i}-{day}") for i, n in enumerate(some)]
+    return out
+
+
 class Page(unittest.TestCase):
     def test_list_map_month_and_facts(self):
         evs, extra = feed(), {}
         html = template.render_hub_page("edm", evs, extra_files=extra)
         for want in ('data-view="map"', 'data-view="month"', 'data-flag="late"', 'data-flag="young"', 'id="dp-copy"', "<b>10 PM</b><span>to 2 AM</span>",
-                     "Presented by Reset Boston", "<li>19+</li>", "<li>Dress code: no athletic wear", '<li class="dp-late">Late night</li>', "https://www.scorpionboston.com/faq"):
+                     "Presented by Reset Boston", "<li>19+</li>", "<li>Dress code: no athletic wear", '<li class="dp-late">Open until 4 AM</li>',
+                     'id="dp-near"', 'id="dp-drop"', 'id="dp-sheet"', 'data-menu="genre"', "https://www.scorpionboston.com/faq"):
             self.assertIn(want, html)
         self.assertEqual(html.count('id="dp-map"'), 1)
         shows = {s["t"]: s for s in json.loads(extra["shows.json"])["shows"]}
@@ -116,18 +155,23 @@ class Page(unittest.TestCase):
         html = template.render_hub_page("edm", [night("Techno </script><b>x</b>", "Royale")])
         self.assertNotIn("Techno </script>", html)
 
+    def test_phones_hide_the_long_tail_of_a_night(self):
+        html = template.render_hub_page("edm", busy_night())
+        self.assertEqual((html.count('<article class="dp-row" data-i="'), html.count('<article class="dp-row dp-over" data-i="')) , (32 + 1, 10))   # + the script's own
+
     def test_browser(self):
         """Drives the page in headless Chrome (tests/browser/dance_page.mjs). Skipped without node or Chrome."""
         chrome, node = hub_filters._chrome(), hub_filters._node()
         if not (chrome and node):
             self.skipTest("needs node and Chrome")
-        extra = {}
-        extra["index.html"] = template.render_hub_page("edm", feed(), extra_files=extra)
         with tempfile.TemporaryDirectory() as d:
-            os.makedirs(os.path.join(d, "edm"))
-            for name, text in extra.items():
-                with open(os.path.join(d, "edm", name), "w", encoding="utf-8") as f:
-                    f.write(text)
+            for folder, events in (("edm", feed()), ("busy", busy_night())):
+                extra = {}
+                extra["index.html"] = template.render_hub_page("edm", events, extra_files=extra)
+                os.makedirs(os.path.join(d, folder))
+                for name, text in extra.items():
+                    with open(os.path.join(d, folder, name), "w", encoding="utf-8") as f:
+                        f.write(text)
 
             class Quiet(http.server.SimpleHTTPRequestHandler):
                 def __init__(self, *args, **kwargs):
@@ -150,15 +194,27 @@ class Page(unittest.TestCase):
         wide, phone = res["wide"], res["phone"]
         self.assertEqual(res["pageErrors"], [], res)
         self.assertEqual(len(wide["initial"]), 4, res)
-        self.assertEqual(wide["search"], ["Infra Techno Night"], res)
+        self.assertEqual((wide["search"], wide["hash"]), (["Infra Techno Night"], "#when=all&q=phoenix"), res)
         self.assertEqual(sorted(wide["techno"]), ["Infra Techno Night", "Kate Seo"], res)
-        self.assertEqual(wide["free"], ["Infra Techno Night"], res)
-        self.assertEqual(wide["late"], ["Deep After-hours"], res)
-        self.assertIn("Deep After-hours", wide["lateBox"], res)
+        self.assertEqual((wide["free"], wide["late"], wide["lateTags"]), (["Infra Techno Night"], ["Deep After-hours"], ["Open until 4 AM"]), res)
+        self.assertEqual((wide["tags"], wide["noTags"], wide["dates"]), (["Techno", "Free"], True, ["Next 7 days"]), res)
+        self.assertEqual((wide["oneMenu"], wide["escaped"]), (1, 0), res)
+        # Near me: a distance on each row with an address, closest first, and nothing in the page's own address
+        miles = [float(m.split()[-2]) for m in wide["miles"]]
+        self.assertGreaterEqual(len(miles), 2, res)
+        self.assertEqual(miles, sorted(miles), res)
+        self.assertEqual((wide["nearHash"], wide["nearOff"]), ("", 0), res)
         self.assertEqual((wide["monthDays"], len(wide["day"]), wide["view"]), (1, 4, "list"), res)
         self.assertTrue(wide["panel"], res)
         self.assertLessEqual(wide["overflow"], 0, res)
         self.assertEqual((phone["map"], phone["list"], phone["view"], phone["wide"]), (True, False, "map", []), res)
+        self.assertEqual(res["sheet"], {"zoomSafe": True, "open": True, "menus": 2, "show": "Show 1 party", "stays": True, "shut": True,
+                                        "free": ["Infra Techno Night"], "button": "Filters (1)", "hash": "#free=1", "panel": True}, res)
+        busy = res["busy"]
+        busy.pop("mapNote", None)
+        self.assertEqual(busy, {"when": "Tonight", "rows": 30, "hash": "", "firstOnScreen": True, "barStays": True, "all": 40,
+                                "more": "See tomorrow's parties", "next": "Tomorrow", "nextRows": 2, "backUp": True,
+                                "onMap": True, "stays": "map", "filters": "Filters", "inHead": True, "sort": "Near me", "back": "Time"}, res)
 
 
 if __name__ == "__main__":
