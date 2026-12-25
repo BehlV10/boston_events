@@ -151,7 +151,8 @@ def _href(e, prefix, slug_of=None):
 
 
 def cards_html(events, prefix="", with_day=False, slug_of=None):
-    """<ol> of pick cards: time, title, venue, price, category."""
+    """<ol> of pick cards: picture (or the category's icon), time, title, venue, price, category."""
+    from event_pages import _pic_html
     from venue_pages import display_venue
 
     items = []
@@ -163,9 +164,9 @@ def cards_html(events, prefix="", with_day=False, slug_of=None):
         epoch = int(e["_time"].timestamp())
         items.append(
             f'<li class="pk" data-epoch="{epoch}"><a class="pk-a" href="{escape(href)}"{target}>'
-            f'<span class="pk-when">{escape(_when(e, with_day))}</span>'
+            f'{_pic_html(e)}<span class="pk-text"><span class="pk-when">{escape(_when(e, with_day))}</span>'
             f'<span class="pk-title">{escape(e["name"].strip())}</span>'
-            f'<span class="pk-meta">{escape(" · ".join(bits))}</span></a></li>')
+            f'<span class="pk-meta">{escape(" · ".join(bits))}</span></span></a></li>')
     return f'<ol class="pk-list">{"".join(items)}</ol>'
 
 
@@ -175,12 +176,18 @@ CSS = """
 .pk-head h2 { margin:0; font-size:18px; line-height:1.25; }
 .pk-head a { font-size:13px; color:var(--accent); text-decoration:none; white-space:nowrap; }
 .pk-list { list-style:none; margin:0; padding:0; display:grid; gap:8px; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); }
-.pk-a { display:flex; flex-direction:column; gap:2px; height:100%; padding:10px 12px; border-radius:var(--radius-md, 10px);
+.pk-a { display:flex; flex-direction:column; box-sizing:border-box; height:100%; overflow:hidden; border-radius:var(--radius-md, 10px);
         background:var(--card); border:1px solid var(--border); color:var(--fg); text-decoration:none; }
 .pk-a:hover, .pk-a:focus-visible { border-color:var(--accent); background:var(--card-hover, var(--card)); }
-.pk-when { font-size:12px; font-weight:700; color:var(--accent); }
+.pk-text { display:flex; flex-direction:column; gap:3px; min-width:0; padding:12px 14px 14px; }
+.pk-a .pic { position:relative; flex:none; width:auto; height:auto; border-radius:0; aspect-ratio:16/9; overflow:hidden; display:flex; align-items:center; justify-content:center;
+       background:linear-gradient(135deg, hsl(var(--h) 55% 50% / .34), hsl(var(--h) 55% 50% / .1)); color:hsl(var(--h) 70% 72%); }
+[data-theme="light"] .pk-a .pic { color:hsl(var(--h) 55% 34%); }
+.pk-a .pic svg { width:40px; height:40px; }
+.pk-a .pic img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.pk-when { font-size:13px; font-weight:700; color:var(--accent); }
 .pk-title { font-weight:600; font-size:15px; line-height:1.3; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.pk-meta { font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pk-meta { font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .pk[hidden], .pk-wrap[hidden] { display:none; }
 .pk-email { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin:10px 0 0;
             padding:10px 14px; border-radius:var(--radius-md, 10px); border:1px solid rgba(93,155,255,.35);
@@ -207,7 +214,7 @@ JS = """<script>(function () {
 
 
 def email_strip_html(prefix=""):
-    return (f'<p class="pk-email"><span>📬 Get the best of Boston in your inbox every week.</span>'
+    return (f'<p class="pk-email"><span>Get the best of Boston in your inbox every week.</span>'
             f'<a href="{prefix}newsletter/">Sign up free →</a></p>')
 
 
@@ -268,6 +275,17 @@ def render_page(dated, site_url=None, now=None):
     body = "".join(sections) or '<p class="pk-empty">No picks right now. <a href="../">See every event →</a></p>'
     main_html = f"""<style>{CSS}
 .pk-intro {{ color:var(--muted); margin:0 0 16px; max-width:640px; }}
+main {{ max-width:1100px; }}
+.pk-page .pk-email {{ margin:0 0 28px; padding:12px 16px; }}
+.pk-page .pk-wrap {{ margin:0 0 34px; }}
+.pk-page .pk-head {{ margin:0 0 12px; }} .pk-page .pk-head h2 {{ font-size:21px; }}
+.pk-page .pk-list {{ gap:14px; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }}
+@media (max-width:600px) {{
+  .pk-page .pk-list {{ gap:10px; grid-template-columns:minmax(0, 1fr); grid-auto-flow:row; grid-auto-columns:auto; overflow:visible; }}
+  .pk-page .pk-a {{ flex-direction:row; align-items:stretch; min-height:96px; }}
+  .pk-page .pk-a .pic {{ width:112px; aspect-ratio:auto; }} .pk-page .pk-text {{ justify-content:center; padding:10px 12px; }}
+  .pk-page .pk-head {{ flex-wrap:wrap; }}
+}}
 .pk-page h1 {{ font-size:clamp(24px, 5vw, 34px); line-height:1.2; margin:8px 0 6px; }}
 </style>
 <div class="pk-page">

@@ -4,8 +4,8 @@ import unittest
 
 import template
 
-FINISHED = ["../", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
-            "../film/", "../exhibitions/", "../markets-festivals/", "../kids-family/", "../summer-camps/", "../college/"]
+FINISHED = ["../", "../my-venues/", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
+            "../film/", "../exhibitions/", "../markets-festivals/", "../college/"]
 PARENT_PAGES = ["kids-family", "summer-camps"]
 PAGES = ["highlights", "markets-festivals", "college", "kids-family", "summer-camps", "edm"]
 
@@ -19,7 +19,9 @@ class HubNav(unittest.TestCase):
     def test_same_bar_on_every_finished_page(self):
         for slug in PAGES:
             html = template.render_hub_page(slug, [], site_url="https://example.com")
-            self.assertEqual(nav_links(html), FINISHED, slug)
+            here = [] if f"../{slug}/" in FINISHED else [f"../{slug}/"]   # a page that's only under More shows at the end
+            self.assertEqual(nav_links(html), FINISHED + here, slug)
+            self.assertEqual(html.count('<button type="button" class="hood-menu-btn'), 1, slug)
 
     def test_music_and_edm_are_on_every_page(self):
         for slug in PAGES + ["music", "theater", "jazz"]:

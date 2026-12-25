@@ -23,16 +23,17 @@ EXAMPLE_PROMPTS = (
 )
 FLYER_UPLOAD = True   # Boston's submission form can read a flyer image with Google's Gemini API
 SCHEDULE_LINKS = True   # Boston makes a short link for a shared My Schedule and stores it (schedule-worker/)
+SAVED_LISTS = True   # the places people follow and the events they star are saved under a private link (list-worker/, follow_pages.py)
 SUBMISSION_LIMITS = False   # NYC's submission worker counts submissions per IP address for 48 hours
 # --- End of settings ---
 
-EFFECTIVE_DATE = "December 22, 2026"
+EFFECTIVE_DATE = "December 25, 2026"
 PAGES = ("privacy", "terms", "support")
 
 _CSS = """
-  :root { --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#a3a9b8; --accent:#ff7a59; --line:#2a2f3a; }
-  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#fafaf7; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#c4452a; --line:#e3e3dc; } }
-  :root[data-theme="light"] { --bg:#fafaf7; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#c4452a; --line:#e3e3dc; }
+  :root { --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#a3a9b8; --accent:#5d9bff; --line:#2a2f3a; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f5f6fa; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#2563eb; --line:#dfe3ec; } }
+  :root[data-theme="light"] { --bg:#f5f6fa; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#2563eb; --line:#dfe3ec; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   header { display:flex; align-items:center; gap:16px; padding:14px 18px; border-bottom:1px solid var(--line); }
@@ -67,6 +68,29 @@ def _privacy_main():
     schedule = """ The exception is sharing: if you make a share link for My Schedule, the events in it
   and the name you type are stored with our host so the link works for the people you send it to. We delete them
   a day after the last event.""" if SCHEDULE_LINKS else ""
+    settings = f"""
+  <li><strong>Settings on your device.</strong> Your theme, saved categories and venues, starred events
+  (My Schedule) and any events you add are kept in your browser's local storage. They stay on your device and
+  aren't sent to us. Clearing the site's data in your browser removes them.{schedule}</li>"""
+    if SAVED_LISTS:
+        settings = """
+  <li><strong>Settings on your device.</strong> Your theme, category and venue filters, the interests you pick on My venues
+  and any events you add are kept in your browser's local storage and aren't sent to us. Clearing the site's data in your browser removes them.</li>
+  <li><strong>Your saved list.</strong> When you follow or hide a venue or neighborhood, or star an event, we save that
+  list online so you don't lose it: the places, and each starred event's name, time, venue and link. It isn't linked to
+  your name, email address or IP address, and we don't use it for anything except showing it back to you. It has a private
+  link, and anyone who has that link can see and change the list, so keep it to yourself. We store a scrambled form of the
+  link's key, not the key. A second link is for sharing: it shows only the places you follow. To limit abuse we check
+  your IP address for a moment and don't store it. To bring your list back if your browser forgets it, we set two cookies
+  the first time you save something. They hold your list's key and a note that there is one, last up to 400 days,
+  and are used for nothing else.
+  On <a href="../my-venues/">My venues</a> you can delete your list, or keep it in your browser only.</li>"""
+        if SCHEDULE_LINKS:
+            settings += """
+  <li><strong>Shared schedules.</strong> If you make a share link for My Schedule, the events in it and the name you type are
+  stored with our host so the link works for the people you send it to. We delete them a day after the last event.</li>"""
+    cookies = ("No accounts, ads or tracking cookies.</strong> We don't build a profile of you or follow you\n  to other sites. The only cookies the calendar sets are for a list you save, described below."
+               if SAVED_LISTS else "No accounts, ads or cookies on the calendar.</strong> We don't build a profile of you or follow you\n  to other sites.")
     limits = """ To stop spam we count submissions per IP address and delete the count
   after 48 hours.""" if SUBMISSION_LIMITS else ""
     return f"""
@@ -78,8 +102,7 @@ def _privacy_main():
 
   <h2>What we collect</h2>
   <ul>
-  <li><strong>No accounts, ads or cookies on the calendar.</strong> We don't build a profile of you or follow you
-  to other sites.</li>
+  <li><strong>{cookies}</li>
   <li><strong>Visit counts.</strong> We count visits in three ways, and none of them sets a cookie. Each page
   load adds one to a daily total of page views, with the kind of site you came from (such as Reddit or Google) and
   whether you're on a phone or a computer. Cloudflare Web Analytics, a small script our host adds to the pages, reports page views, the page or site you came from,
@@ -89,10 +112,7 @@ def _privacy_main():
   <li><strong>Click counts.</strong> When you open an event's details or follow a link to its organizer or ticket
   site, we add one to that day's total for the event, the page you were on and the site the link goes to. Only the
   totals are kept: no cookies, no IDs, no IP addresses and nothing that links one click to another. Your IP address
-  is checked for a moment to block spam and isn't stored.</li>
-  <li><strong>Settings on your device.</strong> Your theme, saved categories and venues, starred events
-  (My Schedule) and any events you add are kept in your browser's local storage. They stay on your device and
-  aren't sent to us. Clearing the site's data in your browser removes them.{schedule}</li>
+  is checked for a moment to block spam and isn't stored.</li>{settings}
   <li><strong>The weekly email.</strong> If you sign up on our newsletter page, your email address and the
   subscriptions you pick are stored by HubSpot, our email provider, and used only for that email. HubSpot records
   which emails you open and which links in them you click, so we can see what readers like. Every email has an
@@ -129,6 +149,7 @@ def _privacy_main():
   <ul>
   <li>Newsletter addresses: until you unsubscribe or ask us to delete yours.</li>
   <li>Published submissions: while the event is listed; ask us and we'll remove one.</li>
+  {"<li>Saved lists: until you delete yours, or a year after it was last opened. Starred events come off a day after they start.</li>" if SAVED_LISTS else ""}
   <li>Server logs: up to about a month, under Cloudflare's log retention. Our own visit and click counts are daily totals
   with nothing about you in them.</li>
   {"<li>Flyer abuse limits: 48 hours for upload counts and 30 days for the hashed log.</li>" if FLYER_UPLOAD else ""}

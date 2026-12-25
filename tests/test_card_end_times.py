@@ -55,7 +55,7 @@ class CardTest(unittest.TestCase):
             html = T.render_page(venues)
         ends = re.findall(r'data-end-epoch="(\d+)"', html)
         self.assertEqual(ends, [str(int((start + timedelta(hours=6)).timestamp()))])
-        self.assertIn("m.endEpoch > 0 ? m.endEpoch <= nowEpoch : m.epoch < twoHoursAgoEpoch", html)
+        self.assertIn("m.endEpoch > 0 ? m.endEpoch <= nowEpoch : m.epoch < noEndCutoff", html)
         self.assertIn("li.dataset.endEpoch || e + 7200", html)   # calendar entries end when the event does
 
 

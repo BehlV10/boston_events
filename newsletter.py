@@ -14,6 +14,8 @@ from html import escape
 
 import hub_theme
 
+import line_icons
+
 HUBSPOT_PORTAL_ID = "21877722"
 HUBSPOT_FORM_ID = "88413e06-d83c-4dbb-b091-992a827d6304"       # light-styled (the original)
 # Dark-styled clone for dark mode, with the same fields, Weekday/Weekend subscription checkboxes and automation.
@@ -32,7 +34,7 @@ DESCRIPTION = ("A free weekly email with the best things to do in Boston, Cambri
 # --- Sign-up box (links to the page) ---
 
 _BOX_CSS = """
-.nl-signup { max-width:600px; margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
+.nl-signup { box-sizing:border-box; width:min(600px, calc(100% - 32px)); margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
              background:linear-gradient(135deg, rgba(93,155,255,.16), rgba(245,195,91,.12));
              border:1px solid rgba(93,155,255,.35); }
 .nl-signup h2 { font-size:18px; margin:0 0 4px; color:var(--fg, #eef1f8); }
@@ -67,9 +69,9 @@ def newsletter_signup_html(prefix=""):
     """Box linking to the sign-up page. `prefix` is the path back to the site root ("" or "../")."""
     return f"""<style>{_BOX_CSS}</style>
 <section class="nl-signup" aria-labelledby="nl-signup-title">
-  <h2 id="nl-signup-title">📬 Never miss a wicked good weekend</h2>
+  <h2 id="nl-signup-title">Never miss a wicked good weekend</h2>
   <p>The best of Boston in your inbox every week: shows, markets, free stuff and hidden gems.</p>
-  <a class="nl-signup-btn" href="{prefix}{SLUG}/">Get the weekly email ✨</a>
+  <a class="nl-signup-btn" href="{prefix}{SLUG}/">Get the weekly email</a>
   <div class="nl-inline" hidden></div>
 </section>
 <script>{_BOX_JS}</script>"""
@@ -91,7 +93,7 @@ _PAGE_CSS = """
   .nl-perks li { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 12px;
                  font-size:14px; transition:transform .15s ease, border-color .15s ease; }
   .nl-perks li:hover { transform:translateY(-2px) rotate(-1deg); border-color:var(--accent); }
-  .nl-perks .ic { display:block; font-size:26px; margin-bottom:6px; }
+  .nl-perks .ic { display:block; font-size:24px; margin:0 auto 6px; }
   .nl-card { background:var(--card); color:var(--fg); border-radius:20px; padding:22px 20px 10px; text-align:left;
              box-shadow:0 18px 50px rgba(0,0,0,.35); border:3px solid var(--accent); }
   .nl-card h2 { margin:0 0 4px; font-size:20px; text-align:center; }
@@ -140,13 +142,13 @@ def render_newsletter_page(site_url=None):
   <p class="nl-lede">One fun email a week with the best things to do in Boston, Cambridge &amp; Somerville:
   picked from 300+ local calendars so you don't have to dig.</p>
   <ul class="nl-perks">
-    <li><span class="ic">🎸</span>Concerts &amp; DJ nights</li>
-    <li><span class="ic">😂</span>Comedy shows</li>
-    <li><span class="ic">🎄</span>Markets &amp; festivals</li>
-    <li><span class="ic">🆓</span>Free stuff to do</li>
+    <li>{line_icons.tag("music", "ic")}Concerts &amp; DJ nights</li>
+    <li>{line_icons.tag("mic", "ic")}Comedy shows</li>
+    <li>{line_icons.tag("bag", "ic")}Markets &amp; festivals</li>
+    <li>{line_icons.tag("ticket", "ic")}Free stuff to do</li>
   </ul>
   <div class="nl-card">
-    <h2>Join the list 💌</h2>
+    <h2>Join the list</h2>
     <div class="hs-form-frame" data-region="{HUBSPOT_REGION}" data-form-id="{HUBSPOT_FORM_ID}"
          data-portal-id="{HUBSPOT_PORTAL_ID}"></div>
     <script>

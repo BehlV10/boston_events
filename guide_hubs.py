@@ -8,17 +8,19 @@ Also the site-wide list of guides by topic (GUIDE_GROUPS, the More menu) and whi
 import re
 from html import escape
 
-# (key, label, emoji) by home-page category; the last is the catch-all
+import line_icons
+
+# (key, label, icon) by home-page category; the last is the catch-all
 _KIND_BY_BUCKET = {
     "Music & nightlife": "music", "Stage": "stage", "Arts & culture": "arts", "Games & trivia": "games", "Play": "outdoors",
     "Outdoors & active": "outdoors", "Food & drink": "food", "Food & Drink": "food", "Markets & Festivals": "markets",
     "Tech & Startups": "tech", "Kids & Family": "kids",
 }
 _KIND_BY_CAT = {"comedy": "stage", "theater": "stage", "food": "food", "markets": "markets", "gaming": "games", "games": "games", "trivia": "games"}
-_KINDS = (("music", "Music & nightlife", "🎵"), ("stage", "Theater & comedy", "🎭"), ("arts", "Arts, books & film", "🎨"),
-          ("games", "Games & trivia", "🎲"), ("outdoors", "Outdoors & active", "🌳"), ("food", "Food & drink", "🍷"),
-          ("markets", "Markets & festivals", "🛍️"), ("tech", "Tech & startups", "💻"), ("kids", "Kids & family", "🧸"),
-          ("community", "Community", "✨"))
+_KINDS = (("music", "Music & nightlife", "music"), ("stage", "Theater & comedy", "ticket"), ("arts", "Arts, books & film", "palette"),
+          ("games", "Games & trivia", "dice"), ("outdoors", "Outdoors & active", "tree"), ("food", "Food & drink", "glass"),
+          ("markets", "Markets & festivals", "bag"), ("tech", "Tech & startups", "laptop"), ("kids", "Kids & family", "balloon"),
+          ("community", "Community", "spark"))
 
 
 def _kind_of(e):
@@ -68,89 +70,89 @@ SPECS = {
     "cambridge": {**_TIME, "eyebrow": "Big this week in Cambridge", "accent": "#be185d", "glow": "236,72,153"},
     "somerville": {**_TIME, "eyebrow": "Big this week in Somerville", "accent": "#b45309", "glow": "245,158,11"},
     "live-music-somerville": dict(
-        styles=(("rock_indie", "Rock & indie", "🎸"), ("jazz_blues", "Jazz & blues", "🎷"), ("electronic", "Electronic & club", "🎛️"),
-                ("folk_trad", "Folk & trad", "🪕"), ("classical", "Classical", "🎻"), ("other", "Other live music", "🎵")),
+        styles=(("rock_indie", "Rock & indie", "music"), ("jazz_blues", "Jazz & blues", "music"), ("electronic", "Electronic & club", "music"),
+                ("folk_trad", "Folk & trad", "music"), ("classical", "Classical", "music"), ("other", "Other live music", "music")),
         style_of=_genre_of, style_title="Genre", accent="#6d4aff", glow="109,74,255", search="Artists, venues…",
         eyebrow="Big shows coming up", noun="shows", unit="shows"),
     "board-games": dict(
-        styles=(("trivia", "Trivia & bingo", "🧠"), ("board", "Board & card games", "🎲"), ("chess", "Chess", "♟️"),
-                ("rpg", "D&D & tabletop", "🐉"), ("other", "Other game nights", "🕹️")),
+        styles=(("trivia", "Trivia & bingo", "dice"), ("board", "Board & card games", "dice"), ("chess", "Chess", "dice"),
+                ("rpg", "D&D & tabletop", "dice"), ("other", "Other game nights", "dice")),
         style_of=_by_title(("trivia", r"\b(trivia|quiz|bingo|jeopardy)"), ("chess", r"\bchess"), ("rpg", r"(\bd ?& ?d\b|dungeons|warhammer|rpg|role[- ]?play|tabletop)"),
                            ("board", r"\b(board|card|game night|mahjong|mah jongg|magic|pok[eé]mon|catan|scrabble|bridge|poker|dominoes|gaming)")),
         style_title="Game", accent="#6d28d9", glow="139,92,246", search="Trivia, chess, game cafés…", eyebrow="Game nights coming up", noun="game nights", unit="nights"),
     "trivia": dict(
-        styles=(("bingo", "Bingo & music trivia", "🎶"), ("theme", "Themed trivia", "🎬"), ("other", "Pub trivia", "🧠")),
+        styles=(("bingo", "Bingo & music trivia", "music"), ("theme", "Themed trivia", "film"), ("other", "Pub trivia", "dice")),
         style_of=_by_title(("bingo", r"\b(bingo|name that tune|music trivia)"),
                            ("theme", r"(\btrivia\s*:|: ?[\w' ]+trivia|\b(harry potter|taylor|swift|office|friends|disney|star wars|holiday|christmas|movie|film|tv|90s|80s|seinfeld|simpsons|marvel|sports)\b)")),
         style_title="Type", accent="#6d28d9", glow="139,92,246", search="Bars, hosts, themes…", eyebrow="Themed nights coming up", noun="trivia nights", unit="nights", place="bar"),
     "goth": dict(
-        styles=(("goth", "Goth & darkwave", "🦇"), ("industrial", "Industrial & EBM", "⚙️"), ("postpunk", "Post-punk & new wave", "🎸"), ("other", "Other dark nights", "🕯️")),
+        styles=(("goth", "Goth & darkwave", "music"), ("industrial", "Industrial & EBM", "music"), ("postpunk", "Post-punk & new wave", "music"), ("other", "Other dark nights", "moon")),
         style_of=_by_title(("industrial", r"\b(industrial|ebm)"), ("postpunk", r"\b(post[- ]?punk|new wave|minimal synth)"),
                            ("goth", r"\b(goth|darkwave|coldwave|deathrock|crypt|xmortis|chamber|vampire)")),
         style_title="Sound", accent="#7e22ce", glow="126,34,206", search="Bands, DJs, clubs…", eyebrow="Dark nights ahead", noun="nights", unit="nights"),
     "metal": dict(
-        styles=(("metal", "Metal", "🤘"), ("punk", "Punk", "🧷"), ("hardcore", "Hardcore & emo", "💥"), ("shoegaze", "Shoegaze & noise", "🌫️"), ("other", "Other heavy shows", "🎸")),
+        styles=(("metal", "Metal", "music"), ("punk", "Punk", "music"), ("hardcore", "Hardcore & emo", "music"), ("shoegaze", "Shoegaze & noise", "music"), ("other", "Other heavy shows", "music")),
         style_of=_by_title(("shoegaze", r"\b(shoegaze|noise rock)"), ("hardcore", r"\b(hardcore|emo|screamo)"), ("punk", r"\bpunk"),
                            ("metal", r"\b(metal|doom|thrash|sludge|grindcore|deathcore|stoner)")),
         style_title="Sound", accent="#b91c1c", glow="185,28,28", search="Bands, venues…", eyebrow="Loud and coming up", noun="shows"),
     "jazz": dict(
-        styles=(("blues", "Blues", "🎸"), ("latin", "Latin jazz", "🪇"), ("big", "Big band & swing", "🎺"), ("vocal", "Vocalists", "🎤"), ("brunch", "Jazz brunch", "🥂"), ("other", "Jazz", "🎷")),
+        styles=(("blues", "Blues", "music"), ("latin", "Latin jazz", "music"), ("big", "Big band & swing", "music"), ("vocal", "Vocalists", "mic"), ("brunch", "Jazz brunch", "glass"), ("other", "Jazz", "music")),
         style_of=_by_title(("brunch", r"\bbrunch"), ("blues", r"\bblues"), ("latin", r"\b(latin|afro[- ]?cuban|bossa|brazil|salsa)"), ("big", r"\b(big band|orchestra|swing)"), ("vocal", r"\b(sings|vocal|singer)")),
         style_title="Style", accent="#1d4ed8", glow="37,99,235", search="Musicians, clubs…", eyebrow="On the stand", noun="sets", unit="sets", place="club",
         rooms=("scullers", "regattabar", "berklee performance", "city winery", "sanders theatre", "jordan hall", "symphony hall")),
     "classical": dict(
-        styles=(("opera", "Opera & choral", "🎭"), ("orch", "Orchestra", "🎼"), ("chamber", "Chamber & recitals", "🎻"), ("other", "Other classical", "🎹")),
+        styles=(("opera", "Opera & choral", "ticket"), ("orch", "Orchestra", "music"), ("chamber", "Chamber & recitals", "music"), ("other", "Other classical", "music")),
         style_of=_by_title(("opera", r"\b(opera|choral|choir|chorus|messiah|carol|singers|vocal|cantata|oratorio)"), ("orch", r"\b(symphon|orchestra|philharmonic|concerto)"),
                            ("chamber", r"\b(chamber|quartet|trio|quintet|recital|sonata|piano|violin|cello|organ)")),
         style_title="Type", accent="#92400e", glow="217,119,6", search="Composers, halls, ensembles…", eyebrow="In the big halls", noun="concerts", unit="concerts", place="hall",
         rooms=("symphony hall", "jordan hall", "sanders theatre", "opera house", "longy", "calderwood", "trinity church", "old south", "emmanuel church", "king's chapel")),
     "latin": dict(
-        styles=(("reggaeton", "Reggaeton & perreo", "🔥"), ("salsa", "Salsa & bachata", "💃"), ("jazz", "Latin jazz", "🎺"), ("cumbia", "Cumbia & merengue", "🪗"), ("other", "Other Latin nights", "🪇")),
+        styles=(("reggaeton", "Reggaeton & perreo", "music"), ("salsa", "Salsa & bachata", "people"), ("jazz", "Latin jazz", "music"), ("cumbia", "Cumbia & merengue", "music"), ("other", "Other Latin nights", "music")),
         style_of=_by_title(("reggaeton", r"\b(reggaeton|perreo|dembow|bad bunny)"), ("jazz", r"\blatin jazz"), ("salsa", r"\b(salsa|bachata)"), ("cumbia", r"\b(cumbia|merengue)")),
         style_title="Style", accent="#be123c", glow="225,29,72", search="DJs, clubs, styles…", eyebrow="Nights coming up", noun="nights", unit="nights", place="club"),
     "dance": dict(
-        styles=(("salsa", "Salsa & bachata", "💃"), ("swing", "Swing & lindy hop", "🕺"), ("tango", "Tango", "🌹"), ("zouk", "Kizomba & zouk", "✨"),
-                ("folk", "Contra, square & folk", "🪕"), ("ballroom", "Ballroom & line", "👞"), ("other", "Other dance nights", "🎶")),
+        styles=(("salsa", "Salsa & bachata", "people"), ("swing", "Swing & lindy hop", "people"), ("tango", "Tango", "people"), ("zouk", "Kizomba & zouk", "spark"),
+                ("folk", "Contra, square & folk", "music"), ("ballroom", "Ballroom & line", "people"), ("other", "Other dance nights", "music")),
         style_of=_by_title(("salsa", r"\b(salsa|bachata|mambo|cumbia)"), ("swing", r"\b(swing|lindy|westie|balboa|shag)"), ("tango", r"\b(tango|milonga)"), ("zouk", r"\b(kizomba|zouk)"),
                            ("folk", r"\b(contra|square|folk|ceili|ceilidh|scottish|irish|english country|israeli)"), ("ballroom", r"\b(ballroom|waltz|line danc|two[- ]?step|hustle)")),
         style_title="Dance", accent="#be185d", glow="236,72,153", search="Styles, studios, socials…", eyebrow="Socials coming up", noun="dances", unit="dances"),
     "karaoke": dict(
-        styles=(("karaoke", "Karaoke", "🎤"), ("poetry", "Poetry & spoken word", "📖"), ("sing", "Sing-alongs", "🎶"), ("other", "Open mics", "🎙️")),
+        styles=(("karaoke", "Karaoke", "mic"), ("poetry", "Poetry & spoken word", "book"), ("sing", "Sing-alongs", "music"), ("other", "Open mics", "mic")),
         style_of=_by_title(("karaoke", r"\bkaraoke"), ("poetry", r"\b(poet|spoken word|slam)"), ("sing", r"\bsing[- ]?along")),
         style_title="Type", accent="#a21caf", glow="192,38,211", search="Bars, hosts…", eyebrow="Get on stage", noun="nights", unit="nights", place="bar"),
     "book": dict(
-        styles=(("poetry", "Poetry", "🖋️"), ("club", "Book clubs", "👥"), ("story", "Storytelling", "🗣️"), ("other", "Author talks & readings", "📚")),
+        styles=(("poetry", "Poetry", "book"), ("club", "Book clubs", "people"), ("story", "Storytelling", "mic"), ("other", "Author talks & readings", "book")),
         style_of=_by_title(("poetry", r"\b(poet|spoken word)"), ("club", r"\b(book club|book group|reading group|book discussion|silent book)"), ("story", r"\b(storytell|story slam|the moth)")),
         style_title="Type", accent="#0f766e", glow="20,184,166", search="Authors, bookstores…", eyebrow="Author nights coming up", noun="book events", place="bookstore"),
     "talks": dict(
-        styles=(("panel", "Panels & debates", "👥"), ("museum", "Gallery & museum talks", "🖼️"), ("science", "Science & history", "🔬"), ("other", "Lectures & talks", "🎙️")),
+        styles=(("panel", "Panels & debates", "people"), ("museum", "Gallery & museum talks", "palette"), ("science", "Science & history", "spark"), ("other", "Lectures & talks", "mic")),
         style_of=_by_title(("museum", r"\b(gallery talk|artist talk|curator|museum|exhibition)"), ("panel", r"\b(panel|debate|forum|symposium|in conversation|conversation with)"),
                            ("science", r"\b(science|scien|astronom|physics|history|archaeolog|climate|brain|nature|nerd nite)")),
         style_title="Type", accent="#0f766e", glow="20,184,166", search="Topics, speakers, places…", eyebrow="Talks coming up", noun="talks", unit="talks"),
     "art": dict(
-        styles=(("opening", "Openings & parties", "🥂"), ("tour", "Tours & talks", "🗣️"), ("draw", "Drawing & open studios", "✏️"), ("other", "Exhibitions & events", "🖼️")),
+        styles=(("opening", "Openings & parties", "glass"), ("tour", "Tours & talks", "mic"), ("draw", "Drawing & open studios", "palette"), ("other", "Exhibitions & events", "palette")),
         style_of=_by_title(("opening", r"\b(opening|reception|vernissage|party|first (friday|saturday))"), ("draw", r"\b(draw|sketch|open studio)"), ("tour", r"\b(tour|talk|lecture|curator|walk)")),
         style_title="Type", accent="#be123c", glow="244,63,94", search="Artists, museums, galleries…", eyebrow="Openings and big shows", noun="art events", place="museum or gallery",
         rooms=("museum of fine arts", "mfa boston", "ica", "institute of contemporary art", "gardner museum", "harvard art museums", "mit list", "peabody essex", "decordova")),
     "crafts": dict(
-        styles=(("clay", "Pottery & clay", "🏺"), ("fiber", "Knitting, sewing & fiber", "🧶"), ("paint", "Painting & drawing", "🎨"), ("print", "Print, paper & books", "📄"),
-                ("flower", "Flowers, wreaths & candles", "💐"), ("other", "Other workshops", "🛠️")),
+        styles=(("clay", "Pottery & clay", "palette"), ("fiber", "Knitting, sewing & fiber", "palette"), ("paint", "Painting & drawing", "palette"), ("print", "Print, paper & books", "palette"),
+                ("flower", "Flowers, wreaths & candles", "spark"), ("other", "Other workshops", "spark")),
         style_of=_by_title(("clay", r"\b(potter|ceramic|clay|wheel)"), ("fiber", r"\b(knit|crochet|sew|embroid|weav|quilt|macram|textile|yarn|felt)"), ("paint", r"\b(paint|watercolor|draw)"),
                            ("print", r"\b(print|linocut|bookbind|calligraph|origami|collage|paper|zine|card)"), ("flower", r"\b(flower|floral|wreath|candle|terrarium|soap)")),
         style_title="Craft", accent="#b45309", glow="245,158,11", search="Pottery, knitting, studios…", eyebrow="Make something", noun="workshops", unit="workshops", place="studio"),
     "fitness": dict(
-        styles=(("yoga", "Yoga & pilates", "🧘"), ("run", "Running", "🏃"), ("hike", "Hikes & walks", "🥾"), ("bike", "Cycling", "🚲"), ("water", "On the water", "🛶"), ("other", "Workouts & sports", "💪")),
+        styles=(("yoga", "Yoga & pilates", "ball"), ("run", "Running", "ball"), ("hike", "Hikes & walks", "tree"), ("bike", "Cycling", "ball"), ("water", "On the water", "wave"), ("other", "Workouts & sports", "spark")),
         style_of=_by_title(("yoga", r"\b(yoga|pilates|tai chi|meditat|stretch)"), ("run", r"\b(run|5k|10k|marathon)"), ("bike", r"\b(bike|cycl|ride)"), ("water", r"\b(kayak|row|paddle|swim)"),
                            ("hike", r"\b(hik|walk|trail|bird)")),
         style_title="Type", accent="#15803d", glow="34,197,94", search="Yoga, runs, parks…", eyebrow="Get moving", noun="activities", unit="activities"),
     "food-drink": dict(
-        styles=(("wine", "Wine", "🍷"), ("beer", "Beer & cider", "🍺"), ("spirits", "Cocktails & spirits", "🍸"), ("cook", "Cooking classes", "👩‍🍳"), ("tour", "Tours & festivals", "🚶"), ("dinner", "Dinners & brunch", "🍽️"), ("other", "Other tastings", "🧀")),
+        styles=(("wine", "Wine", "glass"), ("beer", "Beer & cider", "glass"), ("spirits", "Cocktails & spirits", "glass"), ("cook", "Cooking classes", "people"), ("tour", "Tours & festivals", "people"), ("dinner", "Dinners & brunch", "glass"), ("other", "Other tastings", "glass")),
         style_of=_by_title(("cook", r"\b(cooking|baking|class|workshop|making|lesson)"), ("tour", r"\b(tour|crawl|festival|fest)\b"), ("wine", r"\b(wine|sommelier|champagne)"), ("beer", r"\b(beer|brew|cider|tap)"),
                            ("spirits", r"\b(cocktail|whisk|bourbon|tequila|mezcal|sake|spirits|mixolog|distill|gin|rum)"), ("dinner", r"\b(dinner|brunch|supper|chef|tea|table)")),
         style_title="Type", accent="#9f1239", glow="190,24,93", search="Tastings, chefs, classes…", eyebrow="Tables and tastings", noun="food events"),
     "tech": dict(
-        styles=(("ai", "AI", "🤖"), ("hack", "Hackathons & demos", "⚡"), ("founders", "Startups & investors", "🚀"), ("dev", "Dev & engineering", "💻"),
-                ("web3", "Web3 & crypto", "⛓️"), ("other", "Networking & socials", "🤝")),
+        styles=(("ai", "AI", "laptop"), ("hack", "Hackathons & demos", "music"), ("founders", "Startups & investors", "laptop"), ("dev", "Dev & engineering", "laptop"),
+                ("web3", "Web3 & crypto", "laptop"), ("other", "Networking & socials", "people")),
         style_of=_by_title(("hack", r"\b(hackathon|hack night|build night|demo night|demo day|buildathon|shipathon|(code|coding) jam|vibe ?cod)"),
                            ("ai", r"\b(ai|artificial intelligence|llms?|gpt|agents?|agentic|machine learning|deep learning|genai|claude|openai|anthropic|rag|mcp)\b"),
                            ("web3", r"\b(web3|crypto|blockchain|ethereum|solana|bitcoin|defi|nft|onchain)"),
@@ -158,7 +160,7 @@ SPECS = {
                            ("founders", r"\b(startups?|founders?|entrepreneurs?|pitch|accelerator|y combinator|gtm|saas|fintech|venture|vc|investors?|angel|fundraising)\b")),
         style_title="Topic", accent="#c2410c", glow="255,90,0", search="AI, startups, hackathons…", eyebrow="Meetups and demos coming up", noun="tech events"),
     "lgbtq": dict(
-        styles=(("drag", "Drag & burlesque", "👑"), ("party", "Parties & music", "🪩"), ("stage", "Comedy, theater & film", "🎭"), ("other", "Community & more", "🏳️‍🌈")),
+        styles=(("drag", "Drag & burlesque", "ticket"), ("party", "Parties & music", "music"), ("stage", "Comedy, theater & film", "ticket"), ("other", "Community & more", "people")),
         style_of=_lgbtq_style, style_title="Type", accent="#a21caf", glow="217,70,239", search="Drag, parties, venues…", eyebrow="Out this week", noun="events"),
 }
 
@@ -268,11 +270,11 @@ _BLURBS = {
     "summer-camps": "Ages, prices and sign-up dates", "highlights": "Our picks for every day", "holiday": "Markets, lights and Nutcrackers",
     "neighborhoods": "This week, square by square", "venues": "What's next at each club and stage",
 }
-_ICONS = {"today": "🌆", "cambridge-events-tonight": "🌙", "this-weekend": "📅", "free-this-weekend": "🎟️", "free": "✨", "boston": "🏙️", "cambridge": "🎓", "somerville": "🎨",
-          "live-music-somerville": "🎸", "music": "🎵", "jazz": "🎷", "classical": "🎻", "metal": "🤘", "goth": "🦇", "latin": "🪇", "edm": "🪩", "comedy": "🎤", "theater": "🎭",
-          "karaoke": "🎙️", "trivia": "🧠", "board-games": "🎲", "dance": "💃", "lgbtq": "🏳️‍🌈", "food-drink": "🍷", "exhibitions": "🖼️", "free-museum-days": "🏛️", "art": "🖌️", "film": "🎬",
-          "book": "📚", "talks": "💬", "college": "🏒", "tech": "💻", "fitness": "🏃", "crafts": "🧶", "markets-festivals": "🛍️", "kids-family": "🧸", "summer-camps": "🏕️",
-          "highlights": "⭐", "holiday": "🎄", "neighborhoods": "🗺️", "venues": "🏟️"}
+_ICONS = {"today": "moon", "cambridge-events-tonight": "moon", "this-weekend": "calendar", "free-this-weekend": "ticket", "free": "spark", "boston": "museum", "cambridge": "museum", "somerville": "palette",
+          "live-music-somerville": "music", "music": "music", "jazz": "music", "classical": "music", "metal": "music", "goth": "music", "latin": "music", "edm": "music", "comedy": "mic", "theater": "ticket",
+          "karaoke": "mic", "trivia": "dice", "board-games": "dice", "dance": "people", "lgbtq": "people", "food-drink": "glass", "exhibitions": "palette", "free-museum-days": "museum", "art": "palette", "film": "film",
+          "book": "book", "talks": "mic", "college": "ball", "tech": "laptop", "fitness": "ball", "crafts": "palette", "markets-festivals": "bag", "kids-family": "balloon", "summer-camps": "tree",
+          "highlights": "star", "holiday": "spark", "neighborhoods": "pin", "venues": "ticket"}
 
 
 def main_links():
@@ -285,20 +287,51 @@ def related_html(slug, prefix="../"):
     """The "Keep exploring" cards."""
     picks = [s for s in RELATED.get(slug, RELATED["today"]) if s != slug]
     cards = "".join(
-        f'<a href="{prefix}{s}/" class="hub-guide-card"><span class="hub-guide-card-icon" aria-hidden="true">{_ICONS.get(s, "📍")}</span>'
+        f'<a href="{prefix}{s}/" class="hub-guide-card">{line_icons.tag(_ICONS.get(s, "pin"), "hub-guide-card-icon")}'
         f'<span class="hub-guide-card-info"><strong>{escape(LABELS.get(s, s))}</strong><span>{escape(_BLURBS.get(s, ""))}</span></span></a>'
         for s in picks)
     return (f'<nav class="hub-more-guides" aria-label="Keep exploring"><h2>Keep exploring</h2>'
             f'<div class="hub-more-guides-grid">{cards}</div></nav>')
 
 
+def hood_menu():
+    """[(city, [(slug, name)])] for the Neighborhoods menu in the top bar: every page, in neighborhood_pages.py's order."""
+    from neighborhood_pages import CITY_NAMES, NEIGHBORHOODS
+
+    by = {}
+    for slug, h in NEIGHBORHOODS.items():
+        by.setdefault(CITY_NAMES[h["borough"]], []).append((slug, h["name"]))
+    return [(c, by[c]) for c in sorted(by, key=lambda c: -len(by[c]))]
+
+
+def neighborhoods_button_html(active=False):
+    return (f'<button type="button" class="hood-menu-btn{" active" if active else ""}" popovertarget="hood-menu" aria-haspopup="true">'
+            'Neighborhoods<span aria-hidden="true"> ▾</span></button>')
+
+
+def my_venues_link_html(prefix="../", active=False):
+    return f'<a href="{prefix}my-venues/"{" class=active aria-current=page" if active else ""}>My venues</a>'
+
+
+def neighborhoods_menu_html(prefix="../"):
+    groups = "".join(
+        f'<section data-boro="{escape(title)}"><h3>{escape(title)}</h3><ul>' + "".join(
+            f'<li><a href="{prefix}neighborhoods/{s}/">{escape(label)}</a></li>' for s, label in items) + "</ul></section>"
+        for title, items in hood_menu())
+    return ('<div class="hub-more-panel hood-menu" id="hood-menu" popover><p class="hub-more-head"><strong>Neighborhoods</strong>'
+            '<button type="button" popovertarget="hood-menu" popovertargetaction="hide" aria-label="Close">✕</button></p>'
+            f'<p class="hood-menu-top"><a href="{prefix}neighborhoods/">See them on a map</a><a href="{prefix}neighborhoods/mix/">Combine a few</a>'
+            f'<a href="{prefix}my-venues/">Follow yours</a></p>'
+            f'<div class="hood-menu-list">{groups}</div></div>')
+
+
 def more_menu_html(prefix="../", active=None):
-    """The More button and its panel (a native popover, so it opens above the scrolling bar without script)."""
+    """The More button, its panel and the Neighborhoods menu (native popovers, so they open above the scrolling bar without script)."""
     groups = "".join(
         f'<section><h3>{escape(title)}</h3><ul>' + "".join(
             f'<li><a href="{prefix}{s}/"{" aria-current=page" if s == active else ""}>{escape(label)}</a></li>' for s, label in items) + "</ul></section>"
         for title, items in GUIDE_GROUPS)
     return ('<button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button>'
             f'<div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong>'
-            '<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
-            f'<div class="hub-more-grid">{groups}</div></div>')
+            '<button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button><button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
+            f'<div class="hub-more-grid">{groups}</div></div>{neighborhoods_menu_html(prefix)}')

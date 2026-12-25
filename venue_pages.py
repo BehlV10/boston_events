@@ -29,6 +29,7 @@ from datetime import datetime
 from html import escape
 from urllib.parse import quote
 
+import follow_pages
 import hub_theme
 import seo
 import venue_info
@@ -136,7 +137,7 @@ def venue_index(dated):
     from venues_geo import _pin_of
 
     out, outside = {}, set()
-    for e in seo._upcoming(dated):
+    for e in seo._upcoming(dated, live=True):
         if e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES or e.get("sold_out"):
             continue
         hit = _pin_of(e)
@@ -194,24 +195,31 @@ def _miles(a, b):
 
 
 def _end_of(e):
-    """When a listing is over, for the page script that hides past events: its trusted end, else start + 3 hours,
-    else (no start time) the end of its day."""
-    from datetime import timedelta
+    """When a listing is over, for the page scripts that hide past events (template.over_at, the site's one rule)."""
+    from template import over_at
 
-    from template import trusted_end
+    return over_at(e)
 
-    t = e["_time"]
-    if e.get("_time_unknown") or not (t.hour or t.minute):
-        return t.replace(hour=23, minute=59, second=0, microsecond=0)
-    end = trusted_end(e)
-    return end if end and end > t else t + timedelta(hours=3)
+
+# Tags a row that's on right now, "Happening now · until 5 AM" (no "until" when we don't know its end), and takes
+# the tag off again. Times are epoch seconds. Shared with the neighborhood pages.
+MARK_NOW_JS = r"""function markNow(li,now,over,until){
+  var t=li.querySelector('.ev-t'), tag=li.querySelector('.tag.now'), x=li.querySelector('.ev-x');
+  if(!li.hasAttribute('data-hr')||now<Date.parse(t.getAttribute('datetime'))/1000||now>=over){if(tag){tag.remove(); if(!x.childNodes.length) x.remove();} return;}
+  if(tag) return;
+  if(!x){x=document.createElement('p'); x.className='ev-x'; li.querySelector('.ev-b').appendChild(x);}
+  tag=document.createElement('span'); tag.className='tag now';
+  tag.textContent='Happening now'+(until?' \u00b7 until '+new Date(until*1000).toLocaleTimeString('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit'}).replace(':00',''):'');
+  x.insertBefore(tag,x.firstChild);
+}
+"""
 
 
 def _row(e):
     """One listing: time, picture or category tile, title, category and price. Same look as the neighbourhood pages."""
     import comedy_hub
     from neighborhood_pages import _cat_label, _kind
-    from template import _event_stable_id, _is_event_free
+    from template import _event_stable_id, _is_event_free, known_end
 
     t = e["_time"]
     timed = (t.hour or t.minute) and not e.get("_time_unknown")
@@ -229,7 +237,9 @@ def _row(e):
     star = comedy_hub.star_html(e.get("name") or "Event", 0 if e.get("_time_unknown") else int(t.timestamp()),
                                 display_venue(e.get("venue") or e.get("_source_venue") or ""), e.get("url") or "", t.date().isoformat(),
                                 _event_stable_id(e))
-    return (f'<li class="ev" data-cat="{escape(cat)}" data-end="{_end_of(e).isoformat()}"{" data-free" if free else ""}>'
+    end = known_end(e) if timed else None
+    now_data = (f' data-hr="{t.hour}"' if timed else "") + (f' data-until="{int(end.timestamp())}"' if end else "")
+    return (f'<li class="ev" data-cat="{escape(cat)}" data-end="{_end_of(e).isoformat()}"{now_data}{" data-free" if free else ""}>'
             f'<time class="ev-t" datetime="{t.isoformat()}">{when}</time>'
             f'<a class="ev-img" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" '
             f'style="--h:{hue}"><svg><use href="#i-{icon}"/></svg>{img}</a>'
@@ -376,11 +386,14 @@ _VENUE_CSS = """
     font-size:clamp(38px,6.5vw,60px); line-height:1.04; letter-spacing:-.01em; }
   .v-where { color:var(--muted); font-size:15px; margin:10px 0 0; }
   .v-where a { color:var(--accent); text-decoration:none; }
+  .v-follow { margin:14px 0 0; }
   .v-about { font-size:17px; line-height:1.55; max-width:680px; margin:16px 0 0; }
   .v-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:36px; align-items:start; margin-top:22px; }
   .v-side { position:sticky; top:16px; display:flex; flex-direction:column; gap:14px; }
   .v-card { border:1px solid var(--border); border-radius:14px; background:var(--card); padding:16px 18px; }
   .v-card h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  .v-card h2.fold-head { display:flex; align-items:center; justify-content:space-between; }
+  @media (max-width:820px) { .v-card.folded h2.fold-head { margin:0; } }
   .v-facts { margin:0; display:grid; gap:12px; }
   .v-facts div { display:grid; gap:2px; }
   .v-facts dt { font-size:12px; color:var(--muted); }
@@ -427,6 +440,7 @@ _VENUE_CSS = """
   .ev-x { margin:6px 0 0; font-size:12px; display:flex; flex-wrap:wrap; gap:6px; }
   .tag { padding:1px 8px; border-radius:999px; background:var(--card); border:1px solid var(--border); color:var(--fg); }
   .tag.free { background:color-mix(in srgb, var(--green) 16%, transparent); border-color:transparent; color:var(--green); }
+  .tag.now { background:color-mix(in srgb, var(--accent) 16%, transparent); border-color:transparent; color:var(--accent); font-weight:600; }
   .v-empty { padding:24px 0; color:var(--muted); }
   .v-more { margin:22px 0 0; font-size:14px; color:var(--muted); }
   .v-near { margin:44px 0 0; }
@@ -460,6 +474,7 @@ _VENUE_CSS = """
 # category, and marks whether the venue is open now. The page works without it.
 _VENUE_JS = r"""<script>
 (function(){
+""" + MARK_NOW_JS + r"""
 var list=document.getElementById('v-list'); if(!list) return;
 var countEl=document.getElementById('v-count'), empty=document.getElementById('v-empty'), cat='', free=false;
 function apply(){
@@ -469,6 +484,7 @@ function apply(){
     sec.querySelectorAll('.ev').forEach(function(li){
       var past=Date.parse(li.getAttribute('data-end'))<now;
       if(past){li.remove(); return;}
+      markNow(li,now/1000,Date.parse(li.getAttribute('data-end'))/1000,+li.getAttribute('data-until')||0);
       var ok=(!cat||li.getAttribute('data-cat')===cat)&&(!free||li.hasAttribute('data-free'));
       li.hidden=!ok; if(ok){any=true;n++;}
     });
@@ -510,8 +526,8 @@ if(hrs){
 </script>"""
 
 
-def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None):
-    """directory: the slug of a list page in the guides' layout (directory_pages.py)."""
+def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None, nav=None):
+    """directory: the slug of a list page in the guides' layout (directory_pages.py). nav: the open item of the top bar, if it isn't that."""
     from neighborhood_pages import _SPRITE
 
     head, css, body = "", "", "<body>"
@@ -538,7 +554,7 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None):
 <header>
   <a href="{prefix}" class="logo"><span>Wicked</span> Boston Events</a>
   <nav class="hub-nav">
-    {seo._hub_nav(directory, prefix)}
+    {seo._hub_nav(nav or directory, prefix)}
   </nav>
   {hub_theme.THEME_TOGGLE_HTML}
 </header>
@@ -695,7 +711,7 @@ def render_venue_page(v, venues, site_url=None):
     btns = [f'<a class="v-btn primary" href="{escape(_directions_url(v))}" target="_blank" rel="noopener">Directions</a>',
             '<a class="v-btn" href="events.ics">Add to calendar</a>']
     side = (f'<aside class="v-side">{hours_html}'
-            f'<section class="v-card"><h2>Good to know</h2><dl class="v-facts">{facts_html}</dl></section>'
+            f'<section class="v-card fold-narrow" data-foldbox="venue-facts"><h2 class="fold-head">Good to know{hub_theme.fold_button("the venue")}</h2><dl class="v-facts">{facts_html}</dl></section>'
             f'<div class="v-btns">{"".join(btns)}</div></aside>')
 
     # Events, with category chips when there's more than one kind of listing.
@@ -737,6 +753,7 @@ def render_venue_page(v, venues, site_url=None):
     <p class="v-kind"><svg><use href="#i-{icon}"/></svg>{escape(kind)}</p>
     <h1>{escape(v['name'])}</h1>
     {where_html}
+    <p class="v-follow">{follow_pages.button('v', v['slug'], v['name'], follow_pages.pin_text(v))}</p>
     <p class="v-about">{escape(about)}</p>
   </div>
   <div class="v-grid">

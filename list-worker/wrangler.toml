@@ -1,0 +1,37 @@
+name = "boston-saved-lists"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+
+routes = [
+  { pattern = "wickedbostonevents.com/api/list", zone_name = "wickedbostonevents.com" },
+  { pattern = "www.wickedbostonevents.com/api/list", zone_name = "wickedbostonevents.com" },
+]
+
+# Deletes lists nobody has opened for a year
+[triggers]
+crons = ["23 9 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "boston-saved-lists"
+database_id = "41669f04-2f65-4346-8911-5a636547e7f0"
+
+# Per visitor, approximate, held in memory only: 60 requests and 5 new lists a minute
+[[ratelimits]]
+name = "RATE"
+namespace_id = "1002"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[ratelimits]]
+name = "NEW_RATE"
+namespace_id = "1003"
+  [ratelimits.simple]
+  limit = 5
+  period = 60
+
+# Off, so no per-request log lines are kept.
+[observability]
+enabled = false

@@ -258,8 +258,8 @@ def _featured(places, today):
     return "".join(out) if len(out) >= 4 else ""
 
 
-def render(slug, title, sub, places, stats, word, eyebrow, find, kinds=()):
-    """The page inside <main>. stats: [(number, label)]; kinds: [(key, label)] for the filter buttons."""
+def render(slug, title, sub, places, stats, word, eyebrow, find, kinds=(), extra=""):
+    """The page inside <main>. stats: [(number, label)]; kinds: [(key, label)] for the filter buttons; extra: HTML after them."""
     import guide_hubs
     from template import CITY_LABELS
 
@@ -294,8 +294,9 @@ def render(slug, title, sub, places, stats, word, eyebrow, find, kinds=()):
 <div class="dp-wrap">
   <div class="dp-bar">
     <input class="v-find" id="v-find" type="search" placeholder="{escape(find)}" aria-label="Find a {word}">
-    <button type="button" class="ch-qk" id="dp-near" aria-pressed="false">📍 Near me</button>
-    <button type="button" class="ch-qk" id="dp-map-btn" aria-pressed="false">🗺️ Map</button>
+    <button type="button" class="ch-qk" id="dp-near" aria-pressed="false">Near me</button>
+    <button type="button" class="ch-qk" id="dp-map-btn" aria-pressed="false">Map</button>
+    {extra}
   </div>
   {chips("city", cities, "City")}
   {chips("kind", kinds, "Kind of place")}

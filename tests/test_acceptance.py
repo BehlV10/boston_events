@@ -433,7 +433,7 @@ class AddEventFormAcceptance(unittest.TestCase):
         h = self.handler
         self.assertIn("resp.ok", h)
         self.assertNotIn("now live in your feed", h)
-        self.assertLess(h.index("if (!sent)"), h.index("showFormStatus('🎉"))
+        self.assertLess(h.index("if (!sent)"), h.index("showFormStatus('Thanks"))
         self.assertIn("was not added", h)
 
     def test_submission_is_not_shown_as_live_before_review(self):

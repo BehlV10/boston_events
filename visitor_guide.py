@@ -486,7 +486,7 @@ def sights_ld(site_url):
 def body_html(live, extra=""):
     """extra: more HTML placed after the common questions (guide_pages.py: month pages and other listings)."""
     today = live["now"].date()
-    food = ('<ul class="vg-foods">' + "".join(f'<li><span aria-hidden="true">{i}</span><div><h3>{escape(n)}</h3><p>{escape(line)}</p></div></li>' for i, n, line in FOOD)
+    food = ('<ul class="vg-foods">' + "".join(f'<li>{line_icons.tag(i)}<div><h3>{escape(n)}</h3><p>{escape(line)}</p></div></li>' for i, n, line in FOOD)
             + "</ul>" + _tips(FOOD_TIPS))
     transit = "".join(f"<li><h3>{_a(n, u)}</h3><p>{escape(line)}</p></li>" for n, u, line in TRANSIT)
     trips = "".join(f'<li>{_pic(photo, n)}<div><h3>{escape(n)}</h3><p class="vg-line">{escape(how)}</p><p>{escape(line)}</p></div></li>' for n, photo, how, line in TRIPS)

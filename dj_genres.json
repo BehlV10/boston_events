@@ -1,0 +1,19 @@
+{
+ "_note": "DJs, acts and recurring nights whose music is well known, for listings that name nobody's genre. dance_hub.genres_of reads it. Add only names you are sure of, and no common first names.",
+ "genres": {
+  "house": ["Patrick Topping", "Mister Sunday", "Eli Escobar", "Soul Summit", "Nervous Records", "Oscar G", "Danny Tenaglia", "Clive Henry", "Deep Dish", "Doc Martin", "Mark Farina", "David Morales", "Danilo Plessow", "Motor City Drum Ensemble", "MCDE", "Marcellus Pittman", "Move D", "Galcher Lustwerk", "Kai Alcé", "JT Donaldson", "Jenifa Mayanja", "Frank & Tony", "Justin Strauss", "Juan Maclean", "Wil Milton", "Cinthie", "Fred P", "Kim Ann Foxman", "Dan Ghenacia", "H-Foundation", "Shonky", "Serge Devant", "Satin Jackets", "Kitty Amor", "AMÉMÉ", "Âme DJ", "Red Axes", "Fatboy Slim", "Vandelux", "Guy J", "Roy Rosenfeld", "Tim Green", "Armen Miran", "Hraach", "Anané", "Olive F", "Enamour", "San Pacho", "Bradley Zero", "The Carry Nation", "Nita Aviance", "Omar+", "Jex Opolis"],
+  "techno": ["Marcel Dettmann", "Radio Slave", "Joey Beltram", "DJ Rush", "Tommy Four Seven", "Temudo", "Danny Daze", "Hiroko Yamamura", "Avision"],
+  "edm": ["Yellow Claw", "Gareth Emery", "R3HAB", "Ian Asher"],
+  "bass": ["Nikki Nair", "Doctor Jeep", "DJ SWISHA"],
+  "electronic": ["Polo & Pan", "Analog Synth & Underground DJ Night", "Marc Rebillet"],
+  "disco": ["Chromeo", "Herbert Holler"],
+  "hiphop": ["DJ Spinking", "DJ Clue", "DJ Camilo", "DJ Self", "DJ Drewski", "Drake Night", "DJ Jazzy Jeff", "DJ Krush", "DJ Sliink"],
+  "caribbean": ["Popcaan"],
+  "social": ["Frank Reyes", "Yiyo Sarante"],
+  "latin": ["Perreito", "Rock en Español"],
+  "afro": ["Vigro Deep", "Afromuzika", "Gbedu"],
+  "arabic": ["Hafla", "Laylit"],
+  "bollywood": ["DJ Amsal"],
+  "emo": ["Young Adult Friction"]
+ }
+}

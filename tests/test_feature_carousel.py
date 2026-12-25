@@ -69,9 +69,9 @@ class Pick(unittest.TestCase):
                _ev("Syd: Beard Tour", "Big Night Live", 4, "$61")]
         cards = fc.pick(evs, START, BIG, self.today, big_tag="")
         self.assertEqual([c["title"] for c in cards], ["Syd: Beard Tour"])
-        html = fc.render(cards, "Big concerts", self.today, variant="list", icon="🎵")
+        html = fc.render(cards, "Big concerts", self.today, variant="list", icon="music")
         self.assertIn('class="fc-wrap fc-list"', html)
-        self.assertIn("--fc-icon:&quot;🎵&quot;", html)
+        self.assertIn('class="fc-track li-music"', html)
         self.assertNotIn('class="fc-tag"', html)
 
     def test_tiered_rooms_and_untagged_default(self):

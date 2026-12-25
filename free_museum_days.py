@@ -12,6 +12,9 @@ import os
 from datetime import date, timedelta
 from html import escape
 
+import hub_theme
+import line_icons
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(HERE, "free_museum_days.json")
 SLUG = "free-museum-days"
@@ -184,9 +187,9 @@ def any_day(data, today=None):
     return {k: v for k, v in groups.items() if v}
 
 
-ICONS = {"everyone": "🎟️", "nyc": "🗽", "nys": "🗺️", "sf": "🌉", "bay": "🗺️", "boston": "🏙️", "ma": "🗺️",
-         "cambridge": "🏛️", "bostonkids": "🎒", "students": "🎓", "kids": "🧒", "library": "📚", "bofa": "💳",
-         "ebt": "🍎", "military": "🎖️"}
+ICONS = {"everyone": "ticket", "nyc": "museum", "nys": "pin", "sf": "wave", "bay": "pin", "boston": "museum", "ma": "pin",
+         "cambridge": "museum", "bostonkids": "book", "students": "book", "kids": "people", "library": "book", "bofa": "spark",
+         "ebt": "spark", "military": "spark"}
 
 
 def _hue(name):
@@ -203,7 +206,7 @@ def _monogram(name):
 def _badges(who, kind, labels=None):
     labels = labels or AUDIENCE_LABEL
     tag = '<span class="fm-kind fm-free">Free</span>' if kind == "free" else '<span class="fm-kind fm-pwyw">Pay what you wish</span>'
-    return tag + "".join(f'<span class="fm-who fm-who-{w}">{ICONS.get(w, "")} {escape(labels[w])}</span>' for w in who)
+    return tag + "".join(f'<span class="fm-who fm-who-{w}">{escape(labels[w])}</span>' for w in who)
 
 
 def _card(e, labels=None):
@@ -276,15 +279,15 @@ def any_day_html(groups, audiences=AUDIENCES):
             continue
         lis = "".join(f'<li><a href="{escape(u)}" target="_blank" rel="noopener">{escape(n)}</a>'
                       f'<span class="fm-line">{escape(t)}</span></li>' for n, u, t in items)
-        out.append(f'<section class="fm-any" data-who="{key}"><h3><span class="fm-any-ico" aria-hidden="true">'
-                   f'{ICONS.get(key, "")}</span>{escape(chip)} <span class="fm-count">{len(items)}</span></h3>'
+        out.append(f'<section class="fm-any" data-who="{key}"><h3>'
+                   f'{line_icons.tag(ICONS.get(key, "museum"), "fm-any-ico")}{escape(chip)} <span class="fm-count">{len(items)}</span></h3>'
                    f'<ul class="fm-anylist">{lis}</ul></section>')
     return f'<div class="fm-anygrid">{"".join(out)}</div>'
 
 
 def chips_html(audiences=AUDIENCES):
-    chips = ['<button type="button" class="fm-chip active" data-ico="✨" data-who="">Everything</button>']
-    chips += [f'<button type="button" class="fm-chip" data-ico="{ICONS.get(k, "")}" data-who="{k}">{escape(label)}</button>'
+    chips = ['<button type="button" class="fm-chip active" data-who="">Everything</button>']
+    chips += [f'<button type="button" class="fm-chip" data-who="{k}">{escape(label)}</button>'
               for k, label, _ in audiences]
     return (f'<div class="fm-picker"><span class="fm-picker-label">Who\'s going?</span>'
             f'<div class="fm-chips" role="group" aria-label="Free for">{"".join(chips)}</div></div>')
@@ -306,7 +309,7 @@ def body_html(today, data=None, city="boston"):
     next_html = (f'{escape("Today" if nxt["date"] == today else "Tomorrow" if nxt["date"] == today + timedelta(days=1) else nxt["date"].strftime("%a %b %-d"))}'
                  f' · {escape(nxt["museum"])}') if nxt else "—"
     return f"""<div class="fm-hero">
-  <p class="fm-eyebrow">🏛️ {escape(month_title(today))}</p>
+  <p class="fm-eyebrow">{escape(month_title(today))}</p>
   <h1>Free Museum Days in {escape(cfg["place"])}</h1>
   <p class="fm-lede">Every {kinds} museum day in {escape(cfg["place_long"])}, and who each one is free for.
   Some are open to everyone; others need {escape(cfg["needs"])}.</p>
@@ -346,7 +349,8 @@ def teaser_html(today, days=7, limit=6, data=None, city="boston"):
                   f'<a href="{escape(e["url"])}" target="_blank" rel="noopener">{escape(e["museum"])}</a> '
                   f'<span>{escape(e["name"])}{", " + escape(e["time"]) if e["time"] else ""}</span></li>'
                   for e in entries[:limit])
-    return (f'<aside class="fm-teaser"><h2>Free museum days this week</h2><ul>{lis}</ul>'
+    return (f'<aside class="fm-teaser" data-foldbox="museums"><div class="fm-teaser-head fold-head"><h2>Free museum days this week</h2>'
+            f'{hub_theme.fold_button("free museum days", shut=True)}</div><ul>{lis}</ul>'
             f'<a class="fm-teaser-all" href="../{SLUG}/">All free museum days, by who gets in free →</a></aside>')
 
 
@@ -375,7 +379,6 @@ CSS = """
   .fm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px 7px 10px; border-radius: 999px;
              border: 1px solid var(--border); background: var(--card); color: var(--fg); font: inherit; font-size: 13.5px;
              cursor: pointer; transition: transform .12s, background .12s, border-color .12s; }
-  .fm-chip::before { content: attr(data-ico); font-size: 15px; }
   .fm-chip:hover { transform: translateY(-1px); border-color: var(--accent); }
   .fm-chip.active { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 700; }
   .fm-layout { display: grid; grid-template-columns: 262px minmax(0, 1fr); gap: 28px; align-items: start; margin-top: 14px; }
@@ -387,7 +390,7 @@ CSS = """
   .fm-g-dow { color: var(--muted); font-size: 10.5px; font-weight: 700; padding-bottom: 2px; }
   .fm-g { display: grid; place-items: center; aspect-ratio: 1; border-radius: 9px; color: var(--muted); text-decoration: none; }
   .fm-g-past { opacity: .4; }
-  .fm-g-on { background: #1f8a4c; color: #fff; font-weight: 800; transition: transform .12s, opacity .12s; }
+  .fm-g-on { background: #1c8047; color: #fff; font-weight: 800; transition: transform .12s, opacity .12s; }
   a.fm-g-on:hover { transform: scale(1.12); }
   .fm-g-today { box-shadow: inset 0 0 0 2px var(--accent); color: var(--fg); font-weight: 800; }
   .fm-g-on.fm-g-off { background: transparent; color: var(--muted); font-weight: 400; pointer-events: none; }
@@ -425,10 +428,9 @@ CSS = """
   .fm-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; font-size: 14px; }
   .fm-prog { font-weight: 700; margin-right: 2px; }
   .fm-kind, .fm-who { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); white-space: nowrap; }
-  .fm-free { background: #1f8a4c; color: #fff; border-color: transparent; font-weight: 700; }
+  .fm-free { background: #1c8047; color: #fff; border-color: transparent; font-weight: 700; }
   .fm-pwyw { background: var(--amber-bg, #fdecc8); color: var(--amber-fg, #7a4b00); border-color: transparent; font-weight: 700; }
   .fm-line { display: block; color: var(--muted); font-size: 14px; line-height: 1.45; margin: 5px 0 0; }
-  .fm-book::before { content: "🎟️ "; }
   .fm-anyday { margin-top: 44px; }
   .fm-anyday > h2 { font-size: 28px; margin: 0 0 2px; letter-spacing: -.01em; }
   .fm-anygrid { columns: 2 340px; column-gap: 16px; margin-top: 14px; }
@@ -473,11 +475,16 @@ CSS = """
     .fm-head { flex-direction: column; gap: 4px; align-items: flex-start; }
   }
   .fm-teaser { margin: 18px 0 22px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--card); }
-  .fm-teaser h2 { margin: 0 0 8px; font-size: 18px; }
-  .fm-teaser ul { list-style: none; margin: 0 0 8px; padding: 0; }
-  .fm-teaser li { padding: 3px 0; font-size: 14.5px; }
-  .fm-teaser li strong { display: inline-block; min-width: 46px; }
-  .fm-teaser li span { color: var(--muted); }
+  .fm-teaser-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+  .fm-teaser.folded .fm-teaser-head { margin: 0; }
+  .fm-teaser h2 { margin: 0; font-size: 18px; }
+  .fm-teaser ul { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+  .fm-teaser li { padding: 10px 12px; font-size: 14.5px; line-height: 1.4; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); }
+  .fm-teaser a { color: var(--accent); }
+  .fm-teaser li a { color: var(--fg); font-weight: 700; text-decoration: none; }
+  .fm-teaser li a:hover { color: var(--accent); text-decoration: underline; }
+  .fm-teaser li strong { margin-right: 6px; color: var(--green); font-size: 13px; }
+  .fm-teaser li span { display: block; color: var(--muted); font-size: 13.5px; }
   .fm-teaser-all { font-weight: 700; }
 """
 

@@ -140,6 +140,8 @@ def end_of(e):
     end, t = trusted_end(e), e.get("_time")
     if not end or not isinstance(t, datetime) or e.get("_time_unknown"):
         return None
+    if t.hour >= 22 and (end.hour, end.minute) == (0, 0) and end - t <= timedelta(hours=2):
+        return None   # 10 PM "to 12 AM": a listing site's day-only end, not when a club closes
     return end if timedelta(hours=2) <= end - t <= timedelta(hours=12) else None   # an hour-long club night is a placeholder
 
 
@@ -150,3 +152,57 @@ def is_late(e):
         return False
     end = end_of(e)
     return t.hour >= 23 or t.hour < 4 or bool(end and end.date() > t.date() and (2, 0) < (end.hour, end.minute) and end.hour < 12)
+
+
+# --- /music/ ------------------------------------------------------------------------------------------------
+_LIVE_ACT = re.compile(r"(?i)\b(?:band|orchestra|orquesta|trio|quartet|quintet|jazz|live music|(?:record|album|ep) release|recital)\b|\[live\]")
+_CONCERT = re.compile(r"(?i)\b(?:concert|tour|live)\b")
+_CONCERT_HALLS = re.compile(r"(?i)house of blues|roadrunner|mgm music hall|paradise rock|brighton music hall|the sinclair|palladium|orpheum|td garden|"
+                            r"agganis|leader bank|wang theat|city winery|crystal ballroom|somerville theat")
+_DJ_TITLE = re.compile(r"(?i)\b(?:djs?|b2b)\b")
+# A night sold on its theme or its date, with nobody named: people go for the party, not to see an act
+_NO_NAME = re.compile(r"(?i)\bparty\b|\brave\b|y2k|reggaeton|perreo|k-?pop|\bdisco$|bar crawl|open decks|\btba\b|artist tbd|\bseries\b|\bnight$|"
+                      r"\b(?:fri|satur|sun|mon|tues|wednes|thurs)days?\b|new year|\bnye\b|^\W*halloween\W*$")
+HEADLINER_PRICE = 25
+
+
+def only_a_dj_party(e):
+    """A dance party that isn't also a concert: it is on /edm/ and stays off /music/. In doubt it stays on both."""
+    if not is_dance_party(e):
+        return False
+    title, venue, t = e.get("name") or "", e.get("venue") or "", e.get("_time")
+    if _LIVE_ACT.search(title):
+        return False
+    if _PARTY_WORDS.search(title) or _DJ_TITLE.search(title):
+        return True
+    if _CONCERT.search(title) or _CONCERT_HALLS.search(venue):
+        return False
+    if (e.get("category") or "").lower() in ("clubbing", "party"):   # the source calls it a club night
+        return True
+    late = isinstance(t, datetime) and (t.hour >= 21 or t.hour < 5)
+    return late and bool(_DJ_ROOMS.search(venue) or e.get("genre") == "electronic")
+
+
+def headliner_test(events):
+    """Returns f(e): a DJ night people buy a ticket for to see that DJ (Steve Aoki at Big Night Live), so it is on /music/ too.
+    An editor's pick, or a night with a name on it in a big room, or an electronic one at $25 and up; never a weekly night."""
+    import comedy_hub
+    import dance_hub
+    from template import _get_event_highlight, _load_highlights
+    highlights = _load_highlights()
+    key = lambda e: (comedy_hub._feat_key(e.get("name") or ""), (e.get("venue") or "").lower())  # noqa: E731
+    nights = {}
+    for e in events:
+        nights[key(e)] = nights.get(key(e), 0) + 1
+
+    def test(e):
+        hl = _get_event_highlight(e, highlights)
+        if hl and not hl.get("auto"):
+            return True
+        title = (e.get("name") or "").strip().replace("\u2019", "'")
+        if nights.get(key(e), 0) >= 3 or _NO_NAME.search(title) or comedy_hub._EDM_FEAT_NOISE_RE.search(title):
+            return False
+        if any(r in (e.get("venue") or "").lower() for r in comedy_hub.BOSTON_EDM_BIG_ROOMS):
+            return True
+        return bool(set(dance_hub.genres_of(e)) & set(dance_hub.ELECTRONIC)) and (comedy_hub._price_num(e.get("price") or "") or 0) >= HEADLINER_PRICE
+    return test

@@ -11,6 +11,9 @@ kids, camps, markets, college, EDM) carries overrides for the mode it wasn't des
 to [data-theme=...].
 """
 
+import follow_pages
+import line_icons
+
 THEME_HEAD_JS = """<script>
 (function () {
   var t = null;
@@ -19,6 +22,75 @@ THEME_HEAD_JS = """<script>
   document.documentElement.setAttribute('data-theme', light ? 'light' : 'dark');
 })();
 </script>"""
+
+# Sections above the listings that say much the same every day (a carousel, the Broadway board, what's on all
+# season) can be folded to their heading. The box is <... data-foldbox="key"> with a direct child .fold-head that
+# holds fold_button(key). What a visitor picks is kept per key, so a carousel hidden on one guide is hidden on all.
+# A box with .fold-peek styles its own short version instead of folding away (the Broadway board).
+# Everything stays in the page and open without scripts.
+FOLD_HEAD_JS = """<script>
+(function () {
+  var K = 'boston_events_folds', arrived = location.hash;   // some guides clear the hash while they load
+  function saved() { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } }
+  function set(box, shut) {
+    var b = box.querySelector('.fold-btn');
+    box.classList.toggle('folded', shut);
+    if (b) { b.setAttribute('aria-expanded', shut ? 'false' : 'true'); b.firstChild.textContent = shut ? 'Show' : 'Hide'; }
+  }
+  // Runs right after the button is parsed, so a folded section never flashes open
+  window.nycFold = function (script, shut) {
+    var box = script.closest('[data-foldbox]'), was = saved()[box.getAttribute('data-foldbox')];
+    set(box, was === undefined ? shut : !!was);
+  };
+  window.nycUnfold = function (box) { if (box && box.classList.contains('folded')) set(box, false); };   // for this visit only
+  document.addEventListener('click', function (e) {
+    var head = e.target.closest('.fold-head'), btn = e.target.closest('.fold-btn');
+    if (!head || (!btn && e.target.closest('a, button'))) return;
+    var box = head.closest('[data-foldbox]'), shut = !box.classList.contains('folded'), all = saved();
+    set(box, shut);
+    all[box.getAttribute('data-foldbox')] = shut ? 1 : 0;
+    try { localStorage.setItem(K, JSON.stringify(all)); } catch (err) {}
+  });
+  function toHash(hash) {   // a link to something folded opens it
+    var t = hash.length > 1 && document.getElementById(hash.slice(1)), box = t && t.closest('[data-foldbox]');
+    if (box && box.classList.contains('folded')) { set(box, false); t.scrollIntoView(); }
+  }
+  document.addEventListener('DOMContentLoaded', function () { toHash(arrived); });
+  window.addEventListener('hashchange', function () { toHash(location.hash); });
+})();
+</script>"""
+THEME_HEAD_JS += FOLD_HEAD_JS
+
+
+def fold_button(what, shut=False):
+    """The Show/Hide button of a foldable section. what: names it for screen readers; shut: folded until a visitor opens it."""
+    return (f'<button type="button" class="fold-btn" aria-expanded="true"><span>Hide</span><span class="fold-sr"> {what}</span></button>'
+            f"<script>nycFold(document.currentScript, {'true' if shut else 'false'})</script>")
+
+
+FOLD_CSS = """
+  .fold-head { cursor:pointer; }
+  /* Buttons in a tint of the text's own color: a solid shape you can see while scrolling, in any theme, with no bright pill */
+  .fold-btn, body .td-all, body .ch-more-btn, body .th-more-btn, body .dp-more.ch-qk:not([hidden]), body .part summary {
+    display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; border:1px solid color-mix(in srgb, currentColor 28%, transparent);
+    background:color-mix(in srgb, currentColor 11%, transparent); color:inherit; cursor:pointer; filter:none; letter-spacing:0; text-transform:none;
+    font:700 15px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+  .fold-btn { position:relative; flex:none; min-height:36px; margin:0; padding:0 12px; border-radius:8px; font-size:13.5px; }
+  .fold-btn::before { content:""; position:absolute; inset:-5px; }   /* a 44px tap area */
+  body .td-all, body .ch-more-btn, body .th-more-btn, body .dp-more.ch-qk:not([hidden]), body .part summary {
+    display:flex; width:100%; min-height:52px; margin:14px 0 0; padding:0 16px; border-radius:10px; }
+  .fold-btn::after, body .td-all::after, body .ch-more-btn::after, body .th-more-btn::after, body .dp-more.ch-qk::after, body .part summary::after {
+    content:""; flex:none; width:7px; height:7px; margin:-4px 0 0 10px; border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg); }
+  .fold-btn[aria-expanded="true"]::after { margin-top:4px; transform:rotate(225deg); }
+  .fold-head:hover .fold-btn, body .td-all:hover, body .ch-more-btn:hover, body .th-more-btn:hover, body .dp-more.ch-qk:hover, body .part summary:hover {
+    background:color-mix(in srgb, currentColor 19%, transparent); border-color:color-mix(in srgb, currentColor 50%, transparent); }
+  body .ch-more-btn[hidden], body .th-more-btn[hidden] { display:none; }
+  .fold-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .folded:not(.fold-narrow):not(.fold-peek) > :not(.fold-head) { display:none !important; }
+  .folded:not(.fold-narrow) .fold-extra { display:none !important; }
+  @media (min-width:821px) { .fold-narrow > .fold-head { cursor:auto; } .fold-narrow .fold-btn { display:none; } }
+  @media (max-width:820px) { .folded.fold-narrow > :not(.fold-head) { display:none !important; } }
+"""
 
 THEME_TOGGLE_HTML = ('<button type="button" class="hub-theme-toggle" id="hub-theme-toggle" '
                      'aria-label="Switch between light and dark mode" title="Light / dark mode">'
@@ -43,6 +115,7 @@ SITE_JS = """<script>
 
   var logo = document.querySelector('header .logo'), root = logo ? logo.getAttribute('href') : '/';
   var KEYS = 'boston_starred_events', ROWS = 'boston_schedule_events';
+  var fol = document.createElement('script'); fol.src = root + 'my-venues/follow.js'; document.body.appendChild(fol);   // follow_pages.py
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function info(b) {
     try { var a = JSON.parse(b.getAttribute('data-star')); return { key: a[5], row: a }; } catch (e) { return null; }
@@ -82,7 +155,7 @@ SITE_JS = """<script>
       if ('serviceWorker' in navigator) navigator.serviceWorker.register(root + 'sw.js').catch(function () {});
     } else { saved.splice(at, 1); delete rows[i.key]; }
     try { localStorage.setItem(KEYS, JSON.stringify(saved)); localStorage.setItem(ROWS, JSON.stringify(rows)); } catch (e) {}
-    all(document); bar();
+    all(document); bar(); document.dispatchEvent(new CustomEvent('stars-saved'));   // follow_pages.py saves them online
   });
   all(document); bar();
   if (window.MutationObserver) new MutationObserver(function (list) {   // lists drawn after the page
@@ -92,7 +165,7 @@ SITE_JS = """<script>
       [].forEach.call(n.querySelectorAll('.ev-star'), function (b) { paint(b, s || (s = read(KEYS, []))); });
     }); });
   }).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener('storage', function () { all(document); bar(); });
+  ['storage', 'stars-change'].forEach(function (n) { (n === 'storage' ? window : document).addEventListener(n, function () { all(document); bar(); }); });
 })();
 </script>"""
 
@@ -136,15 +209,36 @@ MORE_CSS = """
   .hub-more-panel ul { list-style:none; margin:0; padding:0; }
   .hub-more-panel .hub-more-grid a { display:block; padding:6px 0; border:0; background:none; border-radius:0; color:var(--fg); font-weight:600; text-decoration:none; white-space:normal; font-size:14.5px; }
   .hub-more-panel .hub-more-grid a:hover, .hub-more-panel .hub-more-grid a[aria-current] { color:var(--accent); text-decoration:underline; box-shadow:none; background:none; }
+  .hub-more-head .hub-more-hoods { width:auto; margin:0 4px 0 auto; padding:0 14px; font-weight:700; font-size:14.5px; color:var(--accent); }
+  .hood-menu-btn { flex:0 0 auto; border:0; background:none; color:var(--muted); font:inherit; font-weight:600; padding:5px 12px; white-space:nowrap; cursor:pointer; }
+  .hood-menu-btn:hover, .hood-menu-btn.active { color:var(--accent); }
+  .hood-menu { width:min(980px, calc(100vw - 24px)); }
+  .hood-menu-top { display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; margin:0 0 6px; }
+  .hub-more-panel .hood-menu-top a { padding:8px 0; border:0; background:none; border-radius:0; color:var(--accent); font-weight:600; font-size:14.5px; text-decoration:none; }
+  .hub-more-panel .hood-menu-top a:hover { text-decoration:underline; }
+  .hood-menu-top input { flex:1 1 220px; order:-1; min-height:42px; box-sizing:border-box; padding:0 2px; border:0; border-bottom:1px solid var(--border); border-radius:0; background:none; color:var(--fg); font:inherit; font-size:16px; }
+  .hood-menu-top input:focus { outline:none; border-bottom-color:var(--accent); }
+  .hood-menu section { padding:12px 0 10px; border-top:1px solid var(--border); }
+  .hood-menu section[hidden], .hood-menu li[hidden] { display:none; }
+  .hood-menu section ul { columns:4 190px; column-gap:24px; }
+  .hood-menu li { break-inside:avoid; }
+  .hub-more-panel.hood-menu section a { display:block; min-height:0; padding:5px 0; border:0; background:none; border-radius:0; box-shadow:none; color:var(--fg); font-weight:600; font-size:14.5px; line-height:1.35; white-space:normal; text-decoration:none; }
+  .hub-more-panel.hood-menu section .more a { color:var(--muted); font-weight:500; }
+  .hub-more-panel.hood-menu section a:hover { color:var(--accent); text-decoration:underline; }
+  .hood-menu-none { margin:14px 0; color:var(--muted); }
   @media (max-width:760px) {
+    .hood-menu-btn { min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:var(--bg); }
+    .hood-menu section ul { columns:2; column-gap:16px; }
+    .hub-more-panel.hood-menu a { padding:10px 0 !important; }
     .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .hub-more-panel { padding:14px 16px 20px; }
     .hub-more-panel .hub-more-grid a { padding:10px 0; }
   }
 """
 
-SITE_CSS = MORE_CSS + """
+SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + follow_pages.CSS + """
   .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
+  [data-theme="light"] .skip-link { color:#ffffff; }
   .skip-link:focus { left:0; }
   main:focus { outline:none; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -397,7 +491,6 @@ STYLE_CSS["markets"] = """
   [data-theme="dark"] .markets-hub header { background:#1a1411 !important; }
   [data-theme="dark"] .markets-hub .logo { color:#f1e7de !important; }
   [data-theme="dark"] .markets-hub .hub-nav a.active,
-  [data-theme="dark"] .markets-hub .cta-btn,
   [data-theme="dark"] .mk-view-btn.active { color:#1a0f0b; }
   [data-theme="dark"] .markets-hub .hero { background:#211a16; box-shadow:0 10px 30px rgba(0,0,0,.4); }
   [data-theme="dark"] .mk-hero-art { filter:brightness(.8); }

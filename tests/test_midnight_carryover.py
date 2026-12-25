@@ -12,13 +12,17 @@ class StillLivePastMidnightTests(unittest.TestCase):
     def test_cutoff_at_1230am(self):
         now = datetime(2027, 1, 24, 0, 30, tzinfo=EASTERN)
 
-        # 11 PM start, no end -> within 2h -> live
+        # 11 PM start, no end -> within 3h -> live
         e_11pm = {"date": "2027-01-23T23:00:00-05:00", "_time": datetime(2027, 1, 23, 23, 0, tzinfo=EASTERN)}
         self.assertTrue(template._still_live_past_midnight(e_11pm, now))
 
-        # 10:00 PM start, no end -> 2.5h ago -> past
+        # 10:00 PM start, no end -> 2.5h ago -> live
         e_10pm = {"date": "2027-01-23T22:00:00-05:00", "_time": datetime(2027, 1, 23, 22, 0, tzinfo=EASTERN)}
-        self.assertFalse(template._still_live_past_midnight(e_10pm, now))
+        self.assertTrue(template._still_live_past_midnight(e_10pm, now))
+
+        # 9:30 PM start, no end -> exactly 3h ago -> past
+        e_930pm = {"date": "2027-01-23T21:30:00-05:00", "_time": datetime(2027, 1, 23, 21, 30, tzinfo=EASTERN)}
+        self.assertFalse(template._still_live_past_midnight(e_930pm, now))
 
         # 9 PM club with 2 AM end -> still live
         e_club = {
@@ -39,6 +43,10 @@ class StillLivePastMidnightTests(unittest.TestCase):
         # Date-only / all-day listing from yesterday -> never carried over
         e_allday = {"date": "2027-01-23", "_time": datetime(2027, 1, 23, 0, 0, tzinfo=EASTERN)}
         self.assertFalse(template._still_live_past_midnight(e_allday, now))
+
+        # A time we don't know -> never carried over
+        e_tba = {"date": "2027-01-23T23:00:00-05:00", "_time": datetime(2027, 1, 23, 23, 0, tzinfo=EASTERN), "_time_unknown": True}
+        self.assertFalse(template._still_live_past_midnight(e_tba, now))
 
 
 class GroupByDateAndClientTests(unittest.TestCase):

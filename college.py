@@ -201,10 +201,10 @@ def college_kind(e, category=None):
 
 
 COLLEGE_KINDS = [
-    ("sports", "🏒", "Games"),
-    ("performances", "🎻", "Concerts & shows"),
-    ("talks", "🎓", "Talks & lectures"),
-    ("campus", "🏛️", "Campus life"),
+    ("sports", "ball", "Games"),
+    ("performances", "music", "Concerts & shows"),
+    ("talks", "mic", "Talks & lectures"),
+    ("campus", "museum", "Campus life"),
 ]
 
 

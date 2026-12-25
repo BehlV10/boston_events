@@ -384,6 +384,20 @@ _CLOSURE_NOTICE_RE = re.compile(
 )
 
 
+# "CLOSED ON CHRISTMAS DAY DEC. 25", "Library closed: New Year's Day", "No Class Today". A holiday, day or date (or
+# a kind of place) has to be there, so "Case Closed: A True Crime Show" and "Closing Reception" stay.
+_CLOSED_WHEN = (
+    r"(?:the\s+)?(?:christmas|xmas|new year|thanksgiving|hanukkah|easter|good friday|juneteenth|holidays?\b|today\b|tonight\b|tomorrow\b|"
+    r"(?:mlk|martin luther king|presidents|memorial|labor|independence|veterans|columbus|indigenous peoples|patriots)\b|"
+    r"(?:mon|tues|wednes|thurs|fri|satur|sun)day\b|(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec)[a-z]*\.?\s+\d|\d{1,2}/\d{1,2}\b)")
+_CLOSED_WHEN_RE = re.compile(
+    rf"^\W*(?:(?:we(?:['\u2019]re| are)|we will be|will be)\s+)?closed\s+(?:on\s+)?{_CLOSED_WHEN}"
+    rf"|^(?!.*\bcase closed)[^:]*\bclosed\s*:\s*{_CLOSED_WHEN}"
+    r"|\b(?:library|museum|gallery|garden|park|zoo|club|venue|bar|branch|office|center|centre|studio|gym|school)\s+closed\s*:"
+    rf"|^\W*no class(?:es)?(?:\s+(?:on\s+|for\s+)?(?:this week\b|{_CLOSED_WHEN}).*)?\W*$",
+    re.IGNORECASE)
+
+
 def is_placeholder_or_closed_event(title: str) -> bool:
     """Detect dummy calendar placeholders, cancellations, closures, and private events."""
     if not title:
@@ -418,7 +432,7 @@ def is_placeholder_or_closed_event(title: str) -> bool:
     if re.search(r"\bcheck\s+(our\s+)?calendar\b", t, re.I):
         return True
 
-    if _CLOSURE_NOTICE_RE.search(t):
+    if _CLOSURE_NOTICE_RE.search(t) or _CLOSED_WHEN_RE.search(t):
         return True
 
     # 4. Standalone or holiday closures: "club closed", "closed for Thanksgiving", "closed for private event"
@@ -2754,6 +2768,29 @@ def use_stated_charges(results):
             if len(charges) == 1 and not _FREE_EARLY.search(text):
                 e["price"] = f"${charges.pop()}"
                 n += 1
+    return n
+
+
+# "EUR 205.50": resale links priced for visitors in Europe, for shows sold in dollars. No rate to turn them into
+# dollars honestly, so the listing goes without a price and its ticket link has the real one.
+_FOREIGN_PRICE = re.compile(r"^(?:from\s+)?(?:(?:EUR|GBP|CAD|AUD|CHF|JPY|INR|MXN)\b|[\u20ac\xa3\xa5\u20b9])\s*\d|^\d[\d.,]*\s*(?:(?:EUR|GBP)\b|[\u20ac\xa3])", re.I)
+
+
+# What some of our own readers put in the price field when there's no price
+_NOT_A_PRICE = re.compile(r"^(?:check link|class / workshop)$", re.I)
+
+
+def drop_foreign_prices(results):
+    """Also drops wording that isn't a price, and writes "$31.5" as "$31.50"."""
+    n = 0
+    for r in results:
+        for e in r.get("events") or []:
+            price = str(e.get("price") or "").strip()
+            if _FOREIGN_PRICE.match(price) or _NOT_A_PRICE.match(price):
+                e["price"] = None
+                n += 1
+            elif re.search(r"\$\d+\.\d(?!\d)", price):
+                e["price"] = re.sub(r"(\$\d+\.\d)(?!\d)", r"\g<1>0", price)
     return n
 
 
@@ -19816,6 +19853,7 @@ def _do_scrape_all(force=False):
     # Last of the page reads: nice to have, so everything above gets the time first
     _run_pass("event_details", event_details.fill, results)
     _run_pass("stated_charges", use_stated_charges, results)
+    _run_pass("foreign_prices", drop_foreign_prices, results)
     # After every source and page has given the places it knows
     import venue_places
     _run_pass("venue_places", venue_places.apply, results, _SESSION, CACHE_DIR)

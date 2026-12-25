@@ -16,6 +16,8 @@ days/
 # Cloudflare worker build output
 cloudflare-worker/node_modules/
 cloudflare-worker/.wrangler/
+list-worker/.wrangler/
+list-worker/node_modules/
 cloudflare-worker/dist/
 cloudflare-worker/.dev.vars
 
@@ -32,3 +34,4 @@ cloudflare-worker/.dev.vars
 # Venue and neighborhood pages (venue_pages.py, neighborhood_pages.py), rebuilt by every render and deployed, not committed
 /venues/
 /neighborhoods/
+/my-venues/

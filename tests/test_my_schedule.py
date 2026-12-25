@@ -50,6 +50,12 @@ class ScheduleOnHomePage(unittest.TestCase):
 
 
 class StarsAreVisible(unittest.TestCase):
+    def test_calendar_button_is_hidden_until_something_is_saved(self):
+        """.actions sets display:flex, which beats the browser's own rule for the hidden attribute."""
+        page = read("schedule/index.html")
+        self.assertIn('<div class="actions" id="actions" hidden>', page)
+        self.assertIn(".actions[hidden] { display: none; }", page)
+
     def test_nothing_hides_the_star_button(self):
         """The stars are how events get into My Schedule."""
         for rule in re.findall(r"\.star-btn[^{}]*\{\{(.*?)\}\}", read("template.py"), re.S):

@@ -10,20 +10,20 @@ CARD_LIMIT = 1000
 INITIAL_PAGE_SIZE = 35
 
 CHANNELS = [
-    ("ai", "Artificial Intelligence", "🤖", re.compile(r"\b(ai|artificial intelligence|llm|gpt|agent|agents|machine learning|deep learning|genai|claude|openai|anthropic|rag|mcp|biotech ai)\b", re.I)),
-    ("startups", "Startups & Founders", "🚀", re.compile(r"\b(startup|startups|founder|founders|entrepreneur|pitch|demo day|accelerator|yc|masschallenge|seed|series a|saas|b2b)\b", re.I)),
-    ("biotech", "Biotech & HealthTech", "🧬", re.compile(r"\b(biotech|healthtech|life science|pharma|medtech|genomics|clinical|bio)\b", re.I)),
-    ("hackathons", "Hackathons & Demos", "⚡", re.compile(r"\b(hackathon|hack night|build night|demo night|vibecod|coding jam|buildathon)\b", re.I)),
-    ("dev", "Dev & Engineering", "💻", re.compile(r"\b(developer|developers|engineer|engineering|python|javascript|typescript|rust|golang|react|kubernetes|cloud|devops|data|security|cybersecurity|open source|software)\b", re.I)),
-    ("networking", "Networking & Socials", "🤝", re.compile(r"\b(networking|happy hour|mixer|social|meetup|coffee|fireside|panel|dinner|drinks|community|coworking)\b", re.I)),
+    ("ai", "Artificial Intelligence", "laptop", re.compile(r"\b(ai|artificial intelligence|llm|gpt|agent|agents|machine learning|deep learning|genai|claude|openai|anthropic|rag|mcp|biotech ai)\b", re.I)),
+    ("startups", "Startups & Founders", "laptop", re.compile(r"\b(startup|startups|founder|founders|entrepreneur|pitch|demo day|accelerator|yc|masschallenge|seed|series a|saas|b2b)\b", re.I)),
+    ("biotech", "Biotech & HealthTech", "spark", re.compile(r"\b(biotech|healthtech|life science|pharma|medtech|genomics|clinical|bio)\b", re.I)),
+    ("hackathons", "Hackathons & Demos", "music", re.compile(r"\b(hackathon|hack night|build night|demo night|vibecod|coding jam|buildathon)\b", re.I)),
+    ("dev", "Dev & Engineering", "laptop", re.compile(r"\b(developer|developers|engineer|engineering|python|javascript|typescript|rust|golang|react|kubernetes|cloud|devops|data|security|cybersecurity|open source|software)\b", re.I)),
+    ("networking", "Networking & Socials", "people", re.compile(r"\b(networking|happy hour|mixer|social|meetup|coffee|fireside|panel|dinner|drinks|community|coworking)\b", re.I)),
 ]
 
 CITY_ORDER = ("boston", "cambridge", "somerville", "other")
 CITY_DISPLAY = {
-    "boston": "🏙️ Boston",
-    "cambridge": "🎓 Cambridge / MIT / Kendall",
-    "somerville": "🎨 Somerville",
-    "other": "📍 Greater Boston",
+    "boston": "Boston",
+    "cambridge": "Cambridge / MIT / Kendall",
+    "somerville": "Somerville",
+    "other": "Greater Boston",
 }
 
 TECH_HEAD = (
@@ -90,7 +90,7 @@ body.tech-hub .hub-grid { display: block; }
 .th-row-desc { margin: 6px 0 0; font-size: 13px; color: var(--t-muted); line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .th-arrow { font-size: 18px; color: var(--t-muted); padding-top: 6px; flex-shrink: 0; }
 .th-more-wrap { text-align: center; margin-top: 20px; }
-.th-more-btn { padding: 10px 24px; border-radius: 999px; border: 0; background: var(--t-accent); color: #fff; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
+.th-more-btn { padding: 10px 24px; border-radius: 999px; border: 0; background: var(--t-accent); color: #0c0e14; font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer; }
 .th-empty { background: var(--t-surface); border: 1px solid var(--t-border); border-radius: 12px; padding: 28px 18px; text-align: center; color: var(--t-muted); }
 @media (max-width: 900px) {
   .th-mob-bar { display: block; }
@@ -172,8 +172,8 @@ def render_body(events):
     )
     topic_chks = "".join(
         f'<label class="th-chk"><input type="checkbox" class="th-topic-chk" value="{k}" checked>'
-        f'<span>{ic} {escape(lbl)}</span><span class="th-chk-cnt">{chan_counts.get(k, 0)}</span></label>'
-        for k, lbl, ic, _ in CHANNELS
+        f'<span>{escape(lbl)}</span><span class="th-chk-cnt">{chan_counts.get(k, 0)}</span></label>'
+        for k, lbl, _ic, _ in CHANNELS
     )
     sidebar = (
         '<aside class="th-sidebar" id="th-sidebar" aria-label="Filter tech events">'
@@ -186,7 +186,7 @@ def render_body(events):
         '<div class="th-fg"><p class="th-fg-title">Event Map</p><div class="th-map-wrap"><div id="th-map" aria-label="Boston tech events map"></div></div></div>'
         '</aside>'
     )
-    filters = '<div class="th-mob-bar"><button type="button" class="th-mob-btn" id="th-mob-toggle"><span>⚙️ Filter Tech Events</span><span>Tap to open</span></button></div>'
+    filters = '<div class="th-mob-bar"><button type="button" class="th-mob-btn" id="th-mob-toggle"><span>Filter Tech Events</span><span>Tap to open</span></button></div>'
     topic_labels = {k: lbl.split(" &")[0] for k, lbl, *_ in CHANNELS}
     data_json = json.dumps({"today": today.isoformat(), "labels": topic_labels, "cityOrder": list(CITY_ORDER), "cityDisplay": CITY_DISPLAY, "events": rows}, ensure_ascii=False).replace("</", "<\\/")
     body = (
