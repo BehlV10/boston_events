@@ -7672,6 +7672,9 @@ def scrape_meetup_group(url, ua):
         if street:
             # "826 Cambridge St" still needs its town; "27 Columbus Ave, Boston, MA 02116, USA" doesn't
             ev["address"] = venue_places._tidy(street if not town or venue_places.town_in(street) else f"{street}, {town}")
+        host = ((state.get((v.get("group") or {}).get("__ref") or "") or {}).get("name") or "").strip()
+        if host:
+            ev["host"] = host
         events.append(ev)
     return events
 
@@ -7789,6 +7792,8 @@ def scrape_meetup_topics(url, ua):
                     ev["address"] = ", ".join(x for x in (venue.get("address"), venue.get("city")) if x)
                 if v.get("_resolved_image"):
                     ev["image"] = v["_resolved_image"]
+                if group_name:
+                    ev["host"] = group_name
                 events.append(ev)
     return events
 
@@ -7825,6 +7830,10 @@ def scrape_meetup(url, ua):
                 "description": (ev.get("description") or "")[:200],
                 "about": event_details.about_text(ev.get("description")),
             })
+            org = ev.get("organizer")
+            org = (org[0] if isinstance(org, list) and org else org) or {}
+            if isinstance(org, dict) and (org.get("name") or "").strip():
+                events[-1]["host"] = org["name"].strip()
     return events
 
 
@@ -7929,6 +7938,11 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         ev_dict["address"] = address
     if neighborhood:
         ev_dict["neighborhood"] = neighborhood
+    if cal_name.strip() and cal_name.strip().lower() != "personal":   # a person's own calendar isn't a group
+        ev_dict["host"] = cal_name.strip()
+        slug = (entry.get("calendar") or {}).get("slug")
+        if slug:
+            ev_dict["host_url"] = f"https://lu.ma/{slug}"
     img_url = _extract_image_url(ev.get("cover_url"))
     if img_url:
         ev_dict["image"] = img_url
@@ -15575,6 +15589,8 @@ def _posh_events_from_raw(raw, now=None, direct_venues=False):
                 "price": f"${p:g}+" if p else None,
                 "category": "clubbing",
             }
+            if group:
+                ev["host"] = group
             if secret_loc:
                 ev["venue_unknown"] = True
                 ev["locality"] = "Boston"

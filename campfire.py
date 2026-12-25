@@ -261,6 +261,8 @@ def parse_campfire_map_objects(map_objects, min_going=2, horizon_days=CAMPFIRE_H
         }
         if address:
             entry["address"] = address
+        if club_name:
+            entry["host"] = club_name
         if neighborhood:
             entry["neighborhood"] = neighborhood
 
