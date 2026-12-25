@@ -77,7 +77,7 @@ class Westie617(unittest.TestCase):
     def test_skips_past_weeks_and_dedupes(self):
         past = self.next_week - timedelta(days=21)
         weeks = [
-            {"date": past.strftime("%b %-d")},
+            {"date": past.strftime("%b %-d, %Y")},   # its own year: it can fall before New Year
             {"date": self.next_week.strftime("%b %-d")},
             {"date": self.next_week.strftime("%b %-d")},
         ]
