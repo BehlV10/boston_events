@@ -350,6 +350,223 @@
    "by": "4300streetcar",
    "license": "CC BY 4.0",
    "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "parkst": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/2017_Park_Street_Church_steeple.jpg/500px-2017_Park_Street_Church_steeple.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:2017_Park_Street_Church_steeple.jpg",
+   "by": "Beyond My Ken",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "granary": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Boston_Granary_Burying_Ground_06.jpg/500px-Boston_Granary_Burying_Ground_06.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Granary_Burying_Ground_06.jpg",
+   "by": "Miguel Hermoso Cuesta",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "kings": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Boston_-_King%27s_Chapel_%2848718908106%29.jpg/500px-Boston_-_King%27s_Chapel_%2848718908106%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_-_King%27s_Chapel_(48718908106).jpg",
+   "by": "Ajay Suresh from New York, NY, USA",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "latin": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Benjamin_Franklin_statue%2C_Old_City_Hall%2C_Boston_-_DSC05879.jpg/500px-Benjamin_Franklin_statue%2C_Old_City_Hall%2C_Boston_-_DSC05879.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Benjamin_Franklin_statue,_Old_City_Hall,_Boston_-_DSC05879.jpg",
+   "by": "Daderot",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "corner": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/2017_Old_Corner_Bookstore.jpg/500px-2017_Old_Corner_Bookstore.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:2017_Old_Corner_Bookstore.jpg",
+   "by": "Beyond My Ken",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "osmeeting": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Old_South_Meeting_House%2C_Boston%2C_MA%2C_2023-02-21_01.jpg/500px-Old_South_Meeting_House%2C_Boston%2C_MA%2C_2023-02-21_01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Old_South_Meeting_House,_Boston,_MA,_2023-02-21_01.jpg",
+   "by": "Crisco 1492",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "massacre": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/The_Boston_Massacre_MET_DT2086.jpg/500px-The_Boston_Massacre_MET_DT2086.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Boston_Massacre_MET_DT2086.jpg",
+   "by": "Paul Revere",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "copps": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Copp%27s_Hill_Burying_Ground_%2836245p%29.jpg/500px-Copp%27s_Hill_Burying_Ground_%2836245p%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Copp%27s_Hill_Burying_Ground_(36245p).jpg",
+   "by": "Rhododendrites",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "stata": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Ray_and_Maria_Stata_Center_%28MIT%29.JPG/500px-Ray_and_Maria_Stata_Center_%28MIT%29.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Ray_and_Maria_Stata_Center_(MIT).JPG",
+   "by": "Lucy Li",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "mitchapel": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/MIT_Chapel_Exterior.png/500px-MIT_Chapel_Exterior.png",
+   "page": "https://commons.wikimedia.org/wiki/File:MIT_Chapel_Exterior.png",
+   "by": "NateBergin",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "commave": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Boston_Commonwealth_Avenue.jpg/500px-Boston_Commonwealth_Avenue.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Commonwealth_Avenue.jpg",
+   "by": "Symbiosus 16:16, 28. Mär. 2007 (CEST).",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "fens": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Back_Bay_Fens_Boston_November_2016_003.jpg/500px-Back_Bay_Fens_Boston_November_2016_003.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Back_Bay_Fens_Boston_November_2016_003.jpg",
+   "by": "King of Hearts",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "citgo": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Kenmore.jpg/500px-Kenmore.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Kenmore.jpg",
+   "by": "Henry Han",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "shaw": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Robert_Gould_Shaw_Memorial_%2836053%29.jpg/500px-Robert_Gould_Shaw_Memorial_%2836053%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Robert_Gould_Shaw_Memorial_(36053).jpg",
+   "by": "Rhododendrites",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "louisburg": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Boston_-_Louisburg_Square_%2848718896076%29.jpg/500px-Boston_-_Louisburg_Square_%2848718896076%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_-_Louisburg_Square_(48718896076).jpg",
+   "by": "Ajay Suresh from New York, NY, USA",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  "charlesmh": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Charles_Street_Meeting_House%2C_Boston.png/500px-Charles_Street_Meeting_House%2C_Boston.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Charles_Street_Meeting_House,_Boston.png",
+   "by": "NateBergin",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "hayden": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Lewis_and_Harriet_Hayden_House_%2854958732271%29.jpg/500px-Lewis_and_Harriet_Hayden_House_%2854958732271%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lewis_and_Harriet_Hayden_House_(54958732271).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "vilna": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Vilna_Shul%2C_Boston_MA.jpg/500px-Vilna_Shul%2C_Boston_MA.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vilna_Shul,_Boston_MA.jpg",
+   "by": "John Phelan",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "meeting": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/African_Meeting_House_%2854958978684%29.jpg/500px-African_Meeting_House_%2854958978684%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:African_Meeting_House_(54958978684).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "columbus": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Christopher_Columbus_Park.jpg/500px-Christopher_Columbus_Park.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Christopher_Columbus_Park.jpg",
+   "by": "Slugger O'Toole",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "longfellowbr": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Longfellow_Bridge%2C_November_2019.jpg/500px-Longfellow_Bridge%2C_November_2019.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Longfellow_Bridge,_November_2019.jpg",
+   "by": "Another Believer",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "piers": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Piers_Park_%282%29.jpg/500px-Piers_Park_%282%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Piers_Park_(2).jpg",
+   "by": "Dominic",
+   "license": "CC BY-SA 3.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "hatch": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Boston_Pops_Esplanade_Orchestra_2005-07-04.jpg/500px-Boston_Pops_Esplanade_Orchestra_2005-07-04.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Pops_Esplanade_Orchestra_2005-07-04.jpg",
+   "by": "Garrett A. Wollman.",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "rowes": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Rowes_Wharf%2C_Boston%2C_MA_-_4.JPG/500px-Rowes_Wharf%2C_Boston%2C_MA_-_4.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Rowes_Wharf,_Boston,_MA_-_4.JPG",
+   "by": "Daderot",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "memhall": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Sanders_theater_2009y.JPG/500px-Sanders_theater_2009y.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Sanders_theater_2009y.JPG",
+   "by": "chensiyuan",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "graffiti": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Central_Square_from_above.jpg/500px-Central_Square_from_above.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Central_Square_from_above.jpg",
+   "by": "Eric Kilby",
+   "license": "CC BY-SA 2.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  },
+  "harvsq": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Harvard_Square_in_Cambridge%2C_Massachusetts.jpg/500px-Harvard_Square_in_Cambridge%2C_Massachusetts.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Harvard_Square_in_Cambridge,_Massachusetts.jpg",
+   "by": "(User:Wgreaves)",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "cityhall": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/2017_City_Hall_from_south%2C_Cambridge%2C_Massachusetts.jpg/500px-2017_City_Hall_from_south%2C_Cambridge%2C_Massachusetts.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:2017_City_Hall_from_south,_Cambridge,_Massachusetts.jpg",
+   "by": "Beyond My Ken",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "harvardbridge": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/2017_Harvard_Bridge_from_Memorial_Drive%2C_Cambridge%2C_Massachusetts.jpg/500px-2017_Harvard_Bridge_from_Memorial_Drive%2C_Cambridge%2C_Massachusetts.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:2017_Harvard_Bridge_from_Memorial_Drive,_Cambridge,_Massachusetts.jpg",
+   "by": "Beyond My Ken",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "longwharf": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/2017_Long_Wharf%2C_Boston%2C_Massachusetts_from_Boston_Harbor.jpg/500px-2017_Long_Wharf%2C_Boston%2C_Massachusetts_from_Boston_Harbor.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:2017_Long_Wharf,_Boston,_Massachusetts_from_Boston_Harbor.jpg",
+   "by": "Beyond My Ken",
+   "license": "CC BY-SA 4.0",
+   "license_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "porter": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Porter_Square%2C_looking_south.jpg/500px-Porter_Square%2C_looking_south.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Porter_Square,_looking_south.jpg",
+   "by": "4300streetcar",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
   }
  }
 }
