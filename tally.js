@@ -11,6 +11,7 @@
   function here() {
     var parts = location.pathname.split('/').filter(function (p) { return p && !/\.html$/.test(p); });
     if (parts[0] === 'e') return 'event-page';
+    if (/\+|%2b/i.test(parts[1])) return 'neighborhoods/mix';   // any neighborhoods together: /neighborhoods/davis+union/
     return parts.slice(0, 2).join('/').toLowerCase().replace(/[^a-z0-9\/-]/g, '') || 'home';
   }
   function count(kind, event, host) {
