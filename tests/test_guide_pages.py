@@ -24,6 +24,14 @@ def fake_days(today, days=None):
     return [{"date": d, "picks": [pick(f"Show {d.day} {i}", curated=(i == 11)) for i in range(12)]} for d in days], []
 
 
+def _along(line):
+    """Points every few metres on a drawn route."""
+    for (a, b), (c, d) in zip(line, line[1:]):
+        n = max(1, int((abs(c - a) * 111200 + abs(d - b) * 82300) / 10))
+        for i in range(n + 1):
+            yield a + (c - a) * i / n, b + (d - b) * i / n
+
+
 class GuidePagesTest(unittest.TestCase):
     def test_writes_main_and_three_month_pages_and_removes_old_months(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -60,6 +68,7 @@ class GuidePagesTest(unittest.TestCase):
         import neighborhood_pages
         import visitor_guide_data as d
         import visitor_guide as vg
+        from visitor_guide_walks import WALKS
         tags = {t for t, _ in d.TAGS}
         for pid, p in d.PLACES.items():
             self.assertTrue(set(p[7].split()) <= tags, pid)
@@ -72,8 +81,25 @@ class GuidePagesTest(unittest.TestCase):
                 self.assertIn(slug, neighborhood_pages.NEIGHBORHOODS)
         used = [vg.HERO] + [p["photo"] for p in d.PLANS] + [p[4] for p in d.PLACES.values()] + [h[1] for h in d.HOODS]
         used += [m[1] for m in d.MUSEUMS] + [s[1] for s in d.SHOWS if s[1]] + [s[2] for s in d.SEASONS] + [t[1] for t in d.TRIPS]
+        used += [s[3] for w in WALKS for s in w["stops"] + w.get("more", {}).get("stops", [])]
         # these have no freely licensed photo yet and draw an icon tile instead
-        self.assertEqual(sorted(set(used) - set(vg.PHOTOS)), ["mapparium", "piers", "teaparty"])
+        self.assertEqual(sorted(set(used) - set(vg.PHOTOS)), ["cambcommon", "fanpier", "mapparium", "teaparty"])
+
+    def test_walk_routes_match_the_stops(self):
+        """Fails when stops change without running scripts/route_visitor_walks.py."""
+        import visitor_guide as vg
+        from visitor_guide_walks import WALKS
+        for w in WALKS:
+            for stops, route in ((w["stops"], vg.ROUTES[w["id"]]), (w.get("more", {}).get("stops", []), vg.ROUTES[w["id"]].get("more"))):
+                if not stops:
+                    continue
+                self.assertEqual(len(route["legs"]), len(stops), w["id"])
+                for name, lat, lng, *_rest in stops:
+                    gap = min(((a - lat) * 111200) ** 2 + ((b - lng) * 82300) ** 2 for a, b in _along(route["line"])) ** .5
+                    self.assertLess(gap, 90, f"{w['id']}: {name} is {gap:.0f} m off its route")
+        html = vg.walks_html()
+        self.assertIn("Open in Google Maps, part 2", html)   # 16 stops are too many for one link
+        self.assertIn("Optional: keep going to Davis Square", html)
 
     def test_guide_shows_what_is_on(self):
         import visitor_guide as vg

@@ -95,7 +95,7 @@ PLACES = {
 
 # Days out: stops are (when, place id, what to do there). Evening listings are looked for near the last stop.
 PLANS = [
-    {"id": "freedom", "title": "The Freedom Trail", "for": "Best first day", "photo": "oldstate",
+    {"id": "freedom", "walk": "freedom", "title": "The Freedom Trail", "for": "Best first day", "photo": "oldstate",
      "intro": "Follow the red line through two and a half miles of the Revolution, then finish on a warship.",
      "stops": [("9 AM", "common", "The trail starts at the visitor center on the Common."),
                ("9:45 AM", "statehouse", "Up the hill to the gold dome, then down past Park Street Church and the Granary Burying Ground."),
@@ -104,7 +104,7 @@ PLANS = [
                ("1 PM", "revere", "Cross the Greenway into the North End for lunch, then the house."),
                ("2:30 PM", "oldnorth", "The steeple, and Copp's Hill Burying Ground up the street."),
                ("3:30 PM", "constitution", "Walk the bridge to Charlestown. A ferry from the Navy Yard takes you back downtown.")]},
-    {"id": "backbay", "title": "Gardens & Back Bay", "for": "Easygoing", "photo": "common",
+    {"id": "backbay", "walk": "backbay", "title": "Gardens & Back Bay", "for": "Easygoing", "photo": "common",
      "intro": "Flat, pretty and good in any season, ending high above the city.",
      "stops": [("10 AM", "acorn", "Start on the cobblestones, then walk down Charles Street."),
                ("11 AM", "common", "Cross the Public Garden and look for the ducklings."),
@@ -118,7 +118,7 @@ PLANS = [
                ("Noon", "mfa", "Eat there or nearby, then pick two or three wings."),
                ("4 PM", "fenway", "Take the last tours, or come back at game time."),
                ("7:30 PM", "symphony", "The Symphony or the Pops, if they're playing.")]},
-    {"id": "cambridge", "title": "Cambridge & Somerville", "for": "Across the river", "photo": "harvardyard",
+    {"id": "cambridge", "walk": "cambridge", "title": "Cambridge & Somerville", "for": "Across the river", "photo": "harvardyard",
      "intro": "Universities, free art and a night out, all a few Red Line stops apart.",
      "stops": [("10 AM", "harvardyard", "Coffee in the Square, then a loop of the Yard."),
                ("11 AM", "harvardart", "Free, and an hour well spent."),

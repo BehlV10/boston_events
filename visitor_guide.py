@@ -1,7 +1,7 @@
-"""The visitor's guide on /things-to-do/: ready-made days out, a photo grid and map of the sights, neighborhoods,
+"""The visitor's guide on /things-to-do/: ready-made days out, walking routes, a photo grid and map of the sights, neighborhoods,
 museums, shows, cheap tickets, food, getting around, seasons, day trips and questions.
 
-The words are in visitor_guide_data.py. This module draws them and mixes in what the site knows today:
+The words are in visitor_guide_data.py, and the walks in visitor_guide_walks.py (routes: visitor_guide_walks.json). This module draws them and mixes in what the site knows today:
 - tonight's and the weekend's picks (picks.py), and what's on this evening near the end of each day out,
 - how many events each neighborhood has this week, and its next few (neighborhood_pages.neighborhood_index),
 - how many shows each museum has on view (exhibitions.py) and when it's next free (free_museum_days.py).
@@ -12,7 +12,7 @@ Card pictures use the featured cards' markup, so carousel_images.localize makes 
 picture is loaded from Commons.
 
 Without script everything is on the page. With it: one day out at a time, the filters and map, and My plan (hearts,
-kept in this browser; #plan=met,esb in the address is a plan someone shared).
+kept in this browser; #plan=mfa,bpl in the address is a plan someone shared).
 """
 import json
 import math
@@ -23,13 +23,15 @@ from html import escape
 import line_icons
 from visitor_guide_data import (AIRPORTS, DEALS_MUSEUMS, DEALS_SHOWS, FAQ, FOOD, FOOD_TIPS, HOODS, LAST_REVIEWED, MUSEUMS,
                                 PLACES, PLANS, SEASONS, SHOWS, TAGS, TRANSIT, TRANSIT_TIPS, TRIPS)
+from visitor_guide_walks import WALKS
 
 PHOTOS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "visitor_guide_photos.json")
+ROUTES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "visitor_guide_walks.json")
 HERO = "hero"
 NEARBY_MILES = 0.8        # this evening's events near the last stop of a day out
 WALK_MAX_MIN = 25         # a longer leg says to take the T
 
-SECTIONS = (("this-week", "On now"), ("first-visit", "Plan a day"), ("sights", "Sights & map"), ("neighborhoods", "Neighborhoods"),
+SECTIONS = (("this-week", "On now"), ("first-visit", "Plan a day"), ("walks", "Walks"), ("sights", "Sights & map"), ("neighborhoods", "Neighborhoods"),
             ("museums", "Museums"), ("shows", "Shows & sports"), ("deals", "Save money"), ("food", "Food"), ("getting-around", "Getting around"),
             ("seasons", "Seasons"), ("day-trips", "Day trips"), ("tips", "Questions"))
 
@@ -43,6 +45,17 @@ def load_photos(path=PHOTOS_FILE):
 
 
 PHOTOS = load_photos()
+
+
+def load_routes(path=ROUTES_FILE):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return {}
+
+
+ROUTES = load_routes()
 
 
 # ---------- what's on, from the rest of the site ----------
@@ -261,6 +274,13 @@ def _leg(a, b):
     return f'<span class="vg-leg"><a href="{escape(url)}" target="_blank" rel="noopener">T directions</a></span>'
 
 
+def _walk_link(plan):
+    if not plan.get("walk"):
+        return ""
+    w = next(w for w in WALKS if w["id"] == plan["walk"])
+    return f'<p class="vg-plan-walk">Just want the walk? <a href="#walk-{w["id"]}">{escape(w["title"])}, stop by stop</a></p>'
+
+
 def plans_html(live):
     tabs, panels = [], []
     for i, plan in enumerate(PLANS):
@@ -276,11 +296,66 @@ def plans_html(live):
         near = live["near"].get(plan["id"])
         evening = (f'<div class="vg-near"><h4>On tonight near the last stop</h4><ul>{"".join(_event_line(e) for e in near)}</ul></div>') if near else ""
         panels.append(f'<article class="vg-plan" id="plan-{plan["id"]}"><h3>{escape(plan["title"])}</h3><p class="vg-intro">{escape(plan["intro"])}</p>'
-                      f'<ol class="vg-stops">{"".join(stops)}</ol>{evening}'
+                      f'<ol class="vg-stops">{"".join(stops)}</ol>{evening}{_walk_link(plan)}'
                       f'<p class="vg-plan-go"><button type="button" class="vg-btn" data-show="{plan["id"]}" hidden>See this day on the map</button></p></article>')
     return _section("first-visit", "Plan a day",
                     "Pick one and follow it. Boston is small: walk within an area, and take the T between.",
                     f'<div class="vg-tabs">{"".join(tabs)}</div>{"".join(panels)}')
+
+
+def _maps_links(stops):
+    """Google Maps walking directions: it takes nine stops between the ends, so a longer walk is in parts."""
+    parts, i = [], 0
+    while i < len(stops) - 1:
+        parts.append(stops[i:i + 11])
+        i += 10
+    out = []
+    for n, part in enumerate(parts, 1):
+        at = [f"{s[1]},{s[2]}" for s in part]
+        url = f"https://www.google.com/maps/dir/?api=1&travelmode=walking&origin={at[0]}&destination={at[-1]}"
+        if at[1:-1]:
+            url += "&waypoints=" + "%7C".join(at[1:-1])
+        label = "Open in Google Maps" + (f", part {n}" if len(parts) > 1 else "")
+        out.append(f'<a class="vg-chip" href="{escape(url)}" target="_blank" rel="noopener">{label}</a>')
+    return "".join(out)
+
+
+def _walk_stops(stops, legs, first=1):
+    lis = []
+    for n, (name, _lat, _lng, photo, url, line) in enumerate(stops, first):
+        miles = legs[n - first] if n - first < len(legs) else 0
+        leg = f'<span class="vg-leg">{max(1, round(miles * 20))} min walk</span>' if miles and n > 1 else ""
+        lis.append(f'<li data-n="{n}">{leg}<div class="vg-wstop"><span class="vg-num" aria-hidden="true">{n}</span>{_pic(photo, name)}'
+                   f'<div><h4>{_a(name, url)}</h4><p>{escape(line)}</p></div></div></li>')
+    return "".join(lis)
+
+
+def walks_html():
+    tabs, panels = [], []
+    for w in WALKS:
+        route, more = ROUTES.get(w["id"], {}), w.get("more")
+        miles = w.get("miles") or route.get("miles")
+        length = f"{miles:g} miles" if miles else ""
+        tabs.append(f'<a class="vg-tab" href="#walk-{w["id"]}" data-walk="{w["id"]}">{_pic(w["photo"])}'
+                    f'<span><small>{escape(length or w["for"])}</small><strong>{escape(w["title"])}</strong></span></a>')
+        facts = [("Distance", length), ("Time", w["time"]), ("Start", w["start"]), ("End", w["end"])]
+        facts = "".join(f"<div><dt>{k}</dt><dd>{escape(v)}</dd></div>" for k, v in facts if v)
+        extra = ""
+        if more:
+            m = route.get("more", {})
+            far = f' <span class="vg-badge">+{m["miles"]:g} miles</span>' if m.get("miles") else ""
+            extra = (f'<div class="vg-wmore"><h4>Optional: {escape(more["title"][0].lower() + more["title"][1:])}{far}</h4><p>{escape(more["intro"])} Ends at {escape(more["end"])}.</p>'
+                     f'<ol class="vg-wstops">{_walk_stops(more["stops"], m.get("legs", []), len(w["stops"]) + 1)}</ol></div>')
+        official = f'<a class="vg-chip" href="{escape(w["url"])}" target="_blank" rel="noopener">Official site</a>' if w["url"] else ""
+        panels.append(f'<article class="vg-plan vg-walk" id="walk-{w["id"]}"><h3>{escape(w["title"])}</h3><p class="vg-intro">{escape(w["intro"])}</p>'
+                      f'<dl class="vg-facts">{facts}</dl><p class="vg-chips">{_maps_links(w["stops"])}{official}</p>'
+                      f'<div class="vg-wgrid"><div><ol class="vg-wstops">{_walk_stops(w["stops"], route.get("legs", []))}</ol>{extra}</div></div></article>')
+    data = {w["id"]: {"stops": [[s[0], s[1], s[2]] for s in w["stops"] + w.get("more", {}).get("stops", [])],
+                      "line": ROUTES.get(w["id"], {}).get("line", []), "more": ROUTES.get(w["id"], {}).get("more", {}).get("line", [])} for w in WALKS}
+    return _section("walks", "Walks", "Routes to follow on foot, with what you'll pass. Walking times are between stops.",
+                    f'<div class="vg-tabs vg-wtabs">{"".join(tabs)}</div>{"".join(panels)}'
+                    '<div class="vg-wmap" id="vg-wmap" role="region" aria-label="Map of the walk" hidden></div>'
+                    f'<script type="application/json" id="vg-walks">{json.dumps(data, ensure_ascii=False).replace("</", "<\\/")}</script>')
 
 
 def _place_card(pid):
@@ -384,6 +459,7 @@ def seasons_html(today):
 
 def credits_html():
     used = [HERO] + [p["photo"] for p in PLANS] + [p[4] for p in PLACES.values()] + [h[1] for h in HOODS] + [m[1] for m in MUSEUMS]
+    used += [w["photo"] for w in WALKS] + [s[3] for w in WALKS for s in w["stops"] + w.get("more", {}).get("stops", [])]
     used += [s[1] for s in SHOWS] + [s[2] for s in SEASONS] + [t[1] for t in TRIPS]
     lis = []
     for key in dict.fromkeys(used):
@@ -416,7 +492,7 @@ def body_html(live, extra=""):
     trips = "".join(f'<li>{_pic(photo, n)}<div><h3>{escape(n)}</h3><p class="vg-line">{escape(how)}</p><p>{escape(line)}</p></div></li>' for n, photo, how, line in TRIPS)
     faq = "".join(f"<details><summary>{escape(q)}</summary><p>{escape(a)}</p></details>" for q, a in FAQ)
     return "".join((
-        hero_html(live), toc_html(), '<div class="vg-main">', this_week_html(live), plans_html(live), sights_html(),
+        hero_html(live), toc_html(), '<div class="vg-main">', this_week_html(live), plans_html(live), walks_html(), sights_html(),
         hoods_html(live), museums_html(live), shows_html(),
         _section("deals", "Save money on tickets", "Prices and rules change, so check each link before you count on it.",
                  f'<h3>Shows</h3>{_table(DEALS_SHOWS)}<h3>Museums</h3>{_table(DEALS_MUSEUMS)}'
@@ -511,6 +587,32 @@ CSS = """
   .vg-near li span, .vg-near-list li span { display:block; color:var(--muted); font-size:13.5px; }
   .vg-plan-go:has(button:not([hidden])) { margin-top:18px; }
 
+  .vg-page .vg-plan-walk { margin-top:16px; }
+  .vg-wtabs { grid-template-columns:repeat(6, minmax(0, 1fr)); }
+  .vg-walk .vg-chips { margin-bottom:20px; }
+  .vg-facts { display:flex; flex-wrap:wrap; gap:10px 32px; margin:0 0 16px; }
+  .vg-facts dt { font-size:13px; color:var(--muted); }
+  .vg-facts dd { margin:0; font-weight:700; font-size:15px; }
+  .vg-wgrid { display:grid; grid-template-columns:minmax(0, 1fr); gap:18px 26px; }
+  .vg-wmap { position:relative; height:320px; border-radius:14px; overflow:hidden; border:1px solid var(--border); background:var(--card); isolation:isolate; }
+  .vg-wgrid .vg-wmap { order:-1; }
+  .vg-wstops > li { position:relative; }
+  .vg-wstops > li:not(:last-child)::before { content:""; position:absolute; left:14px; top:30px; bottom:-30px; width:2px; background:var(--border); }
+  .vg-wstops .vg-leg { display:block; padding:0 0 10px 42px; }
+  .vg-wstop { position:relative; display:grid; grid-template-columns:30px 84px minmax(0, 1fr); gap:12px; padding-bottom:12px; }
+  .vg-num { display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:#2563eb; color:#fff; font-size:14px; font-weight:700; }
+  .vg-wstop .ch-feat-media { height:68px; border-radius:10px; font-size:24px; }
+  .vg-wstop h4 { font-size:16.5px; line-height:1.25; }
+  .vg-wstop p { font-size:14.5px; margin-top:3px; }
+  .vg-wstops > li.on .vg-num { background:#d6204e; }
+  .vg-wmore { margin-top:14px; padding-top:18px; border-top:1px solid var(--border); }
+  .vg-wmore > h4 { font-size:18px; }
+  .vg-wmore > p { margin:4px 0 16px; color:var(--muted); }
+  @media (min-width:900px) {
+    .vg-wgrid:has(.vg-wmap) { grid-template-columns:minmax(0, 1fr) minmax(0, 46%); }
+    .vg-wgrid .vg-wmap { order:0; position:sticky; top:64px; height:calc(100vh - 84px); max-height:620px; }
+  }
+
   .vg-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
   .vg-mine span { min-width:1em; text-align:center; }
   .vg-route { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:14px; padding:12px 16px; border:1px solid var(--accent); border-radius:12px; background:var(--card); }
@@ -528,9 +630,9 @@ CSS = """
   .vg-heart[aria-pressed="true"] { background:#fff; color:#d6204e; }
   .vg-map-wrap { position:relative; isolation:isolate; height:420px; border-radius:14px; overflow:hidden; border:1px solid var(--border); }
   #vg-map { width:100%; height:100%; background:var(--card); }
-  html:not([data-theme="light"]) #vg-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg); }
-  #vg-map .vg-pin { display:grid; place-items:center; width:30px !important; height:30px !important; margin:-15px 0 0 -15px !important; border-radius:50%; background:#2563eb; border:2.5px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.4); color:#fff; font:700 13px/1 system-ui, sans-serif; }
-  #vg-map .vg-pin.mine { background:#d6204e; }
+  html:not([data-theme="light"]) #vg-map .leaflet-tile-pane, html:not([data-theme="light"]) #vg-wmap .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg); }
+  .vg-page .vg-pin { display:grid; place-items:center; width:30px !important; height:30px !important; margin:-15px 0 0 -15px !important; border-radius:50%; background:#2563eb; border:2.5px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.4); color:#fff; font:700 13px/1 system-ui, sans-serif; }
+  .vg-page .vg-pin.mine { background:#d6204e; }
   #vg-more { text-align:center; }
   .vg-empty { padding:26px; text-align:center; color:var(--muted); border:1px dashed var(--border); border-radius:12px; }
   @media (min-width:900px) {
@@ -675,29 +777,41 @@ JS = r"""<script>
   addEventListener('scroll', function () { if (!tick) tick = requestAnimationFrame(spy); }, { passive: true });
   spy();
 
-  // Days out: one at a time
-  var tabs = all('.vg-tab'), list = $('.vg-tabs');
-  list.setAttribute('role', 'tablist');
-  function pick(id, focus) {
-    tabs.forEach(function (t) {
-      var on = t.dataset.plan === id;
-      t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
-      if (on && focus) t.focus();
-      $('#plan-' + t.dataset.plan).hidden = !on;
+  // Days out and walks: one at a time. kind is "plan" or "walk"; panels are #plan-<id>, #walk-<id>
+  function tabset(kind, then) {
+    var tabs = all('.vg-tab[data-' + kind + ']');
+    tabs[0].parentNode.setAttribute('role', 'tablist');
+    function pick(id, focus) {
+      tabs.forEach(function (t) {
+        var on = t.dataset[kind] === id;
+        t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
+        if (on && focus) t.focus();
+        $('#' + kind + '-' + t.dataset[kind]).hidden = !on;
+      });
+      if (then) then(id);
+    }
+    tabs.forEach(function (t, i) {
+      var id = t.dataset[kind], panel = $('#' + kind + '-' + id);
+      t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', panel.id); panel.setAttribute('role', 'tabpanel');
+      t.addEventListener('click', function (e) { e.preventDefault(); pick(id); });
+      t.addEventListener('keydown', function (e) {
+        var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (e.key === ' ') { e.preventDefault(); pick(id); }
+        if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length].dataset[kind], true); }
+      });
+    });
+    function linked() {
+      var m = new RegExp('^#' + kind + '-([\\w-]+)$').exec(location.hash);
+      return m && tabs.some(function (t) { return t.dataset[kind] === m[1]; }) ? m[1] : null;
+    }
+    pick(linked() || tabs[0].dataset[kind]);
+    function follow() { var id = linked(); if (id) { pick(id); $('#' + kind + '-' + id).scrollIntoView(); } }
+    addEventListener('hashchange', follow);
+    all('.vg-main a[href^="#' + kind + '-"]:not(.vg-tab)').forEach(function (a) {   // a second click on the same link changes no hash
+      a.addEventListener('click', function () { if (a.getAttribute('href') === location.hash) follow(); });
     });
   }
-  tabs.forEach(function (t, i) {
-    t.setAttribute('role', 'tab'); t.setAttribute('aria-controls', 'plan-' + t.dataset.plan);
-    $('#plan-' + t.dataset.plan).setAttribute('role', 'tabpanel');
-    t.addEventListener('click', function (e) { e.preventDefault(); pick(t.dataset.plan); });
-    t.addEventListener('keydown', function (e) {
-      var d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-      if (e.key === ' ') { e.preventDefault(); pick(t.dataset.plan); }
-      if (d) { e.preventDefault(); pick(tabs[(i + d + tabs.length) % tabs.length].dataset.plan, true); }
-    });
-  });
-  var linked = /^#plan-(\w+)$/.exec(location.hash);
-  pick(linked && PLANS[linked[1]] ? linked[1] : tabs[0].dataset.plan);
+  tabset('plan');
 
   // Sights: view is a tag, 'all', 'mine', 'shared' or 'plan:<id>'
   function known(ids) { return ids.filter(function (k, i) { return Object.prototype.hasOwnProperty.call(P, k) && ids.indexOf(k) === i; }); }
@@ -773,16 +887,24 @@ JS = r"""<script>
   // Map: Leaflet loads when the section is near (wide screens) or the Map button is pressed
   var map = null, layer = null, loading = null;
   function add(tag, props) { return new Promise(function (ok, no) { var el = Object.assign(document.createElement(tag), props); el.onload = ok; el.onerror = no; document.head.appendChild(el); }); }
+  var lib = null;
+  function leaflet() {   // once, for both maps
+    var base = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
+    if (!lib) lib = Promise.all([add('link', { rel: 'stylesheet', href: base + '.css' }), add('script', { src: base + '.js' })]).catch(function (e) { lib = null; throw e; });
+    return lib;
+  }
+  function tiles(m) {
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(m);
+  }
   function openMap() {
     var btn = $('#vg-map-btn');
     wrap.hidden = false; explore.classList.add('has-map'); btn.setAttribute('aria-pressed', 'true');
     if (!wide.matches) explore.insertBefore(wrap, $('#vg-places'));
     if (map) { map.invalidateSize(); pins(shown(), true); return; }
     if (loading) return;
-    var base = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
-    loading = Promise.all([add('link', { rel: 'stylesheet', href: base + '.css' }), add('script', { src: base + '.js' })]).then(function () {
+    loading = leaflet().then(function () {
       map = L.map('vg-map', { scrollWheelZoom: false }).setView([42.358, -71.07], 13);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors' }).addTo(map);
+      tiles(map);
       layer = L.layerGroup().addTo(map);
       pins(shown(), true);
     }).catch(function () { loading = null; closeMap(); });
@@ -810,6 +932,38 @@ JS = r"""<script>
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; }) && wide.matches) { io.disconnect(); openMap(); } }, { rootMargin: '500px' });
     io.observe($('#sights'));
+  }
+
+  // Walks: one map, moved into the walk on show
+  var WALKS = JSON.parse($('#vg-walks').textContent), wbox = $('#vg-wmap'), wmap = null, wlayer = null, walk = null, near = false;
+  function drawWalk() {
+    if (!near || !walk) return;
+    var panel = $('#walk-' + walk);
+    $('.vg-wgrid', panel).appendChild(wbox); wbox.hidden = false;
+    leaflet().then(function () {
+      if (!wmap) {
+        wmap = L.map(wbox, { scrollWheelZoom: false, dragging: !L.Browser.mobile });   // on phones one finger scrolls the page, two zoom the map
+        tiles(wmap); wlayer = L.layerGroup().addTo(wmap);
+      }
+      var w = WALKS[walk], li = all('.vg-wstops > li', $('#walk-' + walk));
+      wmap.invalidateSize(); wlayer.clearLayers();
+      li.forEach(function (el) { el.classList.remove('on'); });
+      var road = L.polyline(w.line.length ? w.line : w.stops.map(function (s) { return [s[1], s[2]]; }), { color: '#2563eb', weight: 5, opacity: .85, interactive: false }).addTo(wlayer);
+      if (w.more.length) L.polyline(w.more, { color: '#2563eb', weight: 4, dashArray: '2 9', interactive: false }).addTo(wlayer);
+      w.stops.forEach(function (s, i) {
+        var pop = document.createElement('strong'); pop.textContent = (i + 1) + '. ' + s[0];
+        L.marker([s[1], s[2]], { title: s[0], alt: s[0], icon: L.divIcon({ className: 'vg-pin', html: String(i + 1) }) }).addTo(wlayer).bindPopup(pop).on('click', function () {
+          li.forEach(function (el, k) { el.classList.toggle('on', k === i); });
+          if (wide.matches) li[i].scrollIntoView({ block: 'center', behavior: 'smooth' });
+        });
+      });
+      wmap.fitBounds(w.more.length ? road.getBounds().extend(w.more) : road.getBounds(), { padding: [30, 30] });
+    }).catch(function () { wbox.hidden = true; });
+  }
+  tabset('walk', function (id) { walk = id; drawWalk(); });
+  if ('IntersectionObserver' in window) {
+    var wio = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { wio.disconnect(); near = true; drawWalk(); } }, { rootMargin: '400px' });
+    wio.observe($('#walks'));
   }
 
   $('#vg-bar').hidden = false;
