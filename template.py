@@ -8279,6 +8279,11 @@ def format_time(s):
     return dt.strftime("%-I:%M %p")
 
 
+_NIGHTLIFE_CATEGORIES = {"clubbing", "nightlife", "party"}
+_NIGHTLIFE_MAX = timedelta(hours=16)
+NO_END_HOURS = 3  # a listing with no believable end time counts as over this long after it starts
+
+
 def trusted_end(e):
     """The event's end (Eastern) when we believe it, else None.
 
@@ -8286,7 +8291,7 @@ def trusted_end(e):
     some are placeholders. Not believed: end at or before the start, an 11:59 PM end, an all-day
     "midnight to midnight" span, exactly 24 hours, or a single sitting under 15 minutes or over 12 hours. Multi-day
     runs (over 24 hours, up to 60 days) are returned for "thru" display; 12-24 hours is dropped
-    (an overnight "7 PM to 8 AM" is a bad end, not a two-day event)."""
+    (an overnight "7 PM to 8 AM" is a bad end, not a two-day event). Nightlife may run to 16 hours."""
     raw_start, raw_end = e.get("date") or "", e.get("end") or ""
     if not raw_end or ("T" not in raw_start and " " not in raw_start):
         return None
@@ -8302,11 +8307,62 @@ def trusted_end(e):
         return None
     if (start.hour, start.minute) == (0, 0) and (end.hour, end.minute) == (0, 0):
         return None
-    if length <= timedelta(hours=12):
+    if length <= timedelta(hours=12) or (length <= _NIGHTLIFE_MAX and (e.get("category") or "") in _NIGHTLIFE_CATEGORIES):
         return end
     if timedelta(days=1) < length <= timedelta(days=60):
         return end
     return None
+
+
+def _next_midnight(t):
+    return datetime.combine(t.date() + timedelta(days=1), datetime.min.time(), tzinfo=t.tzinfo)
+
+
+def _eastern(t):
+    return t.astimezone(EASTERN) if t.tzinfo else t.replace(tzinfo=EASTERN)
+
+
+def _run_end(e):
+    """A listing's own end timestamp as published, in Eastern time, or None (also for a bare date)."""
+    raw = str(e.get("end") or "")
+    if "T" not in raw and " " not in raw:
+        return None
+    try:
+        return _eastern(datetime.fromisoformat(raw.replace("Z", "+00:00")))
+    except ValueError:
+        return None
+
+
+def known_end(e):
+    """When this row really ends, or None when we'd be guessing. For one day of a multi-day run that is the
+    run's end, on its last day only."""
+    t = _eastern(e["_time"])
+    if e.get("_multiday_span"):
+        end = _run_end(e)
+        return end if end and t < end <= _next_midnight(t) else None
+    if e.get("_time_unknown") or date_only_listing(e):
+        return None
+    for raw in (e.get("end"), e.get("ends_at")):
+        end = trusted_end({**e, "end": raw}) if raw else None
+        if end and timedelta(0) < end - t <= _NIGHTLIFE_MAX:
+            return end
+    return None
+
+
+def over_at(e):
+    """When a listing stops being shown: the one rule for the site build, venue pages and neighborhood pages.
+    Its real end if known; the end of its day for a day of a multi-day run, or with no start time; else
+    NO_END_HOURS after it starts."""
+    t = _eastern(e["_time"])
+    end = known_end(e)
+    if end:
+        return end
+    if e.get("_multiday_span") or e.get("_time_unknown") or date_only_listing(e) or not (t.hour or t.minute):
+        return _next_midnight(t)
+    run = trusted_end(e)
+    if run and run - t > timedelta(days=1):  # a run too long to list on each day
+        return _next_midnight(t)
+    return t + timedelta(hours=NO_END_HOURS)
 
 
 def _clock(dt, with_ampm=True):
@@ -9735,6 +9791,10 @@ _SPAN_DAYS_RE = re.compile(r"\b([2-9]|10)\s*days?\s*only\b|\b([2-9]|10)[- ]day\b
 _SPAN_UNTIL_RE = re.compile(r"(?:goes until|through|thru)\s+(\d{1,2})/(\d{1,2})", re.IGNORECASE)
 
 
+# Feeds that give a run's last day as a bare date, which reaches us as midnight at the start of that day
+_DATE_ONLY_ENDS = ("allevents", "danceus", "findbachata")
+
+
 def _detect_event_date_span(entry, start_date):
     """Return end date (datetime.date) for multi-day events / festivals spanning 2-10 days, or None."""
     if not start_date or not isinstance(start_date, (datetime, date)):
@@ -9759,6 +9819,13 @@ def _detect_event_date_span(entry, start_date):
                     pass
                 elif isinstance(t0, datetime) and dt_end - t0 < timedelta(hours=16):
                     pass
+                elif isinstance(t0, datetime) and (dt_end.hour, dt_end.minute) == (0, 0) \
+                        and (_eastern(t0).hour or _eastern(t0).minute) \
+                        and not (entry.get("_source_venue") or "").lower().startswith(_DATE_ONLY_ENDS):
+                    # Noon Friday to midnight Saturday: Saturday is the last day, not Sunday
+                    last = dt_end.date() - timedelta(days=1)
+                    if last > start_date:
+                        end_date = last
                 elif dt_end.date() > start_date:
                     end_date = dt_end.date()
             else:
@@ -9847,17 +9914,13 @@ def event_sort_key(ev):
 
 
 def _still_live_past_midnight(entry, now_local):
-    """True if a single-night event from yesterday is still live right after midnight
-    (either before its trusted end time, or within 2 hours of start when no end time is known)."""
+    """True if a single-night event from yesterday is still on right after midnight (see over_at)."""
     t = entry.get("_time")
     if not isinstance(t, datetime) or date_only_listing(entry):
         return False
     if t.date() != now_local.date() - timedelta(days=1):
         return False
-    end_dt = trusted_end(entry)
-    if end_dt and end_dt - t <= timedelta(hours=12):
-        return end_dt > now_local
-    return t >= now_local - timedelta(hours=2)
+    return over_at(entry) > now_local
 
 
 def group_by_date(results):
@@ -9953,12 +10016,18 @@ def group_by_date(results):
             span_end = None if _TRIP_RE.search(name) else _detect_event_date_span(entry, key)
             if span_end and key < span_end:
                 span_days = (span_end - key).days + 1
+                run_end = _run_end(entry)
                 for i in range(span_days):
                     cur_day = key + timedelta(days=i)
                     if cur_day < today or cur_day > horizon:
                         continue
                     day_entry = copy.deepcopy(entry)
                     day_time = dt + timedelta(days=i)
+                    if cur_day == span_end and i == 1 and run_end and run_end.date() == cur_day \
+                            and (run_end.hour or run_end.minute) and run_end < day_time:
+                        # Friday 10 PM to Saturday 6 PM: Saturday has no 10 PM start, it's on until 6
+                        day_time = datetime.combine(cur_day, datetime.min.time(), tzinfo=EASTERN)
+                        day_entry["_time_unknown"] = day_entry["all_day"] = True
                     day_entry["_time"] = day_time
                     day_entry["date"] = day_time.astimezone(timezone.utc).isoformat()
                     day_entry["_multiday_span"] = (key, span_end)
@@ -16746,7 +16815,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       }}
 
       const nowEpoch = Math.floor(Date.now() / 1000);
-      const twoHoursAgoEpoch = nowEpoch - 7200;
+      const noEndCutoff = nowEpoch - 10800;
       let hiddenPastCount = 0;
       let totalVisible = 0;
       let totalTodayEventsCount = 0;
@@ -16883,12 +16952,12 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
                 genreOk = checkedGenres.has(m.genre);
               }}
 
-              // Over once it ends; with no (believable) end time, two hours after it starts.
+              // Over once it ends; with no (believable) end time, three hours after it starts (template.over_at).
               // Carry over still-live events from yesterday across midnight (10-11 PM starts or events with an end time past midnight).
               const stillLiveFromYesterday = isYesterday && m.epoch > 0 &&
-                (m.endEpoch > 0 ? m.endEpoch > nowEpoch : m.epoch >= twoHoursAgoEpoch);
+                (m.endEpoch > 0 ? m.endEpoch > nowEpoch : m.epoch >= noEndCutoff);
               const isPastTime = isToday && m.epoch > 0 &&
-                (m.endEpoch > 0 ? m.endEpoch <= nowEpoch : m.epoch < twoHoursAgoEpoch);
+                (m.endEpoch > 0 ? m.endEpoch <= nowEpoch : m.epoch < noEndCutoff);
               const isPast = (isPastDay && !stillLiveFromYesterday) || isPastTime;
 
               if (isToday && m.epoch > 0) {{

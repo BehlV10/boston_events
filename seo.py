@@ -163,15 +163,20 @@ def event_schema(e, site_url=None):
     return item
 
 
-def _upcoming(dated, days=None, start=None, include_tba=False):
-    now = datetime.now(EASTERN)
+def _upcoming(dated, days=None, start=None, include_tba=False, live=False, now=None):
+    """Events from `start` on (two hours ago by default), in start order. With live=True, everything that isn't
+    over yet instead, however long ago it started (template.over_at): what venue and neighborhood pages list."""
+    from template import over_at
+
+    now = now or datetime.now(EASTERN)
     start = start or now - timedelta(hours=2)
     end = now + timedelta(days=days) if days else None
     out, tba = [], []
     rows = dated if (dated and isinstance(dated[0], dict)) else [e for _day, evs in (dated or []) for e in evs]
     for e in rows:
         t = e.get("_time")
-        if t and t >= start and (end is None or t <= end):
+        on = t and (over_at(e) > now if live and not e.get("film_only") else t >= start)
+        if on and (end is None or t <= end):
             out.append(e)
         elif include_tba and t is None:
             tba.append(e)
@@ -302,13 +307,16 @@ def _series_key(e):
     return " ".join(name.split()), (venue.split() or [""])[0]
 
 
-def _collapse_series(events, show_dates=3):
+def _collapse_series(events, show_dates=3, split_weekends=False):
     """One card per repeating series (a weekly greenmarket, a month-long holiday market) at its next
     date, its later dates in the card: "Also Sat, Nov 28 · Sun, Nov 29 and 11 more dates." Events
-    must be date-sorted."""
+    must be date-sorted. split_weekends keeps a run of two or three days as a card on each of its days."""
     groups = {}
     for e in events:
-        groups.setdefault(_series_key(e), []).append(e)
+        key, span = _series_key(e), e.get("_multiday_span")
+        if split_weekends and span and (span[1] - span[0]).days <= 2:
+            key = (key, e["_time"].date())
+        groups.setdefault(key, []).append(e)
     out = []
     for first, *rest in groups.values():
         days = []

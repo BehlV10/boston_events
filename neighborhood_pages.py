@@ -252,7 +252,7 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
     event_rank.tag(dated)
     out = {slug: {"slug": slug, "events": [], "near": {}} for slug in NEIGHBORHOODS}
     last_day = (datetime.now(EASTERN) + timedelta(days=days)).date()
-    for e in seo._upcoming(dated, days=days + 1):
+    for e in seo._upcoming(dated, days=days + 1, live=True):
         if e["_time"].date() > last_day:
             continue
         if e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES or e.get("sold_out"):
@@ -269,7 +269,7 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
 
 def event_count(n):
     """Distinct events this week: a listing repeated every day counts once."""
-    return len(seo._collapse_series(n["events"]))
+    return len(seo._collapse_series(n["events"], split_weekends=True))
 
 
 def is_thin_neighborhood(n):
@@ -280,7 +280,7 @@ def page_events(n):
     """What the page shows: repeating listings once, at most PER_DAY a day. A day over the cap keeps listings
     spread over the whole day (not just the earliest), in start order."""
     by_day = {}
-    for e in seo._collapse_series(n["events"]):
+    for e in seo._collapse_series(n["events"], split_weekends=True):
         by_day.setdefault(e["_time"].date(), []).append(e)
     out = []
     for evs in by_day.values():
@@ -341,7 +341,7 @@ def _event_id(e):
 
 def _event_json(e):
     """One event of week.json: what the page's script needs to draw the same row as _row."""
-    from template import _is_event_free, trusted_end
+    from template import _is_event_free, known_end, over_at
 
     t = e["_time"]
     timed = (t.hour or t.minute) and not e.get("_time_unknown")
@@ -361,9 +361,10 @@ def _event_json(e):
         rec["p"] = str(e["price"])[:24]
     if timed:
         rec["hr"] = t.hour
-        end = trusted_end(e)
-        if end and end > t:
-            rec["x"] = int(end.timestamp())
+        end = known_end(e)
+        if end:
+            rec["x"] = int(end.timestamp())   # said on the row; "o" is when the row goes, a guess when there's no end
+    rec["o"] = int(over_at(e).timestamp())
     geo = _usable_geo(e)
     if geo:
         rec["ll"] = f'{float(geo["lat"]):.5f},{float(geo["lng"]):.5f}'
@@ -376,7 +377,7 @@ def _event_json(e):
 
 
 # What the page script reads off a row: record key -> attribute. _HOOD_JS's row() has the same list.
-_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("pg", "e"), ("pi", "pic"))
+_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("o", "over"), ("pg", "e"), ("pi", "pic"))
 
 
 def _row(r, prefix="../../", area=None):
@@ -462,7 +463,7 @@ def _venue_strip(n, limit=8, width=105):
     from venues_geo import _pin_of
 
     counts, names = {}, {}
-    for e in seo._collapse_series(n["events"]):
+    for e in seo._collapse_series(n["events"], split_weekends=True):
         slug, pin = e.get("_venue_slug"), _pin_of(e)
         if slug and pin:
             counts[slug] = counts.get(slug, 0) + 1
@@ -639,7 +640,7 @@ function row(r,area){
   var tags=r.f?'<span class="tag free">Free</span>':(r.p?'<span class="tag">'+esc(r.p)+'</span>':'');
   if(area) tags+='<span class="tag area">'+esc(area)+'</span>';
   var extra=tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
-  var data=[['hr','hr'],['ll','ll'],['x','end'],['pg','e'],['pi','pic']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
+  var data=[['hr','hr'],['ll','ll'],['x','end'],['o','over'],['pg','e'],['pi','pic']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
   return '<li class="ev" data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+data+'><time class="ev-t" datetime="'+r.t+'">'+when+'</time>'
    +'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" style="--h:'+r.h+'"><svg><use href="#i-'+r.k+'"/></svg>'+img+'</a>'
    +'<div class="ev-b"><h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3>'

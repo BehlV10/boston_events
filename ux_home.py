@@ -608,7 +608,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
     function uxIsOver(li, date) {
       const now = Date.now() / 1000, e = +li.dataset.epoch || 0, end = +li.dataset.endEpoch || 0;
       if (date !== 'tba' && date < todayISO) return !(end > now);
-      return !!e && (end ? end <= now : e < now - 7200);
+      return !!e && (end ? end <= now : e < now - 10800);
     }
     function uxDayTitle(date) {
       if (date === 'tba') return 'Date to be announced';

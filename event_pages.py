@@ -117,12 +117,14 @@ def tag_pages(events, pages):
 def event_page_index(events, now=None, window_days=WINDOW_DAYS, max_pages=MAX_PAGES):
     """{slug: {"slug", "events": [...]}} for events in the next window_days, nearest series first.
     `events` is the hubs' deduplicated list. Skips movie showtimes, classes and services."""
+    from template import over_at
+
     now = now or datetime.now(EASTERN)
     end = now + timedelta(days=window_days)
     rows = []
     for e in events:
         t = _start(e)
-        if not t or t > end or t < now - timedelta(hours=2):
+        if not t or t > end or over_at({**e, "_time": t}) <= now:
             continue
         if e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES:
             continue
