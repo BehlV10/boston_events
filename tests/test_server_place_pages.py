@@ -12,7 +12,7 @@ class ServerNames(unittest.TestCase):
         start = src.index("def export_html(")
         body = src[start:src.index("\ndef ", start + 1)]
         self.assertIsNone(re.search(r"^\s+venues\s*=\s*venue_pages\.", body, re.M), "venue pages reuse `venues`")
-        self.assertIn("venue_pages.venue_index(hub_events)", body)
+        self.assertIn("venue_index = venue_pages.venue_index(place_events)", body)
 
 
 if __name__ == "__main__":

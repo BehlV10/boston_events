@@ -293,6 +293,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         base_dir = os.path.dirname(os.path.abspath(path)) or "."
         flat_events = [e for v in (venues or []) for e in v.get("events", [])]
         hub_events = _hub_events(venues or [])
+        place_events = _hub_events(venues or [], live=True)   # venue and neighborhood pages list an event until it ends
         import comedy_hub
         comedy_hub.FETCH_FEATURED_IMAGES = True   # featured cards without a picture look up their ticket page
         try:  # theater deals snapshot for /theater/ (keeps the last good copy when TodayTix can't be reached)
@@ -303,9 +304,10 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         event_index = None
         try:   # one index, so the guides' details panels only name pages that get written
             import event_pages
-            event_index = event_pages.event_page_index(hub_events)
+            event_index = event_pages.event_page_index(place_events)
             import venue_pages
-            venue_pages.venue_index(hub_events)   # tags e["_venue_slug"], so event pages link their venue's page
+            for rows in (hub_events, place_events):
+                venue_pages.venue_index(rows)   # tags e["_venue_slug"], so event pages link their venue's page
             event_pages.tag_pages(hub_events, event_index)
             event_pages.tag_pages(flat_events, event_index)   # the API day files link each event's page (export_api)
         except Exception as e:  # noqa: BLE001 - the panel works without the event's page
@@ -416,7 +418,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         event_paths = []
         try:
             import event_pages
-            event_paths = event_pages.write_event_pages(base_dir, hub_events, site_url, pages=event_index)
+            event_paths = event_pages.write_event_pages(base_dir, place_events, site_url, pages=event_index)
         except Exception as e:
             print(f"Warning: failed to write event pages: {e}")
 
@@ -434,7 +436,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         try:
             import venue_pages
             # (not "venues": that name holds the scraped sources, which the API ranking below reads)
-            venue_index = venue_pages.venue_index(hub_events)
+            venue_index = venue_pages.venue_index(place_events)
             _written, venue_rows = venue_pages.write_venue_pages(base_dir, venue_index, site_url)
             place_paths += [row[0] for row in venue_rows]
             print(f"wrote venue pages: {len(venue_index)} venues, {len(venue_rows) - 1} in the sitemap")
@@ -442,7 +444,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             print(f"Warning: failed to write venue pages: {e}")
         try:
             import neighborhood_pages
-            hoods = neighborhood_pages.neighborhood_index(sorted(_by_day(hub_events).items()))
+            hoods = neighborhood_pages.neighborhood_index(sorted(_by_day(place_events).items()))
             _written, hood_rows = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
             place_paths += [row[0] for row in hood_rows]
             print(f"wrote neighborhood pages: {len(hoods)} neighborhoods, {len(hood_rows) - 1} in the sitemap")
@@ -525,10 +527,11 @@ def _by_day(events):
     return days
 
 
-def _hub_events(venues):
+def _hub_events(venues, live=False):
     """Hub pages use the same deduplicated, upcoming, date-sorted cards as the main page
-    (one card per event, sources combined, with a parsed `_time`)."""
-    from template import group_by_date
+    (one card per event, sources combined, with a parsed `_time`).
+    live: keep every event until it is over (template.over_at), as venue and neighborhood pages do."""
+    from template import group_by_date, over_at
     dated, _, _ = group_by_date(copy.deepcopy(venues))
     cutoff = datetime.now(timezone.utc) - timedelta(hours=1)
     # Drop timed events that started over an hour ago (all-day ones sit at midnight; keep those).
@@ -537,6 +540,8 @@ def _hub_events(venues):
         if e.get("film_only"):
             import film_hub
             return all(t < cutoff for t in film_hub._times(e))
+        if live and e.get("_time"):
+            return over_at(e) <= datetime.now(timezone.utc)
         return e.get("_time") and (e["_time"].hour, e["_time"].minute) != (0, 0) and e["_time"] < cutoff
     return [e for _, evs in dated for e in evs if not _started(e)]
 

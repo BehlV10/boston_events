@@ -49,6 +49,16 @@ class RuleTests(unittest.TestCase):
 
 
 class BuildTests(unittest.TestCase):
+    def test_the_build_hands_location_pages_what_is_still_on(self):
+        """The guides drop an event an hour after it starts; that list must not feed the location pages."""
+        import server
+        now = datetime.now(EASTERN).replace(microsecond=0)
+        rows = [{"name": n, "venue": "Test Hall", "url": f"https://x.example/{n}", "category": "markets", "date": (now - timedelta(hours=a)).isoformat(),
+                 "end": (now + timedelta(hours=b)).isoformat()} for n, a, b in (("Fair", 1.5, 3), ("Past", 2, -.5))]
+        venues = [{"venue": "Src", "url": "https://x.example", "events": rows}]
+        self.assertEqual([e["name"] for e in server._hub_events(venues)], [])
+        self.assertEqual([e["name"] for e in server._hub_events(venues, live=True)], ["Fair"])
+
     def test_a_build_keeps_what_is_still_on(self):
         self.assertEqual(listed(at(22, 14), ev(at(22, 10), at(22, 20), "markets")), [(22, 10, at(22, 20))])
         self.assertEqual(listed(at(23, 2), ev(at(22, 19), at(23, 5))), [(22, 19, at(23, 5))])
