@@ -108,3 +108,12 @@
 # The layout trial is over
 /redesign / 301
 /redesign/* / 301
+# Any neighborhoods together (/neighborhoods/davis+union/): one page, whose script reads the names from the address.
+# Some apps turn + into %2B when a link is shared.
+/neighborhoods/:a+:b/ /neighborhoods/mix/ 200
+/neighborhoods/:a%2B:b/ /neighborhoods/mix/ 200
+/neighborhoods/:a+:b /neighborhoods/:a+:b/ 301
+/neighborhoods/:a%2B:b /neighborhoods/:a%2B:b/ 301
+# A saved list's links: /l/#my-... and /l/#see-... (follow_pages.py). The browser carries the part after the # over.
+/l /my-venues/ 302
+/l/ /my-venues/ 302

@@ -11,6 +11,7 @@ kids, camps, markets, college, EDM) carries overrides for the mode it wasn't des
 to [data-theme=...].
 """
 
+import follow_pages
 import line_icons
 
 THEME_HEAD_JS = """<script>
@@ -114,6 +115,7 @@ SITE_JS = """<script>
 
   var logo = document.querySelector('header .logo'), root = logo ? logo.getAttribute('href') : '/';
   var KEYS = 'boston_starred_events', ROWS = 'boston_schedule_events';
+  var fol = document.createElement('script'); fol.src = root + 'my-venues/follow.js'; document.body.appendChild(fol);   // follow_pages.py
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function info(b) {
     try { var a = JSON.parse(b.getAttribute('data-star')); return { key: a[5], row: a }; } catch (e) { return null; }
@@ -153,7 +155,7 @@ SITE_JS = """<script>
       if ('serviceWorker' in navigator) navigator.serviceWorker.register(root + 'sw.js').catch(function () {});
     } else { saved.splice(at, 1); delete rows[i.key]; }
     try { localStorage.setItem(KEYS, JSON.stringify(saved)); localStorage.setItem(ROWS, JSON.stringify(rows)); } catch (e) {}
-    all(document); bar();
+    all(document); bar(); document.dispatchEvent(new CustomEvent('stars-saved'));   // follow_pages.py saves them online
   });
   all(document); bar();
   if (window.MutationObserver) new MutationObserver(function (list) {   // lists drawn after the page
@@ -163,7 +165,7 @@ SITE_JS = """<script>
       [].forEach.call(n.querySelectorAll('.ev-star'), function (b) { paint(b, s || (s = read(KEYS, []))); });
     }); });
   }).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener('storage', function () { all(document); bar(); });
+  ['storage', 'stars-change'].forEach(function (n) { (n === 'storage' ? window : document).addEventListener(n, function () { all(document); bar(); }); });
 })();
 </script>"""
 
@@ -207,14 +209,34 @@ MORE_CSS = """
   .hub-more-panel ul { list-style:none; margin:0; padding:0; }
   .hub-more-panel .hub-more-grid a { display:block; padding:6px 0; border:0; background:none; border-radius:0; color:var(--fg); font-weight:600; text-decoration:none; white-space:normal; font-size:14.5px; }
   .hub-more-panel .hub-more-grid a:hover, .hub-more-panel .hub-more-grid a[aria-current] { color:var(--accent); text-decoration:underline; box-shadow:none; background:none; }
+  .hub-more-head .hub-more-hoods { width:auto; margin:0 4px 0 auto; padding:0 14px; font-weight:700; font-size:14.5px; color:var(--accent); }
+  .hood-menu-btn { flex:0 0 auto; border:0; background:none; color:var(--muted); font:inherit; font-weight:600; padding:5px 12px; white-space:nowrap; cursor:pointer; }
+  .hood-menu-btn:hover, .hood-menu-btn.active { color:var(--accent); }
+  .hood-menu { width:min(980px, calc(100vw - 24px)); }
+  .hood-menu-top { display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; margin:0 0 6px; }
+  .hub-more-panel .hood-menu-top a { padding:8px 0; border:0; background:none; border-radius:0; color:var(--accent); font-weight:600; font-size:14.5px; text-decoration:none; }
+  .hub-more-panel .hood-menu-top a:hover { text-decoration:underline; }
+  .hood-menu-top input { flex:1 1 220px; order:-1; min-height:42px; box-sizing:border-box; padding:0 2px; border:0; border-bottom:1px solid var(--border); border-radius:0; background:none; color:var(--fg); font:inherit; font-size:16px; }
+  .hood-menu-top input:focus { outline:none; border-bottom-color:var(--accent); }
+  .hood-menu section { padding:12px 0 10px; border-top:1px solid var(--border); }
+  .hood-menu section[hidden], .hood-menu li[hidden] { display:none; }
+  .hood-menu section ul { columns:4 190px; column-gap:24px; }
+  .hood-menu li { break-inside:avoid; }
+  .hub-more-panel.hood-menu section a { display:block; min-height:0; padding:5px 0; border:0; background:none; border-radius:0; box-shadow:none; color:var(--fg); font-weight:600; font-size:14.5px; line-height:1.35; white-space:normal; text-decoration:none; }
+  .hub-more-panel.hood-menu section .more a { color:var(--muted); font-weight:500; }
+  .hub-more-panel.hood-menu section a:hover { color:var(--accent); text-decoration:underline; }
+  .hood-menu-none { margin:14px 0; color:var(--muted); }
   @media (max-width:760px) {
+    .hood-menu-btn { min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:var(--bg); }
+    .hood-menu section ul { columns:2; column-gap:16px; }
+    .hub-more-panel.hood-menu a { padding:10px 0 !important; }
     .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .hub-more-panel { padding:14px 16px 20px; }
     .hub-more-panel .hub-more-grid a { padding:10px 0; }
   }
 """
 
-SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + """
+SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + follow_pages.CSS + """
   .skip-link { position:absolute; left:-9999px; top:0; z-index:1000; background:var(--accent); color:#0c0e14; padding:12px 18px; border-radius:0 0 10px 0; font-weight:700; }
   [data-theme="light"] .skip-link { color:#ffffff; }
   .skip-link:focus { left:0; }

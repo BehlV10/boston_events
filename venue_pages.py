@@ -29,6 +29,7 @@ from datetime import datetime
 from html import escape
 from urllib.parse import quote
 
+import follow_pages
 import hub_theme
 import seo
 import venue_info
@@ -385,6 +386,7 @@ _VENUE_CSS = """
     font-size:clamp(38px,6.5vw,60px); line-height:1.04; letter-spacing:-.01em; }
   .v-where { color:var(--muted); font-size:15px; margin:10px 0 0; }
   .v-where a { color:var(--accent); text-decoration:none; }
+  .v-follow { margin:14px 0 0; }
   .v-about { font-size:17px; line-height:1.55; max-width:680px; margin:16px 0 0; }
   .v-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:36px; align-items:start; margin-top:22px; }
   .v-side { position:sticky; top:16px; display:flex; flex-direction:column; gap:14px; }
@@ -524,8 +526,8 @@ if(hrs){
 </script>"""
 
 
-def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None):
-    """directory: the slug of a list page in the guides' layout (directory_pages.py)."""
+def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None, nav=None):
+    """directory: the slug of a list page in the guides' layout (directory_pages.py). nav: the open item of the top bar, if it isn't that."""
     from neighborhood_pages import _SPRITE
 
     head, css, body = "", "", "<body>"
@@ -552,7 +554,7 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None):
 <header>
   <a href="{prefix}" class="logo"><span>Wicked</span> Boston Events</a>
   <nav class="hub-nav">
-    {seo._hub_nav(directory, prefix)}
+    {seo._hub_nav(nav or directory, prefix)}
   </nav>
   {hub_theme.THEME_TOGGLE_HTML}
 </header>
@@ -751,6 +753,7 @@ def render_venue_page(v, venues, site_url=None):
     <p class="v-kind"><svg><use href="#i-{icon}"/></svg>{escape(kind)}</p>
     <h1>{escape(v['name'])}</h1>
     {where_html}
+    <p class="v-follow">{follow_pages.button('v', v['slug'], v['name'], follow_pages.pin_text(v))}</p>
     <p class="v-about">{escape(about)}</p>
   </div>
   <div class="v-grid">

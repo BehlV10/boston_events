@@ -53,6 +53,7 @@ from venues_geo import resolve_event_geo, nearest_curated_venue, flag_shared_sou
 from lgbtq import is_lgbtq_event
 import area_pick
 import clean_layout
+import follow_pages
 from pro_games import is_pro_game
 import ux_home
 from college import (
@@ -6569,6 +6570,7 @@ _use_shared_layout()
 
 # The header bar on every subpage (hub pages, highlights, guides, newsletter, policy pages) links to the
 # same pages in the same order on both sites (nyc_events seo._CORE_NAV_SLUGS), with Music and EDM on all.
+# After All Events come the Neighborhoods menu and My venues (guide_hubs.py). Everything else is under More.
 _MAIN_NAV = (("../", "All Events", None),
              ("../things-to-do/", "Things to Do", "things-to-do"),
              ("../highlights/", "Highlights", "highlights"),
@@ -6579,8 +6581,6 @@ _MAIN_NAV = (("../", "All Events", None),
              ("../film/", "Film", "film"),
              ("../exhibitions/", "Exhibitions", "exhibitions"),
              ("../markets-festivals/", "Markets &amp; Festivals", "markets-festivals"),
-             ("../kids-family/", "Kids &amp; Family", "kids-family"),
-             ("../summer-camps/", "Summer Camps", "summer-camps"),
              ("../college/", "College", "college"))
 
 
@@ -6606,13 +6606,14 @@ def _current_nav_label(hub_slug):
 def _main_hub_nav(hub_slug, nav_class=""):
     """The header bar every guide page shares; the current page is highlighted and marked for screen readers."""
     current = ' class="active" aria-current="page"'
-    links = "\n".join(f'    <a href="{href}"{current if slug == hub_slug else ""}>{label}</a>'
-                      for href, label, slug in _MAIN_NAV)
+    import guide_hubs
+    links = [f'    <a href="{href}"{current if slug == hub_slug else ""}>{label}</a>' for href, label, slug in _MAIN_NAV]
+    links[1:1] = [guide_hubs.neighborhoods_button_html(hub_slug == "neighborhoods"), guide_hubs.my_venues_link_html(active=hub_slug == "my-venues")]
+    links = "\n".join(links)
     # A page that isn't one of the fixed links (Comedy, Tech, the weekend guide...) still shows where you are.
     extra = _current_nav_label(hub_slug)
     if extra:
         links += f'\n    <a href="../{hub_slug}/"{current}>{escape(extra)}</a>'
-    import guide_hubs
     cls = f"hub-nav {nav_class}".strip()
     return f'  <nav class="{cls}">\n<div class="hub-nav-links">{links}</div>{guide_hubs.more_menu_html("../", hub_slug)}\n  </nav>'
 
@@ -17913,14 +17914,32 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         if (!changed) return;
         localStorage.setItem('boston_schedule_events', JSON.stringify(details));
         localStorage.setItem('boston_starred_events', JSON.stringify(Array.from(starredEvents)));
+        document.dispatchEvent(new CustomEvent('stars-saved'));
       }} catch (_) {{}}
     }}
 
-    function loadStarredState() {{
+    const readStars = () => {{
       try {{
         const raw = JSON.parse(localStorage.getItem('boston_starred_events') || '[]');
         if (Array.isArray(raw)) starredEvents = new Set(raw);
       }} catch (_) {{}}
+    }};
+    // Starred or removed in another tab, or on another device with the same list (follow_pages.py)
+    const starsChanged = () => {{
+      readStars();
+      markStars(document);
+      if (starredOnly && !starredEvents.size) {{
+        starredOnly = false;
+        if (savedOnlyChk) savedOnlyChk.checked = false;
+        apply();
+      }} else if (starredOnly) apply();
+      updateQuickChipsUI();
+    }};
+    document.addEventListener('stars-change', starsChanged);
+    window.addEventListener('storage', e => {{ if (e.key === 'boston_starred_events') starsChanged(); }});
+
+    function loadStarredState() {{
+      readStars();
       dropPastScheduleEvents();
       if (!starredEvents || starredEvents.size === 0) return;
       keepOffline();
@@ -17963,6 +17982,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         localStorage.setItem('boston_starred_events', JSON.stringify(Array.from(starredEvents)));
       }} catch (_) {{}}
       rememberScheduleEvent(evId, nowStarred ? li : null);
+      document.dispatchEvent(new CustomEvent('stars-saved'));   // follow_pages.py saves them online
       keepOffline();
       document.querySelectorAll(`.event[data-id="${{evId}}"] .star-btn`).forEach(b => {{
         b.classList.toggle('starred', nowStarred);
@@ -18005,9 +18025,11 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       scheduleClear.addEventListener('click', () => {{
         starredEvents.clear();
         try {{
-          localStorage.removeItem('boston_starred_events');
           localStorage.removeItem(SCHEDULE_DETAILS_KEY);
+          // Emptied, not just gone: follow_pages.py takes a missing entry for lost data and brings the stars back
+          localStorage.setItem('boston_starred_events', '[]');
         }} catch (_) {{}}
+        document.dispatchEvent(new CustomEvent('stars-saved'));
         document.querySelectorAll('.star-btn.starred').forEach(b => {{
           b.classList.remove('starred');
           b.textContent = '☆';
@@ -19130,5 +19152,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       }}
     }};
   </script>
+  {follow_pages.script_tag("")}
 </body>
 </html>"""

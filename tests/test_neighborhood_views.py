@@ -1,0 +1,184 @@
+"""The combined view of neighborhoods in a real browser: isolating an area, Side by side, colors, names and standouts."""
+
+import http.server
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import neighborhood_pages as N  # noqa: E402
+import follow_pages  # noqa: E402
+from test_hub_filters import _chrome, _free_port  # noqa: E402
+from neighborhood_sample import SITE, _sample  # noqa: E402
+
+
+class NeighborhoodViews(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node):
+            raise unittest.SkipTest("needs node and Chrome")
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.object(N, "_listed", return_value=True):
+                hoods = N.neighborhood_index(_sample())
+                N.write_neighborhood_pages(d, hoods, SITE)
+            os.makedirs(os.path.join(d, "my-venues"))
+            with open(os.path.join(d, "my-venues", "follow.js"), "w", encoding="utf-8") as f:
+                f.write(follow_pages.FOLLOW_JS)
+            # "Webster Show 0" is on the border: in the Porter Square's list too
+            east, les = (os.path.join(d, "neighborhoods", s, "week.json") for s in ("davis-square", "porter-square"))
+            with open(east, encoding="utf-8") as f:
+                shared = next(r for r in json.load(f) if r["n"] == "Webster Show 0")
+            with open(les, encoding="utf-8") as f:
+                rows = json.load(f)
+            with open(les, "w", encoding="utf-8") as f:
+                json.dump(rows + [shared], f)
+
+            class Site(http.server.SimpleHTTPRequestHandler):
+                def __init__(self, *a, **k):
+                    super().__init__(*a, directory=d, **k)
+
+                def translate_path(self, path):   # the rule in _redirects
+                    return super().translate_path(re.sub(r"^/neighborhoods/[^/]+\+[^/]+/", "/neighborhoods/mix/", path))
+
+                def log_message(self, *a):
+                    pass
+
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site)
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                proc = subprocess.run(
+                    [node, os.path.join(ROOT, "tests", "browser", "neighborhood_views.mjs"), chrome,
+                     f"http://127.0.0.1:{httpd.server_address[1]}/", str(_free_port())],
+                    capture_output=True, text=True, timeout=90)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+        if proc.returncode:
+            raise AssertionError(proc.stdout + proc.stderr)
+        cls.res = json.loads(proc.stdout.strip().splitlines()[-1])
+
+    def test_no_page_errors(self):
+        self.assertEqual(self.res["pageErrors"], [])
+
+    def test_shared_event_belongs_to_both_areas(self):
+        res = self.res["focusShared"]
+        self.assertEqual(sorted(res["titles"]), ["Bowery Show", "Webster Show 0"])
+        self.assertIn("Porter Square (2)", res["keys"])
+        self.assertIn("On the border (1)", res["keys"])
+
+    def test_removing_the_isolated_area_shows_the_rest(self):
+        self.assertEqual(self.res["focused"]["titles"], ["Screening Talk"])
+        res = self.res["removedFocused"]
+        self.assertEqual(len(res["titles"]), 5)
+        self.assertFalse(res["empty"])
+
+    def test_side_by_side(self):
+        res = self.res["split"]
+        self.assertEqual(res["split"], "Side by side")
+        east, les = res["columns"]
+        self.assertEqual((east["days"], les["days"]), (3, 1), "a heading for each day")
+        self.assertIn("Webster Show 0", east["titles"])
+        self.assertIn("Webster Show 0", les["titles"])
+        self.assertIn("2 events", les["head"])
+        self.assertTrue(res["count"].startswith("5 events"), "a shared event counts once: " + res["count"])
+
+    def test_nothing_left_brings_back_the_city_map(self):
+        self.assertIn("28 neighborhoods", self.res["none"]["map"])
+
+    def test_pins_follow_the_search(self):
+        screening, bowery = self.res["pins"]
+        self.assertTrue(screening and bowery)
+        self.assertNotEqual(screening, bowery)
+
+    def test_selected_chips_are_readable(self):
+        self.assertGreaterEqual(self.res["dark"], 4.5)
+        self.assertGreaterEqual(self.res["light"], 4.5)
+
+    def test_areas_can_be_told_apart(self):
+        self.assertEqual(len(set(self.res["sameLine"]["swatches"])), 2)
+
+    def test_standouts_follow_the_filters(self):
+        self.assertGreaterEqual(len(self.res["standouts"]["standouts"]), 2)
+        res = self.res["standoutsFiltered"]
+        self.assertTrue(set(res["standouts"]) <= set(res["titles"]))
+        self.assertLess(len(res["standouts"]), len(self.res["standouts"]["standouts"]))
+
+    def test_directory_search(self):
+        self.assertEqual(set(self.res["directory"]) & {"jamaica-plain/", "porter-square/"}, {"jamaica-plain/"})
+
+
+    def test_map_shows_whats_around_and_a_click_adds_it(self):
+        before, added, removed, mix = (self.res[k] for k in ("mapBefore", "mapAdded", "mapRemoved", "mapMix"))
+        self.assertIn("porter-square", before["adds"])
+        self.assertNotIn("davis-square", before["adds"])
+        self.assertTrue({"PORTER SQUARE", "PORTER"} & set(before["names"]), before["names"])
+        self.assertEqual((before["on"], removed["on"]), ([], []))
+        self.assertEqual(added["on"], ["porter-square"])
+        self.assertTrue(added["at"].endswith("/davis-square+porter/"), added["at"])
+        self.assertNotIn("porter-square", added["adds"], "it is one of the page's own now")
+        self.assertEqual(removed["adds"], before["adds"])
+        self.assertEqual(sorted(mix["on"]), ["davis-square", "porter-square"])
+
+    def test_follow_one_or_all(self):
+        one, before, both, none, undo = (self.res[k] for k in ("folOne", "folBefore", "folBoth", "folNone", "folUndo"))
+        two = ["a:davis-square", "a:porter-square"]
+        self.assertEqual((one["shown"], one["saved"]), (["♥ Following Davis Square"], two[:1]))
+        self.assertEqual((before["shown"], before["saved"]), (["♡ Follow both"], two[:1]))
+        self.assertEqual((both["shown"], both["saved"]), (["♥ Following both"], two))
+        self.assertEqual((none["shown"], none["saved"]), (["♡ Follow both"], []))
+        self.assertEqual(undo["saved"], two)
+        self.assertEqual(self.res["folOff"], {"said": "Removed from this page. You still follow Porter Square.", "saved": two})
+        self.assertEqual(self.res["folOffThen"], two[:1])
+
+    def test_standouts_for_combined_neighborhoods(self):
+        cards = self.res["comboCards"]
+        self.assertGreaterEqual(len(cards), 2)
+        for area in ("Davis Square", "Porter Square"):
+            self.assertTrue(any(area in where for _name, where in cards), cards)
+        self.assertEqual(len({name for name, _where in cards}), len(cards))
+        self.assertEqual(self.res["comboCardsToday"], [], "nothing is on today, so nothing stands out")
+        self.assertEqual([name for name, _where in self.res["aloneCards"]], self.res["standouts"]["standouts"])
+        self.assertEqual(self.res["mixCards"], cards)
+
+    def test_phone(self):
+        for path, r in self.res["phone"].items():
+            self.assertEqual(r["cut"], [], path)
+        self.assertLess(self.res["phone"]["neighborhoods/davis-square/"]["first"], 1100)
+
+
+class Page(unittest.TestCase):
+    def test_everything_the_first_design_had(self):
+        with tempfile.TemporaryDirectory() as d:
+            N.write_neighborhood_pages(d, N.neighborhood_index(_sample()), SITE)
+            page = {}
+            for name in ("mix", "davis-square"):
+                with open(os.path.join(d, "neighborhoods", name, "index.html"), encoding="utf-8") as f:
+                    page[name] = re.sub(r"<style>.*?</style>", "", f.read(), flags=re.S)
+            files = {f for f in ("areas.json", "shapes.json", "standouts.json", "panel.js", "davis-square/week.json",
+                                 "davis-square/feed.xml", "davis-square/events.ics") if os.path.exists(os.path.join(d, "neighborhoods", f))}
+        self.assertEqual(len(files), 7, files)
+        both = {"hood", "hood-find", "hood-hours", "hood-map-btn", "hood-map", "hood-map-note", "hood-count", "hood-empty", "hood-list"}
+        for name, more in (("mix", {"mix-picks", "mix-q", "mix-dl", "mix-copy", "mix-note", "mix-start", "mix-areas"}),
+                           ("davis-square", {"hood-q", "hood-dl", "hood-more"})):
+            self.assertEqual((both | more) - set(re.findall(r'\bid="([^"]+)"', page[name])), set(), name)
+        hood = page["davis-square"]
+        self.assertLessEqual({"ItemList", "Event", "BreadcrumbList"}, set(re.findall(r'"@type": "(\w+)"', hood)))
+        self.assertIn('<link rel="canonical" href="https://www.wickedbostonevents.com/neighborhoods/davis-square/">', hood)
+        self.assertIn('content="Things to do in Davis Square, Somerville this week: 4 events, including ', hood)
+        for part in ("What counts as Davis Square", "Nearby and other neighborhoods", "Add any neighborhood", "feed.xml"):
+            self.assertIn(part, hood)
+
+
+if __name__ == "__main__":
+    unittest.main()

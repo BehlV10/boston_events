@@ -279,7 +279,7 @@ def site_footer_links(prefix="../"):
             f'{policy_pages.footer_links_html(prefix)}')
 
 
-_NAV_CURRENT_LABELS = {"venues": "Venues", "neighborhoods": "Neighborhoods"}
+_NAV_CURRENT_LABELS = {"venues": "Venues"}
 
 
 def _hub_nav(active_slug, prefix="../"):
@@ -289,10 +289,12 @@ def _hub_nav(active_slug, prefix="../"):
 
     links = []
     seen = set()
+    seen.update(("neighborhoods", "my-venues"))
     for href, label, slug in template._MAIN_NAV:
         seen.add(slug)
         cls = ' class="active" aria-current="page"' if slug and slug == active_slug else ""
         links.append(f'<a href="{prefix}{href[3:]}"{cls}>{label}</a>')
+    links[1:1] = [guide_hubs.neighborhoods_button_html(active_slug == "neighborhoods"), guide_hubs.my_venues_link_html(prefix, active_slug == "my-venues")]
     if active_slug and active_slug not in seen:
         label = _NAV_CURRENT_LABELS.get(active_slug) or template._current_nav_label(active_slug)
         if label:

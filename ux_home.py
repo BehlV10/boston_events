@@ -10,6 +10,7 @@ word, the numbers of the events that contain it. Sorted words make prefix lookup
 is what a trie would give, in far less memory. The index holds words and numbers only, no titles or
 links; the page opens just the day files (days/<date>.html) that have matches."""
 import event_panel
+import follow_pages
 import re
 import unicodedata
 from datetime import timedelta
@@ -373,7 +374,7 @@ HOME_CSS = r"""
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
   }
-""" + event_panel.SWIPE_CSS
+""" + event_panel.SWIPE_CSS + follow_pages.CSS
 
 
 
@@ -381,7 +382,7 @@ def top_bar_html(prefix=""):
     """The menu above the banner: the same links as every other page, and the More menu. The site's name shows
     only once the big title has scrolled away. On a phone just the More button is left, in the banner's top right."""
     import guide_hubs
-    links = "".join(f'<a href="{prefix}{slug}/">{label}</a>' for slug, label in guide_hubs.main_links())
+    links = guide_hubs.neighborhoods_button_html() + guide_hubs.my_venues_link_html(prefix) + "".join(f'<a href="{prefix}{slug}/">{label}</a>' for slug, label in guide_hubs.main_links())
     return ('<header class="home-nav" id="home-nav"><a class="home-nav-name" href="#" tabindex="-1"><span>Wicked Boston</span> Events</a>'
             f'<nav aria-label="Guides">{links}</nav><button type="button" class="home-theme" id="home-theme" aria-label="Switch between dark and light"></button>{guide_hubs.more_menu_html(prefix)}</header>')
 
@@ -391,8 +392,9 @@ def top_bar_css():
     return hub_theme.MORE_CSS + """
   .home-nav { position:sticky; top:0; z-index:950; display:flex; align-items:center; gap:8px; height:52px; padding:0 20px; background:var(--card); border-bottom:1px solid var(--border); }
   .home-nav nav { flex:1; min-width:0; height:44px; overflow:hidden; display:flex; flex-wrap:wrap; }
-  .home-nav nav a { display:inline-flex; align-items:center; height:44px; padding:0 11px; color:var(--fg); opacity:.82; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
-  .home-nav nav a:hover { opacity:1; color:var(--accent); }
+  .home-nav nav a, .home-nav nav .hood-menu-btn { display:inline-flex; align-items:center; height:44px; padding:0 11px; color:var(--fg); opacity:.82; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
+  .home-nav nav .hood-menu-btn { gap:.3em; }
+  .home-nav nav a:hover, .home-nav nav .hood-menu-btn:hover { opacity:1; color:var(--accent); }
   .home-nav-name { display:none; font-size:18px; font-weight:800; color:var(--fg); text-decoration:none; white-space:nowrap; margin-right:10px; }
   .home-nav-name span { color:var(--accent); }
   .home-nav.past-title .home-nav-name { display:block; }

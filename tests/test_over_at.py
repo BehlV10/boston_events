@@ -3,7 +3,8 @@ import unittest
 from datetime import datetime, timedelta
 from unittest.mock import patch
 
-import neighborhood_pages as N
+import neighborhood_pages as N  # noqa: E402
+import neighborhood_v2
 import seo
 import template as T
 import venue_pages as V
@@ -108,7 +109,7 @@ class PageTests(unittest.TestCase):
         party, guess = N._event_json(ev(at(22, 19), at(23, 5))), N._event_json(ev(at(22, 19)))
         self.assertEqual((party["x"], party["o"]), (int(at(23, 5).timestamp()),) * 2)
         self.assertNotIn("x", guess)       # a guess isn't printed as the end
-        self.assertIn(f' data-over="{int(at(22, 22).timestamp())}"', N._row(guess))
+        self.assertIn(f' data-over="{int(at(22, 22).timestamp())}"', neighborhood_v2._row(guess))
         self.assertIn(f'data-until="{int(at(23, 5).timestamp())}"', V._row(ev(at(22, 19), at(23, 5))))
         self.assertNotIn("data-until", V._row(ev(at(22, 19))))
         self.assertIn("function markNow", V._VENUE_JS)
