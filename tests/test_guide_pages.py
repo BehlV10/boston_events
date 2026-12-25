@@ -83,7 +83,7 @@ class GuidePagesTest(unittest.TestCase):
         used += [m[1] for m in d.MUSEUMS] + [s[1] for s in d.SHOWS if s[1]] + [s[2] for s in d.SEASONS] + [t[1] for t in d.TRIPS]
         used += [s[3] for w in WALKS for s in w["stops"] + w.get("more", {}).get("stops", [])]
         # these have no freely licensed photo yet and draw an icon tile instead
-        self.assertEqual(sorted(set(used) - set(vg.PHOTOS)), ["cambcommon", "fanpier", "mapparium", "teaparty"])
+        self.assertEqual(sorted(set(used) - set(vg.PHOTOS)), [])
 
     def test_walk_routes_match_the_stops(self):
         """Fails when stops change without running scripts/route_visitor_walks.py."""

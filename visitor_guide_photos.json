@@ -567,6 +567,34 @@
    "by": "4300streetcar",
    "license": "CC BY 4.0",
    "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "mapparium": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/The_Christian_Science_Publishing_House_%2854924676164%29.jpg/500px-The_Christian_Science_Publishing_House_%2854924676164%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Christian_Science_Publishing_House_(54924676164).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "teaparty": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Boston_Tea_Party_Ships_%26_Museum_%2854960819933%29.jpg/500px-Boston_Tea_Party_Ships_%26_Museum_%2854960819933%29.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Tea_Party_Ships_%26_Museum_(54960819933).jpg",
+   "by": "ajay_suresh",
+   "license": "CC BY 4.0",
+   "license_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  "cambcommon": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Cannons_on_the_Common_-_Cambridge%2C_MA.jpg/500px-Cannons_on_the_Common_-_Cambridge%2C_MA.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cannons_on_the_Common_-_Cambridge,_MA.jpg",
+   "by": "Daderot",
+   "license": "Public domain",
+   "license_url": ""
+  },
+  "fanpier": {
+   "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Boston_Harbor_and_Skyline_View_Fan_Pier_HDR.jpg/500px-Boston_Harbor_and_Skyline_View_Fan_Pier_HDR.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Boston_Harbor_and_Skyline_View_Fan_Pier_HDR.jpg",
+   "by": "Katie Haugland Bowen",
+   "license": "CC BY 2.0",
+   "license_url": "https://creativecommons.org/licenses/by/2.0"
   }
  }
 }
