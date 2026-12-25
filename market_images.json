@@ -415,8 +415,16 @@
     "checked": "2026-12-22",
     "image": ""
   },
+  "https://example.com/far": {
+    "checked": "2026-12-25",
+    "image": ""
+  },
   "https://example.com/house": {
     "checked": "2026-12-20",
+    "image": ""
+  },
+  "https://example.com/tonight": {
+    "checked": "2026-12-25",
     "image": ""
   },
   "https://goterriers.com/calendar.aspx?game_id=33128&sport_id=5": {

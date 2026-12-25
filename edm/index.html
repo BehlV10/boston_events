@@ -2897,13 +2897,6 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board {
   box-sizing: border-box; width: min(1220px, calc(100% - 40px)); margin: 22px auto 0;
 }
-.ch-mob-bar { display: none; padding: 12px 14px 0; max-width: 1260px; margin: 0 auto; }
-.ch-mob-btn {
-  width: 100%; padding: 10px 14px; border-radius: 10px;
-  border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-fg);
-  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-  display: flex; justify-content: space-between; align-items: center;
-}
 .ch-sidebar {
   position: sticky; top: 16px;
   background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 14px;
@@ -3036,14 +3029,11 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 
 @media (max-width: 900px) {
   .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board { width: calc(100% - 28px); }
-  .ch-mob-bar { display: block; }
   .ch-layout { grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin-top: 12px; }
-  .ch-sidebar { display: none; position: static; max-height: none; }
-  .ch-sidebar.open { display: flex; }
   .ch-card-top { flex-direction: column; }
   .ch-thumb { flex: 0 0 64px; width: 64px; height: 64px; }
   .ch-card-actions { width: 100%; }
-  .ch-cta { flex: 1; min-height: 44px; }
+  .ch-cta { flex: 1; min-height: 44px; box-sizing: border-box; }
   .ch-qk { min-height: 44px; }
   .ch-near, .ch-select, .ch-input, .ch-reset { min-height: 44px; }
   .ch-card-actions .ch-share { height: 44px; }
@@ -3103,6 +3093,103 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 
   .ev-panel { --card:var(--c-surface); --border:var(--c-border); --fg:var(--c-fg); --muted:var(--c-muted); }
   .ev-panel .ev-where a { color:var(--accent); }
+
+.ch-bar, .ch-map-col, .ch-by-time, .ch-spot { display:none; }
+.ch-sheet { color:var(--c-fg); }
+.ch-map-note { margin:6px 0 0; font-size:12px; line-height:1.45; color:var(--c-muted); }
+.ch-map-note button { border:0; background:none; padding:4px 0; font:inherit; font-weight:600; color:var(--c-red); text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.ch-many { background:#1f2937; font-size:12.5px; }
+.ch-picking #ch-map, .ch-picking #ch-map .leaflet-interactive { cursor:crosshair; }
+.ch-picking .ch-map-wrap { outline:3px solid var(--c-red); outline-offset:2px; }
+.ch-picking #ch-map .leaflet-marker-icon { pointer-events:none !important; opacity:.55; }
+@media (max-width:900px) {
+  /* A short header and picture row, so the list starts on the first screen */
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-hero { padding:14px 14px 12px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-hero h1 { font-size:23px; line-height:1.2; margin:0 0 4px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-stats { gap:2px 14px; font-size:13px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-stats strong { font-size:14px; }
+  body:has(.ch-page) .ch-sub { display:none; }
+  body:has(.ch-page) .ch-hero-top { margin-bottom:10px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-carousel-head { margin-bottom:8px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat { flex:0 0 272px; flex-direction:row; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-media { flex:0 0 96px; width:96px; aspect-ratio:auto; min-height:104px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-media img { position:absolute; inset:0; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-top { top:5px; left:5px; right:5px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-pick-pill { display:none; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-date-pill { padding:2px 6px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-body { min-width:0; padding:9px 11px; gap:3px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-title { min-height:0; font-size:14.5px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-times { padding-top:2px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-time + .ch-feat-time { display:none; }
+
+  /* The search row scrolls off; the dates, Filters and what is picked stay. --ch-top (set by the script) is how tall that part is. */
+  .ch-bar { position:sticky; top:-60px; z-index:30; display:grid; gap:8px; min-height:118px; box-sizing:border-box; padding:12px 14px 8px; background:var(--c-bg); align-content:start; }
+  .ch-page:has([data-view="map"]) > .ch-bar { top:0; }
+  .ch-bar-top, .ch-bar-dates { display:flex; gap:8px; min-width:0; }
+  .ch-bar .ch-input { flex:1; min-width:0; min-height:46px; margin:0; background:var(--c-surface); }
+  .ch-page .ch-input, .ch-page .ch-select { font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
+  .ch-views { order:1; flex:none; display:grid; grid-template-columns:1fr 1fr; margin-left:auto; border:1px solid var(--c-border); border-radius:10px; overflow:hidden; }
+  .ch-views button { min-height:44px; padding:0 14px; border:0; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .ch-views button + button { border-left:1px solid var(--c-border); }
+  .ch-views button[aria-pressed="true"] { background:var(--c-red); color:#fff; }
+  .ch-feed-col > .ch-quick { display:none; }
+  .ch-bar .ch-quick { flex:1; min-width:0; margin:0; padding:0 18px 0 0; -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); }
+  .ch-open-sheet { order:1; flex:none; min-height:44px; margin-left:auto; padding:0 14px; border:1px solid var(--c-border); border-radius:10px; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .ch-open-sheet.on { border-color:var(--c-red); color:var(--c-red); }
+  .ch-active { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+  .ch-active[hidden] { display:none; }
+  .ch-active button { flex:none; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-height:40px; padding:0 12px; border:1px solid var(--c-red); border-radius:8px; background:none; color:var(--c-fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+
+  .ch-layout { margin-top:0; }
+  .ch-layout > .ch-sidebar { display:none; }
+  .ch-sheet { width:100%; max-width:560px; max-height:88vh; max-height:88dvh; margin:auto auto 0; padding:0; border:0; border-radius:16px 16px 0 0; background:var(--c-bg); overflow:hidden; }
+  .ch-sheet::backdrop { background:rgba(5,7,12,.55); }
+  html:has(.ch-sheet[open]) { overflow:hidden; }
+  .ch-sheet-in { display:flex; flex-direction:column; max-height:88vh; max-height:88dvh; }
+  .ch-sheet-top { display:flex; align-items:center; justify-content:space-between; padding:8px 8px 4px 16px; }
+  .ch-sheet-top h2 { margin:0; font-size:18px; }
+  .ch-x { width:44px; height:44px; border:0; background:none; color:var(--c-fg); font-size:17px; cursor:pointer; }
+  .ch-sheet-body { overflow-y:auto; overscroll-behavior:contain; padding:4px 16px 18px; }
+  .ch-sheet .ch-sidebar { position:static; max-height:none; padding:0; border:0; border-radius:0; background:none; overflow:visible; }
+  .ch-sheet .ch-fg-map, .ch-sheet .ch-reset, .ch-sheet .ch-fg-search { display:none; }
+  .ch-sheet .ch-fg-title { font-size:15px; letter-spacing:0; text-transform:none; color:var(--c-fg); }
+  .ch-sheet .ch-chk { min-height:44px; font-size:15px; }
+  .ch-sheet .ch-chk input { width:20px; height:20px; }
+  .ch-sheet-foot { display:flex; gap:8px; padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--c-border); }
+  .ch-sheet-foot button { min-height:48px; padding:0 18px; border:1px solid var(--c-border); border-radius:10px; background:none; color:var(--c-fg); font:inherit; font-weight:700; cursor:pointer; }
+  .ch-sheet-foot .ch-show { flex:1; border-color:var(--c-red); background:var(--c-red); color:#fff; }
+
+  /* The sort row over the list; the same buttons sit on the map in the map view */
+  .ch-feed-head { flex-wrap:nowrap; align-items:center; min-height:44px; margin-bottom:0; }
+  .ch-feed-count { flex:1 1 0; }
+  .ch-feed-head .ch-near-wrap { gap:0; flex:none; }
+  .ch-feed-head .ch-near { display:block; min-height:44px; padding:0 9px; border:0; border-radius:0; background:none; color:var(--c-muted); font-size:13.5px; }
+  .ch-feed-head .ch-near::before { display:none; }
+  .ch-feed-head .ch-near[aria-pressed="true"] { color:var(--c-red); font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
+  .ch-near-note { margin:0 0 6px; font-size:13.5px; }
+  .ch-bar .ch-near-note { margin:0; color:var(--c-fg); font-weight:600; }
+  .ch-day-hdr { position:sticky; top:calc(var(--ch-top, 60px) - 1px); z-index:5; padding-top:8px; background:var(--c-bg); }
+  .ch-card .ch-venue-btn { pointer-events:none; }   /* a tap on a card opens it; "See all" at a venue is in the details */
+  .ev-panel .ch-here-too { min-height:44px; padding:0; border:0; background:none; color:var(--c-red); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+  .ch-layout[data-view="map"] .ch-map-col { display:block; }
+  .ch-layout[data-view="map"] .ch-feed-col { display:none; }
+  .ch-map-col .ch-map-wrap { position:relative; border-radius:12px; height:calc(100vh - var(--ch-top, 120px) - 64px); height:calc(100dvh - var(--ch-top, 120px) - 64px); min-height:300px; }
+  .ch-map-col #ch-map { isolation:isolate; }
+  .ch-map-col .ch-map-note { font-size:12.5px; }
+  .ch-map-wrap .ch-near-wrap { position:absolute; z-index:2; top:10px; right:10px; }
+  .ch-map-wrap .ch-by-time { display:none; }
+  .ch-map-wrap .ch-near { min-height:44px; padding:0 13px; background:var(--c-surface); box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  .ch-map-wrap .ch-near.on:not(.ch-wait)::after { content:"✕"; }
+  .ch-spot:not([hidden]) { display:block; position:absolute; z-index:3; left:8px; right:8px; bottom:8px; max-height:58%; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--c-border); border-radius:14px; background:var(--c-surface); box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  .ch-spot .ch-x { position:sticky; float:right; top:0; background:var(--c-surface); border-radius:14px; }
+  .ch-spot-in { padding:12px 14px; font-size:13.5px; color:var(--c-muted); }
+  .ch-spot-in strong { font-size:16px; color:var(--c-fg); }
+  .ch-spot-in button { display:block; width:100%; min-height:44px; padding:8px 0; border:0; border-top:1px solid var(--c-border); background:none; color:var(--c-fg); font:inherit; font-size:14.5px; font-weight:600; text-align:left; cursor:pointer; }
+  .ch-spot-in strong + button, .ch-spot-in span + button { margin-top:8px; }
+  .ch-spot-in small { display:block; font-size:13px; font-weight:500; color:var(--c-muted); }
+  .ch-spot-in .ch-see { color:var(--c-red); }
+}
 
 body.ch-edm { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:192,38,211; --dp-link:#e879f9; }
 [data-theme="light"] body.ch-edm { --dp-link:#a21caf; }
@@ -3731,7 +3818,7 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
     pinFrom = root.dataset.view;
     if (!$('dp-map').offsetWidth) { setView('map'); toList(); }
     if (!map) return note('The map did not load. Reload the page to drop a pin.');
-    picking = true; root.classList.add('dp-picking'); nearLabels(); map.closePopup();
+    picking = true; root.classList.add('dp-picking'); nearLabels(); map.closePopup(); hideCard();
     note('Tap the map where you want to start from.');
     if ($('dp-map').getBoundingClientRect().top > innerHeight * 0.6) $('dp-map').scrollIntoView({ block: 'center' });
   }
@@ -3906,7 +3993,7 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
       ev.preventDefault();
       var box = t.closest('.ev-panel'), to = +t.dataset.venue;
       if (!box) return toVenue(to);
-      window.addEventListener('popstate', function () { toVenue(to); }, { once: true });   // closing the details goes back one step first
+      window.addEventListener('popstate', function () { setTimeout(function () { toVenue(to); }, 60); }, { once: true });   // closing the details goes back one step first
       return box.close();
     }
     if (t.dataset.day) { st.when = t.dataset.day; setView('list', true); draw(); return phone() ? toList() : $('dp-count').scrollIntoView({ block: 'center' }); }

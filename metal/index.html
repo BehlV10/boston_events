@@ -979,13 +979,6 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board {
   box-sizing: border-box; width: min(1220px, calc(100% - 40px)); margin: 22px auto 0;
 }
-.ch-mob-bar { display: none; padding: 12px 14px 0; max-width: 1260px; margin: 0 auto; }
-.ch-mob-btn {
-  width: 100%; padding: 10px 14px; border-radius: 10px;
-  border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-fg);
-  font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-  display: flex; justify-content: space-between; align-items: center;
-}
 .ch-sidebar {
   position: sticky; top: 16px;
   background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 14px;
@@ -1118,14 +1111,11 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 
 @media (max-width: 900px) {
   .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board { width: calc(100% - 28px); }
-  .ch-mob-bar { display: block; }
   .ch-layout { grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin-top: 12px; }
-  .ch-sidebar { display: none; position: static; max-height: none; }
-  .ch-sidebar.open { display: flex; }
   .ch-card-top { flex-direction: column; }
   .ch-thumb { flex: 0 0 64px; width: 64px; height: 64px; }
   .ch-card-actions { width: 100%; }
-  .ch-cta { flex: 1; min-height: 44px; }
+  .ch-cta { flex: 1; min-height: 44px; box-sizing: border-box; }
   .ch-qk { min-height: 44px; }
   .ch-near, .ch-select, .ch-input, .ch-reset { min-height: 44px; }
   .ch-card-actions .ch-share { height: 44px; }
@@ -1185,6 +1175,103 @@ a.ch-feat-media:hover img { transform: scale(1.03); }
 
   .ev-panel { --card:var(--c-surface); --border:var(--c-border); --fg:var(--c-fg); --muted:var(--c-muted); }
   .ev-panel .ev-where a { color:var(--accent); }
+
+.ch-bar, .ch-map-col, .ch-by-time, .ch-spot { display:none; }
+.ch-sheet { color:var(--c-fg); }
+.ch-map-note { margin:6px 0 0; font-size:12px; line-height:1.45; color:var(--c-muted); }
+.ch-map-note button { border:0; background:none; padding:4px 0; font:inherit; font-weight:600; color:var(--c-red); text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.ch-many { background:#1f2937; font-size:12.5px; }
+.ch-picking #ch-map, .ch-picking #ch-map .leaflet-interactive { cursor:crosshair; }
+.ch-picking .ch-map-wrap { outline:3px solid var(--c-red); outline-offset:2px; }
+.ch-picking #ch-map .leaflet-marker-icon { pointer-events:none !important; opacity:.55; }
+@media (max-width:900px) {
+  /* A short header and picture row, so the list starts on the first screen */
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-hero { padding:14px 14px 12px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-hero h1 { font-size:23px; line-height:1.2; margin:0 0 4px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-stats { gap:2px 14px; font-size:13px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-stats strong { font-size:14px; }
+  body:has(.ch-page) .ch-sub { display:none; }
+  body:has(.ch-page) .ch-hero-top { margin-bottom:10px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-carousel-head { margin-bottom:8px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat { flex:0 0 272px; flex-direction:row; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-media { flex:0 0 96px; width:96px; aspect-ratio:auto; min-height:104px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-media img { position:absolute; inset:0; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-top { top:5px; left:5px; right:5px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-pick-pill { display:none; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-date-pill { padding:2px 6px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-body { min-width:0; padding:9px 11px; gap:3px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-title { min-height:0; font-size:14.5px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-times { padding-top:2px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-time + .ch-feat-time { display:none; }
+
+  /* The search row scrolls off; the dates, Filters and what is picked stay. --ch-top (set by the script) is how tall that part is. */
+  .ch-bar { position:sticky; top:-60px; z-index:30; display:grid; gap:8px; min-height:118px; box-sizing:border-box; padding:12px 14px 8px; background:var(--c-bg); align-content:start; }
+  .ch-page:has([data-view="map"]) > .ch-bar { top:0; }
+  .ch-bar-top, .ch-bar-dates { display:flex; gap:8px; min-width:0; }
+  .ch-bar .ch-input { flex:1; min-width:0; min-height:46px; margin:0; background:var(--c-surface); }
+  .ch-page .ch-input, .ch-page .ch-select { font-size:16px; }   /* under 16px, iPhones zoom the page in on a tap */
+  .ch-views { order:1; flex:none; display:grid; grid-template-columns:1fr 1fr; margin-left:auto; border:1px solid var(--c-border); border-radius:10px; overflow:hidden; }
+  .ch-views button { min-height:44px; padding:0 14px; border:0; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .ch-views button + button { border-left:1px solid var(--c-border); }
+  .ch-views button[aria-pressed="true"] { background:var(--c-red); color:#fff; }
+  .ch-feed-col > .ch-quick { display:none; }
+  .ch-bar .ch-quick { flex:1; min-width:0; margin:0; padding:0 18px 0 0; -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); }
+  .ch-open-sheet { order:1; flex:none; min-height:44px; margin-left:auto; padding:0 14px; border:1px solid var(--c-border); border-radius:10px; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
+  .ch-open-sheet.on { border-color:var(--c-red); color:var(--c-red); }
+  .ch-active { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
+  .ch-active[hidden] { display:none; }
+  .ch-active button { flex:none; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-height:40px; padding:0 12px; border:1px solid var(--c-red); border-radius:8px; background:none; color:var(--c-fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+
+  .ch-layout { margin-top:0; }
+  .ch-layout > .ch-sidebar { display:none; }
+  .ch-sheet { width:100%; max-width:560px; max-height:88vh; max-height:88dvh; margin:auto auto 0; padding:0; border:0; border-radius:16px 16px 0 0; background:var(--c-bg); overflow:hidden; }
+  .ch-sheet::backdrop { background:rgba(5,7,12,.55); }
+  html:has(.ch-sheet[open]) { overflow:hidden; }
+  .ch-sheet-in { display:flex; flex-direction:column; max-height:88vh; max-height:88dvh; }
+  .ch-sheet-top { display:flex; align-items:center; justify-content:space-between; padding:8px 8px 4px 16px; }
+  .ch-sheet-top h2 { margin:0; font-size:18px; }
+  .ch-x { width:44px; height:44px; border:0; background:none; color:var(--c-fg); font-size:17px; cursor:pointer; }
+  .ch-sheet-body { overflow-y:auto; overscroll-behavior:contain; padding:4px 16px 18px; }
+  .ch-sheet .ch-sidebar { position:static; max-height:none; padding:0; border:0; border-radius:0; background:none; overflow:visible; }
+  .ch-sheet .ch-fg-map, .ch-sheet .ch-reset, .ch-sheet .ch-fg-search { display:none; }
+  .ch-sheet .ch-fg-title { font-size:15px; letter-spacing:0; text-transform:none; color:var(--c-fg); }
+  .ch-sheet .ch-chk { min-height:44px; font-size:15px; }
+  .ch-sheet .ch-chk input { width:20px; height:20px; }
+  .ch-sheet-foot { display:flex; gap:8px; padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--c-border); }
+  .ch-sheet-foot button { min-height:48px; padding:0 18px; border:1px solid var(--c-border); border-radius:10px; background:none; color:var(--c-fg); font:inherit; font-weight:700; cursor:pointer; }
+  .ch-sheet-foot .ch-show { flex:1; border-color:var(--c-red); background:var(--c-red); color:#fff; }
+
+  /* The sort row over the list; the same buttons sit on the map in the map view */
+  .ch-feed-head { flex-wrap:nowrap; align-items:center; min-height:44px; margin-bottom:0; }
+  .ch-feed-count { flex:1 1 0; }
+  .ch-feed-head .ch-near-wrap { gap:0; flex:none; }
+  .ch-feed-head .ch-near { display:block; min-height:44px; padding:0 9px; border:0; border-radius:0; background:none; color:var(--c-muted); font-size:13.5px; }
+  .ch-feed-head .ch-near::before { display:none; }
+  .ch-feed-head .ch-near[aria-pressed="true"] { color:var(--c-red); font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
+  .ch-near-note { margin:0 0 6px; font-size:13.5px; }
+  .ch-bar .ch-near-note { margin:0; color:var(--c-fg); font-weight:600; }
+  .ch-day-hdr { position:sticky; top:calc(var(--ch-top, 60px) - 1px); z-index:5; padding-top:8px; background:var(--c-bg); }
+  .ch-card .ch-venue-btn { pointer-events:none; }   /* a tap on a card opens it; "See all" at a venue is in the details */
+  .ev-panel .ch-here-too { min-height:44px; padding:0; border:0; background:none; color:var(--c-red); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+
+  .ch-layout[data-view="map"] .ch-map-col { display:block; }
+  .ch-layout[data-view="map"] .ch-feed-col { display:none; }
+  .ch-map-col .ch-map-wrap { position:relative; border-radius:12px; height:calc(100vh - var(--ch-top, 120px) - 64px); height:calc(100dvh - var(--ch-top, 120px) - 64px); min-height:300px; }
+  .ch-map-col #ch-map { isolation:isolate; }
+  .ch-map-col .ch-map-note { font-size:12.5px; }
+  .ch-map-wrap .ch-near-wrap { position:absolute; z-index:2; top:10px; right:10px; }
+  .ch-map-wrap .ch-by-time { display:none; }
+  .ch-map-wrap .ch-near { min-height:44px; padding:0 13px; background:var(--c-surface); box-shadow:0 2px 8px rgba(0,0,0,.35); }
+  .ch-map-wrap .ch-near.on:not(.ch-wait)::after { content:"✕"; }
+  .ch-spot:not([hidden]) { display:block; position:absolute; z-index:3; left:8px; right:8px; bottom:8px; max-height:58%; overflow-y:auto; overscroll-behavior:contain; border:1px solid var(--c-border); border-radius:14px; background:var(--c-surface); box-shadow:0 10px 30px rgba(0,0,0,.4); }
+  .ch-spot .ch-x { position:sticky; float:right; top:0; background:var(--c-surface); border-radius:14px; }
+  .ch-spot-in { padding:12px 14px; font-size:13.5px; color:var(--c-muted); }
+  .ch-spot-in strong { font-size:16px; color:var(--c-fg); }
+  .ch-spot-in button { display:block; width:100%; min-height:44px; padding:8px 0; border:0; border-top:1px solid var(--c-border); background:none; color:var(--c-fg); font:inherit; font-size:14.5px; font-weight:600; text-align:left; cursor:pointer; }
+  .ch-spot-in strong + button, .ch-spot-in span + button { margin-top:8px; }
+  .ch-spot-in small { display:block; font-size:13px; font-weight:500; color:var(--c-muted); }
+  .ch-spot-in .ch-see { color:var(--c-red); }
+}
 body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b91c1c 85%, #000); --c-accent-rgb:185,28,28; --nav-accent:#b91c1c; }
 .ch-metal .ch-hero { background:radial-gradient(ellipse 70% 90% at 50% 0%, rgba(185,28,28,0.32) 0%, rgba(185,28,28,0.08) 50%, #0c0e14 100%); }
 
@@ -1407,9 +1494,9 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
 </header>
 <main>
   <section class="ch-hero"><div class="ch-hero-inner"><div class="ch-hero-top"><h1>Punk, Metal &amp; Hardcore Shows in Boston &amp; Cambridge</h1><p class="ch-sub">Heavy metal, punk, hardcore, doom, shoegaze, and emo nights across O&#x27;Brien&#x27;s Pub, Middle East, Sonia, Deep Cuts, The Jungle, Midway Cafe, and Roadrunner.</p><div class="ch-stats"><span><strong>9</strong> events</span><span><strong>9</strong> venues</span></div></div></div></section>
-  <div class="ch-mob-bar"><button type="button" class="ch-mob-btn" id="ch-mob-toggle" aria-expanded="false" aria-controls="ch-sidebar"><span>Filter shows</span><span id="ch-mob-status">All</span></button></div>
+  
   <div class="hub-grid">
-    <div class="ch-layout"><aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter shows"><div class="ch-fg"><p class="ch-fg-title">Search</p><input type="search" id="ch-search" class="ch-input" placeholder="Bands, venues…" autocomplete="off"></div><div class="ch-fg"><p class="ch-fg-title">When</p><select id="ch-date" class="ch-select" aria-label="Date"><option value="all">All Upcoming Dates</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="weekend">This Weekend</option><option value="week">Next 7 Days</option></select><select id="ch-time" class="ch-select" aria-label="Start time"><option value="all">Any Start Time</option><option value="matinee">Matinee (before 5 PM)</option><option value="early">Early (5–8 PM)</option><option value="late">Late (8 PM+)</option></select></div><div class="ch-fg"><p class="ch-fg-title">City</p><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="boston" checked><span>Boston (4)</span></label><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="cambridge" checked><span>Cambridge (2)</span></label><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="somerville" checked><span>Somerville (2)</span></label><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="other" checked><span>Greater Boston (1)</span></label></div><div class="ch-fg"><p class="ch-fg-title">Venue</p><select id="ch-venue" class="ch-select" aria-label="Venue"><option value="all">All Venues (9)</option><optgroup label="Boston"><option value="Brighton Music Hall presented by Citizens">Brighton Music Hall presented by Citizens (1)</option><option value="Castle Island Brewing">Castle Island Brewing (1)</option><option value="Midway Cafe">Midway Cafe (1)</option><option value="Paradise Rock Club presented by Citizens">Paradise Rock Club presented by Citizens (1)</option></optgroup><optgroup label="Cambridge"><option value="Middle East - Downstairs">Middle East - Downstairs (1)</option><option value="Middle East - Zuzu">Middle East - Zuzu (1)</option></optgroup><optgroup label="Other"><option value="Palladium-MA">Palladium-MA (1)</option></optgroup><optgroup label="Somerville"><option value="Crystal Ballroom">Crystal Ballroom (1)</option><option value="The Rockwell">The Rockwell (1)</option></optgroup></select></div><div class="ch-fg"><p class="ch-fg-title">Sound</p><label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="punk" checked><span>Punk (5)</span></label><label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="hardcore" checked><span>Hardcore &amp; emo (4)</span></label></div><div class="ch-fg"><p class="ch-fg-title">Options</p><label class="ch-chk"><input type="checkbox" id="ch-free"><span>Free shows only</span></label><label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>Hide sold-out</span></label></div><button type="button" class="ch-reset" id="ch-reset">↺ Reset filters</button><div class="ch-fg"><p class="ch-fg-title">Map</p><div class="ch-map-wrap"><div id="ch-map" aria-label="Map"></div></div></div></aside><div class="ch-feed-col"><div class="ch-quick" role="group" aria-label="Quick filters"><button type="button" class="ch-qk" data-when="all" aria-pressed="true">All dates</button><button type="button" class="ch-qk" data-when="today" aria-pressed="false">Today</button><button type="button" class="ch-qk" data-when="tomorrow" aria-pressed="false">Tomorrow</button><button type="button" class="ch-qk" data-when="weekend" aria-pressed="false">This weekend</button><button type="button" class="ch-qk" data-when="week" aria-pressed="false">Next 7 days</button><button type="button" class="ch-qk" data-free aria-pressed="false">Free</button></div><div class="ch-feed-head"><span class="ch-feed-count" id="ch-count" role="status">Showing 9 of 9 upcoming shows</span><div class="ch-near-wrap"><button type="button" class="ch-near" id="ch-near" aria-pressed="false">Near me</button><select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden><option value="0.5">½ mi</option><option value="1" selected>1 mi</option><option value="2">2 mi</option><option value="5">5 mi</option></select></div></div><p class="ch-near-note" id="ch-near-note" role="status"></p><div id="ch-list" data-today="2026-12-25" data-noun="shows" data-place="venue" data-page="60" data-first-max="120" data-src="shows.json?v=0dde0e3810"><h2 class="ch-day-hdr">Sunday, January 3</h2><h3 class="ch-boro-hdr">Somerville</h3><div class="ch-cards"><article class="ch-card" data-i="0"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://therockwell.org/calendar/slc-punk-unplugged/" target="_blank" rel="noopener"><img src="https://therockwell.org/wp-content/uploads/2026/10/2-1080x-1080.png" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://therockwell.org/calendar/slc-punk-unplugged/" target="_blank" rel="noopener">&#x27;SLC Punk&#x27; Watch Party + Unplugged Performances</a></h3><p class="ch-card-meta"><span class="ch-card-time">2:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="The Rockwell">The Rockwell</button> · Davis Square · <a class="ch-venue-page" href="../venues/the-rockwell/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://therockwell.org/calendar/slc-punk-unplugged/" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;&#x27;SLC Punk&#x27; Watch Party + Unplugged Performances&quot;,1799002800,&quot;The Rockwell&quot;,&quot;https://therockwell.org/calendar/slc-punk-unplugged/&quot;,&quot;2027-01-03&quot;,&quot;ev_6785fb8f3656&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://therockwell.org/calendar/slc-punk-unplugged/" data-title="&#x27;SLC Punk&#x27; Watch Party + Unplugged Performances">Share</button></div></div><div class="ch-tags"><span class="ch-tag pick">Editor's Pick</span><span class="ch-tag">Punk</span></div><p class="ch-desc">Watch the 1998 cult punk classic alongside live unplugged musical sets in Davis Square.</p></article></div><h2 class="ch-day-hdr">Tuesday, January 5</h2><h3 class="ch-boro-hdr">Cambridge</h3><div class="ch-cards"><article class="ch-card" data-i="1"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener"><img src="https://i.ticketweb.com/i/00/13/06/88/14_Edp.jpg?v=4" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Mike Messina Presents: PUNK-A-CANA ft. Weigh Boat, The Grommets, Zach Hunhoff, Shank Painters</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:30 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Middle East - Zuzu">Middle East - Zuzu</button> · Central Square · <a class="ch-venue-page" href="../venues/middle-east-zuzu/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Mike Messina Presents: PUNK-A-CANA ft. Weigh Boat, The Grommets, Zach Hunhoff, Shank Painters&quot;,1799202600,&quot;Middle East - Zuzu&quot;,&quot;https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp&quot;,&quot;2027-01-05&quot;,&quot;ev_a9283cca4cd8&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp" data-title="Mike Messina Presents: PUNK-A-CANA ft. Weigh Boat, The Grommets, Zach Hunhoff, Shank Painters">Share</button></div></div><div class="ch-tags"><span class="ch-tag pick">Editor's Pick</span><span class="ch-tag">Punk</span></div><p class="ch-desc">Four-band punk and indie lineup featuring Weigh Boat, The Grommets, Zach Hunhoff, and Shank Painters in Zuzu&#x27;s late-night room.</p></article></div><h2 class="ch-day-hdr">Saturday, January 16</h2><h3 class="ch-boro-hdr">Greater Boston</h3><div class="ch-cards"><article class="ch-card" data-i="2"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe" target="_blank" rel="noopener"><img src="https://s1.ticketm.net/dam/a/bda/204a558e-2376-42c5-a169-37195950ebda_RETINA_PORTRAIT_16_9.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe" target="_blank" rel="noopener">Emo Night Brooklyn (18 and Over)</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:30 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Palladium-MA">Palladium-MA</button> · Worcester · <a class="ch-venue-page" href="../venues/the-palladium/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Emo Night Brooklyn (18 and Over)&quot;,1800149400,&quot;Palladium-MA&quot;,&quot;https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe&quot;,&quot;2027-01-16&quot;,&quot;ev_833fb5fd28a9&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe" data-title="Emo Night Brooklyn (18 and Over)">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Hardcore &amp; emo</span></div></article></div><h2 class="ch-day-hdr">Thursday, January 21</h2><h3 class="ch-boro-hdr">Boston</h3><div class="ch-cards"><article class="ch-card" data-i="3"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="music" href="https://castleislandbeer.com/calendar/pop-punk-concert" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://castleislandbeer.com/calendar/pop-punk-concert" target="_blank" rel="noopener">Pop Punk Concert</a></h3><p class="ch-card-meta"><span class="ch-card-time">6:30 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Castle Island Brewing">Castle Island Brewing</button> · South Boston · <a class="ch-venue-page" href="../venues/castle-island-brewing/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://castleislandbeer.com/calendar/pop-punk-concert" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Pop Punk Concert&quot;,1800574200,&quot;Castle Island Brewing&quot;,&quot;https://castleislandbeer.com/calendar/pop-punk-concert&quot;,&quot;2027-01-21&quot;,&quot;ev_f5dc09295e6c&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://castleislandbeer.com/calendar/pop-punk-concert" data-title="Pop Punk Concert">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Punk</span></div></article></div><h2 class="ch-day-hdr">Friday, January 22</h2><h3 class="ch-boro-hdr">Boston</h3><div class="ch-cards"><article class="ch-card" data-i="5"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="music" href="https://tockify.com/midwaycafejp/detail/1924/1800671400000" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://tockify.com/midwaycafejp/detail/1924/1800671400000" target="_blank" rel="noopener">Emo Night w/ Smile Lines (emo &amp; pop punk covers)</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:30 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Midway Cafe">Midway Cafe</button> · Jamaica Plain · <a class="ch-venue-page" href="../venues/midway-cafe/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://tockify.com/midwaycafejp/detail/1924/1800671400000" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Emo Night w/ Smile Lines (emo &amp; pop punk covers)&quot;,1800671400,&quot;Midway Cafe&quot;,&quot;https://tockify.com/midwaycafejp/detail/1924/1800671400000&quot;,&quot;2027-01-22&quot;,&quot;ev_9952d6587c9b&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://tockify.com/midwaycafejp/detail/1924/1800671400000" data-title="Emo Night w/ Smile Lines (emo &amp; pop punk covers)">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Hardcore &amp; emo</span></div><p class="ch-desc">Doors at 9:30 pm | 21+ | $10 cover More info: Enjoy pop-punk &amp; emo covers performed live by Smile Lines every 4th Friday at Midway Cafe!…</p></article></div><h3 class="ch-boro-hdr">Somerville</h3><div class="ch-cards"><article class="ch-card" data-i="4"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="music" href="https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/" target="_blank" rel="noopener">THE FEMMES – POP PUNK NIGHT</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Crystal Ballroom">Crystal Ballroom</button> · Davis Square · <a class="ch-venue-page" href="../venues/crystal-ballroom/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;THE FEMMES – POP PUNK NIGHT&quot;,1800666000,&quot;Crystal Ballroom&quot;,&quot;https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/&quot;,&quot;2027-01-22&quot;,&quot;ev_b0f1143e615f&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/" data-title="THE FEMMES – POP PUNK NIGHT">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Punk</span></div></article></div><h2 class="ch-day-hdr">Saturday, January 23</h2><h3 class="ch-boro-hdr">Boston</h3><div class="ch-cards"><article class="ch-card" data-i="6"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA" target="_blank" rel="noopener"><img src="https://s1.ticketm.net/dam/a/bda/204a558e-2376-42c5-a169-37195950ebda_RETINA_PORTRAIT_16_9.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA" target="_blank" rel="noopener">Emo Night Brooklyn (18+)</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Brighton Music Hall presented by Citizens">Brighton Music Hall presented by Citizens</button> · Allston · <a class="ch-venue-page" href="../venues/brighton-music-hall/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Emo Night Brooklyn (18+)&quot;,1800752400,&quot;Brighton Music Hall presented by Citizens&quot;,&quot;https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA&quot;,&quot;2027-01-23&quot;,&quot;ev_f4d35f48db06&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA" data-title="Emo Night Brooklyn (18+)">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Hardcore &amp; emo</span></div></article></div><h2 class="ch-day-hdr">Wednesday, March 31</h2><h3 class="ch-boro-hdr">Boston</h3><div class="ch-cards"><article class="ch-card" data-i="7"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3" target="_blank" rel="noopener"><img src="https://s1.ticketm.net/dam/a/8f4/2098d904-0033-454e-b0b7-03d9139318f4_RETINA_PORTRAIT_16_9.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3" target="_blank" rel="noopener">Molly Santana: Black Punk Tour</a></h3><p class="ch-card-meta"><span class="ch-card-time">7:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Paradise Rock Club presented by Citizens">Paradise Rock Club presented by Citizens</button> · Allston · <a class="ch-venue-page" href="../venues/paradise-rock-club/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Molly Santana: Black Punk Tour&quot;,1806534000,&quot;Paradise Rock Club presented by Citizens&quot;,&quot;https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3&quot;,&quot;2027-03-31&quot;,&quot;ev_fdac3b4a283a&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3" data-title="Molly Santana: Black Punk Tour">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Punk</span></div></article></div><h2 class="ch-day-hdr">Friday, April 2</h2><h3 class="ch-boro-hdr">Cambridge</h3><div class="ch-cards"><article class="ch-card" data-i="8"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener"><img src="https://i.ticketweb.com/i/00/13/70/79/83_Original.jpg?v=3" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Emo Night Karaoke</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Middle East - Downstairs">Middle East - Downstairs</button> · Central Square · <a class="ch-venue-page" href="../venues/middle-east-downstairs/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Tickets from $22.64 →</a><button type="button" class="ev-star" data-star="[&quot;Emo Night Karaoke&quot;,1806710400,&quot;Middle East - Downstairs&quot;,&quot;https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp&quot;,&quot;2027-04-02&quot;,&quot;ev_51ea9dbe06a8&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp" data-title="Emo Night Karaoke">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Hardcore &amp; emo</span></div></article></div></div><div class="ch-more-wrap" id="ch-more-wrap" hidden><button type="button" class="ch-more-btn" id="ch-more">Load more</button></div><p class="ch-disclaimer">Times and prices can change. Check with the venue before you go.</p></div></div><script src="panel.js?v=5121de9bd5" defer></script>
+    <div class="ch-page"><div class="ch-bar" id="ch-bar"><div class="ch-bar-top"><div class="ch-views" role="group" aria-label="View"><button type="button" data-chview="list" aria-pressed="true">List</button><button type="button" data-chview="map" aria-pressed="false">Map</button></div></div><div class="ch-bar-dates"><button type="button" class="ch-open-sheet" id="ch-open-sheet" aria-haspopup="dialog">Filters</button></div><div class="ch-active" id="ch-active" role="group" aria-label="Filters in use" hidden></div></div><div class="ch-layout" id="ch-layout" data-view="list"><aside class="ch-sidebar" id="ch-sidebar" aria-label="Filter shows"><div class="ch-fg ch-fg-search" id="ch-search-home"><p class="ch-fg-title">Search</p><input type="search" id="ch-search" class="ch-input" placeholder="Bands, venues…" autocomplete="off"></div><div class="ch-fg"><p class="ch-fg-title">When</p><select id="ch-date" class="ch-select" aria-label="Date"><option value="all">All Upcoming Dates</option><option value="today">Today</option><option value="tomorrow">Tomorrow</option><option value="weekend">This Weekend</option><option value="week">Next 7 Days</option></select><select id="ch-time" class="ch-select" aria-label="Start time"><option value="all">Any Start Time</option><option value="matinee">Matinee (before 5 PM)</option><option value="early">Early (5–8 PM)</option><option value="late">Late (8 PM+)</option></select></div><div class="ch-fg" id="ch-dist-home" hidden><p class="ch-fg-title">Distance</p></div><div class="ch-fg"><p class="ch-fg-title">City</p><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="boston" checked><span>Boston (4)</span></label><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="cambridge" checked><span>Cambridge (2)</span></label><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="somerville" checked><span>Somerville (2)</span></label><label class="ch-chk"><input type="checkbox" class="ch-boro-chk" value="other" checked><span>Greater Boston (1)</span></label></div><div class="ch-fg"><p class="ch-fg-title">Venue</p><select id="ch-venue" class="ch-select" aria-label="Venue"><option value="all">All Venues (9)</option><optgroup label="Boston"><option value="Brighton Music Hall presented by Citizens">Brighton Music Hall presented by Citizens (1)</option><option value="Castle Island Brewing">Castle Island Brewing (1)</option><option value="Midway Cafe">Midway Cafe (1)</option><option value="Paradise Rock Club presented by Citizens">Paradise Rock Club presented by Citizens (1)</option></optgroup><optgroup label="Cambridge"><option value="Middle East - Downstairs">Middle East - Downstairs (1)</option><option value="Middle East - Zuzu">Middle East - Zuzu (1)</option></optgroup><optgroup label="Other"><option value="Palladium-MA">Palladium-MA (1)</option></optgroup><optgroup label="Somerville"><option value="Crystal Ballroom">Crystal Ballroom (1)</option><option value="The Rockwell">The Rockwell (1)</option></optgroup></select></div><div class="ch-fg"><p class="ch-fg-title">Sound</p><label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="punk" checked><span>Punk (5)</span></label><label class="ch-chk"><input type="checkbox" class="ch-style-chk" value="hardcore" checked><span>Hardcore &amp; emo (4)</span></label></div><div class="ch-fg"><p class="ch-fg-title">Options</p><label class="ch-chk"><input type="checkbox" id="ch-free"><span>Free shows only</span></label><label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>Hide sold-out</span></label></div><button type="button" class="ch-reset" id="ch-reset">↺ Reset filters</button><div class="ch-fg ch-fg-map" id="ch-map-home"><p class="ch-fg-title">Map</p><div class="ch-map-box" id="ch-map-box"><div class="ch-map-wrap"><div id="ch-map" aria-label="Map"></div><div class="ch-spot" id="ch-spot" role="region" aria-label="At this spot" hidden></div></div><p class="ch-map-note" id="ch-map-note"></p></div></div></aside><div class="ch-feed-col"><div class="ch-quick" role="group" aria-label="Quick filters"><button type="button" class="ch-qk" data-when="all" aria-pressed="true">All dates</button><button type="button" class="ch-qk" data-when="today" aria-pressed="false">Today</button><button type="button" class="ch-qk" data-when="tomorrow" aria-pressed="false">Tomorrow</button><button type="button" class="ch-qk" data-when="weekend" aria-pressed="false">This weekend</button><button type="button" class="ch-qk" data-when="week" aria-pressed="false">Next 7 days</button><button type="button" class="ch-qk" data-free aria-pressed="false">Free</button></div><div class="ch-feed-head"><span class="ch-feed-count" id="ch-count" role="status">Showing 9 of 9 upcoming shows</span><div class="ch-near-wrap" role="group" aria-label="Sort each day by"><button type="button" class="ch-near ch-by-time" id="ch-by-time" aria-pressed="true">Time</button><button type="button" class="ch-near" id="ch-near" aria-pressed="false">Near me</button><button type="button" class="ch-near" id="ch-drop" aria-pressed="false">Drop a pin</button><select id="ch-radius" class="ch-select ch-radius" aria-label="Distance" hidden><option value="all">Any distance</option><option value="0.5">½ mi</option><option value="1">1 mi</option><option value="2">2 mi</option><option value="5">5 mi</option></select></div></div><p class="ch-near-note" id="ch-near-note" role="status"></p><div id="ch-list" data-today="2026-12-25" data-noun="shows" data-place="venue" data-page="60" data-first-max="120" data-src="shows.json?v=0dde0e3810"><h2 class="ch-day-hdr">Sunday, January 3</h2><h3 class="ch-boro-hdr">Somerville</h3><div class="ch-cards"><article class="ch-card" data-i="0"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://therockwell.org/calendar/slc-punk-unplugged/" target="_blank" rel="noopener"><img src="https://therockwell.org/wp-content/uploads/2026/10/2-1080x-1080.png" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://therockwell.org/calendar/slc-punk-unplugged/" target="_blank" rel="noopener">&#x27;SLC Punk&#x27; Watch Party + Unplugged Performances</a></h3><p class="ch-card-meta"><span class="ch-card-time">2:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="The Rockwell">The Rockwell</button> · Davis Square · <a class="ch-venue-page" href="../venues/the-rockwell/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://therockwell.org/calendar/slc-punk-unplugged/" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;&#x27;SLC Punk&#x27; Watch Party + Unplugged Performances&quot;,1799002800,&quot;The Rockwell&quot;,&quot;https://therockwell.org/calendar/slc-punk-unplugged/&quot;,&quot;2027-01-03&quot;,&quot;ev_6785fb8f3656&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://therockwell.org/calendar/slc-punk-unplugged/" data-title="&#x27;SLC Punk&#x27; Watch Party + Unplugged Performances">Share</button></div></div><div class="ch-tags"><span class="ch-tag pick">Editor's Pick</span><span class="ch-tag">Punk</span></div><p class="ch-desc">Watch the 1998 cult punk classic alongside live unplugged musical sets in Davis Square.</p></article></div><h2 class="ch-day-hdr">Tuesday, January 5</h2><h3 class="ch-boro-hdr">Cambridge</h3><div class="ch-cards"><article class="ch-card" data-i="1"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener"><img src="https://i.ticketweb.com/i/00/13/06/88/14_Edp.jpg?v=4" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Mike Messina Presents: PUNK-A-CANA ft. Weigh Boat, The Grommets, Zach Hunhoff, Shank Painters</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:30 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Middle East - Zuzu">Middle East - Zuzu</button> · Central Square · <a class="ch-venue-page" href="../venues/middle-east-zuzu/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Mike Messina Presents: PUNK-A-CANA ft. Weigh Boat, The Grommets, Zach Hunhoff, Shank Painters&quot;,1799202600,&quot;Middle East - Zuzu&quot;,&quot;https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp&quot;,&quot;2027-01-05&quot;,&quot;ev_a9283cca4cd8&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketweb.com/event/mike-messina-presents-punk-a-middle-east-zuzu-tickets/14353914?pl=mideastclub&amp;REFID=clientsitewp" data-title="Mike Messina Presents: PUNK-A-CANA ft. Weigh Boat, The Grommets, Zach Hunhoff, Shank Painters">Share</button></div></div><div class="ch-tags"><span class="ch-tag pick">Editor's Pick</span><span class="ch-tag">Punk</span></div><p class="ch-desc">Four-band punk and indie lineup featuring Weigh Boat, The Grommets, Zach Hunhoff, and Shank Painters in Zuzu&#x27;s late-night room.</p></article></div><h2 class="ch-day-hdr">Saturday, January 16</h2><h3 class="ch-boro-hdr">Greater Boston</h3><div class="ch-cards"><article class="ch-card" data-i="2"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe" target="_blank" rel="noopener"><img src="https://s1.ticketm.net/dam/a/bda/204a558e-2376-42c5-a169-37195950ebda_RETINA_PORTRAIT_16_9.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe" target="_blank" rel="noopener">Emo Night Brooklyn (18 and Over)</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:30 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Palladium-MA">Palladium-MA</button> · Worcester · <a class="ch-venue-page" href="../venues/the-palladium/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Emo Night Brooklyn (18 and Over)&quot;,1800149400,&quot;Palladium-MA&quot;,&quot;https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe&quot;,&quot;2027-01-16&quot;,&quot;ev_833fb5fd28a9&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketmaster.com/event/Z7r9jZ1AAAPfe" data-title="Emo Night Brooklyn (18 and Over)">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Hardcore &amp; emo</span></div></article></div><h2 class="ch-day-hdr">Thursday, January 21</h2><h3 class="ch-boro-hdr">Boston</h3><div class="ch-cards"><article class="ch-card" data-i="3"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="music" href="https://castleislandbeer.com/calendar/pop-punk-concert" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://castleislandbeer.com/calendar/pop-punk-concert" target="_blank" rel="noopener">Pop Punk Concert</a></h3><p class="ch-card-meta"><span class="ch-card-time">6:30 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Castle Island Brewing">Castle Island Brewing</button> · South Boston · <a class="ch-venue-page" href="../venues/castle-island-brewing/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://castleislandbeer.com/calendar/pop-punk-concert" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Pop Punk Concert&quot;,1800574200,&quot;Castle Island Brewing&quot;,&quot;https://castleislandbeer.com/calendar/pop-punk-concert&quot;,&quot;2027-01-21&quot;,&quot;ev_f5dc09295e6c&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://castleislandbeer.com/calendar/pop-punk-concert" data-title="Pop Punk Concert">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Punk</span></div></article></div><h2 class="ch-day-hdr">Friday, January 22</h2><h3 class="ch-boro-hdr">Boston</h3><div class="ch-cards"><article class="ch-card" data-i="5"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="music" href="https://tockify.com/midwaycafejp/detail/1924/1800671400000" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://tockify.com/midwaycafejp/detail/1924/1800671400000" target="_blank" rel="noopener">Emo Night w/ Smile Lines (emo &amp; pop punk covers)</a></h3><p class="ch-card-meta"><span class="ch-card-time">9:30 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Midway Cafe">Midway Cafe</button> · Jamaica Plain · <a class="ch-venue-page" href="../venues/midway-cafe/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://tockify.com/midwaycafejp/detail/1924/1800671400000" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Emo Night w/ Smile Lines (emo &amp; pop punk covers)&quot;,1800671400,&quot;Midway Cafe&quot;,&quot;https://tockify.com/midwaycafejp/detail/1924/1800671400000&quot;,&quot;2027-01-22&quot;,&quot;ev_9952d6587c9b&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://tockify.com/midwaycafejp/detail/1924/1800671400000" data-title="Emo Night w/ Smile Lines (emo &amp; pop punk covers)">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Hardcore &amp; emo</span></div><p class="ch-desc">Doors at 9:30 pm | 21+ | $10 cover More info: Enjoy pop-punk &amp; emo covers performed live by Smile Lines every 4th Friday at Midway Cafe!…</p></article></div><h3 class="ch-boro-hdr">Somerville</h3><div class="ch-cards"><article class="ch-card" data-i="4"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb ch-thumb-ph" data-ph="music" href="https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/" target="_blank" rel="noopener">THE FEMMES – POP PUNK NIGHT</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Crystal Ballroom">Crystal Ballroom</button> · Davis Square · <a class="ch-venue-page" href="../venues/crystal-ballroom/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;THE FEMMES – POP PUNK NIGHT&quot;,1800666000,&quot;Crystal Ballroom&quot;,&quot;https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/&quot;,&quot;2027-01-22&quot;,&quot;ev_b0f1143e615f&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.crystalballroomboston.com/events/the-femmes-pop-punk-night-4/" data-title="THE FEMMES – POP PUNK NIGHT">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Punk</span></div></article></div><h2 class="ch-day-hdr">Saturday, January 23</h2><h3 class="ch-boro-hdr">Boston</h3><div class="ch-cards"><article class="ch-card" data-i="6"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA" target="_blank" rel="noopener"><img src="https://s1.ticketm.net/dam/a/bda/204a558e-2376-42c5-a169-37195950ebda_RETINA_PORTRAIT_16_9.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA" target="_blank" rel="noopener">Emo Night Brooklyn (18+)</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Brighton Music Hall presented by Citizens">Brighton Music Hall presented by Citizens</button> · Allston · <a class="ch-venue-page" href="../venues/brighton-music-hall/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Emo Night Brooklyn (18+)&quot;,1800752400,&quot;Brighton Music Hall presented by Citizens&quot;,&quot;https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA&quot;,&quot;2027-01-23&quot;,&quot;ev_f4d35f48db06&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketmaster.com/emo-night-brooklyn-18-boston-massachusetts-01-23-2027/event/0100658BCDB880AA" data-title="Emo Night Brooklyn (18+)">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Hardcore &amp; emo</span></div></article></div><h2 class="ch-day-hdr">Wednesday, March 31</h2><h3 class="ch-boro-hdr">Boston</h3><div class="ch-cards"><article class="ch-card" data-i="7"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3" target="_blank" rel="noopener"><img src="https://s1.ticketm.net/dam/a/8f4/2098d904-0033-454e-b0b7-03d9139318f4_RETINA_PORTRAIT_16_9.jpg" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3" target="_blank" rel="noopener">Molly Santana: Black Punk Tour</a></h3><p class="ch-card-meta"><span class="ch-card-time">7:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Paradise Rock Club presented by Citizens">Paradise Rock Club presented by Citizens</button> · Allston · <a class="ch-venue-page" href="../venues/paradise-rock-club/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3" target="_blank" rel="noopener">Get Tickets →</a><button type="button" class="ev-star" data-star="[&quot;Molly Santana: Black Punk Tour&quot;,1806534000,&quot;Paradise Rock Club presented by Citizens&quot;,&quot;https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3&quot;,&quot;2027-03-31&quot;,&quot;ev_fdac3b4a283a&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketmaster.com/molly-santana-black-punk-tour-boston-massachusetts-03-31-2027/event/01006583D8F833F3" data-title="Molly Santana: Black Punk Tour">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Punk</span></div></article></div><h2 class="ch-day-hdr">Friday, April 2</h2><h3 class="ch-boro-hdr">Cambridge</h3><div class="ch-cards"><article class="ch-card" data-i="8"><div class="ch-card-top"><div class="ch-card-lead"><a class="ch-thumb" data-ph="music" href="https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener"><img src="https://i.ticketweb.com/i/00/13/70/79/83_Original.jpg?v=3" alt="" loading="lazy" onerror="this.parentNode.classList.add('ch-thumb-ph');this.remove()"></a><div class="ch-card-main"><h3 class="ch-card-title"><a href="https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Emo Night Karaoke</a></h3><p class="ch-card-meta"><span class="ch-card-time">8:00 PM</span> · <button type="button" class="ch-venue-btn" data-filter-venue="Middle East - Downstairs">Middle East - Downstairs</button> · Central Square · <a class="ch-venue-page" href="../venues/middle-east-downstairs/">Venue info</a></p></div></div><div class="ch-card-actions"><a class="ch-cta" href="https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp" target="_blank" rel="noopener">Tickets from $22.64 →</a><button type="button" class="ev-star" data-star="[&quot;Emo Night Karaoke&quot;,1806710400,&quot;Middle East - Downstairs&quot;,&quot;https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp&quot;,&quot;2027-04-02&quot;,&quot;ev_51ea9dbe06a8&quot;]" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">☆</button><button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="https://www.ticketweb.com/event/emo-night-karaoke-middle-east-downstairs-tickets/15117383?pl=mideastclub&amp;REFID=clientsitewp" data-title="Emo Night Karaoke">Share</button></div></div><div class="ch-tags"><span class="ch-tag">Hardcore &amp; emo</span></div></article></div></div><div class="ch-more-wrap" id="ch-more-wrap" hidden><button type="button" class="ch-more-btn" id="ch-more">Load more</button></div><p class="ch-disclaimer">Times and prices can change. Check with the venue before you go.</p></div><div class="ch-map-col" id="ch-map-col"></div></div><dialog class="ch-sheet" id="ch-sheet" aria-labelledby="ch-sheet-h"><div class="ch-sheet-in"><div class="ch-sheet-top"><h2 id="ch-sheet-h">Filter shows</h2><button type="button" class="ch-x" data-chshut aria-label="Close">✕</button></div><div class="ch-sheet-body" id="ch-sheet-body"></div><div class="ch-sheet-foot"><button type="button" id="ch-clear">Clear</button><button type="button" class="ch-show" id="ch-show" data-chshut>Show</button></div></div></dialog></div><script src="panel.js?v=5121de9bd5" defer></script>
   </div>
   <p id="hub-none" class="no-hub-events" hidden>Nothing in this area in the next few weeks. Try another town.</p>
   <script>
@@ -1477,6 +1564,45 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
   var radiusSel = document.getElementById('ch-radius');
   var nearNote = document.getElementById('ch-near-note');
 
+  var dropBtn = document.getElementById('ch-drop'), timeBtn = document.getElementById('ch-by-time');
+  var bar = document.getElementById('ch-bar'), sheet = document.getElementById('ch-sheet'), layout = document.getElementById('ch-layout');
+  var spotEl = document.getElementById('ch-spot'), mapNote = document.getElementById('ch-map-note');
+  var mq = window.matchMedia('(max-width:900px)');
+  function phone() { return mq.matches; }
+  function byId(id) { return document.getElementById(id); }
+
+  // Phones: search and dates in the bar, the sidebar in a sheet, the map a view of its own. Computers: everything where the HTML has it.
+  function place() {
+    var on = phone(), mapView = layout.getAttribute('data-view') === 'map', feed = document.querySelector('.ch-feed-col'), q = document.querySelector('.ch-quick');
+    function put(el, home, first) { if (el.parentNode !== home) { if (first) home.insertBefore(el, home.firstChild); else home.appendChild(el); } }
+    put(searchIn, on ? document.querySelector('.ch-bar-top') : byId('ch-search-home'), on);
+    put(q, on ? document.querySelector('.ch-bar-dates') : feed, true);
+    put(byId('ch-sidebar'), on ? byId('ch-sheet-body') : layout, true);
+    put(byId('ch-map-box'), on ? byId('ch-map-col') : byId('ch-map-home'));
+    put(document.querySelector('.ch-near-wrap'), on && mapView ? document.querySelector('.ch-map-wrap') : document.querySelector('.ch-feed-head'));
+    put(radiusSel, on ? byId('ch-dist-home') : document.querySelector('.ch-near-wrap'));
+    if (on && mapView) put(nearNote, bar); else if (nearNote.parentNode !== feed) feed.insertBefore(nearNote, listEl);
+    if (!on && sheet.open) sheet.close();
+  }
+  function measure() {   // how much of the bar stays on screen: all of it over the map, else all but the search row
+    document.body.style.setProperty('--ch-top', bar.offsetHeight + (parseFloat(getComputedStyle(bar).top) || 0) + 'px');
+  }
+  function toList() {   // after a change made far down the list, back to where it starts
+    if (!phone()) return;
+    measure();
+    var gap = layout.getBoundingClientRect().top - (parseFloat(document.body.style.getPropertyValue('--ch-top')) || 0);
+    if (gap < 0 || layout.getAttribute('data-view') === 'map') window.scrollBy({ top: gap, behavior: 'instant' });
+  }
+  function setView(v) {
+    layout.setAttribute('data-view', v);
+    if (picking && v !== 'map' && phone()) stopPicking();
+    [].forEach.call(bar.querySelectorAll('[data-chview]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-chview') === v)); });
+    place(); nearLabels(); measure();
+    if (map) map.invalidateSize();
+    if (SHOWS && lastFiltered) updateMap(lastFiltered);
+    toList();
+  }
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   }
@@ -1497,22 +1623,12 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
     next.addEventListener('click', function () { car.scrollBy({ left: pageStep(), behavior: 'smooth' }); });
   }
 
-  // Mobile sidebar toggle
-  var mobBtn = document.getElementById('ch-mob-toggle');
-  var sidebar = document.getElementById('ch-sidebar');
-  if (mobBtn && sidebar) {
-    mobBtn.addEventListener('click', function () {
-      mobBtn.setAttribute('aria-expanded', sidebar.classList.toggle('open') ? 'true' : 'false');
-      setTimeout(function () { if (map) map.invalidateSize(); }, 120);
-    });
-  }
-
   // Leaflet club map
-  var map = null, layer = null, nearLayer = null, fitNear = false;
+  var map = null, layer = null, nearLayer = null, fitNear = false, spots = [], lastFiltered = null, lastDay = '';
   function initMap() {
     if (map || typeof L === 'undefined') return;
     var el = document.getElementById('ch-map');
-    if (!el) return;
+    if (!el || !el.offsetWidth) return;   // phones: not until the map view opens
     map = L.map(el, { scrollWheelZoom: false }).setView([42.3601, -71.0589], 12);
     // OpenStreetMap tiles, like the main calendar's map (CARTO basemaps now need an API key).
     var tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -1527,32 +1643,73 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
     tiles.addTo(map);
     layer = L.layerGroup().addTo(map);
     nearLayer = L.layerGroup().addTo(map);
+    map.on('zoomend', drawPins);
+    map.on('click', function (ev) {
+      spotEl.hidden = true;
+      if (picking) setNear({ lat: ev.latlng.lat, lng: ev.latlng.lng, pin: true, label: 'your pin' });
+    });
   }
 
+  // The days the list has reached, one pin per venue; pins that would overlap are one, with their shows added up.
   function updateMap(filtered) {
+    lastFiltered = filtered;
     if (!map) initMap();
-    if (!layer) return;
-    layer.clearLayers();
-    var counts = {};
-    filtered.forEach(function (s) { counts[s.v] = (counts[s.v] || 0) + 1; });
-    Object.keys(counts).forEach(function (k) {
-      var v = VENUES[k];
-      if (!v || v.la == null) return;
-      var n = counts[k], sz = n >= 10 ? 28 : 22;
-      var icon = L.divIcon({ className: 'ch-pin', html: String(n), iconSize: [sz, sz], iconAnchor: [sz/2, sz/2] });
-      L.marker([v.la, v.lo], { icon: icon })
-        .bindPopup('<strong>' + esc(v.n) + '</strong><br>' + esc(v.a) + ' · ' + n + (n === 1 ? ' show' : ' shows') +
-          '<div class="ch-pop-links"><a href="#" data-filter-venue="' + esc(v.n) + '">Shows at this ' + PLACE + ' →</a><br>' +
-          '<a href="#" data-near-venue="' + k + '">Shows near here →</a></div>')
-        .addTo(layer);
+    if (!layer || !map.getContainer().offsetWidth) return;
+    var by = {}, days = [], more = false;
+    filtered.forEach(function (s) {
+      if (lastDay && s.d > lastDay) { more = true; return; }
+      if (days.indexOf(s.d) < 0) days.push(s.d);
+      if (VENUES[s.v] && VENUES[s.v].la != null) (by[s.v] = by[s.v] || []).push(s);
     });
+    days.sort();
+    spots = Object.keys(by).map(function (k) { return { k: k, v: VENUES[k], list: by[k] }; }).sort(function (a, b) { return b.list.length - a.list.length; });
     nearLayer.clearLayers();
     if (near) {
-      var r = parseFloat(radiusSel.value) * 1609.34;
-      var circle = L.circle([near.lat, near.lng], { radius: r, color: '#2563eb', weight: 1, fillOpacity: 0.06 }).addTo(nearLayer);
-      if (near.you) L.marker([near.lat, near.lng], { icon: L.divIcon({ className: 'ch-you', iconSize: [14, 14] }), interactive: false }).addTo(nearLayer);
-      if (fitNear) { map.fitBounds(circle.getBounds(), { padding: [10, 10] }); fitNear = false; }
+      var r = parseFloat(radiusSel.value);   // NaN: any distance
+      var circle = L.circle([near.lat, near.lng], { radius: (r || 1) * 1609.34, color: '#2563eb', weight: 1, fillOpacity: 0.06 });
+      if (r) circle.addTo(nearLayer);
+      L.marker([near.lat, near.lng], { icon: L.divIcon({ className: 'ch-you', iconSize: [14, 14] }), interactive: false, zIndexOffset: 1000 }).addTo(nearLayer);
+      if (fitNear) { map.fitBounds(L.latLng(near.lat, near.lng).toBounds((r || 1) * 3218.7), { padding: [10, 10] }); fitNear = false; }
     }
+    drawPins();
+    function day(iso) { return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+    mapNote.innerHTML = days.length ? esc(day(days[0]) + (days.length > 1 ? ' to ' + day(days[days.length - 1]) : '') + ': ' + spots.length + (spots.length === 1 ? ' venue' : ' venues') + ' on the map.') +
+      (more ? ' <button type="button" data-chmore>Add more days</button>' : '') : '';
+  }
+  function drawPins() {
+    var groups = [], z = map.getZoom();
+    layer.clearLayers(); spotEl.hidden = true;
+    spots.forEach(function (sp) {   // busiest first, so the big rooms gather the small ones around them
+      var pt = map.project([sp.v.la, sp.v.lo], z), g = groups.filter(function (x) { return x.pt.distanceTo(pt) < 32; })[0];
+      if (g) { g.spots.push(sp); g.n += sp.list.length; } else groups.push({ pt: pt, spots: [sp], n: sp.list.length });
+    });
+    groups.forEach(function (g) {
+      var one = g.spots.length === 1, v = g.spots[0].v, size = one ? (g.n > 9 ? 28 : 24) : g.n > 99 ? 40 : 34;
+      var m = L.marker([v.la, v.lo], { title: one ? v.n : g.spots.length + ' venues', icon: L.divIcon({ className: 'ch-pin' + (one ? '' : ' ch-many'), html: String(g.n), iconSize: [size, size] }) }).addTo(layer);
+      m.on('click', function () {
+        if (picking) return;
+        if (!one) {
+          var box = L.latLngBounds(g.spots.map(function (x) { return [x.v.la, x.v.lo]; })), to = Math.min(17, map.getBoundsZoom(box, false, L.point(30, 30)));
+          if (to > z) return map.setView(box.getCenter(), to);   // else they share a building: list them
+        }
+        if (phone()) {
+          spotEl.innerHTML = '<button type="button" class="ch-x" data-unspot aria-label="Close">✕</button>' + g.spots.map(spotHtml).join('');
+          spotEl.hidden = false; spotEl.scrollTop = 0;
+        } else L.popup({ maxHeight: 150 }).setLatLng([v.la, v.lo]).setContent(g.spots.map(popHtml).join('<hr>')).openOn(map);
+      });
+    });
+  }
+  function popHtml(sp) {
+    var n = sp.list.length;
+    return '<strong>' + esc(sp.v.n) + '</strong><br>' + esc(sp.v.a) + ' · ' + n + (n === 1 ? ' show' : ' shows') +
+      '<div class="ch-pop-links"><a href="#" data-filter-venue="' + esc(sp.v.n) + '">Shows at this ' + PLACE + ' →</a><br>' +
+      '<a href="#" data-near-venue="' + sp.k + '">Closest to here first →</a></div>';
+  }
+  function spotHtml(sp) {
+    var n = sp.list.length;
+    return '<div class="ch-spot-in"><strong>' + esc(sp.v.n) + '</strong>' + (sp.v.a ? '<br><span>' + esc(sp.v.a) + '</span>' : '') + sp.list.slice(0, 5).map(function (s) {
+      return '<button type="button" data-open-show="' + s._n + '">' + esc(s.t) + '<small>' + esc(dayHdr(s.d) + ' · ' + s.tm + (s.so ? ' · Sold out' : s.f ? ' · Free' : '')) + '</small></button>';
+    }).join('') + (n > 5 ? '<button type="button" class="ch-see" data-filter-venue="' + esc(sp.v.n) + '">See all ' + n + ' here</button>' : '') + '</div>';
   }
 
   // Near me: distances are worked out here in the browser; the location never leaves the page.
@@ -1563,38 +1720,124 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
       Math.cos(aLat * toR) * Math.cos(bLat * toR) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
     return 2 * R * Math.asin(Math.sqrt(h));
   }
-  function setNear(pt) {
-    near = pt; fitNear = !!pt;
-    distByVenue = pt ? VENUES.map(function (v) { return v.la == null ? null : miles(pt.lat, pt.lng, v.la, v.lo); }) : null;
-    nearBtn.classList.toggle('on', !!pt);
-    nearBtn.setAttribute('aria-pressed', pt ? 'true' : 'false');
-    if (pt) nearBtn.innerHTML = '<span class="ch-near-lbl">' + esc(pt.you ? 'Near you' : 'Near ' + pt.label) + '</span><span aria-hidden="true">✕</span>';
+  // They change the order: each day closest first. The distance menu can also leave out what is far away.
+  var picking = false, pinFrom = '';
+  function nearLabels() {
+    var pin = !!near && !!near.pin, on = !!near && !pin;
+    timeBtn.setAttribute('aria-pressed', String(!near && !picking));
+    [[nearBtn, on], [dropBtn, pin || picking]].forEach(function (x) { x[0].classList.toggle('on', x[1]); x[0].setAttribute('aria-pressed', String(x[1])); });
+    dropBtn.classList.toggle('ch-wait', picking);
+    var off = phone() ? '' : '<span aria-hidden="true">✕</span>';
+    if (on) nearBtn.innerHTML = '<span class="ch-near-lbl">' + esc(near.you ? (phone() ? 'Near me' : 'Near you') : phone() ? 'Near here' : 'Near ' + near.label) + '</span>' + off;
     else nearBtn.textContent = 'Near me';
-    nearBtn.title = pt ? 'Stop filtering by distance' : '';
-    radiusSel.hidden = !pt;
-    if (pt) nearNote.textContent = '';
+    dropBtn.innerHTML = picking ? 'Cancel' : pin ? 'Your pin' + off : 'Drop a pin';
+    radiusSel.hidden = !near; byId('ch-dist-home').hidden = !near || !phone();
+  }
+  function stopPicking() { picking = false; document.body.classList.remove('ch-picking'); nearNote.textContent = ''; nearLabels(); }
+  function setNear(pt) {
+    var back = phone() && layout.getAttribute('data-view') === 'map' && pt && pt.pin && pinFrom !== 'map';   // the map was only opened to pick
+    near = pt; fitNear = !!pt && !pt.pin;
+    distByVenue = pt ? VENUES.map(function (v) { return v.la == null ? null : miles(pt.lat, pt.lng, v.la, v.lo); }) : null;
+    if (!pt) radiusSel.value = 'all';
+    stopPicking();
     onChange();
+    if (back) setView('list'); else toList();
   }
   nearBtn.addEventListener('click', function () {
-    if (near) { setNear(null); return; }
-    if (!navigator.geolocation) { nearNote.textContent = 'Location isn\'t available here. Tap a club on the map and choose “Shows near here”.'; return; }
-    nearBtn.textContent = 'Finding you…';
+    if (near && !near.pin) { setNear(null); return; }
+    if (!navigator.geolocation) { nearNote.textContent = 'Location isn\'t available here. Drop a pin instead.'; return; }
+    nearBtn.textContent = phone() ? 'Finding…' : 'Finding you…'; nearNote.textContent = '';
     navigator.geolocation.getCurrentPosition(function (pos) {
       setNear({ lat: pos.coords.latitude, lng: pos.coords.longitude, you: true });
     }, function () {
-      nearBtn.textContent = 'Near me';
-      nearNote.textContent = 'Couldn\'t get your location. Tap a club on the map and choose “Shows near here”.';
+      nearLabels();
+      nearNote.textContent = 'Couldn\'t get your location. Drop a pin instead.';
     }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
   });
+  dropBtn.addEventListener('click', function () {
+    if (picking) { stopPicking(); if (phone() && pinFrom !== 'map') setView('list'); return; }
+    if (near && near.pin) { setNear(null); return; }
+    pinFrom = layout.getAttribute('data-view');
+    if (phone() && pinFrom !== 'map') setView('map');
+    if (!map) { nearNote.textContent = 'The map did not load. Reload the page to drop a pin.'; return; }
+    picking = true; document.body.classList.add('ch-picking'); map.closePopup(); spotEl.hidden = true; nearLabels();
+    nearNote.textContent = 'Tap the map where you want to start from.';
+    if (phone()) toList(); else byId('ch-map').scrollIntoView({ block: 'nearest' });
+  });
+  timeBtn.addEventListener('click', function () { if (near) setNear(null); });
   radiusSel.addEventListener('change', function () { fitNear = true; onChange(); });
+
+  // --- the phone's bar and sheet ---
+  function shownCount() { return (lastFiltered || []).length; }
+  function drawBar() {
+    var tags = [], off = function (l) { return l.filter(function (c) { return !c.checked; }).length; }, sel = function (x) { return x.options[x.selectedIndex].text; };
+    var areas = off(boroChks), kinds = off(styleChks);
+    if (schoolSel && schoolSel.value !== 'all') tags.push(['school', sel(schoolSel)]);
+    if (venueSel.value !== 'all') tags.push(['venue', venueSel.value]);
+    if (timeSel.value !== 'all' && !document.querySelector('.ch-qk[data-time]')) tags.push(['time', sel(timeSel)]);
+    if (areas) tags.push(['areas', boroChks.length - areas === 1 ? sel1(boroChks) : (boroChks.length - areas) + ' of ' + boroChks.length + ' areas']);
+    if (kinds) tags.push(['kinds', styleChks.length - kinds === 1 ? sel1(styleChks) : (styleChks.length - kinds) + ' of ' + styleChks.length + ' types']);
+    if (freeChk.checked && !document.querySelector('.ch-qk[data-free]')) tags.push(['free', 'Free']);
+    if (!availChk.checked) tags.push(['avail', 'Sold out too']);
+    if (near && radiusSel.value !== 'all') tags.push(['radius', 'Within ' + sel(radiusSel)]);
+    byId('ch-active').hidden = !tags.length;
+    byId('ch-active').innerHTML = tags.map(function (t) { return '<button type="button" data-chtag="' + t[0] + '" aria-label="' + esc('Remove filter: ' + t[1]) + '">' + esc(t[1]) + ' <span aria-hidden="true">×</span></button>'; }).join('');
+    byId('ch-open-sheet').textContent = 'Filters' + (tags.length ? ' (' + tags.length + ')' : '');
+    byId('ch-open-sheet').classList.toggle('on', tags.length > 0);
+    var n = shownCount();
+    byId('ch-show').textContent = n ? 'Show ' + n.toLocaleString() + (n === 1 ? ' result' : ' ' + NOUN) : 'Nothing matches';
+    var strip = document.querySelector('.ch-quick'), day = strip.querySelector('[aria-pressed="true"]');
+    if (day && phone()) {   // the date in use stays in sight
+      var a = day.getBoundingClientRect(), b = strip.getBoundingClientRect();
+      if (a.left < b.left) strip.scrollLeft += a.left - b.left; else if (a.right > b.right - 24) strip.scrollLeft += a.right - b.right + 24;
+    }
+    measure();
+  }
+  function sel1(l) { return l.filter(function (c) { return c.checked; })[0].parentNode.textContent.replace(/\s*\([\d,]+\)\s*$/, '').trim(); }
+  function takeOff(k) {
+    if (k === 'school') schoolSel.value = 'all';
+    if (k === 'venue') venueSel.value = 'all';
+    else if (k === 'time') timeSel.value = 'all';
+    else if (k === 'areas') boroChks.forEach(function (c) { c.checked = true; });
+    else if (k === 'kinds') styleChks.forEach(function (c) { c.checked = true; });
+    else if (k === 'free') freeChk.checked = false;
+    else if (k === 'avail') availChk.checked = true;
+    else if (k === 'radius') radiusSel.value = 'all';
+    onChange(); toList();
+  }
+  function moreShows() { shownLimit += PAGE; render(); }
+  function toVenue(name) {
+    venueSel.value = name;
+    if (phone() && dateSel.querySelector('option[value="all"]')) { dateSel.value = 'all'; timeSel.value = 'all'; }
+    if (map) map.closePopup();
+    onChange();
+    if (phone()) setView('list');
+  }
+  var changed = false;
+  byId('ch-open-sheet').addEventListener('click', function () { if (!sheet.open) { changed = false; sheet.showModal(); } });
+  sheet.addEventListener('click', function (ev) { if (ev.target === sheet || ev.target.closest('[data-chshut]')) sheet.close(); });
+  sheet.addEventListener('close', function () { if (changed) toList(); });
+  byId('ch-clear').addEventListener('click', function () { byId('ch-reset').click(); });
+  mq.addEventListener('change', function () { place(); nearLabels(); measure(); if (map) map.invalidateSize(); render(); });
+  window.addEventListener('resize', measure);
 
   document.addEventListener('click', function (ev) {
     var fv = ev.target.closest('[data-filter-venue]');
     if (fv) {
       ev.preventDefault();
-      venueSel.value = fv.getAttribute('data-filter-venue');
-      if (map) map.closePopup();
-      onChange();
+      var panel = fv.closest('.ev-panel'), name = fv.getAttribute('data-filter-venue');
+      if (panel) {   // closing the details goes back one step first
+        window.addEventListener('popstate', function () { setTimeout(function () { toVenue(name); }, 60); }, { once: true });   // after the browser has put the scroll back
+        panel.close();
+      } else toVenue(name);
+    }
+    var tap = ev.target.closest('[data-chview],[data-chtag],[data-chmore],[data-unspot],[data-open-show]');
+    if (tap) {
+      if (tap.hasAttribute('data-chview')) setView(tap.getAttribute('data-chview'));
+      else if (tap.hasAttribute('data-chtag')) takeOff(tap.getAttribute('data-chtag'));
+      else if (tap.hasAttribute('data-chmore')) moreShows();
+      else if (tap.hasAttribute('data-unspot')) spotEl.hidden = true;
+      else if (details) details.open(cardFor(SHOWS[+tap.getAttribute('data-open-show')]));
     }
     var nv = ev.target.closest('[data-near-venue]');
     if (nv) {
@@ -1675,7 +1918,7 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
       if (b.hasAttribute('data-free')) freeChk.checked = !freeChk.checked;
       else if (b.hasAttribute('data-when')) dateSel.value = b.getAttribute('data-when');
       else timeSel.value = b.getAttribute('data-time');
-      onChange();
+      onChange(); toList();
     });
   });
 
@@ -1688,7 +1931,7 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
     var freeOnly = freeChk.checked, availOnly = availChk.checked;
     var activeBoros = new Set(boroChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
     var activeStyles = new Set(styleChks.filter(function (c) { return c.checked; }).map(function (c) { return c.value; }));
-    var radius = near ? parseFloat(radiusSel.value) : 0;
+    var radius = near ? parseFloat(radiusSel.value) : NaN;   // NaN: any distance
 
     var filtered = SHOWS.filter(function (s) {
       var v = VENUES[s.v] || {};
@@ -1707,20 +1950,26 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
       if (tf === 'matinee' && s.h >= 17) return false;
       if (tf === 'early' && (s.h < 17 || s.h >= 20)) return false;
       if (tf === 'late' && s.h < 20) return false;
-      if (near && !(distByVenue[s.v] != null && distByVenue[s.v] <= radius)) return false;
+      if (radius && !(distByVenue[s.v] != null && distByVenue[s.v] <= radius)) return false;
       if (q && (s.t + ' ' + v.n + ' ' + (s.sl || '') + ' ' + (s.a || v.a || '') + ' ' + (s.x || '')).toLowerCase().indexOf(q) === -1) return false;
       return true;
     });
 
+    if (near) filtered.sort(function (a, b) {   // each day closest first; places without a pin last
+      if (a.d !== b.d) return a.d < b.d ? -1 : 1;
+      var x = distByVenue[a.v], y = distByVenue[b.v];
+      return (x == null) - (y == null) || (x || 0) - (y || 0) || a._n - b._n;
+    });
     if (!shownLimit) shownLimit = firstPage(filtered);
     var slice = filtered.slice(0, shownLimit);
-    var where = near ? ' within ' + radiusSel.options[radiusSel.selectedIndex].text + (near.you ? ' of you' : ' of ' + near.label) : '';
-    countEl.textContent = filtered.length
+    lastDay = slice.length ? slice[slice.length - 1].d : '';
+    var where = radius ? ' within ' + radiusSel.options[radiusSel.selectedIndex].text + (near.you ? ' of you' : ' of ' + near.label) : '';
+    countEl.textContent = filtered.length && phone() ? filtered.length.toLocaleString() + ' ' + NOUN : filtered.length
       ? 'Showing ' + slice.length + ' of ' + filtered.length.toLocaleString() + ' upcoming ' + NOUN + where
       : '0 matching ' + NOUN + where;
 
     if (!slice.length) {
-      listEl.innerHTML = '<div class="ch-empty">' + (near
+      listEl.innerHTML = '<div class="ch-empty">' + (radius
         ? 'Nothing this close with these filters. Try a wider distance.'
         : 'Nothing matches these filters. Try resetting filters or widening the date.') + '</div>';
     } else {
@@ -1733,6 +1982,10 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
       var out = [];
       dateOrder.forEach(function (d) {
         out.push('<h2 class="ch-day-hdr">' + esc(dayHdr(d)) + '</h2>');
+        if (near) {   // by distance: borough headings would break the order
+          out.push('<div class="ch-cards">' + slice.filter(function (s) { return s.d === d; }).map(cardHtml).join('') + '</div>');
+          return;
+        }
         BORO_ORDER.forEach(function (b, bi) {
           var items = byDate[d][bi];
           if (!items || !items.length) return;
@@ -1744,9 +1997,10 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
     }
     moreWrap.hidden = slice.length >= filtered.length;
     updateMap(filtered);
+    drawBar();
   }
 
-  function onChange() { shownLimit = 0; render(); }
+  function onChange() { changed = true; shownLimit = 0; render(); }
   searchIn.addEventListener('input', onChange);
   dateSel.addEventListener('change', onChange);
   timeSel.addEventListener('change', onChange);
@@ -1762,9 +2016,10 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
     freeChk.checked = false; availChk.checked = true;
     boroChks.forEach(function (c) { c.checked = true; });
     styleChks.forEach(function (c) { c.checked = true; });
-    if (near) setNear(null); else onChange();
+    radiusSel.value = 'all';   // the order stays: it hides nothing
+    onChange();
   });
-  document.getElementById('ch-more').addEventListener('click', function () { shownLimit += PAGE; render(); });
+  document.getElementById('ch-more').addEventListener('click', moreShows);
 
   // Support deep links like /college/#school=bc from the main calendar's school badges
   if (schoolSel && location.hash) {
@@ -1790,25 +2045,38 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
     else {
       var shown = SHOWS.filter(function (s) { return s.d >= today && !s.so; });
       shownLimit = firstPage(shown);  // so "Load More" continues from the built first page
+      var first = shown.slice(0, shownLimit);
+      lastDay = first.length ? first[first.length - 1].d : '';
       updateMap(shown);
+      if (phone()) countEl.textContent = shown.length.toLocaleString() + ' ' + NOUN;
+      drawBar();
     }
   }
   // A card opens the same details panel as the home page (event_panel.py). Its ticket button still goes straight to the seller.
   function showOf(li) { return SHOWS && SHOWS[+li.getAttribute('data-i')]; }
   function cardLink(li) { return li.querySelector('.ch-card-title a'); }
-  function cardStar(li) { return li.querySelector('.ev-star'); }
+  function cardStar(li) { return li.querySelector('.ev-star') || cardFor(showOf(li)).querySelector('.ev-star'); }
+  var details = null, hold = document.createElement('div');
+  hold.hidden = true;
+  function cardFor(s) {   // a show that isn't in the drawn list still needs a card for the details
+    var li = listEl.querySelector('.ch-card[data-i="' + s._n + '"]');
+    if (!li) { hold.innerHTML = cardHtml(s); layout.appendChild(hold); li = hold.firstChild; }
+    return li;
+  }
   function panelAt(li) { var s = showOf(li) || {}, v = VENUES[s.v] || {}; return { epoch: s.e || 0, lat: v.la || 0, lng: v.lo || 0 }; }
   function panelInfo(li) {
     var s = showOf(li), v = VENUES[s.v] || { n: '' }, at = panelAt(li), a = cardLink(li), area = s.a != null ? s.a : (v.a || '');
     var price = s.f ? 'Free' : ((s.c || '').match(/\$[\d.,]+/) || [''])[0];
+    var here = phone() ? SHOWS.filter(function (x) { return x.v === s.v && x.d >= today && !x.so && !ended(x); }).length : 0;
     return { title: s.t, epoch: at.epoch, iso: s.d, when: s.tm, venue: v.n, url: a ? a.href : '', lat: at.lat, lng: at.lng,
       price: s.so ? 'Sold out' : price && !s.f ? 'from ' + price : price, paid: !s.f && !s.so, cal: true,
       slug: s.g != null ? PAGES[s.g] : '', sharePage: !!s.sp, pic: !!s.i, about: s.x || '', altHTML: esc(s.al || ''), noteHTML: '',
-      whereHTML: (v.p ? '<a class="venue-link" href="' + esc(v.p) + '">' + esc(v.n) + '</a>' : esc(v.n)) + (area ? ' · ' + esc(area) : '') };
+      whereHTML: (v.p ? '<a class="venue-link" href="' + esc(v.p) + '">' + esc(v.n) + '</a>' : esc(v.n)) + (area ? ' · ' + esc(area) : '') +
+        (here > 1 ? '<br><button type="button" class="ch-here-too" data-filter-venue="' + esc(v.n) + '">See all ' + here + ' here</button>' : '') };
   }
   document.addEventListener('DOMContentLoaded', function () {
     if (!window.eventPanel) return;
-    eventPanel({ card: '#ch-list .ch-card', root: function () { return new URL('../', location.href); }, link: cardLink,
+    details = eventPanel({ card: '#ch-list .ch-card', root: function () { return new URL('../', location.href); }, link: cardLink,
       opens: function (li, el) { return !!el.closest('.ch-card-title a, .ch-thumb'); }, ready: function (li) { return !!showOf(li); },
       key: function (li) { return li.getAttribute('data-i'); },
       sameDay: function (iso) { return [].filter.call(listEl.querySelectorAll('.ch-card'), function (li) { var s = showOf(li); return s && s.d === iso && !s.so; }); },
@@ -1820,6 +2088,7 @@ body.comedy-hub.ch-metal { --c-red:#b91c1c; --c-red-hover:color-mix(in srgb, #b9
     boroChks.forEach(function (c) { c.checked = c.value === fromHash[1]; });
     pending = true;
   }
+  place(); measure();
   var inline = document.getElementById('ch-data');
   if (inline) ready(JSON.parse(inline.textContent));
   else fetch(listEl.getAttribute('data-src'))
