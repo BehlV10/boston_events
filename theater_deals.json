@@ -44,7 +44,7 @@
    "name": "Dar Williams - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 34,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48794-dar-williams"
   },
@@ -241,5 +241,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-24T15:07:56+00:00"
+ "fetched_at": "2026-12-25T01:09:41+00:00"
 }
