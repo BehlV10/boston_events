@@ -241,6 +241,12 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["mine"]["places"], ["Davis Square", "The Burren", "The Rockwell"], r)
         self.assertIn("9 events coming up from 2 venues and 1 neighborhood", r["mine"]["sub"], r)
         self.assertIn("Following", r["mypanel"], r)
+        # Escape and the add panel: [open, search, focused, neighborhoods menu open]
+        x = r["escape"]
+        self.assertEqual(x["closed"], [False, "", "mv-open", False], x)
+        self.assertEqual(x["cleared"], [True, "", "mv-find", False], x)
+        self.assertEqual((x["menu"][0], x["menu"][3]), (True, False), x)
+        self.assertEqual((x["after"][0], x["after"][2]), (False, "mv-open"), x)
         # Dragging the map
         g = r["drag"]
         self.assertEqual((g["before"], g["recentered"]), ("translate(0.0 0.0)", "translate(0.0 0.0)"), g)

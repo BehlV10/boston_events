@@ -66,7 +66,42 @@ MARIANA = (
 XPONENTIAL = (
     ("members.cyclebar.com", "cyclebar", "CycleBar", "Cycling studio", "cycling class"),
     ("members.rumbleboxinggym.com", "rumble", "Rumble Boxing", "Boxing studio", "boxing class"),
+    ("members.yogasix.com", "yogasix", "YogaSix", "Yoga studio", "yoga class"),
+    ("members.clubpilates.com", "clubpilates", "Club Pilates", "Reformer Pilates studio", "pilates class"),
+    ("members.purebarre.com", "purebarre", "Pure Barre", "Barre studio", "pilates class"),
 )
+# CorePower Yoga: place, address, city, (lat, lng), its page under /yoga-studios/ma/boston/, its center in the booking system
+COREPOWER = (
+    ("Back Bay", "399 Boylston Street, Boston", "boston", (42.35178, -71.07211), "back-bay", "5a622854-e7c0-420d-8fc7-1735153da6a0"),
+    ("Charlestown", "19 Austin Street, Charlestown", "boston", (42.37593, -71.06535), "charlestown", "d7f0e732-e91e-484f-9265-7ab508d2ffb4"),
+    ("Comm Ave", "1119 Commonwealth Avenue, Boston", "boston", (42.35170, -71.12600), "comm-ave", "b1fe5efb-8a44-42f9-b350-d634a5bb0956"),
+    ("Downtown Crossing", "18 Kingston Street, Boston", "boston", (42.35355, -71.05864), "downtown-crossing", "a9471ad0-69dc-4804-9b8a-8ff5988895a3"),
+    ("Fenway", "1282 Boylston Street, Boston", "boston", (42.34463, -71.09686), "fenway", "a63ae6ea-de59-46e3-821e-178d11a48bb2"),
+    ("Fresh Pond", "170R Alewife Brook Parkway, Cambridge", "cambridge", (42.39095, -71.13948), "fresh-pond", "6173a4f7-ddb1-424f-814b-d6d209d612fd"),
+    ("South End (Ink Block)", "36 Traveler Street, Boston", "boston", (42.34453, -71.06310), "ink-block", "fcd386b9-e5b3-494c-9ac6-4fe4925005df"),
+    ("Kendall Square", "205 Galileo Galilei Way, Cambridge", "cambridge", (42.36491, -71.08900), "kendall-square", "4dacb541-f23f-4be9-8fdf-e85ba9e72118"),
+    ("Medford", "312 Mystic Avenue, Medford", "other", (42.40422, -71.09963), "medford", "565220de-52b3-4627-9a6e-e1f6e27f1784"),
+    ("Newton", "305 Centre Street, Newton", "other", (42.35793, -71.18484), "newton", "5f8d8f54-b0ab-49a7-a823-f8b3f5054687"),
+    ("Seaport", "20 Innovation Way, Boston", "boston", (42.35172, -71.04080), "seaport", "1b36665e-81a0-4ddb-83d3-fec43b5a0315"),
+    ("South Boston", "241 Old Colony Avenue, South Boston", "boston", (42.33163, -71.05350), "southie", "21330932-3fbb-49df-a696-59d17d93dd1e"),
+)
+# [solidcore]: place, address, city, (lat, lng), its page under /studios/, its location number
+SOLIDCORE = (
+    ("Fenway", "94 Van Ness Street, Boston", "boston", (42.34484, -71.09971), "fenway", 3),
+    ("North Station", "106 Beverly Street, Boston", "boston", (42.36535, -71.05985), "north-station", 2),
+    ("Seaport", "399 Congress Street, Boston", "boston", (42.34903, -71.04474), "seaport", 5),
+    ("South End", "345 Harrison Avenue, Boston", "boston", (42.34489, -71.06422), "south-end", 1),
+    ("Chestnut Hill", "27 Boylston Street, Chestnut Hill", "other", (42.32309, -71.16776), "chestnut-hill", 7),
+    ("Burlington", "101 Middlesex Turnpike, Burlington", "other", (42.48571, -71.22014), "burlington", 8),
+)
+# SoulCycle: place, address, city, (lat, lng), its page under /studios/, its schedule under /find-a-class/studio/
+SOULCYCLE = (
+    ("Back Bay", "500 Boylston Street, Boston", "boston", (42.35033, -71.07428), "ma-boston-backbay", 1035),
+    ("Seaport", "101 Seaport Boulevard, Boston", "boston", (42.35148, -71.04544), "ma-boston-seaport", 1072),
+    ("Chestnut Hill", "200 Boylston Street, Chestnut Hill", "other", (42.31975, -71.17690), "ma-chestnuthill", 1010),
+)
+# Studios whose site shows Walla's schedule: name, kind, class type, the widget's public id, booking page
+WALLA = (("Barre & Soul", "Barre, yoga & Pilates studio", "pilates class", "d13f0c16-f3bd-4ccb-b74b-f877af968f9e", "https://www.barresoul.com/schedule"),)
 # Single studios: name, kind, class type, address, city, (lat, lng), booking page, reader, what the reader needs
 SINGLES = (
     ("BREATHE Cambridge", "Hot yoga & Pilates studio", "yoga class", "30 JFK St, Cambridge", "cambridge", (42.37273, -71.11966),
@@ -104,6 +139,10 @@ DIRECTORY = (
     ("Pilates Back Bay", "Pilates studio", "376 Boylston St, Boston", "boston", ""),
     ("DivaDance Boston", "Dance studio", "107 South St, Boston", "boston", ""),
     ("Orangetheory Fitness – Back Bay", "Interval training studio", "10 Saint James Ave, Boston", "boston", "https://www.orangetheory.com/en-us"),
+    ("Healthworks – Back Bay", "Women's gym", "441 Stuart Street, Boston", "boston", "https://healthworksfitness.com/back-bay-schedule/"),
+    ("Healthworks – Porter Square", "Women's gym", "35 White Street, Cambridge", "cambridge", "https://healthworksfitness.com/cambridge-schedule/"),
+    ("Healthworks – Coolidge Corner", "Women's gym", "325 Harvard Street, Brookline", "other", "https://healthworksfitness.com/coolidge-corner-schedule/"),
+    ("Orangetheory Fitness – Assembly Row", "Interval training studio", "383 Revolution Drive, Somerville", "somerville", "https://www.orangetheory.com/en-us"),
     ("F45 Training – Financial District", "Interval training studio", "99 Summer St, Boston", "boston", "https://f45training.com/"),
     ("F45 Training – North End", "Interval training studio", "99 Blackstone St, Boston", "boston", "https://f45training.com/"),
     ("Beantown Bootcamp", "Boot camp", "90 Canal St, Boston", "boston", "https://www.beantownbootcamp.com/schedule/"),
@@ -208,9 +247,9 @@ def city_key(city, address=""):
         r"\bboston\b|charlestown|dorchester|brighton|allston|jamaica plain|roxbury|east boston|south boston", c) else "other")
 
 
-def _get(url, **kw):
+def _get(url, headers=None, **kw):
     from scrapers import _SESSION, UA_CHROME
-    r = _SESSION.get(url, headers={"User-Agent": UA_CHROME, "Accept": "application/json, text/html;q=0.9"}, timeout=25, **kw)
+    r = _SESSION.get(url, headers={"User-Agent": UA_CHROME, "Accept": "application/json, text/html;q=0.9", **(headers or {})}, timeout=25, **kw)
     r.raise_for_status()
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}")
@@ -263,8 +302,9 @@ def read_xponential(host, brand_id, brand, kind, default, today):
         rows = _get(f"https://{host}/api/v2/locations/{loc['id']}/schedule_entries").json()["schedule_entries"]
         classes = [row(_utc(x["starts_at"]), _minutes(x["starts_at"], x["ends_at"]), x["title"], "", default, (x.get("instructor") or {}).get("name") or "",
                        x.get("booking_url")) for x in rows if x.get("location_type", "physical") == "physical"]
-        slug, s = studio(f"{brand} – {loc['name']}", brand, kind, f"{loc['address']}, {loc['city']}", city_key(loc["city"]), loc["lat"], loc["lng"],
-                         (loc.get("site_url") or "").split("?")[0], classes)
+        street = re.sub(rf",\s*{re.escape(loc['city'])}$", "", loc["address"].strip())
+        slug, s = studio(f"{brand} – {loc['name']}", brand, kind, f"{street}, {loc['city']}", city_key(loc["city"]), loc["lat"], loc["lng"],
+                         (loc.get("site_url") or "").split("?")[0].replace("http://", "https://"), classes)
         out[slug] = s
     if not any(s["classes"] for s in out.values()):
         raise RuntimeError("no classes at any location")
@@ -376,10 +416,110 @@ def read_single(name, kind, default, address, city, ll, url, reader, key, today)
 
 # --- reading them all -------------------------------------------------------------------------------------------
 
+def _all_of(kind, rows):
+    """The rows as one kind of class: a brand that does one thing gives its classes names that sound like others."""
+    return [r and [*r[:3], kind, *r[4:]] for r in rows]
+
+
+def _some(out):
+    if not any(s["classes"] for s in out.values()):
+        raise RuntimeError("no classes at any location")
+    return out
+
+
+def corepower_rows(sessions):
+    # "C2 - CorePower Yoga 2": the first part is their own short name for it
+    return [row(_utc(x["start_time_utc"] + "Z"), _minutes(x["start_time"], x["end_time"]), re.sub(r"^[A-Z0-9]{1,5} - ", "", x["name"]), "", "yoga class")
+            for x in sessions if not x.get("is_virtual_class")]
+
+
+def read_corepower(today):
+    out = {}
+    for place, address, city, ll, page, center in COREPOWER:
+        rows = []
+        for n in range(1, 8):
+            page_ = _get(f"https://api2.corepoweryoga.com/zenoti/classes/sessions?center_id={center}&start_date={today}&end_date={today + timedelta(days=DAYS - 1)}T23:59:00"
+                       f"&size=100&page={n}&show_in_catalog=1").json()
+            got = page_["sessions"] if (page_.get("error") or {}).get("code") != 404 else []   # 404: this studio has none
+            rows += got
+            if len(got) < 100:
+                break
+        # One with no classes stays: South Boston was about to open in December 2026
+        slug, s = studio(f"CorePower Yoga – {place}", "CorePower Yoga", "Yoga studio", address, city, *ll, f"https://www.corepoweryoga.com/yoga-studios/ma/boston/{page}", corepower_rows(rows))
+        out[slug] = s
+    return _some(out)
+
+
+def solidcore_rows(classes):
+    return _all_of("pilates class", [row(_utc(x["startTimeUtc"]), _minutes(x["startTime"], x["endTime"]), re.sub(r"^Studio \d+ \| ", "", x["className"]), "", "pilates class",
+                                         (x.get("staff") or {}).get("displayName") or "") for x in classes if x.get("active", True) and not x.get("isCanceled")])
+
+
+def read_solidcore(today):
+    out = {}
+    for place, address, city, ll, page, number in SOLIDCORE:
+        rows = _get(f"https://prod-ecs.api.bluespringhq.com/class?siteId=458110&startDateTime={today}&endDateTime={today + timedelta(days=DAYS - 1)}&locationIds={number}&version=2").json()["classes"]
+        slug, s = studio(f"[solidcore] – {place}", "[solidcore]", "Reformer strength studio", address, city, *ll, f"https://solidcore.co/studios/{page}", solidcore_rows(rows))
+        out[slug] = s
+    return _some(out)
+
+
+def soulcycle_rows(page, today):
+    from bs4 import BeautifulSoup
+    rows = []
+    for x in BeautifulSoup(page, "html.parser").select(".session[data-class-id]"):
+        mark = x.select_one("[data-class-time]")
+        if not mark or mark["data-class-time"][:10] < str(today):
+            continue
+        name = mark.get("data-class-type") or "SoulCycle"
+        length = re.search(r"\b(\d{2}) ?min|\bsoul ?(\d{2})\b", name, re.I)
+        rows.append(row(_utc(mark["data-class-time"].replace(" ", "T")), int(next(filter(None, length.groups()))) if length else 45, name, "", "cycling class", mark.get("data-instructor-nickname") or ""))
+    return _all_of("cycling class", rows)
+
+
+def read_soulcycle(today):
+    out = {}
+    for place, address, city, ll, page, number in SOULCYCLE:
+        rows = soulcycle_rows(_get(f"https://www.soul-cycle.com/find-a-class/studio/{number}/").text, today)
+        slug, s = studio(f"SoulCycle – {place}", "SoulCycle", "Cycling studio", address, city, *ll, f"https://www.soul-cycle.com/studios/{page}/", rows)
+        out[slug] = s
+    return _some(out)
+
+
+def walla_rows(records, default):
+    return [row(_utc(x["start_time"]), x.get("duration_mins"), x.get("display_name") or x["name"], "", default,
+                f'{re.sub(r"[(].*", "", (x.get("staff") or {}).get("first_name") or "").strip()} {(x.get("staff") or {}).get("last_name") or ""}'.strip())
+            for x in records if x.get("active", True) and x.get("is_public", True) and x.get("available_in_person", True)]
+
+
+def read_walla(brand, kind, default, widget, book, today):
+    def get(what):
+        rows = []
+        for n in range(1, 12):
+            page = _get(f"https://api.hellowalla.com/api/dingo/v1/{what}&per_page=100&page={n}", headers={"Integration-Id": widget, "HTTP-JWT-AUD": "widget"}).json()
+            rows += page["records"]
+            if n >= page["total_pages"]:
+                break
+        return rows
+    classes = get(f"class_instances?sort=class_instances.start_time:asc&active=both&start_time=between%7C{today}T05:00:00.000Z%7C{today + timedelta(days=DAYS)}T04:59:59.999Z")
+    out = {}
+    for loc in get("locations?sort=name:asc"):
+        a = loc["address"]
+        if not a.get("latitude") or not near(a["latitude"], a["longitude"]):
+            continue
+        place = loc["name"].replace(brand, "").strip()
+        slug, s = studio(f"{brand} – {place}", brand, kind, f"{a['address_1']}, {a['city_town']}", city_key(a["city_town"]), a["latitude"], a["longitude"], book,
+                         walla_rows([c for c in classes if c["course"]["location"]["id"] == loc["id"]], default))
+        out[slug] = s
+    return _some(out)
+
+
 def sources():
     """[(name, reader)]: a reader takes today's date and returns {slug: studio}."""
     out = [(brand, lambda today, a=(tenant, brand, kind, default, book): read_mariana(*a, today)) for tenant, brand, kind, default, book in MARIANA]
     out += [(brand, lambda today, a=(host, bid, brand, kind, default): read_xponential(*a, today)) for host, bid, brand, kind, default in XPONENTIAL]
+    out += [("CorePower Yoga", read_corepower), ("[solidcore]", read_solidcore), ("SoulCycle", read_soulcycle)]
+    out += [(w[0], lambda today, a=w: read_walla(*a, today)) for w in WALLA]
     out += [(s[0], lambda today, a=s: read_single(*a, today)) for s in SINGLES]
     return [*out, ("Down Under School of Yoga", lambda today: read_down_under(DOWN_UNDER_PLACES, today))]
 

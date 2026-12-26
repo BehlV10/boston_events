@@ -187,6 +187,18 @@ await shot("phone-add", 2200);
 await run("document.querySelector('[data-word]').click(); document.querySelector('[data-into=\"comedy\"]').click()"); await sleep(400);
 out.noMatch = await run("document.getElementById('mv-sugs').textContent");
 await run("document.querySelector('[data-into=\"comedy\"]').click(); document.getElementById('mv-shut').click()");
+// Escape: clears a search, then closes the panel; the neighborhoods menu on top of it closes on its own
+const esc = async () => { for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: "Escape", code: "Escape", windowsVirtualKeyCode: 27 }); await sleep(200); };
+const addPanel = () => run(`[!document.getElementById('mv-add').hidden, document.getElementById('mv-find').value, document.activeElement.id, document.getElementById('hood-menu').matches(':popover-open')]`);
+out.escape = {};
+await run("document.getElementById('mv-find').value = ''; document.getElementById('mv-open').click()"); await esc();
+out.escape.closed = await addPanel();
+await run(`(() => { document.getElementById('mv-open').click(); const f = document.getElementById('mv-find'); f.focus(); f.value = 'trio'; f.dispatchEvent(new Event('input')); })()`); await sleep(300); await esc();
+out.escape.cleared = await addPanel();
+await run("document.getElementById('hood-menu').showPopover()"); await esc();
+out.escape.menu = await addPanel();
+await esc();
+out.escape.after = await addPanel();
 await run(`document.querySelector('[data-drop="v:${venue}"]').click()`); await sleep(300);
 out.dropped = await run(`({ saved: ${list}, toast: document.querySelector('.fol-toast span').textContent })`);
 await run("document.querySelector('.fol-toast button').click()"); await sleep(300);
