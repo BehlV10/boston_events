@@ -99,6 +99,7 @@ class SameTitleTests(unittest.TestCase):
         for a, b, venue, source in (
                 ("Boston University Men's Swimming & Diving vs Colgate", "Boston University Men's Swimming & Diving vs Fairfield", "FitRec", "BU Terriers Athletics"),
                 ("Affordable Spanish Classes in Boston (online courses)", "Register: Affordable Russian Classes in Boston (online courses)", "Boston Area Spanish Exchange", "Downtown Boston BID"),
+                ("Trivia", "Trivia Night: Movies Edition Upstairs", "Some Club", "Some Club (own calendar)"),
                 ("Argentine Tango Beginner Class", "Argentine Tango Intermediate Class", "Dance Fever Studios", "DanceUS"),
                 ("Intro to Lindy Hop: Beginner Class at Midtown Swings", "Midtown Swings \u2013 Weekly Swing Dance Party", "Danznik Studios", "NYC Swings"),
                 ("Speed Dating at Planted Cafe: Cougars & Cubs", "Speed Dating at Planted Cafe: Gamers and Geeks", "Smith Hall", "Lo"),
