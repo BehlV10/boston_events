@@ -1037,8 +1037,8 @@ function search(){
     var ok=all.filter(function(x){return byName(x)||(isGroup(x[0])&&starts(x[1]+' '+x[2],q));}).sort(function(a,b){return byName(b)-byName(a)||b[3]-a[3];}), named={};
     ok=ok.filter(function(x){return x[3];}).slice(0,10).concat(ok.filter(function(x){return !x[3];}).slice(0,3));   // groups with nothing coming up can be followed too
     ok.forEach(function(x){named[x[0]]=1;});
-    var does=all.map(function(x){var t=named[x[0]]||x[0].charAt(0)==='a'?[]:titled(W[isGroup(x[0])?x[0]:x[0].slice(2)],q), kind=!named[x[0]]&&x[0].charAt(0)==='v'&&starts(x[2],q); return t.length||kind?x.slice(0,5).concat([t,t.length+(kind?2:0)]):null;})
-      .filter(Boolean).sort(function(a,b){return b[6]-a[6]||b[3]-a[3];});
+    var does=all.map(function(x){var t=named[x[0]]||x[0].charAt(0)==='a'?[]:titled(W[isGroup(x[0])?x[0]:x[0].slice(2)],q), kind=!named[x[0]]&&x[0].charAt(0)==='v'&&starts(x[2],q); return t.length||kind?x.slice(0,5).concat([t,x[6]||'',t.length+(kind?2:0)]):null;})   // [6] as in all: only a workout studio has it
+      .filter(Boolean).sort(function(a,b){return b[7]-a[7]||b[3]-a[3];});
     if(!ok.length&&!does.length) hits.appendChild(el('li','mv-muted','No venue, neighborhood, group or listing matches that right now.'));
     ok.concat(does.slice(0,ok.length>3?3:6)).forEach(function(x){var li=el('li'), d=el('div'), b=el('b'), to=isGroup(x[0])?ok.indexOf(x)>=0?x[5]:'':hrefOf(x[0]), a=el(to?'a':'span','',x[1]); if(to) a.href=to; if(to&&isGroup(x[0])){a.target='_blank'; a.rel='noopener';} b.appendChild(a); d.appendChild(b);
       d.appendChild(el('small','',[x[2],x[3]?(x[6]?x[3]+(x[3]===1?' class':' classes'):plural(x[3],'event')):'nothing listed right now'].filter(Boolean).join(' · ')+(Array.isArray(x[5])&&x[5].length?'. Has “'+x[5][0]+'”':''))); li.appendChild(d);
