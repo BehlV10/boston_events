@@ -387,9 +387,29 @@ def top_bar_html(prefix=""):
             f'<nav aria-label="Guides">{links}</nav><button type="button" class="home-theme" id="home-theme" aria-label="Switch between dark and light"></button>{guide_hubs.neighborhoods_link_html(prefix)}{guide_hubs.more_menu_html(prefix)}</header>')
 
 
+def wide_banner_css():
+    """The everyday banner on a computer: banner_wide.jpg (scripts/make_wide_banner.py), with a fade behind the
+    site's name on the left. Phones keep banner.jpg, and each holiday keeps its own art. To change the picture,
+    replace banner_wide.jpg and run static_art.py."""
+    from static_art import art_url
+
+    def fade(rgb, angle, a0, a1, start, end):
+        steps = [(i / 8, (i / 8) ** 2 * (3 - i / 4)) for i in range(9)]   # eased, so the fade shows no edge
+        return f"linear-gradient({angle}, " + ", ".join(
+            f"rgba({rgb}, {a0 + (a1 - a0) * e:.3f}) calc({start} + ({end} - ({start})) * {t:g})" for t, e in steps) + ")"
+    rules = []
+    for theme, rgb, left in (("classic", "12, 14, 20", .74), ("indie", "11, 13, 17", .80), ("anime", "24, 14, 52", .74), ("light", "245, 246, 250", .80)):
+        light = theme == "light"
+        rules.append(f'    html[data-theme="{theme}"] .banner {{ background: '
+                     + fade(rgb, "90deg", left, 0 if light else .06, "50% - 420px", "50% + 90px" if light else "50% + 130px") + ", "
+                     + fade(rgb, "180deg", 0, .45 if light else .42, "78%" if light else "68%", "100%")
+                     + f", url('{art_url('banner_wide.jpg')}') center / cover no-repeat border-box; }}")
+    return "  @media (min-width:861px) {\n" + "\n".join(rules) + "\n  }\n"
+
+
 def top_bar_css():
     import hub_theme
-    return hub_theme.MORE_CSS + """
+    return hub_theme.MORE_CSS + wide_banner_css() + """
   .home-nav { position:sticky; top:0; z-index:950; display:flex; align-items:center; gap:8px; height:52px; padding:0 20px; background:var(--card); border-bottom:1px solid var(--border); }
   .home-nav nav { flex:1; min-width:0; height:44px; overflow:hidden; display:flex; flex-wrap:wrap; }
   .home-nav nav a, .home-nav > .hood-menu-btn { display:inline-flex; align-items:center; height:44px; padding:0 11px; color:var(--fg); opacity:.82; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
@@ -401,7 +421,7 @@ def top_bar_css():
   @media (min-width:861px) {
     html { scroll-padding-top:60px; }
     /* The bar takes 52px, so the picture gives up more than that: events start higher on a laptop */
-    .banner { min-height:200px; padding-top:20px; padding-bottom:18px; background-position:center 34%; }   /* 34%: the strip with the skyline */
+    .banner { min-height:200px; padding-top:20px; padding-bottom:18px; }
     .banner-top-tag { display:none; }
     .banner-title { font-size:38px; }
     .day h2 { top:52px; }

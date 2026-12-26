@@ -81,19 +81,18 @@ class HolidayAssetsTest(unittest.TestCase):
             self.assertLessEqual(len(H.short_greeting(h)), 32, h["key"])
             self.assertGreaterEqual(len(H.short_greeting(h)), 5, h["key"])
 
-    def test_everyday_banner_shows_the_skyline_on_a_computer(self):
-        # In banner.jpg the two tall towers' roofs are about 220px down and the shoreline is at 480px. "cover"
-        # scales the picture to the window, so each width shows a different strip: it must hold the skyline.
-        import re
+    def test_everyday_banner_is_the_wide_picture_on_a_computer(self):
+        # A strip about 7 to 14 times as wide as tall: wide enough that a 220px banner never zooms into it.
         from PIL import Image
         import ux_home
-        pos = int(re.search(r"\.banner \{ min-height:200px;[^}]*background-position:center (\d+)%", ux_home.top_bar_css()).group(1)) / 100
-        w0, h0 = Image.open(os.path.join(ROOT, "banner.jpg")).size
-        for width in (861, 1024, 1280, 1440, 1920, 2560):
-            scale = width / w0
-            top = (h0 * scale - 220) * pos / scale
-            self.assertLessEqual(top, 225, width)
-            self.assertGreaterEqual(top + 220 / scale, 335, width)
+        w, h = Image.open(os.path.join(ROOT, "banner_wide.jpg")).size
+        self.assertGreater(w * 220 / h, 2560)
+        css = ux_home.wide_banner_css()
+        self.assertIn("@media (min-width:861px)", css)
+        for theme in ("classic", "light", "indie", "anime"):
+            self.assertRegex(css, rf'html\[data-theme="{theme}"\] \.banner \{{[^}}]*banner_wide\.webp')
+        for h in H.HOLIDAYS:
+            self.assertNotIn(f'"{h["key"]}"', css)
 
     def test_greetings_html(self):
         html = H.greeting_html()
