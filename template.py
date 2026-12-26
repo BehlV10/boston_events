@@ -11009,7 +11009,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
     now_eastern = datetime.now(EASTERN)
     seasonal_key, seasonal_icon, seasonal_label = get_seasonal_theme(now_eastern)
-    from holiday_themes import holiday_calendar, HOLIDAY_KEYS, holiday_theme_css, greeting_html
+    from holiday_themes import holiday_calendar, HOLIDAY_KEYS, holiday_theme_css, greeting_html, feed_note_html, feed_note_js
     holiday_calendar_json = json.dumps(holiday_calendar(now_eastern.date() - timedelta(days=2), 400))
     holiday_keys_json = json.dumps(HOLIDAY_KEYS)
     from holiday_themes import HOLIDAYS as _HOLIDAYS
@@ -11017,7 +11017,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     holiday_css = holiday_theme_css()
     banner_src = art_url("banner.jpg")
     light_theme_css = LIGHT_THEME_CSS.replace("url('banner.jpg')", f"url('{banner_src}')")
-    holiday_greetings = greeting_html()
+    holiday_greetings = greeting_html() + feed_note_html(now_eastern.date())
     default_theme = seasonal_key if seasonal_key else "classic"
 
     site_url = get_site_url()
@@ -11068,6 +11068,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   try {{
     document.documentElement.setAttribute('data-theme', pickTheme());
   }} catch(e) {{}}
+  {feed_note_js()}
 </script>
 <link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
