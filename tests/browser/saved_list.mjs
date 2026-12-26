@@ -161,6 +161,16 @@ out.shared = await run(`({ title: document.getElementById('mv-title').textConten
 out.shared.lists = lists();
 n.friend = await run(title); n.card = await run("document.getElementById('mv-shared-text').textContent");
 await shot("named-shared-phone"); n.friendOverflow = await run("document.documentElement.scrollWidth - innerWidth");
+// An area that isn't on it: a drag does nothing more, a click says where to add it, and the button goes there
+const mouse = (type, x, y, buttons = 1) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 }), v = out.viewOnly = {};
+const gray = () => run(`(() => { const r = document.querySelector('#mv-map svg'); r.scrollIntoView({ block: 'center' }); const q = r.getBoundingClientRect();
+  for (let y = q.top + 30; y < q.bottom - 30; y += 5) for (let x = q.left + 40; x < q.right - 60; x += 5) if (document.elementFromPoint(x, y)?.closest('[data-map-add]')) return [x, y]; })()`);
+const note = "document.querySelector('.fol-toast')?.textContent || ''", where = "location.pathname + location.hash";
+let g = await gray(); await mouse("mousePressed", ...g); for (let i = 1; i <= 6; i++) await mouse("mouseMoved", g[0] + i * 6, g[1]); await mouse("mouseReleased", g[0] + 36, g[1], 0); await sleep(300); v.dragged = await run(note);
+for (let i = 0; i < 4 && !await run(note); i++) { g = await gray(); await mouse("mousePressed", ...g); await mouse("mouseReleased", ...g, 0); await sleep(700); }   // from far out the first clicks zoom in
+v.clicked = [await run(note), await run(where) === `/feed/#${see}`, await run(SAVED)];
+await shot("view-only"); await run("document.querySelector('.fol-toast button').click()"); await sleep(300); v.after = [await run(where), await run("document.getElementById('mv-title').textContent"), await run("document.getElementById('mv-shared').hidden"), await run("scrollY")];
+await go(`l/#${see}`); await until("document.querySelectorAll('#mv-places li').length");
 await run("document.getElementById('mv-shared-mine').click()"); n.home = await run(title);
 // The same link on a slow connection: every title the page has had, from the first one
 slow = 900; const watch = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.titles = []; new MutationObserver(() => { const h = document.getElementById('mv-title'); if (!h || document.readyState === 'loading' && !h.nextElementSibling?.nextElementSibling) return;

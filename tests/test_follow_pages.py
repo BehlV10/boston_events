@@ -381,6 +381,10 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(sorted(r["shared"]["places"]), ["Davis Square", "Roxbury", "The Burren"], r)
         self.assertEqual((r["shared"]["saved"], r["shared"]["foot"], r["shared"]["lists"]), ([], True, 1), r)
         self.assertGreater(r["shared"]["rows"], 0, r)
+        v = r["viewOnly"]
+        self.assertEqual(v["dragged"], "", "dragging the map isn't a click")
+        self.assertEqual(v["clicked"], ["This list is view-only. Add neighborhoods and venues on your own feed.Go to My Feed", True, []], v)
+        self.assertEqual(v["after"], ["/feed/", "My Feed", True, 0], v)
         self.assertEqual(r["copied"], {"saved": r["merged"], "own": True, "lists": 2}, r)
         self.assertEqual(r["badLink"], "That list no longer exists. It may have been deleted.", r)
         # The service down, then back

@@ -431,6 +431,7 @@ PAGE_CSS = """
   #mv-map { position:relative; }
   #mv-map svg { cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }   /* a finger going up or down still scrolls the page; two fingers zoom the map */
   #mv-map.dragging svg, #mv-map.dragging svg * { cursor:grabbing; }
+  #mv-map a:focus { outline:none; }   /* only ever focused by a click, where it draws a box around the area */
   #mv-recenter { position:absolute; top:8px; right:8px; min-height:36px; padding:0 12px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); color:var(--fg);
     font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   #mv-recenter[hidden] { display:none; }
@@ -916,7 +917,7 @@ document.addEventListener('click',function(ev){
   else if(b.hasAttribute('data-only')){var o=b.getAttribute('data-only'); only=o===only?'':o; days=DAYS; draw();}
   else if(b.hasAttribute('data-kind-of')) pickKind(b.getAttribute('data-kind-of'));
   else if(b.hasAttribute('data-choose')){only=b.getAttribute('data-choose'); days=DAYS; draw(); $('mv-chips').scrollIntoView({block:'start'}); var c=$('mv-only-kinds').querySelector('button'); if(c) c.focus({preventScroll:true});}
-  else if(b.hasAttribute('data-map-add')){if(shared||ev.metaKey||ev.ctrlKey||ev.shiftKey) return; ev.preventDefault(); stay=true; var s=b.getAttribute('data-map-add'); flip('a:'+s,b.getAttribute('data-name')); if(F.has('a:'+s)) slideTo(s);}
+  else if(b.hasAttribute('data-map-add')){if(ev.metaKey||ev.ctrlKey||ev.shiftKey) return; ev.preventDefault(); if(shared){viewOnly(); return;} stay=true; var s=b.getAttribute('data-map-add'); flip('a:'+s,b.getAttribute('data-name')); if(F.has('a:'+s)) slideTo(s);}
   else if(b.hasAttribute('data-drop')){var k=b.getAttribute('data-drop'); if(F.has(k)) flip(k,F.all()[k].n);}
   else if(b.hasAttribute('data-hood')) flip('a:'+b.getAttribute('data-hood'),b.getAttribute('data-name'));
   else if(b.hasAttribute('data-into')) into('i',b.getAttribute('data-into'));
@@ -1117,7 +1118,10 @@ function openShared(id){
 $('mv-shared-copy').addEventListener('click',function(){
   var now=Math.floor(Date.now()/1000), recs={}, n=0; Object.keys(shared).forEach(function(k){if(!F.has(k)){recs[k]={n:shared[k].n,t:now}; if(shared[k].ll) recs[k].ll=shared[k].ll; if(shared[k].o) recs[k].o=shared[k].o; n++;}});
   if(n) F.put(recs); F.toast(n?'Following '+n+(n===1?' more':' more')+'.':'You already follow all of these.','See My Feed',F.home);});
-$('mv-shared-mine').addEventListener('click',function(){shared=null; only=''; finish(); draw(); start();});
+function mine(){shared=null; only=''; finish(); draw(); start();}
+$('mv-shared-mine').addEventListener('click',mine);
+// A click on an area that isn't on a shared list: its visitors can't add to it, so say where they can
+function viewOnly(){F.toast('This list is view-only. Add neighborhoods and venues on your own feed.','Go to My Feed',function(){mine(); scrollTo(0,0);});}
 function readLink(){
   var own=/^#(my|see)-([0-9A-Za-z]{12,16})$/.exec(location.hash);
   if(own){shared=null; coming=null; importing=null; $('mv-import').hidden=true; if(own[1]==='my') openMine(own[2]); else openShared(own[2]); return;}
@@ -1180,7 +1184,7 @@ def render_page(hoods, site_url=None):
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
     <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-import-yes">Follow them</button><button type="button" class="mv-btn" id="mv-import-no">Not now</button></div></section>
   <section class="mv-card" id="mv-shared" hidden><p id="mv-shared-text"></p>
-    <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-shared-copy" hidden>Follow these too</button><button type="button" class="mv-btn" id="mv-shared-mine">Go to my list</button></div></section>
+    <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-shared-copy" hidden>Follow these too</button><button type="button" class="mv-btn" id="mv-shared-mine">Go to My Feed</button></div></section>
   <div class="mv-note" id="mv-note" role="status" hidden></div>
   <div class="mv-chips" id="mv-chips" role="group" aria-label="What you follow"></div>
   <section class="mv-only" id="mv-only" aria-labelledby="mv-only-title" hidden><h2 id="mv-only-title"></h2>
