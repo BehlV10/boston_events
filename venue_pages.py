@@ -721,6 +721,9 @@ def render_venue_page(v, venues, site_url=None):
                                           ("When", _nights_text(events))):
         if text:
             facts.append((label, escape(text)))
+    if studio and v.get("price"):
+        price = escape(v["price"])
+        facts.append(("Drop-in", f'<a href="{escape(v["price_url"])}" target="_blank" rel="noopener">{price}</a>' if v.get("price_url") else price))
     if info.get("wheelchair"):
         facts.append(("Wheelchair access", {"yes": "Yes", "limited": "Limited", "no": "No"}[info["wheelchair"]]))
     wide = {"Address", "Website", "Wheelchair access"}

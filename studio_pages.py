@@ -33,18 +33,18 @@ def index(studios, now=None):
     for slug, s in studios.items():
         hood, town = _where(s)
         events = []
-        for start, minutes, title, kind, who, link in s["classes"]:
+        for start, minutes, title, kind, who, link, *own in s["classes"]:
             t = datetime.fromisoformat(start.replace("Z", "+00:00"))
             end = t + timedelta(minutes=minutes or 60)
             if end <= now:
                 continue
             events.append({"name": title, "date": t.isoformat(), "end": end.isoformat() if minutes else None, "_time": t.astimezone(EASTERN), "url": link or s["url"],
                            "venue": s["name"], "address": s["address"], "lat": s["lat"], "lng": s["lng"], "category": kind, "_venue_slug": slug,
-                           "_also": f"with {who}" if who else None})
+                           "_also": f"with {who}" if who else None, "price": own[0] if own else None})
         events.sort(key=lambda e: e["_time"])
         out[slug] = {"slug": slug, "name": s["name"], "address": s["address"], "neighborhood": hood, "town": town, "city": s["city"], "lat": s["lat"], "lng": s["lng"],
                      "events": events, "auto": True, "studio": True, "brand": s["brand"], "alias": ALIASES.get(s["brand"], "") + f" {town.lower()}",
-                     "info": {"kind": s["kind"], "website": s["url"], "about": _about(s, hood, town)}}
+                     "price": s.get("price") or "", "price_url": s.get("price_url") or "", "info": {"kind": s["kind"], "website": s["url"], "about": _about(s, hood, town)}}
     return out
 
 
@@ -119,7 +119,7 @@ function classes(words){
     var p=d.p[r[4]], li=el('li'), t=el('time',clock(r[0])), box=el('div'), b=el('b'), s=el('small'); li.appendChild(t);
     b.appendChild(link(r[2],r[6]||p[4],true)); box.appendChild(b);
     s.appendChild(link(p[0],p[3])); if(p[1]) s.appendChild(document.createTextNode(' \u00b7 '+p[1])); box.appendChild(s);
-    box.appendChild(el('small',[NAMES[r[3]],r[1]?r[1]+' min':'',r[5]?'with '+r[5]:''].filter(Boolean).join(' \u00b7 '))); li.appendChild(box); ul.appendChild(li);
+    box.appendChild(el('small',[NAMES[r[3]],r[1]?r[1]+' min':'',r[5]?'with '+r[5]:'',r[7]||p[5]].filter(Boolean).join(' \u00b7 '))); li.appendChild(box); ul.appendChild(li);
   });
   $('sc-more').hidden=rows.length<=limit;
   $('sc-count').textContent=rows.length?rows.length.toLocaleString()+' class'+(rows.length===1?'':'es'):'No classes match that.';
@@ -161,7 +161,7 @@ def _studio_row(v, now):
     count = (f"{week} class{'es' if week != 1 else ''} in the next 7 days" if week else f"next class {first:%b} {first.day}" if first else "no classes listed right now")
     find = f'{v["name"]} {v["alias"]} {v["neighborhood"]} {v["address"]} {v["info"]["kind"]} {what}'
     return (f'<li data-find="{escape(find)}" data-types="{" ".join(_key(t) for t in types)}" data-city="{v["city"]}"><div><b><a href="../venues/{v["slug"]}/">{escape(v["name"])}</a></b>'
-            f'<small>{escape(line)}</small><small>{escape(" · ".join(x for x in (what, count) if x))}</small></div>'
+            f'<small>{escape(line)}</small><small>{escape(" · ".join(x for x in (what, count, v["price"] and f"drop-in {v['price']}") if x))}</small></div>'
             f'{follow_pages.button("v", v["slug"], v["name"], follow_pages.pin_text(v))}</li>')
 
 
@@ -177,7 +177,8 @@ DAYS_SHOWN = 7
 
 def times(studios, dated, now=None):
     """{date: {"p": places, "r": classes}} for the next DAYS_SHOWN days, one file each under classes/. A place is [name, neighborhood, city, its page or "",
-    where to book]; a class is [minutes after midnight, length, title, kind, place's number, who, link or ""], in start order.
+    where to book, one class's price or ""]; a class is [minutes after midnight, length, title, kind, place's number, who, link or "", and its own price if it
+    has one], in start order.
     The studios' classes, and the dance and fitness classes that are on the calendar anyway."""
     from scrapers import EASTERN
 
@@ -186,20 +187,20 @@ def times(studios, dated, now=None):
     spots = {d: {} for d in days}
     known = {_key(t) for t, _label in TYPE_LABELS}
 
-    def add(day, place, t, minutes, title, kind, who, link):
+    def add(day, place, t, minutes, title, kind, who, link, price=""):
         out = days[day]
         n = spots[day].setdefault(place, len(out["p"]))
         if n == len(out["p"]):
             out["p"].append(list(place))
-        out["r"].append([t.hour * 60 + t.minute, minutes, title, kind, n, who, link])
+        out["r"].append([t.hour * 60 + t.minute, minutes, title, kind, n, who, link] + ([price] if price else []))
 
     for slug, v in studios.items():
-        place = (v["name"], v["neighborhood"], v["city"], f"../venues/{slug}/", v["info"]["website"])
+        place = (v["name"], v["neighborhood"], v["city"], f"../venues/{slug}/", v["info"]["website"], v["price"])
         for e in v["events"]:
             day, kind = str(e["_time"].date()), _key(e["category"])
             if day in days and kind in known:
                 end = datetime.fromisoformat(e["end"]) if e["end"] else None
-                add(day, place, e["_time"], int((end - e["_time"]).total_seconds() // 60) if end else 0, e["name"], kind, (e["_also"] or "").removeprefix("with "), "" if e["url"] == v["info"]["website"] else e["url"])
+                add(day, place, e["_time"], int((end - e["_time"]).total_seconds() // 60) if end else 0, e["name"], kind, (e["_also"] or "").removeprefix("with "), "" if e["url"] == v["info"]["website"] else e["url"], e.get("price") or "")
     for _day, events in dated or ():
         for e in events:
             cat, t = (e.get("category") or "").lower(), e.get("_time")
@@ -209,7 +210,7 @@ def times(studios, dated, now=None):
             city, hood = event_place(e)
             if kind in known and city:
                 name = (e.get("venue") or "").split(" (")[0].strip()
-                add(str(t.date()), (name, hood, city, "", ""), t, 0, e.get("name") or "", kind, "", e.get("url") or "")
+                add(str(t.date()), (name, hood, city, "", "", ""), t, 0, e.get("name") or "", kind, "", e.get("url") or "")
     for out in days.values():
         out["r"].sort(key=lambda r: (r[0], r[2], r[4]))
     return days
