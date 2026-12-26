@@ -33,18 +33,18 @@ def index(studios, now=None):
     for slug, s in studios.items():
         hood, town = _where(s)
         events = []
-        for start, minutes, title, kind, who, link in s["classes"]:
+        for start, minutes, title, kind, who, link, *own in s["classes"]:
             t = datetime.fromisoformat(start.replace("Z", "+00:00"))
             end = t + timedelta(minutes=minutes or 60)
             if end <= now:
                 continue
             events.append({"name": title, "date": t.isoformat(), "end": end.isoformat() if minutes else None, "_time": t.astimezone(EASTERN), "url": link or s["url"],
                            "venue": s["name"], "address": s["address"], "lat": s["lat"], "lng": s["lng"], "category": kind, "_venue_slug": slug,
-                           "_also": f"with {who}" if who else None})
+                           "_also": f"with {who}" if who else None, "price": own[0] if own else None})
         events.sort(key=lambda e: e["_time"])
         out[slug] = {"slug": slug, "name": s["name"], "address": s["address"], "neighborhood": hood, "town": town, "city": s["city"], "lat": s["lat"], "lng": s["lng"],
                      "events": events, "auto": True, "studio": True, "brand": s["brand"], "alias": ALIASES.get(s["brand"], "") + f" {town.lower()}",
-                     "info": {"kind": s["kind"], "website": s["url"], "about": _about(s, hood, town)}}
+                     "price": s.get("price") or "", "price_url": s.get("price_url") or "", "info": {"kind": s["kind"], "website": s["url"], "about": _about(s, hood, town)}}
     return out
 
 
@@ -181,18 +181,18 @@ function drawStudios(){
   return on.length;
 }
 
-function card(r){   // a price would go in the button, as on the other guides: "Book from $32"
-  var p=r._p, u=web(r[6])||web(p.site), own=web(p.page,true), t=esc(r[2]);
+function card(r){   // the price goes in the button, as on the other guides; one that says more ("$32 mat, $48 reformer") is a tag
+  var p=r._p, u=web(r[6])||web(p.site), own=web(p.page,true), t=esc(r[2]), cost=r[7]||p.price||'', short=/^\$[\d.]+$/.test(cost);
   return '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><span class="ch-thumb ch-thumb-ph sc-'+r[3]+'" aria-hidden="true"></span><div class="ch-card-main"><h3 class="ch-card-title">'+
     (u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>':t)+'</h3><p class="ch-card-meta"><span class="ch-card-time">'+clock(r[0])+'</span> \u00b7 <button type="button" class="ch-venue-btn" data-at="'+esc(p.name)+'">'+esc(p.name)+'</button>'+
     (p.hood?' \u00b7 '+esc(p.hood):'')+(p._mi!=null?' \u00b7 <span class="ch-dist">'+far(p._mi)+'</span>':'')+(own?' \u00b7 <a class="ch-venue-page" href="'+esc(own)+'">Studio info</a>':'')+
-    '</p><div class="ch-tags">'+[NAMES[r[3]],r[1]?r[1]+' min':'',r[5]?'with '+r[5]:''].filter(Boolean).map(function(x){return '<span class="ch-tag">'+esc(x)+'</span>';}).join('')+'</div></div></div>'+
-    (u?'<div class="ch-card-actions"><a class="ch-cta" href="'+esc(u)+'" target="_blank" rel="noopener">'+(own?'Book':'Details')+' \u2192</a></div>':'')+'</div></article>';
+    '</p><div class="ch-tags">'+[NAMES[r[3]],r[1]?r[1]+' min':'',r[5]?'with '+r[5]:'',short&&u?'':cost].filter(Boolean).map(function(x){return '<span class="ch-tag">'+esc(x)+'</span>';}).join('')+'</div></div></div>'+
+    (u?'<div class="ch-card-actions"><a class="ch-cta" href="'+esc(u)+'" target="_blank" rel="noopener">'+(own?'Book':'Details')+(short?' \u00b7 '+cost:'')+' \u2192</a></div>':'')+'</div></article>';
 }
 function load(d){   // a day's classes are a file of their own, read when it's picked
   if(loading===d) return; loading=d;
   fetch(d+'.json').then(function(r){if(!r.ok) throw 0; return r.json();}).then(function(j){
-    var ps=j.p.map(function(p){return {name:p[0],hood:p[1],city:p[2],page:p[3],site:p[4],la:p[5]==null?null:p[5],lo:p[6]};});
+    var ps=j.p.map(function(p){return {name:p[0],hood:p[1],city:p[2],page:p[3],site:p[4],price:p[5],la:p[6]==null?null:p[6],lo:p[7]};});
     j.r.forEach(function(r){r._p=ps[r[4]]; r._t=both(r[2]+' '+r._p.name+' '+r._p.hood+' '+NAMES[r[3]]+' '+r[5]);}); days[d]=j.r; if(loading===d) loading=false; if(day===d) draw();
   }).catch(function(){if(loading===d) loading=false; if(d===day&&mode==='times'){countEl.textContent=''; box.innerHTML='<div class="ch-empty">The class times couldn\u2019t load. Try again in a moment.</div>';}});
 }
@@ -268,7 +268,7 @@ function pop(s){
 }
 function spot(s){
   var p=s.p, n=s.list.length, own=web(mode==='times'?p.page:p.url,true);
-  return '<div class="ch-spot-in"><strong>'+esc(p.name)+'</strong><br><span>'+esc(mode==='times'?p.hood:p.line)+'</span>'+(mode!=='times'?'':s.list.slice(0,4).map(function(r){var u=web(r[6])||web(p.site), t=esc(r[2])+'<small>'+esc(clock(r[0])+(r[1]?' \u00b7 '+r[1]+' min':'')+(r[5]?' \u00b7 with '+r[5]:''))+'</small>';
+  return '<div class="ch-spot-in"><strong>'+esc(p.name)+'</strong><br><span>'+esc(mode==='times'?p.hood:p.line)+'</span>'+(mode!=='times'?'':s.list.slice(0,4).map(function(r){var u=web(r[6])||web(p.site), t=esc(r[2])+'<small>'+esc(clock(r[0])+(r[1]?' \u00b7 '+r[1]+' min':'')+(r[5]?' \u00b7 with '+r[5]:'')+(r[7]||p.price?' \u00b7 '+(r[7]||p.price):''))+'</small>';
     return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>':'<div>'+t+'</div>';}).join('')+(n>4?'<button type="button" class="ch-see" data-at="'+esc(p.name)+'">See all '+n+' here</button>':''))+(own?'<a href="'+esc(own)+'">Studio info</a>':'')+'</div>';
 }
 
@@ -389,7 +389,7 @@ def _studio_row(v, now):
     find = f'{v["name"]} {v["alias"]} {v["neighborhood"]} {v["address"]} {v["info"]["kind"]} {" ".join(kinds)}'
     meta = " · ".join(dict.fromkeys(x for x in (v["neighborhood"], v["address"].rsplit(",", 1)[0]) if x))
     pin = follow_pages.pin_text(v)
-    return _studio_card(f'<a href="../venues/{v["slug"]}/">{escape(v["name"])}</a>', meta, [*kinds, count], follow_pages.button("v", v["slug"], v["name"], pin), find,
+    return _studio_card(f'<a href="../venues/{v["slug"]}/">{escape(v["name"])}</a>', meta, [*kinds, count, v["price"] and f"Drop-in {v['price']}"], follow_pages.button("v", v["slug"], v["name"], pin), find,
                         [_key(t) for t in types if t in labels], v["city"], pin)
 
 
@@ -405,8 +405,8 @@ DAYS_SHOWN = 7
 
 def times(studios, dated, now=None):
     """{date: {"p": places, "r": classes}} for the next DAYS_SHOWN days, one file each under classes/. A place is [name, neighborhood, city, its page or "",
-    where to book, latitude, longitude (None when we have no pin)]; a class is [minutes after midnight, length, title, kind, place's number, who, link or ""],
-    in start order. The studios' classes, and the dance and fitness classes that are on the calendar anyway."""
+    where to book, one class's price or "", latitude, longitude (None when we have no pin)]; a class is [minutes after midnight, length, title, kind,
+    place's number, who, link or "", and its own price if it has one], in start order. The studios' classes, and the dance and fitness classes that are on the calendar anyway."""
     from scrapers import EASTERN
     from venues_geo import resolve_event_geo
 
@@ -415,20 +415,20 @@ def times(studios, dated, now=None):
     spots = {d: {} for d in days}
     known = {_key(t) for t, _label in TYPE_LABELS}
 
-    def add(day, place, t, minutes, title, kind, who, link):
+    def add(day, place, t, minutes, title, kind, who, link, price=""):
         out = days[day]
-        n = spots[day].setdefault(place[:5], len(out["p"]))   # one place however its events' pins differ
+        n = spots[day].setdefault(place[:6], len(out["p"]))   # one place however its events' pins differ
         if n == len(out["p"]):
             out["p"].append(list(place))
-        out["r"].append([t.hour * 60 + t.minute, minutes, title, kind, n, who, link])
+        out["r"].append([t.hour * 60 + t.minute, minutes, title, kind, n, who, link] + ([price] if price else []))
 
     for slug, v in studios.items():
-        place = (v["name"], v["neighborhood"], v["city"], f"../venues/{slug}/", v["info"]["website"], v["lat"], v["lng"])
+        place = (v["name"], v["neighborhood"], v["city"], f"../venues/{slug}/", v["info"]["website"], v["price"], v["lat"], v["lng"])
         for e in v["events"]:
             day, kind = str(e["_time"].date()), _key(e["category"])
             if day in days and kind in known:
                 end = datetime.fromisoformat(e["end"]) if e["end"] else None
-                add(day, place, e["_time"], int((end - e["_time"]).total_seconds() // 60) if end else 0, e["name"], kind, (e["_also"] or "").removeprefix("with "), "" if e["url"] == v["info"]["website"] else e["url"])
+                add(day, place, e["_time"], int((end - e["_time"]).total_seconds() // 60) if end else 0, e["name"], kind, (e["_also"] or "").removeprefix("with "), "" if e["url"] == v["info"]["website"] else e["url"], e.get("price") or "")
     for _day, events in dated or ():
         for e in events:
             cat, t = (e.get("category") or "").lower(), e.get("_time")
@@ -439,7 +439,7 @@ def times(studios, dated, now=None):
             if kind in known and city:
                 name, geo = (e.get("venue") or "").split(" (")[0].strip(), resolve_event_geo(e) or {}
                 pin = (round(float(geo["lat"]), 5), round(float(geo["lng"]), 5)) if geo.get("lat") and geo.get("lng") else (None, None)
-                add(str(t.date()), (name, hood, city, "", "", *pin), t, 0, e.get("name") or "", kind, "", e.get("url") or "")
+                add(str(t.date()), (name, hood, city, "", "", "", *pin), t, 0, e.get("name") or "", kind, "", e.get("url") or "")
     for out in days.values():
         out["r"].sort(key=lambda r: (r[0], r[2], r[4]))
     return days

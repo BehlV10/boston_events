@@ -65,6 +65,7 @@ MARIANA = (
     ("barrysbootcamp", "Barry's", "Run & lift studio", "strength class", "https://www.barrys.com/studios"),
     ("bspoke", "B/SPOKE Studios", "Cycling, strength & Pilates studio", "strength class", "https://bspokestudios.com/"),
     ("btone", "btone FITNESS", "Reformer Pilates studio", "pilates class", "https://www.btonefitness.com/"),
+    ("slt", "SLT", "Megaformer Pilates studio", "pilates class", "https://sltnyc.com/"),
     ("barregroove", "Barre Groove", "Trampoline & barre studio", "pilates class", "https://barregroove.com/schedule-boston"),
     ("asanacharlestown", "ASANA", "Yoga & Pilates studio", "yoga class", "https://www.asanacharlestown.com/schedule-here"),
     ("everybodyfights", "EverybodyFights", "Boxing & strength gym", "boxing class", "https://everybodyfights.com/schedule/"),
@@ -205,3 +206,19 @@ DIRECTORY = (
     ("CrossFit Southie", "CrossFit gym", "383 Dorchester Ave, South Boston", "boston", "https://www.crossfitsouthie.com/schedule/"),
     ("The Bar Method – Brookline", "Barre studio", "39 Harvard St, Brookline", "other", "https://barmethod.com/"),
 )
+
+# What one class costs, for the studios whose schedule doesn't say: brand or studio -> its pricing page ("{page}" is the studio's own page), what to find in the
+# page's text, and how to show it when it isn't just "$31". Never an intro offer, a pack or a plan. The MARIANA and MOMENCE ones come with their schedules.
+PRICES = {
+    "CorePower Yoga": ("{page}", r"\$(\d+) / Single Studio Class"),
+    # Its prices are for the city last looked at, which is ours once its schedule has been read
+    "SoulCycle": ("https://www.soul-cycle.com/series/", r"Main Content Massachusetts United States .*? 1 SOULCYCLE 1 Class \$(\d+)"),
+    "JETSET Pilates": ("{page}/pricing", r"(?<!Offer )(?<!Offer - )Single Class \$(\d+)"),
+    "Down Under School of Yoga": ("https://downunderyoga.com/memberships-pricing", r"MAT \$(\d+) BUY REFORMER \$(\d+) BUY", "$%s mat, $%s reformer"),
+    "Barre & Soul": ("https://www.barresoul.com/pricing", r"Mat Class Drop-In - \$(\d+) .*?Reformer Pilates Drop-In - \$(\d+)", "$%s mat, $%s reformer"),
+    "BREATHE Cambridge": ("https://www.breathecambridge.com/plans-pricing", r"Single class drop-in ?: \$(\d+)"),
+    "Beacon Hill Yoga / REPS": ("https://www.yogabeaconhill.com/rates", r"Drop-in: \$(\d+)"),
+    "BronCore Fitness": ("https://broncorefitness.com/pricing", r"\$(\d+) Drop-in workout"),
+    "Artemis Yoga": ("https://artemisyoga.com/prices/", r"SINGLE Class \$(\d+)"),
+    "Rumba y Timbal Dance Company": ("https://www.rumbaytimbal.com/rumba-our-prices/", r"Drop-In Class \(45 minutes\) Valid for 3 months \$(\d+)", "$%s for 45 minutes"),
+}
