@@ -4,7 +4,7 @@ import unittest
 
 import template
 
-FINISHED = ["../", "../following/", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
+FINISHED = ["../", "../feed/", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
             "../film/", "../exhibitions/", "../markets-festivals/", "../college/"]
 PARENT_PAGES = ["kids-family", "summer-camps"]
 PAGES = ["highlights", "markets-festivals", "college", "kids-family", "summer-camps", "edm", "dance-parties"]
@@ -20,8 +20,8 @@ class HubNav(unittest.TestCase):
         for slug in PAGES:
             html = template.render_hub_page(slug, [], site_url="https://example.com")
             here = [] if f"../{slug}/" in FINISHED else [f"../{slug}/"]   # a page that's only under More shows at the end
-            self.assertEqual(nav_links(html), FINISHED + here, slug)
-            self.assertEqual(html.count('<button type="button" class="hood-menu-btn'), 1, slug)
+            self.assertEqual(nav_links(html), FINISHED + here + ["../neighborhoods/"] * 2, slug)   # at the end of the links on a phone, beside More on a computer
+            self.assertEqual(html.count('id="hood-menu"'), 1, slug)
 
     def test_music_and_edm_are_on_every_page(self):
         for slug in PAGES + ["music", "theater", "jazz"]:
@@ -29,15 +29,17 @@ class HubNav(unittest.TestCase):
             self.assertIn("../music/", links, slug)
             self.assertIn("../edm/", links, slug)
 
-    def test_following_is_a_button_beside_neighborhoods(self):
-        """In the bar and at the top of the More menu, and no longer a small link inside the Neighborhoods menu."""
+    def test_my_feed_and_neighborhoods_look_like_the_other_items(self):
+        """My Feed is second, Neighborhoods sits beside More, and neither has a style of its own, in the bar or in the More menu."""
         nav = template._main_hub_nav("music")
-        link = '<a href="../following/" class="following-btn">Following</a>'
         bar, menus = nav.split('class="hub-more-btn"', 1)
-        self.assertRegex(bar, r'popovertarget="hood-menu"[^\n]*</button>\s*' + re.escape(link))
+        self.assertRegex(bar, r'<a href="\.\./"[^>]*>All Events</a>\s*<a href="\.\./feed/">My Feed</a>')
+        self.assertRegex(bar, r'</div><a href="\.\./neighborhoods/" class="hood-menu-btn" data-hood-menu[^>]*>Neighborhoods.*</a><button type="button" $')
         more, hoods = menus.split('id="hood-menu"', 1)
-        self.assertIn('popovertarget="hood-menu">Neighborhoods</button>' + link, more)
-        self.assertNotIn("following", hoods)
+        self.assertIn('<ul><li><a href="../feed/">My Feed</a></li>', more)
+        self.assertIn('<li><a href="../neighborhoods/" data-hood-menu>Neighborhoods&nbsp;▾</a></li>', more)
+        self.assertNotIn("/feed/", hoods)
+        self.assertIn('<a href="../feed/" class="active" aria-current="page">My Feed</a>', template._main_hub_nav("feed"))
 
     def test_current_page_is_highlighted(self):
         html = template.render_hub_page("edm", [], site_url="https://example.com")

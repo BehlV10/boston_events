@@ -284,22 +284,26 @@ _NAV_CURRENT_LABELS = {"venues": "Venues"}
 
 def _hub_nav(active_slug, prefix="../"):
     """The guides' header links (template._MAIN_NAV) with this page's prefix, plus the More menu."""
+    import follow_pages
     import guide_hubs
     import template
 
     links = []
     seen = set()
-    seen.update(("neighborhoods", "following"))
+    seen.update(("neighborhoods", follow_pages.SLUG))
     for href, label, slug in template._MAIN_NAV:
         seen.add(slug)
         cls = ' class="active" aria-current="page"' if slug and slug == active_slug else ""
         links.append(f'<a href="{prefix}{href[3:]}"{cls}>{label}</a>')
-    links[1:1] = [guide_hubs.neighborhoods_button_html(active_slug == "neighborhoods"), guide_hubs.my_venues_link_html(prefix, active_slug == "following")]
+    links.insert(1, guide_hubs.my_feed_link_html(prefix, active_slug == follow_pages.SLUG))
     if active_slug and active_slug not in seen:
         label = _NAV_CURRENT_LABELS.get(active_slug) or template._current_nav_label(active_slug)
         if label:
             links.append(f'<a href="{prefix}{active_slug}/" class="active" aria-current="page">{escape(label)}</a>')
-    return '<div class="hub-nav-links">' + "\n    ".join(links) + "</div>" + guide_hubs.more_menu_html(prefix, active_slug)
+    in_hoods = active_slug == "neighborhoods"
+    links.append(guide_hubs.neighborhoods_link_html(prefix, in_hoods, "strip"))
+    return ('<div class="hub-nav-links">' + "\n    ".join(links) + "</div>" + guide_hubs.neighborhoods_link_html(prefix, in_hoods)
+            + guide_hubs.more_menu_html(prefix, active_slug))
 
 
 def _series_key(e):

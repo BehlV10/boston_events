@@ -115,9 +115,12 @@
 /neighborhoods/:a+:b /neighborhoods/:a+:b/ 301
 /neighborhoods/:a%2B:b /neighborhoods/:a%2B:b/ 301
 # A saved list's links: /l/#my-... and /l/#see-... (follow_pages.py). The browser carries the part after the # over.
-/l /following/ 302
-/l/ /following/ 302
+/l /feed/ 302
+/l/ /feed/ 302
 # The Following page's first address. Links people saved keep what's after the #, and pages open since before the move still get its files
-/my-venues /following/ 301
-/my-venues/ /following/ 301
-/my-venues/* /following/:splat 301
+/my-venues /feed/ 301
+/my-venues/ /feed/ 301
+/my-venues/* /feed/:splat 301
+/following /feed/ 301
+/following/ /feed/ 301
+/following/* /feed/:splat 301

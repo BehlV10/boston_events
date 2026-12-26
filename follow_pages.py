@@ -1,22 +1,22 @@
-"""Follow venues, neighborhoods and groups without an account, and /following/ ("Following"), what's coming up from them.
+"""Follow venues, neighborhoods and groups without an account, and /feed/ ("My Feed"), what's coming up from them.
 
 The list lives in the visitor's browser (localStorage 'boston_following'), next to My Schedule, and is saved online under a private link
 (see "The saved copy" below). The page also asks for one events file per followed place, so the host's request logs show which were opened:
     {"v": 1, "p": {"v:lilypad": {"n": "Lilypad", "ll": "42.37370,-71.10080", "t": 1766400000}, "a:davis-square": {...}}}
 Keys are "v:" + the venue page's slug or "a:" + the neighborhood page's slug or "g:" + a group's (hosts.py). n is the name when it was followed.
 A venue followed for some of its events only has "o": INTERESTS keys and words in the name, ["games", "=board game"].
-Venues the visitor doesn't want are kept the same way under "h". They're left out of the followed neighborhoods on /following/
+Venues the visitor doesn't want are kept the same way under "h". They're left out of the followed neighborhoods on /feed/
 and nowhere else. A place is followed or hidden, never both: the last button pressed wins.
 
 What gets written:
-    following/index.html     the page (one static file; its script reads the list and fetches the places on it)
-    following/follow.js      the follow buttons, the "Following" pill and the list itself, on every page
-    following/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
-    following/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
-    following/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
+    feed/index.html     the page (one static file; its script reads the list and fetches the places on it)
+    feed/follow.js      the follow buttons, the "My Feed" pill and the list itself, on every page
+    feed/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
+    feed/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
+    feed/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
     venues/<slug>/next.json  that venue's next events, as neighborhood_pages.week.json rows
 Neighborhoods use the week.json they already have.
-All of it was at /my-venues/ until Dec 25, 2026. _redirects sends that address on, page and files, and browsers keep what's after the #.
+All of it was at /my-venues/ until Dec 25, 2026, then at /following/ for a day. _redirects sends both on, page and files, and browsers keep what's after the #.
 
 A venue's address on the site comes from its name (venue_pages.venue_slug), so a new name is a new address. When a followed
 venue has no next.json, the page looks it up in places.json, in this order (settle() in PAGE_JS):
@@ -31,13 +31,13 @@ the venues they follow are like, with places in or near what they follow first. 
 
 The saved copy (list-worker/, SYNC in FOLLOW_JS): the first time someone follows, hides or stars something, the browser gets a list of its
 own at /api/list, with two links. Places and starred events (My Schedule) are on the same list.
-    /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /following/ and in the "Following" links.
+    /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /feed/ and in the links to My Feed.
     /l/#see-<12 letters>     view only: the followed places, not the hidden ones or the starred events. Its title is the list's name, if it has one
 Both are after the #, which browsers don't send, so they aren't in request logs. localStorage 'boston_list' holds {"k": key, "v": view id,
 "b": the list as we last got it, "at": when, "n": its name, "u": 1 while that name isn't saved online yet}. What changed since "b" is sent, never the whole list, so two devices can't undo each other.
 A cookie our server sets brings the list back when a browser clears localStorage (Safari does after a week without a visit). When the
 service can't be reached everything still works from the browser, and the page offers an older kind of link that holds the place names
-themselves (/following/#add=v.lilypad,a.davis-square&hide=v.some-bar), which asks before adding them.
+themselves (/feed/#add=v.lilypad,a.davis-square&hide=v.some-bar), which asks before adding them.
 """
 
 import json
@@ -47,7 +47,8 @@ from collections import Counter
 from datetime import timedelta
 from html import escape
 
-SLUG = "following"
+SLUG = "feed"
+NAME = "My Feed"   # its name in the menus and on the page
 MAX_ROWS = 60        # of a venue's events in next.json, or all of the next FULL_DAYS if that's more; its own page has the rest
 FULL_DAYS = 14
 GROUP_TITLES = 4     # and per group
@@ -118,7 +119,7 @@ CSS = """
 FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in localStorage and saved under a private link.
 (function () {
   if (window.wbeFollow) return;
-  var KEY = 'boston_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/following/';
+  var KEY = 'boston_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/feed/';
   var memory = null;   // used when the browser refuses to save (some private windows)
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function saved() {
@@ -183,9 +184,9 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
       if (window.MutationObserver) new MutationObserver(bar).observe(sched, { attributes: true, attributeFilter: ['style'] });
     }
     if (inBar) inBar.href = api.home; if (pill) pill.href = api.home;
-    if (inBar) { inBar.hidden = !n; inBar.style.display = n ? '' : 'none'; inBar.textContent = '\u2665 Following (' + n + ')'; }
+    if (inBar) { inBar.hidden = !n; inBar.style.display = n ? '' : 'none'; inBar.textContent = '\u2665 My Feed (' + n + ')'; }
     if (!pill && n) { pill = document.createElement('a'); pill.className = 'my-venues-pill'; pill.href = api.home; document.body.appendChild(pill); }
-    if (pill) { pill.hidden = !n || shown; pill.textContent = '\u2665 Following (' + n + ')'; }
+    if (pill) { pill.hidden = !n || shown; pill.textContent = '\u2665 My Feed (' + n + ')'; }
   }
 
   var note = null, timer = 0;
@@ -223,11 +224,11 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
       var rec = api.remove(k);
       toast('Stopped following ' + name + '.', 'Undo', function () { var back = {}; back[k] = rec; api.put(back); });
     } else if (api.add(k, name, b.getAttribute('data-ll') || '')) {
-      if (onPage) toast('Following ' + name + '.'); else toast('Following ' + name + '.', 'See your list', api.home);
+      if (onPage) toast('Following ' + name + '.'); else toast('Following ' + name + '.', 'See My Feed', api.home);
     } else toast('Following ' + name + ' until you close this window. This browser isn\u2019t letting the site save anything.');
   });
 
-  // Only on the Following page: hiding changes nothing on the other pages, so they don't offer it
+  // Only on My Feed: hiding changes nothing on the other pages, so they don't offer it
   function hideButton(k, name, ll) {
     var on = has(api.hidden(), k), b = document.createElement('button');
     b.type = 'button'; b.className = 'fol-hide'; b.setAttribute('data-hide', k); b.setAttribute('data-name', name); if (ll) b.setAttribute('data-ll', ll);
@@ -423,7 +424,7 @@ PAGE_CSS = """
   .mv-hero h1 { font-family:var(--hood-display); font-weight:700; font-size:clamp(38px,6vw,60px); letter-spacing:-.025em; line-height:1; }
   .mv-hero h1.named { font-size:clamp(32px,4.6vw,48px); line-height:1.05; overflow-wrap:anywhere; }   /* a visitor's own words, up to 60 characters */
   .mv-kick { margin:0 0 8px; color:var(--muted); font-family:var(--hood-mono); font-size:13px; }
-  .mv-hero .hood-deck { font-size:16px; } .mv-hero .mv-yours { color:var(--fg); font-weight:600; } .mv-yours:not([hidden]) + .hood-deck { margin-top:4px; }
+  .mv-hero .hood-deck { font-size:16px; }
   .mv-hero .hood-hero-grid { grid-template-columns:minmax(0,1fr) minmax(260px,1fr); }
   .mv-hero .hood-svg { height:auto; aspect-ratio:340/216; }
   .mv-hero circle[data-only], .mv-hero path[data-only] { cursor:pointer; pointer-events:auto; }
@@ -664,8 +665,8 @@ function draw(){
   if(only&&!P[only]){only=''; return draw();}
   tint(keys); long=false;
   $('mv-empty').hidden=!!keys.length||!!importing||!!coming; $('mv-adding').hidden=!$('mv-empty').hidden; $('mv-main').hidden=!keys.length; panel(keys); $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared||!!coming;
-  var called=shared?sharedName:''; $('mv-title').textContent=called||(coming?'\u00a0':shared?'A shared list':'Following'); $('mv-title').className=called?'named':''; $('mv-kick').hidden=!called;
-  document.title=called?called+', a shared list'+TITLE.replace(/^Following/,''):TITLE; $('mv-places-title').textContent=shared?'On this list':'What you follow';
+  var called=shared?sharedName:''; $('mv-title').textContent=called||(coming?'\u00a0':shared?'A shared list':'My Feed'); $('mv-title').className=called?'named':''; $('mv-kick').hidden=!called;
+  document.title=called?called+', a shared list'+TITLE.replace(/^My Feed/,''):TITLE; $('mv-places-title').textContent=shared?'On this list':'What you follow';
   dates.slice(0,days).forEach(function(d){
     var dt=new Date(d+'T12:00:00Z'), rows=[], more=[];
     Object.keys(got.by[d]).forEach(function(k){
@@ -689,7 +690,6 @@ function draw(){
   var span={all:'coming up',today:'today',weekend:'this weekend',week:'in the next 7 days'}[when];
   function many(t){return keys.filter(function(k){return k.charAt(0)===t;}).length;}
   var vs=many('v'), as=many('a'), gs=many('g'), those=only?({a:'in ',v:'at ',g:'from '}[only.charAt(0)])+P[only].n:shared?'on this list':'from what you follow', kinds=[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):'',gs?plural(gs,'group'):''].filter(Boolean);
-  $('mv-yours').hidden=!!shared||!keys.length;   // not on a shared list, which its visitors can't change; an empty page says how to start instead
   $('mv-sub').textContent=!keys.length?(coming?'Loading the list\u2026':importing||shared?'':'Follow the neighborhoods, venues and groups you care about, and this page becomes your event feed. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
   $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+those+'.':when==='all'?'Nothing is listed '+those+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' '+those+'. Try a longer stretch.';
@@ -1067,7 +1067,7 @@ document.addEventListener('list-saved',saving); document.addEventListener('stars
 root.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-copy], [data-send]'); if(!b) return;
   var box=$(b.getAttribute('data-copy')||b.getAttribute('data-send'));
-  if(b.hasAttribute('data-send')){navigator.share({title:box.id==='mv-share'?(L.name&&L.name())||'What I follow':'Following',url:box.value}).catch(function(){}); return;}
+  if(b.hasAttribute('data-send')){navigator.share({title:box.id==='mv-share'?(L.name&&L.name())||'What I follow':'My Feed',url:box.value}).catch(function(){}); return;}
   var done=function(){b.textContent='Copied'; setTimeout(function(){b.textContent='Copy link';},1600);};
   box.select(); if(navigator.clipboard) navigator.clipboard.writeText(box.value).then(done,function(){document.execCommand('copy'); done();}); else {document.execCommand('copy'); done();}
 });
@@ -1116,7 +1116,7 @@ function openShared(id){
 }
 $('mv-shared-copy').addEventListener('click',function(){
   var now=Math.floor(Date.now()/1000), recs={}, n=0; Object.keys(shared).forEach(function(k){if(!F.has(k)){recs[k]={n:shared[k].n,t:now}; if(shared[k].ll) recs[k].ll=shared[k].ll; if(shared[k].o) recs[k].o=shared[k].o; n++;}});
-  if(n) F.put(recs); F.toast(n?'Following '+n+(n===1?' more':' more')+'.':'You already follow all of these.','See your list',F.home);});
+  if(n) F.put(recs); F.toast(n?'Following '+n+(n===1?' more':' more')+'.':'You already follow all of these.','See My Feed',F.home);});
 $('mv-shared-mine').addEventListener('click',function(){shared=null; only=''; finish(); draw(); start();});
 function readLink(){
   var own=/^#(my|see)-([0-9A-Za-z]{12,16})$/.exec(location.hash);
@@ -1165,7 +1165,7 @@ def render_page(hoods, site_url=None):
 
     site_url = site_url or seo.get_site_url()
     meta = seo.build_seo_meta_tags(
-        title=f"Following · {seo.SITE_NAME}", path=f"{SLUG}/", site_url=site_url, noindex=True,
+        title=f"{NAME} · {seo.SITE_NAME}", path=f"{SLUG}/", site_url=site_url, noindex=True,
         description="Everything coming up from the venues, neighborhoods and groups you follow. No account needed.")
     hoods_row = "".join(f'<button type="button" class="chip" data-hood="{s}" data-name="{escape(NP.area_info(s)["name"])}" aria-pressed="false">+ {escape(NP.area_info(s)["name"])}</button>'
                         for s in FIRST_HOODS if s in hoods)
@@ -1174,7 +1174,7 @@ def render_page(hoods, site_url=None):
                     for k, label in (("all", "All dates"), ("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
     main_html = f"""  <div id="hood" data-arch="broadsheet"><div id="mv">
   <div class="hood-hero mv-hero"><div class="hood-hero-grid"><div>
-      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><script>if(/^#see-/.test(location.hash))document.getElementById('mv-title').textContent='\u00a0';</script><p class="hood-deck mv-yours" id="mv-yours" hidden>Your event feed</p><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
+      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">My Feed</h1><script>if(/^#see-/.test(location.hash))document.getElementById('mv-title').textContent='\u00a0';</script><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
       <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>+ Add</button><button type="button" class="mv-btn" id="mv-golink" hidden>Save or share my list</button></div>
     </div><div class="hood-map-card" id="mv-map"><div class="hood-svg"></div></div></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
