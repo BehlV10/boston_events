@@ -49,6 +49,7 @@ from scrapers import (
     _MARKET_OVERRIDABLE,
 )
 import venue_places
+import venues_geo
 from venues_geo import resolve_event_geo, nearest_curated_venue, flag_shared_source_points
 from lgbtq import is_lgbtq_event
 import area_pick
@@ -338,6 +339,30 @@ def _city_from_address(e):
     return None
 
 
+_CITY_OF_TOWN = {"boston": "boston", "brookline": "boston", "cambridge": "cambridge", "somerville": "somerville"}
+
+
+def _city_from_place(e):
+    """City from where the listing says it is, or None: its street address, then its map point (by the venue's own name
+    or the feed's coordinates, never a word in the title) against the real town borders, then a town in the address or
+    the venue's name. A town past Boston, Cambridge and Somerville is "other". Before this the first familiar word
+    won: "MIT Engineers Athletics" put away games at Wellesley College in Cambridge."""
+    address, venue = e.get("address") or e.get("location") or "", e.get("venue") or ""
+    if not isinstance(address, str):
+        address = ""
+    town = venues_geo.address_town(address)
+    if town:
+        return _CITY_OF_TOWN.get(town, "other")
+    geo = resolve_event_geo({k: e.get(k) for k in ("venue", "address", "lat", "lng", "latitude", "longitude", "lon")})
+    if geo and geo.get("lat") is not None:
+        return _CITY_OF_TOWN.get(venues_geo.town_at(float(geo["lat"]), float(geo["lng"])), "other")
+    for text in (address, venue):
+        town = venue_places.town_in(text)
+        if town and town != "chestnut hill":
+            return _CITY_OF_TOWN.get(town, "other")
+    return None
+
+
 def _event_city(venue, source, event=None):
     targets = []
     if isinstance(venue, dict):
@@ -354,6 +379,12 @@ def _event_city(venue, source, event=None):
             t_str = (event.get("title") or event.get("name") or "").strip().lower()
             if t_str:
                 targets.append(t_str)
+
+    placed_at = dict(event) if isinstance(event, dict) else {}
+    placed_at["venue"] = placed_at.get("venue") or (venue if isinstance(venue, str) else "")
+    placed = _city_from_place(placed_at)
+    if placed:
+        return placed
 
     combined = " ".join(t for t in targets if t)
     is_waltham_museum = "charles river museum" in combined or "waltham" in combined

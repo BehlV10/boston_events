@@ -68,6 +68,9 @@ _STREET_RE = re.compile(
 _ZIP_RE = re.compile(r"\b(0[12]\d{3})\b")
 _ELSEWHERE_RE = re.compile(r",\s*(?!MA\b)(?:NH|RI|CT|ME|VT|NY|NJ|PA|CA|FL|TX|IL|DC)\b(?:\s+\d{5})?\s*(?:,|$)"
                            r"|\b(?:new hampshire|rhode island|connecticut|new york)\b", re.I)
+# Too far for a night out: outside New England (a ski group's Vermont weekend leaves from here)
+_FAR_RE = re.compile(r",\s*(?!(?:MA|NH|RI|CT|ME|VT)\b)(?:A[KLRZ]|C[AO]|D[CE]|FL|GA|HI|I[ADLN]|K[SY]|LA|M[DINOST]|N[CDEJMVY]|O[HKR]|PA|"
+                     r"S[CD]|T[NX]|UT|VA|W[AIVY])\b(?:\s+\d{5})?\s*(?:,|$)|\b[A-Z][a-z]+,? (?:FL|TX|CA|NY|IL|NC|DC) \d{5}\b|\bCanada\b")
 _ABBREVIATED = ((re.compile(r"^mass\.?\s+(ave\b)", re.I), r"Massachusetts \1"),
                 (re.compile(r"^comm\.?\s+(ave\b)", re.I), r"Commonwealth \1"),
                 (re.compile(r"^jfk\s", re.I), "John F Kennedy "))
@@ -87,6 +90,16 @@ def town_in(text):
         if part in _TOWNS:
             return _TOWNS[part]
     return None
+
+
+def out_of_state(text):
+    text = _clean(text)
+    return bool(_ELSEWHERE_RE.search(text) or _FAR_RE.search(text))
+
+
+def far_away(event):
+    """True when the event's own address is outside New England."""
+    return bool(_FAR_RE.search(_clean(event.get("address"))))
 
 
 def street_address(text):
@@ -302,6 +315,166 @@ def pin_addresses(results, session, cache_path, budget=GEOCODE_BUDGET_SECS, gap=
     return pinned
 
 
+# ---- the event's own page ------------------------------------------------------------------------
+
+PAGES_PER_RUN = 150
+PAGES_PER_HOST = 60
+PAGE_SECONDS = 90
+PAGE_TTL = 14 * 86400
+PAGE_MISS_TTL = 2 * 86400
+# Refuse scripts, never say, or (Posh) refuse GitHub: scripts/snapshot_posh.py reads those from the Mac
+_NO_PLACE_PAGES = ("meetup.com", "posh.vip", "ra.co", "ticketmaster.com", "seatgeek.com", "instagram.com", "facebook.com",
+                   "do617.com", "thebostoncalendar.com", "opentable.com", "amctheatres.com", "exploretock.com")
+
+
+def place_from_page(page, day):
+    """{"venue", "address", "lat", "lng"} from the schema.org event on `day` in its own page, or None. A page whose events
+    that day are in different places gives None rather than a guess."""
+    import html
+    from bs4 import BeautifulSoup
+    from event_details import _events_in
+    from scrapers import EASTERN, _local_iso_to_utc
+    found = {}
+    for ev in _events_in(BeautifulSoup(page or "", "html.parser")):
+        start, end = _local_iso_to_utc(ev.get("startDate")), _local_iso_to_utc(ev.get("endDate"))
+        first = start and start.astimezone(EASTERN).date()
+        if not first or not first <= day <= max(first, end.astimezone(EASTERN).date() if end else first):
+            continue
+        locs = ev.get("location") if isinstance(ev.get("location"), list) else [ev.get("location")]
+        for loc in locs:
+            if not isinstance(loc, dict) or loc.get("@type") == "VirtualLocation":
+                continue
+            a = loc.get("address")
+            if isinstance(a, dict):
+                street = str(a.get("streetAddress") or "")
+                town = str(a.get("addressLocality") or "")
+                a = street if town_in(street) else ", ".join(x for x in (street, town) if x)
+                state = str((loc["address"].get("addressRegion")) or "")
+                zip_code = str(loc["address"].get("postalCode") or "")
+                if state and not re.search(r"\b[A-Z]{2}\b", a):
+                    a += f", {'MA' if state.lower() == 'massachusetts' else state} {zip_code}".rstrip()
+            a = _tidy(re.sub(r"\s*\n\s*", ", ", html.unescape(str(a or ""))).strip())
+            geo = loc.get("geo") if isinstance(loc.get("geo"), dict) else {}
+            exact = street_address(a) or out_of_state(a)
+            if exact or (geo.get("latitude") and geo.get("longitude") and loc.get("name")):
+                a = a if exact else ""
+                found[a.lower() or str(geo)] = {"venue": html.unescape(str(loc.get("name") or "")).strip(), "address": a,
+                                    "lat": geo.get("latitude"), "lng": geo.get("longitude")}
+    return next(iter(found.values())) if len(found) == 1 else None
+
+
+def _use_place(e, place):
+    if place["address"]:
+        e["address"] = place["address"]
+    try:
+        at = float(place["lat"]), float(place["lng"])
+    except (KeyError, TypeError, ValueError):
+        at = None
+    if at and venues_geo.MIN_LAT <= at[0] <= venues_geo.MAX_LAT and venues_geo.MIN_LNG <= at[1] <= venues_geo.MAX_LNG:
+        e["lat"], e["lng"] = at
+    if place.get("venue") and (e.get("venue_unknown") or _NO_VENUE_RE.match(e.get("venue") or "")):
+        e["venue"] = place["venue"]
+        e.pop("venue_unknown", None)
+
+
+def read_pages(results, session, cache_path, fetch=None, now=None):
+    """Give listings with no pin and no address the place their own page names, soonest first. Returns how many."""
+    from concurrent.futures import ThreadPoolExecutor
+    from datetime import datetime
+    from urllib.parse import urlparse
+    from event_details import _on
+    from scrapers import EASTERN, UA_CHROME, _host_of, _local_iso_to_utc
+    now = now or time.time()
+    today = datetime.fromtimestamp(now, EASTERN).date()
+    try:
+        with open(cache_path, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    checked = {venue_key(v)[0] for v in CHECKED_ADDRESSES}   # share_places() has these
+    todo = []
+    for r in results:
+        listing = (r.get("url") or "").rstrip("/")
+        for e in r.get("events") or []:
+            url, when = (e.get("url") or "").split("#")[0], _local_iso_to_utc(e.get("date"))
+            day = when.astimezone(EASTERN).date() if when else None
+            if not day or day < today or not url.startswith("http") or url.rstrip("/") == listing \
+                    or not urlparse(url).path.strip("/") or _on(_host_of(url), _NO_PLACE_PAGES) \
+                    or re.search(r"eventbrite\.com/(?:o|cc)/", url) or venue_key(e.get("venue"))[0] in checked - {None} \
+                    or venues_geo.address_town(e.get("address") or "") \
+                    or venues_geo.resolve_event_geo(dict(e, _source_venue=r.get("venue"))):
+                continue
+            todo.append((day, url, e))
+    todo.sort(key=lambda t: t[0])
+    by_host, picked = collections.defaultdict(dict), 0
+    for day, url, _e in todo:
+        key, group = f"{url}|{day}", by_host[_host_of(url)]
+        hit = cache.get(key)
+        if (hit and now - hit.get("ts", 0) <= (PAGE_TTL if hit.get("place") else PAGE_MISS_TTL)) or key in group \
+                or picked >= PAGES_PER_RUN or len(group) >= PAGES_PER_HOST:
+            continue
+        group[key] = url, day
+        picked += 1
+    started = time.monotonic()
+
+    def _page(url):
+        resp = session.get(url, headers={"User-Agent": UA_CHROME}, timeout=15)
+        resp.raise_for_status()
+        return resp.text
+
+    def _read(group):
+        out, misses = [], 0
+        for key, (url, day) in group.items():
+            if misses >= 3 or time.monotonic() - started > PAGE_SECONDS:
+                break
+            try:
+                out.append((key, place_from_page((fetch or _page)(url), day)))
+                misses = 0
+            except Exception:  # refused or down: asked again next run
+                misses += 1
+        return out
+
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        for answers in ex.map(_read, by_host.values()):
+            cache.update((key, {"ts": now, "place": place}) for key, place in answers)
+    placed = 0
+    for day, url, e in todo:
+        place = (cache.get(f"{url}|{day}") or {}).get("place")
+        if place:
+            _use_place(e, place)
+            placed += 1
+    if picked:
+        try:
+            os.makedirs(os.path.dirname(cache_path) or ".", exist_ok=True)
+            with open(cache_path, "w", encoding="utf-8") as f:
+                json.dump({k: v for k, v in cache.items() if now - v.get("ts", 0) < 3 * PAGE_TTL}, f)
+        except OSError:
+            pass
+    print(f"places: {placed} of {len(todo)} listings with no location got it from their own page ({picked} pages asked)")
+    return placed
+
+
+def drop_unreachable(results):
+    """Drop Meetup events that show no location (private groups, test posts) and events outside New England (a national
+    Meetup group's New York and Vancouver nights, a college's Houston reception)."""
+    from scrapers import _host_of
+    hidden = far = 0
+    for r in results:
+        keep = []
+        for e in r.get("events") or []:
+            if far_away(e):
+                far += 1
+            elif e.get("venue_unknown") and (_host_of(e.get("url") or "") or "").endswith("meetup.com"):
+                hidden += 1
+            else:
+                keep.append(e)
+        if len(keep) != len(r.get("events") or []):
+            r["without_place"] = len(r["events"]) - len(keep)  # source_health: the source itself still works
+            r["events"] = keep
+    print(f"places: dropped {hidden} Meetup listings with no public location and {far} events outside New England")
+    return hidden + far
+
+
 # ---- sharing between sources --------------------------------------------------------------------
 
 _GENERIC = {"lobby", "rooftop", "main stage", "gallery", "auditorium", "online", "tbd", "tba", "location tba", "main hall",
@@ -309,7 +482,7 @@ _GENERIC = {"lobby", "rooftop", "main stage", "gallery", "auditorium", "online",
             "private residence", "community center", "meeting spot", "multiple locations", "function room", "black box",
             "main library", "school library", "community room", "childrens room", "great hall", "main street", "boston metro area",
             "the common", "town common", "harvard square", "central square", "davis square", "union square", "copley square",
-            "porter square", "kendall square", "inman square", "downtown crossing", "assembly row", "boston common"}
+            "porter square", "seaport", "kendall square", "inman square", "downtown crossing", "assembly row", "boston common"}
 # There's one of these in every town, so both listings have to be in the same one
 _IN_EVERY_TOWN_RE = re.compile(
     r"^(?:first|second|third|st|saint|our lady|holy|trinity|grace|christ|unitarian|masonic|american legion|legion|vfw|elks|"
@@ -494,6 +667,8 @@ CHECKED_ADDRESSES = {
     "Farthest Star Sake": "120 N Meadows Rd, Medfield, MA 02052",
     "Masonic Hall (Cambridge)": "1950 Massachusetts Ave, Cambridge, MA 02140",
     "Formaggio Kitchen (Cambridge)": "358 Huron Ave, Cambridge, MA 02138",
+    "Newton Free Library": "330 Homer St, Newton, MA 02459",
+    "Knight Moves Cafe Brookline": "1402 Beacon St, Brookline, MA 02446",
     "Break Rock Brewing": "534 Victory Rd, Quincy, MA 02171",
 }
 
@@ -521,5 +696,8 @@ def apply(results, session, cache_dir):
     name_library_branches(results)  # first: share_places() fills in addresses that are only a guess at the branch
     venues_geo.flag_shared_source_points(results)
     known = {"venue": CHECKED, "events": [{"name": "", "venue": v, "address": a} for v, a in CHECKED_ADDRESSES.items()]}
+    read_pages(results, session, os.path.join(cache_dir, "_event_places.json"))
     pin_addresses([known, *results], session, os.path.join(cache_dir, "_geocodes.json"))
-    return share_places(results, known=[known])
+    shared = share_places(results, known=[known])
+    drop_unreachable(results)  # last: another source can still name the venue
+    return shared

@@ -69,13 +69,13 @@ def source_status(venues, refused=None, now=None, days=WINDOW_DAYS):
             status = "stale"  # this run's fetch failed; showing the last good list
         elif refusal:
             status = "refused"
-        elif near == 0:
+        elif near == 0 and not v.get("without_place"):
             status = "empty"
         else:
             status = "ok"
         rows.append({
             "source": v.get("venue"), "url": v.get("url"), "status": status,
-            "events": len(v.get("events") or []), "next_two_weeks": near,
+            "events": len(v.get("events") or []) + v.get("without_place", 0), "next_two_weeks": near,
             "next_event": times[0].date().isoformat() if times else None,
             "error": (v.get("error") or refusal or "")[:200] or None,
             "from_cache": bool(v.get("cached")), "kept_last_good": bool(v.get("fallback")),
