@@ -16,7 +16,7 @@ _PUBS = re.compile(r"(?i)\bburren\b|mccarthy|sally o|\bemmet|brendan behan|ploug
 _BIG_ROOMS = re.compile(r"(?i)td garden|mgm music hall|house of blues|roadrunner|royale|paradise rock|brighton music hall|xfinity|leader bank")
 _FOLK = re.compile(
     r"(?i)\b(?:folk(?! art)\w*|bluegrass|newgrass|americana|celtic|irish (?:trad\w*|music|sessions?|session|tunes|songs?|folk)|(?:trad|irish|scottish|cape breton|old[- ]time) (?:\w+ ){0,2}sessions?|"
-    r"traditional (?:\w+ ){0,3}(?:music|musicianship|irish|session|tunes)|seisi[uú]n|c[eé]il[ií]d?h?|fiddle\w*|banjo\w*|mandolin|old[- ]time(?:y| music)?|string ?band|sea shant\w+|ch?ant(?:e?y|ies) sing|appalachian?|"
+    r"traditional (?:(?:irish|celtic|scottish|american|appalachian|folk)\b|musicianship)|seisi[uú]n|c[eé]il[ií]d?h?|fiddl(?:e|es|ing)|banjos?|mandolin|old[- ]time(?:y| music)?|string ?band|sea shant\w+|ch?ant(?:e?y|ies) sing|appalachian?|"
     r"roots (?:music|band|rock|jam)|honky[- ]?tonk\w*|country (?:artist|singer|music|songwriter|band|star|night|rock|duo|trio|legend)|outlaw country|alt[- ]country|singer[-/ ]+song ?wri?ter\w*|song ?writers?(?:'|’)? (?:in the round|night|circle|showcase)|songwriters|"
     r"woody guthrie|john prine|townes van zandt|doc watson|hank williams)\b")
 # Said of a pop singer as often as a folk one
