@@ -1682,6 +1682,8 @@
   .fol[aria-pressed="true"] { background:color-mix(in srgb, var(--accent) 18%, transparent); color:var(--fg); }
   .fol:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .ev-panel .fol { margin:8px 0 0; }
+  .ev-panel .ev-host { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:12px 0 0; }
+  .ev-host .fol { margin:0; }
   .fol-hide { min-height:40px; padding:0 12px; border:0; background:none; color:var(--muted); font:inherit; font-size:14px; font-weight:600; cursor:pointer; white-space:nowrap; }
   .fol-hide:hover { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
   .fol-hide:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
@@ -1854,7 +1856,7 @@
   <nav class="hub-nav camps-nav">
 <div class="hub-nav-links">    <a href="../">All Events</a>
 <button type="button" class="hood-menu-btn" popovertarget="hood-menu" aria-haspopup="true">Neighborhoods<span aria-hidden="true"> ▾</span></button>
-<a href="../my-venues/">My venues</a>
+<a href="../my-venues/">Following</a>
     <a href="../things-to-do/">Things to Do</a>
     <a href="../highlights/">Highlights</a>
     <a href="../music/">Music</a>
