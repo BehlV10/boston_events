@@ -2,7 +2,7 @@
 """Make neighborhood_outlines.json: the outlines the neighborhood pages' maps draw (neighborhood_themes.py).
 
 From public data: the City of Boston's neighborhood boundaries (PDDL), Cambridge's neighborhood map (cambridgegis) and
-the Census Bureau's town lines for Somerville and Brookline. Our pages don't match those one to one (Harvard Square and
+the Census Bureau's town lines for Somerville, Brookline and Quincy (less its water). Our pages don't match those one to one (Harvard Square and
 Davis Square aren't official neighborhoods), so in Cambridge and Somerville each spot goes to the square it is nearest to,
 which is how neighborhood_pages.areas_at places events too. Needs shapely (pip install shapely); only run by hand, after
 adding a neighborhood page or moving one's center.
@@ -30,6 +30,9 @@ CAMBRIDGE = ("https://raw.githubusercontent.com/cambridgegis/cambridgegis_data/m
              "BOUNDARY_CDDNeighborhoods.geojson")
 TOWN = ("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Places_CouSub_ConCity_SubMCD/MapServer/1/query?"
         "outFields=NAME&outSR=4326&f=geojson&where=")
+WATER = ("https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Hydro/MapServer/1/query?where=1%3D1&geometryType="
+         "esriGeometryEnvelope&inSR=4326&outSR=4326&spatialRel=esriSpatialRelIntersects&outFields=NAME&f=geojson&geometry=")
+QUINCY_BOX = "-71.0932,42.2041,-70.9376,42.3136"
 LAT0, LNG0 = 42.35, -71.08
 KX, KY = 111_320 * math.cos(math.radians(LAT0)), 110_574
 SIMPLIFY_M = 45
@@ -75,7 +78,7 @@ def nearest(land, slugs):
 
 def main():
     boston, cambridge = features(BOSTON, "name"), features(CAMBRIDGE, "NAME")
-    town = {t: features(TOWN + urllib.parse.quote(f"NAME LIKE '{t}%' AND STATE='25'"), "NAME") for t in ("Somerville", "Brookline")}
+    town = {t: features(TOWN + urllib.parse.quote(f"NAME LIKE '{t}%' AND STATE='25'"), "NAME") for t in ("Somerville", "Brookline", "Quincy")}
     out = {slug: unary_union([boston[b] for b in names]) for slug, names in OFFICIAL.items()}
     by_city = lambda c: [s for s, h in N.NEIGHBORHOODS.items() if h["borough"] == c]  # noqa: E731
     # The city's Downtown holds the Common (on our Beacon Hill page) and the Theater District (a page with Chinatown)
@@ -88,6 +91,8 @@ def main():
     out.update(nearest(unary_union([g for n, g in cambridge.items() if n not in CAMBRIDGE_NO_PAGE]), by_city("cambridge")))
     out.update(nearest(unary_union(list(town["Somerville"].values())), by_city("somerville")))
     out["brookline"] = unary_union(list(town["Brookline"].values()))
+    # The town line runs out into the harbor; the other outlines stop at the shore
+    out["quincy"] = unary_union(list(town["Quincy"].values())).difference(unary_union(list(features(WATER + QUINCY_BOX, "NAME").values())))
     assert set(out) == set(N.NEIGHBORHOODS), set(out) ^ set(N.NEIGHBORHOODS)
     extra = {n: boston[n] for n in NO_PAGE} | {n: cambridge[n] for n in CAMBRIDGE_NO_PAGE}
     # Neighbors keep one shared line between them, which simplifying each on its own would pull apart. So cut the map into

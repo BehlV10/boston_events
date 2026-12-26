@@ -945,6 +945,8 @@ def render_page(n, hoods, site_url=None):
     h = N.area_info(slug)
     path = f"neighborhoods/{slug}/"
     borough = N._borough_label(slug)
+    if borough == h["name"]:
+        borough = "MA"   # "Quincy, MA", not "Quincy, Quincy"
     shown = N.page_events(n)
     total = N.event_count(n)
     sample = "; ".join(dict.fromkeys(e.get("name") or "" for e in shown[:5]))[:150]

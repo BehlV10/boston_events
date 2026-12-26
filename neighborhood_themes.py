@@ -74,6 +74,8 @@ OVERRIDES = {
         "deck": "Maverick and Central Squares, Piers Park and the harbor."},
     "brookline": {"arch": "stage", "accent": ("#86198F", "#E879F9"),
         "deck": "Coolidge Corner and its theater, Brookline Village and Washington Square."},
+    "quincy": {"arch": "waterfront", "accent": ("#9A3412", "#FDBA74"),
+        "deck": "Quincy Center, Wollaston and North Quincy on the Red Line, and the harbor at Marina Bay."},
 }
 
 # The T's own line colors: (name on the pill, background, text), in the order shown

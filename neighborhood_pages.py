@@ -45,7 +45,8 @@ PER_DAY = 100
 _SKIP_CATEGORIES = ("services",)
 BORDER_M = 120   # listed on a second neighborhood when it is at most this much further from that one's center
 
-CITY_NAMES = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Somerville", "brookline": "Brookline"}
+CITY_NAMES = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Somerville", "brookline": "Brookline",
+              "quincy": "Quincy"}
 
 # slug: name (as people say it), place (for "Things to do in ..."), short, borough (city key; the NYC code's name for it),
 # sub (the homepage's area filter, template.SUBAREAS_BY_CITY), center (lat, lng), radius (metres), about.
@@ -123,6 +124,10 @@ NEIGHBORHOODS = {
     # Brookline
     "brookline": {"name": "Brookline", "place": "Brookline", "borough": "brookline", "sub": "brookline", "center": (42.3405, -71.1215), "radius": 1500,
                   "about": "Coolidge Corner and the Coolidge Corner Theatre, Brookline Village and Washington Square."},
+    # Quincy: the whole city, so its outline decides, not only the distance (East Milton is closer than Marina Bay)
+    "quincy": {"name": "Quincy", "borough": "quincy", "sub": "quincy", "center": (42.2580, -71.0050), "radius": 6500, "in_outline": True,
+               "about": "Quincy Center, Wollaston and North Quincy along the Red Line, and Marina Bay: the Thomas Crane library, "
+                        "Break Rock Brewing and trivia nights at the neighborhood pubs."},
 }
 for _slug, _h in NEIGHBORHOODS.items():
     _h.setdefault("place", _h["name"])
@@ -158,6 +163,7 @@ ALIASES = {
     "roslindale": "roslindale",
     "charlestown": "charlestown", "navy yard": "charlestown",
     "east boston": "east-boston", "eastie": "east-boston",
+    "quincy": "quincy", "quincy center": "quincy", "north quincy": "quincy", "wollaston": "quincy", "marina bay": "quincy",
     "brookline": "brookline", "coolidge corner": "brookline", "brookline village": "brookline",
 }
 
@@ -211,6 +217,15 @@ def area_token(slug):
     return short if area_aliases().get(short) == [slug] else slug
 
 
+def _in_outline(slug, lat, lng):
+    """False for a point outside the outline of a page that ends at its town line ("in_outline")."""
+    if not NEIGHBORHOODS[slug].get("in_outline"):
+        return True
+    import neighborhood_themes as T
+
+    return any(T._in_ring(lng, lat, r) or T._dist_to_ring_m(lng, lat, r) <= 60 for r in T.polys_for(slug))
+
+
 def areas_at(lat, lng):
     """Neighborhoods for a map point: the closest center within its radius, then any other within BORDER_M of tied."""
     try:
@@ -218,7 +233,7 @@ def areas_at(lat, lng):
     except (TypeError, ValueError):
         return []
     dists = sorted((_meters(y, x, *h["center"]), slug) for slug, h in NEIGHBORHOODS.items())
-    inside = [(d, s) for d, s in dists if d <= NEIGHBORHOODS[s]["radius"]]
+    inside = [(d, s) for d, s in dists if d <= NEIGHBORHOODS[s]["radius"] and _in_outline(s, y, x)]
     if not inside:
         return []
     best = inside[0][0]
@@ -670,7 +685,7 @@ def _borough_label(slug):
 
 def _calendar_href(slug):
     h = area_info(slug)
-    city = h["borough"] if h["borough"] in ("boston", "cambridge", "somerville") else "boston"
+    city = {"cambridge": "cambridge", "somerville": "somerville", "quincy": "other"}.get(h["borough"], "boston")
     return f"../../#city={city}&sub={h['sub']}" if h.get("sub") else f"../../#city={city}"
 
 
@@ -748,7 +763,7 @@ def render_neighborhood_directory(hoods, site_url=None):
     meta = seo.build_seo_meta_tags(
         title=f"Boston Neighborhoods: Things to Do This Week · {seo.SITE_NAME}",
         description=f"This week's events neighborhood by neighborhood across {len(listed):,} neighborhoods and squares in Boston, "
-                    "Cambridge, Somerville and Brookline, including " + ", ".join(NEIGHBORHOODS[s]["name"] for s in listed[:6])
+                    "Cambridge, Somerville, Brookline and Quincy, including " + ", ".join(NEIGHBORHOODS[s]["name"] for s in listed[:6])
                     + ". Updated several times a day.",
         path="neighborhoods/", site_url=site_url)
     places = []

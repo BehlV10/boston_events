@@ -455,6 +455,7 @@ SUBAREAS_BY_CITY = {
     "other": [
         ("everett_north", "Everett & North Shore", "🌃"),
         ("medford_malden", "Medford & Malden", "🎪"),
+        ("quincy", "Quincy", "⚓"),
         ("metrowest", "Metrowest & South", "🌲"),
         ("suburbs_other", "Outer Suburbs", "📍"),
     ]
@@ -520,6 +521,8 @@ def resolve_subarea(city, event, geo=None):
         return ("Other Boston", "boston_other")
 
     else:
+        if infer_suburb_town(event, geo) == "Quincy":
+            return ("Quincy", "quincy")
         if any(k in blob for k in ["everett", "mémoire", "memoire", "encore", "night shift"]):
             return ("Everett & North Shore", "everett_north")
         if any(k in blob for k in ["medford", "malden", "deep cuts", "chevalier"]):
@@ -625,7 +628,7 @@ def resolve_transit_lines(city, sub_slug, event, geo=None):
     neigh = (geo.get("neighborhood") or "").lower() if geo else ""
     blob = f"{vn} {src} {neigh}"
 
-    if sub_slug in ("harvard_sq", "central_sq", "kendall_mit", "porter_sq", "davis_sq"):
+    if sub_slug in ("harvard_sq", "central_sq", "kendall_mit", "porter_sq", "davis_sq", "quincy"):
         lines.append("red")
     elif sub_slug in ("union_sq", "inman_sq", "east_cambridge", "spring_winter_hill", "fenway_kenmore", "allston_brighton", "brookline"):
         lines.append("green")
@@ -1272,6 +1275,9 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
             <li><a href="#city=somerville&amp;sub=assembly_row">Assembly Row</a></li>
             <li><a href="#city=somerville&amp;sub=spring_hill_gilman">Spring Hill &amp; Gilman</a></li>
           </ul>
+        </div>
+        <div class="directory-group">
+          <strong class="directory-group-title"><a href="#city=other&amp;sub=quincy">Quincy</a></strong>
         </div>
       </div>
 
