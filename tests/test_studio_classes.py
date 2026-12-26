@@ -67,6 +67,26 @@ class Reading(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             S.parse_branded("<html>something else</html>")
 
+    def test_corepower(self):
+        x = {"name": "C2 - CorePower Yoga 2", "start_time": "2026-12-27T09:00:00", "end_time": "2026-12-27T10:00:00", "start_time_utc": "2026-12-27T14:00:00", "is_virtual_class": False}
+        self.assertEqual(S.corepower_rows([x, {**x, "is_virtual_class": True}]), [["2026-12-27T14:00Z", 60, "CorePower Yoga 2", "yoga class", "", ""]])
+
+    def test_solidcore_is_one_kind_of_class(self):
+        x = {"startTime": "2026-12-26T08:30:00", "endTime": "2026-12-26T09:20:00", "startTimeUtc": "2026-12-26T13:30:00.000Z", "className": "Studio 2 | Signature50: Full Body",
+             "staff": {"displayName": "Betty S."}, "active": True, "isCanceled": False}
+        self.assertEqual(S.solidcore_rows([x, {**x, "isCanceled": True}]), [["2026-12-26T13:30Z", 50, "Signature50: Full Body", "pilates class", "Betty S", ""]])
+
+    def test_soulcycle_page(self):
+        def block(when, name):
+            return f'<div class="session open" data-class-id="1"><a><img data-class-time="{when}" data-class-type="{name}" data-instructor-nickname="Madison"/></a></div>'
+        rows = S.soulcycle_rows(block("2026-12-21 07:00:00", "SoulCycle") + block("2026-12-28 07:00:00", "Hip Hop Monday"), "2026-12-26")
+        self.assertEqual(rows, [["2026-12-28T12:00Z", 45, "Hip Hop Monday", "cycling class", "Madison", ""]])
+
+    def test_walla(self):
+        x = {"name": "Hot Power Vinyasa", "display_name": None, "start_time": "2026-12-28T10:15:00.000Z", "duration_mins": 60, "active": True, "is_public": True,
+             "available_in_person": True, "staff": {"first_name": "Anna (She/Her)", "last_name": "Sousa"}}
+        self.assertEqual(S.walla_rows([x, {**x, "available_in_person": False}], "pilates class"), [["2026-12-28T10:15Z", 60, "Hot Power Vinyasa", "yoga class", "Anna S", ""]])
+
     def test_a_studio_that_cant_be_read_keeps_its_list_for_a_while(self):
         old = {"a": {"name": "A", "read": "2026-12-27", "classes": []}, "b": {"name": "B", "read": "2026-12-01", "classes": []}}
 
