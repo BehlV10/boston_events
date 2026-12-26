@@ -20,15 +20,18 @@ def ev(start, end=None, category="music", **k):
             "date": start.isoformat(), **({"end": end.isoformat()} if end else {}), **k}
 
 
-def listed(now, *events, source="Src"):
-    """[(day, start, over)] as the build at `now` puts them on a location page."""
+def clock(now):
     class Clock(datetime):
         @classmethod
         def now(cls, tz=None):
             return now if tz is None else now.astimezone(tz)
+    return Clock
 
+
+def listed(now, *events, source="Src"):
+    """[(day, start, over)] as the build at `now` puts them on a location page."""
     feed = [{k: v for k, v in e.items() if k != "_time"} for e in events]
-    with patch.object(T, "datetime", Clock), patch.object(seo, "datetime", Clock):
+    with patch.object(T, "datetime", clock(now)), patch.object(seo, "datetime", clock(now)):
         dated, _tba, _ongoing = T.group_by_date([{"venue": source, "url": "https://x.example", "events": feed}])
         return [(e["_time"].day, e["_time"].hour, T.over_at(e)) for e in seo._upcoming(dated, live=True)]
 
@@ -53,12 +56,13 @@ class BuildTests(unittest.TestCase):
     def test_the_build_hands_location_pages_what_is_still_on(self):
         """The guides drop an event an hour after it starts; that list must not feed the location pages."""
         import server
-        now = datetime.now(EASTERN).replace(microsecond=0)
+        now = at(22, 14)   # not the real time: at half past midnight "Past" would end at 12 AM, which feeds use for "no end"
         rows = [{"name": n, "venue": "Test Hall", "url": f"https://x.example/{n}", "category": "markets", "date": (now - timedelta(hours=a)).isoformat(),
                  "end": (now + timedelta(hours=b)).isoformat()} for n, a, b in (("Fair", 1.5, 3), ("Past", 2, -.5))]
         venues = [{"venue": "Src", "url": "https://x.example", "events": rows}]
-        self.assertEqual([e["name"] for e in server._hub_events(venues)], [])
-        self.assertEqual([e["name"] for e in server._hub_events(venues, live=True)], ["Fair"])
+        with patch.object(T, "datetime", clock(now)), patch.object(server, "datetime", clock(now)):
+            self.assertEqual([e["name"] for e in server._hub_events(venues)], [])
+            self.assertEqual([e["name"] for e in server._hub_events(venues, live=True)], ["Fair"])
 
     def test_a_build_keeps_what_is_still_on(self):
         self.assertEqual(listed(at(22, 14), ev(at(22, 10), at(22, 20), "markets")), [(22, 10, at(22, 20))])

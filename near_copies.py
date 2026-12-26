@@ -110,6 +110,7 @@ def _names(tokens):
 
 # A group's own table or night: "BIPOC Dungeons & Dragons" is not the "Adult Beginner's Dungeons & Dragons" beside it
 _FOR_WHOM = {"bipoc", "lgbtq", "queer", "lesbian", "sapphic", "trans", "toddler", "toddlers", "teen", "teens", "senior", "seniors", "kids", "women", "womens",
+             "spanish", "french", "italian", "german", "portuguese", "russian", "japanese", "korean", "mandarin", "chinese", "arabic",  # one school, two classes
              "crawl",  # a crawl that stops at the bar isn't the bar's party
              "boots"}  # "Boots & Bubbly" sells its own New Year's tickets at Off The Rails, beside the bar crawl's party there
 
@@ -176,8 +177,41 @@ def near_identical(name1, name2, venue_words=()):
     return len(n1) >= 2 and len(_matched(s1, s2)) >= 0.5 * len(s1) or len(_matched(s1, s2)) == len(s1) and (len(s1) >= 2 or not s2 - s1 - _LOOSE)
 
 
+def _headline(title, venue_words):
+    """The title up to its first aside: "SUPREME ISLAND - MTP EVENTS" and "Supreme Island(Elite Affairs)" are one party."""
+    return _tokens(re.split(r"\s[-|@~]\s|[(\[|:]", fold(title).strip(), maxsplit=1)[0], venue_words)
+
+
+def same_headline(name1, name2, venue_words=()):
+    """The part before the aside is word for word the same, and has two words that name the event."""
+    if _conflict(_tokens(name1, venue_words), _tokens(name2, venue_words)):
+        return False
+    h1, h2 = _headline(name1, venue_words), _headline(name2, venue_words)
+    return set(h1) == set(h2) and len(_names(h1)) >= 2
+
+
+def free_and_paid(a, b):
+    """One says Free and the other names a price: hiding either would mislead."""
+    free = lambda e: (e.get("price") or "").strip().lower().startswith("free")  # noqa: E731
+    paid = lambda e: "$" in (e.get("price") or "") and not free(e)  # noqa: E731
+    return free(a) and paid(b) or free(b) and paid(a)
+
+
+def one_calendar_twice(a, b, venue_words=()):
+    """Two listings on one calendar, at one minute, for one event. A venue's own calendar means what it says (two classes at
+    once), but for a trivia or karaoke night; a guide's or Meetup's has the same night from two organizers. Stricter than
+    near_identical: "vs Colgate" and "vs Fairfield" are two meets, however long the rest of the title."""
+    t1, t2 = _tokens(a["name"], venue_words), _tokens(b["name"], venue_words)
+    if own_listing(a) or own_listing(b):
+        if not any(k in t1 and k in t2 for k in _ONE_A_NIGHT):
+            return False
+    n1, n2 = sorted((_names(t1), _names(t2)), key=len)
+    return near_identical(a["name"], b["name"], venue_words) and len(_matched(n1, n2)) == len(n1) \
+        or same_headline(a["name"], b["name"], venue_words)
+
+
 # A bar holds one of these at a time, whoever lists it
-_ONE_A_NIGHT = ("newyearseve", "trivia", "karaoke", "bingo")
+_ONE_A_NIGHT = ("newyearseve", "trivia", "karaoke", "bingo", "salsa")  # not reggaeton: one pier has two companies' boats at a time
 _PARTS = {"loft", "penthouse", "ballroom", "basement", "cellar", "terrace"}  # a hotel can have a party in each
 _LOOSE = {"party", "night", "nights", "celebration", "event", "show", "live", "music", "weekly", "free", "entry", "dj", "ball", "bash", "gala"}
 _PASS_RE = re.compile(r"\b(?:\d+|two|three|four|five|all)[\s-]*(?:days?|nights?)\b|\b(?:day|night|weekend|festival)[\s-]*(?:pass|package)\b|\bpackage\b")
@@ -252,17 +286,18 @@ def pairs(cards, venue_words, pin, is_resale, rank):
     title_skip = [(ws | set(re.findall(r"[a-z0-9]+", fold(e.get("venue"))))) - _KIND - _FOR_WHOM for ws, e in zip(words, listed)]
     skip = [ws | set(re.findall(r"[a-z]{4,}", fold(e.get("_source_venue")))) - _KIND - _FOR_WHOM for ws, e in zip(title_skip, listed)]
 
+    one_source = lambda i, j: (listed[i].get("_source_venue") or "") == (listed[j].get("_source_venue") or "")  # noqa: E731
+
     def near(i):
         for j in sorted({j for w in words[i] for j in by_word[w]} - {i}):
-            if (listed[i].get("_source_venue") or "") != (listed[j].get("_source_venue") or "") \
-                    and not (stage[i] and stage[j] and stage[i] != stage[j]):
+            if not (stage[i] and stage[j] and stage[i] != stage[j]):
                 yield j
 
     gone, out = set(), []
     for i, e in enumerate(listed):
         if not resale[i]:
             continue
-        fits = [j for j in near(i) if not resale[j] and (no_time[i] or no_time[j] or apart(i, j) <= RESALE_MINUTES)
+        fits = [j for j in near(i) if not resale[j] and not one_source(i, j) and (no_time[i] or no_time[j] or apart(i, j) <= RESALE_MINUTES)
                 and same_act(e["name"], listed[j]["name"], title_skip[i] | title_skip[j]) and same_room(e, listed[j], pin)
                 and not (_PASS_RE.search(fold(listed[j]["name"])) and not _PASS_RE.search(fold(e["name"])))]
         if fits:
@@ -279,7 +314,11 @@ def pairs(cards, venue_words, pin, is_resale, rank):
             c = listed[j]
             if apart(i, j) and all("meetup" in (x.get("_source_venue") or "").lower() for x in (e, c)):
                 continue  # two Meetup groups' games, half an hour apart on one field
-            if near_identical(e["name"], c["name"], skip[i] | skip[j]) and same_room(e, c, pin, similarity(e["name"], c["name"])):
+            if one_source(i, j):
+                same = not apart(i, j) and not free_and_paid(e, c) and one_calendar_twice(e, c, title_skip[i] | title_skip[j])
+            else:
+                same = near_identical(e["name"], c["name"], skip[i] | skip[j]) or not apart(i, j) and not free_and_paid(e, c) and same_headline(e["name"], c["name"], skip[i] | skip[j])
+            if same and same_room(e, c, pin, similarity(e["name"], c["name"])):
                 lose, keep = (i, j) if rank(c) > rank(e) else (j, i)
                 gone.add(lose)
                 out.append((listed[lose], listed[keep], "same"))

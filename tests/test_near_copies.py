@@ -86,6 +86,35 @@ class SameTitleTests(unittest.TestCase):
                      ("BiG Room Saturdays (The Sexiest Caribbean Dance Party)", "RnB Saturdays (The Sexiest R&B Party in Queens )")):
             self.assertFalse(N.near_identical(a, b, {"jouvay", "virgin", "west", "end", "johnnies", "pianos", "bourbon", "off", "rails"}), (a, b))
 
+    def test_one_calendar_listing_an_event_twice(self):
+        """A guide, Posh or Meetup has one night from two organizers; a venue's own calendar can hold two classes at once."""
+        found = lambda a, b, venue, source: bool(N.pairs(  # noqa: E731
+            [ev(a, venue, source, 19), ev(b, venue, source, 19)], lambda e: set(venue.lower().split()), lambda e: None, lambda e: False, lambda e: 0))
+        for a, b, venue, source in (
+                ("PBR: Unleash the Beast - Boston, MA", "Ram PBR Boston (PBR Unleash The Beast)", "TD Garden", "The Boston Calendar"),
+                ("Holiday Jazz \u2013 Mike Mele & Joe McMahon Duo", "MONDAY dinner JAZZ \u2013 Mike Mele & Joe McMahon DUO", "Lou's", "Harvard Square (HSBA)"),
+                ("SUPREME ISLAND - MTP EVENTS", "Supreme Island(Elite Affairs)", "Hava Boston", "Posh Boston"),
+                ("No Cover Karaoke", "No Cover Karaoke w/ Miss Jade Rock", "Dani's Queer Bar", "Dani's Queer Bar")):
+            self.assertTrue(found(a, b, venue, source), (a, b))
+        for a, b, venue, source in (
+                ("Boston University Men's Swimming & Diving vs Colgate", "Boston University Men's Swimming & Diving vs Fairfield", "FitRec", "BU Terriers Athletics"),
+                ("Affordable Spanish Classes in Boston (online courses)", "Register: Affordable Russian Classes in Boston (online courses)", "Boston Area Spanish Exchange", "Downtown Boston BID"),
+                ("3 Mile Run Starting From Davis Square", "5-6 Mile Run Starting From Davis Square", "Seven Hills Park", "Meetup Boston (by topic)"),
+                ("Craft Workshop: Longarm Studio Time - Sew by the Hour", "Craft Workshop: Sew by the Hour Studio Time", "Gather Here", "Gather Here")):
+            self.assertFalse(found(a, b, venue, source), (a, b))
+
+    def test_a_free_and_a_paid_listing_both_stay(self):
+        a, b = ({**ev(n, "M\u00e9moire", src, 22), "price": p} for n, src, p in (("THE FINAL LAP @ M\u00c9MOIRE - FR\u2744\ufe0fST FGXzotix", "Eventbrite", "Free"),
+                                                                          ("The Final Lap - Monaco F1 themed New Year's Eve", "Resident Advisor", "$45")))
+        words = lambda e: {"memoire"}  # noqa: E731
+        self.assertFalse(N.pairs([a, b], words, lambda e: None, lambda e: False, lambda e: 0))
+        self.assertTrue(N.pairs([a, {**b, "price": ""}], words, lambda e: None, lambda e: False, lambda e: 0))
+
+    def test_one_headline_with_different_asides(self):
+        self.assertTrue(N.same_headline("THE FINAL LAP @ M\u00c9MOIRE - FR\u2744\ufe0fST FGXzotix", "The Final Lap - Monaco F1 themed New Year's Eve", {"memoire"}))
+        self.assertFalse(N.same_headline("Craft Workshop: Crochet Basics", "Craft Workshop: Quilting Basics"))
+        self.assertFalse(N.same_headline("Live Music - The Blue Band", "Live Music - The Red Band"))
+
     def test_two_meetup_groups_half_an_hour_apart_stay(self):
         field = "Fallon Sports Park"
         a, b = ev("Sunday Morning Soccer", field, "Meetup group: east", 7.5), ev("Sunday Morning Soccer Game", field, "Meetup group: dublin", 8)
