@@ -69,6 +69,15 @@ class ExportApiTest(unittest.TestCase):
         self.assertEqual(A.event_record(e, "boston")["page_slug"], "show-caveat-abc123")
         self.assertNotIn("page_slug", A.event_record(ev("Show", "2026-11-29T00:00:00+00:00"), "boston"))
 
+    def test_connector_refreshes_only_after_a_full_scrape(self):
+        # Workers KV allows about 1,000 writes a day; a rebuild from the saved listings must not use 22 of them.
+        path = os.path.join(os.path.dirname(__file__), "..", ".github", "workflows", "scrape.yml")
+        with open(path, encoding="utf-8") as f:
+            step = f.read().split("- name: Refresh the AI event search data (Workers KV)", 1)[1].split("- name:", 1)[0]
+        self.assertIn("publish_api_kv.py --city boston", step)
+        self.assertIn("github.event_name != 'push'", step)
+        self.assertIn("inputs.reuse_listings != true", step)
+
 
 if __name__ == "__main__":
     unittest.main()

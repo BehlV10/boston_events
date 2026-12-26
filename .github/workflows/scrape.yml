@@ -228,11 +228,12 @@ jobs:
           # Uploads sometimes drop mid-way; files already sent are skipped on the retry.
           deploy || { echo "Upload failed; retrying in 30s..."; sleep 30; deploy; }
       # The AI event search (connector/ in nyc_events, mcp.nycfunevents.com) reads the day files from Workers KV.
-      # Refresh them after each scheduled or manual run (not on every merged PR: Workers KV allows about 1,000
-      # writes a day on the free plan). Needs CLOUDFLARE_API_TOKEN to include "Workers KV Storage: Edit";
+      # Refresh them after each full scrape, scheduled or manual. Rebuilds from the saved listings (a merged PR,
+      # or reuse_listings after an approved community event) wait for the next scrape: Workers KV allows about
+      # 1,000 writes a day on the free plan. Needs CLOUDFLARE_API_TOKEN to include "Workers KV Storage: Edit";
       # without it this step only warns, and the site is unaffected.
       - name: Refresh the AI event search data (Workers KV)
-        if: ${{ success() && github.event_name != 'push' }}
+        if: ${{ success() && github.event_name != 'push' && inputs.reuse_listings != true }}
         continue-on-error: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
