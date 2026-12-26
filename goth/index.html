@@ -2568,6 +2568,12 @@ function nearWord(t,w,i,all){return sameWords(t,flatWords(w))||(i+1<all.length&&
     boroChks.forEach(function (c) { c.checked = c.value === fromHash[1]; });
     pending = true;
   }
+  var dayHash = (location.hash.match(/day=(\d{4}-\d\d-\d\d)/) || [])[1];   // /highlights/#day=2026-12-26, from the home page's picks
+  if (dayHash && dayHash >= today && dateSel.querySelector('option[value="today"]')) {
+    if (dayHash === today || dayHash === tomorrow) dateSel.value = dayHash === today ? 'today' : 'tomorrow';
+    else { dateSel.add(new Option(dayHdr(dayHash), dayHash)); dateSel.value = dayHash; }
+    pending = true;
+  }
   place(); measure();
   var inline = document.getElementById('ch-data');
   if (inline) ready(JSON.parse(inline.textContent));
