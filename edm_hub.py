@@ -78,7 +78,7 @@ def styles_of(e):
     known = [k for k in dance_hub.known_djs(title) if k in dance_hub.ELECTRONIC]
     if tags:
         # "Pop/EBM", "hip-hop/pop/EDM": a source's first genre is the night's main one (nobody adds "trance" to a pop night)
-        parts = [p for t in tags for p in re.split(r"\s*/\s*(?!downtempo)", t) if p.strip()]
+        parts = [p for t in tags for p in re.split(r"\s*/\s*(?!downtempo)", t) if p.strip()] or [""]
         first = _reads(_TAGS, next((p for p in parts if re.search(r"(?i)\btrance\b", p)), parts[0]))
         if first:
             return list(dict.fromkeys(first[:1] + [k for p in parts for k in _reads(_TAGS, p)[:1]]))
