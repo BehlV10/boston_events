@@ -7815,6 +7815,8 @@ def scrape_meetup_topics(url, ua):
                 }
                 if venue.get("address"):
                     ev["address"] = ", ".join(x for x in (venue.get("address"), venue.get("city")) if x)
+                if not (venue.get("name") or venue.get("address") or venue.get("city")):
+                    ev["venue_unknown"] = True  # members only, or not set: the group's name stands in
                 if v.get("_resolved_image"):
                     ev["image"] = v["_resolved_image"]
                 if group_name:
@@ -15661,6 +15663,8 @@ def scrape_posh_snapshot(url, ua, path=None, direct_venues=False):
     # comes first: it has the end and the price.
     raw = list(snap.get("events") or [])
     raw += [dict(e, _own_page=True) for nights in (snap.get("organizers") or {}).values() for e in nights]
+    places = snap.get("places") or {}
+    raw = [dict(e, **dict(zip(("venueAddress", "venueLat", "venueLng"), places.get(e.get("id") or e.get("url")) or ()))) for e in raw]
     return _posh_events_from_raw(raw, direct_venues=direct_venues)
 
 
@@ -15724,6 +15728,10 @@ def _posh_events_from_raw(raw, now=None, direct_venues=False):
             }
             if group:
                 ev["host"] = group
+            if e.get("venueAddress") and not secret_loc:  # from the event's page (scripts/snapshot_posh.py)
+                ev["address"] = re.sub(r",\s*USA$", "", e["venueAddress"])
+                if e.get("venueLat") is not None and e.get("venueLng") is not None:
+                    ev["lat"], ev["lng"] = e["venueLat"], e["venueLng"]
             if secret_loc:
                 ev["venue_unknown"] = True
                 ev["locality"] = "Boston"

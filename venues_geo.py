@@ -5,6 +5,9 @@ theatres, museums, breweries, and event spaces to enable instant, zero-latency
 client-side mapping without rate limits.
 """
 
+import functools
+import json
+import os
 import re
 from typing import Optional, Dict, Any, Tuple
 
@@ -309,6 +312,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "dont tell aunty": (42.3470, -71.0881, "Back Bay", "1080 Boylston St, Boston", "Don't Tell Aunty"),
     "lego discovery center": (42.39463, -71.07967, "Assembly Row", "598 Assembly Row, Somerville", "LEGO Discovery Center"),
     "lego discovery center boston": (42.39463, -71.07967, "Assembly Row", "598 Assembly Row, Somerville", "LEGO Discovery Center"),
+    "amc assembly row 12": (42.39521, -71.07856, "Assembly Row", "395 Artisan Way, Somerville", "AMC Assembly Row 12"),
     "assembly row": (42.3928, -71.0776, "Assembly Row", "Assembly Row, Somerville", "Assembly Row"),
 
     # Holiday Markets & Pop-ups
@@ -1127,6 +1131,8 @@ VENUE_RULES = [
     ("seven hills park", (42.3963, -71.1214, "Davis Square", "Seven Hills Park, Somerville", "Seven Hills Park (Davis Square)")),
     ("davis square t station", (42.3967, -71.1220, "Davis Square", "Holland St, Somerville", "Davis Square T Station")),
     ("life alive, union square", (42.3797, -71.0950, "Union Square", "Union Square, Somerville", "Life Alive (Union Square)")),
+    ("mugar omni", VENUE_COORDINATES["museum of science"]),
+    ("cabot-cahners room", VENUE_COORDINATES["symphony hall"]),
     ("casey's, 173 broadway", (42.3891, -71.0863, "East Somerville", "173 Broadway, Somerville", "Casey's (East Somerville)")),
     ("long live roxbury", (42.3278, -71.0749, "Roxbury", "152 Hampden St, Boston", "Long Live Roxbury")),
     ("dick's house of sport", (42.34863, -71.07994, "Back Bay", "760 Boylston St, Boston", "DICK'S House of Sport (Boylston St)")),
@@ -1268,6 +1274,67 @@ def _meters(lat1, lng1, lat2, lng2):
     dy = (lat2 - lat1) * 111_000
     dx = (lng2 - lng1) * 111_000 * math.cos(math.radians(lat1))
     return math.hypot(dx, dy)
+
+
+def _town_borders():
+    global _BORDERS
+    if _BORDERS is None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "town_borders.json"), encoding="utf-8") as f:
+            _BORDERS = json.load(f)["towns"]
+    return _BORDERS
+
+
+_BORDERS = None
+
+
+def town_at(lat, lng):
+    """"boston", "brookline", "cambridge" or "somerville" when the point is inside that town's border, else None."""
+    for town, rings in _town_borders().items():
+        for ring in rings:
+            inside, (px, py) = False, ring[-1]
+            for x, y in ring:
+                if (y > lat) != (py > lat) and lng < (px - x) * (lat - y) / (py - y) + x:
+                    inside = not inside
+                px, py = x, y
+            if inside:
+                return town
+    return None
+
+
+# Towns whose name doesn't settle where a street address is: Chestnut Hill is in Newton, Brookline and Boston.
+_SPLIT_TOWNS = ("chestnut hill",)
+# Next to Boston, Brookline, Cambridge or Somerville: a building on the line can have either town's address.
+_NEXT_DOOR = {"watertown", "belmont", "arlington", "medford", "everett", "chelsea", "revere", "winthrop", "newton",
+              "needham", "dedham", "milton", "quincy", "canton"}
+
+
+def address_town(address):
+    return _address_town(address) if isinstance(address, str) else None
+
+
+@functools.lru_cache(maxsize=50_000)
+def _address_town(address):
+    """The town of a street address, "elsewhere" for one outside Massachusetts, or None when it doesn't say."""
+    import venue_places
+    if not address:
+        return None
+    if venue_places.out_of_state(address):
+        return "elsewhere"
+    parts = venue_places.street_address(address)
+    return parts["town"] if parts and parts["town"] not in _SPLIT_TOWNS else None
+
+
+def _in_another_town(event, entry):
+    """True when the listing's own street address is in a different town than the pin its name matched: "Scorpion Bar
+    at Patriot Place", 253 Patriot Pl, Foxborough, isn't the Scorpion Bar in the Seaport."""
+    own = address_town(event.get("address") or "")
+    if not own:
+        return False
+    import venue_places
+    there = address_town(f"{entry[3]}, MA") or venue_places.town_in(entry[3])
+    if there in _SPLIT_TOWNS:
+        return False
+    return own == "elsewhere" or bool(there) and own != there
 
 
 def _geo(entry):
@@ -1438,14 +1505,19 @@ def resolve_event_geo_uncached(event: Dict[str, Any]) -> Optional[Dict[str, Any]
     native = _native_point(event)
     trusted_native = native and not any(s in source_raw.lower() for s in LOW_TRUST_COORD_SOURCES)
 
+    # A point in Boston for an address in Maynard is a mistake in the feed
+    own_town = address_town(event.get("address") or "")
+    if native and own_town and own_town not in _NEXT_DOOR and own_town not in _town_borders() and town_at(*native):
+        native = trusted_native = None
+
     # 1. Exact curated venue
     entry = _exact_venue_match(v_lower)
-    if entry:
+    if entry and not _in_another_town(event, entry):
         return _geo(entry)
 
     # 2. Pattern on the venue field itself
     entry = _bpl_pin(v_lower) or _rule_match(v_lower)
-    if entry and not (trusted_native and (
+    if entry and not _in_another_town(event, entry) and not (trusted_native and (
             _meters(native[0], native[1], entry[0], entry[1]) > UMBRELLA_MISMATCH_METERS
             or not re.search(r"\d", entry[3]))):  # area match ("Harvard Square"), not a building
         return _geo(entry)
@@ -1462,10 +1534,22 @@ def resolve_event_geo_uncached(event: Dict[str, Any]) -> Optional[Dict[str, Any]
 
     # 4. Pattern on source/presenter name and title
     entry = _rule_match(f"{v_lower} {source_raw.lower()} {title_raw.lower()}")
-    if entry:
+    if entry and not _in_another_town(event, entry) and (
+            not _names_its_own_venue(v_lower, source_raw.lower())
+            or not re.search(r"\d", entry[3])   # only an area: a shop on the Harvard Square calendar
+            or _rule_match(" ".join(re.findall(r"(?:\bat|@)\s+(.+)", title_raw.lower()))) == entry):
         return _geo(entry)
 
     return None
+
+
+def _names_its_own_venue(v_lower, source_lower):
+    """A church on the Symphony's calendar isn't Symphony Hall, and "Night Shift: DJ Live" at 555 Talbot Ave isn't the
+    brewery. "Seaport", "Meeting Spot" or the source's own name isn't a venue."""
+    import venue_places
+    name = re.sub(r"\s*\([^()]*\)$", "", v_lower)
+    return bool(name) and name != source_lower and name not in venue_places._GENERIC and name not in venue_places._TOWNS \
+        and name not in venue_places._BOSTON
 
 
 def nearest_curated_venue(lat, lng, max_meters=200):
@@ -1496,9 +1580,13 @@ def _pin_of(event):
     if not v_lower:
         return None
     hit = _exact_venue_match(v_lower)
+    if hit and _in_another_town(event, hit):
+        return None
     if not hit:
         hit, own = _bpl_pin(v_lower) or _rule_match(v_lower), _native_point(event)
         trusted = own and not any(s in (event.get("_source_venue") or "").lower() for s in LOW_TRUST_COORD_SOURCES)
+        if hit and _in_another_town(event, hit):
+            return None
         if hit and trusted and _meters(own[0], own[1], hit[0], hit[1]) > UMBRELLA_MISMATCH_METERS:
             return None   # the name matched another place's ("Castle Island Brewing - Norwood"), as in resolve_event_geo
     return (hit[4], hit) if hit else None
