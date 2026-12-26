@@ -150,6 +150,7 @@
           <p class="ev-when"><b>${esc([word, ev.when].filter(Boolean).join(', '))}</b>${ev.price ? ` · ${esc(ev.price)}` : ''}</p>
           ${ev.altHTML ? `<p class="ev-alt">${ev.altHTML.replace(/^\s*also\s/, 'Also ')}</p>` : ''}
           <p class="ev-where">${ev.whereHTML}</p>
+          ${(ev.hosts || []).map(h => `<p class="ev-host" data-h="${esc(JSON.stringify(h))}">Hosted by ${esc(h[1])}</p>`).join('')}
           <div class="ev-acts">
             ${ev.url ? `<a class="ev-go" href="${esc(ev.url)}" target="_blank" rel="noopener">${ev.paid ? 'Get tickets' : 'Go to event page'} →</a>` : ''}
             <button type="button" data-act="save"></button>
