@@ -22,6 +22,7 @@ WIDTH, HEIGHT, QUALITY = 520, 320, 74   # a card's picture is 245 x 150, so this
 MAX_BYTES = 12_000_000
 BUDGET_SECS = 150                       # the rest of the pictures keep their own address until the next build
 KEEP_DAYS = 45
+_STRIP_RE = re.compile(r'( data-img=")(https?://[^"]+)(")')   # the home page's picks (picks_strip.py)
 _IMG_RE = re.compile(r'(<(?:a|div) class="ch-feat-media"[^>]*><img src=")(https?://[^"]+)(")')
 
 
@@ -84,7 +85,8 @@ def _fetch(url, path, deadline):
 
 
 def localize(base_dir, budget=BUDGET_SECS):
-    """Point the featured cards of every <guide>/index.html under base_dir at small local copies.
+    """Point the featured cards of every <guide>/index.html under base_dir, and the home page's picks (index.html
+    and its later days), at small local copies.
     Returns the copies in use. Two pictures at a time from any one host."""
     from threading import Semaphore
 
@@ -96,10 +98,13 @@ def localize(base_dir, budget=BUDGET_SECS):
     root = os.path.join(base_dir, DIR)
     os.makedirs(root, exist_ok=True)
     pages, urls = {}, {}
-    for page in glob.glob(os.path.join(base_dir, "*", "index.html")):
+    home = [p for name in ("index.html", "deferred_days*.html", "days/*.html") for p in sorted(glob.glob(os.path.join(base_dir, name)))]
+    # (pattern, address of the copies from that page)
+    kind = {**{p: (_IMG_RE, f"../{DIR}") for p in glob.glob(os.path.join(base_dir, "*", "index.html"))}, **{p: (_STRIP_RE, DIR) for p in home}}
+    for page, (rx, _to) in kind.items():
         with open(page, encoding="utf-8") as f:
             html = f.read()
-        found = [unescape(m.group(2)) for m in _IMG_RE.finditer(html)]
+        found = [unescape(m.group(2)) for m in rx.finditer(html)]
         if found:
             pages[page] = html
             urls.update(dict.fromkeys(found))
@@ -118,7 +123,8 @@ def localize(base_dir, budget=BUDGET_SECS):
     with ThreadPoolExecutor(max_workers=16) as pool:
         ok = dict(pool.map(one, urls))
     for page, html in pages.items():
-        new = _IMG_RE.sub(lambda m: m.group(1) + (f"../{DIR}/{_name(unescape(m.group(2)))}" if ok.get(unescape(m.group(2)))
+        rx, to = kind[page]
+        new = rx.sub(lambda m: m.group(1) + (f"{to}/{_name(unescape(m.group(2)))}" if ok.get(unescape(m.group(2)))
                                                   else escape(unescape(m.group(2)))) + m.group(3), html)
         if new != html:
             with open(page, "w", encoding="utf-8") as f:

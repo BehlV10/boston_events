@@ -23,6 +23,21 @@ class PicksStrip(unittest.TestCase):
         for part in ("li.dataset.feature", "!li.dataset.game", "contains('soldout')", "+li.dataset.epoch > now"):
             self.assertIn(part, picks_strip.JS)
 
+    def test_cards_show_a_picture_or_an_icon(self):
+        pic = picks_strip.picture
+        self.assertEqual(pic({"name": "A", "image": "http://a.com/1.jpg", "page_image": "https://a.com/2.jpg"}), "https://a.com/1.jpg")
+        self.assertEqual(pic({"name": "A", "image": None, "page_image": "https://a.com/2.jpg"}), "https://a.com/2.jpg")
+        self.assertEqual(pic({"name": "No such show anywhere", "url": "https://a.com/none"}), "")
+        row = picks_strip.attrs({"name": "A", "_rank": 70, "image": "https://a.com/1.jpg?x=1&y=2"}, True)
+        self.assertIn(' data-img="https://a.com/1.jpg?x=1&amp;y=2"', row)
+        self.assertEqual(picks_strip.attrs({"name": "A", "image": "https://a.com/1.jpg"}, False), "")   # only rows the strip may use
+        self.assertNotIn("__ICON__", picks_strip.CSS)
+
+    def test_see_all_opens_the_highlights_page_on_that_day(self):
+        import comedy_hub
+        self.assertIn('href="highlights/#day=${iso}', picks_strip.JS)
+        self.assertIn(r"location.hash.match(/day=(\d{4}", comedy_hub.COMEDY_JS)
+
     def test_games_are_not_skate_nights(self):
         for title in ("Miami Heat at Boston Celtics", "New York Knicks vs. Brooklyn Nets", "WWE Holiday Live Tour",
                       "Fenway Bowl: James Madison vs Pittsburgh"):
