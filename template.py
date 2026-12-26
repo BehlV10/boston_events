@@ -6679,7 +6679,7 @@ _MAIN_NAV = (("../", "All Events", None),
 
 
 _NAV_CURRENT_LABELS = {
-    "tech": "Tech", "free": "Free", "free-museum-days": "Free Museum Days", "exhibitions": "Exhibitions",
+    "tech": "Tech", "free": "Free", "free-museum-days": "Free Museum Days", "new-years-eve": "New Year's Eve", "exhibitions": "Exhibitions",
     "privacy": "Privacy", "terms": "Terms", "support": "Help",
 }
 
@@ -6704,10 +6704,13 @@ def _main_hub_nav(hub_slug, nav_class=""):
     import guide_hubs
     links = [f'    <a href="{href}"{current if slug == hub_slug else ""}>{label}</a>' for href, label, slug in _MAIN_NAV]
     links.insert(1, "    " + guide_hubs.my_feed_link_html(active=hub_slug == follow_pages.SLUG))
+    new_years = guide_hubs.new_years_link_html(active=hub_slug == "new-years-eve")
+    if new_years:
+        links.insert(2, "    " + new_years)
     links = "\n".join(links)
     # A page that isn't one of the fixed links (Comedy, Tech, the weekend guide...) still shows where you are.
     extra = _current_nav_label(hub_slug)
-    if extra:
+    if extra and not (new_years and hub_slug == "new-years-eve"):
         links += f'\n    <a href="../{hub_slug}/"{current}>{escape(extra)}</a>'
     in_hoods = hub_slug == "neighborhoods"
     links += "\n    " + guide_hubs.neighborhoods_link_html(active=in_hoods, where="strip")
@@ -10325,8 +10328,14 @@ def _featured_guides(today=None):
     import holiday_hub
     today = today or datetime.now(EASTERN).date()
     if today.month in (11, 12) or (today.month == 1 and today <= holiday_hub.season_end(today)):
-        return FEATURED_GUIDES[:1] + [HOLIDAY_GUIDE] + FEATURED_GUIDES[1:]
-    return FEATURED_GUIDES
+        return _with_new_years(FEATURED_GUIDES[:1] + [HOLIDAY_GUIDE] + FEATURED_GUIDES[1:], today)
+    return _with_new_years(FEATURED_GUIDES, today)
+
+
+def _with_new_years(guides, today):
+    """New Year's Eve first, while it's in season (new_years.in_season)."""
+    import new_years
+    return [("🥂", "This week", "#f5c542", [(f"{new_years.SLUG}/", "New Year's Eve: picks, First Night & free events")])] + guides if new_years.in_season(today) else guides
 
 
 def _featured_guides_html(today=None):

@@ -101,16 +101,17 @@ class HolidayAssetsTest(unittest.TestCase):
 
 
 class FeedNote(unittest.TestCase):
-    """The My Feed note takes the greeting's place from Dec 26 through Dec 31, 2026, then ends by itself."""
+    """The My Feed and New Year's Eve note takes the greeting's place from Dec 26, 2026 through Jan 1, 2027, then ends by itself."""
 
-    def test_built_through_new_years_eve_only(self):
-        for d in (date(2026, 12, 26), date(2026, 12, 31)):
+    def test_built_through_new_years_day_only(self):
+        for d in (date(2026, 12, 26), date(2027, 1, 1)):
             self.assertIn('href="/feed/"', H.feed_note_html(d))
-        self.assertEqual(H.feed_note_html(date(2027, 1, 1)), "")
+            self.assertIn('href="/new-years-eve/"', H.feed_note_html(d))
+        self.assertEqual(H.feed_note_html(date(2027, 1, 2)), "")
 
     def test_page_checks_the_visitors_date(self):
         self.assertIn(">= '2026-12-26'", H.feed_note_js())
-        self.assertIn("<= '2026-12-31'", H.feed_note_js())
+        self.assertIn("<= '2027-01-01'", H.feed_note_js())
 
     def test_new_years_eve_keeps_its_greeting(self):
         from html import escape

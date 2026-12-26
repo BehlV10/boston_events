@@ -254,7 +254,7 @@ HOLIDAYS = [
 
 # The banner note that points to My Feed, in the greeting's place from the day after Christmas through
 # New Year's Eve. It ends by itself: the page checks the visitor's date, and later builds leave it out.
-FEED_NOTE_DAYS = (date(2026, 12, 26), date(2026, 12, 31))
+FEED_NOTE_DAYS = (date(2026, 12, 26), date(2027, 1, 1))
 
 HOLIDAY_KEYS = [h["key"] for h in HOLIDAYS]
 _BY_KEY = {h["key"]: h for h in HOLIDAYS}
@@ -389,17 +389,17 @@ def holiday_theme_css():
 
 
 def _feed_note_css():
-    """My Feed takes the greeting's place while <html> has data-feed-note; a holiday's own greeting stays, in front."""
+    """The note (feed_note_html) takes the greeting's place while <html> has data-feed-note; a holiday's own greeting stays, in front."""
     rules = [
         "[data-feed-note] .holiday-greeting[data-for] { display: none; }",
-        "[data-feed-note] .feed-note { display: inline-flex; text-decoration: none; }",
-        "[data-feed-note] .feed-note u { text-underline-offset: 2px; }",
-        "[data-feed-note] .feed-note:hover u { text-decoration-thickness: 2px; }",
+        "[data-feed-note] .feed-note { display: inline-flex; }",
+        "[data-feed-note] .feed-note a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }",
+        "[data-feed-note] .feed-note a:hover { text-decoration-thickness: 2px; }",
         '[data-theme="light"] .feed-note { background: rgba(255, 255, 255, 0.88); border-color: var(--border-hover); }',
-        ".feed-note-hello, .feed-note-try { display: none; }",
-        # On a phone the line is only 12px tall, so the area that takes a tap reaches past it.
-        '@media (max-width: 860px) { [data-feed-note] .feed-note { position: relative; max-width: calc(100% - 140px); }'
-        ' [data-feed-note] .feed-note::after { content: ""; position: absolute; inset: -12px -8px; }'
+        ".feed-note-hello { display: none; }",
+        # On a phone the line is only 12px tall, so the area that takes a tap reaches past each link.
+        '@media (max-width: 860px) { [data-feed-note] .feed-note { max-width: calc(100% - 140px); } [data-feed-note] .feed-note a { position: relative; }'
+        ' [data-feed-note] .feed-note a::after { content: ""; position: absolute; inset: -14px -4px; }'
         ' [data-feed-note] .feed-note .greeting-short { overflow: visible; }'
         ' [data-theme="light"][data-feed-note] .feed-note { margin-left: -4px; padding: 0 4px; border-radius: 4px;'
         ' background: rgba(255, 255, 255, 0.88); text-shadow: none; } }',
@@ -407,9 +407,7 @@ def _feed_note_css():
     for k in _feed_note_holidays():
         rules += [f'[data-theme="{k}"] .feed-note-hello[data-for="{k}"] {{ display: inline; }}',
                   f'[data-theme="{k}"] .greeting-full .feed-note-hello[data-for="{k}"] {{ display: block; }}',
-                  f'@media (min-width: 861px) {{ [data-theme="{k}"] .feed-note {{ border-radius: 16px; padding: 6px 14px; line-height: 1.4; }} }}',
-                  f'[data-theme="{k}"] .feed-note-hello[data-for="{k}"] ~ .feed-note-new {{ display: none; }}',
-                  f'[data-theme="{k}"] .feed-note-hello[data-for="{k}"] ~ .feed-note-try {{ display: inline; }}']
+                  f'@media (min-width: 861px) {{ [data-theme="{k}"] .feed-note {{ border-radius: 16px; padding: 6px 14px; line-height: 1.4; }} }}']
     return rules
 
 
@@ -419,17 +417,17 @@ def _feed_note_holidays():
 
 
 def feed_note_html(today):
-    """The My Feed note, or nothing once its last day is over."""
+    """The note about My Feed and the New Year's Eve guide, or nothing once its last day is over."""
     from html import escape
     if today > FEED_NOTE_DAYS[1]:
         return ""
     def hello(text):
         return "".join(f'<span class="feed-note-hello" data-for="{k}">{escape(text(_BY_KEY[k]))} </span>' for k in _feed_note_holidays())
-    return ('<a class="holiday-greeting feed-note" href="/feed/">'
+    year = FEED_NOTE_DAYS[0].year
+    return ('<div class="holiday-greeting feed-note">'
             f'<span class="greeting-full">{hello(lambda h: h["greeting"])}'
-            'Check out the new <u>My Feed</u> page: events from the places you follow</span>'
-            f'<span class="greeting-short">{hello(short_greeting)}'
-            '<span class="feed-note-new">Check out the new</span><span class="feed-note-try">Try</span> <u>My Feed</u></span></a>')
+            f'New: <a href="/feed/">My Feed</a> for the places you follow, plus our <a href="/new-years-eve/">NYE {year} guide</a></span>'
+            f'<span class="greeting-short">New: <a href="/feed/">My Feed</a> · <a href="/new-years-eve/">NYE {year} guide</a></span></div>')
 
 
 def feed_note_js():

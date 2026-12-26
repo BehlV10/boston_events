@@ -1,6 +1,7 @@
 """Every subpage's header bar links the same pages in the same order, Music and EDM included on all."""
 import re
 import unittest
+from unittest import mock
 
 import template
 
@@ -16,6 +17,11 @@ def nav_links(html):
 
 
 class HubNav(unittest.TestCase):
+    def setUp(self):   # out of season; tests/test_new_years.py covers the New Year's Eve link
+        p = mock.patch("guide_hubs._new_years_on", return_value=False)
+        p.start()
+        self.addCleanup(p.stop)
+
     def test_same_bar_on_every_finished_page(self):
         for slug in PAGES:
             html = template.render_hub_page(slug, [], site_url="https://example.com")
@@ -29,17 +35,17 @@ class HubNav(unittest.TestCase):
             self.assertIn("../music/", links, slug)
             self.assertIn("../edm/", links, slug)
 
-    def test_my_feed_and_neighborhoods_look_like_the_other_items(self):
-        """My Feed is second, Neighborhoods sits beside More, and neither has a style of its own, in the bar or in the More menu."""
+    def test_my_feed_stands_out_and_neighborhoods_sits_beside_more(self):
+        """My Feed is second, Neighborhoods sits beside More, and My Feed is highlighted in the bar but not in the More menu."""
         nav = template._main_hub_nav("music")
         bar, menus = nav.split('class="hub-more-btn"', 1)
-        self.assertRegex(bar, r'<a href="\.\./"[^>]*>All Events</a>\s*<a href="\.\./feed/">My Feed</a>')
+        self.assertRegex(bar, r'<a href="\.\./"[^>]*>All Events</a>\s*<a href="\.\./feed/" class="nav-hi">My Feed</a>')
         self.assertRegex(bar, r'</div><a href="\.\./neighborhoods/" class="hood-menu-btn" data-hood-menu[^>]*>Neighborhoods.*</a><button type="button" $')
         more, hoods = menus.split('id="hood-menu"', 1)
         self.assertIn('<ul><li><a href="../feed/">My Feed</a></li>', more)
         self.assertIn('<li><a href="../neighborhoods/" data-hood-menu>Neighborhoods&nbsp;▾</a></li>', more)
         self.assertNotIn("/feed/", hoods)
-        self.assertIn('<a href="../feed/" class="active" aria-current="page">My Feed</a>', template._main_hub_nav("feed"))
+        self.assertIn('<a href="../feed/" class="nav-hi active" aria-current="page">My Feed</a>', template._main_hub_nav("feed"))
 
     def test_current_page_is_highlighted(self):
         html = template.render_hub_page("edm", [], site_url="https://example.com")
