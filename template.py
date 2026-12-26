@@ -9274,6 +9274,7 @@ def _fold_near_copies(cards):
         is_resale=lambda e: _is_resale_link({"venue": e.get("_source_venue"), "url": e.get("url")}),
         rank=lambda e: (_source_priority(e.get("_source_venue")), near_copies.own_listing(e), bool(e.get("price")), bool(e.get("image"))),
         as_link=lambda e: {"venue": e.get("_source_venue") or "source", "url": e.get("url"), "price": e.get("price"), "name": e.get("name")},
+        after=lambda g, c: _prefer_seller_link(c, [(g.get("url"), g.get("venue"), g.get("_time"))]),  # Royale's page gives way to its Ticketmaster one
     )} | {id(e) for e in leads}
     return [e for e in cards if id(e) in kept]
 

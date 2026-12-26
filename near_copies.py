@@ -288,8 +288,9 @@ _FILL = ("image", "description", "about", "page_image", "address", "ends_at", "g
 _SOLD = ("sold_out", "waitlist", "rsvp_full")
 
 
-def merge(cards, venue_words, pin, is_resale, rank, as_link):
-    """The day's cards without the second listings. as_link(e) is a listing as an "also on" link of the card that stays."""
+def merge(cards, venue_words, pin, is_resale, rank, as_link, after=None):
+    """The day's cards without the second listings. as_link(e) is a listing as an "also on" link of the card that stays;
+    after(hidden, kept) is the site's own last word on that card."""
     found = pairs(cards, venue_words, pin, is_resale, rank)
     into = {id(g): c for g, c, _ in found}
     for g, c, why in found:
@@ -306,4 +307,6 @@ def merge(cards, venue_words, pin, is_resale, rank, as_link):
             if not c.get(k) and g.get(k):
                 c[k] = g[k]
         hosts.merge(c, g)
+        if after:
+            after(g, c)
     return [e for e in cards if id(e) not in into]
