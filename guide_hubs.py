@@ -208,7 +208,7 @@ GUIDE_GROUPS = (
                    ("dance", "Social dance"), ("lgbtq", "LGBTQ+"), ("food-drink", "Food & drink"))),
     ("Arts & ideas", (("exhibitions", "Exhibitions"), ("free-museum-days", "Free museum days"), ("art", "Art events"), ("film", "Film"), ("book", "Books & readings"),
                       ("talks", "Talks & lectures"), ("college", "College events"), ("tech", "Tech & startups"))),
-    ("Active & hands-on", (("fitness", "Fitness & outdoors"), ("classes", "Workout classes"), ("crafts", "Crafts & workshops"), ("markets-festivals", "Markets & festivals"),
+    ("Active & hands-on", (("fitness", "Fitness & outdoors"), ("classes", "Classes"), ("crafts", "Crafts & workshops"), ("markets-festivals", "Markets & festivals"),
                            ("kids-family", "Kids & family"), ("summer-camps", "Summer camps"))),
     ("Picks & seasons", (("highlights", "Highlights"), ("holiday", "Holiday events"))),
 )
@@ -267,7 +267,7 @@ _BLURBS = {
     "board-games": "Board games, chess, tabletop", "dance": "Salsa, swing, contra socials", "lgbtq": "Drag, parties and community", "food-drink": "Tastings, classes and dinners",
     "exhibitions": "Every show on view now", "free-museum-days": "Which museums are free, and when", "art": "Openings, tours and talks", "film": "Showtimes and special screenings",
     "book": "Readings and author talks", "talks": "Lectures, panels and debates", "college": "Games, concerts and campus talks", "tech": "Meetups, demos and hackathons",
-    "fitness": "Run clubs, yoga and hikes", "classes": "Studio schedules, by location", "crafts": "Pottery, knitting, printmaking", "markets-festivals": "Fleas, farmers markets and fairs", "kids-family": "Storytimes, shows and museum days",
+    "fitness": "Run clubs, yoga and hikes", "classes": "Dance, yoga, cycling and more", "crafts": "Pottery, knitting, printmaking", "markets-festivals": "Fleas, farmers markets and fairs", "kids-family": "Storytimes, shows and museum days",
     "summer-camps": "Ages, prices and sign-up dates", "highlights": "Our picks for every day", "holiday": "Markets, lights and Nutcrackers",
     "neighborhoods": "This week, square by square", "venues": "What's next at each club and stage",
 }

@@ -1,7 +1,21 @@
 """The workout studios this site knows: the part of studio_classes.py that differs between the Boston and New York sites.
 
 A brand on a shared booking system is one row (its locations come from the system); the rest are listed place by place."""
+import math
 import re
+
+CITIES = (("boston", "Boston"), ("cambridge", "Cambridge"), ("somerville", "Somerville"), ("other", "Nearby towns"))
+# How people type a brand when it isn't how the studio writes it
+ALIASES = {"The Handle Bar": "handlebar hb", "CycleBar": "cycle bar", "B/SPOKE Studios": "bspoke", "btone FITNESS": "b tone", "EverybodyFights": "everybody fights ebf",
+           "BREATHE Cambridge": "harvard square", "FitLAB Pilates": "fit lab inman square", "CorePower Yoga": "core power cpy",
+           "[solidcore]": "solid core", "SoulCycle": "soul cycle", "YogaSix": "yoga six y6", "Barre & Soul": "barre and soul",
+           "JETSET Pilates": "jet set", "BODYROK – South End": "body rok bodyrock", "Boston Yoga Union": "byu", "JP Centre Yoga": "jp center jamaica plain",
+           "The Dance Complex – Classes": "dancecomplex bollyx bolly x bollywood"}
+# /classes/, in this city's words
+PAGE = {"title": "Boston Classes Today: Dance, Yoga, Pilates, Cycling & Strength",
+        "description": "Dance, yoga, Pilates, cycling and strength classes in Boston, Cambridge and Somerville by day and time, at {n} studios including the Dance Complex, "
+                       "Handle Bar, Barry's, CycleBar and btone. Follow the locations you go to and their classes show up in your feed.",
+        "list": "Boston dance and workout studios", "place": "City", "what": "dance, yoga, Pilates, cycling and strength classes"}
 
 CENTER = (42.3601, -71.0589)
 NEAR_KM = 25       # as scrapers._near_boston
@@ -9,7 +23,33 @@ STATE = "MA"
 BRAND_PAGES = {"corepower": "https://www.corepoweryoga.com/yoga-studios/ma/boston/"}
 
 
-def city_key(city, address=""):
+def near(lat, lng):
+    dy = (float(lat) - CENTER[0]) * 111.0
+    dx = (float(lng) - CENTER[1]) * 111.0 * math.cos(math.radians(CENTER[0]))
+    return math.hypot(dx, dy) <= NEAR_KM
+
+
+def hood_of(lat, lng):
+    import neighborhood_pages as NP
+    return next((NP.area_info(a)["name"] for a in NP.areas_at(lat, lng) if NP.area_info(a)), "")
+
+
+def event_place(e):
+    """(city, neighborhood) of a class that's on the calendar, ("", "") when we can't tell."""
+    import template
+    city = template._event_city(e.get("venue"), e.get("_source_venue"), event=e)
+    return (city, "") if city in dict(CITIES) else ("", "")
+
+
+def address_of(street, town, lat, lng):
+    return ", ".join(x for x in (street, town) if x)
+
+
+def place_name(name):
+    return re.sub(r"^(.*) \(Southie\)$", r"South Boston (\1)", name)
+
+
+def city_key(city, address="", lat=None, lng=None):
     c = f"{city} {address}".lower()
     return next((k for k in ("somerville", "cambridge") if k in (city or "").lower()), "boston" if re.search(
         r"\bboston\b|charlestown|dorchester|brighton|allston|jamaica plain|roxbury|east boston|south boston", c) else "other")
@@ -52,6 +92,7 @@ COREPOWER = (
     ("Seaport", "20 Innovation Way, Boston", "boston", (42.35172, -71.04080), "seaport", "1b36665e-81a0-4ddb-83d3-fec43b5a0315"),
     ("South Boston", "241 Old Colony Avenue, South Boston", "boston", (42.33163, -71.05350), "southie", "21330932-3fbb-49df-a696-59d17d93dd1e"),
 )
+SOLIDCORE_SITE = 458110   # its Boston site in the booking system
 # [solidcore]: place, address, city, (lat, lng), its page under /studios/, its location number
 SOLIDCORE = (
     ("Fenway", "94 Van Ness Street, Boston", "boston", (42.34484, -71.09971), "fenway", 3),
@@ -69,10 +110,10 @@ SOULCYCLE = (
 )
 # Studios whose site shows Walla's schedule: name, kind, class type, the widget's public id, booking page
 WALLA = (("Barre & Soul", "Barre, yoga & Pilates studio", "pilates class", "d13f0c16-f3bd-4ccb-b74b-f877af968f9e", "https://www.barresoul.com/schedule"),)
-# Studios on Momence: name, kind, class type, host number, booking page, then each place: name, address, city, (lat, lng), location number
+# Studios on Momence: name, kind, class type, host number, booking page, then each place: name, address, city, (lat, lng), location numbers (one per room)
 MOMENCE = (("Boston Yoga Union", "Yoga studio", "yoga class", 170167, "https://bostonyogaunion.com/schedule", (
-    ("Back Bay", "364 Boylston St, Boston", "boston", (42.35177, -71.07084), 149871),
-    ("Coolidge Corner", "1297 Beacon St, Brookline", "other", (42.34225, -71.12012), 149872))),)
+    ("Back Bay", "364 Boylston St, Boston", "boston", (42.35177, -71.07084), (149871,)),
+    ("Coolidge Corner", "1297 Beacon St, Brookline", "other", (42.34225, -71.12012), (149872,)))),)
 # JETSET Pilates: place, address, city, (lat, lng), its page
 JETSET = (
     ("Belmont", "62 Leonard St, Belmont", "other", (42.39669, -71.17603), "ma/belmont"),
@@ -84,6 +125,9 @@ SINGLES = (
      "https://www.breathecambridge.com/class-schedule", "branded", "de241147666"),
     ("Rumba y Timbal Dance Company", "Latin dance studio", "dance class", "7 Temple St, Cambridge", "cambridge", (42.36670, -71.10416),
      "https://www.rumbaytimbal.com/rumba-schedule/", "branded", "b12447216d8"),
+    # The building is a venue too (its shows), so this has a name of its own. BollyX's Cambridge class is in its calendar
+    ("The Dance Complex – Classes", "Dance studio", "dance class", "536 Massachusetts Ave, Cambridge", "cambridge", (42.36443, -71.10217),
+     "https://www.dancecomplex.org/classes-workshops/adult-classes/", "tribe", "https://www.dancecomplex.org"),
     ("Beacon Hill Yoga / REPS", "Yoga studio", "yoga class", "1 Grove St, Boston", "boston", (42.36094, -71.06901),
      "https://www.yogabeaconhill.com/schedule", "healcode", "9a103022b591"),
     ("BronCore Fitness", "Strength & conditioning gym", "strength class", "42 Court St, Boston", "boston", (42.35907, -71.05937),
@@ -99,8 +143,9 @@ SINGLES = (
     ("exhale Battery Wharf", "Barre & yoga studio", "pilates class", "2 Battery Wharf, Boston", "boston", (42.36689, -71.05118),
      "https://book.exhalespa.com/classes/boston", "exhale", ""),
 )
-DOWN_UNDER = "2c23487c5da"   # one schedule for all of Down Under's studios: its name for each -> ours, address, city, pin
-DOWN_UNDER_PLACES = {
+MOVEMENT = ()
+# Brands with one Mindbody schedule for all their studios: name, kind, class type, widget, booking page, {its name for a place: (ours, address, city, pin)}
+SHARED = (("Down Under School of Yoga", "Yoga studio", "yoga class", "2c23487c5da", "https://downunderyoga.com/full-schedule", {
     "Harvard Square": ("Harvard Square", "22 John F. Kennedy St, Cambridge", "cambridge", (42.37291, -71.11953)),
     "Central Square": ("Central Square", "585 Massachusetts Ave, Cambridge", "cambridge", (42.36518, -71.10275)),
     "Porter Square": ("Porter Square", "2000 Massachusetts Ave, Cambridge", "cambridge", (42.39026, -71.12149)),
@@ -109,11 +154,11 @@ DOWN_UNDER_PLACES = {
     "Brookline": ("Brookline", "1054 Beacon St, Brookline", "other", (42.34593, -71.10900)),
     "Newton": ("Newton", "306 Walnut St, Newton", "other", (42.35043, -71.20660)),
     "Wellesley": ("Wellesley", "159 Linden St, Wellesley", "other", (42.29923, -71.29317)),
-}
-
-
+}),)
 # Studios with no schedule we read: name, what it is, address, city, website ("" when we haven't found one that works)
 DIRECTORY = (
+    ("Urbanity Dance", "Dance studio", "1180 Washington St, Boston", "boston", "https://www.urbanitydance.org/"),
+    ("Salsa y Control", "Latin dance studio", "161 Harvard Ave, Allston", "boston", "https://www.salsaycontrol.com/classes/allston"),
     ("SoWa Health + Wellness", "Health club", "560 Harrison Ave, Boston", "boston", "https://sowahealthandwellness.com/group-fitness"),
     ("Boston Body Pilates – Waterfront", "Pilates studio", "34 Commercial Wharf, Boston", "boston", "https://bostonbody.com/"),
     ("Boston Body Pilates – Newbury Street", "Pilates studio", "17 Arlington St, Boston", "boston", "https://bostonbody.com/"),
