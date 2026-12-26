@@ -77,10 +77,10 @@ def _privacy_main():
   <li><strong>Settings on your device.</strong> Your theme, category and venue filters, the interests you pick on your Following page
   and any events you add are kept in your browser's local storage and aren't sent to us. Clearing the site's data in your browser removes them.</li>
   <li><strong>Your saved list.</strong> When you follow a venue, neighborhood or group, hide a venue, or star an event, we save that
-  list online so you don't lose it: what you follow or hid, the kinds of events you picked at a venue, and each starred event's name, time, venue and link. It isn't linked to
+  list online so you don't lose it: what you follow or hid, the kinds of events you picked at a venue, each starred event's name, time, venue and link, and the list's name if you give it one. It isn't linked to
   your name, email address or IP address, and we don't use it for anything except showing it back to you. It has a private
   link, and anyone who has that link can see and change the list, so keep it to yourself. We store a scrambled form of the
-  link's key, not the key. A second link is for sharing: it shows only what you follow. To limit abuse we check
+  link's key, not the key. A second link is for sharing: it shows only what you follow and the list's name. To limit abuse we check
   your IP address for a moment and don't store it. To bring your list back if your browser forgets it, we set two cookies
   the first time you save something. They hold your list's key and a note that there is one, last up to 400 days,
   and are used for nothing else.
