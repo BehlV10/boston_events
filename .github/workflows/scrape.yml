@@ -64,6 +64,7 @@ jobs:
             echo "::warning::No events.json snapshot on the data branch; scraping without a last good list."
           fi
           rm -f events.json.snapshot
+          git show FETCH_HEAD:studio_classes.json > studio_classes.json 2>/dev/null || rm -f studio_classes.json
 
       # Unit + acceptance tests (tests/test_acceptance.py has one test per site bug found so far).
       # A failure stops the job before anything is scraped, committed or deployed, so the live
@@ -141,7 +142,7 @@ jobs:
             git check-ignore -q "$p" && continue   # *.txt also finds the built search_index.txt
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then paths="$paths $p"; else echo "::warning::Not staging $p: it doesn't exist"; fi
           done
-          git add $paths $(ls serpapi_showtimes.json film_posters.json market_images.json studio_classes.json 2>/dev/null)
+          git add $paths $(ls serpapi_showtimes.json film_posters.json market_images.json 2>/dev/null)
           if git diff --staged --quiet; then
             echo "no changes"
           else
@@ -169,6 +170,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf "$RUNNER_TEMP/data" && mkdir -p "$RUNNER_TEMP/data"
           cp events.json "$RUNNER_TEMP/data/"
+          if [ -s studio_classes.json ]; then cp studio_classes.json "$RUNNER_TEMP/data/"; fi
           export GIT_INDEX_FILE="$RUNNER_TEMP/data.index"
           git --work-tree="$RUNNER_TEMP/data" add -A .
           tree=$(git write-tree)

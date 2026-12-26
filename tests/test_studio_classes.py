@@ -141,8 +141,9 @@ class Pages(unittest.TestCase):
         self.assertEqual([r[0] for r in self.rows], ["classes/", "venues/the-handle-bar-harvard-square/"])
 
 
+@unittest.skipUnless(S.load(), "studio_classes.json is on the data branch")
 class SavedFile(unittest.TestCase):
-    """studio_classes.json as committed: rewritten by every daily run, so only what must always hold."""
+    """studio_classes.json as last read, so only what must always hold."""
     def test_every_studio_can_have_a_page(self):
         studios = S.load()
         self.assertGreater(len(studios), 20)

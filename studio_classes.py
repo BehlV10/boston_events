@@ -21,6 +21,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -384,11 +385,18 @@ def sources():
 
 
 def load(path=DATA):
-    """The saved studios, {slug: studio}. A missing or broken file: none."""
+    """The saved studios, {slug: studio}. A missing or broken file: none.
+
+    The file lives on the `data` branch beside events.json (this repo is public). A checkout without its own copy, like the Mac's deploy
+    folder, reads the branch as last fetched."""
     try:
-        with open(path, encoding="utf-8") as f:
-            return json.load(f)["studios"]
-    except (OSError, ValueError, KeyError, TypeError):
+        if path == DATA and not os.path.exists(path):
+            text = subprocess.run(["git", "show", "origin/data:studio_classes.json"], cwd=os.path.dirname(DATA), capture_output=True, text=True, timeout=20).stdout
+        else:
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+        return json.loads(text)["studios"]
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         return {}
 
 

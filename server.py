@@ -432,7 +432,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             print(f"Warning: failed to write the picks page: {e}")
 
         # A page per venue (/venues/) and per neighborhood (/neighborhoods/), as on the NYC site
-        place_paths, groups, studios = [], {}, {}
+        place_paths, groups, studios, studio_pages = [], {}, {}, None
         try:
             import venue_pages
             # (not "venues": that name holds the scraped sources, which the API ranking below reads)
@@ -448,7 +448,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
                 print(f"Warning: failed to read the workout studios: {e}")
             _written, venue_rows = venue_pages.write_venue_pages(base_dir, venue_index, site_url, keep=studios)
             place_paths += [row[0] for row in venue_rows]
-            if studios:
+            if studio_pages:   # with no schedules yet it still lists the studios we only link to
                 place_paths += [row[0] for row in studio_pages.write(base_dir, studios, site_url)]
                 print(f"wrote workout studios: {len(studios)}, {sum(len(v['events']) for v in studios.values()):,} classes")
             import auto_venues

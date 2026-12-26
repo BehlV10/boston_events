@@ -42,3 +42,4 @@ cloudflare-worker/.dev.vars
 
 # The full dataset lives on the `data` branch (scrape.yml), never on main: this repo is public.
 events.json
+studio_classes.json
