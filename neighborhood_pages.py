@@ -339,6 +339,8 @@ _KINDS = {
     "gaming": ("dice", 230), "sports": ("ball", 120), "outdoors": ("tree", 100), "family": ("balloon", 55),
     "markets": ("bag", 30), "food": ("bag", 30), "dance": ("spark", 320), "dance class": ("spark", 320),
     "experiences": ("spark", 190), "cruises": ("wave", 200),
+    "cycling class": ("ball", 200), "pilates class": ("spark", 330), "yoga class": ("spark", 265), "strength class": ("ball", 15),   # studio_classes.py
+    "boxing class": ("ball", 0), "fitness class": ("ball", 120),
 }
 _SPRITE = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true">'
            + "".join(f'<symbol id="i-{k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" '
@@ -346,7 +348,9 @@ _SPRITE = ('<svg width="0" height="0" style="position:absolute" aria-hidden="tru
            + "</svg>")
 # Filter chip labels for categories whose name isn't what a reader would look for.
 _CAT_LABELS = {"clubbing": "Nightlife", "dance class": "Dance classes", "books": "Books", "markets": "Markets",
-               "outdoors": "Outdoors", "experiences": "Experiences", "gaming": "Games & trivia"}
+               "outdoors": "Outdoors", "experiences": "Experiences", "gaming": "Games & trivia",
+               "cycling class": "Cycling", "pilates class": "Pilates, barre & sculpt", "yoga class": "Yoga", "strength class": "Strength & HIIT",
+               "boxing class": "Boxing", "fitness class": "Workout class"}
 
 
 def _kind(e):

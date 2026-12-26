@@ -208,7 +208,7 @@ GUIDE_GROUPS = (
                    ("dance", "Social dance"), ("lgbtq", "LGBTQ+"), ("food-drink", "Food & drink"))),
     ("Arts & ideas", (("exhibitions", "Exhibitions"), ("free-museum-days", "Free museum days"), ("art", "Art events"), ("film", "Film"), ("book", "Books & readings"),
                       ("talks", "Talks & lectures"), ("college", "College events"), ("tech", "Tech & startups"))),
-    ("Active & hands-on", (("fitness", "Fitness & outdoors"), ("crafts", "Crafts & workshops"), ("markets-festivals", "Markets & festivals"),
+    ("Active & hands-on", (("fitness", "Fitness & outdoors"), ("classes", "Workout classes"), ("crafts", "Crafts & workshops"), ("markets-festivals", "Markets & festivals"),
                            ("kids-family", "Kids & family"), ("summer-camps", "Summer camps"))),
     ("Picks & seasons", (("highlights", "Highlights"), ("holiday", "Holiday events"))),
 )
@@ -248,7 +248,7 @@ RELATED = {
     "tech": ("talks", "college", "board-games", "free", "book", "this-weekend"),
     "college": ("talks", "classical", "free", "tech", "theater", "this-weekend"),
     "crafts": ("art", "food-drink", "markets-festivals", "book", "board-games", "kids-family"),
-    "fitness": ("dance", "free", "this-weekend", "kids-family", "markets-festivals", "trivia"),
+    "fitness": ("classes", "dance", "free", "this-weekend", "kids-family", "markets-festivals", "trivia"),
     "markets-festivals": ("food-drink", "crafts", "free", "kids-family", "this-weekend", "holiday"),
     "kids-family": ("free-museum-days", "summer-camps", "markets-festivals", "free-this-weekend", "crafts", "fitness"),
     "summer-camps": ("kids-family", "free-museum-days", "fitness", "crafts", "free", "markets-festivals"),
@@ -267,14 +267,14 @@ _BLURBS = {
     "board-games": "Board games, chess, tabletop", "dance": "Salsa, swing, contra socials", "lgbtq": "Drag, parties and community", "food-drink": "Tastings, classes and dinners",
     "exhibitions": "Every show on view now", "free-museum-days": "Which museums are free, and when", "art": "Openings, tours and talks", "film": "Showtimes and special screenings",
     "book": "Readings and author talks", "talks": "Lectures, panels and debates", "college": "Games, concerts and campus talks", "tech": "Meetups, demos and hackathons",
-    "fitness": "Run clubs, yoga and hikes", "crafts": "Pottery, knitting, printmaking", "markets-festivals": "Fleas, farmers markets and fairs", "kids-family": "Storytimes, shows and museum days",
+    "fitness": "Run clubs, yoga and hikes", "classes": "Studio schedules, by location", "crafts": "Pottery, knitting, printmaking", "markets-festivals": "Fleas, farmers markets and fairs", "kids-family": "Storytimes, shows and museum days",
     "summer-camps": "Ages, prices and sign-up dates", "highlights": "Our picks for every day", "holiday": "Markets, lights and Nutcrackers",
     "neighborhoods": "This week, square by square", "venues": "What's next at each club and stage",
 }
 _ICONS = {"today": "moon", "cambridge-events-tonight": "moon", "this-weekend": "calendar", "free-this-weekend": "ticket", "free": "spark", "boston": "museum", "cambridge": "museum", "somerville": "palette",
           "live-music-somerville": "music", "music": "music", "jazz": "music", "classical": "music", "metal": "music", "goth": "music", "latin": "music", "edm": "music", "dance-parties": "music", "comedy": "mic", "theater": "ticket",
           "karaoke": "mic", "trivia": "dice", "board-games": "dice", "dance": "people", "lgbtq": "people", "food-drink": "glass", "exhibitions": "palette", "free-museum-days": "museum", "art": "palette", "film": "film",
-          "book": "book", "talks": "mic", "college": "ball", "tech": "laptop", "fitness": "ball", "crafts": "palette", "markets-festivals": "bag", "kids-family": "balloon", "summer-camps": "tree",
+          "book": "book", "talks": "mic", "college": "ball", "tech": "laptop", "fitness": "ball", "classes": "ball", "crafts": "palette", "markets-festivals": "bag", "kids-family": "balloon", "summer-camps": "tree",
           "highlights": "star", "holiday": "spark", "neighborhoods": "pin", "venues": "ticket"}
 
 
