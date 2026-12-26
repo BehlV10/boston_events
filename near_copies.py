@@ -26,11 +26,11 @@ _KIND = set("""show shows live music concert concerts comedy comedian comedians 
     matinee brunch dinner lunch happy hour hours series session sessions class classes workshop lesson lessons club
     social mixer meetup meet game games trivia karaoke bingo dance dancing dancers dj djs band jazz blues rock pop latin
     salsa bachata reggaeton hiphop rnb disco house techno edm rooftop lounge bar cruise yacht boat market fair tasting
-    screening movie film musical play opera ballet orchestra symphony trio quartet quintet ensemble talk lecture reading
+    screening movie film musical play opera ballet orchestra symphony philharmonic trio quartet quintet ensemble talk lecture reading
     book books author conversation discussion speed dating singles family kids children free entry ticket tickets package
     pass access vip general admission early late weekly monthly annual every first last grand opening closing edition
     holiday christmas xmas newyearseve newyear halloween thanksgiving winter summer spring fall season story time storytime
-    women woman men man queer gay lgbtq beginner beginners intermediate advanced adult adults ages age years year old
+    women woman men man gay beginner beginners intermediate advanced adult adults ages age years year old
     championship tournament vs one two three four five new best biggest largest ultimate official hosted host presents
     present presented featuring feat ft guest guests from this that your you all our out sold more most top only
     room stage floor main second secret pop""".split())
@@ -109,7 +109,7 @@ def _names(tokens):
 
 
 # A group's own table or night: "BIPOC Dungeons & Dragons" is not the "Adult Beginner's Dungeons & Dragons" beside it
-_FOR_WHOM = {"bipoc", "queer", "lesbian", "sapphic", "trans", "toddler", "toddlers", "teen", "teens", "senior", "seniors", "kids", "women", "womens",
+_FOR_WHOM = {"bipoc", "lgbtq", "queer", "lesbian", "sapphic", "trans", "toddler", "toddlers", "teen", "teens", "senior", "seniors", "kids", "women", "womens",
              "crawl"}  # a crawl that stops at the bar isn't the bar's party
 
 
@@ -137,8 +137,10 @@ def same_act(resale_name, name, venue_words=()):
         return False
     if _bare(resale_name) == _bare(name) != "":
         return True
-    n1, n2 = _names(t1), _names(t2)
-    return bool(_matched(n1, n2))
+    n1, n2 = [t for t in t1 if t in _names(t1)], _names(t2)
+    shared = _matched(n1, n2)
+    # "PBR - Professional Bull Riders" is "PBR: Unleash the Beast"; a word at the end of a longer name isn't enough
+    return bool(shared) and (len(shared) >= 2 or 2 * len(shared) >= len(n1) or shared[0] == n1[0])
 
 
 def near_identical(name1, name2, venue_words=()):
@@ -272,6 +274,8 @@ def pairs(cards, venue_words, pin, is_resale, rank):
             if j < i or i in gone or j in gone or resale[i] or resale[j] or no_time[i] or no_time[j] or apart(i, j) > SAME_MINUTES:
                 continue
             c = listed[j]
+            if apart(i, j) and all("meetup" in (x.get("_source_venue") or "").lower() for x in (e, c)):
+                continue  # two Meetup groups' games, half an hour apart on one field
             if near_identical(e["name"], c["name"], skip[i] | skip[j]) and same_room(e, c, pin, similarity(e["name"], c["name"])):
                 lose, keep = (i, j) if rank(c) > rank(e) else (j, i)
                 gone.add(lose)

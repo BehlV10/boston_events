@@ -82,6 +82,13 @@ class SameTitleTests(unittest.TestCase):
                      ("BiG Room Saturdays (The Sexiest Caribbean Dance Party)", "RnB Saturdays (The Sexiest R&B Party in Queens )")):
             self.assertFalse(N.near_identical(a, b, {"jouvay", "virgin", "west", "end", "johnnies"}), (a, b))
 
+    def test_two_meetup_groups_half_an_hour_apart_stay(self):
+        field = "Fallon Sports Park"
+        a, b = ev("Sunday Morning Soccer", field, "Meetup group: east", 7.5), ev("Sunday Morning Soccer Game", field, "Meetup group: dublin", 8)
+        found = lambda x, y: N.pairs([x, y], lambda e: {"fallon"}, lambda e: None, lambda e: False, lambda e: 0)  # noqa: E731
+        self.assertEqual(found(a, b), [])
+        self.assertEqual(len(found(a, dict(b, _time=a["_time"]))), 1)
+
     def test_rooms(self):
         room = lambda a, b: N.same_room({"venue": a}, {"venue": b}, lambda e: None)  # noqa: E731
         for a, b in (("The Grand Boston", "The Grand - Boston"), ("Nisi", "Nisi Estiatorio (Queens, NY)"),
