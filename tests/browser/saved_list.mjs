@@ -77,9 +77,9 @@ await go("venues/the-burren/");
 await run("document.querySelector('.fol[data-fol]').click()"); await until(KEY, "a list after the first follow");
 const key = await run(KEY);
 out.first = { key, lists: lists(), pill: await run("new URL(document.querySelector('.my-venues-pill').href).hash") };
-await go("feed/"); await until("document.querySelectorAll('#mv-places li').length && location.hash");
+await go("feed/"); await until("document.querySelectorAll('#fv-list li').length && location.hash");
 
-out.reload = { key: await run(KEY), hash: await run("location.hash"), lists: lists(), places: await run("[...document.querySelectorAll('#mv-places b')].map(e => e.textContent)") };
+out.reload = { key: await run(KEY), hash: await run("location.hash"), lists: lists(), places: await run("[...document.querySelectorAll('#fv-list [data-only] b')].map(e => e.firstChild.textContent)") };
 await go("venues/the-burren/");
 await run("document.querySelector('.ev-star').click()"); await settled();
 out.starred = Object.keys((await (await api({ do: "open", key })).json()).list.s).length;
@@ -100,14 +100,14 @@ out.joined = { saved: await run(SAVED), online: await online(key), stars: await 
 
 // The first device adds Roxbury while this one removes The Rockwell
 await api({ do: "save", key, set: { p: { "a:roxbury": { n: "Roxbury", t: 5 } } } });
-out.removeButton = await run(`(async () => { const b = [...document.querySelectorAll('#mv-places li')].find(l => /Rockwell/.test(l.textContent)).querySelector('.fol'), t = b.textContent; b.click(); await new Promise(r => setTimeout(r, 100)); return [t, document.querySelector('.fol-toast span').textContent]; })()`);
+out.removeButton = await run(`(async () => { const b = document.querySelector('#fv-list [data-drop][aria-label*=Rockwell]'), t = b.getAttribute('aria-label'); b.click(); await new Promise(r => setTimeout(r, 100)); return [t, document.querySelector('.fol-toast span').textContent]; })()`);
 await sleep(2000);
 out.merged = await run(SAVED);
 if (JSON.stringify(await online(key)) !== JSON.stringify(out.merged)) done({ error: "not the same online", out }, 1);
 // Undo after the removal was saved online: the place is back where it was, and still there once that's saved too
-const chips = "[...document.querySelectorAll('#mv-chips [data-drop]')].map(e => e.dataset.drop)";
+const chips = "[...document.querySelectorAll('#fv-list [data-drop]')].map(e => e.dataset.drop)";
 out.order = { before: await run(chips) };
-await run("document.querySelector('#mv-chips [data-drop]').click()"); await sleep(2000);
+await run("document.querySelector('#fv-list [data-drop]').click()"); await sleep(2000);
 out.order.online = (await online(key)).length;
 await run("document.querySelector('.fol-toast button').click()"); await sleep(2000);
 out.order.after = await run(chips);
@@ -115,14 +115,14 @@ await go("feed/"); await sleep(1200);
 out.order.reloaded = await run(chips);
 
 // The chips: two rows, A to Z, a new one lit up in its place, and a long row cut short
-const before = await run("JSON.stringify(Object.assign({}, localStorage))"), row = t => `[...document.querySelectorAll('.mv-row[data-kind="${t}"] [data-only] b')].map(e => e.textContent)`;
-const lit = "[...document.querySelectorAll('.mv-place.new b')].map(e => e.textContent)", put = p => run(`localStorage.clear(); localStorage.setItem('boston_list', '{"off":1}'); localStorage.setItem('boston_following', JSON.stringify({ v: 1, p: ${JSON.stringify(p)}, h: {} }))`);
+const before = await run("JSON.stringify(Object.assign({}, localStorage))"), row = t => `[...document.querySelectorAll('#fv-list [data-kind="${t}"] [data-only] b')].map(e => e.textContent)`;
+const lit = "[...document.querySelectorAll('.fv-f.new b')].map(e => e.textContent)", put = p => run(`localStorage.clear(); localStorage.setItem('boston_list', '{"off":1}'); localStorage.setItem('boston_following', JSON.stringify({ v: 1, p: ${JSON.stringify(p)}, h: {} }))`);
 await put({ "v:the-rockwell": { n: "The Rockwell", t: 1 }, "a:the-loop": { n: "The Loop", t: 1 }, "v:the-burren": { n: "the burren", t: 1 }, "a:roxbury": { n: "Roxbury", t: 1 }, "v:armory": { n: "The Armory", t: 1 }, "a:allston": { n: "Allston", t: 1 } });
 await go("feed/"); await sleep(300);
-out.rows = { Neighborhoods: await run(row("a")), Venues: await run(row("v")), list: await run("document.querySelectorAll('#mv-places li').length"), lit: await run(lit) };
+out.rows = { Neighborhoods: await run(row("a")), Venues: await run(row("v")), list: await run("document.querySelectorAll('#fv-list li').length"), lit: await run(lit) };
 await run("wbeFollow.add('a:back-bay', 'Back Bay', '')"); await sleep(100); out.rows.lit2 = await run(lit);
-await put(Object.fromEntries([...Array(15)].map((_, i) => ["v:x" + i, { n: "X" + i, t: 1 }]).concat([["a:roxbury", { n: "Roxbury", t: 1 }]]))); await go("feed/"); await sleep(300);
-out.rows.more = await run("(() => { const b = document.querySelector('[data-unfold]'), t = b.textContent; b.click(); return t; })()"); out.rows.all = await run("document.querySelectorAll('.mv-row [data-only]').length");
+await put(Object.fromEntries([...Array(20)].map((_, i) => ["v:x" + i, { n: "X" + i, t: 1 }]).concat([["a:roxbury", { n: "Roxbury", t: 1 }]]))); await go("feed/"); await sleep(300);
+out.rows.more = await run("(() => { const b = document.querySelector('[data-unfold]'), t = b.textContent; b.click(); return t; })()"); out.rows.all = await run("document.querySelectorAll('#fv-list [data-only]').length");
 out.rows.phone = await run("document.documentElement.scrollWidth - innerWidth");
 await run(`localStorage.clear(); Object.entries(${before}).forEach(([k, v]) => localStorage.setItem(k, v))`);
 
@@ -140,7 +140,7 @@ const see = await run("wbeFollow.list.share().split('#')[1]");
 // The list gets a name, typed like a person would: seen by a friend, gone again when it's emptied. The unnamed link says what it always did.
 const n = out.name = {}, title = "({ h1: document.getElementById('mv-title').textContent, kick: document.getElementById('mv-kick').hidden ? '' : document.getElementById('mv-kick').textContent, tab: document.title, html: document.getElementById('mv-title').children.length })";
 const said = "document.getElementById('mv-named').textContent", nameOf = async k => (await (await api({ do: "open", key: k })).json()).name;
-const type = async t => { await run("(() => { const i = document.getElementById('mv-name'); i.focus(); i.select(); })()"); if (t) await send("Input.insertText", { text: t }); else await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", windowsVirtualKeyCode: 8 }); };
+const type = async t => { await run("(() => { const d = document.getElementById('fv-dlg'); if (!d.open) document.getElementById('mv-golink').click(); const i = document.getElementById('mv-name'); i.focus(); i.select(); })()"); if (t) await send("Input.insertText", { text: t }); else await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", windowsVirtualKeyCode: 8 }); };
 const enter = () => send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", windowsVirtualKeyCode: 13 });
 const NAMED = "Sam\u2019s <img src=x onerror=alert(1)> picks";
 n.before = { box: await run("document.getElementById('mv-name').value"), said: await run(said) };
@@ -156,8 +156,8 @@ await type("Half a na"); await send("Page.navigate", { url: "about:blank" }); aw
 await type(NAMED); await enter(); await sleep(600);
 
 await wipe(true);   // a friend
-await go(`l/#${see}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600);
-out.shared = await run(`({ title: document.getElementById('mv-title').textContent, places: [...document.querySelectorAll('#mv-places b')].map(e => e.textContent), rows: document.querySelectorAll('#mv-list .ev').length, saved: ${SAVED}, foot: document.getElementById('mv-foot').hidden })`);
+await go(`l/#${see}`); await until("document.querySelectorAll('#fv-list li').length"); await sleep(600);
+out.shared = await run(`({ title: document.getElementById('mv-title').textContent, places: [...document.querySelectorAll('#fv-list [data-only] b')].map(e => e.firstChild.textContent), rows: document.querySelectorAll('#mv-list .ev').length, saved: ${SAVED}, foot: document.getElementById('mv-foot').hidden })`);
 out.shared.lists = lists();
 n.friend = await run(title); n.card = await run("document.getElementById('mv-shared-text').textContent");
 await shot("named-shared-phone"); n.friendOverflow = await run("document.documentElement.scrollWidth - innerWidth");
@@ -166,19 +166,19 @@ const mouse = (type, x, y, buttons = 1) => send("Input.dispatchMouseEvent", { ty
 const gray = () => run(`(() => { const r = document.querySelector('#mv-map svg'); r.scrollIntoView({ block: 'center' }); const q = r.getBoundingClientRect();
   for (let y = q.top + 30; y < q.bottom - 30; y += 5) for (let x = q.left + 40; x < q.right - 60; x += 5) if (document.elementFromPoint(x, y)?.closest('[data-map-add]')) return [x, y]; })()`);
 const note = "document.querySelector('.fol-toast')?.textContent || ''", where = "location.pathname + location.hash";
-let g = await gray(); await mouse("mousePressed", ...g); for (let i = 1; i <= 6; i++) await mouse("mouseMoved", g[0] + i * 6, g[1]); await mouse("mouseReleased", g[0] + 36, g[1], 0); await sleep(300); v.dragged = await run(note);
+await run("document.getElementById('fv-edit').click()"); await sleep(300); let g = await gray(); await mouse("mousePressed", ...g); for (let i = 1; i <= 6; i++) await mouse("mouseMoved", g[0] + i * 6, g[1]); await mouse("mouseReleased", g[0] + 36, g[1], 0); await sleep(300); v.dragged = await run(note);
 for (let i = 0; i < 4 && !await run(note); i++) { g = await gray(); await mouse("mousePressed", ...g); await mouse("mouseReleased", ...g, 0); await sleep(700); }   // from far out the first clicks zoom in
 v.clicked = [await run(note), await run(where) === `/feed/#${see}`, await run(SAVED)];
 await shot("view-only"); await run("document.querySelector('.fol-toast button').click()"); await sleep(300); v.after = [await run(where), await run("document.getElementById('mv-title').textContent"), await run("document.getElementById('mv-shared').hidden"), await run("scrollY")];
-await go(`l/#${see}`); await until("document.querySelectorAll('#mv-places li').length");
+await go(`l/#${see}`); await until("document.querySelectorAll('#fv-list li').length");
 await run("document.getElementById('mv-shared-mine').click()"); n.home = await run(title);
 // The same link on a slow connection: every title the page has had, from the first one
 slow = 900; const watch = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.titles = []; new MutationObserver(() => { const h = document.getElementById('mv-title'); if (!h || document.readyState === 'loading' && !h.nextElementSibling?.nextElementSibling) return;
   if (titles[titles.length - 1] !== h.textContent) titles.push(h.textContent); }).observe(document, { childList: true, subtree: true, characterData: true });` })).result.identifier;
-await go(`l/#${see}`); n.slow = await run(`({ said: document.getElementById('mv-sub').textContent, start: !document.getElementById('mv-empty').hidden, card: !document.getElementById('mv-shared').hidden })`);
-await until("document.querySelectorAll('#mv-places li').length"); await sleep(300); n.slow.titles = await run("titles"); slow = 0;
+await go(`l/#${see}`); n.slow = await run(`({ said: document.getElementById('mv-sub').textContent, start: document.getElementById('mv').classList.contains('is-empty'), card: !document.getElementById('mv-shared').hidden })`);
+await until("document.querySelectorAll('#fv-list li').length"); await sleep(300); n.slow.titles = await run("titles"); slow = 0;
 await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: watch });
-await api({ do: "save", key, name: "" }); await wipe(true); await go(`l/#${see}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600); n.unnamed = await run(title);
+await api({ do: "save", key, name: "" }); await wipe(true); await go(`l/#${see}`); await until("document.querySelectorAll('#fv-list li').length"); await sleep(600); n.unnamed = await run(title);
 await shot("list-shared");
 await run("document.getElementById('mv-shared-copy').click()"); await until(KEY); await sleep(300);
 out.copied = { saved: await run(SAVED), own: (await run(KEY)) !== key, lists: lists() };
@@ -208,22 +208,22 @@ out.elsewhere = await run(`({ saved: ${SAVED}, key: ${KEY} })`);
 
 // Groups, and only some of what's on at a venue
 await wipe(true);
-const chipNames = "[...document.querySelectorAll('.mv-row [data-only] b')].map(e => e.textContent)", listed = "[...document.querySelectorAll('#mv-list .ev h3')].map(e => e.textContent)", lily = "document.querySelector('button[data-only=\"v:the-lilypad\"]')";
+const chipNames = "[...document.querySelectorAll('#fv-list [data-only] b')].map(e => e.textContent)", listed = "[...document.querySelectorAll('#mv-list .ev h3')].map(e => e.textContent)", lily = "document.querySelector('button[data-only=\"v:the-lilypad\"]')";
 const w = out.wider = {};
 await go("neighborhoods/inman-square/"); await run("(() => { const a = [...document.querySelectorAll('.ev h3 a')].find(x => x.textContent === 'Board Game Night'); a.click(); })()"); await until("document.querySelector('.ev-panel .ev-host .fol')");
 w.panel = await run("({ text: document.querySelector('.ev-host').textContent })"); await run("document.querySelector('.ev-host .fol').click()"); w.panel.now = await run("document.querySelector('.ev-host .fol').textContent");
 await run("wbeFollow.add('v:the-lilypad', 'The Lilypad', ''); wbeFollow.add('a:inman-square', 'Inman', '')");
 await go("feed/"); await run("document.getElementById('mv-open').click(); (() => { const i = document.getElementById('mv-find'); i.value = 'mewton'; i.dispatchEvent(new Event('input')); })()"); await until("document.querySelector('#mv-hits .fol')");
-w.found = await run("[...document.querySelectorAll('#mv-hits b')].map(e => e.textContent)"); await run("document.querySelector('#mv-hits .fol').click(); document.getElementById('mv-shut').click()"); await sleep(700);
+w.found = await run("[...document.querySelectorAll('#mv-hits b')].map(e => e.textContent)"); await run("document.querySelector('#mv-hits .fol').click(); document.getElementById('mv-open').click()"); await sleep(700);
 // A group with nothing coming up: found by its name or what it is, and it stays on the list
 const look = q => run(`(() => { const i = document.getElementById('mv-find'); i.value = '${q}'; i.dispatchEvent(new Event('input')); })()`).then(() => sleep(300));
 await run("document.getElementById('mv-open').click()"); await look("old town pokemon"); w.quiet = { found: await run("[...document.querySelectorAll('#mv-hits li')].map(e => e.querySelector('b').textContent + ' | ' + e.querySelector('small').textContent)") };
-await look("old town"); await shot("quiet-phone"); await run("document.querySelector('#mv-hits .fol').click()"); await until("document.querySelector('.mv-place.quiet')"); await sleep(300);
-w.quiet.chip = await run("document.querySelector('.mv-place.quiet button').textContent"); w.quiet.says = await run("[...document.querySelectorAll('#mv-places li')].find(e => e.textContent.includes('Old Town')).querySelector('small').textContent"); w.quiet.overflow = await run("document.documentElement.scrollWidth - innerWidth");
-await run("wbeFollow.remove('g:old-town-pogo'); document.getElementById('mv-shut').click()"); await sleep(300);
+await look("old town"); await shot("quiet-phone"); await run("document.querySelector('#mv-hits .fol').click()"); await until("document.querySelector('.fv-f.quiet')"); await sleep(300);
+w.quiet.chip = await run("document.querySelector('.fv-f.quiet button').textContent"); await run("document.querySelector('.fv-f.quiet button').click()"); w.quiet.says = await run("document.querySelector('#fv-place p').textContent"); w.quiet.overflow = await run("document.documentElement.scrollWidth - innerWidth");
+await run("wbeFollow.remove('g:old-town-pogo'); document.getElementById('mv-open').click()"); await sleep(300);
 w.rows = Object.fromEntries(await Promise.all(["a", "v", "g"].map(async t => [t, await run(row(t))]))); w.all = await run(listed);
 await run(`${lily}.click()`); w.kinds = await run("[...document.querySelectorAll('#mv-only-kinds .chip')].map(e => e.textContent)");
-await run("document.querySelector('[data-kind-of=comedy]').click()"); await sleep(200); w.chip = await run(`${lily}.textContent.replace(/\\d+$/, '')`); await run(`${lily}.click()`); w.comedy = await run(listed);
+await run("document.querySelector('[data-kind-of=comedy]').click()"); await sleep(200); w.chip = await run(`document.querySelector('#fv-list [data-only="v:the-lilypad"] em').textContent`); await run(`${lily}.click()`); w.comedy = await run(listed);
 await run(`${lily}.click(); document.querySelector('[data-kind-of=comedy]').click(); document.getElementById('mv-only-word').value = 'Quiz'; document.querySelector('#mv-only-form button').click()`); await sleep(200); w.word = await run(listed); await shot("only-phone");
 w.overflow = await run("document.documentElement.scrollWidth - innerWidth");
 await sleep(1800); const kept2 = await run(KEY), theirs = (await (await api({ do: "open", key: kept2 })).json()).list.p;
@@ -232,24 +232,24 @@ const see2 = await run("wbeFollow.list.share().split('#')[1]");
 await wipe(false); await go("feed/"); await until(KEY); await sleep(900); w.reloaded = (await run(chipNames))[1];
 await run(`${lily}.click(); document.querySelector('[data-kind-of=""]').click()`); await sleep(1800); w.everything = (await (await api({ do: "open", key: kept2 })).json()).list.p["v:the-lilypad"].o ?? null;
 await run("wbeFollow.only('v:the-lilypad', ['=quiz'])"); await sleep(1800);
-await wipe(true); await go(`l/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600); w.friend = { chips: await run(chipNames) };
+await wipe(true); await go(`l/#${see2}`); await until("document.querySelectorAll('#fv-list li').length"); await sleep(600); w.friend = { chips: await run(chipNames) };
 await run("document.getElementById('mv-shared-copy').click()"); await sleep(300); w.friend.copied = await run("wbeFollow.all()['v:the-lilypad'].o");
 
 // A genre: found by name before the places, all over the city, saved online and shown to a friend. Only a browser that opened ?genres=on sees any of it
 const ge = out.genre = {}; await wipe(true); await go("feed/#add=m.jazz"); await sleep(400); await look("jazz"); await until("document.querySelector('#mv-hits .fol')");
-ge.off = await run("({ found: [...document.querySelectorAll('#mv-hits small')].filter(e => /Genre/.test(e.textContent)).length, row: document.getElementById('mv-genres').hidden, words: /genre/i.test(document.getElementById('mv').innerText), rows: [...document.querySelectorAll('#mv-list .ev')], chips: [...document.querySelectorAll('.mv-row [data-only]')] })");
+ge.off = await run("({ found: [...document.querySelectorAll('#mv-hits small')].filter(e => /Genre/.test(e.textContent)).length, row: document.getElementById('mv-genres').hidden, words: /genre/i.test(document.getElementById('mv').innerText), rows: [...document.querySelectorAll('#mv-list .ev')], chips: [...document.querySelectorAll('#fv-list [data-only]')] })");
 await go("feed/?genres=on"); await sleep(400); await look("jazz"); await until("document.querySelector('#mv-hits .fol')");
 ge.found = await run("(() => { const li = document.querySelector('#mv-hits li'); return [li.querySelector('b').textContent, li.querySelector('small').textContent, document.querySelectorAll('#mv-keepword').length]; })()");
 ge.interests = await run("Object.fromEntries(['jazz', 'latin', 'comedy'].map(k => [k, document.querySelector('[data-into=' + k + ']').hidden]))");
 await run("document.querySelector('#mv-hits .fol').click()"); await until("document.querySelectorAll('#mv-list .ev').length"); await until(KEY); await settled();
-ge.row = await run(row("m")); ge.rows = await run(listed); ge.sub = await run("document.getElementById('mv-sub').textContent"); ge.online = await online(await run(KEY)); ge.overflow = await run("document.documentElement.scrollWidth - innerWidth");
+ge.row = await run(row("m")); ge.rows = await run(listed); ge.sub = await run("document.getElementById('fv-count').textContent + ' from ' + document.getElementById('mv-sub').textContent"); ge.online = await online(await run(KEY)); ge.overflow = await run("document.documentElement.scrollWidth - innerWidth");
 ge.note = await run("document.getElementById('mv-genre-note').textContent"); await shot("genre-phone");
 await run("wbeFollow.hide('v:the-beehive', 'The Beehive', '')"); await go("feed/"); await until("document.querySelectorAll('#mv-list .ev').length"); await sleep(300); ge.both = await run(listed); await run("wbeFollow.unhide('v:the-beehive')");
 await run("document.querySelector('#mv-genre-note button').click()"); await sleep(200); ge.all = await run(listed); ge.allRow = await run(row("m"));
 await run("wbeFollow.add('v:the-lilypad', 'The Lilypad', '')"); await settled(); ge.onlineAll = (await (await api({ do: "open", key: await run(KEY) })).json()).list.p["m:jazz"].o; const see3 = await run("wbeFollow.list.share().split('#')[1]");
-await go("feed/?genres=off"); await until("document.querySelectorAll('.mv-row [data-only]').length"); await sleep(300); ge.unseen = { chips: await run(chipNames), saved: await run(SAVED) }; await settled();
+await go("feed/?genres=off"); await until("document.querySelectorAll('#fv-list [data-only]').length"); await sleep(300); ge.unseen = { chips: await run(chipNames), saved: await run(SAVED) }; await settled();
 await wipe(true); await go(`feed/#${see3}`); await until("document.querySelectorAll('#mv-list .ev').length"); await sleep(400); ge.friendOff = await run(chipNames);
-await wipe(true); await go(`feed/?genres=on#${see3}`); await until("document.querySelectorAll('.mv-row[data-kind=m] [data-only]').length"); await sleep(400);
+await wipe(true); await go(`feed/?genres=on#${see3}`); await until("document.querySelectorAll('#fv-list [data-kind=m] [data-only]').length"); await sleep(400);
 await run("document.querySelector('[data-only=\"m:jazz\"]').click()"); await sleep(200); ge.friend = [await run(row("m")), await run("document.querySelectorAll('#mv-list .ev').length")];
 await run("document.getElementById('mv-shared-copy').click()"); await sleep(300); ge.copied = await run(SAVED);
 
@@ -257,7 +257,7 @@ await run("document.getElementById('mv-shared-copy').click()"); await sleep(300)
 const at = "location.pathname + location.hash", olds = out.old = {};
 for (const was of ["my-venues", "following"]) {
   const m = olds[was] = {}; await wipe(true);
-  await go(`${was}/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); m.shared = [await run(at), see2];
+  await go(`${was}/#${see2}`); await until("document.querySelectorAll('#fv-list li').length"); m.shared = [await run(at), see2];
   await wipe(true); await go(`${was}/#add=v.the-burren`); await until("!document.getElementById('mv-import').hidden"); m.named = await run(at);
   await run("wbeFollow.add('v:some-place', 'Some Place')"); await go(`${was}/#my-${kept2}`); await until("!document.getElementById('mv-import').hidden"); m.mine = [await run(at), kept2]; m.list = await run(SAVED);
   await go("venues/the-burren/"); m.script = await run(`new Promise(done => { delete window.wbeFollow; const s = document.createElement('script'); s.src = '/${was}/follow.js'; s.onload = async () => {
