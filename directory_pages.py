@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 from html import escape
 
 from scrapers import EASTERN
+import near_words
 
 SHOWN = 12          # cards per city before "Show all"
 FEATURED = 14       # cards in the picture row
@@ -65,7 +66,7 @@ body.comedy-hub.dir-page.ch-neighborhoods { --c-red:#0f766e; --c-red-hover:#115e
 }
 """
 
-JS = r"""<script>
+JS = near_words.add_to(r"""<script>
 (function(){
 var q=document.getElementById('v-find'), root=document.getElementById('dp-list'); if(!q||!root) return;
 var note=document.getElementById('dp-note'), word=note.getAttribute('data-word'), LIMIT=+root.getAttribute('data-shown');
@@ -91,7 +92,7 @@ document.querySelectorAll('.dp-n').forEach(function(n){
 function apply(){
   var words=plain(q.value).split(/\s+/).filter(Boolean), on=!!(words.length||pick.city||pick.kind), n=0;
   items.forEach(function(li){
-    li._ok=words.every(function(w){return li._t.indexOf(w)>=0;})&&(!pick.city||li.getAttribute('data-city')===pick.city)
+    li._ok=words.every(function(w,i){return li._t.indexOf(w)>=0||nearWord(li._w=li._w||flatWords(li._t),w,i,words);})&&(!pick.city||li.getAttribute('data-city')===pick.city)
       &&(!pick.kind||(' '+li.getAttribute('data-kind')+' ').indexOf(' '+pick.kind+' ')>=0)&&(!near||!!li._ll);
     if(li._ok) n++;});
   if(near){
@@ -152,7 +153,7 @@ var row=document.getElementById('dp-row');
 document.querySelectorAll('.ch-arrow[data-dir]').forEach(function(b){b.addEventListener('click',function(){row.scrollBy({left:(+b.getAttribute('data-dir'))*Math.max(257,row.clientWidth-120),behavior:'smooth'});});});
 apply();
 })();
-</script>"""
+</script>""")
 
 
 def _picture(e):

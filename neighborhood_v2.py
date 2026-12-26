@@ -15,6 +15,7 @@ import neighborhood_pages as N
 import neighborhood_themes as T
 import seo
 import venue_pages
+import near_words
 
 _V2_CSS = """
   main { max-width:960px; }
@@ -376,7 +377,7 @@ function plain(s){return (String(s||'').normalize('NFKD').toLowerCase().replace(
 function matches(li){
   if(!words.length) return true;
   if(!li._t) li._t=' '+plain(li.querySelector('.ev-b').textContent+' '+li.getAttribute('data-cat')).join(' ');
-  return words.every(function(w){return li._t.indexOf(' '+w)>=0;});
+  return words.every(function(w,i){return li._t.indexOf(' '+w)>=0||nearWord(li._t.trim(),w,i,words);});
 }
 function partOf(h){return h<6||h>=21?'late':h<12?'morning':h<17?'afternoon':'evening';}
 function inHours(li){var h=li.getAttribute('data-hr'); return !hours||(h!==null&&partOf(+h)===hours);}
@@ -816,7 +817,7 @@ function startMix(){
 function unlisted(){ if(!rdBtn||location.hash!=='#reddit') return; rdBtn.parentNode.hidden=false; if(!rd||document.getElementById('hood-reddit').hidden) reddit(); }
 unlisted(); window.addEventListener('hashchange',unlisted);
 })();
-</script>""".replace("__ROW_JS__\n", N.ROW_JS).replace("__MAP_JS__\n", N.MAP_JS).replace("__INFO_JS__\n", N.INFO_JS).replace("__MARK_NOW_JS__", venue_pages.MARK_NOW_JS)
+</script>""".replace("<script>", "<script>\n" + near_words.JS, 1).replace("__ROW_JS__\n", N.ROW_JS).replace("__MAP_JS__\n", N.MAP_JS).replace("__INFO_JS__\n", N.INFO_JS).replace("__MARK_NOW_JS__", venue_pages.MARK_NOW_JS)
 
 
 def _row(r, prefix="../../", area=None):

@@ -5,6 +5,7 @@ from datetime import datetime
 from html import escape
 
 from venues_geo import resolve_event_geo
+import near_words
 
 CARD_LIMIT = 1000
 INITIAL_PAGE_SIZE = 35
@@ -199,7 +200,7 @@ def render_body(events):
     return hero, filters, body
 
 
-TECH_JS = f"""<script>
+TECH_JS = near_words.add_to(f"""<script>
 (function () {{
   var raw = document.getElementById('th-data'); if (!raw) return;
   var payload = JSON.parse(raw.textContent);
@@ -242,7 +243,7 @@ TECH_JS = f"""<script>
     }});
   }}
   function render() {{
-    var q = (searchIn.value || '').trim().toLowerCase(), df = dateSel.value, freeOnly = freeChk.checked;
+    var q = (searchIn.value || '').trim().toLowerCase(), qw = flatWords(q), df = dateSel.value, freeOnly = freeChk.checked;
     var activeCities = new Set(boroChks.filter(function (c) {{ return c.checked; }}).map(function (c) {{ return c.value; }}));
     var activeTopics = new Set(topicChks.filter(function (c) {{ return c.checked; }}).map(function (c) {{ return c.value; }}));
     var allTopics = activeTopics.size === topicChks.length;
@@ -255,7 +256,7 @@ TECH_JS = f"""<script>
       if (df === 'tomorrow' && e.date !== tomorrow) return false;
       if (df === 'weekend' && (e.date < fri || e.date > sun)) return false;
       if (df === 'week' && e.date > next7) return false;
-      if (q && (e.title + ' ' + e.venue + ' ' + e.area + ' ' + e.desc).toLowerCase().indexOf(q) === -1) return false;
+      if (q && (e.title + ' ' + e.venue + ' ' + e.area + ' ' + e.desc).toLowerCase().indexOf(q) === -1 && !(qw && sameWords(e._w = e._w || flatWords([e.title, e.venue, e.area, e.desc].join(' ')), qw))) return false;
       return true;
     }});
     var slice = filtered.slice(0, limit);
@@ -296,4 +297,4 @@ TECH_JS = f"""<script>
   document.getElementById('th-more').addEventListener('click', function () {{ limit += PAGE; render(); }});
   render();
 }})();
-</script>"""
+</script>""")

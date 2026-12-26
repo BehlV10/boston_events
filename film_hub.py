@@ -17,6 +17,7 @@ from html import escape
 
 from scrapers import EASTERN
 import hub_theme
+import near_words
 
 CARD_LIMIT = 8000   # listings handed to the page (two weeks of showtimes, all cinemas)
 MAX_DAYS = 14
@@ -439,7 +440,7 @@ FILM_CSS = """
     .film-filters { position:static; } }
 """
 
-FILM_JS = """<script>
+FILM_JS = near_words.add_to("""<script>
 (function () {
   var car = document.getElementById('fh-carousel');
   document.querySelectorAll('.fh-arrow').forEach(function (b) {
@@ -484,7 +485,7 @@ FILM_JS = """<script>
                    (!state.theaters || state.theaters.has(r.getAttribute('data-theater')));
           r.hidden = !ok; if (ok) rows++;
         });
-        var ok = rows > 0 && (!state.q || card.getAttribute('data-q').indexOf(state.q) !== -1);
+        var ok = rows > 0 && (!state.q || card.getAttribute('data-q').indexOf(state.q) !== -1 || sameWords(card._w = card._w || flatWords(card.getAttribute('data-q')), flatWords(state.q)));
         card.hidden = !ok; if (ok) shown++;
       });
       var empty = sec.querySelector('.film-empty'); if (empty) empty.hidden = shown > 0;
@@ -523,4 +524,4 @@ FILM_JS = """<script>
   document.querySelectorAll('.film-time[data-t]').forEach(function (a) { if (new Date(a.dataset.t) < now) a.classList.add('past'); });
   apply();
 })();
-</script>"""
+</script>""")
