@@ -136,6 +136,10 @@ class Files(unittest.TestCase):
         after = F.PAGE_JS[F.PAGE_JS.index("function readLink"):]
         self.assertNotIn("innerHTML", after)
 
+    def test_page_asks_for_its_own_follow_js(self):
+        """A browser keeps follow.js for hours, and the page needs the one it was written with."""
+        self.assertRegex(self.read("my-venues", "index.html"), r'<script src="follow\.js\?v=[0-9a-f]{8}">')
+
     def test_page_and_service_refuse_the_same_names(self):
         import re
         with open(os.path.join(ROOT, "list-worker", "worker.js"), encoding="utf-8") as f:
@@ -336,6 +340,7 @@ class InBrowser(unittest.TestCase):
         self.assertEqual((n["refused"], n["refusedOnline"]), ("A name can’t have a web address in it, so this one isn’t saved.", ""), r)
         self.assertEqual((n["said"], n["online"], n["places"]), (f"Your friends see “{named}” at the top.", named, r["merged"]), r)
         self.assertEqual(n["reloaded"], {"box": named, "h1": "Following", "tab": "Following · Wicked Boston Events"}, r)
+        self.assertEqual(n["oldScript"], {"box": True, "rows": True, "link": True}, "the page works with a follow.js the browser kept")
         self.assertEqual(n["leaving"], "Half a na", "a name typed just before leaving the page is saved")
         self.assertEqual(n["friend"], {"h1": named, "kick": "A shared list", "tab": f"{named}, a shared list · Wicked Boston Events", "html": 0}, r)
         self.assertIn("and named the list", n["card"], r)

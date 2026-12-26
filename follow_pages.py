@@ -1043,6 +1043,7 @@ function saving(){
 // What the list is called on its view-only link. A name with a web address in it isn't kept (list-worker/worker.js has the same rule).
 var ADDRESS=/:\/\/|\bwww\.|[a-z0-9]\.(?:com|net|org|info|biz|io|co|me|app|xyz|site|online|shop|store|top|club|live|link|ly|gg|tv|ru|cn|us|uk|nyc|boston)\b|[a-z0-9]\.[a-z]{2,}\//i, nameBox=$('mv-name'), refused=false;
 function naming(){
+  $('mv-naming').hidden=!L.rename; if(!L.rename) return;   // a follow.js the browser kept from before lists had names
   var n=L.name(), ok=L.named(); if(!refused&&document.activeElement!==nameBox) nameBox.value=n;
   $('mv-named').textContent=refused?'A name can\u2019t have a web address in it, so this one isn\u2019t saved.':ok?'Your friends see \u201c'+(n||'A shared list')+'\u201d at the top.':L.behind()?'The name isn\u2019t saved yet. We\u2019ll try again.':'Saving\u2026';
 }
@@ -1053,7 +1054,7 @@ document.addEventListener('list-saved',saving); document.addEventListener('stars
 root.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-copy], [data-send]'); if(!b) return;
   var box=$(b.getAttribute('data-copy')||b.getAttribute('data-send'));
-  if(b.hasAttribute('data-send')){navigator.share({title:box.id==='mv-share'?L.name()||'What I follow':'Following',url:box.value}).catch(function(){}); return;}
+  if(b.hasAttribute('data-send')){navigator.share({title:box.id==='mv-share'?(L.name&&L.name())||'What I follow':'Following',url:box.value}).catch(function(){}); return;}
   var done=function(){b.textContent='Copied'; setTimeout(function(){b.textContent='Copy link';},1600);};
   box.select(); if(navigator.clipboard) navigator.clipboard.writeText(box.value).then(done,function(){document.execCommand('copy'); done();}); else {document.execCommand('copy'); done();}
 });
@@ -1202,8 +1203,8 @@ def render_page(hoods, site_url=None):
       <div id="mv-linkbox" hidden><input class="mv-link" id="mv-link" readonly aria-label="Your list's private link">
       <div class="mv-acts"><button type="button" class="mv-btn main" data-copy="mv-link">Copy link</button><button type="button" class="mv-btn" data-send="mv-link" hidden>Send</button></div></div></div>
     <div id="mv-sharebox" hidden><h3>Share it with a friend</h3><p class="mv-muted">This link shows what you follow and can't change it. The places you hid and your starred events aren't on it.</p>
-      <label for="mv-name">Name your list</label><input class="mv-link mv-name" id="mv-name" maxlength="60" placeholder="Weekend comedy picks" enterkeyhint="done" autocomplete="off" dir="auto" aria-describedby="mv-named">
-      <p class="mv-muted" id="mv-named" role="status"></p>
+      <div id="mv-naming"><label for="mv-name">Name your list</label><input class="mv-link mv-name" id="mv-name" maxlength="60" placeholder="Weekend comedy picks" enterkeyhint="done" autocomplete="off" dir="auto" aria-describedby="mv-named">
+      <p class="mv-muted" id="mv-named" role="status"></p></div>
       <input class="mv-link" id="mv-share" readonly aria-label="View-only link to your list">
       <div class="mv-acts"><button type="button" class="mv-btn" data-copy="mv-share">Copy link</button><button type="button" class="mv-btn" data-send="mv-share" hidden>Send</button></div></div>
     <p class="mv-end wide"><button type="button" id="mv-online" hidden>Save it online</button><button type="button" id="mv-here" hidden>Keep it in this browser only</button><button type="button" id="mv-delete" hidden>Delete my list</button> <a href="../privacy/">Privacy</a></p>
@@ -1211,7 +1212,7 @@ def render_page(hoods, site_url=None):
   <noscript><p class="v-empty">Your list is kept in your browser, so this page needs JavaScript.</p></noscript>
   </div></div>
 <script src="../neighborhoods/panel.js?v={NP._version(event_panel.script())}"></script>
-<script src="follow.js"></script>
+<script src="follow.js?v={NP._version(FOLLOW_JS)}"></script>
 {PAGE_JS.replace("__GROUP_FILES__", str(GROUP_FILES)).replace("__ROW_JS__", NP.ROW_JS).replace("__MAP_JS__", NP.MAP_JS).replace("__INFO_JS__", NP.INFO_JS)}"""
     page = neighborhood_v2._shell(meta, [], main_html, "", "../", nav=SLUG)
     return page.replace("</style>", PAGE_CSS + "</style>", 1)
