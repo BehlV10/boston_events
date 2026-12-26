@@ -319,6 +319,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "park-9 dog bar": (42.40790, -71.06472, "Everett", "48 Waters Ave, Everett", "Park-9 Dog Bar"),
     "park 9 dog bar": (42.40790, -71.06472, "Everett", "48 Waters Ave, Everett", "Park-9 Dog Bar"),
     "boston public market": (42.36223, -71.05754, "Downtown", "100 Hanover St, Boston", "Boston Public Market"),
+    "north quincy high school": (42.27623, -71.02834, "Quincy", "316 Hancock St, Quincy", "North Quincy High School"),
     "kilroy square": (42.2510, -71.0037, "Quincy", "Kilroy Square, Quincy", "Kilroy Square"),
     "charles street": (42.3575, -71.0697, "Beacon Hill", "Charles St, Boston", "Charles Street"),
     "german international school boston": (42.36047, -71.13581, "Allston", "57 Holton St, Boston", "German International School Boston"),
