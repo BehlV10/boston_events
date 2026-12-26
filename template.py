@@ -9556,7 +9556,9 @@ def _merge_duplicates(events, word_freq=None):
                                 "partiful.com", "heylo.com", "humanitix.com", "ticketleap.com", "sched.com",
                                 # ticket sellers many bands/promoters share ("Truancy" and "Chick Singer Night")
                                 "24hourmusic.com", "tickettailor.com", "etix.com", "ticketweb.com", "showclix.com",
-                                "simpletix.com", "eventim", "universe.com", "dice.fm", "tixr.com", "axs.com"))
+                                "simpletix.com", "eventim", "universe.com", "dice.fm", "tixr.com", "axs.com",
+                                # every club's promoters: Hava's Supreme Island is not the DJ at bsmnt round the corner
+                                "posh.vip"))
                             if host_e and host_e == host_c and not shared_platform and host_e not in ("eventbrite.com", "ticketmaster.com", "seatgeek.com", "meetup.com", "facebook.com", "instagram.com", "thebostoncalendar.com", "do617.com"):
                                 match = cand
                                 break
