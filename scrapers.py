@@ -12561,6 +12561,111 @@ def scrape_tasting_notes(url, ua):
     return events
 
 
+def _js_literal(text, pos, cache):
+    """One value of the JavaScript literal a TanStack page embeds its data as (`{a:1,b:$R[2]={...},c:!0}`),
+    from `pos`. Returns (value, end). `$R[n]` alone points back to the value first written as `$R[n]=`."""
+    ref = re.compile(r"\$R\[(\d+)\](=?)").match(text, pos)
+    if ref:
+        n = ref.group(1)
+        if ref.group(2):
+            cache[n], end = _js_literal(text, ref.end(), cache)
+            return cache[n], end
+        if n not in cache:
+            first = text.find(f"$R[{n}]=")
+            cache[n] = _js_literal(text, first + len(n) + 5, cache)[0] if first >= 0 else None
+        return cache[n], ref.end()
+    ch = text[pos]
+    if ch in "{[":
+        out, close = ({}, "}") if ch == "{" else ([], "]")
+        pos += 1
+        while text[pos] != close:
+            if ch == "{":
+                key = re.compile(r'"?([A-Za-z_$][\w$]*)"?:').match(text, pos)
+                out[key.group(1)], pos = _js_literal(text, key.end(), cache)
+            else:
+                value, pos = _js_literal(text, pos, cache)
+                out.append(value)
+            if text[pos] == ",":
+                pos += 1
+        return out, pos + 1
+    if ch == '"':
+        raw = re.compile(r'"(?:[^"\\]|\\.)*"', re.S).match(text, pos)
+        body = re.sub(r"\\x([0-9a-fA-F]{2})", r"\\u00\1", raw.group(0))
+        return json.loads(body, strict=False), raw.end()
+    word = re.compile(r"!0|!1|null|void 0|-?\d+(?:\.\d+)?(?:e\d+)?").match(text, pos)
+    token = word.group(0)
+    fixed = {"!0": True, "!1": False, "null": None, "void 0": None}
+    return (fixed[token] if token in fixed else float(token)), word.end()
+
+
+def volo_rows(page):
+    """The session rows of a volosports.com/discover page: one per pickup (a `league`) or drop-in (a `game`)."""
+    rows, cache = [], {}
+    for m in re.finditer(r'\{__typename:"discover_daily",_id:"', page):
+        row = _js_literal(page, m.start(), cache)[0]
+        if row.get("event_start_date") and (row.get("league") or row.get("game")):
+            rows.append(row)
+    return rows
+
+
+def scrape_volo_daily(url, ua):
+    """Volo Sports pickups and drop-ins, read from the public list a signed-out visitor sees (no account,
+    so Volo Pass-only sessions are not in it). Priced for non-members, fees included."""
+    rows = {}
+    for page_no in range(1, 11):
+        resp = _SESSION.get(url, params={"page": page_no}, headers={"User-Agent": ua}, timeout=45)
+        resp.raise_for_status()
+        total = re.search(r"primaryCount:(\d+)", resp.text)
+        if not total:
+            raise ValueError("Volo list page has changed: no session count in it")
+        new = [r for r in volo_rows(resp.text) if r["_id"] not in rows]
+        rows.update((r["_id"], r) for r in new)
+        if not new or len(rows) >= int(total.group(1)):
+            break
+    if int(total.group(1)) and not rows:
+        raise ValueError(f"Volo lists {total.group(1)} sessions but none could be read")
+
+    events = []
+    for row in rows.values():
+        game = row.get("game")
+        league = (game or {}).get("leagueByLeague") or row.get("league") or {}
+        venue = (game or league).get("venueByVenue") or {}
+        sport = (league.get("sportBySport") or {}).get("name")
+        if not sport or not venue.get("shorthand_name"):
+            continue
+        kind = "Drop-In" if game else {"CLINIC": "Clinic", "PRACTICE": "Practice"}.get(league.get("program_type"), "Pickup")
+        key = "discover_dropin_non_member_price" if game else "discover_current_phase_non_member_price"
+        cents = league.get(f"{key}_with_fees_cents")
+        if cents is None:
+            cents = league.get(f"{key}_cents")
+        price = None if cents is None else "Free" if not cents else f"${cents / 100:.2f}".replace(".00", "")
+        start = datetime.fromisoformat(row["event_start_date"].replace("Z", "+00:00")).astimezone(EASTERN)
+        address = (venue.get("formatted_address") or "").removesuffix(", USA")
+        town = address.lower()
+        hood = (venue.get("neighborhoodByNeighborhoodId") or {}).get("name") or ""
+        event = {
+            "name": f"{sport} {kind} with Volo Sports" + (f" ({hood})" if hood else ""),
+            "date": start.isoformat(),
+            "url": f"https://www.volosports.com/{'game' if game else 'd'}/{row['game_id'] if game else row['league_id']}",
+            "venue": venue["shorthand_name"],
+            "address": address,
+            "neighborhood": hood,
+            "city": next((c for c in ("cambridge", "somerville") if f", {c}," in town), "boston"),
+            "price": price,
+            "category": "sports",
+            "description": (f"One game as a fill-in player on a Volo {sport.lower()} league team." if game
+                            else f"Volo {sport.lower()} {kind.lower()}; sign up on your own.")
+                           + " Price is for non-members, fees included.",
+        }
+        if row.get("event_end_time_str"):
+            hour, minute = map(int, row["event_end_time_str"].split(":")[:2])
+            end = start.replace(hour=hour, minute=minute)
+            if end > start:
+                event["end"] = end.isoformat()
+        events.append(event)
+    return events
+
+
 def scrape_duck_duck_goofs(url, ua):
     """Duck Duck Goofs / Goofs Comedy Club in Union Square, Somerville."""
     evs = []
@@ -17676,6 +17781,7 @@ _ALL_VENUES = [
     {"name": "Roundhead Brewing", "url": "https://roundheadbrewing.com/events/list/?ical=1", "ua": UA_CHROME, "scraper": scrape_ical, "default_category": "music"},
     {"name": "Tufts Music (Granoff Music Center)", "url": "https://www.trumba.com/calendars/tts-wms-managed-music.json", "ua": UA_CHROME, "scraper": scrape_trumba, "default_category": "classical"},
     {"name": "Tasting Notes", "url": "https://tastingnotes.events/api/events", "ua": UA_CHROME, "scraper": scrape_tasting_notes, "default_category": "books"},
+    {"name": "Volo Sports", "url": "https://www.volosports.com/discover/boston?category=daily-sports", "ua": UA_CHROME, "scraper": scrape_volo_daily, "default_category": "sports"},
     {"name": "Remnant Satellite", "url": "https://www.remnantsomerville.com/live", "ua": UA_CHROME, "scraper": scrape_squarespace, "default_category": "music"},
     {"name": "Portico Brewing", "url": "https://porticobrewing.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace, "default_category": "music"},
     {"name": "Symphony Hall", "url": "https://www.bso.org/events", "ua": UA_CHROME, "scraper": scrape_symphony_hall, "default_category": "classical"},
