@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -12,11 +13,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import follow_pages as F  # noqa: E402
 import studio_classes as S  # noqa: E402
+import studio_list as L  # noqa: E402
 import studio_pages as SP  # noqa: E402
 import venue_pages as V  # noqa: E402
 
 SITE = "https://www.wickedbostonevents.com"
 NOW = datetime(2026, 12, 28, 15, 0, tzinfo=timezone.utc)
+
+HERE = (42.3696, -71.1124)
 
 
 def mariana(name, kind, start="2026-12-28T17:00:00Z", **kw):
@@ -110,6 +114,9 @@ class Reading(unittest.TestCase):
         rows = S.tribe_rows([one("BollyX, The Bollywood Workout", "classes-for-adults"), one("Primary Ballet I (Ages 4-6)", "classes-for-youth-teens"), one("&#8216;Froca Fitness", "classes")], "dance class")
         self.assertEqual([r[:4] for r in rows], [["2027-01-04T23:30Z", 60, "BollyX, The Bollywood Workout", "dance class"], ["2027-01-04T23:30Z", 60, "\u2018Froca Fitness", "dance class"]])
 
+        costs = ("<p>Cost: $20 Single Class | $95 for 5-Class Card</p>", "Cost: $16.00 Single Class", "<b>Cost:</b> Drop-In Class &#8211; $25 | 10 Class Pack", "Cost: $69 for 4 consecutive classes", "")
+        self.assertEqual([r[6:] for r in S.tribe_rows([one("Salsa", "classes", description=c) for c in costs], "dance class")], [["$20"], ["$16"], ["$25"], [], []])
+
     def test_bollyx_finder(self):
         def one(place, day="Jan. 4, 2027"):
             return (f'<div class="cr-class"><div class="cr-class__box -dateTime"><ul><li>Monday</li><li>{day}</li><li>6:30 PM to 7:30 PM</li></ul></div><span class="cr-class__location">{place}</span>'
@@ -141,6 +148,76 @@ class Reading(unittest.TestCase):
             S.save(studios, NOW, path)
             self.assertEqual(S.load(path), studios)
         self.assertEqual(S.load("/nowhere/at/all.json"), {})
+
+
+class Prices(unittest.TestCase):
+    """What one class costs: only what a studio publishes, and never an intro offer, a pack or a plan."""
+
+    def test_one_class_from_the_buy_page(self):
+        def sold(name, price, quantity="1", intro="False", who="everyone", kind="credits"):
+            return {"name": name, "price": price, "product_type": kind, "product_display_attributes": [
+                {"name": "Credit Quantity", "value": quantity}, {"name": "Intro Offer", "value": intro}, {"name": "User Segment", "value": who}]}
+
+        def price(*items):
+            return S.mariana_price({"buy_page_sections": [{"product_listings": list(items)}]})
+        extras = (sold("New Client Single Class", 15.0, intro="True", who="first_timers"), sold("Overflow Credit", 20.0), sold("Membership Single Drop-In (TOP UP)", 31.0), sold("SAUNA Single Drop-In", 25.0),
+                  sold("New Instructor Single Drop-In", 15.0), sold("5 Class Pack", 140.0, quantity="5"), sold("Single Class Monthly", 89.0, kind="memberships"), sold("Off-Peak Single Class", 36.0),
+                  sold("$5 Mock Class - Teacher in Training", 5.0), sold("1 NYC 90 Minute Credit", 75.0), {"name": "3 for $49", "price": None, "product_type": "promotions"})
+        self.assertEqual(price(*extras, sold("Single Class Drop-In", 31.0)), "$31")
+        self.assertEqual(price(*extras), "")
+        self.assertEqual(price(sold("SOUTHIE : 1 Class", 40.0), sold("Single Class", 38.0)), "")   # two answers: neither
+        self.assertEqual([S.dollars(x) for x in (15.0, "19.50", 0, None, 350)], ["$15", "$19.50", "", "", ""])
+
+    def test_prices_on_a_page(self):
+        self.assertEqual(S.page_price("Mat Drop-In - $32 Reformer Drop-In - $48", r"Mat Drop-In - \$(\d+) Reformer Drop-In - \$(\d+)", "$%s mat, $%s reformer"), "$32 mat, $48 reformer")
+        self.assertEqual(S.page_price("Single $26.00", (r"new \$(\d+)", r"Single \$(\d+)")), "$26")
+        self.assertEqual(S.page_price("Single $260", r"Single \$(\d+)"), "")
+        jetset = L.PRICES["JETSET Pilates"][1]
+        for intro in ("Intro Offer - Single Class $24 Buy", "Intro Offer Single Class $24 Buy"):   # both are on its pages
+            self.assertEqual(S.page_price(f"{intro} Subject to Terms. Single Class $40 Buy", jetset), "$40")
+
+    def test_every_source_shows_what_it_finds(self):
+        import re
+        for name, (url, pattern, *shown) in L.PRICES.items():
+            for p in (pattern,) if isinstance(pattern, str) else pattern:
+                self.assertEqual(re.compile(p).groups, (shown or ["$%s"])[0].count("%s"), name)
+            self.assertRegex(url, r"^(https://|\{page\})")
+
+    def test_a_price_that_cant_be_read_is_kept_for_a_while(self):
+        def studio(**kw):
+            return {"name": "Flow", "brand": "Flow", "url": "https://flow.example/schedule", "classes": [], **kw}
+
+        class Page:
+            text = "<script>Drop-in $99</script><p>Drop-in <b>$20</b></p>"
+        source, asked = {"Flow": ("{page}/pricing", r"Drop-in \$(\d+)")}, []
+        old = {"flow": studio(price="$19", price_url="https://flow.example/pricing", price_read="2026-12-10")}
+        with mock.patch.object(S, "PRICES", source):
+            new = {"flow": studio(), "flow-2": studio()}
+            with mock.patch.object(S, "_get", lambda url: asked.append(url) or Page()):
+                self.assertEqual(S.add_prices(new, old, "2026-12-28"), [])
+            self.assertEqual(asked, ["https://flow.example/pricing"])   # once for the two of them
+            self.assertEqual((new["flow"]["price"], new["flow"]["price_url"], new["flow"]["price_read"]), ("$20", "https://flow.example/pricing", "2026-12-28"))
+            for today, kept in (("2026-12-28", "$19"), ("2027-02-01", None)):
+                new = {"flow": studio()}
+                with mock.patch.object(S, "_get", side_effect=RuntimeError("HTTP 500")):
+                    self.assertEqual(len(S.add_prices(new, old, today)), 1)
+                self.assertEqual(new["flow"].get("price"), kept)
+
+    def test_shown_on_its_page_the_list_and_the_class_times(self):
+        now = datetime.now(timezone.utc)
+        rows = [[(now + timedelta(hours=h)).strftime("%Y-%m-%dT%H:%MZ"), 45, name, "yoga class", "", "", *own] for h, name, own in ((26, "Flow", []), (28, "Workshop", ["$15"]))]
+        one = lambda name, **kw: {k: {**v, **kw} for k, v in [S.studio(name, name, "Yoga studio", "1 Main St, Town", SP.CITIES[0][0], *HERE, "https://flow.example/", rows)]}   # noqa: E731
+        studios = SP.index({**one("Flow", price="$20", price_url="https://flow.example/pricing"), **one("Still")}, now)
+        flow, still = studios["flow"], studios["still"]
+        self.assertIn('<dt>Drop-in</dt><dd><a href="https://flow.example/pricing" target="_blank" rel="noopener">$20</a></dd>', V.render_venue_page(flow, studios, SITE))
+        page = V.render_venue_page(still, studios, SITE)
+        self.assertNotIn("<dt>Drop-in</dt>", page)
+        self.assertIn('<span class="tag">$15</span>', page)
+        self.assertIn("drop-in $20", SP._studio_row(flow, flow["events"][0]["_time"]))
+        self.assertNotIn("drop-in", SP._studio_row(still, still["events"][0]["_time"]))
+        days = SP.times({"flow": flow}, [], now)
+        got = {r[2]: (d["p"][r[4]][5], r[7:]) for d in days.values() for r in d["r"]}
+        self.assertEqual(got, {"Flow": ("$20", []), "Workshop": ("$20", ["$15"])})
 
 
 class Pages(unittest.TestCase):
@@ -243,7 +320,7 @@ class SavedFile(unittest.TestCase):
             self.assertRegex(s["url"], r"^https://", slug)
             self.assertIn(s["city"], [c for c, _l in SP.CITIES])
             for c in s["classes"]:
-                self.assertEqual(len(c), 6)
+                self.assertIn(len(c), (6, 7))   # the 7th: its own price
         self.assertEqual(len(SP.index(studios)), len(studios))
 
     def test_never_in_the_events_or_the_deploy(self):

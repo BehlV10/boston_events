@@ -13,7 +13,8 @@ Which studios there are is in studio_list.py, the only part that differs between
 with no schedule we can read, listed with their address and website only.
 
 studio_classes.json: {"read": when, "studios": {slug: {"name", "brand", "kind", "address", "city", "lat", "lng", "url", "read",
-"classes": [[start in UTC, minutes, title, type, who, link or ""], ...]}}}
+"price": "$31" (one class, no pack or plan), "price_url": the page that says so, "price_read": when, "classes": [[start in UTC, minutes,
+title, type, who, link or "", and its own price if it has one], ...]}}}. The price parts are only there when the studio publishes one.
 """
 import argparse
 import html
@@ -29,12 +30,13 @@ from datetime import datetime, timedelta, timezone
 import requests
 
 from studio_list import (
-    BRAND_PAGES, COREPOWER, DIRECTORY, JETSET, MARIANA, MOMENCE, MOVEMENT, SHARED, SINGLES, SOLIDCORE, SOLIDCORE_SITE, SOULCYCLE, STATE, WALLA, XPONENTIAL, address_of, city_key, near,
+    BRAND_PAGES, COREPOWER, DIRECTORY, JETSET, MARIANA, MOMENCE, MOVEMENT, PRICES, SHARED, SINGLES, SOLIDCORE, SOLIDCORE_SITE, SOULCYCLE, STATE, WALLA, XPONENTIAL, address_of, city_key, near,
     place_name)
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "studio_classes.json")
 DAYS = 14          # how far ahead a schedule is read
 KEEP_DAYS = 10     # a studio that hasn't been readable for this long is dropped
+KEEP_PRICE_DAYS = 30   # and a price
 
 # What a class is, first match wins. The names are event categories (neighborhood_pages._KINDS and follow_pages.INTERESTS know them).
 TYPES = (
@@ -123,6 +125,12 @@ def studio(name, brand, kind, address, city, lat, lng, url, classes):
                               "lng": round(float(lng), 5), "url": url, "classes": out}
 
 
+def dollars(amount):
+    """15.0 as "$15", 19.5 as "$19.50"; "" for one that can't be the price of a class."""
+    n = float(amount or 0)
+    return "" if not 5 <= n <= 100 else f"${n:.0f}" if n == int(n) else f"${n:.2f}"
+
+
 def _get(url, headers=None, **kw):
     from scrapers import _SESSION, UA_CHROME
     kw = {"headers": {"User-Agent": UA_CHROME, "Accept": "application/json, text/html;q=0.9", **(headers or {})}, "timeout": 25, **kw}
@@ -149,6 +157,22 @@ def mariana_classes(rows, default):
     return out
 
 
+# What else is sold one at a time: sauna, childcare, a trainee's class, a member's extra, a class at a slow hour
+_NOT_DROP_IN = re.compile(r"(?i)private|duet|sauna|revive|normatec|child ?care|training|mock|new instructor|guest|donation|fundraiser|charity|overflow|top.?up|member|off-?peak|early|"
+                          r"new client|first|intro|new year|\b\d+[ -]?min|games|live|zoom|virtual|at home|event")
+
+
+def mariana_price(page):
+    """What one class costs, from a location's "buy" page. "" when it doesn't sell single classes, or has them at two prices."""
+    found = set()
+    for x in (x for part in page["buy_page_sections"] for x in part["product_listings"]):
+        about = {a["name"]: a["value"] for a in x.get("product_display_attributes") or []}
+        if (x["product_type"] == "credits" and about.get("Credit Quantity") == "1" and about.get("Intro Offer") != "True" and about.get("User Segment") == "everyone"
+                and re.search(r"(?i)\b(?:1|one|single|drop[ -]?in)\b", x["name"]) and not _NOT_DROP_IN.search(x["name"])):
+            found.add(dollars(x["price"]))
+    return found.pop() if len(found) == 1 else ""
+
+
 def _pages(url):
     out = []
     while url and len(out) < 2000:
@@ -173,6 +197,10 @@ def read_mariana(tenant, brand, kind, default, book, today):
         slug, s = studio(f"{brand} – {place}", brand, kind, address_of(loc.get("address_line_one") or "", town, lat, lng),
                          city_key(town, place, lat, lng), lat, lng, link, mariana_classes(rows, default))
         if s["classes"]:   # a location that's closed or not open yet has none
+            try:
+                s["price"] = mariana_price(_get(f"{base}locations/{loc['id']}/buy-page").json())
+            except (requests.RequestException, RuntimeError, ValueError, KeyError, TypeError) as exc:   # its classes are still good
+                print(f"  {s['name']}: no price ({type(exc).__name__})")
             out[slug] = s
     if not out:
         raise RuntimeError("no classes at any location")
@@ -287,7 +315,12 @@ def tribe_rows(events, default):
         cats = {c["slug"] for c in x.get("categories") or []}
         if x.get("all_day") or (cats and "classes-for-adults" not in cats and "classes" not in cats):
             continue
-        out.append(row(_utc(x["utc_start_date"].replace(" ", "T") + "Z"), _minutes(x["start_date"].replace(" ", "T"), x["end_date"].replace(" ", "T")), html.unescape(x["title"]), "", default, "", x.get("url")))
+        r = row(_utc(x["utc_start_date"].replace(" ", "T") + "Z"), _minutes(x["start_date"].replace(" ", "T"), x["end_date"].replace(" ", "T")), html.unescape(x["title"]), "", default, "", x.get("url"))
+        # "Cost: $20 Single Class | $95 for 5-Class Card", "Cost: Drop-In Class – $25 | ..."
+        cost = re.search(r"(?i)cost:\s*(?:\$([\d.]+)\s*(?:for\s+)?(?:a\s+)?(?:single|drop-?in)|(?:single|drop-?in)(?: class)?\s*[-–:]\s*\$([\d.]+))",
+                         re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(x.get("description") or ""))))
+        price = dollars((cost.group(1) or cost.group(2)).rstrip(".")) if cost else ""
+        out.append([*r, price] if r and price else r)
     return out
 
 
@@ -357,6 +390,8 @@ def read_momence(brand, kind, default, host, book, places, today):
             if len(got) < 100 or got[-1]["startsAt"][:10] >= last:
                 break
         slug, s = studio(f"{brand} – {place}", brand, kind, address, city, *ll, book, momence_rows(rows, place, default))
+        usual = Counter(dollars(x.get("fixedTicketPrice")) for x in rows if x.get("location")).most_common(1)
+        s["price"] = usual[0][0] if usual else ""
         out[slug] = s
     return _some(out)
 
@@ -524,6 +559,48 @@ def sources():
     return out
 
 
+def page_price(text, pattern, shown="$%s"):
+    """The price a page's text gives, as we show it, or "". `pattern` has a group for each "%s" in `shown`; several patterns are tried in turn."""
+    for p in (pattern,) if isinstance(pattern, str) else pattern:
+        m = re.search(p, text)
+        if m:
+            return shown % m.groups() if all(dollars(g) for g in m.groups()) else ""
+    return ""
+
+
+def add_prices(studios, old, stamp):
+    """Puts one class's price on the studios just read: what its reader found, or what its pricing page says (studio_list.PRICES, by studio or
+    brand). One that can't be read today keeps the last we had for KEEP_PRICE_DAYS. Returns what went wrong."""
+    from bs4 import BeautifulSoup
+    texts, problems = {}, []
+    oldest = str(datetime.fromisoformat(stamp).date() - timedelta(days=KEEP_PRICE_DAYS))
+    for slug, s in studios.items():
+        source = PRICES.get(s["name"]) or PRICES.get(s.get("brand"))
+        if source and not s.get("price"):
+            url = source[0].format(page=s["url"].removesuffix("/schedule"))
+            if url not in texts:
+                try:
+                    soup = BeautifulSoup(_get(url).text, "html.parser")
+                    for x in soup(["script", "style"]):
+                        x.extract()
+                    texts[url] = re.sub(r"\s+", " ", soup.get_text(" "))
+                except Exception as exc:  # noqa: BLE001 - a price is an extra: its classes are still good
+                    texts[url] = ""
+                    problems.append(f"{s['name']}: price: {type(exc).__name__}: {str(exc)[:120]}")
+            s["price"], s["price_url"] = page_price(texts[url], *source[1:]), url
+            if texts[url] and not s["price"]:
+                problems.append(f"{s['name']}: no price on {url}")
+        if s.get("price"):
+            s["price_read"] = stamp
+            continue
+        for k in ("price", "price_url"):
+            s.pop(k, None)
+        was = old.get(slug) or {}
+        if was.get("price") and was.get("price_read", "") >= oldest:
+            s.update({k: was[k] for k in ("price", "price_url", "price_read") if k in was})
+    return problems
+
+
 def load(path=DATA):
     """The saved studios, {slug: studio}. A missing or broken file: none.
 
@@ -559,6 +636,7 @@ def update(old, now, readers=None):
             new.update({slug: {**s, "read": stamp} for slug, s in found.items()})
             if problem:
                 problems.append(problem)
+    problems += add_prices(new, old, stamp)
     oldest = (now - timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
     for slug, s in old.items():
         if slug not in new and s.get("read", "") >= oldest:
@@ -585,6 +663,7 @@ def main(argv=None):
     for s in studios.values():
         brands[s["brand"]] += len(s["classes"])
     print(f"{len(studios)} studios, {sum(brands.values()):,} classes: " + ", ".join(f"{b} {n}" for b, n in brands.most_common()))
+    print(f"{sum(1 for s in studios.values() if s.get('price') or any(len(c) > 6 for c in s['classes']))} with a price")
     for p in problems:
         print(f"::warning::studio classes: {p}")
     return 0 if studios else 1
