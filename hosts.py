@@ -67,6 +67,10 @@ def hosts_of(e, source=None):
     which stays when the group renames itself."""
     out, source = {}, source or {}
     name, url = e.get("host"), str(e.get("url") or "")
+    for group, link in e.get("host_groups") or ():   # a reader that names more than one (Volo: the sport, and Volo)
+        _add(out, slug_of(group), group, link)
+    if out:
+        return out
     m = _MEETUP.search(url)
     if m:
         slug = m.group(1).lower()
