@@ -260,6 +260,7 @@ RELATED = {
     "college": ("talks", "classical", "free", "tech", "theater", "this-weekend"),
     "crafts": ("art", "food-drink", "markets-festivals", "book", "board-games", "kids-family"),
     "fitness": ("classes", "dance", "free", "this-weekend", "kids-family", "markets-festivals", "trivia"),
+    "classes": ("fitness", "dance", "latin", "crafts", "free", "this-weekend"),
     "markets-festivals": ("food-drink", "crafts", "free", "kids-family", "this-weekend", "holiday"),
     "kids-family": ("free-museum-days", "summer-camps", "markets-festivals", "free-this-weekend", "crafts", "fitness"),
     "summer-camps": ("kids-family", "free-museum-days", "fitness", "crafts", "free", "markets-festivals"),
