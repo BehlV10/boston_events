@@ -8,6 +8,7 @@
 """
 import os
 import re
+import subprocess
 import unittest
 from datetime import datetime, timedelta
 from unittest import mock
@@ -143,6 +144,17 @@ class ScrapeWorkflowTest(unittest.TestCase):
         dirs = [p for p in loop.group(1).split() if p.endswith("/")]
         missing = [d for d in dirs if not os.path.isdir(os.path.join(root, d))]
         self.assertEqual(missing, [], "folders listed for git add that no longer exist; drop them from scrape.yml")
+
+    def test_commit_step_stages_every_guide_page_in_git(self):
+        """Dec 26, 2026: highlights/ was in git but not in the commit step's list, so the push retry,
+        which restores each guide page from the build's commit, published its Dec 2 copy."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, ".github", "workflows", "scrape.yml"), encoding="utf-8") as f:
+            listed = re.search(r"for p in (.+?); do", f.read()).group(1).split()
+        tracked = subprocess.run(["git", "ls-files", "*/shows.json"], cwd=root, capture_output=True, text=True, check=True).stdout.split()
+        self.assertIn("highlights/shows.json", tracked)
+        missing = [p for p in tracked if p.split("/")[0] + "/" not in listed]
+        self.assertEqual(missing, [], "guide pages in git that scrape.yml doesn't commit; add their folders to its list")
 
 
 if __name__ == "__main__":
