@@ -7,6 +7,7 @@ import unittest
 from datetime import date, timedelta
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import highlights_page as hp  # noqa: E402
 import server  # noqa: E402
 
@@ -55,6 +56,7 @@ class HighlightsPage(unittest.TestCase):
         self.assertIn("highlights", T.HUBS)
         self.assertEqual(T.HUBS["highlights"]["style"], "highlights")
 
+    @unittest.skipUnless(os.path.exists(os.path.join(_ROOT, "events.json")), "needs events.json (on the data branch)")
     def test_real_picks_build(self):
         days, runs = hp.build_highlight_days()
         self.assertEqual(len(days), hp.MAX_DAYS)

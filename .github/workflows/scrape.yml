@@ -51,6 +51,20 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # events.json lives on the `data` branch (one parentless commit, replaced every run), not main: the
+      # repo is public and the full dataset stays private. Every run starts from the last snapshot: push
+      # runs rebuild from it, and full scrapes use it as the last good list for sources that fail.
+      - name: Restore the last events.json from the data branch
+        run: |
+          if git fetch -q --depth=1 origin data && git show FETCH_HEAD:events.json > events.json.snapshot \
+             && [ "$(wc -c < events.json.snapshot)" -gt 100000 ]; then
+            mv events.json.snapshot events.json
+            echo "Restored events.json from the data branch ($(wc -c < events.json) bytes)"
+          else
+            echo "::warning::No events.json snapshot on the data branch; scraping without a last good list."
+          fi
+          rm -f events.json.snapshot
+
       # Unit + acceptance tests (tests/test_acceptance.py has one test per site bug found so far).
       # A failure stops the job before anything is scraped, committed or deployed, so the live
       # site keeps the last good build. Runs before the HTML export because rendering in the
@@ -75,20 +89,6 @@ jobs:
           key: carousel-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             carousel-${{ runner.os }}-
-
-      # events.json lives on the `data` branch (one parentless commit, replaced every run), not main: the
-      # repo is public and the full dataset stays private. Every run starts from the last snapshot: push
-      # runs rebuild from it, and full scrapes use it as the last good list for sources that fail.
-      - name: Restore the last events.json from the data branch
-        run: |
-          if git fetch -q --depth=1 origin data && git show FETCH_HEAD:events.json > events.json.snapshot \
-             && [ "$(wc -c < events.json.snapshot)" -gt 100000 ]; then
-            mv events.json.snapshot events.json
-            echo "Restored events.json from the data branch ($(wc -c < events.json) bytes)"
-          else
-            echo "::warning::No events.json snapshot on the data branch; scraping without a last good list."
-          fi
-          rm -f events.json.snapshot
 
       - name: Scrape events (full on schedule/manual; reuse snapshot on push or when asked)
         env:
