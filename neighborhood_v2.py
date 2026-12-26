@@ -439,7 +439,7 @@ function renderComboSVG(want){
   active.forEach(function(s){
     var col=areaColor(s), dim=focusArea&&focusArea!==s&&focusArea!=='border';
     shapes.hoods[s].p.forEach(function(r){
-      svg+='<path d="'+pathOf(r)+'" fill="'+col+'" fill-opacity="'+(dim?'.06':'.18')+'" stroke="'+col+'" stroke-width="'+'2'+'" stroke-linejoin="round" '+(active.length>1?'style="cursor:pointer" data-map-area="'+esc(s)+'"':'class="here"')+'/>';
+      svg+='<path d="'+pathOf(r)+'" fill="'+col+'" fill-opacity="'+(dim?'.06':'.18')+'" stroke="'+col+'" stroke-width="'+'2'+'" stroke-linejoin="round" '+(active.length>1?'style="cursor:pointer" data-map-area="'+esc(s)+'"><title>Remove '+esc(shapes.hoods[s].n)+'</title></path>':'class="here"/>');
     });
   });
   pinPts.forEach(function(p){
@@ -452,14 +452,14 @@ function renderComboSVG(want){
       svg+='<text x="'+pt[0]+'" y="'+pt[1]+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="600" fill="var(--fg)" style="pointer-events:none;text-shadow:0 1px 3px var(--bg),0 -1px 3px var(--bg)">'+esc(nameOf(s).toUpperCase())+'</text>';
     });
   }
-  svg+=near[1]+'</svg><div class="hood-map-cap"><span>'+'Pick an area to add it'+'</span><span>'+pinPts.length+' venue'+(pinPts.length===1?'':'s')+' mapped</span></div>';
+  svg+=near[1]+'</svg><div class="hood-map-cap"><span>'+(active.length>1?'Pick to add or remove':'Pick an area to add it')+'</span><span>'+pinPts.length+' venue'+(pinPts.length===1?'':'s')+' mapped</span></div>';
   heroMap.innerHTML=svg;
   heroMap.querySelectorAll('[data-map-area]').forEach(function(p){
     p.addEventListener('click',function(){
-      if(active.length<2) return;
-      var s=p.getAttribute('data-map-area');
-      focusArea=focusArea===s?'':s;
-      renderPulse(active); apply();
+      // Picked again, an area comes off, as on My Feed's map; the breakdown under the map is what shows one alone
+      var s=p.getAttribute('data-map-area'), chip=document.querySelector('.chip.near[data-slug="'+s+'"]');
+      if(chip) chip.click();
+      else location.href='../'+(on.length>1?on.map(function(x){return short[x]||x;}).join('+'):on[0])+'/';   // the area this page is about
     });
   });
 }
