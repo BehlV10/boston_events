@@ -401,7 +401,7 @@ def wide_banner_css():
     for theme, rgb, left in (("classic", "12, 14, 20", .74), ("indie", "11, 13, 17", .80), ("anime", "24, 14, 52", .74), ("light", "245, 246, 250", .80)):
         light = theme == "light"
         rules.append(f'    html[data-theme="{theme}"] .banner {{ background: '
-                     + fade(rgb, "90deg", left, 0 if light else .06, "50% - 420px", "50% + 90px" if light else "50% + 130px") + ", "
+                     + fade(rgb, "90deg", left, 0 if light else .06, "50% - 420px" if light else "50% - 330px", "50% + 90px" if light else "50% + 170px") + ", "
                      + fade(rgb, "180deg", 0, .45 if light else .42, "78%" if light else "68%", "100%")
                      + f", url('{art_url('banner_wide.jpg')}') center / cover no-repeat border-box; }}")
     return "  @media (min-width:861px) {\n" + "\n".join(rules) + "\n  }\n"
