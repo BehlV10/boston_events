@@ -15902,11 +15902,45 @@ def _partiful_price(ev):
     paid = admission_price(text)
     if paid:
         return paid
+    if re.search(r"(?i)\bnot\s+(?:a\s+)?free\b", text):
+        return None
     if mentions_free(text):
         return "Free"
     if re.search(r"(?i)\b(?:tickets?|cover charge|admission|venmo|cash only)\b", text):
         return None  # a charge is mentioned without an amount
     return "Free" if ev.get("isPublic") else None
+
+
+def _partiful_event_page(url, headers):
+    """The event on a Partiful event page, or {} when it can't be read."""
+    try:
+        r = _SESSION.get(url, headers=headers, timeout=12)
+        if r.status_code != 200:
+            return {}
+        data = BeautifulSoup(r.text, "html.parser").select_one("script#__NEXT_DATA__")
+        return json.loads(data.string)["props"]["pageProps"].get("event") or {}
+    except Exception:
+        return {}
+
+
+def _partiful_elsewhere(ev):
+    """True for an event outside Massachusetts: a Boston group's trip to Thailand. A place the host typed in ("the
+    Harborwalk") may name no town, so that alone only rules out something lasting days."""
+    import venue_places
+    loc = ev.get("locationInfo") or {}
+    area = loc.get("approximateLocation") or (loc.get("mapsInfo") or {}).get("approximateLocation")
+    typed = not area and loc.get("value")
+    area = area or typed or ""
+    if not area or re.search(r"\bMA\b|\bmass(?:achusetts)?\b", area, re.I):
+        return False
+    if venue_places.out_of_state(area):
+        return True
+    if any(re.search(rf"\b{re.escape(t)}\b", area.lower()) for t in venue_places._TOWNS):
+        return False
+    if not typed:
+        return True
+    start, end = _local_iso_to_utc(ev.get("startDate")), _local_iso_to_utc(ev.get("endDate"))
+    return bool(start and end and end - start >= timedelta(days=3))
 
 
 def scrape_partiful(url, ua):
@@ -15916,6 +15950,7 @@ def scrape_partiful(url, ua):
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     }
     targets = _get_partiful_targets(url)
+    today = datetime.now(timezone.utc).date().isoformat()
     events = []
     seen = set()
 
@@ -15985,24 +16020,29 @@ def scrape_partiful(url, ua):
                                 "category": "community",
                             })
 
-                # Case C: Organizer profile page (props['initialPublishedEvents'], e.g. Touch Grass)
-                for ev in props.get("initialPublishedEvents", []):
-                    title = ev.get("title")
-                    start_iso = ev.get("startDate")
+                # Case C: Organizer profile page (props['initialPublishedEvents'], e.g. Touch Grass). It lists every
+                # event since the host joined, with no place or description: those are on the event's own page.
+                for listed in props.get("initialPublishedEvents", []):
+                    title = listed.get("title")
+                    start_iso = listed.get("startDate")
                     if not title or not start_iso or is_placeholder_or_closed_event(title):
                         continue
-                    loc = ev.get("locationInfo", {}) or {}
-                    vname = loc.get("displayName") or loc.get("mapsInfo", {}).get("name") or loc.get("approximateLocation") or "Boston"
-                    ev_url = f"https://partiful.com/e/{ev.get('id')}" if ev.get("id") else target_url
+                    if not listed.get("isPublic") or start_iso[:10] < today:
+                        continue  # not public: only for people the host sent the link to
                     key = (title.lower().strip(), start_iso[:10])
                     if key in seen:
+                        continue
+                    ev_url = f"https://partiful.com/e/{listed.get('id')}" if listed.get("id") else target_url
+                    ev = _partiful_event_page(ev_url, headers) if listed.get("id") else {}
+                    loc = ev.get("locationInfo") or {}
+                    if _partiful_elsewhere(ev):
                         continue
                     seen.add(key)
                     events.append({
                         "name": html.unescape(title).strip()[:160],
                         "date": start_iso,
                         "url": ev_url,
-                        "venue": vname,
+                        "venue": loc.get("displayName") or (loc.get("mapsInfo") or {}).get("name") or loc.get("approximateLocation") or "Boston",
                         "price": _partiful_price(ev),
                         "category": "community",
                     })
