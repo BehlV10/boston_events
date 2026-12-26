@@ -19,8 +19,9 @@ from datetime import date, datetime, timedelta, timezone
 from html import escape
 from urllib.parse import quote
 
-from scrapers import EASTERN, infer_music_genre
+from scrapers import EASTERN
 import event_panel
+import genre_hubs
 from venues_geo import resolve_event_geo
 import hub_theme
 import line_icons
@@ -112,7 +113,7 @@ _MUSIC_STYLES = (("rock_indie", "Rock & Indie", "music"), ("jazz_blues", "Jazz &
 
 
 def _music_style(e):
-    g = e.get("genre") or infer_music_genre(e.get("name") or e.get("title"), e.get("venue"), description=e.get("description"), category=e.get("category"))
+    g = genre_hubs.genre(e)
     return g if g in {k for k, _l, _e in _MUSIC_STYLES} else "other"
 
 
