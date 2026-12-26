@@ -6631,16 +6631,19 @@ def _current_nav_label(hub_slug):
 def _main_hub_nav(hub_slug, nav_class=""):
     """The header bar every guide page shares; the current page is highlighted and marked for screen readers."""
     current = ' class="active" aria-current="page"'
+    import follow_pages
     import guide_hubs
     links = [f'    <a href="{href}"{current if slug == hub_slug else ""}>{label}</a>' for href, label, slug in _MAIN_NAV]
-    links[1:1] = [guide_hubs.neighborhoods_button_html(hub_slug == "neighborhoods"), guide_hubs.my_venues_link_html(active=hub_slug == "following")]
+    links.insert(1, "    " + guide_hubs.my_feed_link_html(active=hub_slug == follow_pages.SLUG))
     links = "\n".join(links)
     # A page that isn't one of the fixed links (Comedy, Tech, the weekend guide...) still shows where you are.
     extra = _current_nav_label(hub_slug)
     if extra:
         links += f'\n    <a href="../{hub_slug}/"{current}>{escape(extra)}</a>'
+    in_hoods = hub_slug == "neighborhoods"
+    links += "\n    " + guide_hubs.neighborhoods_link_html(active=in_hoods, where="strip")
     cls = f"hub-nav {nav_class}".strip()
-    return f'  <nav class="{cls}">\n<div class="hub-nav-links">{links}</div>{guide_hubs.more_menu_html("../", hub_slug)}\n  </nav>'
+    return f'  <nav class="{cls}">\n<div class="hub-nav-links">{links}</div>{guide_hubs.neighborhoods_link_html(active=in_hoods)}{guide_hubs.more_menu_html("../", hub_slug)}\n  </nav>'
 
 
 KIDS_INLINE_DAYS = 14  # the Kids page carries two weeks; later days load from later.html

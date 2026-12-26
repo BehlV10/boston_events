@@ -36,7 +36,7 @@ _CSS = """
   :root[data-theme="light"] { --bg:#f5f6fa; --card:#fff; --text:#1d2129; --muted:#5b6270; --accent:#2563eb; --line:#dfe3ec; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--text); font:16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  header { --bar-bg:var(--bg); display:flex; align-items:center; gap:16px; padding:14px 18px; border-bottom:1px solid var(--line); }
+  header { display:flex; align-items:center; gap:16px; padding:14px 18px; border-bottom:1px solid var(--line); }
   .logo { color:var(--text); font-weight:800; font-size:1.15rem; text-decoration:none; }
   .logo span { color:var(--accent); }
   header nav a { color:var(--muted); text-decoration:none; margin-right:14px; font-size:.95rem; }
@@ -74,7 +74,7 @@ def _privacy_main():
   aren't sent to us. Clearing the site's data in your browser removes them.{schedule}</li>"""
     if SAVED_LISTS:
         settings = """
-  <li><strong>Settings on your device.</strong> Your theme, category and venue filters, the interests you pick on your Following page
+  <li><strong>Settings on your device.</strong> Your theme, category and venue filters, the interests you pick on your My Feed page
   and any events you add are kept in your browser's local storage and aren't sent to us. Clearing the site's data in your browser removes them.</li>
   <li><strong>Your saved list.</strong> When you follow a venue, neighborhood or group, hide a venue, or star an event, we save that
   list online so you don't lose it: what you follow or hid, the kinds of events you picked at a venue, each starred event's name, time, venue and link, and the list's name if you give it one. It isn't linked to
@@ -84,7 +84,7 @@ def _privacy_main():
   your IP address for a moment and don't store it. To bring your list back if your browser forgets it, we set two cookies
   the first time you save something. They hold your list's key and a note that there is one, last up to 400 days,
   and are used for nothing else.
-  On your <a href="../following/">Following</a> page you can delete your list, or keep it in your browser only.</li>"""
+  On your <a href="../feed/">My Feed</a> page you can delete your list, or keep it in your browser only.</li>"""
         if SCHEDULE_LINKS:
             settings += """
   <li><strong>Shared schedules.</strong> If you make a share link for My Schedule, the events in it and the name you type are

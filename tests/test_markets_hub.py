@@ -180,9 +180,10 @@ class HeaderBar(unittest.TestCase):
     def test_guide_pages_link_only_finished_pages(self):
         nav = template._main_hub_nav("boston").split('class="hub-more-btn"')[0]   # the bar; the More menu has every guide
         # the 12 fixed links, plus the current page (not one of them) shown highlighted at the end
-        self.assertEqual(nav.count("<a "), 13)
+        # and Neighborhoods twice: at the end of the links on a phone, beside More on a computer
+        self.assertEqual(nav.count("<a "), 15)
         self.assertIn('<a href="../boston/" class="active" aria-current="page">', nav)
-        for href in ("../", "../things-to-do/", "../highlights/", "../music/", "../theater/", "../following/",
+        for href in ("../", "../things-to-do/", "../highlights/", "../music/", "../theater/", "../feed/",
                      "../markets-festivals/", "../college/", "../edm/"):
             self.assertIn(f'href="{href}"', nav)
         html = template.render_hub_page("markets-festivals", [], site_url="https://example.com")

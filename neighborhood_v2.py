@@ -566,7 +566,7 @@ if(allBtn) allBtn.addEventListener('click',function(){
   want.forEach(function(s){var k='a:'+s; if(all) recs[k]=had[k]; else if(!had[k]) recs[k]={n:s===me?root.getAttribute('data-name'):names[s],t:now};});
   var said=joined(placeNames());
   if(all){Object.keys(recs).forEach(F.remove); F.toast('Stopped following '+said+'.','Undo',function(){F.put(recs);});}
-  else {F.put(recs); F.toast('Following '+said+'.','See your list',F.home);}
+  else {F.put(recs); F.toast('Following '+said+'.','See My Feed',F.home);}
 });
 // Taking a neighborhood off the page doesn't unfollow it: say so, and offer to
 function stillFollowed(s){

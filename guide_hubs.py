@@ -305,15 +305,35 @@ def hood_menu():
     return [(c, by[c]) for c in sorted(by, key=lambda c: -len(by[c]))]
 
 
-def neighborhoods_button_html(active=False):
-    return (f'<button type="button" class="hood-menu-btn{" active" if active else ""}" popovertarget="hood-menu" aria-haspopup="true">'
-            'Neighborhoods<span aria-hidden="true"> ▾</span></button>')
+def neighborhoods_link_html(prefix="../", active=False, where="bar"):
+    """Neighborhoods, which opens its menu (MENU_JS). It's a link like the ones around it, so it always looks like them, and without
+    script it goes to the neighborhoods page. where: "bar", or "strip" for the end of the links that scroll sideways on a phone."""
+    cls = "hood-menu-btn" + (" in-strip" if where == "strip" else "") + (" active" if active else "")
+    here = ' aria-current="page"' if active else ""
+    return f'<a href="{prefix}neighborhoods/" class="{cls}" data-hood-menu aria-haspopup="true"{here}>Neighborhoods<span aria-hidden="true">&nbsp;▾</span></a>'
 
 
-def my_venues_link_html(prefix="../", active=False):
-    """The blue Following button that goes beside Neighborhoods, in the top bar and at the top of the More menu."""
-    here = ' active" aria-current="page"' if active else '"'
-    return f'<a href="{prefix}following/" class="following-btn{here}>Following</a>'
+def my_feed_link_html(prefix="../", active=False):
+    """My Feed (follow_pages.py), second in the bar."""
+    from follow_pages import NAME, SLUG
+    here = ' class="active" aria-current="page"' if active else ""
+    return f'<a href="{prefix}{SLUG}/"{here}>{NAME}</a>'
+
+
+# Opens the Neighborhoods menu from its links. A press outside an open menu closes it before the click arrives, so a click on
+# the link while it's open leaves it closed.
+MENU_JS = """<script>
+(function () {
+  var was = false;
+  function link(e) { return e.target.closest && e.target.closest('[data-hood-menu]'); }
+  document.addEventListener('pointerdown', function (e) { was = !!link(e) && document.getElementById('hood-menu').matches(':popover-open'); }, true);
+  document.addEventListener('click', function (e) {
+    var menu = document.getElementById('hood-menu');
+    if (!link(e) || !menu.showPopover || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); if (!was) menu.showPopover(); was = false;
+  });
+})();
+</script>"""
 
 
 def neighborhoods_menu_html(prefix="../"):
@@ -329,12 +349,17 @@ def neighborhoods_menu_html(prefix="../"):
 
 def more_menu_html(prefix="../", active=None):
     """The More button, its panel and the Neighborhoods menu (native popovers, so they open above the scrolling bar without script)."""
+    from follow_pages import NAME, SLUG
+
+    def item(slug, label):
+        opens = slug == "neighborhoods"   # its menu, like the link in the bar
+        return (f'<li><a href="{prefix}{slug}/"{" data-hood-menu" if opens else ""}{" aria-current=page" if slug == active else ""}>{escape(label)}'
+                f'{"&nbsp;▾" if opens else ""}</a></li>')
+
     groups = "".join(
-        f'<section><h3>{escape(title)}</h3><ul>' + "".join(
-            f'<li><a href="{prefix}{s}/"{" aria-current=page" if s == active else ""}>{escape(label)}</a></li>' for s, label in items) + "</ul></section>"
-        for title, items in GUIDE_GROUPS)
+        f'<section><h3>{escape(title)}</h3><ul>' + "".join(item(s, label) for s, label in items) + "</ul></section>"
+        for title, items in ((t, (((SLUG, NAME),) if i == 0 else ()) + tuple(items)) for i, (t, items) in enumerate(GUIDE_GROUPS)))
     return ('<button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button>'
             f'<div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong>'
-            '<button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button>'
-            f'{my_venues_link_html(prefix, active == "following")}<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
-            f'<div class="hub-more-grid">{groups}</div></div>{neighborhoods_menu_html(prefix)}')
+            '<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
+            f'<div class="hub-more-grid">{groups}</div></div>{neighborhoods_menu_html(prefix)}{MENU_JS}')

@@ -115,7 +115,7 @@ SITE_JS = """<script>
 
   var logo = document.querySelector('header .logo'), root = logo ? logo.getAttribute('href') : '/';
   var KEYS = 'boston_starred_events', ROWS = 'boston_schedule_events';
-  var fol = document.createElement('script'); fol.src = root + 'following/follow.js'; document.body.appendChild(fol);   // follow_pages.py
+  var fol = document.createElement('script'); fol.src = root + 'feed/follow.js'; document.body.appendChild(fol);   // follow_pages.py
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function info(b) {
     try { var a = JSON.parse(b.getAttribute('data-star')); return { key: a[5], row: a }; } catch (e) { return null; }
@@ -198,7 +198,7 @@ MORE_CSS = """
   .hub-more-btn { flex:0 0 auto; border:1px solid var(--border); background:var(--card); color:var(--fg); font:inherit;
     font-weight:700; padding:5px 13px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .hub-more-btn:hover { border-color:var(--accent); }
-  .hub-more-panel { display:none; inset:0; margin:auto; width:min(860px, calc(100vw - 24px)); max-height:min(86vh, 720px); overflow-y:auto; border:1px solid var(--border);
+  .hub-more-panel { display:none; box-sizing:border-box; inset:0; margin:auto; width:min(860px, calc(100vw - 24px)); max-height:min(86vh, 720px); overflow-y:auto; border:1px solid var(--border);
     border-radius:16px; padding:18px 22px 22px; background:var(--card); color:var(--fg); box-shadow:0 24px 70px rgba(0,0,0,.5); font-size:14.5px; }
   .hub-more-panel:popover-open { display:block; }
   .hub-more-panel::backdrop { background:rgba(0,0,0,.45); }
@@ -209,19 +209,8 @@ MORE_CSS = """
   .hub-more-panel ul { list-style:none; margin:0; padding:0; }
   .hub-more-panel .hub-more-grid a { display:block; padding:6px 0; border:0; background:none; border-radius:0; color:var(--fg); font-weight:600; text-decoration:none; white-space:normal; font-size:14.5px; }
   .hub-more-panel .hub-more-grid a:hover, .hub-more-panel .hub-more-grid a[aria-current] { color:var(--accent); text-decoration:underline; box-shadow:none; background:none; }
-  .hub-more-head .hub-more-hoods { width:auto; margin:0 4px 0 auto; padding:0 14px; font-weight:700; font-size:14.5px; color:var(--accent); }
-  /* Following: a solid blue button beside Neighborhoods, the same on every guide whatever its colors (hence the doubled class) */
-  html body a.following-btn.following-btn.following-btn { display:inline-flex !important; align-items:center; justify-content:center; flex:0 0 auto; box-sizing:border-box; padding:6px 14px !important; border:0 !important; border-radius:999px !important;
-    background:#2563eb !important; color:#fff !important; font-weight:700 !important; opacity:1; white-space:nowrap; text-decoration:none !important; box-shadow:none !important; }
-  html body a.following-btn.following-btn.following-btn:hover { background:#1d4ed8 !important; }
-  html body a.following-btn.following-btn.following-btn.active { box-shadow:inset 0 0 0 2px rgba(255,255,255,.75) !important; }
-  /* In the bar it stays in view when the links slide to the open guide; the ring, in the bar's own color, keeps them off it */
-  html body .hub-nav-links > a.following-btn.following-btn.following-btn { position:sticky; left:0; z-index:1; align-self:stretch; box-shadow:0 0 0 6px var(--bar-bg, var(--card)) !important; }
-  .camps-hub, .markets-hub { --bar-bg:var(--bg); }   /* their bars are the page's color, not a card's */
-  html body .hub-nav-links > a.following-btn.following-btn.following-btn.active { box-shadow:inset 0 0 0 2px rgba(255,255,255,.75), 0 0 0 6px var(--bar-bg, var(--card)) !important; }
-  .hub-more-head .following-btn { min-height:36px; margin-right:12px; font-size:14.5px; }
-  .hood-menu-btn { flex:0 0 auto; border:0; background:none; color:var(--muted); font:inherit; font-weight:600; padding:5px 12px; white-space:nowrap; cursor:pointer; }
-  .hood-menu-btn:hover, .hood-menu-btn.active { color:var(--accent); }
+  /* Neighborhoods sits beside More. On a phone, where that room is short, it's the last of the links that scroll. */
+  html body .hub-nav .hub-nav-links > a.hood-menu-btn.in-strip { display:none !important; }
   .hood-menu { width:min(980px, calc(100vw - 24px)); }
   .hood-menu-top { display:flex; flex-wrap:wrap; align-items:center; gap:4px 20px; margin:0 0 6px; }
   .hub-more-panel .hood-menu-top a { padding:8px 0; border:0; background:none; border-radius:0; color:var(--accent); font-weight:600; font-size:14.5px; text-decoration:none; }
@@ -237,12 +226,8 @@ MORE_CSS = """
   .hub-more-panel.hood-menu section a:hover { color:var(--accent); text-decoration:underline; }
   .hood-menu-none { margin:14px 0; color:var(--muted); }
   @media (max-width:760px) {
-    .hood-menu-btn { min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:var(--bg); }
-    /* More menu: Neighborhoods and Following share a row of their own under the heading */
-    .hub-more-head:has(.following-btn) { flex-wrap:wrap; gap:8px; margin-bottom:16px; }
-    .hub-more-head:has(.following-btn) strong { flex:1 1 calc(100% - 60px); }
-    .hub-more-head .hub-more-hoods, .hub-more-head .following-btn { order:1; flex:1 1 calc(50% - 4px) !important; min-height:44px; margin:0; font-size:15px; }
-    .hub-more-head .hub-more-hoods { box-sizing:border-box; padding:0 8px; border:1px solid var(--border); border-radius:999px; background:var(--bg); color:var(--fg); }
+    html body .hub-nav .hub-nav-links > a.hood-menu-btn.in-strip { display:inline-flex !important; }
+    html body .hub-nav > a.hood-menu-btn { display:none !important; }
     .hood-menu section ul { columns:2; column-gap:16px; }
     .hub-more-panel.hood-menu a { padding:10px 0 !important; }
     .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
@@ -268,6 +253,7 @@ SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + follow_pages.CSS + """
   .hub-nav-links { display:flex; align-items:center; gap:2px; flex:0 1 auto; min-width:0; overflow-x:auto; scrollbar-width:none; padding-right:28px;
     -webkit-mask-image:linear-gradient(to left, transparent, #000 28px); mask-image:linear-gradient(to left, transparent, #000 28px); }
   .hub-nav-links::-webkit-scrollbar { display:none; }
+  .hub-nav-links > a { box-sizing:border-box; }
   @media (max-width:760px) { .hub-nav-links { gap:6px; } }
   .hub-more-guides h2 + .hub-hoods + h2 { margin-top:28px; }
   .hub-hoods { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
