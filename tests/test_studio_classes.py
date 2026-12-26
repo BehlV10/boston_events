@@ -213,8 +213,8 @@ class Prices(unittest.TestCase):
         page = V.render_venue_page(still, studios, SITE)
         self.assertNotIn("<dt>Drop-in</dt>", page)
         self.assertIn('<span class="tag">$15</span>', page)
-        self.assertIn("drop-in $20", SP._studio_row(flow, flow["events"][0]["_time"]))
-        self.assertNotIn("drop-in", SP._studio_row(still, still["events"][0]["_time"]))
+        self.assertIn("Drop-in $20", SP._studio_row(flow, flow["events"][0]["_time"]))
+        self.assertNotIn("Drop-in", SP._studio_row(still, still["events"][0]["_time"]))
         days = SP.times({"flow": flow}, [], now)
         got = {r[2]: (d["p"][r[4]][5], r[7:]) for d in days.values() for r in d["r"]}
         self.assertEqual(got, {"Flow": ("$20", []), "Workshop": ("$20", ["$15"])})
@@ -301,6 +301,67 @@ class Pages(unittest.TestCase):
         days = re.findall(r'data-day="([^"]+)"', self.read("classes", "index.html"))
         self.assertEqual(len(days), 7)
         self.assertEqual(sorted(f"{d}.json" for d in days), sorted(f for f in os.listdir(os.path.join(self.d, "classes")) if f.endswith(".json")))
+
+    def test_the_description_counts_what_the_page_lists(self):
+        """On Dec 26 it said 108 studios in Boston, where the page listed 151, and 0 in New York."""
+        import re
+        page = self.read("classes", "index.html")
+        listed = page.count('<article class="ch-card" data-find=')
+        self.assertEqual(listed, len(self.studios) + len(S.DIRECTORY))
+        self.assertIn(f"<strong>{listed}</strong> studios", page)
+        self.assertEqual(re.findall(r'(?:description" content|og:description" content)="[^"]*? at (\d+) studios', page), [str(listed)] * 3)
+
+    def test_a_guide_like_the_others(self):
+        page = self.read("classes", "index.html")
+        for part in ('class="comedy-hub ', 'class="ch-hero"', 'class="ch-sidebar"', 'class="ch-quick"', 'class="ch-views"', 'class="active" aria-current="page">Classes</a>'):
+            self.assertIn(part, page)
+        self.assertNotIn("unpkg.com/leaflet@1.9.4/dist/leaflet.js", page)   # the map's script waits for a map on screen
+
+    def test_browser(self):
+        """Drives the page in headless Chrome (tests/browser/classes_page.mjs). Skipped without node or Chrome."""
+        import functools
+        import http.server
+        import shutil
+        import subprocess
+        import threading
+        from scrapers import EASTERN
+        from test_hub_filters import _chrome, _free_port
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node):
+            self.skipTest("needs node and Chrome")
+        day = datetime.now(EASTERN).date() + timedelta(days=1)
+
+        def at(hour, minute, name, kind):
+            return [datetime(day.year, day.month, day.day, hour, minute, tzinfo=EASTERN).astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), 45, name, kind, "Maggi M", ""]
+        rides = [at(7 + i // 30, i % 30, f"Ride {i} <b>x</b>", "cycling class") for i in range(43)]
+        with tempfile.TemporaryDirectory() as d:
+            SP.write(d, SP.index(harvard([*rides, at(18, 0, "Strength", "strength class"), at(19, 0, "Strength", "strength class")])), SITE)
+            handler = type("Quiet", (http.server.SimpleHTTPRequestHandler,), {"log_message": lambda *a: None})
+            httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
+            threading.Thread(target=httpd.serve_forever, daemon=True).start()
+            try:
+                proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "classes_page.mjs"), chrome, f"http://127.0.0.1:{httpd.server_address[1]}/classes/", str(_free_port()), "42.3710,-71.1160"],
+                                      capture_output=True, text=True, timeout=90)
+            finally:
+                httpd.shutdown()
+                httpd.server_close()
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        res = json.loads(proc.stdout.strip().splitlines()[-1])
+        wide, phone = res["wide"], res["phone"]
+        self.assertEqual(res["pageErrors"], [], res)
+        self.assertEqual((wide["chips"], wide["count"], wide["shown"], wide["hours"], wide["escaped"]), (["Today", "Tomorrow"], "Showing 40 of 45 classes", 40, ["7 AM", "8 AM"], 0), res)
+        self.assertEqual((wide["more"], wide["moreLeft"]), (45, False), res)
+        self.assertEqual((wide["strength"], wide["boxes"], wide["late"], wide["none"]), (["Strength"] * 2, "Cycling (43)", ["Strength"] * 2, 0), res)
+        self.assertEqual(wide["tags"][:3], ["Strength & HIIT", "45 min", "with Maggi M"], res)
+        self.assertTrue(wide["book"].startswith("https://"), res)
+        self.assertRegex(wide["near"], r"^0\.\d mi$", res)
+        self.assertEqual((wide["nearOff"], wide["hash"], wide["follow"]), (0, "#studios", 1), res)
+        self.assertEqual((len(wide["studios"]), wide["countAll"]), (1 + len(S.DIRECTORY), f"{1 + len(S.DIRECTORY)} studios"), res)
+        self.assertIn("The Handle Bar – Harvard Square", wide["studios"], res)
+        self.assertGreaterEqual(wide["found"], 1, res)
+        self.assertLessEqual(max(wide["overflow"], phone["overflow"]), 0, res)
+        self.assertEqual({k: v for k, v in phone.items() if k != "overflow"}, {"studios": True, "times": 0, "open": True, "show": "Show 2 classes", "shut": True, "button": "Filters (1)", "list": ["Strength"] * 2,
+                                                                              "off": "Filters", "map": True, "zoomSafe": True}, res)
 
     def test_in_the_sitemap(self):
         self.assertEqual([r[0] for r in self.rows], ["classes/", "venues/the-handle-bar-harvard-square/"])
