@@ -138,7 +138,7 @@ jobs:
           # Stage only paths that exist or are tracked: one retired page left in this list made
           # git add fail ("pathspec did not match") and stopped every deploy from Dec 17.
           paths=""
-          for p in index.html events.html feed.xml events.ics *.txt robots.txt sitemap.xml og-*.jpg partiful_sources.json boston/ cambridge/ somerville/ music/ comedy/ free/ free-this-weekend/ cambridge-events-tonight/ live-music-somerville/ board-games/ kids-family/ summer-camps/ edm/ things-to-do/ things-to-do-boston/ today/ this-weekend/ markets-festivals/ college/ goth/ lgbtq/ jazz/ film/ theater/ dance/ book/ classical/ metal/ crafts/ karaoke/ fitness/ latin/ roundup/ community_events.json highlights.json luckyseat_shows.json theater_deals.json camps.json; do
+          for p in index.html events.html feed.xml events.ics *.txt robots.txt sitemap.xml og-*.jpg partiful_sources.json boston/ cambridge/ somerville/ music/ comedy/ free/ free-this-weekend/ cambridge-events-tonight/ live-music-somerville/ board-games/ kids-family/ summer-camps/ edm/ things-to-do/ things-to-do-boston/ today/ this-weekend/ markets-festivals/ college/ goth/ lgbtq/ jazz/ film/ theater/ dance/ book/ classical/ metal/ crafts/ karaoke/ fitness/ latin/ highlights/ roundup/ community_events.json highlights.json luckyseat_shows.json theater_deals.json camps.json; do
             git check-ignore -q "$p" && continue   # *.txt also finds the built search_index.txt
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then paths="$paths $p"; else echo "::warning::Not staging $p: it doesn't exist"; fi
           done
@@ -159,6 +159,8 @@ jobs:
               git diff-tree --no-commit-id --name-only -r -z --diff-filter=AM "$built" | xargs -0 -r git checkout "$built" -- || true
               # A guide page names the hash of its shows.json. Taking the page from this build and
               # the shows from another left the two not matching, which failed a deploy on Dec 25.
+              # Every folder with a shows.json must be in the list above: highlights/ wasn't, so this put its
+              # Dec 2 copy back over the fresh build (Dec 26). tests/test_nyc_ports.py checks the list.
               git ls-tree -r --name-only "$built" | sed -n 's#/shows\.json$##p' | while read -r d; do git checkout "$built" -- "$d/index.html" "$d/shows.json" || true; done
               if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then git commit --no-edit -q || true; else git commit --amend --no-edit -q || true; fi
             done
