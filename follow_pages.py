@@ -462,9 +462,12 @@ PAGE_CSS = """
   .mv-place .x { flex:none; justify-content:center; width:34px; padding:0; border-left:1px solid var(--border); color:var(--muted); font-size:17px; font-weight:400; }
   .mv-place .x:hover { background:color-mix(in srgb, #e5484d 16%, transparent); color:var(--fg); }
   .mv-place:has([aria-pressed="true"]) { border-color:var(--fg); box-shadow:inset 0 -2px 0 var(--c); }
-  @media (min-width:641px) {   /* a row with no picture keeps the picture's space, so every title starts at the same place */
-    #mv-list .ev[data-no-img] { grid-template-columns:64px 58px minmax(0,1fr) 40px; } #mv-list .ev[data-no-img] .ev-b { grid-column:3; }
+  @media (min-width:641px) {   /* a row with no picture has its category's icon there instead, so every title starts at the same place */
+    #mv-list .ev[data-no-img] { grid-template-columns:64px 58px minmax(0,1fr) 40px; } #mv-list .ev[data-no-img] .ev-ico { display:none; }
+    #mv-list .ev-img:not(:has(img)) { border-color:transparent; background:color-mix(in srgb, var(--row-accent, var(--hood-accent)) 9%, var(--card)); color:var(--row-accent, var(--hood-accent)); }   /* also where a picture didn't load */
+    #mv-list .ev-img:not(:has(img)) svg { width:22px; height:22px; opacity:.6; }
   }
+  @media (max-width:640px) { #mv-list .ev-tile { display:none; } }   /* the title needs the room */
   .mv-place.quiet b { color:var(--muted); font-weight:500; }
   .mv-place.more button { color:var(--muted); }
   .mv-place.new { animation:mv-new 2.4s ease-out both; }
@@ -672,7 +675,7 @@ function draw(){
         var keep=area?rs.slice().sort(function(a,b){return (b.q||0)-(a.q||0);}).slice(0,cap):rs.slice(0,cap);
         more.push([id,rs.length-cap,P[k].n]); rs=keep;
       }
-      rs.forEach(function(r){rows.push([r,area&&!only?P[k].n:'',{stripe:keys.length>1&&!only,accent:colorOf(k)}]);});
+      rs.forEach(function(r){rows.push([r,area&&!only?P[k].n:'',{stripe:keys.length>1&&!only,accent:colorOf(k),tile:true}]);});
     });
     rows.sort(function(a,b){return a[0].t<b[0].t?-1:a[0].t>b[0].t?1:0;});
     html+='<section class="day" data-day="'+esc(d)+'"><h2>'+dt.toLocaleDateString('en-US',{weekday:'long',timeZone:'UTC'})+'<span>'+dt.toLocaleDateString('en-US',{month:'long',day:'numeric',timeZone:'UTC'})+'</span></h2><ul class="evs">'
