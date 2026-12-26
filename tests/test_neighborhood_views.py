@@ -130,6 +130,13 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertEqual(removed["adds"], before["adds"])
         self.assertEqual(sorted(mix["on"]), ["davis-square", "porter-square"])
 
+    def test_a_second_click_on_the_map_takes_an_area_off(self):
+        self.assertEqual(self.res["mapMixOff"]["on"], ["davis-square"])
+        self.assertIn("add or remove", self.res["mapHint"])
+        self.assertEqual(self.res["mapOff"]["on"], [])
+        self.assertIn("porter-square", self.res["mapOff"]["adds"])
+        self.assertTrue(self.res["mapOff"]["at"].endswith("/davis-square/"), self.res["mapOff"]["at"])
+
     def test_follow_one_or_all(self):
         one, before, both, none, undo = (self.res[k] for k in ("folOne", "folBefore", "folBoth", "folNone", "folUndo"))
         two = ["a:davis-square", "a:porter-square"]
