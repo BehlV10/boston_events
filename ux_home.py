@@ -1262,6 +1262,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
           <p class="ev-when"><b>${esc([word, uxWhen(li)].filter(Boolean).join(', '))}</b>${price ? ` · ${esc(price.textContent.trim())}` : ''}</p>
           ${alt ? `<p class="ev-alt">${alt.innerHTML.replace(/^\s*also\s/, 'Also ')}</p>` : ''}
           <p class="ev-where">${venue ? venue.outerHTML : ''}${hood ? ` ${hood.outerHTML}` : ''}</p>
+          ${JSON.parse(geo.h || '[]').map(h => `<p class="ev-host" data-h="${esc(JSON.stringify(h))}">Hosted by ${esc(h[1])}</p>`).join('')}
           <div class="ev-acts">
             ${url ? `<a class="ev-go" href="${esc(url)}" target="_blank" rel="noopener">${paid ? 'Get tickets' : 'Go to event page'} →</a>` : ''}
             <button type="button" data-act="save"></button>
@@ -1286,6 +1287,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
       }
       uxPanel.scrollTop = 0;
       evDrawMap(uxPanel.querySelector('.ev-map'), lat, lng);
+      document.dispatchEvent(new CustomEvent('ev-open', { detail: { slug, title } }));   // follow_pages.py adds its buttons, tally.js counts it
       uxPanel.querySelector('#ev-panel-title').focus({ preventScroll: true });
       if (slug) uxPanelMore(slug, uxPanelKey);
     }

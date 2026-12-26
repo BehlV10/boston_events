@@ -55,6 +55,7 @@ import area_pick
 import clean_layout
 import picks_strip
 import follow_pages
+import hosts
 from pro_games import is_pro_game
 import ux_home
 from college import (
@@ -9694,6 +9695,7 @@ def _merge_duplicates(events, word_freq=None):
             if not match.get("image") and e.get("image"):
                 match["image"] = e["image"]
 
+            hosts.merge(match, e)
             # The rest of what an event's page shows (event_details.py)
             for _k in ("about", "page_image"):
                 if not match.get(_k) and e.get(_k):
@@ -9963,6 +9965,7 @@ def group_by_date(results):
             entry["url"] = live_link(sanitize_event_url(entry.get("url"), fallback=r.get("url")))
             if entry.get("ticket_url"):  # the same repairs, or the raw copy replaces the link later
                 entry["ticket_url"] = live_link(sanitize_event_url(entry["ticket_url"]))
+            entry["_hosts"] = hosts.hosts_of(entry, r)
             entry["venue"] = e.get("venue") or r["venue"]
             if _BARE_CITY_VENUE_RE.match(e.get("venue") or ""):
                 entry["_venue_bare_city"] = True  # "Cat Tour" @ "Somerville" (Do617): not a place
@@ -10283,6 +10286,13 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     for slug, pg in event_index.items():
         page_slugs[event_pages.series_key(pg["events"][0])] = (slug, bool(event_pages._image(pg["events"][0])))
 
+    try:  # tags events with the groups people can follow (hosts.py), for the details panel
+        import venue_pages
+        flat = [e for _d, evs in dated for e in evs]
+        hosts.group_index(flat, venue_pages.venue_index(flat))
+    except Exception as exc:  # noqa: BLE001 - following groups is extra; never block the page
+        print(f"Warning: group index failed: {exc}")
+
     rendered_cards = []  # words of every card in page order, for the search index
 
     def render_event(e):
@@ -10492,6 +10502,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             extra_attrs += f' data-show="{e["_show_id"]}"'
         slug, has_pic = page_slugs.get(event_pages.series_key(e), ("", False))
         extra_attrs += (f' data-e="{slug}"' if slug else "") + (' data-pic="1"' if slug and has_pic else "")
+        if e.get("_groups"):   # who's putting it on, to follow from the details panel
+            extra_attrs += f' data-h="{escape(json.dumps(e["_groups"], ensure_ascii=False, separators=(",", ":")))}"'
         # The organizer's link isn't about this one event, so Share sends our page instead
         extra_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), page_links) else ""
         low = ux_home.lowest_price(e.get("price"), is_free)

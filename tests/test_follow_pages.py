@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import event_pages  # noqa: E402
 import follow_pages as F  # noqa: E402
+import hosts  # noqa: E402
 import neighborhood_pages as N  # noqa: E402
 import template  # noqa: E402
 import venue_pages as V  # noqa: E402
@@ -36,16 +37,31 @@ def feed():
              + [ev(f"Trio {'ABCDEFGH'[i]}", "The Rockwell", "255 Elm St, Somerville, MA", i) for i in range(4)]}]
 
 
-def build(d):
-    dated, _tba, _ongoing = template.group_by_date(feed())
+def more():
+    """A venue with two kinds of nights, one nobody has pinned by hand, and three groups."""
+    day = dt.datetime.now(EASTERN).replace(hour=19, minute=0, second=0, microsecond=0) + dt.timedelta(days=2)
+    ev = lambda name, n, **kw: {"name": name, "date": (day + dt.timedelta(days=n)).isoformat(), "category": "other", "url": f"https://example.com/x{n}", **kw}  # noqa: E731
+    lily = {"venue": "The Lilypad", "address": "1353 Cambridge St, Cambridge, MA"}
+    return feed() + [
+        {"venue": "Meetup group: boardgame-icebreakers", "url": "https://www.meetup.com/boardgame-icebreakers/events/", "events": [
+            ev("Board Game Night", n, category="gaming", host="Board Game Icebreakers", **dict(lily, url=f"https://www.meetup.com/boardgame-icebreakers/events/30{n}/")) for n in (0, 7)]},
+        {"venue": "Other feed", "url": "https://example.org/", "events": [
+            ev("Stand-Up Hour", 1, category="comedy", **lily), ev("Quiz of the Year", 2, category="gaming", **lily),
+            ev("Darts League", 3, venue="Wyllo", address="65 Thayer St, Boston, MA 02118", lat=42.34287, lng=-71.06564, category="nightlife", host="Lilypad"),
+            ev("Raid Hour", 4, category="gaming", venue="Boston Common", address="Boston Common, Boston, MA", description="Hosted by Mewton Trainers on Niantic Campfire (12 going).")]}]
+
+
+def build(d, results=None):
+    dated, _tba, _ongoing = template.group_by_date(results or feed())
     events = [e for _d, evs in dated for e in evs]
-    venues = V.venue_index(events)
+    venues = V.venue_index(events, known=os.path.join(d, "no-such-file"))
+    groups = hosts.group_index(events, venues)
     pages = event_pages.event_page_index(events)
     event_pages.tag_pages(events, pages)
     hoods = N.neighborhood_index(dated)
     V.write_venue_pages(d, venues, SITE)
     N.write_neighborhood_pages(d, hoods, SITE, pages)
-    return venues, hoods, F.write_follow_pages(d, venues, hoods, SITE)
+    return venues, hoods, F.write_follow_pages(d, venues, hoods, SITE, groups)
 
 
 class Files(unittest.TestCase):
@@ -113,7 +129,7 @@ class Files(unittest.TestCase):
 
     def test_a_shared_link_never_becomes_html(self):
         """#add= is written by whoever sent it: page names only, and names shown with textContent."""
-        for only in (r"parse(m[1],/^[va]\.[a-z0-9-]{1,90}$/)", r"parse(m[2],/^v\.[a-z0-9-]{1,90}$/)"):
+        for only in (r"parse(m[1],/^[vag]\.[a-z0-9-]{1,90}$/)", r"parse(m[2],/^v\.[a-z0-9-]{1,90}$/)"):
             self.assertIn(only, F.PAGE_JS)
         after = F.PAGE_JS[F.PAGE_JS.index("function readLink"):]
         self.assertNotIn("innerHTML", after)
@@ -121,6 +137,49 @@ class Files(unittest.TestCase):
     def test_not_committed(self):
         with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as f:
             self.assertIn("/my-venues/\n", f.read())
+
+
+class Groups(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.venues, cls.hoods, _w = build(cls.tmp.name, more())
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def read(self, *p):
+        with open(os.path.join(self.tmp.name, *p), encoding="utf-8") as f:
+            return json.load(f)
+
+    def test_a_place_without_a_pin_gets_a_page(self):
+        v = self.venues["wyllo"]
+        self.assertEqual((v["auto"], v["neighborhood"], v["address"]), (True, "South End", "65 Thayer St, Boston, MA"))
+        folder = os.path.join(self.tmp.name, "venues", "wyllo")
+        self.assertEqual(sorted(os.listdir(folder)), ["index.html", "next.json"])
+        with open(os.path.join(folder, "index.html"), encoding="utf-8") as f:
+            page = f.read()
+        self.assertIn('data-fol="v:wyllo"', page)
+        self.assertNotRegex(page, r'href="events\.ics|wyllo(?:/|%2F)(?:events|feed)')
+
+    def test_groups_are_in_the_search_and_have_their_events(self):
+        got = {g[0]: g for g in self.read("my-venues", "places.json")["g"]}
+        self.assertEqual(sorted(got), ["boardgame-icebreakers", "mewton-trainers"], "a host that is a venue isn't a group")
+        self.assertEqual(got["boardgame-icebreakers"][1:], ["Board Game Icebreakers", "Group · at The Lilypad", 2, "https://www.meetup.com/boardgame-icebreakers/"])
+        g = self.read("my-venues", "groups", f"{F.group_file('mewton-trainers')}.json")["mewton-trainers"]
+        self.assertEqual((g["name"], [r["n"] for r in g["rows"]]), ("Mewton Trainers", ["Raid Hour"]))
+        self.assertEqual(json.loads(g["rows"][0]["gr"]), [["mewton-trainers", "Mewton Trainers"]])
+
+    def test_home_page_panel_offers_the_group(self):
+        """The home page has a details panel of its own (ux_home.py): it names the group and tells follow.js it opened."""
+        page = template.render_page(more(), out_dir=self.tmp.name)   # its later days go there, not over the site's
+        self.assertIn('data-h="[[&quot;boardgame-icebreakers&quot;,&quot;Board Game Icebreakers&quot;]]"', page)
+        self.assertLess(page.index('<p class="ev-host" data-h='), page.index("new CustomEvent('ev-open'"))
+
+    def test_a_venues_events_say_what_kind_they_are(self):
+        rows = self.read("venues", "the-lilypad", "next.json")["rows"]
+        self.assertEqual([(r["n"], r.get("tg")) for r in rows], [("Board Game Night", ["games"]), ("Stand-Up Hour", ["comedy"]), ("Quiz of the Year", ["games"]), ("Board Game Night", ["games"])])
 
 
 class InBrowser(unittest.TestCase):
@@ -148,12 +207,38 @@ class InBrowser(unittest.TestCase):
         r = json.loads(proc.stdout.strip().splitlines()[-1])
         three = ["v:the-burren", "a:davis-square", "v:the-rockwell"]
         self.assertEqual(r["pageErrors"], [], r)
-        self.assertEqual((r["venue"]["was"], r["venue"]["now"], r["venue"]["pill"]), ("♡ Follow", "♥ Following", "♥ My venues (1)"), r)
+        self.assertEqual((r["venue"]["was"], r["venue"]["now"], r["venue"]["pill"]), ("♡ Follow", "♥ Following", "♥ Following (1)"), r)
         self.assertEqual(r["panel"], {"text": "♡ Follow The Rockwell", "now": "♥ Following The Rockwell"}, r)
         self.assertEqual(r["saved"], three, r)
-        self.assertEqual(r["mine"]["places"], ["The Burren", "Davis Square", "The Rockwell"], r)
-        self.assertIn("9 events coming up at 2 venues and 1 neighborhood", r["mine"]["sub"], r)
+        self.assertEqual(r["mine"]["places"], ["Davis Square", "The Burren", "The Rockwell"], r)
+        self.assertIn("9 events coming up from 2 venues and 1 neighborhood", r["mine"]["sub"], r)
         self.assertIn("Following", r["mypanel"], r)
+        # Dragging the map
+        g = r["drag"]
+        self.assertEqual((g["before"], g["recentered"]), ("translate(0.0 0.0)", "translate(0.0 0.0)"), g)
+        self.assertNotEqual(g["after"], g["before"], g)
+        self.assertEqual((g["saved"], g["path"], g["button"]), (three, "/my-venues/", True), g)
+        self.assertGreater(g["names"], 0, g)
+        self.assertEqual(g["picked"], three + [g["spot"]], g)
+        self.assertLess(g["off"], 4, g)
+        t = r["touch"]
+        self.assertNotEqual(t["side"]["at"], "translate(0.0 0.0)", t)
+        self.assertEqual((t["side"]["y"], t["saved"]), (0, []), t)
+        self.assertGreater(t["up"]["y"], 40, t)   # up and down still scrolls the page
+        c = r["city"]
+        self.assertEqual((c["colored"], c["cap"], c["followed"]), (0, "Drag to move, pick to follow", ["a:davis-square"]), c)
+        self.assertGreater(c["names"], 0, c)
+        self.assertGreater(c["size"], 40, c)
+        self.assertAlmostEqual(c["grew"], 1, delta=.02, msg=c)
+        self.assertLess(c["off"], 4, c)
+        z = r["zoom"]
+        self.assertAlmostEqual(z["in"] / z["start"], 1.7, delta=.05, msg=z)
+        self.assertAlmostEqual(z["out"], z["start"], delta=1, msg=z)
+        self.assertAlmostEqual(z["pinched"] / z["out"], 2, delta=.1, msg=z)
+        self.assertAlmostEqual(z["wheel"] / z["pinched"], .607, delta=.05, msg=z)
+        self.assertEqual((z["focus"], z["still"], z["saved"], z["page"]), ("mv-in", z["under"], ["a:davis-square"], 1), z)
+        self.assertEqual(z["farthest"], {"off": "true", "cap": "Pick a part of the city"}, z)
+        self.assertEqual(z["closer"], {"saved": ["a:davis-square"], "cap": "Drag to move, pick to follow"}, z)
         self.assertTrue(r["empty"]["shown"], r)
         self.assertEqual(r["empty"]["offers"], 2, r)
         self.assertGreater(r["empty"]["hoods"], 0, r)
@@ -197,7 +282,7 @@ class InBrowser(unittest.TestCase):
         if not (chrome and node) or subprocess.run([node, "-e", "require('node:sqlite')"], capture_output=True).returncode:
             self.skipTest("needs Chrome and node 22.13 or later")
         with tempfile.TemporaryDirectory() as d:
-            build(d)
+            build(d, more())
             proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "saved_list.mjs"), chrome, d, str(_free_port()), str(_free_port())],
                                   capture_output=True, text=True, timeout=120)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -218,8 +303,13 @@ class InBrowser(unittest.TestCase):
         self.assertEqual((r["asked"]["saved"], r["asked"]["cookie"]), (["v:the-rockwell"], ""), "nothing is used before the button is pressed")
         both = ["a:davis-square", "v:the-burren", "v:the-rockwell"]
         self.assertEqual((r["joined"]["saved"], r["joined"]["online"], r["joined"]["stars"]), (both, both, 1), r)
+        # Two rows, each A to Z whatever order the places were followed in
+        self.assertEqual(r["rows"], {"Neighborhoods": ["Allston", "The Loop", "Roxbury"], "Venues": ["The Armory", "The Burren", "The Rockwell"], "list": 6, "lit": [], "lit2": ["Back Bay"], "more": "5 more", "all": 16, "phone": 0}, r)
         # Changes made on two devices
         self.assertEqual(r["merged"], ["a:davis-square", "a:roxbury", "v:the-burren"], r)
+        self.assertEqual((len(r["order"]["before"]), r["order"]["online"]), (3, 2), r)
+        self.assertEqual((r["order"]["after"], r["order"]["reloaded"]), (r["order"]["before"], r["order"]["before"]), "Undo puts a place back where it was")
+        self.assertEqual(r["order"]["before"], ["a:davis-square", "a:roxbury", "v:the-burren"], "neighborhoods, then venues, A to Z")
         self.assertEqual(r["removeButton"], ["Remove", "Stopped following The Rockwell."], r)
         # A cleared browser
         self.assertEqual(r["cleared"], {"saved": r["merged"], "stars": 1, "key": first["key"]}, r)
@@ -234,6 +324,19 @@ class InBrowser(unittest.TestCase):
         # The service down, then back
         self.assertEqual(r["down"], {"saved": ["v:the-burren"], "text": True, "old": True}, r)
         self.assertEqual(r["back"], ["v:the-burren"], r)
+        # Groups, and only some of a venue
+        w = r["wider"]
+        self.assertEqual(w["panel"], {"text": "Hosted by Board Game Icebreakers♡ Follow", "now": "♥ Following"}, r)
+        self.assertEqual(w["found"], ["Mewton Trainers"], r)
+        self.assertEqual(w["rows"], {"a": ["Inman"], "v": ["The Lilypad"], "g": ["Board Game Icebreakers", "Mewton Trainers"]}, r)
+        self.assertEqual(w["all"], ["Board Game Night", "Stand-Up Hour", "Quiz of the Year", "Raid Hour", "Board Game Night"], r)
+        self.assertEqual(w["kinds"], ["Everything", "Trivia & games 3", "Comedy 1"], r)
+        self.assertEqual(w["comedy"], ["Board Game Night", "Stand-Up Hour", "Raid Hour", "Board Game Night"], "the group's own nights stay, and the quiz is out even from the neighborhood")
+        self.assertEqual((w["chip"], w["word"]), ("The Lilypad: Comedy", ["Quiz of the Year"]), r)
+        self.assertEqual(w["online"], {"o": ["=quiz"], "groups": ["g:boardgame-icebreakers", "g:mewton-trainers"]}, r)
+        self.assertEqual(w["reloaded"], "The Lilypad: “quiz”", r)
+        self.assertEqual(w["friend"], {"chips": ["Inman Square", "The Lilypad: “quiz”", "Board Game Icebreakers", "Mewton Trainers"], "copied": ["=quiz"]}, r)
+        self.assertEqual((w["everything"], w["overflow"]), (None, 0), r)
         # Off our server
         self.assertEqual(r["hereOnly"], {"saved": ["v:the-burren"], "online": 410, "hash": "", "again": r["hereOnly"]["again"]}, r)
         self.assertEqual(r["hereOnly"]["again"], "off", r)

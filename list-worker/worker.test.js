@@ -119,3 +119,13 @@ test("other sites, bots, bad requests, bursts and huge lists are refused", async
   assert.equal((await ask(env, { do: "create", set })).status, 429);
   assert.equal(env.DB.db.prepare("SELECT COUNT(*) AS n FROM lists").get().n, 0);
 });
+
+test("groups, and only some of what's on at a venue", async () => {
+  const env = { DB: fakeD1() }, set = { p: { "g:mew-york-city": { n: "Mew York City", t: 1, o: ["games"] }, "v:the-hugh": { n: "The Hugh", t: 1, o: ["games", "=board game", "<b>", 7] }, "v:bell-house": { ...BAR, o: [] } }, h: { "g:mew-york-city": BAR } };
+  const a = await make(env, set);
+  assert.deepEqual(Object.keys(a.list.p), ["g:mew-york-city", "v:the-hugh", "v:bell-house"]);
+  assert.deepEqual(Object.values(a.list.p).map(r => r.o), [undefined, ["games", "=board game"], undefined]);
+  assert.deepEqual((await ask(env, { do: "view", id: a.view })).only, { "v:the-hugh": ["games", "=board game"] });
+  const b = await ask(env, { do: "save", key: a.key, set: { p: { "v:the-hugh": { n: "The Hugh", t: 1 } } } });
+  assert.equal(b.list.p["v:the-hugh"].o, undefined);
+});

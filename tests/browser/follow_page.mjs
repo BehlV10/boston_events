@@ -68,12 +68,75 @@ await shot("desktop", 1500);
 out.mypanel = await run(`(async () => { document.querySelector('#mv-list .ev h3 a').click(); await new Promise(r => setTimeout(r, 500));
   const d = document.querySelector('dialog.ev-panel[open]'), t = d && d.querySelector('.fol') ? d.querySelector('.fol').textContent : ''; if (d) d.close(); return t; })()`);
 
+// Drag the map: it moves and nothing is picked, a click then follows an area and slides to it at the same zoom, and Re-center puts it back
+const mouse = (type, x, y, buttons = 1) => send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons, clickCount: 1 });
+const at = `document.getElementById('mv-pan').getAttribute('transform')`;
+const offCenter = slug => run(`(() => { const m = document.querySelector('#mv-map svg').getBoundingClientRect(), rs = [...document.querySelectorAll('#mv-map path[data-only="a:${slug}"]')].map(e => e.getBoundingClientRect());
+  const l = Math.min(...rs.map(r => r.left)), r = Math.max(...rs.map(r => r.right)), t = Math.min(...rs.map(r => r.top)), b = Math.max(...rs.map(r => r.bottom));
+  return Math.hypot((l + r) / 2 - m.left - m.width / 2, (t + b) / 2 - m.top - m.height / 2); })()`);
+const mid = await run(`(() => { scrollTo(0, 0); const r = document.querySelector('#mv-map svg').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+out.drag = { before: await run(at) };
+await mouse("mousePressed", ...mid);
+for (let i = 1; i <= 10; i++) await mouse("mouseMoved", mid[0] + i * 15, mid[1] + i * 5);
+await mouse("mouseReleased", mid[0] + 150, mid[1] + 50, 0); await sleep(200);
+Object.assign(out.drag, await run(`({ after: ${at}, saved: ${list}, path: location.pathname, button: !document.getElementById('mv-recenter').hidden, names: document.querySelectorAll('#mv-names text').length })`));
+await shot("desktop-dragged");
+const spot = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect();
+  for (let x = r.left + 20; x < r.right - 20; x += 9) for (let y = r.top + 60; y < r.bottom - 20; y += 9) { const a = document.elementFromPoint(x, y)?.closest('[data-map-add]'); if (a) return [x, y, 'a:' + a.getAttribute('data-map-add')]; } })()`);
+await mouse("mousePressed", spot[0], spot[1]); await mouse("mouseReleased", spot[0], spot[1], 0); await sleep(700);
+Object.assign(out.drag, { spot: spot[2], picked: await run(list), off: await offCenter(spot[2].slice(2)) });
+await shot("desktop-dragged-picked");
+await run("document.getElementById('mv-recenter').click()"); await sleep(200);
+out.drag.recentered = await run(at);
+
 // The same list on a phone that has nothing saved yet
 await run("localStorage.clear()");
 await size(390, 844, true);
 await go("my-venues/");
 out.empty = await run(`({ shown: !document.getElementById('mv-empty').hidden, offers: document.querySelectorAll('#mv-sugs .fol').length, hoods: document.querySelectorAll('[data-hood]').length, areas: document.querySelectorAll('#mv-map [data-map-add]').length, overflow: ${overflow} })`);
+const finger = (type, x, y) => send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+await send("Emulation.setTouchEmulationEnabled", { enabled: true });
+const swipe = async (dx, dy) => { const [x, y] = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+  await finger("touchStart", x, y); for (let i = 1; i <= 10; i++) { await finger("touchMove", x + dx * i / 10, y + dy * i / 10); await sleep(16); } await finger("touchEnd"); await sleep(400); return run(`({ at: ${at}, y: scrollY })`); };
+out.touch = { side: await swipe(100, 10), up: await swipe(0, -100), saved: await run(list) };
+await run("document.getElementById('mv-recenter').click(); scrollTo(0, 0)");
 await shot("phone-empty");
+// With nothing followed it opens on downtown to Davis Square, with names and nothing colored in; a tap follows, and the map slides there at the same zoom
+const tap = async (x, y) => { await finger("touchStart", x, y); await finger("touchEnd"); await sleep(500); };
+const cap = `document.querySelector('#mv-map .hood-map-cap span').textContent`;
+out.city = await run(`({ colored: document.querySelectorAll('#mv-pan path[fill]').length, cap: ${cap}, names: document.querySelectorAll('#mv-names text').length })`);
+const place = (slug, from) => run(`(() => { const r = document.querySelector('#mv-map [data-map-add="${slug}"]').getBoundingClientRect(), m = ${from ? "document.querySelector('#mv-map svg').getBoundingClientRect()" : "{ left: 0, top: 0 }"};
+  return [r.left - m.left + r.width / 2, r.top - m.top + r.height / 2, r.width]; })()`);
+const next = await run(`document.querySelector('#mv-map [data-map-add]:not([data-map-add="${area}"])').getAttribute('data-map-add')`);
+const target = await place(area), was = await place(next, true);
+await tap(target[0], target[1]); await sleep(300);
+const now = await place(next, true);
+Object.assign(out.city, { followed: await run(list), size: target[2], grew: now[2] / was[2], off: await offCenter(area) });
+await shot("phone-zoomed-picked");
+// Zoom: the buttons, then two fingers, then a trackpad pinch. What's under the fingers stays there and nothing is picked
+const press = async id => { await run(`(() => { const b = document.getElementById('${id}'); b.focus(); b.click(); })()`); await sleep(100); };
+const width = async () => (await place(next))[2];
+out.zoom = { start: await width() };
+await press("mv-in"); out.zoom.in = await width(); out.zoom.focus = await run("document.activeElement.id");
+await press("mv-out"); out.zoom.out = await width();
+const c = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
+const two = (type, d) => send("Input.dispatchTouchEvent", { type, touchPoints: [{ x: c[0] - d, y: c[1], id: 0 }, { x: c[0] + d, y: c[1], id: 1 }] });
+const under = `document.elementFromPoint(${c[0]}, ${c[1]}).closest('[data-map-add], [data-only], svg').querySelector('title').textContent`;
+out.zoom.under = await run(under);
+await send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: c[0] - 40, y: c[1], id: 0 }] }); await two("touchStart", 40);
+for (let d = 44; d <= 80; d += 4) { await two("touchMove", d); await sleep(16); }
+await finger("touchEnd"); await sleep(300);
+Object.assign(out.zoom, { pinched: await width(), still: await run(under), saved: await run(list), page: await run("visualViewport.scale") });
+await shot("phone-pinched");
+await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: c[0], y: c[1], deltaX: 0, deltaY: 50, modifiers: 2 }); await sleep(300);
+out.zoom.wheel = await width();
+for (let i = 0; i < 12; i++) await press("mv-out");
+out.zoom.farthest = await run(`({ off: document.getElementById('mv-out').getAttribute('aria-disabled'), cap: ${cap} })`);
+await shot("phone-farthest");
+const far = await place(next);   // from here a tap only goes closer
+await tap(far[0], far[1]);
+out.zoom.closer = await run(`({ saved: ${list}, cap: ${cap} })`);
+await run("localStorage.clear()");
 await go(`my-venues/#${out.mine.link}`);
 out.asked = await run(`({ title: document.getElementById('mv-import-title').textContent, saved: ${list} })`);
 await shot("phone-link");

@@ -379,11 +379,13 @@ def _event_json(e):
                      ("pg", page), ("pi", int(page_has_picture)), ("sp", int(bool(page) and e.get("_share_page", False)))):
         if val:
             rec[key] = val
+    if e.get("_groups"):   # as text: it goes into an attribute the way it is
+        rec["gr"] = json.dumps(e["_groups"], ensure_ascii=False, separators=(",", ":"))
     return rec
 
 
 # What the page scripts read off a row: record key -> attribute. row() in ROW_JS has the same list.
-_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("o", "over"), ("pg", "e"), ("pi", "pic"), ("sp", "sp"))
+_ROW_DATA = (("hr", "hr"), ("ll", "ll"), ("x", "end"), ("o", "over"), ("pg", "e"), ("pi", "pic"), ("sp", "sp"), ("gr", "h"))
 
 
 def _without_covered(slug, picks):
@@ -466,7 +468,7 @@ function row(r,area,opts){
   if(opts.border) tags+='<span class="tag border-tag">On border</span>';
   if(area) tags+='<span class="tag area">'+esc(area)+'</span>';
   var extra=icoHtml+tags+(r.a?'<span class="also">'+esc(r.a)+'</span>':'');
-  var data=[['hr','hr'],['ll','ll'],['x','end'],['o','over'],['pg','e'],['pi','pic'],['sp','sp']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
+  var data=[['hr','hr'],['ll','ll'],['x','end'],['o','over'],['pg','e'],['pi','pic'],['sp','sp'],['gr','h']].map(function(k){return k[0] in r?' data-'+k[1]+'="'+esc(r[k[0]])+'"':'';}).join('');
   var cls='ev'+(opts.stripe?' has-stripe':'');
   var noImg=hasImg?'':' data-no-img';
   var st=opts.accent?' style="--row-accent:'+esc(opts.accent)+'"':'';
@@ -490,15 +492,16 @@ function inArea(s,p){
   var q=areaBox(s); if(p[0]<q[0]||p[0]>q[2]||p[1]<q[1]||p[1]>q[3]) return false;
   return shapes.hoods[s].p.some(function(r){var c=false; for(var i=0,j=r.length-1;i<r.length;j=i++) if((r[i][1]>p[1])!==(r[j][1]>p[1])&&p[0]<(r[j][0]-r[i][0])*(p[1]-r[i][1])/(r[j][1]-r[i][1])+r[i][0]) c=!c; return c;});
 }
+function ctxArea(s,proj){
+  var h=shapes.hoods[s], d=h.p.map(function(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}).join('');
+  return h.t?'<a href="'+esc(hoodHref(s))+'" class="ctx" tabindex="-1" data-map-add="'+esc(s)+'" data-name="'+esc(h.n)+'" data-short="'+esc(h.t)+'"><title>'+esc(h.n)+'</title><path d="'+d+'"/></a>':'<path class="ctx" d="'+d+'"/>';
+}
 // What's around the neighborhoods on the map, faintly and by name (surroundings_svg() in neighborhood_themes.py: keep in step)
 function around(active,proj,unproj,W,H,taken){
   var a=unproj(0,H), b=unproj(W,0), S=shapes.hoods, cells={}, used={}, out='', names='';
   function ours(p){return active.some(function(s){return inArea(s,p);});}
   var seen=Object.keys(S).filter(function(s){var q=areaBox(s); return active.indexOf(s)<0&&q[0]<b[0]&&q[2]>a[0]&&q[1]<b[1]&&q[3]>a[1];});
-  seen.slice().reverse().forEach(function(s){
-    var h=S[s], d=h.p.map(function(r){return 'M'+r.map(function(p){return proj(p).join(',');}).join('L')+'Z';}).join('');
-    out+=h.t?'<a href="'+esc(hoodHref(s))+'" class="ctx" tabindex="-1" data-map-add="'+esc(s)+'" data-name="'+esc(h.n)+'" data-short="'+esc(h.t)+'"><title>'+esc(h.n)+'</title><path d="'+d+'"/></a>':'<path class="ctx" d="'+d+'"/>';
-  });
+  seen.slice().reverse().forEach(function(s){out+=ctxArea(s,proj);});
   function owner(x,y){var at=unproj(x,y); if(ours(at)) return ''; for(var i=0;i<seen.length;i++) if(inArea(seen[i],at)) return seen[i]; return null;}   // '': one of ours, null: water
   for(var x=6;x<W;x+=12) for(var y=6;y<H;y+=12){var o=owner(x,y); if(o) (cells[o]=cells[o]||[]).push([x,y]);}
   var n0=taken.length;
@@ -527,7 +530,7 @@ function info(li){
   return {title:s[0], epoch:li.hasAttribute('data-hr')?s[1]:0, venue:s[2], url:s[3], iso:s[4], endEpoch:+li.getAttribute('data-end')||0, lat:ll[0], lng:ll[1],
     when:li.hasAttribute('data-hr')?t.firstChild.nodeValue.replace(':00','')+' '+t.lastChild.textContent:s[1]?'all day':'time not listed',
     price:price?price.textContent:'', paid:!!price&&!li.hasAttribute('data-free'), cal:true, slug:li.getAttribute('data-e')||'', sharePage:li.hasAttribute('data-sp'), pic:li.hasAttribute('data-pic'),
-    about:'', altHTML:also?also.innerHTML:'', whereHTML:v?v.innerHTML:'', noteHTML:''};
+    about:'', altHTML:also?also.innerHTML:'', whereHTML:v?v.innerHTML:'', noteHTML:'', hosts:JSON.parse(li.getAttribute('data-h')||'[]')};
 }
 function star(li){return li.querySelector('.ev-star');}
 """
