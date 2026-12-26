@@ -135,6 +135,9 @@ jobs:
               # Keep this run's generated files whole. A line-by-line merge with another run's build
               # listed every event page twice in sitemap.xml (Dec 20), some of them pages this build lacks.
               git diff-tree --no-commit-id --name-only -r -z --diff-filter=AM "$built" | xargs -0 -r git checkout "$built" -- || true
+              # A guide page names the hash of its shows.json. Taking the page from this build and
+              # the shows from another left the two not matching, which failed a deploy on Dec 25.
+              git ls-tree -r --name-only "$built" | sed -n 's#/shows\.json$##p' | while read -r d; do git checkout "$built" -- "$d/index.html" "$d/shows.json" || true; done
               if [ -f "$(git rev-parse --git-dir)/MERGE_HEAD" ]; then git commit --no-edit -q || true; else git commit --amend --no-edit -q || true; fi
             done
           fi
