@@ -423,7 +423,7 @@ PAGE_CSS = """
   .mv-hero h1 { font-family:var(--hood-display); font-weight:700; font-size:clamp(38px,6vw,60px); letter-spacing:-.025em; line-height:1; }
   .mv-hero h1.named { font-size:clamp(32px,4.6vw,48px); line-height:1.05; overflow-wrap:anywhere; }   /* a visitor's own words, up to 60 characters */
   .mv-kick { margin:0 0 8px; color:var(--muted); font-family:var(--hood-mono); font-size:13px; }
-  .mv-hero .hood-deck { font-size:16px; }
+  .mv-hero .hood-deck { font-size:16px; } .mv-hero .mv-yours { color:var(--fg); font-weight:600; } .mv-yours:not([hidden]) + .hood-deck { margin-top:4px; }
   .mv-hero .hood-hero-grid { grid-template-columns:minmax(0,1fr) minmax(260px,1fr); }
   .mv-hero .hood-svg { height:auto; aspect-ratio:340/216; }
   .mv-hero circle[data-only], .mv-hero path[data-only] { cursor:pointer; pointer-events:auto; }
@@ -680,7 +680,8 @@ function draw(){
   var span={all:'coming up',today:'today',weekend:'this weekend',week:'in the next 7 days'}[when];
   function many(t){return keys.filter(function(k){return k.charAt(0)===t;}).length;}
   var vs=many('v'), as=many('a'), gs=many('g'), those=only?({a:'in ',v:'at ',g:'from '}[only.charAt(0)])+P[only].n:shared?'on this list':'from what you follow', kinds=[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):'',gs?plural(gs,'group'):''].filter(Boolean);
-  $('mv-sub').textContent=!keys.length?(importing?'':'Follow the neighborhoods, venues and groups you care about, and this page becomes their calendar. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
+  $('mv-yours').hidden=!!shared||!keys.length;   // not on a shared list, which its visitors can't change; an empty page says how to start instead
+  $('mv-sub').textContent=!keys.length?(importing?'':'Follow the neighborhoods, venues and groups you care about, and this page becomes your event feed. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
   $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+those+'.':when==='all'?'Nothing is listed '+those+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' '+those+'. Try a longer stretch.';
   chips(P,keys); subset(P);
@@ -1162,7 +1163,7 @@ def render_page(hoods, site_url=None):
                     for k, label in (("all", "All dates"), ("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
     main_html = f"""  <div id="hood" data-arch="broadsheet"><div id="mv">
   <div class="hood-hero mv-hero"><div class="hood-hero-grid"><div>
-      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
+      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck mv-yours" id="mv-yours" hidden>Your event feed. Add or remove places anytime.</p><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
       <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>+ Add</button><button type="button" class="mv-btn" id="mv-golink" hidden>Save or share my list</button></div>
     </div><div class="hood-map-card" id="mv-map"><div class="hood-svg"></div></div></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>

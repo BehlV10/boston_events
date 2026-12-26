@@ -316,6 +316,7 @@ class InBrowser(unittest.TestCase):
         r = json.loads(proc.stdout.strip().splitlines()[-1])
         self.assertEqual(r["pageErrors"], [], r)
         self.assertEqual(r["nothingYet"], 0, "a visitor who saves nothing gets no list")
+        self.assertEqual(r["feed"], {"empty": "", "mine": "Your event feed. Add or remove places anytime.", "shared": ""}, r)
         old = r["old"]   # /my-venues/, the page's first address
         self.assertEqual(old["shared"][0], "/following/#" + old["shared"][1], r)
         self.assertEqual(old["named"], "/following/#add=v.the-burren", r)

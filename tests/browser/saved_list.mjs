@@ -70,13 +70,15 @@ const settled = async () => { await sleep(200); for (let i = 0; i < 60; i++) { i
 
 await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-await go("following/"); await sleep(500);
+const FEED = "(e => e.hidden ? '' : e.textContent)(document.getElementById('mv-yours'))";
+await go("following/"); await sleep(500); out.feed = { empty: await run(FEED) };
 out.nothingYet = lists();
 await go("venues/the-burren/");
 await run("document.querySelector('.fol[data-fol]').click()"); await until(KEY, "a list after the first follow");
 const key = await run(KEY);
 out.first = { key, lists: lists(), pill: await run("new URL(document.querySelector('.my-venues-pill').href).hash") };
 await go("following/"); await until("document.querySelectorAll('#mv-places li').length && location.hash");
+out.feed.mine = await run(FEED);
 out.reload = { key: await run(KEY), hash: await run("location.hash"), lists: lists(), places: await run("[...document.querySelectorAll('#mv-places b')].map(e => e.textContent)") };
 await go("venues/the-burren/");
 await run("document.querySelector('.ev-star').click()"); await settled();
@@ -219,7 +221,7 @@ await run("document.getElementById('mv-shared-copy').click()"); await sleep(300)
 
 // The page's first address, /my-venues/: links people saved or posted, and pages open since before the move
 const at = "location.pathname + location.hash", m = out.old = {};
-await go(`my-venues/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); m.shared = [await run(at), see2];
+await go(`my-venues/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); m.shared = [await run(at), see2]; out.feed.shared = await run(FEED);
 await wipe(true); await go("my-venues/#add=v.the-burren"); await until("!document.getElementById('mv-import').hidden"); m.named = await run(at);
 await run("wbeFollow.add('v:some-place', 'Some Place')"); await go(`my-venues/#my-${kept2}`); await until("!document.getElementById('mv-import').hidden"); m.mine = [await run(at), kept2]; m.list = await run(SAVED);
 await go("venues/the-burren/"); m.script = await run(`new Promise(done => { delete window.wbeFollow; const s = document.createElement('script'); s.src = '/my-venues/follow.js'; s.onload = async () => {
