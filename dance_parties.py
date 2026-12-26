@@ -1,4 +1,4 @@
-"""What the dance page (/edm/) lists and says about each night: DJ parties of every sound, with the
+"""What the dance page (/dance-parties/) lists and says about each night: DJ parties of every sound, with the
 age limit, dress code, hours and promoter where a source gives them. dance_hub.py draws the page.
 
 Broader than template._is_edm_event, which it starts from: goth and industrial nights, Latin, konpa
@@ -167,7 +167,7 @@ HEADLINER_PRICE = 25
 
 
 def only_a_dj_party(e):
-    """A dance party that isn't also a concert: it is on /edm/ and stays off /music/. In doubt it stays on both."""
+    """A dance party that isn't also a concert: it is on /dance-parties/ and stays off /music/. In doubt it stays on both."""
     if not is_dance_party(e):
         return False
     title, venue, t = e.get("name") or "", e.get("venue") or "", e.get("_time")

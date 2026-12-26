@@ -7,7 +7,7 @@ import template
 FINISHED = ["../", "../my-venues/", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
             "../film/", "../exhibitions/", "../markets-festivals/", "../college/"]
 PARENT_PAGES = ["kids-family", "summer-camps"]
-PAGES = ["highlights", "markets-festivals", "college", "kids-family", "summer-camps", "edm"]
+PAGES = ["highlights", "markets-festivals", "college", "kids-family", "summer-camps", "edm", "dance-parties"]
 
 
 def nav_links(html):

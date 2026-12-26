@@ -1279,7 +1279,8 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
           <li><a href="live-music-somerville/">Somerville Live Music</a></li>
           <li><a href="board-games/">Board Game Nights &amp; Trivia</a></li>
           <li><a href="kids-family/">Kids &amp; Family Events</a></li>
-          <li><a href="edm/">Boston Dance Parties &amp; DJ Nights</a></li>
+          <li><a href="edm/">EDM, House &amp; Techno</a></li>
+          <li><a href="dance-parties/">Dance Parties &amp; DJ Nights</a></li>
           <li><a href="college/">College Games, Concerts &amp; Talks</a></li>
           <li><a href="markets-festivals/">Markets, Fairs &amp; Festivals</a></li>
           <li><a href="goth/">Goth, Industrial &amp; Darkwave Nights</a></li>
@@ -1762,7 +1763,11 @@ def filter_events_for_hub(hub, events):
     if hub.get("style") == "edm":
         # Not cut to hub["limit"] here: the listing takes the first `limit` nights itself, and the
         # "Upcoming Big Shows" row keeps looking further out (comedy_hub PROFILES["edm"]["feat_days"]).
-        # Every kind of dance party, not only EDM (dance_parties.py).
+        # Electronic music only (edm_hub.py); every other dance party is on /dance-parties/.
+        from edm_hub import edm_events
+        return edm_events(events)
+
+    if hub.get("style") == "dance-parties":
         from dance_parties import is_dance_party
         return [e for e in events if is_dance_party(e)]
 
@@ -1936,19 +1941,30 @@ HUBS = {
         "og_image": "og-summer-camps.jpg",
         "query": "summer-camps/"
     },
-    # Dedicated Cyber Club / Rave guide for electronic shows and club nights
+    # Every dance party, any sound (dance_hub.py draws it)
+    "dance-parties": {
+        "title": "Boston Dance Parties & DJ Nights: Map and Calendar",
+        "h1": "Boston Dance Parties",
+        "show_details": True,
+        "limit": 2000,
+        "style": "dance-parties",
+        "subtitle": "Every dance party in Greater Boston on one map and calendar: techno, house, bass, goth, Latin, disco and hip-hop nights at Royale, Big Night Live, The Phoenix Landing, ManRay, ZuZu, The Grand and beyond, with hours, ages, dress codes and late nights.",
+        "og_badge": "BOSTON DANCE PARTIES",
+        "query": "#cat=Music+%26+nightlife"
+    },
+    # Electronic music only: house, techno, bass, trance (edm_hub.py), in the shared guide layout
     "edm": {
-        "title": "Boston Dance Parties, EDM & DJ Nights: Map and Calendar",
-        "h1": "Boston Dance Parties & DJ Nights",
+        "title": "Boston EDM Calendar: House, Techno & Bass Nights",
+        "h1": "EDM, House & Techno in Boston",
         "city_filter": None,
         "cat_filter": None,
         "free_only": False,
         "time_filter": None,
         "keyword_filter": None,
         "show_details": True,
-        "limit": 2000,
-        "style": "edm",  # Dark Rave / Cyber Club aesthetic with subgenre & area filters
-        "subtitle": "Every dance party in Greater Boston on one map and calendar: techno, house, bass, goth, Latin, disco and hip-hop nights at Royale, Big Night Live, The Phoenix Landing, ManRay, ZuZu, The Grand and beyond, with hours, ages, dress codes and late nights.",
+        "limit": 1500,
+        "style": "edm",
+        "subtitle": "House, techno, trance, bass, dubstep and drum & bass in Greater Boston: DJ sets, raves and electronic shows at Big Night Live, Royale, The Grand, bsmnt, Bijou, The Phoenix Landing and beyond.",
         "og_badge": "BOSTON EDM & ELECTRONIC",
         "og_image": "og-boston-edm.jpg",
         "query": "#cat=Music+%26+nightlife&genre=electronic"
@@ -6719,7 +6735,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hub_event_items.append(hub_ev)
 
     import comedy_hub as _ch
-    is_shared_ch = hub.get("style") in _ch.PROFILES
+    is_shared_ch = hub.get("style") in _ch.PROFILES or hub.get("style") == "dance-parties"
     is_kids = False
     is_edm = False
     is_camps = hub.get("style") == "camps"
@@ -7666,7 +7682,10 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     elif is_shared_ch:
         kind = hub["style"]
         kids_head, kids_css, body_class = _ch.COMEDY_HEAD, _ch.COMEDY_CSS, f' class="comedy-hub ch-{kind}"'
-        if kind == "edm":   # list, map and month view of every dance party
+        if kind == "edm":   # filtered links from when the dance parties page was here (Dec 22-25, 2026)
+            kids_head += ("\n<script>if (/(?:^#|&)(?:when|genre|boro|q|free|late|day|young|queer|view|venue)=/.test(location.hash)) "
+                          "location.replace('../dance-parties/' + location.hash);</script>")
+        if kind == "dance-parties":   # list, map and month view of every dance party
             import dance_hub
             kids_css, hub_js = dance_hub.CSS, dance_hub.JS
             hero_html, city_chips_html, cards_body = dance_hub.render_body(
@@ -10190,7 +10209,7 @@ FEATURED_GUIDES = [
         ("comedy/", "Stand-up, improv & open mics"),
         ("film/", "Film: showtimes, 35mm & special screenings"),
     ]),
-    ("⚡", "DJ & Electronic", "#00b8d4", [("edm/", "Techno, house & club nights")]),
+    ("⚡", "DJ & Electronic", "#00b8d4", [("edm/", "EDM, house & techno"), ("dance-parties/", "Dance parties, club nights & a map")]),
     ("🛍️", "Markets & Festivals", "#b23a26", [("markets-festivals/", "Farmers markets, fleas & craft fairs")]),
     ("🎓", "College Events", "#5d9bff", [("college/", "Campus games, concerts & talks")]),
     ("👪", "For parents", "#f27e9a", [

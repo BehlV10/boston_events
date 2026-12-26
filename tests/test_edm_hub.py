@@ -1,7 +1,54 @@
 import datetime as _dt
 import unittest
 from scrapers import EASTERN as _EST
+import edm_hub
 import template
+
+def night(name, venue="Somewhere Bar", cat="clubbing", hour=22, **more):
+    t = _dt.datetime.now(_EST).replace(hour=hour, minute=0, second=0, microsecond=0) + _dt.timedelta(days=3)
+    return {"name": name, "venue": venue, "category": cat, "genre": "electronic", "_time": t, "date": t.isoformat(), "url": "https://example.com/e/x", **more}
+
+
+class ElectronicOnly(unittest.TestCase):
+    def in_(self, *events):
+        for e in events:
+            self.assertTrue(edm_hub.is_edm_event(e), e["name"])
+
+    def out(self, *events):
+        for e in events:
+            self.assertFalse(edm_hub.is_edm_event(e), e["name"])
+
+    def test_something_has_to_say_which_music(self):
+        self.in_(night("Kate Seo", music_tags=["Techno"]), night("Snakehips", "The Grand Boston", music_tags=["funky house/r&b/pop"]),
+                 night("elements: Boston Drum & Bass"), night("Morgan Seatree", "The Grand Boston"), night("HILLS (21+)", "The Grand Boston"),
+                 night("Saturday Night House Party", "Club Café", about="A journey through high-energy house music and vocal remixes."),
+                 night("Macdizzy", "bsmnt"), night("Sojourn presents", "Location TBA", _source_venue="Resident Advisor Boston"),
+                 night("Jersey", "The Sinclair", "music", 20, description="French electronic duo Jersey have been on a rapid rise"),
+                 night("VNV Nation", "Paradise Rock Club", "music", 20, music_tags=["synthpop/trance/EBM"]))
+
+    def test_general_club_nights_are_the_dance_parties_pages(self):
+        self.out(night("Icon Fridays", "Icon Nightclub"), night("LaFlamme", "Scorpion Bar Boston"), night("Queer Dance Party", "Dani's Queer Bar"),
+                 night("RNB me Pajama Party"), night("Bachata/Salsa Saturdays", "Havana Club", "dance"), night("Broadway Rave", cat="music"),
+                 night("The Grand Saturdays – Top 40, EDM & Hip Hop", "The Grand"), night("2010s NYE House Party", "Lamplighter Brewing"),
+                 night("Friday Vibes", description="Hip hop, reggaeton and Top 40"), night("NYE Middlesex", music_tags=["hip-hop/pop/EDM"]),
+                 night("City Tap NYE", music_tags=["Pop", "EBM"]), night("Hills of Boston Tour"), night("Haiden Henderson", "Big Night Live", "music"),
+                 night("Promiscuous", "Play Boston", _source_venue="Resident Advisor Boston", url="https://example.com/events/promiscuous-a-2000s-throwbacks-party"))
+
+    def test_goth_nights_and_classes_have_their_own_pages(self):
+        self.out(night("Crypt - ManRay's Weekly Goth/Industrial Night", "ManRay"), night("Xmortis", music_tags=["goth/industrial/EBM"]),
+                 night("Beginner House Class", "Dance Studio"), night("Yoga and House Party", music_tags=["House"]))
+
+    def test_new_years_at_a_bar_tagged_house(self):
+        self.out(night("New Year's Eve 2027 at Blondie's", "Blondie's", music_tags=["House", "Deep House"]))
+        self.in_(night("New Year's Eve w/ Carlucci", "Scorpion Bar Boston", music_tags=["House"]), night("SPY BAR NYE 2027", "Spy Bar", music_tags=["House", "Disco"]),
+                 night("NYE + Lars Huismann", "Location TBA", music_tags=["Techno"]))
+
+    def test_style_is_the_main_one(self):
+        for tags, want in ((["Tech House"], "house"), (["big room techno/tech house"], "techno"), (["dubstep/future bass"], "bass"),
+                           (["pop EDM/big room"], "edm"), (["Hardcore", "Gabber"], "techno"), (["House/UK garage"], "house")):
+            self.assertEqual(edm_hub.style_of(night("Someone", music_tags=tags)), want, tags)
+        self.assertLessEqual({edm_hub.style_of(night("Someone", music_tags=[t])) for t in ("Techno", "x")}, {k for k, _l, _i in edm_hub.STYLES})
+
 
 class EdmHubTests(unittest.TestCase):
     def test_hub_registered_in_hubs(self):
@@ -53,27 +100,25 @@ class EdmHubTests(unittest.TestCase):
         self.assertEqual(sub_s, "synth")
 
     def test_render_hub_page_edm(self):
-        now = _dt.datetime.now(_EST)
-        events = [
-            {
-                "name": "Infra Techno Resident Night",
-                "venue": "The Phoenix Landing",
-                "date": now.isoformat(),
-                "_time": now,
-                "price": "Free",
-                "url": "https://phoenixlandingboston.com",
-                "description": "Weekly underground techno in Central Square."
-            }
-        ]
+        """The shared guide layout, as on /comedy/ and /music/."""
+        now = _dt.datetime.now(_EST) + _dt.timedelta(days=1)
+        events = [{"name": "Infra Techno Resident Night", "venue": "The Phoenix Landing", "date": now.isoformat(), "_time": now,
+                   "price": "Free", "category": "clubbing", "url": "https://phoenixlandingboston.com", "description": "Weekly underground techno in Central Square."},
+                  dict(name="Icon Fridays", venue="Icon Nightclub", date=now.isoformat(), _time=now, category="clubbing", genre="electronic", url="https://example.com/icon")]
         extra = {}
         html = template.render_hub_page("edm", events, extra_files=extra)
         self.assertIn('class="comedy-hub ch-edm"', html)
-        self.assertIn("<h1>Boston Dance Parties &amp; DJ Nights</h1>", html)
-        self.assertIn('data-view="month"', html)
+        self.assertIn("<h1>EDM, House &amp; Techno</h1>", html)
+        for part in ('class="ch-page"', 'class="ch-sidebar"', 'id="ch-list"'):
+            self.assertIn(part, html)
+            self.assertIn(part, template.render_hub_page("comedy", [dict(events[0], category="comedy", name="Stand-Up")], extra_files={}))
+        self.assertNotIn("dp-list", html)
         self.assertIn("Infra Techno Resident Night", html)
-        self.assertIn('<span class="dp-price dp-free">Free</span>', html)
+        self.assertNotIn("Icon Fridays", html)
         self.assertIn("shows.json", extra)
         self.assertIn('href="../edm/" class="active" aria-current="page">EDM</a>', html)
+        self.assertIn('href="../dance-parties/"', html)
+        self.assertIn("location.replace('../dance-parties/' + location.hash)", html)   # filtered links from when that page was here
 
     def test_server_exports_shows_json(self):
         import os
