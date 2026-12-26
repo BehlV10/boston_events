@@ -28,6 +28,8 @@ OVERRIDES = {
         "deck": "Cambridge and Hampshire Streets: jazz and improvised music at Lilypad, sessions at the Druid and the cafés between."},
     "porter-square": {"arch": "broadsheet", "accent": ("#B45309", "#FBBF24"),
         "deck": "Mass Ave from Harvard toward Davis: Toad, Lizard Lounge and the cafés along the avenue."},
+    "north-cambridge": {"arch": "zine", "accent": ("#0F766E", "#5EEAD4"),
+        "deck": "Mass Ave past Porter toward Arlington, Alewife and Fresh Pond: neighborhood bars, the O'Neill library and Russell Field."},
     "east-cambridge": {"arch": "waterfront", "accent": ("#1D4ED8", "#60A5FA"),
         "deck": "Cambridge Street east of Inman, CambridgeSide and Lechmere."},
     "davis-square": {"arch": "stage", "accent": ("#BE123C", "#FB7185"),
@@ -194,7 +196,7 @@ def short_label(slug, name):
 # What people call an area, for a map with no room for the full name
 NICKNAMES = {
     "harvard-square": "Harvard", "central-square": "Central", "inman-square": "Inman", "porter-square": "Porter", "davis-square": "Davis",
-    "union-square": "Union", "east-cambridge": "E Cambridge", "assembly-row": "Assembly", "theater-district": "Theaters",
+    "union-square": "Union", "east-cambridge": "E Cambridge", "north-cambridge": "N Cambridge", "assembly-row": "Assembly", "theater-district": "Theaters",
     "south-boston": "Southie", "jamaica-plain": "JP", "east-boston": "Eastie", "dorchester": "Dot", "roslindale": "Rozzie",
 }
 
