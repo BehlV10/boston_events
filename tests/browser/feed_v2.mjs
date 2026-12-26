@@ -79,6 +79,12 @@ out.days = await run(`(async () => { const w = () => new Promise(r => setTimeout
   const got = { n: d().length, day: ${rows}, only: [...document.querySelectorAll('#mv-list .day')].map(e => e.dataset.day).join() === day, on: d()[full].getAttribute('aria-pressed') };
   if (none >= 0) { d()[none].click(); await w(); got.none = !document.getElementById('mv-none').hidden && !${rows}; }
   document.querySelector('[data-when=all]').click(); await w(); got.back = ${rows} === all; return got; })()`);
+// The three ways to see it: what's picked stays after a reload, and a card opens its panel like a row does
+const look = async v => { await run(`(() => { const s = document.getElementById('fv-view'); s.value = '${v}'; s.dispatchEvent(new Event('change')); })()`); await sleep(200); await shot("phone-" + v);
+  return run(`({ rows: ${rows}, days: document.querySelectorAll('#mv-list .day').length, tops: new Set([...document.querySelectorAll('#mv-list .ev')].map(e => Math.round(e.getBoundingClientRect().top))).size, over: ${over}, stars: document.querySelectorAll('#mv-list .ev-star').length })`); };
+out.views = { cards: await look("cards") }; await go("feed/v2/"); out.views.kept = await run("document.getElementById('mv-list').className + ' ' + document.getElementById('fv-view').value");
+await click("#mv-list .ev-img", 500); out.views.panel = await run("(() => { const d = document.querySelector('dialog.ev-panel[open]'), t = d.querySelector('h2').textContent; d.close(); return t; })()");
+out.views.compact = await look("compact"); out.views.list = await look("list");
 // The details panel opens from a listing, with who it's by and a star
 await click("#mv-list .ev h3 a", 500); out.panel = await run("(() => { const d = document.querySelector('dialog.ev-panel[open]'), t = { title: d.querySelector('h2').textContent, fol: d.querySelector('.fol').textContent }; d.close(); return t; })()");
 await click("#mv-list .ev-star"); out.star = await run(`(JSON.parse(localStorage.getItem('${S.pre}_starred_events')) || []).length`);
