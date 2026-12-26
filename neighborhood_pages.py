@@ -460,7 +460,8 @@ function row(r,area,opts){
   opts=opts||{};
   var url=esc(r.u||base), when=r.w?esc(r.w)+'<small>'+esc(r.m)+'</small>':'All<small>day</small>';
   var hasImg=!!r.i;
-  var imgHtml=hasImg?'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg><use href="#i-'+r.k+'"/></svg><img src="'+esc(r.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></a>':'';
+  var imgHtml=hasImg?'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg><use href="#i-'+r.k+'"/></svg><img src="'+esc(r.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"></a>'
+    :opts.tile?'<a class="ev-img ev-tile" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><svg><use href="#i-'+r.k+'"/></svg></a>':'';   // its category's icon where the picture would be
   var icoHtml=hasImg?'':'<svg class="ev-ico" aria-hidden="true"><use href="#i-'+r.k+'"/></svg>';
   var v=esc(r.v); if(r.vh&&v) v='<a href="'+esc(base+r.vh)+'">'+v+'</a>';
   var where=[v,esc(r.s)].filter(Boolean).join(' · ');

@@ -223,7 +223,8 @@ await go("following/"); out.top = { all: await run(busy) }; await shot("phone-ev
 await run("document.getElementById('mv-top').click()"); await sleep(200); out.top.short = await run(busy);
 await go("following/"); out.top.reload = await run(busy); await shot("phone-top-picks");
 await run("document.getElementById('mv-top').click()"); await sleep(200); out.top.back = await run(busy);
-const lefts = "new Set([...document.querySelectorAll('#mv-list .ev-b')].map(e => Math.round(e.getBoundingClientRect().left))).size";   // half of them have a picture
+const seen = c => `[...document.querySelectorAll('#mv-list ${c}')].filter(e => getComputedStyle(e).display !== 'none').length`;   // four of the seven have no picture
+const lefts = `({ lefts: new Set([...document.querySelectorAll('#mv-list .ev-b')].map(e => Math.round(e.getBoundingClientRect().left))).size, tiles: ${seen('.ev-tile')}, icons: ${seen('.ev-ico')} })`;
 out.lined = { phone: await run(lefts) }; await size(1280, 900, false); await sleep(200); out.lined.desktop = await run(lefts); await shot("desktop-lined-up"); await size(390, 844, true);
 await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: patch });
 
