@@ -9312,6 +9312,14 @@ def _fold_second_copies(cards, word_freq=None):
             return "elsewhere"
         return None
 
+    def club_night_twice(g, c):
+        """The club's own calendar and a ticket app give one night different hours (LaFlamme at Scorpion Bar: 10 PM and 8 PM).
+        c is the club's own listing."""
+        return ((g.get("category"), c.get("category")) == ("clubbing", "clubbing") and own_calendar_of(c, c.get("venue"))
+                and not own_calendar_of(g, g.get("venue")) and _title_key(g["name"]) == _title_key(c["name"])
+                and min(aware(g["_time"]).hour, aware(c["_time"]).hour) >= 19
+                and abs((aware(g["_time"]) - aware(c["_time"])).total_seconds()) <= 9000 and _same_venue_strict(g, c))
+
     drop, checked = set(), set()
     for group in groups.values():
         for g in group:
@@ -9319,7 +9327,9 @@ def _fold_second_copies(cards, word_freq=None):
                 if g is c or id(g) in drop or id(c) in drop or (id(g), id(c)) in checked:
                     continue
                 checked.add((id(g), id(c)))
-                if g.get("_source_venue") == c.get("_source_venue") or abs((aware(g["_time"]) - aware(c["_time"])).total_seconds()) > 900:
+                if g.get("_source_venue") == c.get("_source_venue"):
+                    continue
+                if abs((aware(g["_time"]) - aware(c["_time"])).total_seconds()) > 900 and not club_night_twice(g, c):
                     continue
                 why = copy_of(g, c)
                 if not why:
