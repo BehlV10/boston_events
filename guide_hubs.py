@@ -8,6 +8,7 @@ Also the site-wide list of guides by topic (GUIDE_GROUPS, the More menu) and whi
 import re
 from html import escape
 
+import genre_hubs
 import line_icons
 
 # (key, label, icon) by home-page category; the last is the catch-all
@@ -95,6 +96,14 @@ SPECS = {
         style_of=_by_title(("shoegaze", r"\b(shoegaze|noise rock)"), ("hardcore", r"\b(hardcore|emo|screamo)"), ("punk", r"\bpunk"),
                            ("metal", r"\b(metal|doom|thrash|sludge|grindcore|deathcore|stoner)")),
         style_title="Sound", accent="#b91c1c", glow="185,28,28", search="Bands, venues…", eyebrow="Loud and coming up", noun="shows"),
+    "rock": dict(
+        styles=genre_hubs.styles("rock"), style_of=genre_hubs.style_of("rock"),
+        style_title="Sound", accent="#c2410c", glow="249,115,22", search="Bands, venues…", eyebrow="Big shows & picks", noun="shows", unit="shows",
+        rooms=("td garden", "mgm music hall", "house of blues", "roadrunner", "paradise rock", "brighton music hall", "sinclair", "wang theatre", "wilbur", "chevalier", "palladium")),
+    "folk": dict(
+        styles=genre_hubs.styles("folk"), style_of=genre_hubs.style_of("folk"),
+        style_title="Style", accent="#4d7c0f", glow="132,204,22", search="Artists, sessions, pubs…", eyebrow="Concerts coming up", noun="shows & sessions", unit="shows", place="venue",
+        rooms=("td garden", "mgm music hall", "house of blues", "roadrunner", "paradise rock", "sinclair", "wilbur", "city winery", "somerville theatre", "passim", "back room")),
     "jazz": dict(
         styles=(("blues", "Blues", "music"), ("latin", "Latin jazz", "music"), ("big", "Big band & swing", "music"), ("vocal", "Vocalists", "mic"), ("brunch", "Jazz brunch", "glass"), ("other", "Jazz", "music")),
         style_of=_by_title(("brunch", r"\bbrunch"), ("blues", r"\bblues"), ("latin", r"\b(latin|afro[- ]?cuban|bossa|brazil|salsa)"), ("big", r"\b(big band|orchestra|swing)"), ("vocal", r"\b(sings|vocal|singer)")),
@@ -202,7 +211,7 @@ GUIDE_GROUPS = (
                       ("free-this-weekend", "Free this weekend"), ("free", "Free events"), ("boston", "Boston"),
                       ("cambridge", "Cambridge"), ("somerville", "Somerville"), ("neighborhoods", "Neighborhoods"),
                       ("venues", "Venues"), ("things-to-do", "Visitor's guide"))),
-    ("Music", (("music", "Live music"), ("live-music-somerville", "Somerville music"), ("jazz", "Jazz & blues"), ("classical", "Classical & opera"),
+    ("Music", (("music", "Live music"), ("live-music-somerville", "Somerville music"), ("rock", "Rock & indie"), ("folk", "Folk, Irish & country"), ("jazz", "Jazz & blues"), ("classical", "Classical & opera"),
                ("metal", "Metal & punk"), ("goth", "Goth & industrial"), ("latin", "Latin nights"), ("edm", "EDM, house & techno"), ("dance-parties", "Dance parties"))),
     ("Going out", (("comedy", "Comedy"), ("theater", "Theater"), ("karaoke", "Karaoke & open mics"), ("trivia", "Trivia nights"), ("board-games", "Games"),
                    ("dance", "Social dance"), ("lgbtq", "LGBTQ+"), ("food-drink", "Food & drink"))),
@@ -224,11 +233,13 @@ RELATED = {
     "boston": ("neighborhoods", "today", "this-weekend", "theater", "music", "exhibitions"),
     "cambridge": ("cambridge-events-tonight", "neighborhoods", "somerville", "book", "talks", "music"),
     "somerville": ("live-music-somerville", "neighborhoods", "cambridge", "crafts", "comedy", "markets-festivals"),
-    "live-music-somerville": ("somerville", "music", "metal", "jazz", "cambridge", "this-weekend"),
-    "music": ("jazz", "classical", "live-music-somerville", "metal", "latin", "edm"),
-    "jazz": ("music", "classical", "latin", "food-drink", "karaoke", "today"),
+    "live-music-somerville": ("somerville", "music", "rock", "folk", "jazz", "this-weekend"),
+    "music": ("rock", "jazz", "folk", "classical", "metal", "edm"),
+    "rock": ("metal", "music", "folk", "live-music-somerville", "goth", "this-weekend"),
+    "folk": ("music", "rock", "jazz", "live-music-somerville", "dance", "karaoke"),
+    "jazz": ("music", "classical", "folk", "latin", "food-drink", "today"),
     "classical": ("music", "jazz", "college", "theater", "free", "talks"),
-    "metal": ("goth", "music", "live-music-somerville", "dance-parties", "comedy", "this-weekend"),
+    "metal": ("goth", "rock", "live-music-somerville", "dance-parties", "comedy", "this-weekend"),
     "goth": ("metal", "dance-parties", "music", "lgbtq", "karaoke", "this-weekend"),
     "latin": ("dance", "music", "dance-parties", "jazz", "lgbtq", "this-weekend"),
     "dance-parties": ("edm", "latin", "goth", "dance", "lgbtq", "music"),
@@ -262,7 +273,7 @@ RELATED = {
 _BLURBS = {
     "today": "Everything on today and tonight", "cambridge-events-tonight": "Shows and gigs tonight", "this-weekend": "Friday to Sunday", "free-this-weekend": "No ticket needed",
     "free": "Concerts, talks, libraries and more", "boston": "The next seven days", "cambridge": "Harvard to Kendall, this week", "somerville": "Davis to Assembly, this week",
-    "live-music-somerville": "Bands from Davis to Union Square", "music": "Concerts at rooms big and small", "jazz": "Tonight's sets, club by club", "classical": "Orchestras, recitals and opera",
+    "live-music-somerville": "Bands from Davis to Union Square", "music": "Concerts at rooms big and small", "rock": "Club gigs and arena tours", "folk": "Sessions, songwriters, bluegrass", "jazz": "Tonight's sets, club by club", "classical": "Orchestras, recitals and opera",
     "metal": "Metal, punk and hardcore", "goth": "Darkwave, industrial, post-punk", "latin": "Reggaeton, salsa, cumbia", "edm": "House, techno, bass and trance", "dance-parties": "Every club night, on a map",
     "comedy": "Stand-up, improv and open mics", "theater": "Broadway tours, plays and deals", "karaoke": "Karaoke, open mics, poetry", "trivia": "Bar trivia every night",
     "board-games": "Board games, chess, tabletop", "dance": "Salsa, swing, contra socials", "lgbtq": "Drag, parties and community", "food-drink": "Tastings, classes and dinners",
@@ -273,7 +284,7 @@ _BLURBS = {
     "neighborhoods": "This week, square by square", "venues": "What's next at each club and stage",
 }
 _ICONS = {"today": "moon", "cambridge-events-tonight": "moon", "this-weekend": "calendar", "free-this-weekend": "ticket", "free": "spark", "boston": "museum", "cambridge": "museum", "somerville": "palette",
-          "live-music-somerville": "music", "music": "music", "jazz": "music", "classical": "music", "metal": "music", "goth": "music", "latin": "music", "edm": "music", "dance-parties": "music", "comedy": "mic", "theater": "ticket",
+          "live-music-somerville": "music", "music": "music", "rock": "music", "folk": "music", "jazz": "music", "classical": "music", "metal": "music", "goth": "music", "latin": "music", "edm": "music", "dance-parties": "music", "comedy": "mic", "theater": "ticket",
           "karaoke": "mic", "trivia": "dice", "board-games": "dice", "dance": "people", "lgbtq": "people", "food-drink": "glass", "exhibitions": "palette", "free-museum-days": "museum", "art": "palette", "film": "film",
           "book": "book", "talks": "mic", "college": "ball", "tech": "laptop", "fitness": "ball", "classes": "ball", "crafts": "palette", "markets-festivals": "bag", "kids-family": "balloon", "summer-camps": "tree",
           "highlights": "star", "holiday": "spark", "neighborhoods": "pin", "venues": "ticket"}
