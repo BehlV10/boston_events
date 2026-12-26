@@ -87,6 +87,26 @@ class Reading(unittest.TestCase):
              "available_in_person": True, "staff": {"first_name": "Anna (She/Her)", "last_name": "Sousa"}}
         self.assertEqual(S.walla_rows([x, {**x, "available_in_person": False}], "pilates class"), [["2026-12-28T10:15Z", 60, "Hot Power Vinyasa", "yoga class", "Anna S", ""]])
 
+    def test_momence_leaves_out_the_online_twin(self):
+        def one(name, room, **kw):
+            return {"sessionName": name, "startsAt": "2026-12-28T17:00:00.000Z", "durationMinutes": 60, "location": room, "teacher": "Ana Lopez", "link": "https://momence.com/s/1", **kw}
+        rows = S.momence_rows([one("Vinyasa Flow - Back Bay", "Front Studio"), one("Vinyasa Flow - Back Bay Hybrid", None), one("Yin - Back Bay", "Front Studio", isCancelled=True)], "Back Bay", "yoga class")
+        self.assertEqual(rows, [["2026-12-28T17:00Z", 60, "Vinyasa Flow", "yoga class", "Ana L", "https://momence.com/s/1"]])
+
+    def test_jetset_week(self):
+        def day(label, body=""):
+            return f'<div class="schedule-day"><div class="schedule-day-header"><span class="schedule-day-header-date">{label}</span></div><ul class="classes">{body}</ul></div>'
+        one = ('<li class="1- class"><div class="class-name">JETSET Reformer<span class="tip"></span></div><div class="class-time">12:30pm - 1:20pm <span>(50 min)</span></div>'
+               '<div class="class-teacher">Alexa A.</div></li>')
+        sunday = datetime(2026, 12, 27).date()
+        self.assertEqual(S.jetset_rows(day("12/27") + day("12/28", one), sunday), [["2026-12-28T17:30Z", 50, "JETSET Reformer", "pilates class", "Alexa A", ""]])
+        with self.assertRaises(RuntimeError):   # another week than the one asked for
+            S.jetset_rows(day("12/20", one), sunday)
+
+    def test_names_dont_repeat_what_every_class_is(self):
+        self.assertEqual([S.tidy(x) for x in ("Mixed Levels - In Person", "Flow (60 mins): IN STUDIO", "Ropes Yoga (75 mins): IN STUDIO ONLY")], ["Mixed Levels", "Flow", "Ropes Yoga"])
+        self.assertIsNone(S.row("2026-12-28T17:00Z", 60, "Mixed Levels - o n l i n e"))
+
     def test_a_studio_that_cant_be_read_keeps_its_list_for_a_while(self):
         old = {"a": {"name": "A", "read": "2026-12-27", "classes": []}, "b": {"name": "B", "read": "2026-12-01", "classes": []}}
 

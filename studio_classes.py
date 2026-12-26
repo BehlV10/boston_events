@@ -9,8 +9,8 @@ My Feed's search, where each location is followed on its own ("The Handle Bar �
     python3 studio_classes.py --only btone
 
 The readers go through scrapers._SESSION like every other source: one request at a time per site, and a site that refuses isn't asked again.
-Not read: SoWa Health + Wellness (its schedule needs a sign-in token), Bouldering Project (refuses automated requests) and Republic Fitness
-(a bot check). They and the studios with no schedule we can find are in DIRECTORY, listed with their address and website only.
+Which studios there are is in studio_list.py, the only part that differs between the Boston and New York sites. Its DIRECTORY has the ones
+with no schedule we can read, listed with their address and website only.
 
 studio_classes.json: {"read": when, "studios": {slug: {"name", "brand", "kind", "address", "city", "lat", "lng", "url", "read",
 "classes": [[start in UTC, minutes, title, type, who, link or ""], ...]}}}
@@ -27,11 +27,13 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
+from studio_list import (
+    BRAND_PAGES, CENTER, COREPOWER, DIRECTORY, DOWN_UNDER, DOWN_UNDER_PLACES, JETSET, MARIANA, MOMENCE, NEAR_KM, SINGLES, SOLIDCORE, SOULCYCLE, STATE, WALLA, XPONENTIAL,
+    city_key)
+
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "studio_classes.json")
 DAYS = 14          # how far ahead a schedule is read
 KEEP_DAYS = 10     # a studio that hasn't been readable for this long is dropped
-NEAR_KM = 25       # as scrapers._near_boston
-_CENTER = (42.3601, -71.0589)
 
 # What a class is, first match wins. The names are event categories (neighborhood_pages._KINDS and follow_pages.INTERESTS know them).
 TYPES = (
@@ -45,126 +47,10 @@ TYPES = (
 _TYPES = tuple((t, re.compile(p, re.I)) for t, p in TYPES)
 OTHER = "fitness class"
 # Bookable things that aren't a class anyone can join
-_SKIP = re.compile(r"child ?care|private|\bduet\b|members only|open gym|\bsauna\b|\brevive\b|cold plunge|live ?stream|virtual|on.?demand|closed|cancel+ed|"
+_SKIP = re.compile(r"child ?care|private|\bduet\b|members only|open gym|\bsauna\b|\brevive\b|cold plunge|live ?stream|virtual|\bo ?n ?l ?i ?n ?e\b|\bzoom\b|on.?demand|closed|cancel+ed|"
                    r"\bhold\b|staff|appointment|teacher training", re.I)
 _KEEP_CAPS = {"HB", "HIIT", "NYE", "TRX", "DJ", "UK", "EDM", "NYC", "II", "III", "LSD", "ABBA", "SZA", "BTS", "AM", "PM", "CEO", "MMA", "HYROX", "R&B", "US"}
 _SMALL = {"and", "or", "the", "of", "to", "in", "on", "for", "vs", "with", "a", "at"}
-
-# Handle Bar's own booking page for each location; the other brands book on one page
-_HB_BOOK = {"Charlestown": "charlestown", "Fenway": "fenway", "Harvard Square": "harvardsquare", "Kenmore Square": "kenmore-square", "North End": "north-end",
-            "North Station": "northstation", "Dorchester Ave (Southie)": "southboston", "East Broadway (Southie)": "southboston", "South End": "southend"}
-
-# Brands on Mariana Tek: site name, brand, what it is, the class type when a title doesn't say, booking page (a dict for one per location)
-MARIANA = (
-    ("thehandlebar", "The Handle Bar", "Cycling, sculpt & strength studio", "cycling class", _HB_BOOK),
-    ("barrysbootcamp", "Barry's", "Run & lift studio", "strength class", "https://www.barrys.com/studios"),
-    ("bspoke", "B/SPOKE Studios", "Cycling, strength & Pilates studio", "strength class", "https://bspokestudios.com/"),
-    ("btone", "btone FITNESS", "Reformer Pilates studio", "pilates class", "https://www.btonefitness.com/"),
-    ("everybodyfights", "EverybodyFights", "Boxing & strength gym", "boxing class", "https://everybodyfights.com/schedule/"),
-)
-# Xponential brands: members' site, brand, kind, class type
-XPONENTIAL = (
-    ("members.cyclebar.com", "cyclebar", "CycleBar", "Cycling studio", "cycling class"),
-    ("members.rumbleboxinggym.com", "rumble", "Rumble Boxing", "Boxing studio", "boxing class"),
-    ("members.yogasix.com", "yogasix", "YogaSix", "Yoga studio", "yoga class"),
-    ("members.clubpilates.com", "clubpilates", "Club Pilates", "Reformer Pilates studio", "pilates class"),
-    ("members.purebarre.com", "purebarre", "Pure Barre", "Barre studio", "pilates class"),
-)
-# CorePower Yoga: place, address, city, (lat, lng), its page under /yoga-studios/ma/boston/, its center in the booking system
-COREPOWER = (
-    ("Back Bay", "399 Boylston Street, Boston", "boston", (42.35178, -71.07211), "back-bay", "5a622854-e7c0-420d-8fc7-1735153da6a0"),
-    ("Charlestown", "19 Austin Street, Charlestown", "boston", (42.37593, -71.06535), "charlestown", "d7f0e732-e91e-484f-9265-7ab508d2ffb4"),
-    ("Comm Ave", "1119 Commonwealth Avenue, Boston", "boston", (42.35170, -71.12600), "comm-ave", "b1fe5efb-8a44-42f9-b350-d634a5bb0956"),
-    ("Downtown Crossing", "18 Kingston Street, Boston", "boston", (42.35355, -71.05864), "downtown-crossing", "a9471ad0-69dc-4804-9b8a-8ff5988895a3"),
-    ("Fenway", "1282 Boylston Street, Boston", "boston", (42.34463, -71.09686), "fenway", "a63ae6ea-de59-46e3-821e-178d11a48bb2"),
-    ("Fresh Pond", "170R Alewife Brook Parkway, Cambridge", "cambridge", (42.39095, -71.13948), "fresh-pond", "6173a4f7-ddb1-424f-814b-d6d209d612fd"),
-    ("South End (Ink Block)", "36 Traveler Street, Boston", "boston", (42.34453, -71.06310), "ink-block", "fcd386b9-e5b3-494c-9ac6-4fe4925005df"),
-    ("Kendall Square", "205 Galileo Galilei Way, Cambridge", "cambridge", (42.36491, -71.08900), "kendall-square", "4dacb541-f23f-4be9-8fdf-e85ba9e72118"),
-    ("Medford", "312 Mystic Avenue, Medford", "other", (42.40422, -71.09963), "medford", "565220de-52b3-4627-9a6e-e1f6e27f1784"),
-    ("Newton", "305 Centre Street, Newton", "other", (42.35793, -71.18484), "newton", "5f8d8f54-b0ab-49a7-a823-f8b3f5054687"),
-    ("Seaport", "20 Innovation Way, Boston", "boston", (42.35172, -71.04080), "seaport", "1b36665e-81a0-4ddb-83d3-fec43b5a0315"),
-    ("South Boston", "241 Old Colony Avenue, South Boston", "boston", (42.33163, -71.05350), "southie", "21330932-3fbb-49df-a696-59d17d93dd1e"),
-)
-# [solidcore]: place, address, city, (lat, lng), its page under /studios/, its location number
-SOLIDCORE = (
-    ("Fenway", "94 Van Ness Street, Boston", "boston", (42.34484, -71.09971), "fenway", 3),
-    ("North Station", "106 Beverly Street, Boston", "boston", (42.36535, -71.05985), "north-station", 2),
-    ("Seaport", "399 Congress Street, Boston", "boston", (42.34903, -71.04474), "seaport", 5),
-    ("South End", "345 Harrison Avenue, Boston", "boston", (42.34489, -71.06422), "south-end", 1),
-    ("Chestnut Hill", "27 Boylston Street, Chestnut Hill", "other", (42.32309, -71.16776), "chestnut-hill", 7),
-    ("Burlington", "101 Middlesex Turnpike, Burlington", "other", (42.48571, -71.22014), "burlington", 8),
-)
-# SoulCycle: place, address, city, (lat, lng), its page under /studios/, its schedule under /find-a-class/studio/
-SOULCYCLE = (
-    ("Back Bay", "500 Boylston Street, Boston", "boston", (42.35033, -71.07428), "ma-boston-backbay", 1035),
-    ("Seaport", "101 Seaport Boulevard, Boston", "boston", (42.35148, -71.04544), "ma-boston-seaport", 1072),
-    ("Chestnut Hill", "200 Boylston Street, Chestnut Hill", "other", (42.31975, -71.17690), "ma-chestnuthill", 1010),
-)
-# Studios whose site shows Walla's schedule: name, kind, class type, the widget's public id, booking page
-WALLA = (("Barre & Soul", "Barre, yoga & Pilates studio", "pilates class", "d13f0c16-f3bd-4ccb-b74b-f877af968f9e", "https://www.barresoul.com/schedule"),)
-# Single studios: name, kind, class type, address, city, (lat, lng), booking page, reader, what the reader needs
-SINGLES = (
-    ("BREATHE Cambridge", "Hot yoga & Pilates studio", "yoga class", "30 JFK St, Cambridge", "cambridge", (42.37273, -71.11966),
-     "https://www.breathecambridge.com/class-schedule", "branded", "de241147666"),
-    ("Rumba y Timbal Dance Company", "Latin dance studio", "dance class", "7 Temple St, Cambridge", "cambridge", (42.36670, -71.10416),
-     "https://www.rumbaytimbal.com/rumba-schedule/", "branded", "b12447216d8"),
-    ("Beacon Hill Yoga / REPS", "Yoga studio", "yoga class", "1 Grove St, Boston", "boston", (42.36094, -71.06901),
-     "https://www.yogabeaconhill.com/schedule", "healcode", "9a103022b591"),
-    ("BronCore Fitness", "Strength & conditioning gym", "strength class", "42 Court St, Boston", "boston", (42.35907, -71.05937),
-     "https://broncorefitness.com/schedule", "healcode", "3b1262018c03"),
-    ("FitLAB Pilates", "Pilates studio", "pilates class", "1305 Cambridge St, Cambridge", "cambridge", (42.37374, -71.09936),
-     "https://www.fitlabpilates.com/schedule", "healcode", "f0126551a70f"),
-    ("exhale Battery Wharf", "Barre & yoga studio", "pilates class", "2 Battery Wharf, Boston", "boston", (42.36689, -71.05118),
-     "https://book.exhalespa.com/classes/boston", "exhale", ""),
-)
-DOWN_UNDER = "2c23487c5da"   # one schedule for all of Down Under's studios: its name for each -> ours, address, city, pin
-DOWN_UNDER_PLACES = {
-    "Harvard Square": ("Harvard Square", "22 John F. Kennedy St, Cambridge", "cambridge", (42.37291, -71.11953)),
-    "Central Square": ("Central Square", "585 Massachusetts Ave, Cambridge", "cambridge", (42.36518, -71.10275)),
-    "Porter Square": ("Porter Square", "2000 Massachusetts Ave, Cambridge", "cambridge", (42.39026, -71.12149)),
-    "Boston - Back Bay": ("Back Bay", "1112 Boylston St, Boston", "boston", (42.34680, -71.08871)),
-    "Boston - South End": ("South End", "505 Tremont St, Boston", "boston", (42.34510, -71.07041)),
-    "Brookline": ("Brookline", "1054 Beacon St, Brookline", "other", (42.34593, -71.10900)),
-    "Newton": ("Newton", "306 Walnut St, Newton", "other", (42.35043, -71.20660)),
-    "Wellesley": ("Wellesley", "159 Linden St, Wellesley", "other", (42.29923, -71.29317)),
-}
-
-
-# Studios with no schedule we read: name, what it is, address, city, website ("" when we haven't found one that works)
-DIRECTORY = (
-    ("SoWa Health + Wellness", "Health club", "560 Harrison Ave, Boston", "boston", "https://sowahealthandwellness.com/group-fitness"),
-    ("Boston Body Pilates – Waterfront", "Pilates studio", "34 Commercial Wharf, Boston", "boston", "https://bostonbody.com/"),
-    ("Boston Body Pilates – Newbury Street", "Pilates studio", "17 Arlington St, Boston", "boston", "https://bostonbody.com/"),
-    ("North End Pilates", "Pilates studio", "278 North St, Boston", "boston", "https://www.northendpilates.com/"),
-    ("Pilates Back Bay", "Pilates studio", "376 Boylston St, Boston", "boston", ""),
-    ("DivaDance Boston", "Dance studio", "107 South St, Boston", "boston", ""),
-    ("Orangetheory Fitness – Back Bay", "Interval training studio", "10 Saint James Ave, Boston", "boston", "https://www.orangetheory.com/en-us"),
-    ("Healthworks – Back Bay", "Women's gym", "441 Stuart Street, Boston", "boston", "https://healthworksfitness.com/back-bay-schedule/"),
-    ("Healthworks – Porter Square", "Women's gym", "35 White Street, Cambridge", "cambridge", "https://healthworksfitness.com/cambridge-schedule/"),
-    ("Healthworks – Coolidge Corner", "Women's gym", "325 Harvard Street, Brookline", "other", "https://healthworksfitness.com/coolidge-corner-schedule/"),
-    ("Orangetheory Fitness – Assembly Row", "Interval training studio", "383 Revolution Drive, Somerville", "somerville", "https://www.orangetheory.com/en-us"),
-    ("F45 Training – Financial District", "Interval training studio", "99 Summer St, Boston", "boston", "https://f45training.com/"),
-    ("F45 Training – North End", "Interval training studio", "99 Blackstone St, Boston", "boston", "https://f45training.com/"),
-    ("Beantown Bootcamp", "Boot camp", "90 Canal St, Boston", "boston", "https://www.beantownbootcamp.com/schedule/"),
-    ("Redemption Strength & Conditioning", "Strength gym", "107 Atlantic Ave, Boston", "boston", "https://redemptionstrength.com/"),
-    ("VIM Fitness", "Gym", "579 Massachusetts Ave, Cambridge", "cambridge", "https://vimfitness.com/class-schedule/"),
-    ("VIM Fitness", "Gym", "350 Massachusetts Ave, Cambridge", "cambridge", "https://vimfitness.com/class-schedule/"),
-    ("Cambridge Athletic Club", "Health club", "600 Technology Square, Cambridge", "cambridge", ""),
-    ("Retro Fitness Cambridge", "Gym", "822 Somerville Ave, Cambridge", "cambridge", ""),
-    ("Orangetheory Fitness – Kendall Square", "Interval training studio", "270 Third St, Cambridge", "cambridge",
-     "https://www.orangetheory.com/en-us/locations/cambridge-massachusetts-0780"),
-    ("Dirty Water Fitness", "Strength gym", "247 Cambridge St, Cambridge", "cambridge", ""),
-    ("Bouldering Project – Somerville", "Climbing gym with yoga", "12A Tyler St, Somerville", "somerville", "https://boulderingproject.com/class-calendar/"),
-    ("Republic Fitness – Davis Square", "Gym", "393 Highland Ave, Somerville", "somerville", "https://republicbos.com/davis-square/classes/"),
-    ("Ever Fitness", "Gym", "14 McGrath Hwy, Somerville", "somerville", "https://everfitness.com/"),
-    ("New York Sports Club – Davis Square", "Health club", "1 Davis Square, Somerville", "somerville", "https://www.newyorksportsclubs.com/classes/"),
-    ("EMBODI", "Pilates, strength & dance studio", "11 Bow St, Somerville", "somerville", ""),
-    ("F45 Training – East Somerville", "Interval training studio", "443 McGrath Hwy, Somerville", "somerville", "https://f45training.com/studio/eastsomerville/"),
-    ("Commonwealth CrossFit", "CrossFit gym", "630 Somerville Ave, Somerville", "somerville", "https://commonwealthcrossfit.com/more-info/"),
-    ("Rx Strength Training", "Strength gym", "50 Tufts St, Somerville", "somerville", "https://www.rxstrengthtraining.com/"),
-    ("The Training Room", "Strength gym", "691A Somerville Ave, Somerville", "somerville", "https://www.thetrainingroomboston.com/"),
-    ("Bru Barbell", "Strength gym", "35 Prospect St, Somerville", "somerville", "https://brubarbell.com/"),
-)
 
 
 # --- small helpers ---------------------------------------------------------------------------------------------
@@ -193,6 +79,7 @@ def tidy(title, native=""):
         letters = re.sub(r"[^A-Za-z]", "", s)
         return re.sub(r"[A-Za-z][A-Za-z&'’]*", _word, s) if len(letters) > 2 and letters.isupper() else s
 
+    title = re.sub(r"(?i)\s*[-–:]\s*in[- ](?:person|studio)(?: only)?\b|\s*\(\d+ ?min(?:ute)?s?\)", "", title or "")   # they all are, and the length is shown
     name, kind = calm(title), calm(native).split(":")[0]
     if kind and class_type(name, default="") != class_type(kind, default="") and kind.lower() not in name.lower():
         name = f"{name} ({kind})"
@@ -218,8 +105,8 @@ def _utc(text, local=False):
 
 
 def near(lat, lng):
-    dy = (float(lat) - _CENTER[0]) * 111.0
-    dx = (float(lng) - _CENTER[1]) * 111.0 * math.cos(math.radians(_CENTER[0]))
+    dy = (float(lat) - CENTER[0]) * 111.0
+    dx = (float(lng) - CENTER[1]) * 111.0 * math.cos(math.radians(CENTER[0]))
     return math.hypot(dx, dy) <= NEAR_KM
 
 
@@ -239,12 +126,6 @@ def studio(name, brand, kind, address, city, lat, lng, url, classes):
             out.append(c)
     return venue_slug(name), {"name": name, "brand": brand, "kind": kind, "address": address, "city": city, "lat": round(float(lat), 5),
                               "lng": round(float(lng), 5), "url": url, "classes": out}
-
-
-def city_key(city, address=""):
-    c = f"{city} {address}".lower()
-    return next((k for k in ("somerville", "cambridge") if k in (city or "").lower()), "boston" if re.search(
-        r"\bboston\b|charlestown|dorchester|brighton|allston|jamaica plain|roxbury|east boston|south boston", c) else "other")
 
 
 def _get(url, headers=None, **kw):
@@ -297,7 +178,7 @@ def read_mariana(tenant, brand, kind, default, book, today):
 def read_xponential(host, brand_id, brand, kind, default, today):
     out = {}
     for loc in _get(f"https://{host}/api/brands/{brand_id}/locations").json()["locations"]:
-        if loc.get("state") != "MA" or loc.get("open_status") != "open" or not loc.get("lat") or not near(loc["lat"], loc["lng"]):
+        if loc.get("state") != STATE or loc.get("open_status") != "open" or not loc.get("lat") or not near(loc["lat"], loc["lng"]):
             continue
         rows = _get(f"https://{host}/api/v2/locations/{loc['id']}/schedule_entries").json()["schedule_entries"]
         classes = [row(_utc(x["starts_at"]), _minutes(x["starts_at"], x["ends_at"]), x["title"], "", default, (x.get("instructor") or {}).get("name") or "",
@@ -414,6 +295,59 @@ def read_single(name, kind, default, address, city, ll, url, reader, key, today)
     return {slug: s}
 
 
+def momence_rows(sessions, place, default):
+    # A class also taught online is listed twice; the one online has no room. "Vinyasa Flow - Back Bay" is at Back Bay already
+    return [row(_utc(x["startsAt"]), x.get("durationMinutes"), re.sub(rf"\s*[-–|]\s*{re.escape(place.split(' ')[0])}.*$", "", x["sessionName"]).strip(), "", default, x.get("teacher") or "", x.get("link"))
+            for x in sessions if x.get("location") and not x.get("isCancelled")]
+
+
+def read_momence(brand, kind, default, host, book, places, today):
+    out = {}
+    for place, address, city, ll, number in places:
+        rows, last = [], str(today + timedelta(days=DAYS))
+        for n in range(10):
+            got = _get(f"https://readonly-api.momence.com/host-plugins/host/{host}/host-schedule/sessions?sessionTypes[]=fitness&fromDate={today}T05:00:00.000Z"
+                       f"&pageSize=100&page={n}&locationIds[]={number}").json()["payload"]
+            rows += [x for x in got if x["startsAt"][:10] < last]
+            if len(got) < 100 or got[-1]["startsAt"][:10] >= last:
+                break
+        slug, s = studio(f"{brand} – {place}", brand, kind, address, city, *ll, book, momence_rows(rows, place, default))
+        out[slug] = s
+    return _some(out)
+
+
+def jetset_rows(page, sunday):
+    """A week of JETSET's schedule, Sunday first: a column a day, each headed "12/27"."""
+    from bs4 import BeautifulSoup
+    rows = []
+    for i, day in enumerate(BeautifulSoup(page, "html.parser").select(".schedule-day")):
+        date = sunday + timedelta(days=i)
+        if day.select_one(".schedule-day-header-date").get_text(strip=True) != date.strftime("%m/%d"):
+            raise RuntimeError("JETSET's week doesn't start where it should")
+        for x in day.select("li.class"):
+            when = re.match(r"(\d+:\d\d ?[ap]m)", x.select_one(".class-time").get_text(" ", strip=True), re.I)
+            length = re.search(r"(\d+) min", x.select_one(".class-time").get_text(" ", strip=True))
+            name = x.select_one(".class-name").find(string=True, recursive=False)
+            teacher = x.select_one(".class-teacher")
+            start = datetime.strptime(f"{date} {when.group(1).replace(' ', '').upper()}", "%Y-%m-%d %I:%M%p")
+            rows.append(row(_utc(start.isoformat()), length.group(1) if length else 50, str(name or ""), "", "pilates class", teacher.get_text(strip=True) if teacher else ""))
+    return _all_of("pilates class", rows)
+
+
+def read_jetset(today):
+    out, first = {}, today - timedelta(days=(today.weekday() + 1) % 7)
+    for place, address, city, ll, page in JETSET:
+        rows = []
+        for week in range(0, DAYS + 7, 7):
+            sunday = first + timedelta(days=week)
+            if sunday < today + timedelta(days=DAYS):
+                rows += jetset_rows(_get(f"https://jetsetpilates.com/{page}/{sunday}/schedule").text, sunday)
+        rows = [r for r in rows if r and str(today) <= r[0][:10] <= str(today + timedelta(days=DAYS))]
+        slug, s = studio(f"JETSET Pilates – {place}", "JETSET Pilates", "Reformer Pilates studio", address, city, *ll, f"https://jetsetpilates.com/{page}/schedule", rows)
+        out[slug] = s
+    return _some(out)
+
+
 # --- reading them all -------------------------------------------------------------------------------------------
 
 def _all_of(kind, rows):
@@ -445,7 +379,7 @@ def read_corepower(today):
             if len(got) < 100:
                 break
         # One with no classes stays: South Boston was about to open in December 2026
-        slug, s = studio(f"CorePower Yoga – {place}", "CorePower Yoga", "Yoga studio", address, city, *ll, f"https://www.corepoweryoga.com/yoga-studios/ma/boston/{page}", corepower_rows(rows))
+        slug, s = studio(f"CorePower Yoga – {place}", "CorePower Yoga", "Yoga studio", address, city, *ll, BRAND_PAGES["corepower"] + page, corepower_rows(rows))
         out[slug] = s
     return _some(out)
 
@@ -520,8 +454,11 @@ def sources():
     out += [(brand, lambda today, a=(host, bid, brand, kind, default): read_xponential(*a, today)) for host, bid, brand, kind, default in XPONENTIAL]
     out += [("CorePower Yoga", read_corepower), ("[solidcore]", read_solidcore), ("SoulCycle", read_soulcycle)]
     out += [(w[0], lambda today, a=w: read_walla(*a, today)) for w in WALLA]
+    out += [(m[0], lambda today, a=m: read_momence(*a, today)) for m in MOMENCE]
+    out += [("JETSET Pilates", read_jetset)] if JETSET else []
     out += [(s[0], lambda today, a=s: read_single(*a, today)) for s in SINGLES]
-    return [*out, ("Down Under School of Yoga", lambda today: read_down_under(DOWN_UNDER_PLACES, today))]
+    out += [("Down Under School of Yoga", lambda today: read_down_under(DOWN_UNDER_PLACES, today))] if DOWN_UNDER else []
+    return out
 
 
 def load(path=DATA):
