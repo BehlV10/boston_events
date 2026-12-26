@@ -176,9 +176,20 @@
     "price": "$10 (sliding scale $5–$15)",
     "url": "https://www.cds-boston.org/event/ace-advanced-challenging-english-16/",
     "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "50 Paul Revere Road, Arlington, MA",
+    "category": "dance",
+    "date": "2027-02-25T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
+    "end": "2027-02-25T03:30:00+00:00",
+    "name": "Wednesday English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2-2/2027-02-24/",
+    "venue": "Park Avenue Congregational Church"
    }
   ],
-  "fetched_at": "2026-12-25T17:46:44+00:00"
+  "fetched_at": "2026-12-26T07:03:52+00:00"
  },
  "neffa": {
   "events": [
@@ -243,7 +254,7 @@
     "venue": "Concord Scout House"
    }
   ],
-  "fetched_at": "2026-12-25T17:46:44+00:00"
+  "fetched_at": "2026-12-26T07:03:52+00:00"
  },
  "swing_central": {
   "events": [
@@ -253,7 +264,7 @@
     "date": "2027-01-01T00:30:00+00:00",
     "name": "New Year’s Eve Dance at Epic Ballroom (Swing Dance)",
     "price": null,
-    "url": "https://www.bostonswingcentral.org/?p=2232",
+    "url": "https://bostonswingcentral.wufoo.com/forms/new-years-eve-dance/",
     "venue": "Epic Ballroom"
    },
    {
@@ -262,10 +273,10 @@
     "date": "2027-01-02T01:00:00+00:00",
     "name": "New Year DJ Jam (Swing Dance)",
     "price": "$11–$13",
-    "url": "https://www.bostonswingcentral.org/?p=3440",
+    "url": "https://bostonswingcentral.wufoo.com/forms/new-year-day-dj-jam-jan-1/",
     "venue": "Epic Ballroom"
    }
   ],
-  "fetched_at": "2026-12-25T17:46:44+00:00"
+  "fetched_at": "2026-12-26T07:03:52+00:00"
  }
 }

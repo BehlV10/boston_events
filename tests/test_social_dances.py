@@ -36,7 +36,9 @@ class SwingCentral(unittest.TestCase):
         [e] = self.read(post("Jan, 1", "2027", "New Year DJ Jam", "<p>Epic Ballroom, 26 New St</p><p>8:00pm Beginner lesson</p><p>$11 advance, $13 at the door</p>"))
         self.assertEqual((e["name"], e["date"], e["venue"]), ("New Year DJ Jam (Swing Dance)", "2027-01-02T01:00:00+00:00", "Epic Ballroom"))
         self.assertEqual(e["price"], "$11–$13")
-        self.assertEqual(e["url"], "https://www.bostonswingcentral.org/x/")
+        self.assertEqual(e["url"], "https://www.bostonswingcentral.org/")   # the post's own link is a 404
+        [e] = self.read(post("Jan, 1", "2027", "New Year DJ Jam", '<p>Epic Ballroom, 8:00pm</p><a href="https://bostonswingcentral.wufoo.com/forms/jam/">TICKETS</a>'))
+        self.assertEqual(e["url"], "https://bostonswingcentral.wufoo.com/forms/jam/")
 
     def test_a_friday_off_is_not_listed(self):
         self.assertEqual(self.read(post("Dec, 25", "2026", "NO SOCIAL 12/25", "<p>Epic Ballroom is closed. Happy Holidays!</p>")), [])

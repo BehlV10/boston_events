@@ -14,7 +14,7 @@ TAGS = (("top", "First visit"), ("free", "Free"), ("kids", "With kids"), ("indoo
 # id: (name, lat, lng, area, photo, url, time to allow, tags, line)
 PLACES = {
     "common": ("Boston Common & Public Garden", 42.3550, -71.0672, "Downtown", "common", "https://www.boston.gov/parks/boston-common", "1 hour", "top free kids",
-               "America's oldest public park, and next door the garden with the Swan Boats (spring to early fall) and the Make Way for Ducklings statues."),
+               "America's oldest public park, and next door the garden with the Swan Boats (April to September) and the Make Way for Ducklings statues."),
     "statehouse": ("Massachusetts State House", 42.3588, -71.0638, "Beacon Hill", "statehouse", "https://www.sec.state.ma.us/divisions/state-house-tours/state-house-tours.htm", "45 min", "free indoor",
                    "The gold dome above the Common, with free tours on weekdays."),
     "acorn": ("Acorn Street & Beacon Hill", 42.3576, -71.0689, "Beacon Hill", "acorn", "", "1 hour", "free",
@@ -52,7 +52,7 @@ PLACES = {
     "mfa": ("Museum of Fine Arts", 42.3394, -71.0942, "Fenway", "mfa", "https://www.mfa.org/", "Half a day", "top indoor",
             "Egypt, the Impressionists and a whole wing of American art. Open late Thursdays and Fridays; closed Tuesdays."),
     "gardner": ("Isabella Stewart Gardner Museum", 42.3382, -71.0991, "Fenway", "gardner", "https://www.gardnermuseum.org/", "2 hours", "top indoor",
-                "A Venetian palazzo around a flowering courtyard, hung as she left it. Buy a timed ticket."),
+                "A Venetian palazzo around a flowering courtyard, hung as she left it. Closed Tuesdays and Fridays. Buy a timed ticket."),
     "sowa": ("SoWa & the South End", 42.3443, -71.0645, "South End", "southend", "https://www.sowaboston.com/", "2 hours", "free",
              "Artists' studios on First Fridays, a Sunday market from May through October, and Victorian brownstone streets around them."),
     "chinatown": ("Chinatown Gate", 42.3512, -71.0596, "Chinatown", "chinatown", "", "1 hour", "free night",
@@ -76,7 +76,7 @@ PLACES = {
     "harvardyard": ("Harvard Yard & Square", 42.3744, -71.1169, "Cambridge", "harvardyard", "https://www.harvard.edu/visit/", "1 hour", "top free",
                     "The old brick quad, the John Harvard statue, and bookstores and buskers around the square."),
     "harvardart": ("Harvard Art Museums", 42.3742, -71.1147, "Cambridge", "harvardart", "https://harvardartmuseums.org/", "1.5 hours", "free indoor",
-                   "Free every day, rarely crowded, and strong from ancient bronzes to Van Gogh."),
+                   "Always free, closed Mondays, rarely crowded, and strong from ancient bronzes to Van Gogh."),
     "natural": ("Harvard Museum of Natural History", 42.3784, -71.1157, "Cambridge", "natural", "https://hmnh.harvard.edu/", "1.5 hours", "kids indoor",
                 "Dinosaurs, gemstones and the famous Glass Flowers."),
     "mitmuseum": ("MIT Museum", 42.3620, -71.0860, "Cambridge", "mit", "https://mitmuseum.mit.edu/", "2 hours", "kids indoor",
@@ -114,8 +114,8 @@ PLANS = [
                ("Sunset", "viewboston", "Watch the city light up from the top of the Prudential.")]},
     {"id": "art", "title": "Art & Fenway", "for": "Culture day", "photo": "gardner",
      "intro": "Two great museums five minutes apart, then a ballpark or a concert hall.",
-     "stops": [("10 AM", "gardner", "Go when it opens, while the courtyard is quiet."),
-               ("Noon", "mfa", "Eat there or nearby, then pick two or three wings."),
+     "stops": [("11 AM", "gardner", "Go when it opens (10 AM on weekends). It's closed Tuesdays and Fridays."),
+               ("1 PM", "mfa", "Eat there or nearby, then pick two or three wings."),
                ("4 PM", "fenway", "Take the last tours, or come back at game time."),
                ("7:30 PM", "symphony", "The Symphony or the Pops, if they're playing.")]},
     {"id": "cambridge", "walk": "cambridge", "title": "Cambridge & Somerville", "for": "Across the river", "photo": "harvardyard",
@@ -218,7 +218,7 @@ HOODS = [
       ("Samuel Adams Brewery", "https://www.samueladams.com/", "A taproom at the original brewery.")],
      [("Centre Street", "", "Cafés, bakeries and Dominican spots in one long run.")], ""),
     ("Harvard Square", "harvardyard", "The Yard, free art and basement folk", ("harvard-square",),
-     [("Harvard Art Museums", "https://harvardartmuseums.org/", "Free every day."),
+     [("Harvard Art Museums", "https://harvardartmuseums.org/", "Always free; closed Mondays."),
       ("Club Passim", "https://www.passim.org/", "A folk club in a basement since 1958."),
       ("The Brattle", "../film/", "A repertory cinema that still runs 35mm prints.")],
      [("Pinocchio's", "", "A Sicilian slice."),
@@ -274,9 +274,9 @@ DEALS_SHOWS = (("Program", "What you get", "How"), [
 ])
 
 DEALS_MUSEUMS = (("Where", "Deal", "Notes"), [
-    ("Harvard Art Museums", "Free every day", "No ticket needed."),
+    ("Harvard Art Museums", "Free whenever it's open", "No ticket needed. Closed Mondays."),
     ("ICA", "Free Thursday evenings, 5 to 9 PM", "Timed tickets go online at 10 AM that day."),
-    ("Gardner Museum", "Free evenings on some Thursdays", "Free on your birthday, and always for anyone named Isabella."),
+    ("Gardner Museum", "Free Thursday evenings, 5 to 9 PM", "Tickets go online two days before. Always free for anyone named Isabella."),
     ("Museum of Fine Arts", "Free open houses on some holidays", "For Massachusetts residents. Bring your ZIP code."),
     ("Library museum passes", "Free or reduced admission to many museums", 'With a local library card. <a href="https://www.bpl.org/museum-passes/" target="_blank" rel="noopener">BPL museum passes</a>'),
     ("CityPASS, Go City", "Bundled tickets to big attractions", "Worth it only if you'll see several paid sights in a few days. Add up the single prices first."),
