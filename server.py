@@ -469,11 +469,6 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             print(f"wrote neighborhood pages: {len(hoods)} neighborhoods, {len(hood_rows) - 1} in the sitemap")
         except Exception as e:  # noqa: BLE001 - neighborhood pages are extra; never block the rest
             print(f"Warning: failed to write neighborhood pages: {e}")
-        try:  # /feed/v2/: a new look for that page, being tried out and not linked from anywhere
-            import feed_v2
-            feed_v2.write(base_dir, hoods, site_url)
-        except Exception as e:  # noqa: BLE001 - a page nobody is sent to never blocks the rest
-            print(f"Warning: failed to write the new look of My Feed: {e}")
 
         write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=list(event_paths) + place_paths + picks_paths)
 

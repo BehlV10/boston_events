@@ -287,6 +287,9 @@ class Genres(unittest.TestCase):
         self.assertEqual(len(F.genre_rows(busy)), F.FULL_DAYS * 288)
 
 
+CITY = {"pre": "boston", "api": "wbeFollow", "venue": "the-burren", "second": "the-rockwell", "area": "davis-square", "some": "the-lilypad", "rss": False}
+
+
 class InBrowser(unittest.TestCase):
     """tests/browser/follow_page.mjs. Skipped without node or Chrome."""
 
@@ -316,7 +319,7 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["panel"], {"text": "♡ Follow The Rockwell", "now": "♥ Following The Rockwell"}, r)
         self.assertEqual(r["saved"], three, r)
         self.assertEqual(r["mine"]["places"], ["Davis Square", "The Burren", "The Rockwell"], r)
-        self.assertIn("9 events coming up from 2 venues and 1 neighborhood", r["mine"]["sub"], r)
+        self.assertIn("9 events coming up from 1 neighborhood and 2 venues", r["mine"]["sub"], r)
         self.assertIn("Following", r["mypanel"], r)
         # Escape and the add panel: [open, search, focused, neighborhoods menu open]
         x = r["escape"]
@@ -335,7 +338,7 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(g["held"], three + [g["spot"]], "a drag isn't a click")
         self.assertEqual((sorted(g["again"]["saved"]), g["again"]["narrowed"]), (sorted(three), 0), g)
         self.assertRegex(g["again"]["toast"], r"^Stopped following .+\.Undo", g)
-        self.assertEqual(r["lined"], {"desktop": {"lefts": 1, "tiles": 4, "icons": 0}, "phone": {"lefts": 2, "tiles": 0, "icons": 4}}, "on a computer, a row with no picture has an icon tile and its title lines up")
+        self.assertEqual(r["lined"], {"desktop": 1, "phone": 1}, "names line up, with or without a picture")
         t = r["touch"]
         self.assertNotEqual(t["side"]["at"], "translate(0.0 0.0)", t)
         self.assertEqual((t["side"]["y"], t["saved"]), (0, []), t)
@@ -380,7 +383,7 @@ class InBrowser(unittest.TestCase):
         self.assertRegex(r["word"]["why"], r" · \d+ events?\. Has", "only a workout studio has classes")
         self.assertEqual(json.loads(r["kept"]["picks"]), {"i": [], "w": ["trio"]}, r)
         self.assertEqual((r["kept"]["cards"], r["kept"]["overflow"]), (["The Rockwell"], 0), r)
-        self.assertIn("“trio”", r["kept"]["why"], r)
+        self.assertIn("Trio A", r["kept"]["why"], r)
         self.assertIn("No other places match", r["noMatch"], r)
         self.assertEqual(r["dropped"], {"saved": ["a:davis-square"], "toast": "Stopped following The Burren."}, r)
         self.assertEqual(sorted(r["putBack"]), sorted(three[:2]), r)
@@ -398,7 +401,57 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["top"], {"all": full, "short": short, "reload": short, "back": full}, r["top"])
         self.assertEqual(r["moved"]["saved"], ["v:the-burren", "v:closed-cafe"], r)
         self.assertIn("is now listed as The Burren", r["moved"]["note"], r)
-        self.assertIn("Nothing listed right now", r["moved"]["quiet"][1], r)
+        self.assertIn("Closed Cafe, None now", r["moved"]["quiet"], r)
+
+    def test_follow_share_and_map(self):
+        """tests/browser/feed_page.mjs, with the real list-worker/worker.js behind it. Skipped without Chrome."""
+        from test_hub_filters import _chrome, _free_port
+        chrome, node = _chrome(), shutil.which("node")
+        if not (chrome and node) or subprocess.run([node, "-e", "require('node:sqlite')"], capture_output=True).returncode:
+            self.skipTest("needs Chrome and node 22.13 or later")
+        with tempfile.TemporaryDirectory() as d:
+            build(d, more() + jazz()[-1:])
+            proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "feed_page.mjs"), chrome, d, str(_free_port()), str(_free_port()), json.dumps({**CITY, "origin": SITE}),
+                                   *filter(None, [os.environ.get("SHOTS")])], capture_output=True, text=True, timeout=100)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        r = json.loads(proc.stdout.strip().splitlines()[-1])
+        area, venue, second, some = "a:" + CITY["area"], "v:" + CITY["venue"], "v:" + CITY["second"], "v:" + CITY["some"]
+        three = sorted([area, venue, second])
+        self.assertEqual((r["pageErrors"], r["missing"]), ([], []), r)
+        self.assertEqual((r["first"]["open"], r["first"]["map"], r["first"]["over"], r["first"]["genres"]), (True, True, 0, True), r)
+        self.assertGreater(min(r["first"]["areas"], r["first"]["offers"]), 0, r)
+        self.assertEqual(r["one"], {"saved": [area], "open": True, "on": "true", "button": "See my feed"}, "the panel stays while a list is started")
+        f = r["feed"]
+        self.assertEqual((f["open"], f["saved"], f["chips"], f["over"], f["hash"], f["path"]), (False, three, 4, 0, True, "/feed/"), f)
+        self.assertEqual((f["rows"], r["online"]), (9, True), r)
+        d = r["days"]
+        self.assertEqual((d["n"], d["only"], d["on"], d["none"], d["back"]), (14, True, "true", True, True), d)
+        self.assertGreater(d["day"], 0, d)
+        v = r["views"]
+        self.assertEqual(v["cards"], {"rows": 9, "days": 0, "tops": 5, "over": 0, "stars": 9}, "two to a row on a phone")
+        self.assertEqual((v["kept"], v["panel"]), ("as-cards cards", "Trio A"), v)
+        self.assertEqual((v["compact"]["rows"], v["compact"]["days"], v["compact"]["over"]), (9, 5, 0), v)
+        self.assertEqual((v["list"]["rows"], v["list"]["days"]), (9, 5), v)
+        self.assertRegex(r["panel"]["fol"], "♥ Following", r)
+        k = r["star"]
+        self.assertEqual((k["list"], k["cards"], k["compact"]), ([1, 1, False], [2, 2, False], [3, 3, False]), "a tap fills the star in for good, and doesn't open the event")
+        self.assertEqual((len(k["kept"]), {x[0] for x in k["kept"]}, k["off"], k["under"]), (3, {"★"}, [0, 0], 0), k)
+        self.assertEqual(r["old"], "Weekend plans", "/feed/v2/ comes here, with the list in its link")
+        self.assertEqual((r["sheet"]["map"], len(r["sheet"]["names"]), r["sheet"]["over"]), (True, 3, 0), r)
+        self.assertEqual((r["place"]["shut"], r["place"]["rows"], r["place"]["over"]), (True, ["Trio A", "Trio B", "Trio C", "Trio D"], 0), r)
+        self.assertEqual((r["dropped"]["saved"], r["dropped"]["all"], r["undone"]), (sorted([area, venue]), True, 3), r)
+        self.assertEqual(r["some"], {"rows": ["Stand-Up Hour"], "says": "Only Comedy"}, r)
+        self.assertEqual((r["hidden"]["saved"], r["hidden"]["there"], r["hidden"]["says"], r["hidden"]["back"]), (sorted([area, venue, some]), 0, "1 place you hid", 1), r)
+        s = r["share"]
+        self.assertEqual((s["open"], s["link"], s["see"], s["named"], s["shut"]), (True, True, True, "Weekend plans", True), s)
+        self.assertEqual(bool(re.search(r"/api/list/\w{12}\.xml$", s["rss"])), CITY["rss"], s)
+        self.assertEqual(r["friend"], {"h1": "Weekend plans", "names": 3, "drops": 0, "saved": [], "add": True, "share": True}, r)
+        self.assertTrue(r["copied"], r)
+        self.assertEqual(r["moved"], {"same": True, "saved": 3, "open": False}, r)
+        self.assertEqual(r["map"], {"moved": True, "kept": True, "picked": True, "off": True}, r)
+        self.assertEqual(r["beside"], {"open": True, "map": True, "over": 0}, r)
+        self.assertEqual(r["genres"], {"row": True, "saved": True, "listed": True, "off": True}, r)
+        self.assertEqual(r["deleted"], {"saved": [], "key": ""}, r)
 
     def test_saved_online(self):
         """tests/browser/saved_list.mjs, with the real list-worker/worker.js behind it."""
@@ -437,13 +490,13 @@ class InBrowser(unittest.TestCase):
         both = ["a:davis-square", "v:the-burren", "v:the-rockwell"]
         self.assertEqual((r["joined"]["saved"], r["joined"]["online"], r["joined"]["stars"]), (both, both, 1), r)
         # Two rows, each A to Z whatever order the places were followed in
-        self.assertEqual(r["rows"], {"Neighborhoods": ["Allston", "The Loop", "Roxbury"], "Venues": ["The Armory", "The Burren", "The Rockwell"], "list": 6, "lit": [], "lit2": ["Back Bay"], "more": "5 more", "all": 16, "phone": 0}, r)
+        self.assertEqual(r["rows"], {"Neighborhoods": ["Allston", "The Loop", "Roxbury"], "Venues": ["The Armory", "The Burren", "The Rockwell"], "list": 6, "lit": [], "lit2": ["Back Bay"], "more": "6 more", "all": 21, "phone": 0}, r)
         # Changes made on two devices
         self.assertEqual(r["merged"], ["a:davis-square", "a:roxbury", "v:the-burren"], r)
         self.assertEqual((len(r["order"]["before"]), r["order"]["online"]), (3, 2), r)
         self.assertEqual((r["order"]["after"], r["order"]["reloaded"]), (r["order"]["before"], r["order"]["before"]), "Undo puts a place back where it was")
         self.assertEqual(r["order"]["before"], ["a:davis-square", "a:roxbury", "v:the-burren"], "neighborhoods, then venues, A to Z")
-        self.assertEqual(r["removeButton"], ["Remove", "Stopped following The Rockwell."], r)
+        self.assertEqual(r["removeButton"], ["Stop following The Rockwell", "Stopped following The Rockwell."], r)
         # A cleared browser
         self.assertEqual(r["cleared"], {"saved": r["merged"], "stars": 1, "key": first["key"]}, r)
         self.assertEqual(r["starsLost"], 1, "losing the stars alone doesn't remove them everywhere")
@@ -479,23 +532,23 @@ class InBrowser(unittest.TestCase):
         w = r["wider"]
         self.assertEqual(w["panel"], {"text": "Hosted by Board Game Icebreakers♡ Follow", "now": "♥ Following"}, r)
         self.assertEqual(w["found"], ["Mewton Trainers"], r)
-        self.assertEqual(w["quiet"], {"found": ["Old Town PoGO | Pokémon GO group · Old Town · nothing listed right now"], "chip": "Old Town PoGO0",
+        self.assertEqual(w["quiet"], {"found": ["Old Town PoGO | Pokémon GO group · Old Town · nothing listed right now"], "chip": "Old Town PoGONone now",
                                       "says": "Nothing listed right now. It stays on your list, and new dates show up here.", "overflow": 0}, r)
         self.assertEqual(w["rows"], {"a": ["Inman"], "v": ["The Lilypad"], "g": ["Board Game Icebreakers", "Mewton Trainers"]}, r)
         self.assertEqual(w["all"], ["Board Game Night", "Stand-Up Hour", "Quiz of the Year", "Raid Hour", "Board Game Night"], r)
         self.assertEqual(w["kinds"], ["Everything", "Trivia & games 3", "Comedy 1"], r)
         self.assertEqual(w["comedy"], ["Board Game Night", "Stand-Up Hour", "Raid Hour", "Board Game Night"], "the group's own nights stay, and the quiz is out even from the neighborhood")
-        self.assertEqual((w["chip"], w["word"]), ("The Lilypad: Comedy", ["Quiz of the Year"]), r)
+        self.assertEqual((w["chip"], w["word"]), ("Only Comedy", ["Quiz of the Year"]), r)
         self.assertEqual(w["online"], {"o": ["=quiz"], "groups": ["g:boardgame-icebreakers", "g:mewton-trainers"]}, r)
-        self.assertEqual(w["reloaded"], "The Lilypad: “quiz”", r)
-        self.assertEqual(w["friend"], {"chips": ["Inman Square", "The Lilypad: “quiz”", "Board Game Icebreakers", "Mewton Trainers"], "copied": ["=quiz"]}, r)
+        self.assertEqual(w["reloaded"], "The LilypadOnly “quiz”", r)
+        self.assertEqual(w["friend"], {"chips": ["Inman Square", "The LilypadOnly “quiz”", "Board Game Icebreakers", "Mewton Trainers"], "copied": ["=quiz"]}, r)
         self.assertEqual((w["everything"], w["overflow"]), (None, 0), r)
         # A genre: the whole city's, on this device, online, and for a friend. Only where it's switched on (?genres=on)
         g = r["genre"]
         self.assertEqual(g["off"], {"found": 0, "row": True, "words": False, "rows": [], "chips": []}, g)
         self.assertEqual(g["found"], ["Jazz & blues", "Genre, all over the city · 4 events", 0], g)
-        self.assertEqual((g["row"], g["rows"]), (["Jazz & blues: top picks"], ["Horn Quartet Jazz", "Late Jazz Jam", "Jazz Brunch"]), "the best of each day first")
-        self.assertIn("3 events coming up from 1 genre you follow", g["sub"], g)
+        self.assertEqual((g["row"], g["rows"]), (["Jazz & bluesOnly top picks"], ["Horn Quartet Jazz", "Late Jazz Jam", "Jazz Brunch"]), "the best of each day first")
+        self.assertIn("3 events coming up from 1 genre", g["sub"], g)
         self.assertEqual(g["note"], "Jazz & blues shows the top pick of each day. Show all 4", g)
         self.assertEqual((g["all"], g["allRow"]), (["Horn Quartet Jazz", "Midnight Jazz Set", "Late Jazz Jam", "Jazz Brunch"], ["Jazz & blues"]), g)
         self.assertEqual((g["online"], g["onlineAll"]), (["m:jazz"], ["all"]), g)
