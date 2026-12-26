@@ -694,11 +694,11 @@ def render_venue_page(v, venues, site_url=None):
     items = [] if studio else [s for s in (seo.event_schema(e, site_url) for e in events[:50]) if s]
     if items:
         place["event"] = items
-    crumbs = _crumbs(site_url, ("Workout classes", "classes/") if studio else ("Venues", "venues/"), (v["name"], path))
+    crumbs = _crumbs(site_url, ("Classes", "classes/") if studio else ("Venues", "venues/"), (v["name"], path))
 
     # Header: crumb, kind, name, where, about.
     hood = _neighborhood_link(v)
-    crumb = ['<a href="../../classes/">Workout classes</a>' if studio else '<a href="../">Venues</a>']
+    crumb = ['<a href="../../classes/">Classes</a>' if studio else '<a href="../">Venues</a>']
     if _borough(v):
         crumb.append(escape(_borough(v)))
     if hood:

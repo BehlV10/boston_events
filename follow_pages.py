@@ -1208,7 +1208,7 @@ def render_page(hoods, site_url=None):
     <div class="mv-head"><h2 class="mv-h2" id="mv-add-title"><span id="mv-empty" hidden>Start your list</span><span id="mv-adding">Add to your list</span></h2><button type="button" class="mv-close" id="mv-shut" aria-label="Close">×</button></div>
     <input type="search" class="mv-find" id="mv-find" placeholder="Venue, neighborhood, group or keyword" aria-label="Find a venue, neighborhood or group by name or by what's on" autocomplete="off">
     <ul class="mv-places" id="mv-hits" aria-live="polite"></ul>
-    <p class="mv-muted">Workout classes are off unless you follow a studio. <a href="../classes/" style="color:var(--hood-accent)">See all the studios</a></p>
+    <p class="mv-muted">Workout classes are off unless you follow a studio. <a href="../classes/#studios" style="color:var(--hood-accent)">See all the studios</a></p>
     <h3 class="mv-h3">Neighborhoods</h3>
     <div class="mv-picks">{hoods_row}<button type="button" class="chip" popovertarget="hood-menu">See all</button></div>
     <h3 class="mv-h3">What are you into?</h3>

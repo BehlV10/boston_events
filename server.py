@@ -449,7 +449,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             _written, venue_rows = venue_pages.write_venue_pages(base_dir, venue_index, site_url, keep=studios)
             place_paths += [row[0] for row in venue_rows]
             if studio_pages:   # with no schedules yet it still lists the studios we only link to
-                place_paths += [row[0] for row in studio_pages.write(base_dir, studios, site_url)]
+                place_paths += [row[0] for row in studio_pages.write(base_dir, studios, site_url, place_events)]
                 print(f"wrote workout studios: {len(studios)}, {sum(len(v['events']) for v in studios.values()):,} classes")
             import auto_venues
             auto_venues.remember(venue_index, datetime.now(auto_venues.EASTERN).date().isoformat())

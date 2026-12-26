@@ -1333,7 +1333,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
           <li><a href="crafts/">Crafts, Pottery &amp; Workshops</a></li>
           <li><a href="karaoke/">Karaoke, Open Mics &amp; Poetry</a></li>
           <li><a href="fitness/">Run Clubs, Fitness &amp; Outdoors</a></li>
-          <li><a href="classes/">Workout Classes: Cycling, Pilates, Yoga &amp; Strength Studios</a></li>
+          <li><a href="classes/">Classes: Dance, Yoga, Pilates, Cycling &amp; Strength</a></li>
           <li><a href="latin/">Latin Nightlife (Reggaeton &amp; Salsa)</a></li>
         </ul>
       </div>
