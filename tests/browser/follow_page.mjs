@@ -86,6 +86,14 @@ const spot = await run(`(() => { const r = document.querySelector('#mv-map svg')
 await mouse("mousePressed", spot[0], spot[1]); await mouse("mouseReleased", spot[0], spot[1], 0); await sleep(700);
 Object.assign(out.drag, { spot: spot[2], picked: await run(list), off: await offCenter(spot[2].slice(2)) });
 await shot("desktop-dragged-picked");
+// It's in the middle now. A drag that starts on it moves the map and keeps it; a second click takes it off, with an Undo, and doesn't narrow the list to it
+await mouse("mousePressed", ...mid); for (let i = 1; i <= 5; i++) await mouse("mouseMoved", mid[0] - i * 8, mid[1]); for (let i = 4; i >= 0; i--) await mouse("mouseMoved", mid[0] - i * 8, mid[1]);
+await mouse("mouseReleased", ...mid, 0); await sleep(200);
+out.drag.held = await run(list);
+const inside = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect();
+  for (let x = r.left + 60; x < r.right - 20; x += 5) for (let y = r.top + 20; y < r.bottom - 20; y += 5) if (document.elementFromPoint(x, y)?.closest('[data-map-drop="${spot[2]}"]')) return [x, y]; })()`);
+await mouse("mousePressed", ...inside); await mouse("mouseReleased", ...inside, 0); await sleep(400);
+out.drag.again = await run(`({ saved: ${list}, toast: [...document.querySelectorAll('.fol-toast')].pop().textContent, narrowed: document.querySelectorAll('#mv-chips [data-only^="a:"][aria-pressed="true"]').length })`);
 await run("document.getElementById('mv-recenter').click()"); await sleep(200);
 out.drag.recentered = await run(at);
 
@@ -205,6 +213,17 @@ if (out.home) {
     return { text: document.getElementById('schedule-bar').textContent.replace(/\\s+/g, ' ').trim(), left: b.left, right: innerWidth - b.right, pill: !!document.querySelector('.my-venues-pill:not([hidden])') }; })()`);
   await shot("phone-home");
 }
+
+// A day with a lot on: all of it is listed, and "Top picks only" shortens it, also after a reload
+const patch = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a); if (!String(a[0]).includes('venues/${venue}/next.json')) return r;
+  const d = await r.json(), x = d.rows[0]; d.rows = [0, 1, 2, 3, 4, 5, 6].map(i => ({ ...x, id: x.id + i, n: 'Busy ' + i, u: (x.u || '') + '#' + i, p: x.p && x.p + '?' + i })); return new Response(JSON.stringify(d)); }; })()` })).result.identifier;
+await run(`localStorage.clear(); localStorage.setItem('boston_following', JSON.stringify({ v: 1, p: { 'v:${venue}': { n: 'Busy place', t: 5 } } }))`);
+const busy = `({ rows: document.querySelectorAll('#mv-list .ev').length, more: [...document.querySelectorAll('.mv-more button')].map(e => e.textContent), on: document.getElementById('mv-top').getAttribute('aria-pressed'), offered: !document.getElementById('mv-top').hidden && document.getElementById('mv-top').getBoundingClientRect().right <= innerWidth, overflow: ${overflow} })`;
+await go("following/"); out.top = { all: await run(busy) }; await shot("phone-everything");
+await run("document.getElementById('mv-top').click()"); await sleep(200); out.top.short = await run(busy);
+await go("following/"); out.top.reload = await run(busy); await shot("phone-top-picks");
+await run("document.getElementById('mv-top').click()"); await sleep(200); out.top.back = await run(busy);
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: patch });
 
 // Followed under a name the site no longer uses
 out.renamed = await run(`(async () => { const P = await (await fetch('${root}following/places.json')).json(), v = P.v.find(x => x[0] === '${venue}');
