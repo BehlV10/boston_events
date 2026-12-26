@@ -386,7 +386,7 @@ def top_bar_html(prefix=""):
     """The menu above the banner: the same links as every other page, and the More menu. The site's name shows
     only once the big title has scrolled away. On a phone just the More button is left, in the banner's top right."""
     import guide_hubs
-    links = guide_hubs.my_feed_link_html(prefix) + "".join(f'<a href="{prefix}{slug}/">{label}</a>' for slug, label in guide_hubs.main_links())
+    links = guide_hubs.my_feed_link_html(prefix) + guide_hubs.new_years_link_html(prefix) + "".join(f'<a href="{prefix}{slug}/">{label}</a>' for slug, label in guide_hubs.main_links())
     return ('<header class="home-nav" id="home-nav"><a class="home-nav-name" href="#" tabindex="-1"><span>Wicked Boston</span> Events</a>'
             f'<nav aria-label="Guides">{links}</nav><button type="button" class="home-theme" id="home-theme" aria-label="Switch between dark and light"></button>{guide_hubs.neighborhoods_link_html(prefix)}{guide_hubs.more_menu_html(prefix)}</header>')
 

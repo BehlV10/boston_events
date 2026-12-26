@@ -328,8 +328,23 @@ def neighborhoods_link_html(prefix="../", active=False, where="bar"):
 def my_feed_link_html(prefix="../", active=False):
     """My Feed (follow_pages.py), second in the bar."""
     from follow_pages import NAME, SLUG
-    here = ' class="active" aria-current="page"' if active else ""
+    here = ' class="nav-hi active" aria-current="page"' if active else ' class="nav-hi"'
     return f'<a href="{prefix}{SLUG}/"{here}>{NAME}</a>'
+
+
+def new_years_link_html(prefix="../", active=False, today=None):
+    """New Year's Eve (new_years.py), after My Feed while it's in season."""
+    if not _new_years_on(today):
+        return ""
+    here = ' class="nav-hi nav-nye active" aria-current="page"' if active else ' class="nav-hi nav-nye"'
+    return f'<a href="{prefix}new-years-eve/"{here}>New Year\'s Eve</a>'
+
+
+def _new_years_on(today=None):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    import new_years
+    return new_years.in_season(today or datetime.now(ZoneInfo("America/New_York")).date())
 
 
 # Opens the Neighborhoods menu from its links. A press outside an open menu closes it before the click arrives, so a click on
@@ -370,7 +385,7 @@ def more_menu_html(prefix="../", active=None):
 
     groups = "".join(
         f'<section><h3>{escape(title)}</h3><ul>' + "".join(item(s, label) for s, label in items) + "</ul></section>"
-        for title, items in ((t, (((SLUG, NAME),) if i == 0 else ()) + tuple(items)) for i, (t, items) in enumerate(GUIDE_GROUPS)))
+        for title, items in ((t, (((SLUG, NAME),) + ((("new-years-eve", "New Year's Eve"),) if _new_years_on() else ()) if i == 0 else ()) + tuple(items)) for i, (t, items) in enumerate(GUIDE_GROUPS)))
     return ('<button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button>'
             f'<div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong>'
             '<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'

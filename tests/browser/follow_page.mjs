@@ -212,7 +212,7 @@ await run("document.querySelector('.hub-more-btn').click()"); await sleep(200); 
 await run("document.querySelector('#hub-more [data-hood-menu]').click()"); await sleep(300); out.bar.fromMore = [await run(opened), await run("document.getElementById('hub-more').matches(':popover-open')")];
 await run("document.getElementById('hood-menu').hidePopover()"); await size(1280, 900, false); await sleep(200); out.bar.desktop = await run(bar);
 out.bar.alike = await run(`(() => { const look = e => { const c = getComputedStyle(e); return [c.color, c.fontSize, c.fontWeight, c.fontFamily, c.padding, c.backgroundColor, c.border, c.borderRadius].join('|'); };
-  return new Set([...document.querySelectorAll('.hub-nav-links > a:not(.active), .hub-nav > a:not(.active)')].filter(e => e.offsetWidth).map(look)).size; })()`);
+  return new Set([...document.querySelectorAll('.hub-nav-links > a:not(.active, .nav-hi), .hub-nav > a:not(.active)')].filter(e => e.offsetWidth).map(look)).size; })()`);
 const hood = await run("(() => { const b = document.querySelector('.hub-nav > .hood-menu-btn').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()");
 const hoodTap = async () => { await mouse("mousePressed", ...hood); await mouse("mouseReleased", ...hood, 0); await sleep(250); return run(opened); };
 out.bar.taps = [await hoodTap(), await hoodTap(), await hoodTap()]; await run("document.getElementById('hood-menu').hidePopover()"); await size(390, 844, true); await sleep(200);

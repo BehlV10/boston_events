@@ -195,6 +195,12 @@ def with_toggle(nav_html):
 
 # Goes with SITE_JS, for every page that has the shared header
 MORE_CSS = """
+  /* My Feed and, in season, New Year's Eve stand out in the bar */
+  html body header .hub-nav .hub-nav-links > a.nav-hi, html body .home-nav nav a.nav-hi { box-sizing:border-box; height:32px; margin:6px 6px 6px 0; padding:0 13px !important; display:inline-flex; align-items:center; opacity:1;
+    border:1px solid var(--accent) !important; border-radius:999px; background:transparent !important; color:var(--accent) !important; font-weight:700; }
+  html body header .hub-nav .hub-nav-links > a.nav-hi:hover, html body .home-nav nav a.nav-hi:hover { background:color-mix(in srgb, var(--accent) 14%, transparent) !important; }
+  html body header .hub-nav .hub-nav-links > a.nav-nye, html body .home-nav nav a.nav-nye, html body header .hub-nav .hub-nav-links > a.nav-nye:hover, html body .home-nav nav a.nav-nye:hover { background:#ffd866 !important; border-color:#ffd866 !important; color:#1d1a3a !important; }
+
   .hub-more-btn { flex:0 0 auto; border:1px solid var(--border); background:var(--card); color:var(--fg); font:inherit;
     font-weight:700; padding:5px 13px; border-radius:999px; cursor:pointer; white-space:nowrap; }
   .hub-more-btn:hover { border-color:var(--accent); }
