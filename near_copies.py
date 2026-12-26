@@ -110,7 +110,8 @@ def _names(tokens):
 
 # A group's own table or night: "BIPOC Dungeons & Dragons" is not the "Adult Beginner's Dungeons & Dragons" beside it
 _FOR_WHOM = {"bipoc", "lgbtq", "queer", "lesbian", "sapphic", "trans", "toddler", "toddlers", "teen", "teens", "senior", "seniors", "kids", "women", "womens",
-             "crawl"}  # a crawl that stops at the bar isn't the bar's party
+             "crawl",  # a crawl that stops at the bar isn't the bar's party
+             "boots"}  # "Boots & Bubbly" sells its own New Year's tickets at Off The Rails, beside the bar crawl's party there
 
 
 def _conflict(t1, t2):
@@ -157,6 +158,8 @@ def near_identical(name1, name2, venue_words=()):
         return True
     if "newyearseve" in s1 & s2 and _PARTS & (s1 ^ s2):
         return False
+    if {"speed", "dating"} <= s1 & s2:
+        return False  # two companies each sell their own round at one bar, same night and ages, so the title has to match
     n1, n2 = _names(t1), _names(t2)
     if len(_matched(n1, n2)) >= 4 and len(_matched(n1, n2)) >= 0.7 * min(len(n1), len(n2)):
         return True  # one lineup, a name swapped or added
@@ -165,8 +168,8 @@ def near_identical(name1, name2, venue_words=()):
     if len(_matched(n1, n2)) < len(n1):
         return False
     if not n1:
-        # The shorter title only names the occasion or the game, and the place: "New Year's Eve at Off the Rails" next to
-        # "Boots & Bubbly - Country New Year's Eve at Off the Rails", "Trivia Night" next to "Nerd Alert! Trivia"
+        # The shorter title only names the occasion or the game, and the place: "New Year's Eve Celebration" next to
+        # "Toast & Jams NYE Party!", "Trivia Night" next to "Nerd Alert! Trivia"
         same_night = any(k in s1 and k in s2 for k in _ONE_A_NIGHT)
         return same_night and not {w for w in s1 - s2 - _LOOSE if not _DAY_RE.match(w)} or len(s1) >= 3 and len(_matched(s1, s2)) == len(s1)
     # Every naming word of the shorter title (one is enough when its other words are there too), and most of its other words

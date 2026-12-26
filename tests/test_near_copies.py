@@ -67,6 +67,7 @@ class SameTitleTests(unittest.TestCase):
                      ("arcana skyline series // 1.08.26", "The Highlight Room Rooftop Party: Arcana Skyline Series \u2014 Jan 8th"),
                      ("CHAMPAGNE DREAMS NEW YEAR\u2019S EVE BALL \u2728", "CHAMPAGNE DREAMS \u201cTHE NYE BALL\u201d"),
                      ("Levels 'N' Stuff [Golden Era EDM Rave]", "LEVELS 'N' STUFF"), ("@", "@"),
+                     ("DIONYSUS NYE: CAPITALE", "Capitale NYE 27 NYC"),
                      ("T\u00d6RSO, Warboy, 100% Happiness, Get A Gun", "T\u00f8rs\u00f8, Warboy, 100% Happiness, Get a Gun, Dog Breath")):
             self.assertTrue(N.near_identical(a, b), (a, b))
             self.assertTrue(N.near_identical(b, a), (b, a))
@@ -78,9 +79,12 @@ class SameTitleTests(unittest.TestCase):
                      ("Speed Dating in NYC: Ages 20s & 30s", "Speed Dating with Icebreakers: Ages 40s & 50s"),
                      ("Men's Squash vs Cornell", "Women's Squash vs Cornell"), ("Sunday Jazz Brunch", "Sunday Drag Brunch"),
                      ("The Loft at The Virgin Hotel NYE27", "Virgin Hotel NYE 27"),
+                     ("20s & 30s Speed Dating @ Pianos", "Speed Dating for NYC Singles 20s/30s / Men Sold Out"),
+                     ("Speed Dating (35 to 50) @ Bourbon Street", "Rooftop Speed Dating @ Bourbon Street | 5 Spots Left I (Ages 35 to 50)"),
+                     ("New Year\u2019s Eve at Off the Rails", "Boots & Bubbly - Country New Year's Eve at Off the Rails"),
                      ("New Year's Eve 2027 Annual Bar Crawl", "New Year's Eve at West End Johnnie's"),
                      ("BiG Room Saturdays (The Sexiest Caribbean Dance Party)", "RnB Saturdays (The Sexiest R&B Party in Queens )")):
-            self.assertFalse(N.near_identical(a, b, {"jouvay", "virgin", "west", "end", "johnnies"}), (a, b))
+            self.assertFalse(N.near_identical(a, b, {"jouvay", "virgin", "west", "end", "johnnies", "pianos", "bourbon", "off", "rails"}), (a, b))
 
     def test_two_meetup_groups_half_an_hour_apart_stay(self):
         field = "Fallon Sports Park"
