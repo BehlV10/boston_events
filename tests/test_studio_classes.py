@@ -1,0 +1,168 @@
+"""Workout studios (studio_classes.py, studio_pages.py): read right, followed by location, and out of everything else."""
+import json
+import os
+import sys
+import tempfile
+import unittest
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import follow_pages as F  # noqa: E402
+import studio_classes as S  # noqa: E402
+import studio_pages as SP  # noqa: E402
+import venue_pages as V  # noqa: E402
+
+SITE = "https://www.wickedbostonevents.com"
+NOW = datetime(2026, 12, 28, 15, 0, tzinfo=timezone.utc)
+
+
+def mariana(name, kind, start="2026-12-28T17:00:00Z", **kw):
+    return {"name": name, "class_type": {"name": kind, "duration": 45}, "start_datetime": start, "instructors": [{"name": "Maggi M"}], **kw}
+
+
+def harvard(classes):
+    return dict([S.studio("The Handle Bar – Harvard Square", "The Handle Bar", "Cycling, sculpt & strength studio", "1030 Massachusetts Avenue, Cambridge", "cambridge",
+                          42.369554, -71.112351, "https://www.thehandlebarstudios.com/schedule/harvardsquare", classes)])
+
+
+class Reading(unittest.TestCase):
+    def test_a_themed_ride_says_what_it_is(self):
+        rows = S.mariana_classes([mariana("NOAH KAHAN VS JOHN SUMMIT", "HB CYCLE"), mariana("HIP HOP THURSDAY", "HB CYCLE"), mariana("SCULPT (INFRARED HEAT)", "SCULPT (INFRARED HEAT)")], "cycling class")
+        self.assertEqual([r[2:4] for r in rows], [["Noah Kahan vs John Summit (HB Cycle)", "cycling class"], ["Hip Hop Thursday (HB Cycle)", "cycling class"],
+                                                  ["Sculpt (Infrared Heat)", "pilates class"]])
+        self.assertEqual(rows[0][:2] + rows[0][4:], ["2026-12-28T17:00Z", 45, "Maggi M", ""])
+
+    def test_what_nobody_can_join_is_left_out(self):
+        rows = [mariana(n, "TONE") for n in ("Childcare", "Yeghiayan Family Private Event", "Private Session (Duet)", "OPEN GYM", "SAUNA", "MITTS (Members Only)")]
+        self.assertEqual([r for r in S.mariana_classes(rows, "pilates class") if r], [])
+        self.assertEqual(S.mariana_classes([mariana("TONE", "TONE", is_cancelled=True)], "pilates class"), [])
+
+    def test_names(self):
+        self.assertEqual([S.who(x) for x in ("MARCIE BILODEAU", "Maggi M", "Meg", "N/A N/A", "", None)], ["Marcie B", "Maggi M", "Meg", "", "", ""])
+
+    def test_exhale_writes_boston_time_as_utc(self):
+        self.assertEqual(S._utc("2026-12-27T12:00:00Z", local=True), "2026-12-27T17:00Z")
+        self.assertEqual(S._utc("2026-12-26T08:15:00.000-05:00"), "2026-12-26T13:15Z")
+        self.assertEqual(S._utc("2026-12-28T06:00"), "2026-12-28T11:00Z")
+
+    def test_healcode_widget(self):
+        def block(cls, name):
+            return (f'<div class="bw-session{cls}"><div class="bw-session__basics"><time class="hc_starttime" datetime="2026-12-28T06:00">6:00 AM</time>'
+                    f'<time class="hc_endtime" datetime="2026-12-28T07:00">7:00 AM</time><div class="bw-session__name"><span class="bw-session__type">Yoga - </span>{name}</div>'
+                    '<div class="bw-session__staff"> N/A N/A </div><div class="bw-session__canceled">Cancelled</div></div></div>')
+        rows = S.parse_healcode(block("", "STUDIO-A: Heated Power Vinyasa") + block(" is-cancelled", "Yin") + f'<div class="is-cancelled">{block("", "Flow")}</div>', "strength class")
+        self.assertEqual(rows, [["2026-12-28T11:00Z", 60, "Heated Power Vinyasa", "yoga class", "", ""]])
+
+    def test_branded_widget_looks_up_each_place(self):
+        classes = [{"name": "Hot Flow", "startDateTime": "2026-12-26T15:30:00.0000000Z", "duration": 60, "staff": "$9", "location": "$2a"},
+                   {"name": "Gone", "startDateTime": "2026-12-26T16:30:00.0000000Z", "duration": 60, "location": "$2a", "cancelled": True},
+                   {"name": "Yin", "startDateTime": "2026-12-26T17:30:00.0000000Z", "duration": 60, "staff": [{"displayLabel": "ANDY P"}], "location": {"name": "Newton"}}]
+        text = '1:{"a":1}\n2a:{"name":"Harvard Square"}\n3:["x",{"initialClasses":' + json.dumps({"classes": classes}) + "}]\n"
+        rows = S.parse_branded(f"<script>self.__next_f.push([1,{json.dumps(text)}])</script>")
+        self.assertEqual([(r["name"], r["location"]["name"]) for r in rows], [("Hot Flow", "Harvard Square"), ("Yin", "Newton")])
+        self.assertEqual([r[4] for r in S.branded_rows(rows, "yoga class")], ["", "Andy P"])
+        with self.assertRaises(RuntimeError):
+            S.parse_branded("<html>something else</html>")
+
+    def test_a_studio_that_cant_be_read_keeps_its_list_for_a_while(self):
+        old = {"a": {"name": "A", "read": "2026-12-27", "classes": []}, "b": {"name": "B", "read": "2026-12-01", "classes": []}}
+
+        def broken(_today):
+            raise RuntimeError("no classes")
+        new, problems = S.update(old, NOW, [("A and B", broken), ("C", lambda _t: {"c": {"name": "C", "classes": []}})])
+        self.assertEqual(sorted(new), ["a", "c"])
+        self.assertEqual((new["a"]["read"], new["c"]["read"]), ("2026-12-27", "2026-12-28"))
+        self.assertEqual(problems, ["A and B: RuntimeError: no classes"])
+
+    def test_saved_file_reads_back(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "s.json")
+            studios = harvard([["2026-12-28T17:00Z", 45, "HB Cycle", "cycling class", "Maggi M", ""]])
+            S.save(studios, NOW, path)
+            self.assertEqual(S.load(path), studios)
+        self.assertEqual(S.load("/nowhere/at/all.json"), {})
+
+
+class Pages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import test_follow_pages
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.d = cls.tmp.name
+        now = datetime.now(timezone.utc)
+
+        def at(hours, name, kind):
+            return [(now + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%MZ"), 45, name, kind, "Maggi M", ""]
+        cls.studios = SP.index(harvard([at(-5, "Over", "cycling class"), *(at(24 * i, "HB Cycle", "cycling class") for i in range(1, 5)), at(30, "Strength", "strength class"), at(31, "Strength", "strength class")]), now)
+        cls.venues, cls.hoods, _w = test_follow_pages.build(cls.d)
+        V.write_venue_pages(cls.d, cls.venues, SITE, keep=cls.studios)
+        cls.rows = SP.write(cls.d, cls.studios, SITE)
+        F.write_follow_pages(cls.d, {**cls.venues, **cls.studios}, cls.hoods, SITE)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def read(self, *p):
+        with open(os.path.join(self.d, *p), encoding="utf-8") as f:
+            return f.read()
+
+    def test_a_location_is_followed_on_its_own(self):
+        slug = "the-handle-bar-harvard-square"
+        for page in (self.read("classes", "index.html"), self.read("venues", slug, "index.html")):
+            self.assertIn(f'data-fol="v:{slug}"', page)
+        nxt = json.loads(self.read("venues", slug, "next.json"))
+        self.assertEqual((nxt["n"], len(nxt["rows"])), (6, 6))
+        self.assertNotIn("Over", [r["n"] for r in nxt["rows"]])
+        self.assertEqual({tuple(r["tg"]) for r in nxt["rows"]}, {("cycling",), ("strength",)})
+
+    def test_feed_search_knows_a_studio(self):
+        rows = {v[0]: v for v in json.loads(self.read("feed", "places.json"))["v"]}
+        self.assertIn("handlebar", rows["the-handle-bar-harvard-square"][6])
+        self.assertEqual(rows["the-handle-bar-harvard-square"][5], "cycling strength")
+        self.assertEqual(len(rows["the-burren"]), 6)   # how the page tells an ordinary venue
+
+    def test_page_talks_about_classes(self):
+        page = self.read("venues", "the-handle-bar-harvard-square", "index.html")
+        self.assertIn("6 upcoming classes", page)
+        self.assertIn("Class Schedule", page)
+        self.assertIn('href="https://www.thehandlebarstudios.com/schedule/harvardsquare"', page)
+        self.assertIn("5 upcoming events", self.read("venues", "the-burren", "index.html"))
+
+    def test_classes_stay_out_of_the_other_pages(self):
+        for p in (("venues", "index.html"), ("venues", "the-burren", "index.html"), ("neighborhoods", "harvard-square", "week.json"), ("neighborhoods", "davis-square", "week.json")):
+            if os.path.exists(os.path.join(self.d, *p)):
+                self.assertNotIn("Handle Bar", self.read(*p), p)
+
+    def test_in_the_sitemap(self):
+        self.assertEqual([r[0] for r in self.rows], ["classes/", "venues/the-handle-bar-harvard-square/"])
+
+
+class SavedFile(unittest.TestCase):
+    """studio_classes.json as committed: rewritten by every daily run, so only what must always hold."""
+    def test_every_studio_can_have_a_page(self):
+        studios = S.load()
+        self.assertGreater(len(studios), 20)
+        for slug, s in studios.items():
+            self.assertEqual(slug, V.venue_slug(s["name"]))
+            self.assertTrue(s["name"].isprintable(), slug)
+            self.assertRegex(s["address"], r"^\d+\w* .+, .+", slug)
+            self.assertTrue(S.near(s["lat"], s["lng"]), slug)
+            self.assertRegex(s["url"], r"^https://", slug)
+            self.assertIn(s["city"], [c for c, _l in SP.CITIES])
+            for c in s["classes"]:
+                self.assertEqual(len(c), 6)
+        self.assertEqual(len(SP.index(studios)), len(studios))
+
+    def test_never_in_the_events_or_the_deploy(self):
+        with open(os.path.join(ROOT, "scripts", "prepare_deploy.py"), encoding="utf-8") as f:
+            self.assertIn('"studio_classes.json"', f.read())
+        with open(os.path.join(ROOT, "scrapers.py"), encoding="utf-8") as f:
+            self.assertNotIn("studio_classes", f.read())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -102,6 +102,13 @@ jobs:
             python server.py export events.json
           fi
 
+      # Workout studios' class schedules, about 90 seconds. Kept apart from the events; a studio that can't be read keeps its last list.
+      - name: Read the workout studios' schedules
+        if: github.event_name != 'push' && inputs.reuse_listings != true
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python studio_classes.py
+
       # Resident Advisor and the Posh snapshot fail quietly (the site keeps their last good list),
       # so open an issue, which emails the repo owner, while one is failing; close it once it works.
       - name: Alert on failing watched sources
@@ -134,7 +141,7 @@ jobs:
             git check-ignore -q "$p" && continue   # *.txt also finds the built search_index.txt
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then paths="$paths $p"; else echo "::warning::Not staging $p: it doesn't exist"; fi
           done
-          git add $paths $(ls serpapi_showtimes.json film_posters.json market_images.json 2>/dev/null)
+          git add $paths $(ls serpapi_showtimes.json film_posters.json market_images.json studio_classes.json 2>/dev/null)
           if git diff --staged --quiet; then
             echo "no changes"
           else

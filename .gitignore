@@ -35,6 +35,8 @@ cloudflare-worker/.dev.vars
 /venues/
 /neighborhoods/
 /feed/
+# Workout studios (studio_pages.py), likewise
+/classes/
 /following/
 /my-venues/
 

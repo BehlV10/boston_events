@@ -432,13 +432,25 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             print(f"Warning: failed to write the picks page: {e}")
 
         # A page per venue (/venues/) and per neighborhood (/neighborhoods/), as on the NYC site
-        place_paths, groups = [], {}
+        place_paths, groups, studios = [], {}, {}
         try:
             import venue_pages
             # (not "venues": that name holds the scraped sources, which the API ranking below reads)
             venue_index = venue_pages.venue_index(place_events)
-            _written, venue_rows = venue_pages.write_venue_pages(base_dir, venue_index, site_url)
+            try:   # workout studios (studio_classes.py): their own pages, followed in My Feed, and nowhere else
+                import studio_classes
+                import studio_pages
+                studios = studio_pages.index(studio_classes.load())
+                # A studio we already have as a venue would write over its page
+                studios = {slug: v for slug, v in studios.items() if slug not in venue_index}
+            except Exception as e:  # noqa: BLE001
+                studios = {}
+                print(f"Warning: failed to read the workout studios: {e}")
+            _written, venue_rows = venue_pages.write_venue_pages(base_dir, venue_index, site_url, keep=studios)
             place_paths += [row[0] for row in venue_rows]
+            if studios:
+                place_paths += [row[0] for row in studio_pages.write(base_dir, studios, site_url)]
+                print(f"wrote workout studios: {len(studios)}, {sum(len(v['events']) for v in studios.values()):,} classes")
             import auto_venues
             auto_venues.remember(venue_index, datetime.now(auto_venues.EASTERN).date().isoformat())
             import hosts
@@ -453,7 +465,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             _written, hood_rows = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
             place_paths += [row[0] for row in hood_rows]
             import follow_pages  # /feed/ and the follow buttons' files, from the two sets of pages above
-            follow_pages.write_follow_pages(base_dir, venue_index, hoods, site_url, groups)
+            follow_pages.write_follow_pages(base_dir, {**venue_index, **studios}, hoods, site_url, groups)
             print(f"wrote neighborhood pages: {len(hoods)} neighborhoods, {len(hood_rows) - 1} in the sitemap")
         except Exception as e:  # noqa: BLE001 - neighborhood pages are extra; never block the rest
             print(f"Warning: failed to write neighborhood pages: {e}")

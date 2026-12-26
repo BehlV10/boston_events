@@ -71,7 +71,13 @@ INTERESTS = (
     ("crafts", "Crafts & classes", {"dance class"}, r"pottery|knit\w*|crafts?|paint\w*|workshop|sewing"),
     ("outdoors", "Outdoors & fitness", {"outdoors", "fitness"}, r"yoga|run club|hike|birding"),
     ("markets", "Markets", {"markets"}, r"flea|farmers.? market|market"),
+    # Workout studios (studio_pages.py), which list nothing else
+    ("cycling", "Cycling classes", {"cycling class"}, ""),
+    ("yoga", "Yoga classes", {"yoga class"}, ""),
+    ("pilates", "Pilates, barre & sculpt", {"pilates class"}, ""),
+    ("strength", "Strength, HIIT & boxing", {"strength class", "boxing class", "fitness class"}, ""),
 )
+STUDIO_KINDS = {"cycling class", "yoga class", "pilates class", "strength class", "boxing class", "fitness class"}
 _INTEREST_RES = {key: re.compile(rf"\b(?:{words})\b", re.I) for key, _l, _c, words in INTERESTS if words}
 # Offered as chips on the page; the Neighborhoods menu has the rest
 FIRST_HOODS = ("davis-square", "harvard-square", "central-square", "union-square", "inman-square", "kendall-square", "back-bay", "fenway", "south-end", "seaport",
@@ -972,7 +978,8 @@ function rank(P,W){
   var mine=P.v.filter(function(v){return F.has('v:'+v[0]);}), like={}, H=F.hidden(), chose=picked.i.length+picked.w.length;
   mine.forEach(function(v){(v[5]||'').split(' ').filter(Boolean).forEach(function(t){like[t]=(like[t]||0)+1/mine.length;});});   // how much of what they follow does it
   var areas=Object.keys(F.all()).filter(function(k){return k.charAt(0)==='a'&&shapes&&shapes.hoods[k.slice(2)];}).map(function(k){return k.slice(2);});
-  var out=P.v.filter(function(v){return v[3]>1&&!F.has('v:'+v[0])&&!H['v:'+v[0]];}).map(function(v){
+  var gym=mine.some(function(v){return v[6];});   // workout studios only when asked for, by a pick or by following one
+  var out=P.v.filter(function(v){return v[3]>1&&!F.has('v:'+v[0])&&!H['v:'+v[0]]&&(!v[6]||chose||gym);}).map(function(v){
     var tags=(v[5]||'').split(' ').filter(Boolean), why=[], hit=false, s=Math.log(1+v[3])/Math.LN10, p=String(v[4]||'').split(',').map(Number), where='';
     picked.w.forEach(function(w){var q=plain(w), t=titled(W[v[0]],q); if(t.length||starts(v[1]+' '+v[2],q)){s+=4; hit=true; why.push('\u201c'+w+'\u201d');}});
     picked.i.forEach(function(i){var at=tags.indexOf(i); if(at>=0){s+=3.4-Math.min(at,3)*.6; hit=true; why.push(LABELS[i]);}});
@@ -1019,16 +1026,16 @@ function search(){
     if(find.value.trim()!==said) return;
     var P=got[0], W=got[1]; hits.textContent='';
     if(!P){hits.appendChild(el('li','mv-muted','The list of places couldn’t load. Try again in a moment.')); return;}
-    var all=P.a.map(function(a){return ['a:'+a[0],a[1],'Neighborhood in '+a[2],a[3],''];}).concat(P.v.map(function(v){return ['v:'+v[0],v[1],v[2],v[3],v[4]];}),(P.g||[]).map(function(g){return ['g:'+g[0],g[1],g[2],g[3],'',g[4]];}));
-    function byName(x){return starts(x[1],q);}
+    var all=P.a.map(function(a){return ['a:'+a[0],a[1],'Neighborhood in '+a[2],a[3],''];}).concat(P.v.map(function(v){return ['v:'+v[0],v[1],v[2],v[3],v[4],'',v[6]||''];}),(P.g||[]).map(function(g){return ['g:'+g[0],g[1],g[2],g[3],'',g[4]];}));
+    function byName(x){return starts(x[1]+' '+(x[6]||''),q);}
     var ok=all.filter(function(x){return byName(x)||(isGroup(x[0])&&starts(x[1]+' '+x[2],q));}).sort(function(a,b){return byName(b)-byName(a)||b[3]-a[3];}), named={};
-    ok=ok.filter(function(x){return x[3];}).slice(0,6).concat(ok.filter(function(x){return !x[3];}).slice(0,3));   // groups with nothing coming up can be followed too
+    ok=ok.filter(function(x){return x[3];}).slice(0,10).concat(ok.filter(function(x){return !x[3];}).slice(0,3));   // groups with nothing coming up can be followed too
     ok.forEach(function(x){named[x[0]]=1;});
     var does=all.map(function(x){var t=named[x[0]]||x[0].charAt(0)==='a'?[]:titled(W[isGroup(x[0])?x[0]:x[0].slice(2)],q), kind=!named[x[0]]&&x[0].charAt(0)==='v'&&starts(x[2],q); return t.length||kind?x.slice(0,5).concat([t,t.length+(kind?2:0)]):null;})
       .filter(Boolean).sort(function(a,b){return b[6]-a[6]||b[3]-a[3];});
     if(!ok.length&&!does.length) hits.appendChild(el('li','mv-muted','No venue, neighborhood, group or listing matches that right now.'));
     ok.concat(does.slice(0,ok.length>3?3:6)).forEach(function(x){var li=el('li'), d=el('div'), b=el('b'), to=isGroup(x[0])?ok.indexOf(x)>=0?x[5]:'':hrefOf(x[0]), a=el(to?'a':'span','',x[1]); if(to) a.href=to; if(to&&isGroup(x[0])){a.target='_blank'; a.rel='noopener';} b.appendChild(a); d.appendChild(b);
-      d.appendChild(el('small','',[x[2],x[3]?plural(x[3],'event'):'nothing listed right now'].filter(Boolean).join(' · ')+(Array.isArray(x[5])&&x[5].length?'. Has “'+x[5][0]+'”':''))); li.appendChild(d);
+      d.appendChild(el('small','',[x[2],x[3]?(x[6]?x[3]+(x[3]===1?' class':' classes'):plural(x[3],'event')):'nothing listed right now'].filter(Boolean).join(' · ')+(Array.isArray(x[5])&&x[5].length?'. Has “'+x[5][0]+'”':''))); li.appendChild(d);
       var bs=el('div','mv-btns'); if(x[0].charAt(0)==='v'&&!F.has(x[0])) bs.appendChild(F.hideButton(x[0],x[1],x[4])); bs.appendChild(fol(x[0],x[1],x[4])); li.appendChild(bs); hits.appendChild(li);});
     if(does.length&&picked.w.indexOf(said.toLowerCase())<0){var li=el('li'), k=el('button','mv-btn','Keep “'+said+'” as an interest'); k.type='button'; k.id='mv-keepword'; k.setAttribute('data-word',said.toLowerCase().slice(0,40)); li.appendChild(k); hits.appendChild(li);}
   });
@@ -1195,6 +1202,7 @@ def render_page(hoods, site_url=None):
     <div class="mv-head"><h2 class="mv-h2" id="mv-add-title"><span id="mv-empty" hidden>Start your list</span><span id="mv-adding">Add to your list</span></h2><button type="button" class="mv-close" id="mv-shut" aria-label="Close">×</button></div>
     <input type="search" class="mv-find" id="mv-find" placeholder="Venue, neighborhood, group or keyword" aria-label="Find a venue, neighborhood or group by name or by what's on" autocomplete="off">
     <ul class="mv-places" id="mv-hits" aria-live="polite"></ul>
+    <p class="mv-muted">Workout classes are off unless you follow a studio. <a href="../classes/" style="color:var(--hood-accent)">See all the studios</a></p>
     <h3 class="mv-h3">Neighborhoods</h3>
     <div class="mv-picks">{hoods_row}<button type="button" class="chip" popovertarget="hood-menu">See all</button></div>
     <h3 class="mv-h3">What are you into?</h3>
@@ -1259,6 +1267,8 @@ def known_slugs():
 def kinds_of(e):
     """The INTERESTS one event is about."""
     cat, name = (e.get("category") or "").lower(), e.get("name") or ""
+    if cat in STUDIO_KINDS:   # by kind alone: a "Taylor Swift" ride is no concert, and picking "Outdoors" shouldn't bring up gyms
+        return [key for key, _label, cats, _words in INTERESTS if cat in cats]
     return [key for key, _label, cats, _words in INTERESTS if cat in cats or (key in _INTEREST_RES and _INTEREST_RES[key].search(name))]
 
 
@@ -1290,10 +1300,12 @@ def whats_on(venues, groups=None):
 
 
 def places(venues, hoods, groups=None):
+    """places.json. A venue is [slug, name, what and where, listings, pin, interests], and for a workout studio also the other ways its name is
+    typed: having that is how the page knows a studio."""
     import neighborhood_pages as NP
     import venue_pages
 
-    vs = [[v["slug"], v["name"], " · ".join(x for x in (venue_pages.venue_kind(v), v["neighborhood"]) if x), len(v["events"]), pin_text(v), " ".join(interests_of(v))]
+    vs = [[v["slug"], v["name"], " · ".join(x for x in (venue_pages.venue_kind(v), v["neighborhood"]) if x), len(v["events"]), pin_text(v), " ".join(interests_of(v)), *([v["alias"]] if v.get("studio") else [])]
           for v in sorted(venues.values(), key=lambda v: v["slug"])]
     areas = [[s, NP.area_info(s)["name"], NP._borough_label(s), NP.event_count(hoods[s])]
              for s in sorted(hoods) if NP.area_info(s) and NP._listed(s, hoods)]
