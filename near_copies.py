@@ -54,6 +54,7 @@ _ROOM_RE = re.compile(r"\b(?:stage|room|theater|theatre|studio|screen|hall|level
 
 def fold(text):
     text = re.sub(r"[\u2010-\u2015\u2212]", "-", unescape(text or "")).replace("\u2019", "'")
+    text = "".join(" " if unicodedata.category(c) == "So" else c for c in text)  # an emoji between two words is a space
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode().lower()
     text = re.sub(r"\br\s*(?:&|'?n'?|and)\s*b\b", "rnb", text)
     text = re.sub(r"\b(?:new\s?years?'?s?'?\s+eve|nye)(?:\s*'?\d\d\b)?", " newyearseve ", text)

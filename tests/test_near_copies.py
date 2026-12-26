@@ -95,6 +95,7 @@ class SameTitleTests(unittest.TestCase):
                 ("Holiday Jazz \u2013 Mike Mele & Joe McMahon Duo", "MONDAY dinner JAZZ \u2013 Mike Mele & Joe McMahon DUO", "Lou's", "Harvard Square (HSBA)"),
                 ("SUPREME ISLAND - MTP EVENTS", "Supreme Island(Elite Affairs)", "Hava Boston", "Posh Boston"),
                 ("No Cover Karaoke", "No Cover Karaoke w/ Miss Jade Rock", "Dani's Queer Bar", "Dani's Queer Bar"),
+                ("\U0001F451\U0001F384SUPREME\U0001F385\U0001F3FFISLAND\U0001F384\U0001F451 @ HAVA - FR\U0001F976ST FGXzotix", "Supreme Island(Elite Affairs)", "Hava Nightclub", "Posh Boston"),
                 ("Karaoke All Night", "Karaoke Saturday Night", "Seventh Heaven", "Seventh Heaven"),
                 ("Karaoke All Night", "Karaoke Christmas Afterparty", "Seventh Heaven", "Seventh Heaven")):
             self.assertTrue(found(a, b, venue, source), (a, b))
