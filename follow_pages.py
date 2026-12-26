@@ -452,6 +452,7 @@ PAGE_CSS = """
   .mv-kind { grid-column:2; margin:0 14px 0 0; font-family:var(--hood-mono); font-size:11px; font-weight:400; line-height:38px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
   .mv-row { grid-column:3; position:relative; display:flex; flex-wrap:wrap; gap:8px; }
   .mv-chips:empty { display:none; }
+  #mv-list .day { content-visibility:auto; contain-intrinsic-size:auto 3000px; }   /* everything is listed, up to hundreds a day: a day off screen isn't laid out until it's near */
   .mv-place { display:inline-flex; align-items:stretch; max-width:100%; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); }
   .mv-place button { display:inline-flex; align-items:center; gap:8px; min-width:0; min-height:36px; padding:0 11px; border:0; background:none; color:var(--fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
   .mv-place i { flex:none; width:9px; height:9px; border-radius:2px; background:var(--c); } .mv-place .venue { border-radius:50%; } .mv-place .group { border-radius:1px; transform:rotate(45deg) scale(.85); }
@@ -467,7 +468,7 @@ PAGE_CSS = """
   .mv-only { margin:0 0 6px; padding:14px 16px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); } .mv-only[hidden] { display:none; }
   .mv-only h2 { margin:0 0 10px; font-size:15px; font-weight:600; } .mv-only form { display:flex; gap:8px; margin:12px 0 0; max-width:440px; } .mv-only p { margin:10px 0 0; } .mv-only p:empty { display:none; }
   .mv-only input { flex:1; min-width:0; box-sizing:border-box; min-height:40px; padding:0 11px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--bg); color:var(--fg); font:inherit; font-size:16px; }
-  .mv-when { border-bottom:1px solid var(--border); }
+  #mv .mv-when { flex-wrap:wrap; overflow:visible; border-bottom:1px solid var(--border); }
 
   .mv-h2 { font-family:var(--hood-display); font-weight:600; font-size:23px; line-height:1.2; margin:0; }
   .mv-h3 { font-size:15px; font-weight:600; margin:22px 0 10px; }
@@ -537,7 +538,8 @@ var root=document.getElementById('mv'), F=window.wbeFollow; if(!root||!F) return
 var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5, GROUP_FILES=__GROUP_FILES__;
 var shared=null, sharedName='', TITLE=document.title;   // the places on somebody else's view-only list, while looking at one, and what they call it
 function all(){return shared||F.all();}
-var data={}, state={}, when='all', only='', free=false, days=DAYS, opened={}, places=null, notes=[], unfolded={};
+var TOP='boston_follow_top', top=false; try{top=localStorage.getItem(TOP)==='1';}catch(e){}   // "Top picks only": a few events per place and day
+var data={}, state={}, when='all', only='', free=false, days=DAYS, opened={}, long=false, places=null, notes=[], unfolded={};
 var shapes=null, colors={};
 function hoodHref(s){return base+'neighborhoods/'+s+'/';}
 __ROW_JS__
@@ -653,7 +655,7 @@ function az(P){
 function draw(){
   var P=all(), keys=az(P), got=collect(), dates=Object.keys(got.by).sort(), html='';
   if(only&&!P[only]){only=''; return draw();}
-  tint(keys);
+  tint(keys); long=false;
   $('mv-empty').hidden=!!keys.length||!!importing; $('mv-adding').hidden=!$('mv-empty').hidden; $('mv-main').hidden=!keys.length; panel(keys); $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared;
   var called=shared?sharedName:''; $('mv-title').textContent=called||(shared?'A shared list':'Following'); $('mv-title').className=called?'named':''; $('mv-kick').hidden=!called;
   document.title=called?called+', a shared list'+TITLE.replace(/^Following/,''):TITLE; $('mv-places-title').textContent=shared?'On this list':'What you follow';
@@ -661,7 +663,8 @@ function draw(){
     var dt=new Date(d+'T12:00:00Z'), rows=[], more=[];
     Object.keys(got.by[d]).forEach(function(k){
       var rs=got.by[d][k], area=k.charAt(0)==='a', cap=area?PER_AREA:PER_VENUE, id=d+k;
-      if(!only&&!opened[id]&&rs.length>cap+1){
+      if(!only&&rs.length>cap+1) long=true;
+      if(top&&!only&&!opened[id]&&rs.length>cap+1){
         var keep=area?rs.slice().sort(function(a,b){return (b.q||0)-(a.q||0);}).slice(0,cap):rs.slice(0,cap);
         more.push([id,rs.length-cap,P[k].n]); rs=keep;
       }
@@ -684,7 +687,7 @@ function draw(){
   $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+those+'.':when==='all'?'Nothing is listed '+those+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' '+those+'. Try a longer stretch.';
   chips(P,keys); subset(P);
   document.querySelectorAll('[data-when]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-when')===when);});
-  $('mv-free').setAttribute('aria-pressed',free);
+  $('mv-free').setAttribute('aria-pressed',free); $('mv-top').setAttribute('aria-pressed',top); $('mv-top').hidden=!top&&!long;   // only when a day has enough to shorten
   drawMap(P,keys); suggest();
   manage(P,keys);
   var box=$('mv-note'); box.hidden=!notes.length; box.textContent=''; notes.forEach(function(t){box.appendChild(el('p','',t));});
@@ -744,7 +747,7 @@ function subset(P){
 function pickKind(x){var o=(onlyOf(only)||[]).slice(), i=o.indexOf(x); if(!x) o=[]; else if(i>=0) o.splice(i,1); else o.push(x); F.only(only,o);}
 $('mv-only-form').addEventListener('submit',function(ev){ev.preventDefault(); var b=$('mv-only-word'), w=plain(b.value).join(' ').slice(0,38); if(w&&(onlyOf(only)||[]).indexOf('='+w)<0) pickKind('='+w); b.value='';});
 
-// The map: what you follow, on what's around it. An area you don't follow yet can be picked there.
+// The map: what you follow, on what's around it. An area can be picked there, and picked again to take it off.
 // It can be dragged: `pan` is how far, in the drawing's own units, from the frame that fits what you follow. An area picked
 // on the map slides to the middle at the same zoom, so the next one over can be picked too.
 // It zooms with its buttons, two fingers, or a trackpad pinch. From far out, areas are too small to name or to hit: a click on
@@ -781,10 +784,10 @@ function drawMap(P,keys){
   };
   var had=document.activeElement&&$('mv-map').contains(document.activeElement)&&document.activeElement.id;
   $('mv-map').innerHTML='<svg class="hood-svg" viewBox="0 0 '+W+' '+T+'" role="img" aria-label="Map of '+(city?'the Boston area':'the places on this page')+'"><g id="mv-pan">'+Object.keys(H).filter(function(s){return act.indexOf(s)<0;}).reverse().map(function(s){return ctxArea(s,proj);}).join('')
-    +act.map(function(s){var k='a:'+s, c=colorOf(k); return H[s].p.map(function(r){return '<path data-only="'+esc(k)+'" d="'+path(r)+'" fill="color-mix(in srgb, '+c+' '+(dim(k)?8:26)+'%, var(--card))" stroke="'+c+'" stroke-width="1.8" stroke-linejoin="round"><title>'+esc(H[s].n)+'</title></path>';}).join('');}).join('')
+    +act.map(function(s){var k='a:'+s, c=colorOf(k); return H[s].p.map(function(r){return '<path data-only="'+esc(k)+'"'+(shared?'':' data-map-drop="'+esc(k)+'"')+' d="'+path(r)+'" fill="color-mix(in srgb, '+c+' '+(dim(k)?8:26)+'%, var(--card))" stroke="'+c+'" stroke-width="1.8" stroke-linejoin="round"><title>'+esc(H[s].n)+(shared?'':': click to remove')+'</title></path>';}).join('');}).join('')
     +'<g id="mv-names"></g>'+dots.map(function(d){var p=proj(d); return '<circle data-only="'+esc(d[2])+'" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(only===d[2]?6:4.2)+'" fill="var(--fg)" fill-opacity="'+(dim(d[2])?.35:1)+'" stroke="var(--card)" stroke-width="1.4"><title>'+esc(P[d[2]].n)+'</title></circle>';}).join('')
     +names.map(function(n){return '<text x="'+n[0]+'" y="'+(n[1]+3)+'" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="600" fill="var(--fg)" style="pointer-events:none;paint-order:stroke;stroke:var(--card);stroke-width:2.5px">'+esc(n[3].toUpperCase())+'</text>';}).join('')
-    +'</g></svg><div class="mv-zoom"><button type="button" id="mv-in" aria-label="Zoom in" aria-disabled="'+(frame.sc>=IN)+'">+</button><button type="button" id="mv-out" aria-label="Zoom out" aria-disabled="'+(frame.sc<=OUT)+'">\u2212</button></div><button type="button" id="mv-recenter" hidden>Re-center</button><div class="hood-map-cap"><span>'+(shared?'On this list':frame.sc<FAR?'Pick a part of the city':'Drag to move, pick to follow')+'</span><span>'+(city?'Boston area':[act.length?plural(act.length,'area'):'',dots.length?plural(dots.length,'venue'):''].filter(Boolean).join(' \u00b7 '))+'</span></div>';
+    +'</g></svg><div class="mv-zoom"><button type="button" id="mv-in" aria-label="Zoom in" aria-disabled="'+(frame.sc>=IN)+'">+</button><button type="button" id="mv-out" aria-label="Zoom out" aria-disabled="'+(frame.sc<=OUT)+'">\u2212</button></div><button type="button" id="mv-recenter" hidden>Re-center</button><div class="hood-map-cap"><span>'+(shared?'On this list':frame.sc<FAR?'Pick a part of the city':'Drag to move, tap to add or remove')+'</span><span>'+(city?'Boston area':[act.length?plural(act.length,'area'):'',dots.length?plural(dots.length,'venue'):''].filter(Boolean).join(' \u00b7 '))+'</span></div>';
   nameMap(); panTo(pan[0],pan[1]); if(had&&$(had)) $(had).focus({preventScroll:true});
 }
 function panTo(x,y){   // the middle of the map stays inside the city
@@ -901,6 +904,7 @@ function fol(k,name,ll,remove){var b=el('button','fol'); b.type='button'; b.setA
 document.addEventListener('click',function(ev){
   var b=ev.target.closest&&ev.target.closest('button, [data-only], [data-map-add]'); if(!b||!root.contains(b)) return;
   if(b.hasAttribute('data-when')){when=b.getAttribute('data-when'); days=DAYS; draw();}
+  else if(b.hasAttribute('data-map-drop')){var gone=b.getAttribute('data-map-drop'); stay=true; if(F.has(gone)) flip(gone,F.all()[gone].n);}   // a second click on the map takes an area off again. The chips are for looking at just one.
   else if(b.hasAttribute('data-only')){var o=b.getAttribute('data-only'); only=o===only?'':o; days=DAYS; draw();}
   else if(b.hasAttribute('data-kind-of')) pickKind(b.getAttribute('data-kind-of'));
   else if(b.hasAttribute('data-choose')){only=b.getAttribute('data-choose'); days=DAYS; draw(); $('mv-chips').scrollIntoView({block:'start'}); var c=$('mv-only-kinds').querySelector('button'); if(c) c.focus({preventScroll:true});}
@@ -911,6 +915,7 @@ document.addEventListener('click',function(ev){
   else if(b.hasAttribute('data-word')){into('w',b.getAttribute('data-word')); if(b.id==='mv-keepword'){find.value=''; search();}}
   else if(b.id==='mv-open'||b.hasAttribute('data-open-add')){adding=b.id!=='mv-open'||!adding; draw(); if(adding){$('mv-add').scrollIntoView({block:'nearest'}); if(matchMedia('(hover:hover)').matches) find.focus({preventScroll:true});}}
   else if(b.id==='mv-shut'){adding=false; draw(); $('mv-open').focus();}
+  else if(b.id==='mv-top'){top=!top; opened={}; try{if(top) localStorage.setItem(TOP,'1'); else localStorage.removeItem(TOP);}catch(e){} draw();}
   else if(b.id==='mv-free'){free=!free; days=DAYS; draw();}
   else if(b.id==='mv-golink') $('mv-foot').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});   // not a # link: the list's key is there
   else if(b.hasAttribute('data-unfold')){unfolded[b.getAttribute('data-unfold')]=1; draw();}
@@ -1187,7 +1192,7 @@ def render_page(hoods, site_url=None):
     <button type="button" class="mv-btn mv-again" id="mv-again" hidden>Show others</button>
   </section>
   <div id="mv-main" hidden>
-    <div class="row hood-chips mv-when" role="group" aria-label="When">{chips}<button type="button" class="chip f" id="mv-free" aria-pressed="false">Free</button></div>
+    <div class="row hood-chips mv-when" role="group" aria-label="When">{chips}<button type="button" class="chip f" id="mv-free" aria-pressed="false">Free</button><button type="button" class="chip f" id="mv-top" aria-pressed="false" hidden>Top picks only</button></div>
     <p class="hood-empty" id="mv-none" hidden></p>
     <div id="mv-list"></div>
     <p class="mv-left" id="mv-left" hidden></p>
