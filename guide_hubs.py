@@ -313,7 +313,7 @@ def neighborhoods_button_html(active=False):
 def my_venues_link_html(prefix="../", active=False):
     """The blue Following button that goes beside Neighborhoods, in the top bar and at the top of the More menu."""
     here = ' active" aria-current="page"' if active else '"'
-    return f'<a href="{prefix}my-venues/" class="following-btn{here}>Following</a>'
+    return f'<a href="{prefix}following/" class="following-btn{here}>Following</a>'
 
 
 def neighborhoods_menu_html(prefix="../"):
@@ -336,5 +336,5 @@ def more_menu_html(prefix="../", active=None):
     return ('<button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button>'
             f'<div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong>'
             '<button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button>'
-            f'{my_venues_link_html(prefix, active == "my-venues")}<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
+            f'{my_venues_link_html(prefix, active == "following")}<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
             f'<div class="hub-more-grid">{groups}</div></div>{neighborhoods_menu_html(prefix)}')

@@ -4,7 +4,7 @@ import unittest
 
 import template
 
-FINISHED = ["../", "../my-venues/", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
+FINISHED = ["../", "../following/", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
             "../film/", "../exhibitions/", "../markets-festivals/", "../college/"]
 PARENT_PAGES = ["kids-family", "summer-camps"]
 PAGES = ["highlights", "markets-festivals", "college", "kids-family", "summer-camps", "edm", "dance-parties"]
@@ -32,12 +32,12 @@ class HubNav(unittest.TestCase):
     def test_following_is_a_button_beside_neighborhoods(self):
         """In the bar and at the top of the More menu, and no longer a small link inside the Neighborhoods menu."""
         nav = template._main_hub_nav("music")
-        link = '<a href="../my-venues/" class="following-btn">Following</a>'
+        link = '<a href="../following/" class="following-btn">Following</a>'
         bar, menus = nav.split('class="hub-more-btn"', 1)
         self.assertRegex(bar, r'popovertarget="hood-menu"[^\n]*</button>\s*' + re.escape(link))
         more, hoods = menus.split('id="hood-menu"', 1)
         self.assertIn('popovertarget="hood-menu">Neighborhoods</button>' + link, more)
-        self.assertNotIn("my-venues", hoods)
+        self.assertNotIn("following", hoods)
 
     def test_current_page_is_highlighted(self):
         html = template.render_hub_page("edm", [], site_url="https://example.com")

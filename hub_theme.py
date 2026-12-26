@@ -115,7 +115,7 @@ SITE_JS = """<script>
 
   var logo = document.querySelector('header .logo'), root = logo ? logo.getAttribute('href') : '/';
   var KEYS = 'boston_starred_events', ROWS = 'boston_schedule_events';
-  var fol = document.createElement('script'); fol.src = root + 'my-venues/follow.js'; document.body.appendChild(fol);   // follow_pages.py
+  var fol = document.createElement('script'); fol.src = root + 'following/follow.js'; document.body.appendChild(fol);   // follow_pages.py
   function read(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v || d; } catch (e) { return d; } }
   function info(b) {
     try { var a = JSON.parse(b.getAttribute('data-star')); return { key: a[5], row: a }; } catch (e) { return null; }
