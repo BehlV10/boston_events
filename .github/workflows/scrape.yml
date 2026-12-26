@@ -51,6 +51,20 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # events.json lives on the `data` branch (one parentless commit, replaced every run), not main: the
+      # repo is public and the full dataset stays private. Every run starts from the last snapshot: push
+      # runs rebuild from it, and full scrapes use it as the last good list for sources that fail.
+      - name: Restore the last events.json from the data branch
+        run: |
+          if git fetch -q --depth=1 origin data && git show FETCH_HEAD:events.json > events.json.snapshot \
+             && [ "$(wc -c < events.json.snapshot)" -gt 100000 ]; then
+            mv events.json.snapshot events.json
+            echo "Restored events.json from the data branch ($(wc -c < events.json) bytes)"
+          else
+            echo "::warning::No events.json snapshot on the data branch; scraping without a last good list."
+          fi
+          rm -f events.json.snapshot
+
       # Unit + acceptance tests (tests/test_acceptance.py has one test per site bug found so far).
       # A failure stops the job before anything is scraped, committed or deployed, so the live
       # site keeps the last good build. Runs before the HTML export because rendering in the
@@ -116,7 +130,7 @@ jobs:
           # Stage only paths that exist or are tracked: one retired page left in this list made
           # git add fail ("pathspec did not match") and stopped every deploy from Dec 17.
           paths=""
-          for p in events.json index.html events.html feed.xml events.ics *.txt robots.txt sitemap.xml og-*.jpg partiful_sources.json boston/ cambridge/ somerville/ music/ comedy/ free/ free-this-weekend/ cambridge-events-tonight/ live-music-somerville/ board-games/ kids-family/ summer-camps/ edm/ things-to-do/ things-to-do-boston/ today/ this-weekend/ markets-festivals/ college/ goth/ lgbtq/ jazz/ film/ theater/ dance/ book/ classical/ metal/ crafts/ karaoke/ fitness/ latin/ roundup/ community_events.json highlights.json luckyseat_shows.json theater_deals.json camps.json; do
+          for p in index.html events.html feed.xml events.ics *.txt robots.txt sitemap.xml og-*.jpg partiful_sources.json boston/ cambridge/ somerville/ music/ comedy/ free/ free-this-weekend/ cambridge-events-tonight/ live-music-somerville/ board-games/ kids-family/ summer-camps/ edm/ things-to-do/ things-to-do-boston/ today/ this-weekend/ markets-festivals/ college/ goth/ lgbtq/ jazz/ film/ theater/ dance/ book/ classical/ metal/ crafts/ karaoke/ fitness/ latin/ roundup/ community_events.json highlights.json luckyseat_shows.json theater_deals.json camps.json; do
             git check-ignore -q "$p" && continue   # *.txt also finds the built search_index.txt
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then paths="$paths $p"; else echo "::warning::Not staging $p: it doesn't exist"; fi
           done
@@ -142,6 +156,19 @@ jobs:
             done
           fi
 
+      - name: Publish the events.json snapshot to the data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf "$RUNNER_TEMP/data" && mkdir -p "$RUNNER_TEMP/data"
+          cp events.json "$RUNNER_TEMP/data/"
+          export GIT_INDEX_FILE="$RUNNER_TEMP/data.index"
+          git --work-tree="$RUNNER_TEMP/data" add -A .
+          tree=$(git write-tree)
+          commit=$(git commit-tree "$tree" -m "Data snapshot $(date -u +%Y-%m-%dT%H:%MZ)")
+          unset GIT_INDEX_FILE
+          git push -f origin "$commit:refs/heads/data"
+
       - name: Keep the per-source status for the failure log
         if: always()
         continue-on-error: true
@@ -151,6 +178,20 @@ jobs:
           path: .cache/source_status.json
           retention-days: 7
 
+      # The built site minus code, tests and repo-only files. Both copies (GitHub Pages and Cloudflare)
+      # ship this folder, so neither publishes events.json or the source lists.
+      - name: Prepare the deploy folder
+        run: |
+          out="$RUNNER_TEMP/cf-site"; rm -rf "$out"; mkdir -p "$out"
+          rsync -a --exclude='.*' --exclude='*.py' --exclude='*.pyc' --exclude='__pycache__' \
+            --exclude='tests/' --exclude='scripts/' --exclude='connector/' --exclude='notion-worker/' --exclude='monitoring/' \
+            --exclude='cloudflare-worker/' --exclude='node_modules/' --exclude='reddit/' --exclude='CNAME' --exclude='Dockerfile' \
+            --exclude='fly.toml' --exclude='requirements.txt' --exclude='geocode_cache.json' ./ "$out/"
+          # The full dataset and the source lists stay private (the connector serves the day files).
+          python scripts/prepare_deploy.py "$out"
+          # GitHub Pages serves the custom domain from a CNAME file in the upload.
+          [ -f CNAME ] && cp CNAME "$out/" || true
+
       # Backup copy on GitHub Pages (docs/FAILOVER_GITHUB_PAGES.md). Uploaded before the Cloudflare step so
       # the backup is refreshed even when publishing there fails.
       - name: Upload Pages artifact
@@ -158,7 +199,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-pages-artifact@v3
         with:
-          path: '.'
+          path: ${{ runner.temp }}/cf-site
 
       # The domains are served by Cloudflare Pages (project wicked-boston-events). Upload the same built site
       # there, minus code/tests/repo-only files. This is the live site, so the run fails when it doesn't
@@ -173,13 +214,7 @@ jobs:
           # before treating data as stale (still prevents accidentally deploying a multi-day-old snapshot).
           age_h=$(python -c "import json,datetime as d; g=json.load(open('events.json'))['generated_at']; print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(g)).total_seconds()//3600))")
           if [ "$age_h" -ge 36 ]; then echo "::error::events.json is ${age_h}h old; not publishing stale data."; exit 1; fi
-          out="$RUNNER_TEMP/cf-site"; rm -rf "$out"; mkdir -p "$out"
-          rsync -a --exclude='.*' --exclude='*.py' --exclude='*.pyc' --exclude='__pycache__' \
-            --exclude='tests/' --exclude='scripts/' --exclude='connector/' --exclude='notion-worker/' --exclude='monitoring/' \
-            --exclude='cloudflare-worker/' --exclude='node_modules/' --exclude='reddit/' --exclude='CNAME' --exclude='Dockerfile' \
-            --exclude='fly.toml' --exclude='requirements.txt' --exclude='geocode_cache.json' ./ "$out/"
-          # The full dataset and the source lists stay private (the connector serves the day files).
-          python scripts/prepare_deploy.py "$out"
+          out="$RUNNER_TEMP/cf-site"; rm -f "$out/CNAME"   # built by "Prepare the deploy folder"
           deploy() { npx --yes wrangler@4 pages deploy "$out" --project-name wicked-boston-events --branch main --commit-dirty=true; }
           # Uploads sometimes drop mid-way; files already sent are skipped on the retry.
           deploy || { echo "Upload failed; retrying in 30s..."; sleep 30; deploy; }

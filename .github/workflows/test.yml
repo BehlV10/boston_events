@@ -26,6 +26,10 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # events.json lives on the `data` branch (not main); some tests build from the real file.
+      - name: Restore events.json from the data branch
+        run: git fetch -q --depth=1 origin data && git show FETCH_HEAD:events.json > events.json || rm -f events.json
+
       - name: Run unit & acceptance tests
         run: python -m unittest discover -s tests -v
 
