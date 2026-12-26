@@ -432,13 +432,17 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             print(f"Warning: failed to write the picks page: {e}")
 
         # A page per venue (/venues/) and per neighborhood (/neighborhoods/), as on the NYC site
-        place_paths = []
+        place_paths, groups = [], {}
         try:
             import venue_pages
             # (not "venues": that name holds the scraped sources, which the API ranking below reads)
             venue_index = venue_pages.venue_index(place_events)
             _written, venue_rows = venue_pages.write_venue_pages(base_dir, venue_index, site_url)
             place_paths += [row[0] for row in venue_rows]
+            import auto_venues
+            auto_venues.remember(venue_index, datetime.now(auto_venues.EASTERN).date().isoformat())
+            import hosts
+            groups = hosts.group_index(place_events, venue_index)   # before the neighborhood pages, whose rows name them
             print(f"wrote venue pages: {len(venue_index)} venues, {len(venue_rows) - 1} in the sitemap")
         except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the rest
             print(f"Warning: failed to write venue pages: {e}")
@@ -448,7 +452,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             _written, hood_rows = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
             place_paths += [row[0] for row in hood_rows]
             import follow_pages  # /my-venues/ and the follow buttons' files, from the two sets of pages above
-            follow_pages.write_follow_pages(base_dir, venue_index, hoods, site_url)
+            follow_pages.write_follow_pages(base_dir, venue_index, hoods, site_url, groups)
             print(f"wrote neighborhood pages: {len(hoods)} neighborhoods, {len(hood_rows) - 1} in the sitemap")
         except Exception as e:  # noqa: BLE001 - neighborhood pages are extra; never block the rest
             print(f"Warning: failed to write neighborhood pages: {e}")
