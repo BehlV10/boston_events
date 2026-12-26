@@ -13,7 +13,7 @@ import ux_home  # noqa: E402
 
 SAME = [("side quest books games", "sidequest"), ("side quest books games", "sidequestbooks"), ("write night at side quest", "side quest"),
         ("sidequest night", "side quest"), ("the bell house", "bellhouse"), ("house of yes", "houseofyes"), ("houseofyes", "house of yes"),
-        ("open mic night", "openmic"), ("winter pop ups", "popup"), ("a popup shop", "pop up")]
+        ("open mic night", "openmic"), ("winter pop ups", "popup"), ("a popup shop", "pop up"), ("the bell house", "thebellhouse")]
 OTHER = [("park slope", "parks"), ("wine social", "wines"), ("dinner at las palmas", "atlas"), ("the atlantic", "theatl"), ("art is long", "artist"),
          ("artist talk", "art i"), ("side street quest", "sidequest"), ("inside quest", "sidequest"), ("side quest", "sideq")]
 

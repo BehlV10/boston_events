@@ -632,7 +632,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
       query.slice(1).forEach((w, i) => joint([query[i], w], i, i + 1, i + 2 === query.length));
       joint(uxWords(searchInput.value).filter((w, i) => i || !UX_STOP.has(w)), 0, query.length - 1, true);
       const sets = query.map((w, i) => {
-        let set = found[i] || uxSplit(w, 2);
+        let set = found[i] || uxSplit(w, 2) || (w.length > 6 && w.startsWith('the') && (uxSplit(w.slice(3), 4) || uxFind(w.slice(3), false)));
         if (!set) {
           const near = uxNearestWord(w);
           if (near) { fixed.push([w, near]); set = uxFind(near, false); w = near; }

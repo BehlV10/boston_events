@@ -4,7 +4,7 @@ Books & Games, and "house of yes" finds HouseOfYes. Boston and NYC have the same
 JS is what the search boxes share. joins() and rows() put the same thing in the main page's word index (ux_home.py),
 where the page has no text to look at, only words. Both follow one rule for a match that runs over a gap between two
 words, so ordinary searches stay as they were ("parks" isn't Park Slope, "atlas" isn't "at Las Palmas"): it starts on a
-word of two letters or more that isn't "at" or "the", and past the gap it has four letters or reaches the word's end."""
+word of two letters or more that isn't "at" or "the" (unless there's a second gap: "thebellhouse"), and past the gap it has four letters or reaches the word's end."""
 
 STOP_WORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "the", "to", "with"}
 MIN_LETTERS = 5
@@ -22,7 +22,7 @@ function sameWords(t,q){
   while((m=re.exec(t))){
     var a=gaps(m[0].slice(1)), b=gaps(q), first=0, last=0;   // where one has a space and the other doesn't
     for(var i=1;i<s.length;i++) if(!a[i]!==!b[i]){first=first||i; last=i;}
-    if(!first||(first>1&&!stop.test(s.slice(0,first))&&(s.length-last>3||(s.length-last>1&&/^s? /.test(t.slice(re.lastIndex)))))) return true;
+    if(!first||(first>1&&(first<last||!stop.test(s.slice(0,first)))&&(s.length-last>3||(s.length-last>1&&/^s? /.test(t.slice(re.lastIndex)))))) return true;
     re.lastIndex=m.index+1;
   }
   return false;
