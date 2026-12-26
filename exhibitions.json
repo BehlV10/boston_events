@@ -1,5 +1,5 @@
 {
- "fetched_at": "2026-12-26T00:42:50+00:00",
+ "fetched_at": "2026-12-22T04:40:48+00:00",
  "venues": {
   "Museum of Fine Arts, Boston": {
    "shows": [
@@ -94,8 +94,7 @@
      "about": "Pioneering photojournalist, women’s rights activist, and advocate Donna Ferrato (b. 1949) has photographed the lives of women for more than 50 years with unwavering dedication. Documenting the resilience and spirit of women—particularly survivors of domestic violence—she has spent extended time in women’s shelters and…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "ICA Boston": {
    "shows": [
@@ -200,8 +199,7 @@
      "about": "Share your story about your ICA experiences with us!"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Isabella Stewart Gardner Museum": {
    "shows": [
@@ -236,8 +234,7 @@
      "about": ""
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Harvard Art Museums": {
    "shows": [
@@ -302,8 +299,7 @@
      "about": "This installation accompanies a Harvard undergraduate course that examines defining moments in the development of modern European and American art from the 18th through the 20th century."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "MIT List Visual Arts Center": {
    "shows": [
@@ -338,8 +334,7 @@
      "about": "Will Stovall’s figurative paintings take up philosophical questions about perception, civic order, and the role images play in how we understand the world."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "MassArt Art Museum": {
    "shows": [
@@ -354,8 +349,7 @@
      "about": "Banu Cennetoğlu presents right? (2022-ongoing), an evolving work that transforms articles from the Universal Declaration of Human Rights (UDHR) into dense bouquets of gold Mylar letter balloons."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Tufts University Art Galleries": {
    "shows": [
@@ -420,8 +414,7 @@
      "about": "Shadow of a Doubt traces sculptor and installation artist Michelle Lopez’s longstanding interest in visibility—and invisibility—which she has explored over the past two decades. Using industrial materials like aluminum, rope, and glass, Lopez creates strikingly precarious and vulnerable forms that speak to the…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Boston University Art Galleries": {
    "shows": [
@@ -446,8 +439,7 @@
      "about": "Bringing together photographs spanning five decades and reflecting the breadth and diversity of photographic practices, A Boston Story celebrates the photographers and creative energy that have shaped New England’s photographic landscape. Spanning a range of approaches, the work reflects a field never confined to a…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Northeastern Gallery 360": {
    "shows": [
@@ -462,8 +454,7 @@
      "about": "College of Arts, Media and Design (CAMD)"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Carpenter Center for the Visual Arts": {
    "shows": [
@@ -488,8 +479,7 @@
      "about": "The Shape of an Interval presents work by interdisciplinary artist and 2026–2027 Solomon Fellow JJJJJerome Ellis, including Evensong (2020), Impediment Is Information (2021), and +251218 (2024). Through sound, language, and time, Ellis explores relationships among Blackness, disabled speech, spirituality, and the…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Harvard Graduate School of Design": {
    "shows": [
@@ -514,8 +504,7 @@
      "about": "This exhibition offers a deep reflection on how a lifetime of observation of the world around us becomes knowledge production. Over the past 50 years,"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Harvard Library": {
    "shows": [
@@ -536,6 +525,26 @@
      "end": "2027-03-15",
      "image": null,
      "text": "Music on a Mission The Jazz and Spiritual Legacy of Randy Weston Through Monday, March 15, 2027 Richard F. French Gallery\n,\n                              Loeb Music Library",
+     "address": "Harvard Yard, Cambridge, MA 02138",
+     "about": "Winter Recess: Harvard Library and the University are closed from noon on Thursday, December 24, 2026 through Sunday, January 3, 2027. Check library hours and view our services schedule ."
+    },
+    {
+     "title": "Muriel Siebert",
+     "url": "https://library.harvard.edu/exhibits/muriel-siebert",
+     "start": null,
+     "end": "2026-12-22",
+     "image": null,
+     "text": "Muriel Siebert Through Tuesday, Dec 22, 2026 Baker Library and Special Collections",
+     "address": "Harvard Yard, Cambridge, MA 02138",
+     "about": "Winter Recess: Harvard Library and the University are closed from noon on Thursday, December 24, 2026 through Sunday, January 3, 2027. Check library hours and view our services schedule ."
+    },
+    {
+     "title": "Amy Lowell",
+     "url": "https://library.harvard.edu/exhibits/amy-lowell",
+     "start": null,
+     "end": "2026-12-23",
+     "image": null,
+     "text": "Amy Lowell Through Wednesday, Dec 23, 2026 Houghton Library",
      "address": "Harvard Yard, Cambridge, MA 02138",
      "about": "Winter Recess: Harvard Library and the University are closed from noon on Thursday, December 24, 2026 through Sunday, January 3, 2027. Check library hours and view our services schedule ."
     },
@@ -620,8 +629,7 @@
      "about": "Harvard Lives showcases items from the collections of the Harvard University Archives that document Harvard's long, complex, and colorful history."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "McMullen Museum of Art": {
    "shows": [
@@ -636,8 +644,7 @@
      "about": "Between the sixteenth and eighteenth centuries, advances in navigation and cartography opened new routes between Europe and East Asia. Merchants sought spices, gold, and silver; missionaries pursued souls. Both carried knowledge between distant worlds."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Rose Art Museum": {
    "shows": [
@@ -682,8 +689,7 @@
      "about": "Dan Flavin, Untitled , 1970. Blue and red fluorescent lights with fixtures. Davis Museum at Wellesley College, Wellesley, MA, Museum purchase with funds provided by Wellesley College Friends of Art. Image courtesy Davis Museum at Wellesley College, Wellesley, MA. © The Estate of Dan Flavin / Artists Rights Society…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Peabody Essex Museum": {
    "shows": [
@@ -738,8 +744,7 @@
      "about": "Explore the origins and process of the art of paper folding."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Somerville Museum": {
    "shows": [
@@ -754,8 +759,7 @@
      "about": "The Museum will be closed for regular open hours between December 6, 2026 and January 21, 2027 while we get ready for our next exhibition, but we are working and you are welcome to get in touch with us at info@somervillemuseum.org."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Fort Point Arts Community": {
    "shows": [
@@ -780,8 +784,7 @@
      "about": "Advocating for artist housing and studio space in Boston. Creating opportunity through Fort Point Open Studios, Gallery exhibitions, art sales, corporate art lending, and employment."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Piano Craft Gallery": {
    "shows": [
@@ -796,8 +799,7 @@
      "about": "The foundation of good mental health begins with the ability to recognize and express feelings, yet our culture often makes this difficult. We are encouraged to smile and respond to the question, “How are you feeling?” with a simple “Fine.”"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Kingston Gallery": {
    "shows": [
@@ -812,8 +814,7 @@
      "about": "Linda Bond and Vicki McKenna, moderated by Catherine LeComte-Lecce, Executive Director of the Photographic Resource Center Sunday, January 17, 2-4pm FREE AND OPEN TO ALL"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Galatea Fine Art": {
    "shows": [
@@ -828,8 +829,7 @@
      "about": "“This exhibit is about personal growth and the ways we continue to shape who we are. We move forward, circle back, and begin again. These paintings reflect this ongoing process through color, movement, and play.”"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Bromfield Gallery": {
    "shows": [
@@ -844,8 +844,7 @@
      "about": "A wide variety of artworks by dozens of New England artists, priced starting at $100, for holiday gift giving. Media ranges from painting and drawings to mixed media and prints. All sales are cash or credit and carry - so you can take the artwork home with you."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Boston Sculptors Gallery": {
    "shows": [
@@ -880,8 +879,7 @@
      "about": "Boston Sculptors Gallery 486 Harrison Avenue, Boston, MA 02118 (617) 482-7781, bostonsculptors@gmail.com"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Alpha Gallery": {
    "shows": [
@@ -896,8 +894,7 @@
      "about": "Alpha Gallery Mailing address: 450 Harrison Avenue, #55 Street address: 55 Thayer Street @ 450 Harrison Avenue Boston, MA 02118"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Chase Young Gallery": {
    "shows": [
@@ -912,8 +909,7 @@
      "about": "Chase Young Gallery was originally established in 1990 as Chase Gallery in Boston’s Back Bay with a focus on figurative painting and sculpture. After moving to its current location in SoWa in 2009, the gallery has expanded its original aesthetic vision and services through the leadership of current"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "MassArt x SoWa": {
    "shows": [
@@ -928,8 +924,11 @@
      "about": "In a moment when boundaries are constantly blurring, how do we organize, define, and relate to one another and the world around us? Our bodies and our minds, nature and technology, and our senses of time and history are wading through points of contradiction, separated only by commas. Now never quite seems to arrive.…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
+  },
+  "LaMontagne Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Anderson Yezerski Gallery": {
    "shows": [
@@ -954,8 +953,7 @@
      "about": "POINT OF VIEW Vintage Xerox work by Sherry Edwards Curated by Jackson Davidow January 8 - February 13, 2027 Opening Reception Friday, January 8th, 6-8pm"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Lanoue Gallery": {
    "shows": [
@@ -990,8 +988,7 @@
      "about": "Beth Pellegrino is a self-taught contemporary textile artist based in Boston, MA."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Claire Carino Contemporary": {
    "shows": [
@@ -1006,8 +1003,7 @@
      "about": "Blue Hour, a group exhibition with Holly Addi, Kevin Kearns, Carol O'Malia, Shilo Ratner and Jeanne Vadeboncoeur. Dec 4, 2026 – Jan 30, 2027."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "M Fine Arts Galerie": {
    "shows": [
@@ -1022,8 +1018,7 @@
      "about": "M Fine Arts Galerie is located in the heart of Boston's arts district, SOWA. We feature artists from around the world, with special attention to French influence. Check us out."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Gurari Collections": {
    "shows": [
@@ -1038,8 +1033,11 @@
      "about": "Works from Wendy Artin's From the Roman Studio: watercolors and charcoal drawings of life models, river gods, and the Ara Pacis, available to collect."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
+  },
+  "Ellen Miller Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "New England Art Center": {
    "shows": [
@@ -1054,8 +1052,7 @@
      "about": "Featuring TAG member artists and guest artists selected through a juried open call"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Gallery NAGA": {
    "shows": [
@@ -1100,8 +1097,7 @@
      "about": "For the past few years, I have been looking carefully at the landscape from above. Many of the images in this show are from drones or helicopters, which are great tools for simplifying complex landscapes. As a drone gains altitude, it is exhilarating to watch the ground plane grow smaller, then tilt away: it becomes…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Vose Galleries": {
    "shows": [
@@ -1116,8 +1112,7 @@
      "about": "As the year draws to a close, we invite you to discover the enduring appeal of art on an intimate scale through Small Gems , Vose Galleries’ annual exhibition of bite-sized selections ahead of the holidays. On view from December 6th through the new year, this carefully curated collection brings together exceptional…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Krakow Witkin Gallery": {
    "shows": [
@@ -1152,8 +1147,7 @@
      "about": "One Wall, One Work: Lawrence Weiner, an exhibition at Krakow Witkin Gallery."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Copley Society of Art": {
    "shows": [
@@ -1168,8 +1162,11 @@
      "about": "The Copley Society of Art is thrilled to announce the much-anticipated return of our second annual All Members Show, a landmark exhibition that not only highlights the breadth of creative […]"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
+  },
+  "Guild of Boston Artists": {
+   "shows": [],
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Pucker Gallery": {
    "shows": [
@@ -1194,8 +1191,15 @@
      "about": "Young-Jae Lee graduated from Seoul’s Academy of Fine Arts in 1972, and moved to Germany to complete a number of internships and further her studies in ceramic arts. Since 1987, she has served as Director of Keramische Werkstatt Margaretenhöhe GmbH in Essen, Germany. In this studio, Lee creates works for her…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
+  },
+  "Galerie d'Orsay": {
+   "shows": [],
+   "fetched_at": "2026-12-22T04:40:48+00:00"
+  },
+  "Arden Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "DTR Modern Galleries": {
    "shows": [
@@ -1211,8 +1215,11 @@
      "about": "SUBJECT MATTER — Boston. Unveiling New work from Seek One and Paul Rousso in Boston!."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
+  },
+  "Childs Gallery": {
+   "shows": [],
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Praise Shadows Art Gallery": {
    "shows": [
@@ -1227,8 +1234,7 @@
      "about": "Curated by Emily Llovet Nootbaar Artists: Steven Baldino, Miguel Caba, Suzi Grossman, Rania Abdalla Kadafour, Jayna Mikolaitis, Caitlin Perrigo, Yolanda He Yang, & MiJung Yun Opening Reception: January 8 from 6-8pm Praise Shadows is pleased to announce But the tree is a sister to me , a group exhibition organized..."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Beth Urdang Gallery": {
    "shows": [
@@ -1243,8 +1249,11 @@
      "about": "HOLIDAY HOURS: Closed Dec. 25, Jan. 1, By Appt. Jan. 7 - 15"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
+  },
+  "Gallery 263": {
+   "shows": [],
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Fuller Craft Museum": {
    "shows": [
@@ -1299,8 +1308,11 @@
      "about": "Curated by Rebecca Cross, MORE CLAY! The Power of Repetition features eight artists that transcend the structural limitations of clay to build powerful ceramic sculptures through accumulation, repetition, and innovative feats of construction. The multi-media exhibition demonstrates the power of assembling multiples as…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
+  },
+  "Danforth Art Museum": {
+   "shows": [],
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "The Umbrella Arts Center": {
    "shows": [
@@ -1325,8 +1337,7 @@
      "about": "Mosaic Meditations by Cynthia FisherSeptember 18 - December 20, 2026in the Allie Kussin Main GalleryTAKE A VIRTUAL TOUROpening Reception: Tuesday, October 6, 6 - 8 PMMosaic Activity: during Free Family Day, Saturday, October 10, 2 - 4 PM (registration appreciated)Artist Talk: November 7, 3 - 4 PM (RSVP…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Zullo Gallery": {
    "shows": [
@@ -1351,8 +1362,7 @@
      "about": "Our Annual Holiday Exhibit opens on November 21st, featuring seven local artists. Including Alison Kaiser, Holly Burns, Duncan Reid, Carol Holtz, Arne Jansen, Gail Fischer, and Kim Weineck. An Artist's Reception is scheduled Thursday December 3rd for 6:30-8:30 p.m."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Cambridge Art Association": {
    "shows": [
@@ -1397,8 +1407,7 @@
      "about": "The Cambridge Art Association (CAA) invites artists ages 18 and older based in New England to submit work for Beyond Form , an exhibition celebrating abstract and non-figurative art."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Davis Museum": {
    "shows": [
@@ -1423,8 +1432,7 @@
      "about": "The Davis Museum is closed for winter break and reopens Tues-Sun 11AM-6PM starting on January 19, 2027."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Kniznick Gallery": {
    "shows": [
@@ -1439,8 +1447,7 @@
      "about": "Kimia Ferdowsi Kline, Bleeding and Crying, 2019, Ink, pastel, and thread on Nepalese oil cloth, 30 x 22 inches, Courtesy of the artist"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Griffin Museum of Photography": {
    "shows": [
@@ -1545,8 +1552,7 @@
      "about": "Star Trails | Standing Still Watching the Night Sky by Various Artists. in the Griffin Museum of Photography's gallery - Griffin at the Jenks Center. Also view on-line"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Panopticon Gallery": {
    "shows": [
@@ -1561,8 +1567,7 @@
      "about": "Panopticon Gallery (est. 1971) is one of the oldest fine art photography galleries in the United States. Located inside Hotel Commonwealth in Boston, MA, Panopticon exhibits contemporary photography by emerging and established photographers from around the globe."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Robert Klein Gallery": {
    "shows": [
@@ -1587,8 +1592,7 @@
      "about": "RKG x SEA-DAR The Project Space - 580 Harrison Ave. 4F Open Hours: Mon-Fri 9am-5pm / Weekends by Appointment October 22, 2026 - March 2027"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Boston Public Library": {
    "shows": [
@@ -1633,8 +1637,7 @@
      "about": "Hyde Park Branch is proud to present the work of students from Joseph M. Chéry’s The Art of Everyday Things art class, held at the branch from October 5 to November 16."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Atlantic Works Gallery": {
    "shows": [
@@ -1649,8 +1652,7 @@
      "about": "A colloborative artist-run gallery space in East Boston, showcasing local artist for over 20 years, with new exhibits monthly."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Mobilia Gallery": {
    "shows": [
@@ -1675,8 +1677,7 @@
      "about": "Join us November 7, 2026 – January 30, 2027 in the gallery and online to view Aya Iwata’s lustrous enamel jewelry and sculptural objects. Aya Iwata (Left) dazzles us with her col…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Multicultural Arts Center": {
    "shows": [
@@ -1701,8 +1702,7 @@
      "about": "“ Ego & Insecurities: Dichotomy & Solace ” is a continuation of Ryan Horton’s first solo exhibition, “ Ego & Insecurities ” (2024), that offered an intimate depiction of a journey into the depths of the human psyche. Through the mediums of digital collage, contour paintings and installations, Horton explores how…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Harvard Radcliffe Institute": {
    "shows": [
@@ -1737,8 +1737,7 @@
      "about": "This exhibition spotlights the stories and lives of queer people whose collections are held in the Schlesinger Library. The materials invite viewers to think critically about gender and sexuality, while situating the struggle for queer liberation within the pursuit of human rights and collective freedom."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "McCormick Gallery, Boston Architectural College": {
    "shows": [
@@ -1753,8 +1752,7 @@
      "about": "Explore Threads of Time, a McCormick Gallery exhibition showcasing Mario Schjetnan and GDU's landscapes where ecology, memory, and civic life converge."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Suffolk University Gallery": {
    "shows": [
@@ -1769,8 +1767,7 @@
      "about": ""
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Pao Arts Center": {
    "shows": [
@@ -1785,8 +1782,7 @@
      "about": "Graphic design by Dana Balletta @dana_designsstuff"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "ShowUp": {
    "shows": [
@@ -1801,8 +1797,7 @@
      "about": "The Seven Beggars: By Way of Possibility features the work of Jeffrey Ellse with a series of paintings made in response to an early 19th-century Hasidic tale by Rebbe Nachman. The story follows the journey of a future king and two young children who encounter seven beggars, each offering a transformative lesson."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Steven Zevitas Gallery": {
    "shows": [
@@ -1817,8 +1812,7 @@
      "about": "Steven Zevitas Gallery is pleased to present SCENE , an exhibition of new paintings by Chicago-based artist Assata Mason. Through luminous, larger-than-life figures, Mason explores the complexities of personhood: the desire for independence amid social expectations, the uneasy balance between ambition and fear of…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Boston Cyberarts": {
    "shows": [
@@ -1833,8 +1827,7 @@
      "about": "Image: George Fifield, founding director of Boston Cyberarts, sitting on the stairs of his home in Jamaica Plain with a selection of his art collection in the background. Photo courtesy of the Boston Globe, May 26, 2016"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Gallery A2 at Artisans Asylum": {
    "shows": [
@@ -1849,8 +1842,7 @@
      "about": "Visit Gallery A2, Artisans Asylum’s contemporary exhibition space showcasing work from artists and makers. Discover rotating exhibitions that highlight creativity, fabrication, and innovation in the Boston arts community."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Storefront Art Projects": {
    "shows": [
@@ -1865,8 +1857,7 @@
      "about": "Praesent id libero id metus varius consectetur ac eget diam. Nulla felis nunc, consequat laoreet lacus id."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Drive-by Projects": {
    "shows": [
@@ -1881,8 +1872,7 @@
      "about": "Billie Mandle and Ellen Whitney in collaboration with Caira Editions November 21, 2026 - January 20, 2027 more info..."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Whistler House Museum of Art": {
    "shows": [
@@ -1897,8 +1887,7 @@
      "about": "The Whistler House Museum of Art (WHMA) is pleased to announce its upcoming Annual Juried Members Exhibition 2026. The show will run from November 13th, 2026 to January 29th, 2027. An opening reception will be held on Saturday, November 21st, from 1 to 3 p.m. in the Parker Gallery."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "New England Quilt Museum": {
    "shows": [
@@ -1943,8 +1932,7 @@
      "about": "Selections from the Permanent Collection On view through December 31, 2026"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Loading Dock Gallery": {
    "shows": [
@@ -1969,11 +1957,20 @@
      "about": "Huacahuasi: Woven in Color, December 30, 2026 – January 31, 2027 at The Loading Dock Gallery."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "The Brush Art Gallery & Studios": {
    "shows": [
+    {
+     "title": "Annual Members Exhibit",
+     "url": "https://www.thebrush.org/PDFgallery.htm",
+     "start": "2026-11-07",
+     "end": "2026-12-24",
+     "image": null,
+     "text": "Nov 7 to Dec 24, 2026",
+     "address": "256 Market St, Lowell, MA 01852",
+     "about": ""
+    },
     {
      "title": "Fresh Start",
      "url": "https://www.thebrush.org/PDFgallery.htm",
@@ -1985,8 +1982,7 @@
      "about": ""
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Concord Museum": {
    "shows": [
@@ -2011,8 +2007,7 @@
      "about": "Family Trees: A Celebration of Children’s Literature Experience a playful installation of dozens of stunning story trees, handcrafted by talented local volunteers and community organizations. Each tree brings a beloved […]"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "LexArt": {
    "shows": [
@@ -2027,8 +2022,7 @@
      "about": "Presented jointly by the Arlington Center for the Arts (ACA) and the Lexington Arts and Crafts Society (LexArt), Between Here and There is a cross-generational multimedia exhibit celebrating community life across Arlington, Lexington, and greater New England. Featuring works by both youth (ages 5–15) and adults (16+)…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "deCordova Sculpture Park and Museum": {
    "shows": [
@@ -2063,8 +2057,7 @@
      "about": "Land Portal is a walking tour and published resource that reveals ecological and geological features throughout deCordova’s Sculpture Park."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Addison Gallery of American Art": {
    "shows": [
@@ -2079,8 +2072,7 @@
      "about": "Art serves as a vital mirror of society—a visual record of the historical, political, and social transformations that shape a culture’s values, struggles, and identity. From the colonial period to the present, American art has registered these shifts, revealing how artists respond to and reinterpret the conditions of…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Cape Ann Museum": {
    "shows": [
@@ -2095,8 +2087,7 @@
      "about": "The Museum will be closed December 24th-25th and December 31st-January 1st. We wish you a very joyous holiday season!"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "The James Library & Center for the Arts": {
    "shows": [
@@ -2131,8 +2122,7 @@
      "about": "The James Library &amp; Center for the Arts is pleased to present Off the Beaten Path, an exhibition of oil paintings by Kathleen Dunn."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Brickbottom Gallery": {
    "shows": [
@@ -2157,8 +2147,7 @@
      "about": "At a pivotal moment for life on our planet, these 10 artists raise their voices. Through painting, printmaking, sculpture and photography they celebrate the beauty and majesty of trees, draw attention to what they can teach us about survival, connection and time, and deepen our awareness that these"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "HallSpace": {
    "shows": [
@@ -2173,8 +2162,7 @@
      "about": "Sayako Hiroi checklist and artist statement."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Mosesian Center for the Arts": {
    "shows": [
@@ -2209,8 +2197,7 @@
      "about": "Explore the Charles River Journey art exhibition at Mosesian Arts in Watertown, MA, featuring over 80 artworks. Free admission. Free parking."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "MIT Museum": {
    "shows": [
@@ -2245,8 +2232,7 @@
      "about": "Water Lines explores how aspiring architects have approached the unique challenges and opportunities of designing in waterfront zones over 150 years."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Boston Athenaeum": {
    "shows": [
@@ -2281,8 +2267,7 @@
      "about": "Opening January 2027, Beyond Goodnight Moon tells the story of Brown’s extraordinary creativity and forceful personality through illustrated first editions, unpublished manuscripts, letters, photographs, original artwork, and personal items."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Lucy Lacoste Gallery": {
    "shows": [
@@ -2297,8 +2282,7 @@
      "about": "Located in historic downtown Concord, Massachusetts since 1990, Lucy Lacoste Gallery is deeply committed to clay as an art medium, focusing on showing nationally and internationally known ceramic artists both established and emerging. The gallery holds over ten museum-level ceramics exhibitions a year. A leader in the…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Arts Collaborative Medford": {
    "shows": [
@@ -2313,8 +2297,7 @@
      "about": "By looking at fashion as a conscious decision and statement, each aspect of its design, manufacturing, and presentation become significant details. What does it mean to take unconventional materials—like your pet’s fur, hundreds of zippers, or an old USSR parachute—and construct new objects and garments that tell…"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Street Theory Collective": {
    "shows": [
@@ -2329,8 +2312,7 @@
      "about": "Street Theory Gallery & Collective presents an exhibition curated by Victor “Marka27” Quiñonez"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "Mother Brook Arts & Community Center": {
    "shows": [
@@ -2355,8 +2337,7 @@
      "about": "On view December 16, 2026 - February 20, 2027"
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   },
   "FPAC Art Space": {
    "shows": [
@@ -2371,8 +2352,7 @@
      "about": "Advocating for artist housing and studio space in Boston. Creating opportunity through Fort Point Open Studios, Gallery exhibitions, art sales, corporate art lending, and employment."
     }
    ],
-   "fetched_at": "2026-12-22T04:40:48+00:00",
-   "stale": true
+   "fetched_at": "2026-12-22T04:40:48+00:00"
   }
  },
  "images": {
@@ -2382,6 +2362,8 @@
   "https://camd.northeastern.edu/featured-work/computing-the-body-the-body-cannot-be-computed/": "https://d3tvevvhad9ws1.cloudfront.net/wp-content/uploads/2026/12/260MAST_FORLANO-900x525.jpeg",
   "https://library.harvard.edu/exhibits/50-shades-modern": "https://library.harvard.edu/sites/default/files/web_50som_0.jpg",
   "https://library.harvard.edu/exhibits/music-mission": "https://library.harvard.edu/sites/default/files/gabon_weston_with_children_on_the_1967_africa_tour_0_0.jpg",
+  "https://library.harvard.edu/exhibits/muriel-siebert": "https://library.harvard.edu/sites/default/files/muriel_siebert_on_the_new_york_stock_exchange_floor_1969_0.jpg",
+  "https://library.harvard.edu/exhibits/amy-lowell": "https://library.harvard.edu/sites/default/files/Lowell_CROP.jpg",
   "https://library.harvard.edu/exhibits/charting-independence": "https://library.harvard.edu/sites/default/files/charting-ind_0.png",
   "https://library.harvard.edu/exhibits/harvard-and-american-revolution": "https://library.harvard.edu/sites/default/files/hua-revexhibit_0.png",
   "https://library.harvard.edu/exhibits/recent-acquisitions-1": "https://library.harvard.edu/sites/default/files/web_na27_0.jpg",
@@ -2400,7 +2382,6 @@
   "https://www.bostonsculptors.com/artists": "https://images.squarespace-cdn.com/content/v1/50b0eb39e4b054abacd48443/1653251080358-90JLLD7D2U5I9YVZH712/image-asset.jpeg",
   "https://www.bostonsculptors.com/associate-artists": "https://images.squarespace-cdn.com/content/v1/50b0eb39e4b054abacd48443/1758637932598-C1YTY2EESLSF5QXWAPNN/angier_4_looking_in+-+Julie+Angier.jpg",
   "https://sowa.massart.edu/exhibitions/": "https://sowa.massart.edu/wp-content/uploads/2026/08/02-nowthenforever-postcard-front-scaled.avif",
-  "https://www.gurari.com/from-the-roman-studio-2026-artwork": "https://images.squarespace-cdn.com/content/v1/52f5e8aae4b0a2718e469888/76e398d2-eda8-4e70-b08c-0ca7e7307823/WendyArtin.230224n-GiuseppeMouth.11%27x13%27.2WEB.jpg",
   "https://www.gallerynaga.com/joseph-mcnamara-matters-of-fact": "",
   "https://www.gallerynaga.com/2026-holiday-smalls": "",
   "https://www.gallerynaga.com/joe-barbieri-fowls-awry": "",
@@ -2448,190 +2429,18 @@
   "https://www.mosesianarts.org/events/charles-river-journey/": "https://www.mosesianarts.org/wp-content/uploads/2026/09/lg_32210_45dcd9-SQ.png",
   "https://bpl.bibliocommons.com/events/6af88d036d7b4d002c674d1c": "https://bpl.bibliocommons.com/events/uploads/images/full/3c8dd76f18577c0dc669fc9abc865408/leventhal_ww_frontdoor-20261005(1).png",
   "https://www.capeannmuseum.org/exhibition/150-years-and-beyond-highlights-from-the-library-and-archives/": "https://www.capeannmuseum.org/wp-content/uploads/2026/10/vlb_mike_mulligan-1030x743.jpg",
+  "https://www.gurari.com/from-the-roman-studio-2026-artwork": "https://images.squarespace-cdn.com/content/v1/52f5e8aae4b0a2718e469888/76e398d2-eda8-4e70-b08c-0ca7e7307823/WendyArtin.230224n-GiuseppeMouth.11%27x13%27.2WEB.jpg",
   "https://www.guildofbostonartists.org/events": ""
  },
- "errors": {
-  "Museum of Fine Arts, Boston": "HTTPSConnectionPool(host='www.mfa.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (age",
-  "ICA Boston": "HTTPSConnectionPool(host='www.icaboston.org', port=443): Max retries exceeded with url: /exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidd",
-  "Isabella Stewart Gardner Museum": "HTTPSConnectionPool(host='www.gardnermuseum.org', port=443): Max retries exceeded with url: /experience/exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection faile",
-  "Harvard Art Museums": "HTTPSConnectionPool(host='harvardartmuseums.org', port=443): Max retries exceeded with url: /visit/exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 40",
-  "MIT List Visual Arts Center": "HTTPSConnectionPool(host='listart.mit.edu', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden ",
-  "MassArt Art Museum": "HTTPSConnectionPool(host='maam.massart.edu', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden",
-  "Tufts University Art Galleries": "HTTPSConnectionPool(host='artgalleries.tufts.edu', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 For",
-  "Boston University Art Galleries": "HTTPSConnectionPool(host='www.bu.edu', port=443): Max retries exceeded with url: /art/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy",
-  "Northeastern Gallery 360": "HTTPSConnectionPool(host='camd.northeastern.edu', port=443): Max retries exceeded with url: /gallery-360/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 For",
-  "Carpenter Center for the Visual Arts": "HTTPSConnectionPool(host='carpenter.center', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent pro",
-  "Harvard Graduate School of Design": "HTTPSConnectionPool(host='www.gsd.harvard.edu', port=443): Max retries exceeded with url: /exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbi",
-  "Harvard Library": "HTTPSConnectionPool(host='library.harvard.edu', port=443): Max retries exceeded with url: /visit/exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 ",
-  "McMullen Museum of Art": "HTTPSConnectionPool(host='mcmullenmuseum.bc.edu', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forb",
-  "Rose Art Museum": "HTTPSConnectionPool(host='www.brandeis.edu', port=443): Max retries exceeded with url: /rose/exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 For",
-  "Peabody Essex Museum": "HTTPSConnectionPool(host='www.pem.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (age",
-  "Somerville Museum": "HTTPSConnectionPool(host='somervillemuseum.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbi",
-  "Fort Point Arts Community": "HTTPSConnectionPool(host='fortpointarts.org', port=443): Max retries exceeded with url: /exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidd",
-  "Piano Craft Gallery": "HTTPSConnectionPool(host='www.pianocraftgallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (",
-  "Kingston Gallery": "HTTPSConnectionPool(host='kingstongallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent ",
-  "Galatea Fine Art": "HTTPSConnectionPool(host='galateafineart.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent p",
-  "Bromfield Gallery": "HTTPSConnectionPool(host='bromfieldgallery.com', port=443): Max retries exceeded with url: /current-exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 4",
-  "Boston Sculptors Gallery": "HTTPSConnectionPool(host='www.bostonsculptors.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (ag",
-  "Alpha Gallery": "HTTPSConnectionPool(host='www.alphagallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent",
-  "Chase Young Gallery": "HTTPSConnectionPool(host='www.chaseyounggallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (",
-  "MassArt x SoWa": "HTTPSConnectionPool(host='sowa.massart.edu', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent pro",
-  "LaMontagne Gallery": "HTTPSConnectionPool(host='www.lamontagnegallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (",
-  "Anderson Yezerski Gallery": "HTTPSConnectionPool(host='andersonyezerski.com', port=443): Max retries exceeded with url: /upcoming (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidde",
-  "Lanoue Gallery": "HTTPSConnectionPool(host='www.lanouefineart.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forb",
-  "Claire Carino Contemporary": "HTTPSConnectionPool(host='www.clairecarino.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbi",
-  "M Fine Arts Galerie": "HTTPSConnectionPool(host='www.mfinearts.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent pr",
-  "Gurari Collections": "HTTPSConnectionPool(host='www.gurari.com', port=443): Max retries exceeded with url: /exhibitions-2 (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden",
-  "Ellen Miller Gallery": "HTTPSConnectionPool(host='www.ellenmillergallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden ",
-  "New England Art Center": "HTTPSConnectionPool(host='newenglandartcenter.com', port=443): Max retries exceeded with url: /exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 F",
-  "Gallery NAGA": "HTTPSConnectionPool(host='www.gallerynaga.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbid",
-  "Vose Galleries": "HTTPSConnectionPool(host='www.vosegalleries.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forb",
-  "Krakow Witkin Gallery": "HTTPSConnectionPool(host='www.krakowwitkingallery.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 40",
-  "Copley Society of Art": "HTTPSConnectionPool(host='www.copleysociety.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forb",
-  "Guild of Boston Artists": "HTTPSConnectionPool(host='www.guildofbostonartists.org', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidde",
-  "Pucker Gallery": "HTTPSConnectionPool(host='www.puckergallery.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forb",
-  "Galerie d'Orsay": "HTTPSConnectionPool(host='www.galerie-dorsay.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 For",
-  "Arden Gallery": "HTTPSConnectionPool(host='www.ardengallery.com', port=443): Max retries exceeded with url: /upcoming-exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: ",
-  "DTR Modern Galleries": "HTTPSConnectionPool(host='www.dtrmodern.com', port=443): Max retries exceeded with url: /events/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (a",
-  "Childs Gallery": "HTTPSConnectionPool(host='childsgallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent pr",
-  "Praise Shadows Art Gallery": "HTTPSConnectionPool(host='www.praiseshadows.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forb",
-  "Beth Urdang Gallery": "HTTPSConnectionPool(host='www.bethurdanggallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (",
-  "Gallery 263": "HTTPSConnectionPool(host='gallery263.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (",
-  "Fuller Craft Museum": "HTTPSConnectionPool(host='fullercraft.org', port=443): Max retries exceeded with url: /exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden",
-  "Danforth Art Museum": "HTTPSConnectionPool(host='danforth.framingham.edu', port=443): Max retries exceeded with url: /see-art/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbi",
-  "The Umbrella Arts Center": "HTTPSConnectionPool(host='theumbrellaarts.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbid",
-  "Zullo Gallery": "HTTPSConnectionPool(host='www.zullogallery.org', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent",
-  "Cambridge Art Association": "HTTPSConnectionPool(host='www.cambridgeart.org', port=443): Max retries exceeded with url: /exhibits/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidd",
-  "Davis Museum": "HTTPSConnectionPool(host='www.wellesley.edu', port=443): Max retries exceeded with url: /davismuseum/art/exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection fail",
-  "Kniznick Gallery": "HTTPSConnectionPool(host='www.brandeis.edu', port=443): Max retries exceeded with url: /wsrc/kniznick-gallery/current-exhibitions.html (Caused by ProxyError('Unable to connect to proxy', OSError('Tunn",
-  "Griffin Museum of Photography": "HTTPSConnectionPool(host='griffinmuseum.org', port=443): Max retries exceeded with url: /current-exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403",
-  "Panopticon Gallery": "HTTPSConnectionPool(host='www.panopticongallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (",
-  "Robert Klein Gallery": "HTTPSConnectionPool(host='www.robertkleingallery.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403",
-  "Boston Public Library": "HTTPSConnectionPool(host='www.bpl.org', port=443): Max retries exceeded with url: /current-exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbi",
-  "Atlantic Works Gallery": "HTTPSConnectionPool(host='www.atlanticworks.org', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agen",
-  "Mobilia Gallery": "HTTPSConnectionPool(host='www.mobilia-gallery.com', port=443): Max retries exceeded with url: /mobilia-exhibits/current-exhibits/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel co",
-  "Multicultural Arts Center": "HTTPSConnectionPool(host='multiculturalartscenter.org', port=443): Max retries exceeded with url: /exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 4",
-  "Harvard Radcliffe Institute": "HTTPSConnectionPool(host='www.radcliffe.harvard.edu', port=443): Max retries exceeded with url: /events-and-exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection f",
-  "McCormick Gallery, Boston Architectural College": "HTTPSConnectionPool(host='the-bac.edu', port=443): Max retries exceeded with url: /info-for/campus-and-community/exhibits-at-the-mccormick-gallery (Caused by ProxyError('Unable to connect to proxy', O",
-  "Suffolk University Gallery": "HTTPSConnectionPool(host='sites.suffolk.edu', port=443): Max retries exceeded with url: /gallery/exhibitions/upcoming-shows/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connect",
-  "Pao Arts Center": "HTTPSConnectionPool(host='paoartscenter.org', port=443): Max retries exceeded with url: /events-exhibits (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forb",
-  "ShowUp": "HTTPSConnectionPool(host='www.beacongallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agen",
-  "Steven Zevitas Gallery": "HTTPSConnectionPool(host='www.stevenzevitasgallery.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 4",
-  "Boston Cyberarts": "HTTPSConnectionPool(host='www.bostoncyberarts.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Fo",
-  "Gallery A2 at Artisans Asylum": "HTTPSConnectionPool(host='artisansasylum.com', port=443): Max retries exceeded with url: /gallery-a2 (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidde",
-  "Storefront Art Projects": "HTTPSConnectionPool(host='www.storefrontartprojects.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidd",
-  "Drive-by Projects": "HTTPSConnectionPool(host='drive-byprojects.com', port=443): Max retries exceeded with url: /current-art-projects/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed:",
-  "Whistler House Museum of Art": "HTTPSConnectionPool(host='www.whistlerhouse.org', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agen",
-  "New England Quilt Museum": "HTTPSConnectionPool(host='www.neqm.org', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent proxy: ",
-  "Loading Dock Gallery": "HTTPSConnectionPool(host='www.theloadingdockgallery.com', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidd",
-  "The Brush Art Gallery & Studios": "HTTPSConnectionPool(host='www.thebrush.org', port=443): Max retries exceeded with url: /exhibits.htm (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidde",
-  "Concord Museum": "HTTPSConnectionPool(host='www.concordmuseum.org', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agen",
-  "LexArt": "HTTPSConnectionPool(host='www.lexart.org', port=443): Max retries exceeded with url: /exhibits-events (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidd",
-  "deCordova Sculpture Park and Museum": "HTTPSConnectionPool(host='thetrustees.org', port=443): Max retries exceeded with url: /program/decordova-exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection fai",
-  "Addison Gallery of American Art": "HTTPSConnectionPool(host='addison.andover.edu', port=443): Max retries exceeded with url: /exhibition-pages/on-view-now/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection ",
-  "Cape Ann Museum": "HTTPSConnectionPool(host='www.capeannmuseum.org', port=443): Max retries exceeded with url: /exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 For",
-  "The James Library & Center for the Arts": "HTTPSConnectionPool(host='www.jameslibrary.org', port=443): Max retries exceeded with url: /art-gallery (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbi",
-  "Brickbottom Gallery": "HTTPSConnectionPool(host='www.brickbottom.org', port=443): Max retries exceeded with url: /our-exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Fo",
-  "HallSpace": "HTTPSConnectionPool(host='www.hallspace.org', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent pr",
-  "Mosesian Center for the Arts": "HTTPSConnectionPool(host='www.mosesianarts.org', port=443): Max retries exceeded with url: /exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forb",
-  "MIT Museum": "HTTPSConnectionPool(host='mitmuseum.mit.edu', port=443): Max retries exceeded with url: / (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbidden (agent pr",
-  "Boston Athenaeum": "HTTPSConnectionPool(host='bostonathenaeum.org', port=443): Max retries exceeded with url: /whats-on/exhibitions/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: ",
-  "Lucy Lacoste Gallery": "HTTPSConnectionPool(host='www.lucylacoste.com', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbid",
-  "Arts Collaborative Medford": "HTTPSConnectionPool(host='artscollabmedford.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forb",
-  "Street Theory Collective": "HTTPSConnectionPool(host='www.streettheorycollective.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed:",
-  "Mother Brook Arts & Community Center": "HTTPSConnectionPool(host='www.motherbrook.org', port=443): Max retries exceeded with url: /exhibitions (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel connection failed: 403 Forbid",
-  "FPAC Art Space": "HTTPSConnectionPool(host='www.fortpointarts.org', port=443): Max retries exceeded with url: /programs/fpac-space-at-the-envoy-hotel/ (Caused by ProxyError('Unable to connect to proxy', OSError('Tunnel"
- },
+ "errors": {},
  "blank_since": {
-  "Museum of Fine Arts, Boston": "2026-12-25",
-  "ICA Boston": "2026-12-25",
-  "Isabella Stewart Gardner Museum": "2026-12-25",
-  "Harvard Art Museums": "2026-12-25",
-  "MIT List Visual Arts Center": "2026-12-25",
-  "MassArt Art Museum": "2026-12-25",
-  "Tufts University Art Galleries": "2026-12-25",
-  "Boston University Art Galleries": "2026-12-25",
-  "Northeastern Gallery 360": "2026-12-25",
-  "Carpenter Center for the Visual Arts": "2026-12-25",
-  "Harvard Graduate School of Design": "2026-12-25",
-  "Harvard Library": "2026-12-25",
-  "McMullen Museum of Art": "2026-12-25",
-  "Rose Art Museum": "2026-12-25",
-  "Peabody Essex Museum": "2026-12-25",
-  "Somerville Museum": "2026-12-25",
-  "Fort Point Arts Community": "2026-12-25",
-  "Piano Craft Gallery": "2026-12-25",
-  "Kingston Gallery": "2026-12-25",
-  "Galatea Fine Art": "2026-12-25",
-  "Bromfield Gallery": "2026-12-25",
-  "Boston Sculptors Gallery": "2026-12-25",
-  "Alpha Gallery": "2026-12-25",
-  "Chase Young Gallery": "2026-12-25",
-  "MassArt x SoWa": "2026-12-25",
   "LaMontagne Gallery": "2026-12-21",
-  "Anderson Yezerski Gallery": "2026-12-25",
-  "Lanoue Gallery": "2026-12-25",
-  "Claire Carino Contemporary": "2026-12-25",
-  "M Fine Arts Galerie": "2026-12-25",
-  "Gurari Collections": "2026-12-25",
   "Ellen Miller Gallery": "2026-12-21",
-  "New England Art Center": "2026-12-25",
-  "Gallery NAGA": "2026-12-25",
-  "Vose Galleries": "2026-12-25",
-  "Krakow Witkin Gallery": "2026-12-25",
-  "Copley Society of Art": "2026-12-25",
   "Guild of Boston Artists": "2026-12-21",
-  "Pucker Gallery": "2026-12-25",
   "Galerie d'Orsay": "2026-12-21",
   "Arden Gallery": "2026-12-21",
-  "DTR Modern Galleries": "2026-12-25",
   "Childs Gallery": "2026-12-21",
-  "Praise Shadows Art Gallery": "2026-12-25",
-  "Beth Urdang Gallery": "2026-12-25",
   "Gallery 263": "2026-12-21",
-  "Fuller Craft Museum": "2026-12-25",
-  "Danforth Art Museum": "2026-12-21",
-  "The Umbrella Arts Center": "2026-12-25",
-  "Zullo Gallery": "2026-12-25",
-  "Cambridge Art Association": "2026-12-25",
-  "Davis Museum": "2026-12-25",
-  "Kniznick Gallery": "2026-12-25",
-  "Griffin Museum of Photography": "2026-12-25",
-  "Panopticon Gallery": "2026-12-25",
-  "Robert Klein Gallery": "2026-12-25",
-  "Boston Public Library": "2026-12-25",
-  "Atlantic Works Gallery": "2026-12-25",
-  "Mobilia Gallery": "2026-12-25",
-  "Multicultural Arts Center": "2026-12-25",
-  "Harvard Radcliffe Institute": "2026-12-25",
-  "McCormick Gallery, Boston Architectural College": "2026-12-25",
-  "Suffolk University Gallery": "2026-12-25",
-  "Pao Arts Center": "2026-12-25",
-  "ShowUp": "2026-12-25",
-  "Steven Zevitas Gallery": "2026-12-25",
-  "Boston Cyberarts": "2026-12-25",
-  "Gallery A2 at Artisans Asylum": "2026-12-25",
-  "Storefront Art Projects": "2026-12-25",
-  "Drive-by Projects": "2026-12-25",
-  "Whistler House Museum of Art": "2026-12-25",
-  "New England Quilt Museum": "2026-12-25",
-  "Loading Dock Gallery": "2026-12-25",
-  "The Brush Art Gallery & Studios": "2026-12-25",
-  "Concord Museum": "2026-12-25",
-  "LexArt": "2026-12-25",
-  "deCordova Sculpture Park and Museum": "2026-12-25",
-  "Addison Gallery of American Art": "2026-12-25",
-  "Cape Ann Museum": "2026-12-25",
-  "The James Library & Center for the Arts": "2026-12-25",
-  "Brickbottom Gallery": "2026-12-25",
-  "HallSpace": "2026-12-25",
-  "Mosesian Center for the Arts": "2026-12-25",
-  "MIT Museum": "2026-12-25",
-  "Boston Athenaeum": "2026-12-25",
-  "Lucy Lacoste Gallery": "2026-12-25",
-  "Arts Collaborative Medford": "2026-12-25",
-  "Street Theory Collective": "2026-12-25",
-  "Mother Brook Arts & Community Center": "2026-12-25",
-  "FPAC Art Space": "2026-12-25"
+  "Danforth Art Museum": "2026-12-21"
  }
 }
