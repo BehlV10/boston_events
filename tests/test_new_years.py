@@ -105,6 +105,12 @@ class Rows(unittest.TestCase):
         self.assertIn('data-p="20"', card)
         self.assertIn('data-ll="40.70000,-73.90000"', card)
 
+    def test_email_box_follows_the_listings(self):
+        html = N.body_html(build([ev(f"NYE number {i}", venue=f"Bar {i}") for i in range(20)]), "<b>SIGNUP</b>")
+        self.assertEqual(html.count("SIGNUP"), 1)
+        self.assertLess(html.index('id="ny-list"'), html.index("SIGNUP"))
+        self.assertLess(html.index("SIGNUP"), html.index('id="getting-around"'))
+
     def test_stand_in_pictures_are_not_used(self):
         for url in ("https://x.org/logoblue.png", "https://x.org/og-default.jpg", "https://x.org/a.svg", "javascript:alert(1)", ""):
             self.assertEqual(N._picture({"image": url}), "", url)

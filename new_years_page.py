@@ -56,9 +56,8 @@ def render(data, site_url=None):
 {hub_theme.with_toggle(_main_hub_nav(ny.SLUG))}
 </header>
 <main class="ny-main">
-{ny.body_html(data)}
+{ny.body_html(data, newsletter_signup_html("../"))}
 </main>
-{newsletter_signup_html("../")}
 <footer>Gathered from 300+ local calendars. Spot something we missed? Tell us on Instagram at @wickedbostonevents.</footer>
 {ny.script_tags()}
 {hub_theme.THEME_TOGGLE_JS}

@@ -26,13 +26,11 @@ CITIES = {
         "place": "NYC", "where": "New York City", "areas": (
             ("manhattan", "Manhattan"), ("brooklyn", "Brooklyn"), ("queens", "Queens"), ("bronx", "The Bronx"), ("staten_island", "Staten Island")),
         "other": "",   # outside the five boroughs: left out
-        "more": (("dance-parties", "Dance parties"), ("music", "Live music"), ("comedy", "Comedy"), ("kids-family", "Kids & family"), ("holiday", "Holiday events")),
     },
     "boston": {
         "place": "Boston", "where": "Boston, Cambridge & Somerville", "areas": (
             ("boston", "Boston"), ("cambridge", "Cambridge"), ("somerville", "Somerville")),
         "other": "Elsewhere nearby",
-        "more": (("dance-parties", "Dance parties"), ("music", "Live music"), ("comedy", "Comedy"), ("kids-family", "Kids & family"), ("holiday", "Holiday events")),
     },
 }
 
@@ -431,7 +429,7 @@ def tips_html(city, eve):
 
 def _hero_html(city, heading, sub, kick="", extra=""):
     art = "../static/holidays/newyearseve"
-    return (f'<section class="ny-hero"><picture><source media="(max-width:760px)" srcset="{art}_mobile.webp"><img src="{art}.webp" alt="" fetchpriority="high"></picture>'
+    return (f'<section class="ny-hero"><picture><source media="(max-width:760px)" srcset="{art}_mobile.webp"><img src="{art}.webp" alt="" fetchpriority="high" onload="this.style.visibility=\'\'" onerror="this.style.visibility=\'hidden\'"></picture>'
             '<canvas id="ny-sky" aria-hidden="true"></canvas><button type="button" class="ny-pause" id="ny-pause" hidden>Pause fireworks</button>'
             f'<div class="ny-w ny-hero-in">{f'<p class="ny-kick">{escape(kick)}</p>' if kick else ""}<h1>{heading}</h1><div class="ny-hero-row"><div><p class="ny-lede">{sub}</p>{extra}</div></div></div></section>')
 
@@ -479,7 +477,8 @@ def _long(k, long, city):
     return "Fireworks & public celebrations" if k == "public" and city != "boston" else long
 
 
-def body_html(data):
+def body_html(data, signup=""):
+    """The page. `signup` is the site's weekly email box: it goes right after the listings."""
     city, eve = data["city"], data["eve"]
     cfg = CITIES[city]
     labels = {**dict(cfg["areas"]), "other": cfg["other"]}
@@ -487,11 +486,11 @@ def body_html(data):
     heading = f'<span>New&nbsp;Year\'s Eve</span> <small>{eve.strftime("%A, %B %-d, %Y")} in {escape(cfg["where"])}</small>'
     if thin(data):
         return (_hero_html(city, heading, f'Venues post their New Year\'s Eve plans from November. We\'ll list them here as they do.')
-                + tips_html(city, eve) + _more_html(cfg))
+                + tips_html(city, eve) + signup)
     if data["after"]:   # January 1: the night is over, the day isn't
         return (_hero_html(city, f'<span>Happy New&nbsp;Year</span> <small>New Year\'s Day {eve.year + 1} in {escape(cfg["where"])}</small>',
                            "Here are a few good ways to start it.", (eve + timedelta(days=1)).strftime("%A, %B %-d"))
-                + _jan1_html(data, labels, "What's on today") + tips_html(city, eve) + _more_html(cfg))
+                + _jan1_html(data, labels, "What's on today") + tips_html(city, eve) + signup)
     counts = {}
     for r in data["rows"] + data["jan1"]:   # one picture on three or more listings is a series' logo, not this party
         u = r["e"].get("image") or r["e"].get("page_image")
@@ -524,10 +523,10 @@ def body_html(data):
                + "".join(_card_html(r, data, labels, hidden=i >= SHOWN) for i, r in enumerate(_mixed(data)))
                + f'</ul><p class="ny-none" id="ny-none" hidden>Nothing matches all of that. Try another hour, area or price.</p>'
                + (f'<button type="button" class="ny-all" id="ny-all" hidden>Show more</button>' if data["total"] > SHOWN else "") + "</div></section>")
+    out.append(signup)
     out.append(tips_html(city, eve))
     if data["jan1"]:
         out.append(_jan1_html(data, labels, "Then start the year right", (eve + timedelta(days=1)).strftime("New Year's Day, %A, %B %-d")))
-    out.append(_more_html(cfg))
     return "\n".join(out)
 
 
@@ -536,10 +535,6 @@ def _jan1_html(data, labels, heading, sub=""):
         return ""
     return (f'<section class="ny-jan" id="new-years-day"><div class="ny-w"><h2>{escape(heading)}</h2>' + (f'<p class="ny-sub">{escape(sub)}</p>' if sub else "")
             + '<ul class="ny-grid">' + "".join(_card_html(r, {"star": lambda e: "", **data}, labels, badge=False) for r in data["jan1"]) + "</ul></div></section>")
-
-
-def _more_html(cfg):
-    return ('<nav class="ny-more" aria-label="More guides"><div class="ny-w">' + "".join(f'<a href="../{s}/">{escape(l)}</a>' for s, l in cfg["more"]) + "</div></nav>")
 
 
 def json_ld(data, page_url):
@@ -583,6 +578,7 @@ CSS = """
   .ny-night, .ny-hero, .ny-home { background:var(--ink); color:#fff; }
   .ny-hero { position:relative; isolation:isolate; min-height:min(88vh,840px); display:flex; align-items:flex-end; overflow:hidden; text-align:left; border:0; margin:0; padding:0; }
   .ny-hero picture, .ny-hero canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-2; }
+  .ny-hero picture { height:calc(100% - 3px); overflow:hidden; }
   .ny-hero img { width:100%; height:100%; object-fit:cover; object-position:50% 0; display:block; animation:ny-in 9s cubic-bezier(.16,1,.3,1) both; transform-origin:50% 22%; }
   @keyframes ny-in { from { transform:scale(1.09); } }
   .ny-hero canvas { mix-blend-mode:screen; }
@@ -672,14 +668,18 @@ CSS = """
   .ny-map { height:min(70vh,640px); border-radius:12px; overflow:hidden; background:var(--card); isolation:isolate; margin-bottom:28px; } html:not([data-theme="light"]) .ny-map .leaflet-tile-pane { filter:invert(.92) hue-rotate(180deg); }
   .ny-map .leaflet-popup-content { font:14px/1.4 -apple-system,"Segoe UI",Roboto,sans-serif; max-height:220px; overflow:auto; } .ny-map .leaflet-popup-content button { display:block; width:100%; text-align:left; border:0; background:none; padding:7px 0; color:#111; cursor:pointer; font-weight:650; } .ny-map .leaflet-popup-content small { display:block; color:#555; font-weight:400; }
 
+  .ny-main .nl-signup { width:min(1232px,calc(100% - 48px)); margin:0 auto 72px; padding:26px 30px; border:0; border-radius:14px; background:color-mix(in srgb,var(--gold) 20%,var(--card)); text-align:left; display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 28px; align-items:center; }
+  [data-theme="dark"] .ny-main .nl-signup { background:#1c1e2d; } .ny-main .nl-signup :is(h2,p) { grid-column:1; } .ny-main .nl-signup h2 { font:700 30px/1.05 var(--big); margin:0; } .ny-main .nl-signup p { font-size:16px; margin:0; color:var(--fg); }
+  .ny-main .nl-signup-btn { grid-column:2; grid-row:1 / 3; padding:14px 22px; border-radius:10px; background:var(--gold); color:#14121f !important; font-size:16px; } .ny-main .nl-signup-btn:hover { transform:none; filter:brightness(1.06); }
+  .ny-main .nl-inline { grid-column:1 / -1; margin-top:12px; }
+  .ny-main ~ footer { max-width:none; margin:0; text-align:center; }
   .ny-home { padding:68px 0 72px; } .ny-home .ny-sub { color:#a9adbf; }
   .ny-board { margin-top:30px !important; border-top:2px solid var(--gold); }
   .ny-board > div { display:grid; grid-template-columns:minmax(180px,280px) minmax(0,1fr) minmax(140px,230px); gap:6px 36px; padding:22px 0; border-bottom:1px solid rgba(255,255,255,.16); align-items:baseline; }
   .ny-board dt { font:700 31px/1 var(--big); color:var(--gold); } .ny-board dd { font-size:17px; line-height:1.55; color:#e7e9f1; max-width:62ch; } .ny-board .ny-src { font-size:15px; }
   .ny-home a { color:#fff; text-underline-offset:3px; }
   .ny-lines { display:inline-flex; flex-wrap:wrap; gap:5px; vertical-align:middle; margin:2px 3px; } .ny-line { width:26px; height:26px; border-radius:50%; display:inline-grid; place-items:center; font:700 15px/1 Helvetica,Arial,sans-serif; } .ny-pill { width:auto; border-radius:13px; padding:0 11px; font-size:13.5px; }
-  .ny-jan { padding:64px 0 20px; } .ny-jan .ny-grid { margin-top:26px !important; }
-  .ny-more { padding:44px 0 56px; } .ny-more .ny-w { display:flex; flex-wrap:wrap; gap:8px 30px; border-top:1px solid var(--border); padding-top:24px; max-width:1232px; padding-left:0; padding-right:0; } .ny-more a { font:700 24px/1.2 var(--big); color:var(--fg); text-decoration:none; } .ny-more a:hover { color:var(--accent); }
+  .ny-jan { padding:68px 0 64px; } .ny-jan .ny-grid { margin-top:26px !important; }
 
   @media (max-width:1080px) { .ny-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .ny-tools .ny-w { flex-wrap:wrap; } .ny-tools input { flex-basis:100%; } .ny-luck { margin-left:auto; } }
   @media (max-width:760px) {
@@ -694,7 +694,8 @@ CSS = """
     .ny-view { order:0; height:44px; } .ny-view button { flex:1; padding:0; } .ny-sel { order:1; min-width:0; } .ny-tools select { width:100%; max-width:none; padding:0 4px 0 9px; font-size:14.5px !important; height:44px; } .ny-luck { display:none; }
     .ny-grid { grid-template-columns:minmax(0,1fr); gap:0; } .ny-c:not(.ny-poster) { display:grid; grid-template-columns:112px minmax(0,1fr); gap:14px; padding:14px 0; border-bottom:1px solid var(--border); } .ny-c .ny-pic { aspect-ratio:1; border-radius:8px; }
     .ny-pic .ny-ph { padding:8px 8px 9px; } .ny-pic .ny-ph b { font-size:44px; } .ny-pic .ny-ph i { font-size:15px; margin:0 0 0 3px; } .ny-cb { padding:0 38px 0 0; } .ny-cb .ny-when { justify-content:flex-start; } .ny-c:not(.ny-poster) .ev-star { top:8px; right:-8px; background:none; color:var(--muted); } .ny-pick { top:20px; left:6px; font-size:11px; padding:2px 6px; }
-    .ny-home { padding:48px 0; } .ny-board > div { grid-template-columns:minmax(0,1fr); padding:18px 0; } .ny-board dt { font-size:28px; } .ny-jan { padding:48px 0 8px; } .ny-jan .ny-grid { margin-top:12px !important; } .ny-more .ny-w { margin:0 16px; }
+    .ny-main .nl-signup { width:calc(100% - 32px); margin-bottom:48px; padding:20px; grid-template-columns:minmax(0,1fr); gap:6px; } .ny-main .nl-signup h2 { font-size:26px; } .ny-main .nl-signup-btn { grid-column:1; grid-row:auto; margin-top:10px; text-align:center; }
+    .ny-home { padding:48px 0; } .ny-board > div { grid-template-columns:minmax(0,1fr); padding:18px 0; } .ny-board dt { font-size:28px; } .ny-jan { padding:48px 0 40px; } .ny-jan .ny-grid { margin-top:12px !important; }
   }
   @media (prefers-reduced-motion:reduce) { .ny-main *, .ny-main *::after { animation:none !important; transition:none !important; } }
 """
