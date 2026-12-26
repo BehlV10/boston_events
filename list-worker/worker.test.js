@@ -159,3 +159,13 @@ test("a name is one short line of plain characters with no web address", () => {
   for (const ok of ["Sam\u2019s picks <b>& more</b>", "J.Cole, B.B. King, St.Patrick", "Dr. Dog 8 p.m.", "Caf\u00e9 \u65e5\u672c\u8a9e \u0648\u0633\u0637", "\u{1f468}\u200d\u{1f469}\u200d\u{1f467} days", "24/7 and/or"]) assert.equal(listName(ok), ok);
   for (const bad of ["evil.com", "see https://x", "WWW.Evil.example", "go to bit.ly/abc", "a.b.zip/x", "me@mail.org", "evil\uff0ecom", "e\u200bvil.c\u200bom"]) assert.equal(listName(bad), null, bad);
 });
+
+test("a genre is kept like a place, shows on the view-only link, and can't be hidden", async () => {
+  const env = { DB: fakeD1() }, JAZZ = { n: "Jazz & blues", t: NOW }, a = await make(env, { p: { "v:the-burren": BAR, "m:jazz": JAZZ, "m:../x": JAZZ }, h: { "m:edm": JAZZ } });
+  assert.deepEqual(Object.keys(a.list.p).sort(), ["m:jazz", "v:the-burren"]);
+  assert.deepEqual(a.list.h, {});
+  const every = await ask(env, { do: "save", key: a.key, set: { p: { "m:jazz": { ...JAZZ, o: ["all", "comedy"] }, "m:edm": { ...JAZZ, o: ["comedy"] } } } });
+  assert.deepEqual([every.list.p["m:jazz"].o, every.list.p["m:edm"].o], [["all"], undefined]);
+  await ask(env, { do: "save", key: a.key, del: { p: ["m:edm"] } });
+  assert.deepEqual((await ask(env, { do: "view", id: a.view })).places.sort(), ["m:jazz", "v:the-burren"]);
+});
