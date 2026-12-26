@@ -13,7 +13,7 @@ What gets written:
     my-venues/follow.js      the follow buttons, the "Following" pill and the list itself, on every page
     my-venues/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
     my-venues/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
-    my-venues/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files
+    my-venues/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
     venues/<slug>/next.json  that venue's next events, as neighborhood_pages.week.json rows
 Neighborhoods use the week.json they already have.
 
@@ -997,12 +997,15 @@ function search(){
     var P=got[0], W=got[1]; hits.textContent='';
     if(!P){hits.appendChild(el('li','mv-muted','The list of places couldn’t load. Try again in a moment.')); return;}
     var all=P.a.map(function(a){return ['a:'+a[0],a[1],'Neighborhood in '+a[2],a[3],''];}).concat(P.v.map(function(v){return ['v:'+v[0],v[1],v[2],v[3],v[4]];}),(P.g||[]).map(function(g){return ['g:'+g[0],g[1],g[2],g[3],'',g[4]];}));
-    var ok=all.filter(function(x){return starts(x[1],q);}).sort(function(a,b){return b[3]-a[3];}).slice(0,6), named={}; ok.forEach(function(x){named[x[0]]=1;});
+    function byName(x){return starts(x[1],q);}
+    var ok=all.filter(function(x){return byName(x)||(isGroup(x[0])&&starts(x[1]+' '+x[2],q));}).sort(function(a,b){return byName(b)-byName(a)||b[3]-a[3];}), named={};
+    ok=ok.filter(function(x){return x[3];}).slice(0,6).concat(ok.filter(function(x){return !x[3];}).slice(0,3));   // groups with nothing coming up can be followed too
+    ok.forEach(function(x){named[x[0]]=1;});
     var does=all.map(function(x){var t=named[x[0]]||x[0].charAt(0)==='a'?[]:titled(W[isGroup(x[0])?x[0]:x[0].slice(2)],q), kind=!named[x[0]]&&x[0].charAt(0)==='v'&&starts(x[2],q); return t.length||kind?x.slice(0,5).concat([t,t.length+(kind?2:0)]):null;})
       .filter(Boolean).sort(function(a,b){return b[6]-a[6]||b[3]-a[3];});
     if(!ok.length&&!does.length) hits.appendChild(el('li','mv-muted','No venue, neighborhood, group or listing matches that right now.'));
     ok.concat(does.slice(0,ok.length>3?3:6)).forEach(function(x){var li=el('li'), d=el('div'), b=el('b'), to=isGroup(x[0])?ok.indexOf(x)>=0?x[5]:'':hrefOf(x[0]), a=el(to?'a':'span','',x[1]); if(to) a.href=to; if(to&&isGroup(x[0])){a.target='_blank'; a.rel='noopener';} b.appendChild(a); d.appendChild(b);
-      d.appendChild(el('small','',[x[2],plural(x[3],'event')].filter(Boolean).join(' · ')+(Array.isArray(x[5])&&x[5].length?'. Has “'+x[5][0]+'”':''))); li.appendChild(d);
+      d.appendChild(el('small','',[x[2],x[3]?plural(x[3],'event'):'nothing listed right now'].filter(Boolean).join(' · ')+(Array.isArray(x[5])&&x[5].length?'. Has “'+x[5][0]+'”':''))); li.appendChild(d);
       var bs=el('div','mv-btns'); if(x[0].charAt(0)==='v'&&!F.has(x[0])) bs.appendChild(F.hideButton(x[0],x[1],x[4])); bs.appendChild(fol(x[0],x[1],x[4])); li.appendChild(bs); hits.appendChild(li);});
     if(does.length&&picked.w.indexOf(said.toLowerCase())<0){var li=el('li'), k=el('button','mv-btn','Keep “'+said+'” as an interest'); k.type='button'; k.id='mv-keepword'; k.setAttribute('data-word',said.toLowerCase().slice(0,40)); li.appendChild(k); hits.appendChild(li);}
   });
@@ -1236,7 +1239,7 @@ def interests_of(v):
 def whats_on(venues, groups=None):
     """{venue slug or "g:" + group slug: the names of its next listings, each once}"""
     out = {}
-    for slug, v in [*sorted(venues.items()), *((f"g:{s}", g) for s, g in sorted((groups or {}).items()))]:
+    for slug, v in [*sorted(venues.items()), *((f"g:{s}", g) for s, g in sorted((groups or {}).items()) if g["events"])]:
         names, most = {}, TITLES if "url" not in v else GROUP_TITLES
         for e in v["events"]:
             name = " ".join((e.get("name") or "").split())
@@ -1259,12 +1262,15 @@ def places(venues, hoods, groups=None):
 
 
 def group_line(g):
-    """What to say about a group in the search: where it mostly meets."""
+    """What to say about a group in the search: where it mostly meets. What it was last time, for one with nothing coming up."""
     import venue_pages
 
+    if not g["events"]:
+        return g.get("line") or "Group"
+    kind = "Pokémon GO group" if any("campfire" in str(e.get("url") or "") for e in g["events"]) else "Group"
     at = Counter(venue_pages.display_venue(e.get("venue") or "") for e in g["events"] if not e.get("_venue_unknown"))
     top = next((v for v, _n in at.most_common(1) if v and v.lower() != g["name"].lower()), "")
-    return f"Group · {'mostly at' if len(at) > 1 else 'at'} {top}" if top else "Group"
+    return f"{kind} · {'mostly at' if len(at) > 1 else 'at'} {top}" if top else kind
 
 
 def group_file(slug):

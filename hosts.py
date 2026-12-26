@@ -4,7 +4,14 @@ A venue is where; a host is who, and can be followed the same way on /my-venues/
 Readers that know the organizer put its name in event["host"] (and its page in event["host_url"]). For the rest it's read
 off the listing or its source. Copies of one event from several sources keep all their hosts (template._merge_duplicates).
 Hosts that are the venue itself are left out: the venue is what people follow then.
+
+A group with nothing coming up can be found and followed too (with_quiet). We know of it because we had events of it in the
+last year (PATH, which the scrape keeps between runs), because its page is one of our sources, or from known_groups.json,
+kept by hand: {slug: {"name", "url", "line", "campfire"}}. "campfire" is a word in the name of its club on Niantic Campfire,
+so its events are found even if the club is spelled another way there.
 """
+import json
+import os
 import re
 import unicodedata
 
@@ -16,6 +23,11 @@ _NOT_A_HOST = {"personal", "events", "event", "boston", "greater-boston", "cambr
 _CAPS = {"ma", "mit", "bu", "bpl", "jp", "lgbtq", "lgbt", "bipoc", "dj", "ai", "usa", "rpg", "ux"}
 _NO_NAME = re.compile(r"meetup-group-[a-z]{8}$")   # a Meetup group that never picked an address: its name isn't in it
 MAX_HOSTS = 3
+_HERE = os.path.dirname(os.path.abspath(__file__))
+PATH = os.path.join(_HERE, ".cache", "venues", "_known_groups.json")
+BY_HAND = os.path.join(_HERE, "known_groups.json")
+FORGET_DAYS = 365
+_CALENDAR = re.compile(r"(?i)//(?:www\.)?meetup\.com/")   # sources that are a group's own page. An Eventbrite organizer is often the venue.
 
 
 def slug_of(name):
@@ -34,6 +46,22 @@ def _add(out, slug, name, url=""):
         out[slug] = (name, url or "")
 
 
+def _load(path):
+    """{slug: {...}} from a file of groups, {} when there's none or it's broken."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            data = json.load(f)
+        return {s: r for s, r in data.items() if isinstance(r, dict) and r.get("name")}
+    except (OSError, ValueError, AttributeError):
+        return {}
+
+
+def _club_slug(club, path=None):
+    """A Campfire club's slug: its own name, unless known_groups.json has it under another."""
+    words = set(slug_of(club).split("-"))
+    return next((s for s, r in _load(path or BY_HAND).items() if r.get("campfire") in words), slug_of(club))
+
+
 def hosts_of(e, source=None):
     """{slug: (name, link)} for one listing of a source ({"venue", "url"}). A Meetup group goes by its address on Meetup,
     which stays when the group renames itself."""
@@ -44,10 +72,10 @@ def hosts_of(e, source=None):
         slug = m.group(1).lower()
         _add(out, slug_of(slug.replace("_", "-")), name or ("" if _NO_NAME.match(slug) else _words_of(slug)), f"https://www.meetup.com/{m.group(1)}/")
     elif name:
-        _add(out, slug_of(name), name, e.get("host_url"))
+        _add(out, _club_slug(name) if "campfire" in url else slug_of(name), name, e.get("host_url"))
     elif _CAMPFIRE.match(str(e.get("description") or "")):
         club = _CAMPFIRE.match(e["description"]).group(1)
-        _add(out, slug_of(club), club)
+        _add(out, _club_slug(club), club)
     else:
         m = _EVENTBRITE.search(str(source.get("url") or ""))
         if m:
@@ -99,4 +127,50 @@ def group_index(dated, venues):
         g["name"] = max(names[slug], key=lambda n: (" " in n, names[slug][n]))
         for e in g["events"]:
             e.setdefault("_groups", []).append((slug, g["name"]))
+    return out
+
+
+def _from_source(r):
+    """{slug: {"name", "url"}} for a source that is a group's own page and has nothing listed now."""
+    if r.get("events") or r.get("error") or not _CALENDAR.search(str(r.get("url") or "")):
+        return {}
+    label = re.sub(r"\s*\([^()]*\)\s*$", "", re.sub(r"^Meetup:\s*", "", str(r.get("venue") or "")))
+    label = "" if label.startswith("Meetup group:") else label   # only its address: hosts_of makes a name of that
+    return {s: {"name": name, "url": url} for s, (name, url) in hosts_of({"url": r["url"], "host": label}).items()}
+
+
+def with_quiet(groups, venues, sources, today, path=None, by_hand=None):
+    """group_index's groups and the ones we know that have nothing coming up ("events": []), and remembers the former for
+    next time. `sources` are the scraped sources ({"venue", "url", "events"}), `today` an ISO date."""
+    from datetime import date
+
+    import follow_pages
+
+    path = path or PATH
+    limit = date.fromisoformat(today).toordinal() - FORGET_DAYS
+    seen = {s: r for s, r in _load(path).items() if date.fromisoformat(r.get("seen") or today).toordinal() >= limit}
+    for slug, g in groups.items():
+        for s in [slug, *g.get("also", ())]:   # an address that lost out keeps working too
+            seen[s] = {"name": g["name"], "url": g["url"], "line": follow_pages.group_line(g), "seen": today}
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(seen, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    os.replace(path + ".tmp", path)
+
+    known = {}
+    for r in sources or ():
+        known.update(_from_source(r))
+    known = {**known, **_load(by_hand or BY_HAND), **seen}
+    out = {s: dict(g, also=list(g.get("also", ()))) for s, g in groups.items()}
+    places = follow_pages.known_slugs() | set(venues)
+    same = {s.replace("-", ""): s for s in out}
+    for slug, r in sorted(known.items(), key=lambda x: (x[1].get("seen") or "", x[0]), reverse=True):
+        if slug in out or slug in places or f"the-{slug}" in places:
+            continue
+        first = same.setdefault(slug.replace("-", ""), slug)
+        if first != slug:   # the same group under another address
+            if slug not in out[first]["also"]:
+                out[first]["also"].append(slug)
+            continue
+        out[slug] = {"slug": slug, "name": r["name"], "url": r.get("url") or "", "line": r.get("line") or "", "events": [], "also": []}
     return out
