@@ -112,8 +112,19 @@ SITE_JS = """<script>
     first = hi[0] ? x(hi[0]) : 0;
     var to = cur ? x(cur) : 0;
     hi.forEach(function (a) { a.style.position = ''; a.style.left = (wide ? pinned : 0) + 'px'; pinned = (wide ? pinned : 0) + a.offsetWidth + 10; });
-    to = cur && hi.indexOf(cur) < 0 ? to - pinned - Math.max(0, nav.clientWidth - 28 - pinned - cur.offsetWidth) / 2 : 0;
-    nav.scrollLeft = wide || hi.length < 2 ? to : Math.max(to, first);
+    var at = to, room = nav.clientWidth - 28;
+    to = cur && hi.indexOf(cur) < 0 ? at - pinned - Math.max(0, room - pinned - cur.offsetWidth) / 2 : 0;
+    nav.style.paddingRight = '';
+    if (to <= first) { nav.scrollLeft = wide || hi.length < 2 ? 0 : first; return; }
+    // Stop where a whole link starts right after the highlighted ones, so none is cut mid-word; the nearest stop that keeps the open page's link in view
+    var stop = at - pinned;
+    [].forEach.call(nav.children, function (a) {
+      var s = a.offsetWidth && hi.indexOf(a) < 0 ? x(a) - pinned : -1;
+      if (s > 0 && s <= at - pinned && at + cur.offsetWidth - s <= room && Math.abs(s - to) < Math.abs(stop - to)) stop = s;
+    });
+    var short = stop + nav.clientWidth - nav.scrollWidth;
+    if (short > 0) nav.style.paddingRight = 28 + Math.ceil(short) + 'px';
+    nav.scrollLeft = stop;
   }
   if (nav) {
     // What slides under them is hidden by the bar's own color, which differs by guide and by light or dark

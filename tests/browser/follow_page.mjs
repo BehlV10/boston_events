@@ -218,7 +218,8 @@ out.bar.inView = {};
 for (const [name, w, m] of [["phone", 390, true], ["desktop", 1100, false]]) {
   await size(w, 844, m); await go(`venues/${venue}/`); await sleep(300);
   out.bar.inView[name] = await run(`(() => { const n = document.querySelector('.hub-nav-links').getBoundingClientRect(), all = [...document.querySelectorAll('.hub-nav-links > .nav-hi')], a = all[all.length - 1], r = a.getBoundingClientRect();
-    return r.left >= n.left - 1 && r.right <= n.right && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === a; })()`);
+    return r.left >= n.left - 1 && r.right <= n.right && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === a
+      && ![...document.querySelectorAll('.hub-nav-links > a:not(.nav-hi)')].some(b => { const t = document.createRange(); t.selectNodeContents(b); const q = t.getBoundingClientRect(); return b.offsetWidth && q.left < r.right && q.right > r.right + 8; }); })()`);   // and no link is cut mid-word beside it
 }
 await size(1280, 900, false); await sleep(200);
 const hood = await run("(() => { const b = document.querySelector('.hub-nav > .hood-menu-btn').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()");
