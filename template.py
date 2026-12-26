@@ -10629,6 +10629,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             "main": f'{raw_title} {venue} {source if via_html else from_calendar} {sub_name or ""} {CITY_LABELS.get(city, "") if city != "other" else ""} '
                     f'{cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre in MUSIC_GENRES else ""} {school_label(school) if college_tag else ""} {ux_home.meetup_group_name(e)}',
             "more": desc,
+            "names": [raw_title, venue, sub_name],
             "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", lgbtq_attr), ("under20", low is not None and low < 20),
                                       # what the area, T line and category filters look for (HOME_JS uxNarrow)
                                       (f"c-{city}", city), (f"s-{sub_slug}", sub_slug), ("b-" + "-".join(ux_home.words(bucket)), bucket),
