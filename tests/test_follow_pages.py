@@ -136,6 +136,12 @@ class Files(unittest.TestCase):
         after = F.PAGE_JS[F.PAGE_JS.index("function readLink"):]
         self.assertNotIn("innerHTML", after)
 
+    def test_page_and_service_refuse_the_same_names(self):
+        import re
+        with open(os.path.join(ROOT, "list-worker", "worker.js"), encoding="utf-8") as f:
+            rule = re.search(r"const ADDRESS = (/.+/i);", f.read())[1]
+        self.assertIn("ADDRESS=" + rule + ",", F.PAGE_JS)
+
     def test_not_committed(self):
         with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as f:
             self.assertIn("/my-venues/\n", f.read())
@@ -324,7 +330,19 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["cleared"], {"saved": r["merged"], "stars": 1, "key": first["key"]}, r)
         self.assertEqual(r["starsLost"], 1, "losing the stars alone doesn't remove them everywhere")
         # View only
-        self.assertEqual(r["shared"]["title"], "A shared list", r)
+        # What the list is called: typed by one visitor, read by another, never as HTML
+        n, named = r["name"], "Sam’s <img src=x onerror=alert(1)> picks"
+        self.assertEqual(n["before"], {"box": "", "said": "Your friends see “A shared list” at the top."}, r)
+        self.assertEqual((n["refused"], n["refusedOnline"]), ("A name can’t have a web address in it, so this one isn’t saved.", ""), r)
+        self.assertEqual((n["said"], n["online"], n["places"]), (f"Your friends see “{named}” at the top.", named, r["merged"]), r)
+        self.assertEqual(n["reloaded"], {"box": named, "h1": "Following", "tab": "Following · Wicked Boston Events"}, r)
+        self.assertEqual(n["leaving"], "Half a na", "a name typed just before leaving the page is saved")
+        self.assertEqual(n["friend"], {"h1": named, "kick": "A shared list", "tab": f"{named}, a shared list · Wicked Boston Events", "html": 0}, r)
+        self.assertIn("and named the list", n["card"], r)
+        self.assertEqual(n["home"], {"h1": "Following", "kick": "", "tab": "Following · Wicked Boston Events", "html": 0}, r)
+        self.assertEqual(n["unnamed"], {"h1": "A shared list", "kick": "", "tab": "Following · Wicked Boston Events", "html": 0}, r)
+        self.assertEqual((n["overflow"], n["friendOverflow"]), (0, 0), r)
+        self.assertEqual(r["shared"]["title"], named, r)
         self.assertEqual(sorted(r["shared"]["places"]), ["Davis Square", "Roxbury", "The Burren"], r)
         self.assertEqual((r["shared"]["saved"], r["shared"]["foot"], r["shared"]["lists"]), ([], True, 1), r)
         self.assertGreater(r["shared"]["rows"], 0, r)
