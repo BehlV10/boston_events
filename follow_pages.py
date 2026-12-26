@@ -941,6 +941,12 @@ document.addEventListener('click',function(ev){
   else if(b.id==='mv-later-btn'){days+=DAYS; draw();}
 });
 document.addEventListener('follow-change',function(){start(); search();});
+// Escape closes the add panel. A search is cleared first, and a menu or details panel open on top of it goes before it does.
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Escape'||ev.isComposing||$('mv-add').hidden||$('mv-shut').hidden||document.querySelector('dialog[open], [popover]:popover-open')) return;
+  ev.preventDefault();
+  if(find.value&&document.activeElement===find){find.value=''; search();} else $('mv-shut').click();
+},true);
 
 // Follow or stop following, with a message that can undo it
 function flip(k,name){
