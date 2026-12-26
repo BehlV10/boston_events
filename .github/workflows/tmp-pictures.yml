@@ -1,0 +1,24 @@
+name: Temporary pictures
+on:
+  push:
+    branches: [claude/project-thread-60dg7y]
+permissions:
+  contents: read
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -q -r requirements.txt
+      - run: python tmp_pictures/build.py
+      - run: |
+          mkdir -p /tmp/pics; (cd /tmp/site && python3 -m http.server 8123 >/dev/null 2>&1 &) ; sleep 1
+          node tmp_pictures/shoot.mjs http://127.0.0.1:8123 /tmp/pics "edm-desktop|/edm/|1280|900|0" "edm-desktop-list|/edm/|1280|900|620" "edm-phone|/edm/|390|844|0" "edm-phone-list|/edm/|390|844|700" \
+            "comedy-desktop|/comedy/|1280|900|0" "comedy-phone|/comedy/|390|844|0" "dance-desktop|/dance-parties/|1280|900|0" "dance-phone|/dance-parties/|390|844|0" "dance-phone-list|/dance-parties/|390|844|700" \
+            "old-link|/edm/#when=weekend&genre=hiphop|1280|900|0"
+          ls -la /tmp/pics
+      - uses: actions/upload-artifact@v4
+        with: { name: pictures, path: /tmp/pics, retention-days: 2 }
