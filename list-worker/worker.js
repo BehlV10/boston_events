@@ -17,7 +17,7 @@ const LIVE = ["https://www.wickedbostonevents.com", "https://wickedbostonevents.
 const STAGING = "https://staging.wicked-boston-events.pages.dev";
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|python|curl|wget/i;
 const KEY = /^[0-9A-Za-z]{16}$/, VIEW = /^[0-9A-Za-z]{12}$/;
-const PLACE = { p: /^[vag]:[a-z0-9-]{1,90}$/, h: /^v:[a-z0-9-]{1,90}$/ };
+const PLACE = { p: /^[vagm]:[a-z0-9-]{1,90}$/, h: /^v:[a-z0-9-]{1,90}$/ };
 const ONLY = /^(?:[a-z]{1,20}|=[a-z0-9 ]{1,38})$/;
 const STAR = /^ev_[0-9a-zA-Z_-]{1,60}$/;   // the id on every card (template.py)
 const MAX_ITEMS = 300, MAX_NAME = 60, MAX_BYTES = 150000, MAX_NEW_PER_DAY = 5000;

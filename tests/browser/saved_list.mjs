@@ -235,6 +235,16 @@ await run("wbeFollow.only('v:the-lilypad', ['=quiz'])"); await sleep(1800);
 await wipe(true); await go(`l/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600); w.friend = { chips: await run(chipNames) };
 await run("document.getElementById('mv-shared-copy').click()"); await sleep(300); w.friend.copied = await run("wbeFollow.all()['v:the-lilypad'].o");
 
+// A genre: found by name before the places, all over the city, saved online and shown to a friend
+const ge = out.genre = {}; await wipe(true); await go("feed/"); await sleep(400); await look("jazz"); await until("document.querySelector('#mv-hits .fol')");
+ge.found = await run("(() => { const li = document.querySelector('#mv-hits li'); return [li.querySelector('b').textContent, li.querySelector('small').textContent, document.querySelectorAll('#mv-keepword').length]; })()");
+await run("document.querySelector('#mv-hits .fol').click()"); await until("document.querySelectorAll('#mv-list .ev').length"); await until(KEY); await settled();
+ge.row = await run(row("m")); ge.rows = await run(listed); ge.sub = await run("document.getElementById('mv-sub').textContent"); ge.online = await online(await run(KEY)); ge.overflow = await run("document.documentElement.scrollWidth - innerWidth");
+await shot("genre-phone"); const see3 = await run("wbeFollow.list.share().split('#')[1]");
+await run("wbeFollow.hide('v:the-beehive', 'The Beehive', '')"); await go("feed/"); await until("document.querySelectorAll('#mv-list .ev').length"); await sleep(300); ge.both = await run(listed); await settled();
+await wipe(true); await go(`l/#${see3}`); await until("document.querySelectorAll('#mv-list .ev').length"); await sleep(400); ge.friend = [await run(row("m")), await run("document.querySelectorAll('#mv-list .ev').length")];
+await run("document.getElementById('mv-shared-copy').click()"); await sleep(300); ge.copied = await run(SAVED);
+
 // The page's earlier addresses: links people saved or posted, and pages open since before the moves
 const at = "location.pathname + location.hash", olds = out.old = {};
 for (const was of ["my-venues", "following"]) {
