@@ -300,6 +300,7 @@ class InBrowser(unittest.TestCase):
         # Adding by what's on, and removing
         self.assertEqual(r["word"], {"hits": ["The Rockwell"], "why": r["word"]["why"]}, r)
         self.assertIn("Has “Trio A”", r["word"]["why"], r)
+        self.assertRegex(r["word"]["why"], r" · \d+ events?\. Has", "only a workout studio has classes")
         self.assertEqual(json.loads(r["kept"]["picks"]), {"i": [], "w": ["trio"]}, r)
         self.assertEqual((r["kept"]["cards"], r["kept"]["overflow"]), (["The Rockwell"], 0), r)
         self.assertIn("“trio”", r["kept"]["why"], r)

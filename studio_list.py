@@ -167,6 +167,8 @@ DIRECTORY = (
     ("DivaDance Boston", "Dance studio", "107 South St, Boston", "boston", ""),
     ("Orangetheory Fitness – Back Bay", "Interval training studio", "10 Saint James Ave, Boston", "boston", "https://www.orangetheory.com/en-us"),
     ("Healthworks – Back Bay", "Women's gym", "441 Stuart Street, Boston", "boston", "https://healthworksfitness.com/back-bay-schedule/"),
+    ("Sunbeam Yoga Studio", "Yoga & Pilates studio", "1773 Massachusetts Ave, Cambridge", "cambridge", "https://www.sunbeam-yoga-studio.com/schedule"),
+    ("Ginsberg Academy", "Jiu-jitsu & kickboxing gym", "2000 Massachusetts Ave, Cambridge", "cambridge", "https://www.ginsbergacademy.com/"),
     ("Healthworks – Porter Square", "Women's gym", "35 White Street, Cambridge", "cambridge", "https://healthworksfitness.com/cambridge-schedule/"),
     ("Healthworks – Coolidge Corner", "Women's gym", "325 Harvard Street, Brookline", "other", "https://healthworksfitness.com/coolidge-corner-schedule/"),
     ("Orangetheory Fitness – Assembly Row", "Interval training studio", "383 Revolution Drive, Somerville", "somerville", "https://www.orangetheory.com/en-us"),

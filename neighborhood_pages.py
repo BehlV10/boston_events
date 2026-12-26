@@ -65,6 +65,10 @@ NEIGHBORHOODS = {
                      "about": "Cambridge, Hampshire and Prospect Streets where they meet: the Druid, Lilypad and the cafés around them."},
     "porter-square": {"name": "Porter Square", "borough": "cambridge", "sub": "porter_sq", "center": (42.3884, -71.1191), "radius": 700,
                       "about": "Mass Ave north of Harvard to Davis: Toad, Lizard Lounge, the Porter Exchange and the cafés along Mass Ave."},
+    # Ends at the city line: Teele Square and East Arlington are as close
+    "north-cambridge": {"name": "North Cambridge", "borough": "cambridge", "sub": "north_cambridge", "center": (42.3955, -71.1340), "radius": 1700, "in_outline": True,
+                        "about": "Mass Ave from Porter to the Arlington line, Alewife and the Fresh Pond shops: Tilde, the O'Neill library, Russell Field "
+                                 "and the bars and offices on Cambridgepark Drive."},
     "east-cambridge": {"name": "East Cambridge", "borough": "cambridge", "sub": "east_cambridge", "center": (42.3705, -71.0805), "radius": 650,
                        "about": "Cambridge St east of Inman, the CambridgeSide area and Lechmere."},
     # Somerville
@@ -137,7 +141,7 @@ for _slug, _h in NEIGHBORHOODS.items():
 ALIASES = {
     "harvard square": "harvard-square", "central square": "central-square", "kendall square": "kendall-square",
     "kendall square / mit": "kendall-square", "cambridge / mit": "kendall-square", "mit": "kendall-square",
-    "inman square": "inman-square", "porter square": "porter-square", "north cambridge": "porter-square",
+    "inman square": "inman-square", "porter square": "porter-square", "north cambridge": "north-cambridge", "alewife": "north-cambridge", "fresh pond": "north-cambridge",
     "cambridgeport": "central-square", "riverside": "central-square", "east cambridge": "east-cambridge",
     "lechmere": "east-cambridge",
     "davis square": "davis-square", "union square": "union-square", "boynton yards": "union-square", "somerville ave": "union-square",
