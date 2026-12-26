@@ -35,6 +35,11 @@ _STOP = set("the a an and at with w feat featuring ft of in on live music presen
             "special guest guests s".split())
 
 
+# A holiday's name says when, not which show: on Dec 31 "New Year's Eve Party" is every venue's title
+_OCCASION = set("new year eve nye day party celebration bash holiday christmas xma thanksgiving halloween valentine patrick "
+                "countdown 2025 2026 2027 2028 2029 2030 dance show comedy".split())
+
+
 def _norm(s):
     s = unicodedata.normalize("NFKD", s or "").encode("ascii", "ignore").decode().lower()
     s = re.sub(r"&", " and ", s).replace("'", "")
@@ -126,7 +131,8 @@ def apply(results, html, tz, geo, skip_venues=(), now=None, days=WINDOW_DAYS):
     Matching is deliberately strict about titles: nearby venues share a map point (Davis Square,
     the Symphony Hall block), so place + time alone would hand one show's price to another.
       * same show = same day, same place (same building or venue name), and the titles share half
-        their words or the headliner's name; or the same title and start time anywhere;
+        their words or the headliner's name; or the same title and start time anywhere, going by the
+        words that aren't a holiday's name (_OCCASION);
       * a generic listing of ours at the same venue name and time ("Live Music @ The Row Hotel")
         also counts as covered (no price copied), so it isn't added twice.
     """
@@ -153,6 +159,10 @@ def apply(results, html, tz, geo, skip_venues=(), now=None, days=WINDOW_DAYS):
         def overlap(c):
             return len(tt & c["toks"]) / max(1, min(len(tt), len(c["toks"]) or 1)) if tt else 0
 
+        def telling_overlap(c):
+            a, b = tt - _OCCASION - _GENERIC, c["toks"] - _OCCASION - _GENERIC
+            return len(a & b) / min(len(a), len(b)) if a and b else 0
+
         def same_building(c):
             return bool(pt and c["pt"] and _km(pt, c["pt"]) <= 0.03)
 
@@ -163,7 +173,7 @@ def apply(results, html, tz, geo, skip_venues=(), now=None, days=WINDOW_DAYS):
             return overlap(c) >= 0.5 or (head is not None and (head in c["toks"] or _first_tok(c["ev"].get("name")) in tt))
 
         matches = [c for c in day if (same_building(c) or same_name(c)) and same_title(c)]
-        matches += [c for c in day if c not in matches and overlap(c) >= 0.6 and near_time(c)]
+        matches += [c for c in day if c not in matches and overlap(c) >= 0.6 and telling_overlap(c) >= 0.6 and near_time(c)]
         if matches:
             if s["price"]:
                 for c in matches:
