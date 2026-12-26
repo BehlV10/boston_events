@@ -199,7 +199,7 @@ def free_and_paid(a, b):
 
 # One organizer's titles that differ by these are two events: a class before the party, a beginner and an intermediate one
 _APART = {"class", "classes", "lesson", "lessons", "workshop", "workshops", "beginner", "beginners", "intermediate", "advanced", "rooftop", "terrace", "ballroom",
-          "loft", "penthouse", "basement", "cellar"}
+          "loft", "penthouse", "basement", "cellar", "upstairs", "downstairs"}
 _ONCE = {"trivia", "karaoke", "bingo", "salsa"}  # not New Year's Eve: a bar can sell a second party elsewhere
 
 
