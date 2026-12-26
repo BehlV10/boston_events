@@ -1,21 +1,22 @@
-"""Follow venues, neighborhoods and groups without an account, and /my-venues/ ("Following"), what's coming up from them.
+"""Follow venues, neighborhoods and groups without an account, and /following/ ("Following"), what's coming up from them.
 
 The list lives in the visitor's browser (localStorage 'boston_following'), next to My Schedule, and is saved online under a private link
 (see "The saved copy" below). The page also asks for one events file per followed place, so the host's request logs show which were opened:
     {"v": 1, "p": {"v:lilypad": {"n": "Lilypad", "ll": "42.37370,-71.10080", "t": 1766400000}, "a:davis-square": {...}}}
 Keys are "v:" + the venue page's slug or "a:" + the neighborhood page's slug or "g:" + a group's (hosts.py). n is the name when it was followed.
 A venue followed for some of its events only has "o": INTERESTS keys and words in the name, ["games", "=board game"].
-Venues the visitor doesn't want are kept the same way under "h". They're left out of the followed neighborhoods on /my-venues/
+Venues the visitor doesn't want are kept the same way under "h". They're left out of the followed neighborhoods on /following/
 and nowhere else. A place is followed or hidden, never both: the last button pressed wins.
 
 What gets written:
-    my-venues/index.html     the page (one static file; its script reads the list and fetches the places on it)
-    my-venues/follow.js      the follow buttons, the "Following" pill and the list itself, on every page
-    my-venues/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
-    my-venues/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
-    my-venues/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
+    following/index.html     the page (one static file; its script reads the list and fetches the places on it)
+    following/follow.js      the follow buttons, the "Following" pill and the list itself, on every page
+    following/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
+    following/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
+    following/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
     venues/<slug>/next.json  that venue's next events, as neighborhood_pages.week.json rows
 Neighborhoods use the week.json they already have.
+All of it was at /my-venues/ until Dec 25, 2026. _redirects sends that address on, page and files, and browsers keep what's after the #.
 
 A venue's address on the site comes from its name (venue_pages.venue_slug), so a new name is a new address. When a followed
 venue has no next.json, the page looks it up in places.json, in this order (settle() in PAGE_JS):
@@ -30,13 +31,13 @@ the venues they follow are like, with places in or near what they follow first. 
 
 The saved copy (list-worker/, SYNC in FOLLOW_JS): the first time someone follows, hides or stars something, the browser gets a list of its
 own at /api/list, with two links. Places and starred events (My Schedule) are on the same list.
-    /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /my-venues/ and in the "Following" links.
+    /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /following/ and in the "Following" links.
     /l/#see-<12 letters>     view only: the followed places, not the hidden ones or the starred events. Its title is the list's name, if it has one
 Both are after the #, which browsers don't send, so they aren't in request logs. localStorage 'boston_list' holds {"k": key, "v": view id,
 "b": the list as we last got it, "at": when, "n": its name, "u": 1 while that name isn't saved online yet}. What changed since "b" is sent, never the whole list, so two devices can't undo each other.
 A cookie our server sets brings the list back when a browser clears localStorage (Safari does after a week without a visit). When the
 service can't be reached everything still works from the browser, and the page offers an older kind of link that holds the place names
-themselves (/my-venues/#add=v.lilypad,a.davis-square&hide=v.some-bar), which asks before adding them.
+themselves (/following/#add=v.lilypad,a.davis-square&hide=v.some-bar), which asks before adding them.
 """
 
 import json
@@ -46,7 +47,7 @@ from collections import Counter
 from datetime import timedelta
 from html import escape
 
-SLUG = "my-venues"
+SLUG = "following"
 MAX_ROWS = 60        # of a venue's events in next.json, or all of the next FULL_DAYS if that's more; its own page has the rest
 FULL_DAYS = 14
 GROUP_TITLES = 4     # and per group
@@ -117,7 +118,7 @@ CSS = """
 FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in localStorage and saved under a private link.
 (function () {
   if (window.wbeFollow) return;
-  var KEY = 'boston_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/my-venues/';
+  var KEY = 'boston_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/following/';
   var memory = null;   // used when the browser refuses to save (some private windows)
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function saved() {
@@ -422,7 +423,7 @@ PAGE_CSS = """
   .mv-hero h1 { font-family:var(--hood-display); font-weight:700; font-size:clamp(38px,6vw,60px); letter-spacing:-.025em; line-height:1; }
   .mv-hero h1.named { font-size:clamp(32px,4.6vw,48px); line-height:1.05; overflow-wrap:anywhere; }   /* a visitor's own words, up to 60 characters */
   .mv-kick { margin:0 0 8px; color:var(--muted); font-family:var(--hood-mono); font-size:13px; }
-  .mv-hero .hood-deck { font-size:16px; }
+  .mv-hero .hood-deck { font-size:16px; } .mv-hero .mv-yours { color:var(--fg); font-weight:600; } .mv-yours:not([hidden]) + .hood-deck { margin-top:4px; }
   .mv-hero .hood-hero-grid { grid-template-columns:minmax(0,1fr) minmax(260px,1fr); }
   .mv-hero .hood-svg { height:auto; aspect-ratio:340/216; }
   .mv-hero circle[data-only], .mv-hero path[data-only] { cursor:pointer; pointer-events:auto; }
@@ -682,7 +683,8 @@ function draw(){
   var span={all:'coming up',today:'today',weekend:'this weekend',week:'in the next 7 days'}[when];
   function many(t){return keys.filter(function(k){return k.charAt(0)===t;}).length;}
   var vs=many('v'), as=many('a'), gs=many('g'), those=only?({a:'in ',v:'at ',g:'from '}[only.charAt(0)])+P[only].n:shared?'on this list':'from what you follow', kinds=[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):'',gs?plural(gs,'group'):''].filter(Boolean);
-  $('mv-sub').textContent=!keys.length?(importing?'':'Follow the neighborhoods, venues and groups you care about, and this page becomes their calendar. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
+  $('mv-yours').hidden=!!shared||!keys.length;   // not on a shared list, which its visitors can't change; an empty page says how to start instead
+  $('mv-sub').textContent=!keys.length?(importing?'':'Follow the neighborhoods, venues and groups you care about, and this page becomes your event feed. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
   $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+those+'.':when==='all'?'Nothing is listed '+those+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' '+those+'. Try a longer stretch.';
   chips(P,keys); subset(P);
@@ -1166,7 +1168,7 @@ def render_page(hoods, site_url=None):
                     for k, label in (("all", "All dates"), ("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
     main_html = f"""  <div id="hood" data-arch="broadsheet"><div id="mv">
   <div class="hood-hero mv-hero"><div class="hood-hero-grid"><div>
-      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
+      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck mv-yours" id="mv-yours" hidden>Your event feed</p><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
       <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>+ Add</button><button type="button" class="mv-btn" id="mv-golink" hidden>Save or share my list</button></div>
     </div><div class="hood-map-card" id="mv-map"><div class="hood-svg"></div></div></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>

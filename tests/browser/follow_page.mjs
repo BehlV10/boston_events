@@ -1,6 +1,6 @@
 // Headless-Chrome end-to-end check of following (follow_pages.py).
 //   node tests/browser/follow_page.mjs <chrome> <site root url> <cdp_port> <venue slug> <second slug> <area slug> [screenshot folder] [more, for the pictures]
-// Follows a venue and a neighborhood from their pages, reads /my-venues/, opens a listing's panel, moves the list with a link,
+// Follows a venue and a neighborhood from their pages, reads /following/, opens a listing's panel, moves the list with a link,
 // and follows a venue that has since been renamed. With a folder, saves pictures of each step at phone and computer width.
 import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
@@ -60,8 +60,8 @@ out.panel = await run(`(async () => { document.querySelector('.fol[data-fol]').c
   const b = document.querySelector('dialog.ev-panel[open] .fol'), text = b && b.textContent; if (b) b.click(); return { text, now: b && b.textContent }; })()`);
 await shot("desktop-panel");
 out.saved = await run(list);
-if (extra) { await go(`my-venues/#add=${extra}`); await run("document.getElementById('mv-import-yes').click()"); await sleep(900); }
-await go("my-venues/");
+if (extra) { await go(`following/#add=${extra}`); await run("document.getElementById('mv-import-yes').click()"); await sleep(900); }
+await go("following/");
 out.mine = await run(`({ sub: document.getElementById('mv-sub').textContent, rows: document.querySelectorAll('#mv-list .ev').length,
   places: [...document.querySelectorAll('#mv-places b')].map(e => e.textContent), link: document.getElementById('mv-link').value.split('#')[1], overflow: ${overflow} })`);
 await shot("desktop", 1500);
@@ -100,7 +100,7 @@ out.drag.recentered = await run(at);
 // The same list on a phone that has nothing saved yet
 await run("localStorage.clear()");
 await size(390, 844, true);
-await go("my-venues/");
+await go("following/");
 out.empty = await run(`({ shown: !document.getElementById('mv-empty').hidden, offers: document.querySelectorAll('#mv-sugs .fol').length, hoods: document.querySelectorAll('[data-hood]').length, areas: document.querySelectorAll('#mv-map [data-map-add]').length, overflow: ${overflow} })`);
 const finger = (type, x, y) => send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
 await send("Emulation.setTouchEmulationEnabled", { enabled: true });
@@ -145,7 +145,7 @@ const far = await place(next);   // from here a tap only goes closer
 await tap(far[0], far[1]);
 out.zoom.closer = await run(`({ saved: ${list}, cap: ${cap} })`);
 await run("localStorage.clear()");
-await go(`my-venues/#${out.mine.link}`);
+await go(`following/#${out.mine.link}`);
 out.asked = await run(`({ title: document.getElementById('mv-import-title').textContent, saved: ${list} })`);
 await shot("phone-link");
 out.added = await run(`(async () => { document.getElementById('mv-import-yes').click(); await new Promise(r => setTimeout(r, 900)); return { saved: ${list}, hash: location.hash, overflow: ${overflow} }; })()`);
@@ -169,7 +169,7 @@ await run(`(() => { const f = document.getElementById('mv-find'); f.value = 'roc
 out.hits = await run("[...document.querySelectorAll('#mv-hits button')].map(e => e.textContent)");
 out.hideLink = await run("document.getElementById('mv-link').value.split('#')[1]");
 await run("localStorage.clear()");
-await go(`my-venues/#${out.hideLink}`);
+await go(`following/#${out.hideLink}`);
 out.hideAsked = await run("document.getElementById('mv-import-list').textContent");
 await run("document.getElementById('mv-import-yes').click()"); await sleep(900);
 out.hideMoved = await run(state);
@@ -226,9 +226,9 @@ await run("document.getElementById('mv-top').click()"); await sleep(200); out.to
 await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: patch });
 
 // Followed under a name the site no longer uses
-out.renamed = await run(`(async () => { const P = await (await fetch('${root}my-venues/places.json')).json(), v = P.v.find(x => x[0] === '${venue}');
+out.renamed = await run(`(async () => { const P = await (await fetch('${root}following/places.json')).json(), v = P.v.find(x => x[0] === '${venue}');
   localStorage.setItem('boston_following', JSON.stringify({ v: 1, p: { 'v:an-old-name': { n: v[1] + ' Boston', ll: v[4], t: 5 }, 'v:closed-cafe': { n: 'Closed Cafe', ll: '40.1,-73.1', t: 6 } } })); return v[1]; })()`);
-await go("my-venues/");
+await go("following/");
 await sleep(500);
 out.moved = await run(`({ saved: ${list}, note: document.getElementById('mv-note').textContent, quiet: [...document.querySelectorAll('#mv-places small')].map(e => e.textContent) })`);
 await shot("phone-renamed");

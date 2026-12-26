@@ -32,8 +32,8 @@ class NeighborhoodViews(unittest.TestCase):
             with mock.patch.object(N, "_listed", return_value=True):
                 hoods = N.neighborhood_index(_sample())
                 N.write_neighborhood_pages(d, hoods, SITE)
-            os.makedirs(os.path.join(d, "my-venues"))
-            with open(os.path.join(d, "my-venues", "follow.js"), "w", encoding="utf-8") as f:
+            os.makedirs(os.path.join(d, "following"))
+            with open(os.path.join(d, "following", "follow.js"), "w", encoding="utf-8") as f:
                 f.write(follow_pages.FOLLOW_JS)
             # "Webster Show 0" is on the border: in the Porter Square's list too
             east, les = (os.path.join(d, "neighborhoods", s, "week.json") for s in ("davis-square", "porter-square"))

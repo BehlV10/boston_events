@@ -84,7 +84,7 @@ def _privacy_main():
   your IP address for a moment and don't store it. To bring your list back if your browser forgets it, we set two cookies
   the first time you save something. They hold your list's key and a note that there is one, last up to 400 days,
   and are used for nothing else.
-  On your <a href="../my-venues/">Following</a> page you can delete your list, or keep it in your browser only.</li>"""
+  On your <a href="../following/">Following</a> page you can delete your list, or keep it in your browser only.</li>"""
         if SCHEDULE_LINKS:
             settings += """
   <li><strong>Shared schedules.</strong> If you make a share link for My Schedule, the events in it and the name you type are
