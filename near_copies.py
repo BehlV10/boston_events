@@ -224,7 +224,7 @@ def one_calendar_twice(a, b, venue_words=()):
 # A bar holds one of these at a time, whoever lists it
 _ONE_A_NIGHT = ("newyearseve", "trivia", "karaoke", "bingo", "salsa")  # not reggaeton: one pier has two companies' boats at a time
 _PARTS = {"loft", "penthouse", "ballroom", "basement", "cellar", "terrace"}  # a hotel can have a party in each
-_LOOSE = {"party", "night", "nights", "celebration", "event", "show", "live", "music", "weekly", "free", "entry", "dj", "ball", "bash", "gala"}
+_LOOSE = {"party", "night", "nights", "celebration", "event", "show", "live", "music", "weekly", "all", "free", "entry", "dj", "ball", "bash", "gala"}
 _PASS_RE = re.compile(r"\b(?:\d+|two|three|four|five|all)[\s-]*(?:days?|nights?)\b|\b(?:day|night|weekend|festival)[\s-]*(?:pass|package)\b|\bpackage\b")
 
 # Words of a venue's name that don't tell it from the place next door: "Blend Astoria" is not "Q.E.D. Astoria"
