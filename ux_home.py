@@ -11,13 +11,14 @@ is what a trie would give, in far less memory. The index holds words and numbers
 links; the page opens just the day files (days/<date>.html) that have matches."""
 import event_panel
 import follow_pages
+import near_words
 import re
 import unicodedata
 from datetime import timedelta
 from html import escape
 
 INDEX_NAME = "search_index.txt"
-STOP_WORDS = {"a", "an", "and", "at", "for", "in", "of", "on", "the", "to", "with"}
+STOP_WORDS = near_words.STOP_WORDS
 _B36 = "0123456789abcdefghijklmnopqrstuvwxyz"
 
 
@@ -59,9 +60,10 @@ def _postings(ids):
 
 
 def build_search_index(days):
-    """days: [(iso date, [{"main": str, "more": str, "flags": [..]}, ...])], cards in page order.
+    """days: [(iso date, [{"main": str, "more": str, "flags": [..], "names": [..]}, ...])], cards in page order.
     Line 1 lists the days as "date:count"; then one line per word: word, tab, events with it in the
-    title, venue, area or category, tab, events with it only in the description."""
+    title, venue, area or category, tab, events with it only in the description. Last come the names people
+    type as one word ("~sidequest 4": near_words.rows)."""
     main, more, n = {}, {}, 0
     for _iso, cards in days:
         for c in cards:
@@ -75,6 +77,7 @@ def build_search_index(days):
     lines = [" ".join(f"{iso}:{len(cards)}" for iso, cards in days)]
     for w in sorted(set(main) | set(more)):
         lines.append(f"{w}\t{_postings(main.get(w, []))}\t{_postings(more.get(w, []))}")
+    lines += [f"{key}\t{_postings(ids)}\t" for key, ids in near_words.rows([c for _iso, cards in days for c in cards], words, set(main))]
     return "\n".join(lines)
 
 
@@ -472,10 +475,10 @@ HOME_JS = event_panel.SWIPE_JS + r"""
     }
     // Local names people type for a place, tried next to the words themselves
     const uxLongName = words => words.flatMap(w => UX_SHORT[w] ? UX_SHORT[w].split(' ').filter(x => !UX_STOP.has(x)) : [w]);
-    // Every word must start some word of the card, in any order.
+""" + near_words.JS + r"""    // Every word must start some word of the card, in any order.
     function uxCardMatches(li, m, query) {
       if (!m.text) m.text = ' ' + uxWords(li.textContent + ' ' + (CITY_LABELS_MAP[li.dataset.city] || '')).join(' ');
-      return query.every(w => m.text.includes(' ' + w));
+      return query.every((w, i) => m.text.includes(' ' + w) || nearWord(m.text.slice(1), w, i, query));
     }
 
     // ---- Search every date ----
@@ -519,6 +522,39 @@ HOME_JS = event_panel.SWIPE_JS + r"""
       }
       return any ? hit : null;
     }
+    // Events where the word is written as two or three ("sidequest" for Side Quest), or null. least: the letters it must
+    // have of the last one, unless that's all of it (near_words.py has the rule)
+    function uxSplit(word, least) {
+      const { words, rows, total } = uxIndex, hit = new Uint8Array(total), done = new Set();
+      if (word.length < 5) return null;
+      let lo = 0, hi = words.length, any = false;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (words[mid] < '~' + word) lo = mid + 1; else hi = mid; }
+      for (let i = lo; i < words.length && words[i].startsWith('~' + word); i++) {
+        const [run, ends] = words[i].slice(1).split(' '), all = ends.split(',').map(Number).concat(run.length);
+        const cuts = all.filter(c => c < word.length), past = word.length - cuts[cuts.length - 1];
+        const whole = all.includes(word.length) || (all.includes(word.length + 1) && run[word.length] === 's');
+        if (!cuts.length || (past < least && !(whole && past > 1))) continue;
+        if (rows[i][1]) { any = true; uxMark(rows[i][1], 2, hit); continue; }
+        const parts = cuts.concat(word.length).map((c, n) => word.slice(n ? cuts[n - 1] : 0, c));
+        if (done.has(cuts.join())) continue;
+        done.add(cuts.join());
+        const sets = parts.map((p, n) => (UX_STOP.has(p) ? 0 : uxFind(p, n === parts.length - 1 && !whole))).filter(s => s !== 0);
+        if (sets.every(Boolean)) for (let id = 0; id < total; id++) if (sets.every(s => s[id] === 2)) { any = true; hit[id] = 2; }
+      }
+      return any ? hit : null;
+    }
+    // The last resort for a word nothing has: the two words in it that most events have between them
+    function uxTwoWords(word) {
+      let best = null, most = 0;
+      for (let k = 2; word.length > 4 && k <= word.length - 2; k++) {
+        const a = uxFind(word.slice(0, k), false), b = a && uxFind(word.slice(k), false);
+        if (!b) continue;
+        const set = a.map((v, i) => (v === 2 && b[i] === 2 ? 2 : 0)), n = set.reduce((s, v) => s + (v ? 1 : 0), 0);
+        if (n > most) { most = n; best = { words: word.slice(0, k) + ' ' + word.slice(k), set }; }
+      }
+      return best;
+    }
+    const uxBoth = (a, b) => (a && b ? a.map((v, i) => Math.max(v, b[i])) : a || b);
     // Edits needed to turn a into b (a swap of neighbours counts once), or max + 1 when too far.
     function uxDistance(a, b, max) {
       if (Math.abs(a.length - b.length) > max) return max + 1;
@@ -542,7 +578,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
       if (!max) return null;
       let best = null, score = Infinity;
       uxIndex.words.forEach((w, i) => {
-        if (w[0] === ':' || w.length < 3) return;
+        if (w[0] === ':' || w[0] === '~' || w.length < 3) return;
         const d = uxDistance(word, w, max);
         if (d > max) return;
         const s = d * 1e6 + (w[0] === word[0] ? 0 : 5e5) - Math.min(uxIndex.rows[i][1].length, 4e5);
@@ -585,12 +621,25 @@ HOME_JS = event_panel.SWIPE_JS + r"""
     }
     function uxLookup(query, narrow) {
       const used = [], fixed = [];
+      const found = query.map((w, i) => uxBoth(uxFind(w, i === query.length - 1) || uxFind(w, true), uxSplit(w, 4)));
+      // Typed apart, listed as one word: "pop up" for Popup, "house of yes" for HouseOfYes
+      const joint = (ws, from, to, last) => {
+        const run = ws.join(''), end = ws[ws.length - 1].length;
+        if (ws.length < 2 || run.length < 5 || ws[0].length < 2 || end < 2) return;
+        const set = uxFind(run, last && end > 3);
+        if (set) for (let i = from; i <= to; i++) found[i] = uxBoth(found[i], set);
+      };
+      query.slice(1).forEach((w, i) => joint([query[i], w], i, i + 1, i + 2 === query.length));
+      joint(uxWords(searchInput.value).filter((w, i) => i || !UX_STOP.has(w)), 0, query.length - 1, true);
       const sets = query.map((w, i) => {
-        let set = uxFind(w, i === query.length - 1);
-        if (!set) set = uxFind(w, true);
+        let set = found[i] || uxSplit(w, 2);
         if (!set) {
           const near = uxNearestWord(w);
           if (near) { fixed.push([w, near]); set = uxFind(near, false); w = near; }
+        }
+        if (!set) {
+          const two = uxTwoWords(w);
+          if (two) { fixed.push([w, two.words]); set = two.set; w = two.words; }
         }
         used.push(w);
         return set;

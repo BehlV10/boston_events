@@ -12414,6 +12414,44 @@ def scrape_side_quest(url, ua):
     return results
 
 
+_HUMANITIX_DAY_RE = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? (\d{1,2})\b", re.I)
+
+
+def scrape_humanitix_host(url, ua, category="community"):
+    """A Humanitix host's page (nyc_events reads one too): an `a.EventCard` per event, its text the times and the place,
+    "Mon, Jan 25 2027, 7pm - 10pm EST Side Quest Books & Games, Somerville MA, United States". One ticket for two
+    evenings ("Wed, Jan 20, 7pm - Wed, Jan 27, 10pm 2027 EST") is listed on the first, and says so."""
+    events, now = [], datetime.now(timezone.utc)
+    for a in fetch_soup(url, ua).select("a.EventCard[href]"):
+        name = html.unescape(a.get("aria-label") or "").strip()
+        text = re.sub(r"\s+", " ", a.get_text(" ", strip=True)).replace("\u2013", "-")
+        m = re.search(r"\b(20\d\d)(?:, (.+?))? (?:EST|EDT)\b (.+?) ?, [^,]+ MA\b", text)
+        days = _HUMANITIX_DAY_RE.findall(text[:m.end(1)]) if m else []
+        times = re.findall(r"\b(\d{1,2})(?::(\d\d))? ?([ap])m\b", text[:m.start(3)], re.I) if m else []
+        if not (name and days and times):
+            continue   # online, out of state, or no time yet
+        year, venue = int(m.group(1)), m.group(3)
+
+        def at(day, t, y):
+            return datetime.strptime(f"{day[0][:3]} {day[1]} {y} {t[0]}:{t[1] or '00'} {t[2]}M", "%b %d %Y %I:%M %p").replace(tzinfo=EASTERN)
+        try:
+            start, last = at(days[0], times[0], year), at(days[-1], times[-1], year)
+            if last < start and len(days) > 1:   # the year shown is the last day's
+                start = at(days[0], times[0], year - 1)
+        except ValueError:
+            continue
+        if start < now - timedelta(hours=6):
+            continue
+        ev = {"name": name, "date": start.astimezone(timezone.utc).isoformat(), "url": a["href"].split("?")[0],
+              "venue": venue, "price": None, "category": category}
+        if last - start > timedelta(hours=20):
+            ev["description"] = f"More than one session: the ticket runs through {last:%A, %B} {last.day}."
+        elif len(times) > 1:
+            ev["end"] = _event_end(f"{times[-1][0]}:{times[-1][1] or '00'} {times[-1][2]}m", start)
+        events.append(ev)
+    return events
+
+
 PANDEMONIUM_BTA = "https://pandemonium-books-games.bookthatapp.com"
 PANDEMONIUM_SHOP = "https://pandemoniumbooks.com"
 
@@ -18116,6 +18154,7 @@ _ALL_VENUES = [
     {"name": "The Plough and Stars", "url": "https://calendar.ploughandstars.com/events/calendar", "ua": UA_CHROME, "scraper": scrape_plough_and_stars, "default_category": "music"},
     {"name": "Sally O'Brien's", "url": "https://www.sallyobriensbar.com/music", "ua": UA_CHROME, "scraper": scrape_sally_obriens, "default_category": "music"},
     {"name": "Side Quest Books & Games", "url": "https://www.eventbrite.com/o/side-quest-books-games-73153292453", "ua": UA_CHROME, "scraper": scrape_side_quest, "default_category": "books"},
+    {"name": "Worlds 4 All", "url": "https://events.humanitix.com/host/worlds-4-all", "ua": UA_CHROME, "scraper": scrape_humanitix_host, "default_category": "gaming", "kwargs": {"category": "gaming"}},
     {"name": "Pandemonium Books & Games", "url": "https://pandemoniumbooks.com/apps/bookthatapp/calendar", "ua": UA_CHROME, "scraper": scrape_pandemonium, "default_category": "gaming"},
     {"name": "Duck Duck Goofs", "url": "https://www.eventbrite.com/d/ma--somerville/duck-duck-goofs/", "ua": UA_CHROME, "scraper": scrape_duck_duck_goofs, "default_category": "comedy"},
     {"name": "Gather Here", "url": "https://gatherhereonline.com/apps/bookthatapp/calendar", "ua": UA_CHROME, "scraper": scrape_gather_here, "default_category": "arts"},

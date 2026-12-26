@@ -1101,6 +1101,7 @@ def attach_events(shows, dated, today, days=45):
 # ---------- the page ----------
 
 from html import escape  # noqa: E402
+import near_words
 
 
 def _fmt_day(d, year=True):
@@ -1896,7 +1897,7 @@ CSS = """
   }
 """
 
-JS = """<script>
+JS = near_words.add_to("""<script>
 (function () {
   var cards = [].slice.call(document.querySelectorAll('.ex-card'));
   var grid = document.querySelector('.ex-grid');
@@ -1956,7 +1957,7 @@ JS = """<script>
     if (hood.value && c.getAttribute('data-hood') !== hood.value) return false;
     if (state.cat && (' ' + c.getAttribute('data-cats') + ' ').indexOf(' ' + state.cat + ' ') < 0) return false;
     var t = q.value.trim().toLowerCase();
-    if (t && t.split(/\\s+/).some(function (w) { return c._q.indexOf(w) < 0; })) return false;
+    if (t && t.split(/\\s+/).some(function (w, i, all) { return c._q.indexOf(w) < 0 && !nearWord(c._w = c._w || flatWords(c._q), w, i, all); })) return false;
     return true;
   }
   var hoodN = {};  /* shows per neighborhood, biggest group first */
@@ -2268,7 +2269,7 @@ JS = """<script>
   if (v0 === 'map' || v0 === 'list' || v0 === 'walks') show(v0);
   else if (location.hash === '#walks' && document.querySelector('.ex-walks')) show('walks');
 })();
-</script>"""
+</script>""")
 
 JS = JS.replace("var AREAS = %s;", "var AREAS = " + json.dumps(list(AREA_ORDER)) + ";")
 
