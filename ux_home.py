@@ -395,6 +395,7 @@ def top_bar_css():
   .home-nav nav a, .home-nav nav .hood-menu-btn { display:inline-flex; align-items:center; height:44px; padding:0 11px; color:var(--fg); opacity:.82; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
   .home-nav nav .hood-menu-btn { gap:.3em; }
   .home-nav nav a:hover, .home-nav nav .hood-menu-btn:hover { opacity:1; color:var(--accent); }
+  .home-nav nav .following-btn { height:32px; margin:6px 6px; }
   .home-nav-name { display:none; font-size:18px; font-weight:800; color:var(--fg); text-decoration:none; white-space:nowrap; margin-right:10px; }
   .home-nav-name span { color:var(--accent); }
   .home-nav.past-title .home-nav-name { display:block; }
