@@ -116,7 +116,7 @@ jobs:
           # Stage only paths that exist or are tracked: one retired page left in this list made
           # git add fail ("pathspec did not match") and stopped every deploy from Dec 17.
           paths=""
-          for p in events.json index.html events.html feed.xml events.ics *.txt robots.txt sitemap.xml og-*.jpg partiful_sources.json boston/ cambridge/ somerville/ music/ comedy/ free/ free-this-weekend/ cambridge-events-tonight/ live-music-somerville/ board-games/ kids-family/ summer-camps/ edm/ dance-parties/ things-to-do/ things-to-do-boston/ today/ this-weekend/ markets-festivals/ college/ goth/ lgbtq/ jazz/ film/ theater/ dance/ book/ classical/ metal/ crafts/ karaoke/ fitness/ latin/ roundup/ community_events.json highlights.json luckyseat_shows.json theater_deals.json camps.json; do
+          for p in events.json index.html events.html feed.xml events.ics *.txt robots.txt sitemap.xml og-*.jpg partiful_sources.json boston/ cambridge/ somerville/ music/ comedy/ free/ free-this-weekend/ cambridge-events-tonight/ live-music-somerville/ board-games/ kids-family/ summer-camps/ edm/ things-to-do/ things-to-do-boston/ today/ this-weekend/ markets-festivals/ college/ goth/ lgbtq/ jazz/ film/ theater/ dance/ book/ classical/ metal/ crafts/ karaoke/ fitness/ latin/ roundup/ community_events.json highlights.json luckyseat_shows.json theater_deals.json camps.json; do
             git check-ignore -q "$p" && continue   # *.txt also finds the built search_index.txt
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then paths="$paths $p"; else echo "::warning::Not staging $p: it doesn't exist"; fi
           done

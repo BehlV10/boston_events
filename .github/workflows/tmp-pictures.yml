@@ -20,5 +20,6 @@ jobs:
             "comedy-desktop|/comedy/|1280|900|0" "comedy-phone|/comedy/|390|844|0" "dance-desktop|/dance-parties/|1280|900|0" "dance-phone|/dance-parties/|390|844|0" "dance-phone-list|/dance-parties/|390|844|700" \
             "old-link|/edm/#when=weekend&genre=hiphop|1280|900|0"
           ls -la /tmp/pics
-      - uses: actions/upload-artifact@v4
-        with: { name: pictures, path: /tmp/pics, retention-days: 2 }
+      - name: Print the pictures
+        run: |
+          cd /tmp/pics; for f in *.jpg; do echo "PIC-START $f"; base64 -w 3000 "$f" | sed 's/^/PIC:/'; echo "PIC-END $f"; done
