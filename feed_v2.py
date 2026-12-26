@@ -99,6 +99,27 @@ CSS = """
   .lead .fv-cost { margin:6px 0 0; font-size:14.5px; } .lead .tag { margin:0; } .ev.lead > .ev-star { grid-column:3; }
   .lead + .fv-part { margin-top:12px; }
 
+  /* Two other ways to see it. Cards: a picture each, for a list with only a few things on it */
+  #fv-view { height:36px; margin:0 0 0 4px; padding:0 26px 0 10px; border:0; border-radius:8px; color:var(--fg); font:inherit; font-size:14px; font-weight:600; cursor:pointer; -webkit-appearance:none; appearance:none;
+    background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%238a92a3' stroke-width='1.8'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 10px center; }
+  #fv-view option { background:var(--card); color:var(--fg); }
+  .as-cards .evs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px 18px; margin:14px 0 0; }
+  .as-cards .ev { display:block; padding:0; } .as-cards .ev + .ev::before { content:none; }
+  .fv-pic { position:relative; aspect-ratio:1; border-radius:12px; overflow:hidden; background:color-mix(in srgb, var(--c) 19%, var(--page)); }
+  .as-cards .ev-img { width:100%; height:100%; border-radius:0; background:none; } .fv-pic > b { display:none; }
+  .bare .fv-pic > b { position:absolute; inset:0 0 40px; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; margin:15px 50px 0 14px; overflow:hidden; font-size:20px; line-height:1.18; font-weight:750; letter-spacing:-.022em; pointer-events:none; overflow-wrap:anywhere; height:max-content; max-height:calc(100% - 58px); }
+  .fv-at { position:absolute; left:0; right:0; bottom:0; margin:0; padding:26px 12px 9px; background:linear-gradient(transparent, rgba(0,0,0,.78)); color:#fff; font-size:14px; font-weight:600; pointer-events:none; } .fv-at .ev-t { padding:0; font-size:14px; } .fv-at .ev-t small { color:inherit; }
+  .bare .fv-at { background:none; color:var(--fg); } .as-cards .bare h3 { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }   /* it's on the tile */
+  .as-cards .ev-b { margin:9px 0 0; } .as-cards h3 { font-size:15.5px; line-height:1.3; } .as-cards h3 a { -webkit-line-clamp:2; } .as-cards .fv-l { display:block; font-size:13.5px; } .as-cards .ev-v, .as-cards .fv-src { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .as-cards .fv-src .dot { display:inline-block; margin-right:6px; }
+  .as-cards .fv-cost { display:flex; flex-wrap:wrap; gap:0 10px; margin:3px 0 0; } .as-cards .tag { margin:0; font-weight:600; color:var(--fg); } .as-cards .also { flex:none; align-self:center; }
+  .as-cards .ev-star { position:absolute; top:8px; right:8px; margin:0; border-radius:50%; background:rgba(12,14,20,.55); color:#fff; } .as-cards .ev-star[aria-pressed="true"] { color:#ffd54a; }
+  /* Compact: a line each, for a list with a lot on it */
+  .as-compact .day { contain-intrinsic-size:auto 1100px; } .as-compact .day h2 { padding-top:18px; } .as-compact .ev-img, .as-compact .also { display:none; }
+  .as-compact .ev { grid-template-columns:68px minmax(0,1fr) auto 32px; grid-template-rows:auto; column-gap:12px; align-items:center; padding:5px 0; } .as-compact .ev + .ev::before { left:80px; }
+  .as-compact .ev > .ev-b { grid-row:1; display:flex; align-items:baseline; gap:10px; min-width:0; } .as-compact h3 { flex:0 1 auto; min-width:0; font-size:15px; } .as-compact h3 a { display:block; white-space:nowrap; text-overflow:ellipsis; }
+  .as-compact .fv-l { flex:1 1 30%; flex-wrap:nowrap; min-width:0; margin:0; font-size:13.5px; } .as-compact .ev-v { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .as-compact .fv-src { flex:none; align-self:center; font-size:0; gap:0; } .as-compact .fv-src .dot { top:0; }
+  .as-compact .ev-t { padding:0; font-size:14px; } .as-compact .ev .tag { grid-column:3; grid-row:1; margin:0; max-width:92px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .as-compact .ev > .ev-star { grid-row:1; width:32px; height:32px; margin:0; font-size:18px; }
+
   .mv-more { margin:0; padding:6px 0 0 92px; } .mv-more button { min-height:40px; padding:0; border:0; background:none; color:var(--accent); font-size:14.5px; font-weight:600; cursor:pointer; }
   .mv-later { display:flex; margin:28px 0 0; } .mv-later .mv-btn { width:100%; min-height:48px; }
   .hood-empty { margin:0; padding:26px 0; font-size:16px; color:var(--muted); }
@@ -195,6 +216,10 @@ CSS = """
     .ev-t { font-size:14px; } .ev-t small { margin-left:2px; font-size:11px; } .ev .tag { font-size:13px; }
     .ev > .ev-star { grid-column:3; } .ev:not(.lead) > .ev-img { grid-column:3; grid-row:2; width:58px; height:58px; margin:0 0 0 -22px; } .ev:has(> .ev-img):not(.lead) .ev-b { padding-right:22px; }
     .ev.lead { grid-template-columns:minmax(0,1fr) 36px; column-gap:8px; padding-bottom:16px; } .ev.lead > .ev-img { grid-column:1/3; aspect-ratio:16/9; margin-bottom:12px; } .ev.lead > .ev-b, .ev.lead:not(:has(> .ev-img)) > .ev-b { grid-column:1; grid-row:2; } .ev.lead > .ev-star { grid-column:2; grid-row:2; }
+    .fv-line p span { display:none; } #fv-view { height:42px; }
+    .as-cards .evs { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px 12px; } .as-cards .ev:not(.lead) .ev-img { width:100%; height:100%; margin:0; } .as-cards .ev:has(> .ev-img):not(.lead) .ev-b { padding:0; } .bare .fv-pic > b { font-size:18px; } .fv-at, .fv-at .ev-t { font-size:13px; }
+    .as-cards .ev-star { width:38px; height:38px; }
+    .as-compact .ev { grid-template-columns:58px minmax(0,1fr) auto 32px; grid-template-rows:auto; column-gap:10px; padding:6px 0; } .as-compact .ev + .ev::before { left:68px; } .as-compact .ev > .ev-b { grid-row:1; display:block; padding:0 !important; } .as-compact .ev > .ev-star { grid-column:4; grid-row:1; } .as-compact .ev .tag { max-width:64px; }
     .mv-sug, .mv-places li { gap:1px 12px; } #mv-hits .mv-btns { flex-direction:column; align-items:flex-end; gap:0; }
     .fv-dlg { width:100vw; max-width:none; max-height:92dvh; margin:auto 0 0; border-radius:18px 18px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
   }
@@ -204,6 +229,9 @@ CSS = """
 # Runs inside PAGE_JS, after everything in it
 LOOK_JS = r"""
 // --- The new look (feed_v2.py). These take the place of the functions by the same names above ---
+// How the list looks: chosen here, kept in this browser
+var VIEW='feed_view', view='list'; try{view=localStorage.getItem(VIEW)||'list';}catch(e){} if(['list','cards','compact'].indexOf(view)<0) view='list';
+$('fv-view').addEventListener('change',function(){view=this.value; days=DAYS; try{localStorage.setItem(VIEW,view);}catch(e){} draw();});
 var dlg=$('fv-dlg'), wide=matchMedia('(min-width:1000px)'), KIND={a:'Neighborhood',v:'Venue',g:'Group',m:'Genre'};
 function weekday(d,how){return new Date(d+'T12:00:00Z').toLocaleDateString('en-US',how||{weekday:'long',timeZone:'UTC'});}
 function near1(d,t){return d<t?'Last night, still on':d===t?'Today':d===addDays(t,1)?'Tomorrow':weekday(d);}
@@ -213,7 +241,7 @@ function dot(k){return '<i class="dot '+k.charAt(0)+'" style="--c:'+colorOf(k)+'
 function focusBack(box,was){if(!was) return; var b=[].filter.call(box.querySelectorAll('button'),function(x){return ['data-only','data-drop','data-when'].some(function(a){return was.hasAttribute(a)&&x.getAttribute(a)===was.getAttribute(a);});})[0]||$('mv-open'); if(b) b.focus({preventScroll:true});}
 
 // A listing. The classes and data-* are the ones info() and the details panel read
-function item(r,k,big){
+function item(r,k,big,tile){   // tile: {on: "Tomorrow", more: how many other dates}, for the Cards view
   var url=esc(r.u||base), v=esc(r.v); if(r.vh&&v) v='<a href="'+esc(base+r.vh)+'">'+v+'</a>';
   var data=[['hr','hr'],['ll','ll'],['x','end'],['o','over'],['pg','e'],['pi','pic'],['sp','sp'],['gr','h'],['ni','night']].map(function(a){return a[0] in r?' data-'+a[1]+'="'+esc(r[a[0]])+'"':'';}).join('');
   var P=all(), kind=k.charAt(0), many=!only&&Object.keys(P).length>1, own=many&&kind==='v';   // a followed venue is named already
@@ -222,10 +250,18 @@ function item(r,k,big){
   var cost=r.f?'<span class="tag free">Free</span>':r.p?'<span class="tag">'+esc(r.p)+'</span>':'';
   var line='<p class="fv-l">'+('<span class="ev-v'+(own?' own':'')+'">'+[v,esc(r.s)].filter(Boolean).join(' \u00b7 ')+'</span>'+(many&&!own?'<span class="fv-src">'+dot(k)+esc(P[k].n)+'</span>':''))+(r.a?'<span class="also">'+esc(r.a)+'</span>':'')+'</p>';
   var title='<h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n)+'</a></h3>';
+  if(tile){   // with no picture, the name is the picture
+    var at='<p class="fv-at">'+esc(tile.on)+', '+time+'</p>';
+    pic=r.i?pic.replace('onerror="this.parentNode.remove()"','onerror="this.closest(\'.ev\').classList.add(\'bare\'); this.remove()"'):'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>';
+    pic='<div class="fv-pic" style="--c:'+tileOf(k,r.v)+'">'+pic+'<b aria-hidden="true">'+esc(r.n)+'</b>'+at+'</div>';
+    line=line.replace(/<span class="also">.*?<\/span>/,'')+(cost||tile.more?'<p class="fv-cost">'+cost+(tile.more?'<span class="also">+ '+plural(tile.more,'more date')+'</span>':'')+'</p>':'');
+  }
   var star='<button type="button" class="ev-star" data-star="'+esc(JSON.stringify([r.n,r.e||0,r.v||'',r.u||'',r.d]))+'" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">\u2606</button>';
-  return '<li class="ev'+(big?' lead':'')+'" data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+data+'>'
-    +(big?pic+'<div class="ev-b"><p class="fv-why">Top pick \u00b7 '+time+'</p>'+title+line+(cost?'<p class="fv-cost">'+cost+'</p>':'')+'</div>':time+'<div class="ev-b">'+title+line+'</div>'+cost+pic)+star+'</li>';
+  return '<li class="ev'+(big?' lead':tile&&!r.i?' bare':'')+'" data-id="'+r.id+'" data-day="'+r.d+'" data-cat="'+esc(r.c)+'"'+(r.f?' data-free':'')+data+'>'
+    +(tile?pic+'<div class="ev-b">'+title+line+'</div>':big?pic+'<div class="ev-b"><p class="fv-why">Top pick \u00b7 '+time+'</p>'+title+line+(cost?'<p class="fv-cost">'+cost+'</p>':'')+'</div>':time+'<div class="ev-b">'+title+line+'</div>'+cost+pic)+star+'</li>';
 }
+// A card with no picture gets its area's color, or one of its own for each venue
+function tileOf(k,v){if('am'.indexOf(k.charAt(0))>=0) return colorOf(k); var h=7, x=String(v||k); for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%9973; return SPARE[h%SPARE.length][isLight()?0:1];}
 // The best listing of a full day, by the same rank as "Top picks", when it has a picture. The same show or room doesn't lead twice
 function leadOf(rows,used){
   if(rows.length<8) return null; var best=null;
@@ -251,8 +287,9 @@ function draw(){
   $('fv-side').hidden=!keys.length&&!empty; $('fv-chips').hidden=!keys.length||open;
   var called=shared?sharedName:''; $('mv-title').textContent=called||(coming?'\u00a0':shared?'A shared list':'My Feed'); $('mv-title').className=called?'named':''; $('mv-kick').hidden=!called;
   document.title=called?called+', a shared list'+TITLE.replace(/^My Feed/,''):TITLE;
-  dates.slice(0,days).forEach(function(d){
-    var rows=[], more=[], part='';
+  // One day's rows in order, and what "Top picks" left out of it
+  function dayOf(d){
+    var rows=[], more=[];
     Object.keys(got.by[d]).forEach(function(k){
       var rs=got.by[d][k], area=k.charAt(0)==='a'||isGenre(k), cap=area?PER_AREA:PER_VENUE, id=d+k;
       if(!only&&rs.length>cap+1) long=true;
@@ -263,7 +300,18 @@ function draw(){
       rs.forEach(function(r){rows.push([r,k]);});
     });
     rows.sort(function(a,b){return !a[0].w-!b[0].w||(a[0].t<b[0].t?-1:a[0].t>b[0].t?1:0);});   // no set time: last
-    var first=d>=t&&leadOf(rows,used), parts=rows.length>11;
+    return {rows:rows,more:more};
+  }
+  var later=dates.length>days;
+  list.className='as-'+view;
+  if(view==='cards'){   // one run of pictures, each with its day on it. A show on several dates is one card
+    var cards=[], at={};
+    dates.forEach(function(d){dayOf(d).rows.forEach(function(x){var id=x[0].n+'|'+x[0].v; if(at[id]) at[id].more++; else cards.push(at[id]={r:x[0],k:x[1],d:d,more:0});});});
+    later=cards.length>days*6;
+    html='<ul class="evs">'+cards.slice(0,days*6).map(function(c){return item(c.r,c.k,false,{on:c.d<=addDays(t,1)?near1(c.d,t):weekday(c.d,{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}),more:c.more});}).join('')+'</ul>';
+  } else dates.slice(0,days).forEach(function(d){
+    var got1=dayOf(d), rows=got1.rows, more=got1.more, part='', slim=view==='compact';
+    var first=!slim&&d>=t&&leadOf(rows,used), parts=!slim&&rows.length>11;
     html+='<section class="day" data-day="'+esc(d)+'"><h2>'+near1(d,t)+'<span>'+(d===t||d===addDays(t,1)?weekday(d,{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}):weekday(d,{month:'long',day:'numeric',timeZone:'UTC'}))+'</span></h2><ul class="evs">'+(first?item(first[0],first[1],true):'');
     rows.forEach(function(x){
       if(x===first) return; var p=parts&&partOf(x[0]); if(p&&p!==part){part=p; html+='</ul><p class="fv-part">'+p+'</p><ul class="evs">';}
@@ -271,16 +319,16 @@ function draw(){
     });
     html+='</ul>'+(more.length?'<p class="mv-more">'+more.map(function(m){return '<button type="button" data-open="'+esc(m[0])+'">'+m[1]+' more '+({a:'in ',v:'at ',g:'from ',m:'in '}[m[0].charAt(10)])+esc(m[2])+'</button>';}).join(' &nbsp; ')+'</p>':'')+'</section>';
   });
-  if(busy&&!got.n){html='<ul class="evs" aria-hidden="true">'; for(var i=0;i<6;i++) html+='<li class="ev fv-wait"><span></span><div class="ev-b"><span></span><span></span></div></li>'; html+='</ul>';}
+  if(busy&&!got.n){list.className='as-list'; html='<ul class="evs" aria-hidden="true">'; for(var i=0;i<6;i++) html+='<li class="ev fv-wait"><span></span><div class="ev-b"><span></span><span></span></div></li>'; html+='</ul>';}
   list.innerHTML=html;
-  $('mv-later').hidden=dates.length<=days;
+  $('mv-later').hidden=!later; $('mv-later-btn').textContent=view==='cards'?'Show more':'Show later dates'; $('fv-view').value=view;
   $('mv-left').hidden=!got.left; $('mv-left').textContent=plural(got.left,'event')+' at places you hid '+(got.left===1?'is':'are')+' left out.';
   hiddenList(); $('fv-hid-n').textContent=plural(Object.keys(F.hidden()).length,'place')+' you hid';
   var span=isDay(when)?(when===t?'today':when===addDays(t,1)?'tomorrow':'on '+weekday(when)):{all:'coming up',today:'today',weekend:'this weekend',week:'in the next 7 days'}[when];
   function many(x,w){var n=keys.filter(function(k){return k.charAt(0)===x;}).length; return n?plural(n,w):'';}
   var kinds=[many('a','neighborhood'),many('m','genre'),many('v','venue'),many('g','group')].filter(Boolean), those=only?({a:'in ',v:'at ',g:'from ',m:'in '}[only.charAt(0)])+P[only].n:shared?'on this list':'from what you follow';
   $('mv-sub').textContent=!keys.length?(coming?'Loading the list\u2026':importing||shared?'':'Follow neighborhoods, '+(GENRES_ON?'music genres, ':'')+'venues and groups, and see only what\u2019s on there. No account needed.'):(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1);
-  $('fv-count').textContent=busy&&!got.n?'Loading what\u2019s coming up\u2026':got.n?plural(got.n,free?'free event':'event')+' '+span:'';
+  $('fv-count').innerHTML=busy&&!got.n?'Loading what\u2019s coming up\u2026':got.n?plural(got.n,free?'free event':'event')+(when==='all'?'<span> '+span+'</span>':' '+span):'';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
   $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+those+'.':when==='all'?'Nothing is listed '+those+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' '+those+'.';
   strip(every.by,t,we); chips(P,keys); subset(P);
@@ -383,10 +431,12 @@ def _swap(text, *pairs):
 
 def script(page):
     """The live page's own script, from its finished HTML, with the new look in it."""
-    js = page[page.index("<script>\n(function(){\nvar root=document.getElementById('mv')"):]
-    js = js[:js.index("</script>") + len("</script>")]
+    js = page[page.index('<script src="follow.js?v='):]   # everything after this one, whatever goes with it
+    js = js[js.index("</script>") + len("</script>"):]
+    js = js[:js.index("</script>", js.index("readLink(); start(); settleHidden();")) + len("</script>")].strip()
     js = _swap(js, ("var base='../'", "var base='../../'"), ("fetch('places.json')", "fetch('../places.json')"), ("fetch('whats-on.json')", "fetch('../whats-on.json')"),
                ("'genres/'+k.slice(2)", "'../genres/'+k.slice(2)"), ("'See My Feed',F.home", "'See My Feed',location.pathname"),
+               ("'.day[data-day=\"'+d+'\"] .ev'", "'.ev[data-day=\"'+d+'\"]'"),   # Cards has no days around it
                ("esc(n[3].toUpperCase())", "esc(n[3])"), ("esc(text.toUpperCase())", "esc(text)"),   # the map's names as they're written
                ("\nreadLink(); start(); settleHidden();", LOOK_JS + "\nreadLink(); start(); settleHidden();"))
     # A venue's and a group's events, and the RSS feed's address: each city has its own way, or none
@@ -444,7 +494,7 @@ def render_page(hoods, site_url=None):
       <form id="mv-only-form"><input type="text" id="mv-only-word" maxlength="40" placeholder="Or a word in the name, like board game" aria-label="Only events with this in their name" autocomplete="off"><button type="submit" class="mv-btn">Add</button></form>
       <p class="mv-muted" id="mv-only-said" role="status"></p></section>
     <p class="mv-muted mv-genre-note" id="mv-genre-note" hidden></p>
-    <div class="fv-line"><p id="fv-count" aria-live="polite"></p><div><button type="button" id="mv-free" aria-pressed="false">Free</button><button type="button" id="mv-top" aria-pressed="false" hidden>Top picks</button></div></div>
+    <div class="fv-line"><p id="fv-count" aria-live="polite"></p><div><button type="button" id="mv-free" aria-pressed="false">Free</button><button type="button" id="mv-top" aria-pressed="false" hidden>Top picks</button><select id="fv-view" aria-label="View"><option value="list">List</option><option value="cards">Cards</option><option value="compact">Compact</option></select></div></div>
     <p class="hood-empty" id="mv-none" hidden></p>
     <div id="mv-list"></div>
     <p class="mv-left" id="mv-left" hidden></p>

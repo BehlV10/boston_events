@@ -81,6 +81,11 @@ class InBrowser(unittest.TestCase):
         d = r["days"]
         self.assertEqual((d["n"], d["only"], d["on"], d["none"], d["back"]), (14, True, "true", True, True), d)
         self.assertGreater(d["day"], 0, d)
+        v = r["views"]
+        self.assertEqual(v["cards"], {"rows": 9, "days": 0, "tops": 5, "over": 0, "stars": 9}, "two to a row on a phone")
+        self.assertEqual((v["kept"], v["panel"]), ("as-cards cards", "Trio A"), v)
+        self.assertEqual((v["compact"]["rows"], v["compact"]["days"], v["compact"]["over"]), (9, 5, 0), v)
+        self.assertEqual((v["list"]["rows"], v["list"]["days"]), (9, 5), v)
         self.assertRegex(r["panel"]["fol"], "♥ Following", r)
         self.assertEqual(r["star"], 1, r)
         self.assertEqual((r["sheet"]["map"], len(r["sheet"]["names"]), r["sheet"]["over"]), (True, 3, 0), r)
