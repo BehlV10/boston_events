@@ -251,7 +251,7 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(g["held"], three + [g["spot"]], "a drag isn't a click")
         self.assertEqual((sorted(g["again"]["saved"]), g["again"]["narrowed"]), (sorted(three), 0), g)
         self.assertRegex(g["again"]["toast"], r"^Stopped following .+\.Undo", g)
-        self.assertEqual(r["lined"], {"desktop": 1, "phone": 2}, "on a computer, titles line up with and without a picture")
+        self.assertEqual(r["lined"], {"desktop": {"lefts": 1, "tiles": 4, "icons": 0}, "phone": {"lefts": 2, "tiles": 0, "icons": 4}}, "on a computer, a row with no picture has an icon tile and its title lines up")
         t = r["touch"]
         self.assertNotEqual(t["side"]["at"], "translate(0.0 0.0)", t)
         self.assertEqual((t["side"]["y"], t["saved"]), (0, []), t)
