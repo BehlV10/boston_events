@@ -639,6 +639,7 @@ def parse_crystal_ballroom_date(text):
 
 
 def scrape_crystal_ballroom(url, ua):
+    """The /events/ grid. It gives no category, so infer_category picks one from the title."""
     soup = fetch_soup(url, ua)
     events = []
     for article in soup.select("article.event-grid-item, article.event"):
@@ -6645,6 +6646,8 @@ def scrape_24hour_music(url, ua):
         tagline = (p.get("PerformanceName") or "").strip()
         if tagline and tagline != name:
             ev["description"] = tagline
+        if away:
+            ev["category"] = "music"   # else "Theatre" in the venue's name makes it a play
         events.append(ev)
     return events
 
