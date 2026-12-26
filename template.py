@@ -11176,7 +11176,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       linear-gradient(180deg, rgba(12, 14, 20, 0.18) 0%, rgba(12, 14, 20, 0.62) 58%, rgba(12, 14, 20, 0.98) 100%),
       url('{banner_src}');
     background-size: cover;
-    background-position: center 60%;
+    background-position: center 50%;
     border-bottom: 1px solid var(--border);
     padding: 40px 24px 28px;
   }}
