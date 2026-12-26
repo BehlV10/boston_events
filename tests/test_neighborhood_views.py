@@ -94,7 +94,7 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertTrue(res["count"].startswith("5 events"), "a shared event counts once: " + res["count"])
 
     def test_nothing_left_brings_back_the_city_map(self):
-        self.assertIn("29 neighborhoods", self.res["none"]["map"])
+        self.assertIn("30 neighborhoods", self.res["none"]["map"])
 
     def test_pins_follow_the_search(self):
         screening, bowery = self.res["pins"]
