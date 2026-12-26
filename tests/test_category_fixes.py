@@ -30,6 +30,15 @@ class MusicGenreTests(unittest.TestCase):
 
 
 class CategoryTests(unittest.TestCase):
+    def test_arts_in_a_concert_presenters_name_is_not_art(self):
+        for name in ("Global Arts Live Presents: RED BARAAT", "Vivo Performing Arts presents Charles Yang",
+                     "Vivo Performing Arts presents: Damir Imamović"):
+            self.assertEqual(infer_category(name, "Crystal Ballroom", "music"), "music", name)
+        # What follows the presenter still counts, and so does "Arts" anywhere else
+        self.assertEqual(infer_category("Global Arts Live Presents: Flamenco Dance Night", "", "music"),
+                         infer_category("Flamenco Dance Night", "", "music"))
+        self.assertEqual(infer_category("Arts & Crafts Night", "Crystal Ballroom", "music"), "art")
+
     def test_musical_bingo_is_a_game_night(self):
         self.assertEqual(infer_category("Musical Bingo", "Castle Island Brewing"), "gaming")
         self.assertEqual(infer_category("Music Trivia", "Aeronaut Brewing"), "gaming")

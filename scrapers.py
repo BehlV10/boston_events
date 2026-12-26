@@ -6628,6 +6628,11 @@ def scrape_24hour_music(url, ua):
         city = p.get("VenueCity")
         if venue and city:
             venue = f"{venue} ({city})"
+        # The Burren's bigger shows are down the street, and only the title says so:
+        # "LUNASA @ Somerville Theater!  (Tix Available @ SOMERVILLE THEATER WEBSITE. ..."
+        away = re.match(r"(.+?)\s*@\s*Somerville Theat(?:er|re)\b", name or "", re.I)
+        if away:
+            name, venue = away.group(1), "Somerville Theatre"
         eid = p.get("EventID")
         ev = {
             "name": name,
@@ -18649,7 +18654,13 @@ _CINEMA_VENUES = (
 )
 
 
+# Concert presenters whose own name says "Arts": the show is what follows ("Global Arts Live
+# Presents: RED BARAAT" is a band at a music hall, not an art event)
+_ARTS_PRESENTER_RE = re.compile(r"^(?:global arts live|(?:vivo )?performing arts) presents?\s*:?\s+(?=\S)", re.I)
+
+
 def infer_category(name, venue, default=None):
+    name = _ARTS_PRESENTER_RE.sub("", (name or "").strip())
     if is_pro_game(name):
         return "sports"
     if is_utility_event(name):
