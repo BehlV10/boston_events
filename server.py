@@ -88,6 +88,7 @@ def banner_img():
 
 
 @app.get("/banner.webp")
+@app.get("/banner_wide.webp")
 @app.get("/banner_halloween.webp")
 @app.get("/static/holidays/<path:name>")
 def banner_art(name=None):
