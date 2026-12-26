@@ -95,6 +95,11 @@ GENRES = {
     "latin": ("salsa bachata reggaeton cumbia merengue", "#BE123C", "#FB7185"),
     "goth": ("industrial darkwave post-punk ebm", "#4B5563", "#CBD5E1"),
 }
+# Following a genre is built but not shown yet. With False only a browser that opened a page with ?genres=on sees any of it (?genres=off ends
+# that), and nothing else on the pages changes. True shows it to everyone.
+GENRES_ON = False
+GENRE_SMALL = 30     # a genre with no more shows than this brings them all
+GENRE_MIN_RANK = 45  # as picks.py's
 GENRE_ROWS = 1500    # of a genre's events, or all of the next FULL_DAYS if that's more; its guide has the rest
 GROUP_FILES = 64     # every group's events, in this many files: a file each would be thousands
 _HERE = os.path.dirname(os.path.abspath(__file__))
@@ -111,7 +116,7 @@ def button(kind, slug, name, ll="", long=False):
 def genre_button(slug):
     """For the top of a genre's guide. "" for the other guides."""
     import guide_hubs
-    return f'<p class="ch-follow">{button("m", slug, guide_hubs.LABELS[slug], long=True)}</p>' if slug in GENRES else ""
+    return f'<p class="ch-follow" hidden>{button("m", slug, guide_hubs.LABELS[slug], long=True)}</p>' if slug in GENRES else ""
 
 
 def pin_text(v):
@@ -133,7 +138,7 @@ CSS = """
   .fol-hide:hover { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
   .fol-hide:focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:8px; }
   .hood-hero > .fol { margin:14px 0 6px; }
-  .ch-follow { margin:14px 0 0; } .ch-follow:has(.fol[hidden]) { display:none; }
+  .ch-follow { margin:14px 0 0; } .ch-follow[hidden] { display:none; }
   .ch-hero .fol { border-color:rgba(255,255,255,.55); color:#fff; } .ch-hero .fol[aria-pressed="true"] { background:rgba(255,255,255,.16); color:#fff; }
   .my-venues-pill { position:fixed; left:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:900; background:var(--card); color:var(--fg);
     border:1px solid var(--accent); font-weight:700; font-size:14px; padding:11px 16px; border-radius:999px; text-decoration:none; box-shadow:0 6px 20px rgba(0,0,0,.35); }
@@ -150,6 +155,14 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
   var KEY = 'boston_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/feed/';
   var memory = null;   // used when the browser refuses to save (some private windows)
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  var genres = __GENRES_ON__, LOOK = 'boston_genres';   // following a genre: for everyone, or for a browser that asked to see it (GENRES_ON)
+  try {
+    var wanted = /[?&]genres=(on|off)\b/.exec(location.search);
+    if (wanted) { if (wanted[1] === 'on') localStorage.setItem(LOOK, '1'); else localStorage.removeItem(LOOK); }
+    genres = genres || localStorage.getItem(LOOK) === '1';
+  } catch (e) {}
+  // What to show. A genre on the list stays on it, unseen, in a browser that doesn't show them
+  function onShow() { var p = read(); if (!genres) Object.keys(p).forEach(function (k) { if (k.charAt(0) === 'm') delete p[k]; }); return p; }
   function saved() {
     if (memory) return memory;
     var d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
@@ -167,7 +180,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
   }
   var api = window.wbeFollow = {
     home: HOME,
-    all: read,
+    all: onShow, genres: genres,
     has: function (k) { return has(read(), k); },
     hidden: function () { return saved().h; },
     // Hide a venue, which also stops following it. Returns what to put back for Undo.
@@ -192,6 +205,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
 
   function paint(root) {
     var p = read();
+    if (genres) [].forEach.call(root.querySelectorAll('.ch-follow'), function (b) { b.hidden = false; });
     [].forEach.call(root.querySelectorAll('.fol[data-fol]'), function (b) {
       var on = Object.prototype.hasOwnProperty.call(p, b.getAttribute('data-fol')), name = b.getAttribute('data-name');
       var text = (on ? '\u2665 Following' : '\u2661 Follow') + (b.hasAttribute('data-long') ? ' ' + name : '');
@@ -204,7 +218,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
 
   var pill = null, inBar = null, onPage = location.href.indexOf(HOME) === 0;
   function bar() {
-    var n = Object.keys(read()).length, sched = document.getElementById('schedule-bar'), shown = !!sched && sched.style.display !== 'none';
+    var n = Object.keys(onShow()).length, sched = document.getElementById('schedule-bar'), shown = !!sched && sched.style.display !== 'none';
     if (onPage) return;
     if (sched && !inBar) {   // the home page's My Schedule bar sits in the middle of the bottom, so the link joins it there
       inBar = document.createElement('a'); inBar.className = 'my-venues-link'; inBar.href = api.home;
@@ -436,7 +450,7 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
   document.dispatchEvent(new CustomEvent('follow-ready'));   // neighborhood_v2.py's "Follow all" waits for it
   window.addEventListener('storage', function (e) { if (!e.key || e.key === KEY) { paint(document); bar(); document.dispatchEvent(new CustomEvent('follow-change')); } });
 })();
-"""
+""".replace("__GENRES_ON__", "true" if GENRES_ON else "false")
 
 
 def script_tag(prefix):
@@ -483,6 +497,8 @@ PAGE_CSS = """
   .mv-kind { grid-column:2; margin:0 14px 0 0; font-family:var(--hood-mono); font-size:11px; font-weight:400; line-height:38px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
   .mv-row { grid-column:3; position:relative; display:flex; flex-wrap:wrap; gap:8px; }
   .mv-chips:empty { display:none; }
+  .mv-genre-note { margin:0 0 14px; } .mv-genre-note[hidden] { display:none; }
+  .mv-genre-note button { padding:6px 0; border:0; background:none; color:var(--hood-accent); font:inherit; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
   #mv-list .day { content-visibility:auto; contain-intrinsic-size:auto 3000px; }   /* everything is listed, up to hundreds a day: a day off screen isn't laid out until it's near */
   .mv-place { display:inline-flex; align-items:stretch; max-width:100%; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); }
   .mv-place button { display:inline-flex; align-items:center; gap:8px; min-width:0; min-height:36px; padding:0 11px; border:0; background:none; color:var(--fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
@@ -577,7 +593,7 @@ var shared=null, sharedName='', coming=null, TITLE=document.title;   // the plac
 function all(){return shared||F.all();}
 var TOP='boston_follow_top', top=false; try{top=localStorage.getItem(TOP)==='1';}catch(e){}   // "Top picks only": a few events per place and day
 var data={}, state={}, when='all', only='', free=false, days=DAYS, opened={}, long=false, places=null, notes=[], unfolded={};
-var shapes=null, colors={}, GENRES=__GENRES__;   // {slug: [name, light color, dark color]}
+var shapes=null, colors={}, GENRES=__GENRES__, GENRES_ON=!!F.genres;   // {slug: [name, light color, dark color]}
 function hoodHref(s){return base+'neighborhoods/'+s+'/';}
 __ROW_JS__
 __MAP_JS__
@@ -665,9 +681,14 @@ function settleHidden(){
 // Only some of what's on at a venue. An event passes when it's one of the kinds picked or has one of the words in its name.
 function onlyOf(k){var P=all(), o=P[k]&&k.charAt(0)==='v'&&P[k].o; return Array.isArray(o)&&o.length?o:null;}
 function passes(r,o){return !o||o.some(function(x){return x.charAt(0)==='='?starts(r.n,plain(x.slice(1))):(r.tg||[]).indexOf(x)>=0;});}
-function rowsOf(k){var rs=data[k]?data[k].rows:[], o=onlyOf(k); return o?rs.filter(function(r){return passes(r,o);}):rs;}
-function countOf(k){return onlyOf(k)?rowsOf(k).filter(function(r){return !over(r,Date.now()/1000);}).length:data[k].n-data[k].rows.filter(function(r){return hid(r,k);}).length;}
-function onlyText(k){var o=onlyOf(k); return o?o.map(function(x){return x.charAt(0)==='='?'\u201c'+x.slice(1)+'\u201d':LABELS[x]||x;}).join(', '):'';}
+// A genre brings its top pick of each day ("tp" on the row), not its hundreds of shows, until "all" is asked for. One with few shows brings them all.
+function allOf(k){var P=all(), o=P[k]&&P[k].o; return Array.isArray(o)&&o.indexOf('all')>=0;}
+function picks(k){return data[k]?data[k].rows.filter(function(r){return r.tp;}):[];}
+function canPick(k){return isGenre(k)&&!!data[k]&&picks(k).length<data[k].rows.length;}
+function picksOnly(k){return canPick(k)&&!allOf(k);}
+function rowsOf(k){var rs=data[k]?data[k].rows:[], o=onlyOf(k); return o?rs.filter(function(r){return passes(r,o);}):picksOnly(k)?picks(k):rs;}
+function countOf(k){return onlyOf(k)||picksOnly(k)?rowsOf(k).filter(function(r){return !over(r,Date.now()/1000);}).length:data[k].n-data[k].rows.filter(function(r){return hid(r,k);}).length;}
+function onlyText(k){var o=onlyOf(k); if(picksOnly(k)) return 'top picks'; return o?o.map(function(x){return x.charAt(0)==='='?'\u201c'+x.slice(1)+'\u201d':LABELS[x]||x;}).join(', '):'';}
 function inWhen(d,t,we){return d>=t&&(when==='all'||(when==='today'&&d===t)||(when==='weekend'&&we[d])||(when==='week'&&d<addDays(t,7)));}
 function addDays(d,n){var x=new Date(d+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()+n); return iso(x);}
 function over(r,now){return r.o?r.o<=now:r.x?r.x<now:r.e&&r.w?r.e+10800<now:false;}
@@ -720,7 +741,7 @@ function draw(){
   var span={all:'coming up',today:'today',weekend:'this weekend',week:'in the next 7 days'}[when];
   function many(t){return keys.filter(function(k){return k.charAt(0)===t;}).length;}
   var vs=many('v'), as=many('a'), gs=many('g'), ms=many('m'), those=only?({a:'in ',v:'at ',g:'from ',m:'in '}[only.charAt(0)])+P[only].n:shared?'on this list':'from what you follow', kinds=[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):'',ms?plural(ms,'genre'):'',gs?plural(gs,'group'):''].filter(Boolean);
-  $('mv-sub').textContent=!keys.length?(coming?'Loading the list\u2026':importing||shared?'':'Follow the neighborhoods, music genres, venues and groups you care about, and this page becomes your event feed. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
+  $('mv-sub').textContent=!keys.length?(coming?'Loading the list\u2026':importing||shared?'':'Follow the neighborhoods, '+(GENRES_ON?'music genres, ':'')+'venues and groups you care about, and this page becomes your event feed. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyText(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
   $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+those+'.':when==='all'?'Nothing is listed '+those+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' '+those+'. Try a longer stretch.';
   chips(P,keys); subset(P);
@@ -766,23 +787,36 @@ function chips(P,keys){
   box.innerHTML=(keys.length>1?'<span class="mv-place" style="--c:var(--fg)"><button type="button" data-only="" aria-pressed="'+(!only)+'">Everything</button></span>':'')+kind('a','Neighborhoods')+kind('m','Genres')+kind('v','Venues')+kind('g','Groups');
   box.querySelectorAll('.mv-row').forEach(function(u){u.scrollLeft=were[u.getAttribute('data-kind')]||0;});
   if(fresh){var b=box.querySelector('[data-only="'+fresh+'"]').parentNode; b.parentNode.scrollLeft=b.offsetLeft-16;}   // on a phone a row is one line that scrolls
+  genreNote(P,keys);
   if(had){var bs=box.querySelectorAll('button'); (bs[Math.min(at,bs.length-1)]||$('mv-open')).focus({preventScroll:true});}
 }
 
+// Under the chips: how much of the genres is in the list, and the button for the other way
+function genreNote(P,keys){
+  var box=$('mv-genre-note'), g=keys.filter(canPick), few=g.filter(picksOnly), all=!few.length; box.textContent=''; box.hidden=!g.length||!!shared||!!only; if(box.hidden) return;
+  box.appendChild(document.createTextNode(all?(g.length>1?'Your genres show':P[g[0]].n+' shows')+' everything. ':(few.length>1?'Your genres show':P[few[0]].n+' shows')+' the top pick of each day. '));
+  var b=el('button','',all?'Top picks only':'Show all '+few.reduce(function(n,k){return n+data[k].n;},0).toLocaleString('en-US')); b.type='button'; b.setAttribute('data-genres-all',all?'':'1'); box.appendChild(b);
+}
 // "Everything" or only some of it, for the venue being looked at. The kinds offered are the ones it has listed.
 function subset(P){
   var box=$('mv-only'), k=only, o=onlyOf(k)||[], n={}, had=box.contains(document.activeElement)&&document.activeElement.getAttribute('data-kind-of');
-  box.hidden=!k||k.charAt(0)!=='v'||shared||(state[k]!=='ok'&&!o.length); if(box.hidden){box.removeAttribute('data-for'); return;}
+  box.hidden=!k||shared||(k.charAt(0)==='v'?state[k]!=='ok'&&!o.length:!canPick(k)); if(box.hidden){box.removeAttribute('data-for'); return;}
   if(box.getAttribute('data-for')!==k){$('mv-only-word').value=''; box.setAttribute('data-for',k);}
+  $('mv-only-form').hidden=isGenre(k);
+  if(isGenre(k)){
+    var row=$('mv-only-kinds'), every=allOf(k); row.textContent=''; $('mv-only-title').textContent='What do you want to see from '+P[k].n+'?';
+    chip('','Top picks',!every,picks(k).filter(function(r){return !over(r,Date.now()/1000);}).length); chip('all','Everything',every,data[k].n);
+    $('mv-only-said').textContent=every?'':'The top pick of each day, all over the city.'; return;
+  }
   data[k].rows.forEach(function(r){(r.tg||[]).forEach(function(t){n[t]=(n[t]||0)+1;});});
-  var kinds=Object.keys(LABELS).filter(function(t){return n[t]||o.indexOf(t)>=0;}).sort(function(a,b){return (n[b]||0)-(n[a]||0);}), row=$('mv-only-kinds'); row.textContent='';
+  var kinds=Object.keys(LABELS).filter(function(t){return n[t]||o.indexOf(t)>=0;}).sort(function(a,b){return (n[b]||0)-(n[a]||0);}); row=$('mv-only-kinds'); row.textContent='';
   function chip(x,label,on,count){var b=el('button','chip',label); b.type='button'; b.setAttribute('data-kind-of',x); b.setAttribute('aria-pressed',!!on); if(count) b.appendChild(el('span','',' '+count)); row.appendChild(b); if(had===x) b.focus({preventScroll:true});}
   $('mv-only-title').textContent='What do you want to see from '+P[k].n+'?';
   chip('','Everything',!o.length); kinds.forEach(function(t){chip(t,LABELS[t],o.indexOf(t)>=0,n[t]);});
   o.filter(function(x){return x.charAt(0)==='=';}).forEach(function(x){chip(x,'\u201c'+x.slice(1)+'\u201d \u00d7',true);});
   $('mv-only-said').textContent=o.length?'Other events there stay off your list, even from a neighborhood you follow.':'';
 }
-function pickKind(x){var o=(onlyOf(only)||[]).slice(), i=o.indexOf(x); if(!x) o=[]; else if(i>=0) o.splice(i,1); else o.push(x); F.only(only,o);}
+function pickKind(x){if(isGenre(only)){F.only(only,x==='all'?['all']:[]); return;} var o=(onlyOf(only)||[]).slice(), i=o.indexOf(x); if(!x) o=[]; else if(i>=0) o.splice(i,1); else o.push(x); F.only(only,o);}
 $('mv-only-form').addEventListener('submit',function(ev){ev.preventDefault(); var b=$('mv-only-word'), w=plain(b.value).join(' ').slice(0,38); if(w&&(onlyOf(only)||[]).indexOf('='+w)<0) pickKind('='+w); b.value='';});
 
 // The map: what you follow, on what's around it. An area can be picked there, and picked again to take it off.
@@ -923,11 +957,11 @@ function manage(P,keys){
     var to=state[k]==='quiet'&&k.charAt(0)==='v'?'':hrefOf(k); if(!to) b.textContent=P[k].n; else {a.href=to; if(isGroup(k)){a.target='_blank'; a.rel='noopener';} b.appendChild(a);}
     if(state[k]==='loading') s.textContent='Loading\u2026';
     else if(state[k]==='failed') s.textContent='Couldn\u2019t load this one. Reload the page to try again.';
-    else if(!rows.length) s.textContent=(onlyOf(k)?'Only '+onlyText(k)+'. ':'')+'Nothing listed right now. It stays on your list, and new dates show up here.';
-    else {var r=rows[0]; s.textContent=(onlyOf(k)?'Only '+onlyText(k)+'. ':'')+'Next: '+r.n+', '+[dayWord(r.d,r.e),r.w?r.w.replace(':00','')+' '+r.m:''].filter(Boolean).join(' ')+' · '+countOf(k).toLocaleString('en-US')+(k.charAt(0)==='a'?' this week':' coming up');}
+    else if(!rows.length) s.textContent=(onlyText(k)?'Only '+onlyText(k)+'. ':'')+'Nothing listed right now. It stays on your list, and new dates show up here.';
+    else {var r=rows[0]; s.textContent=(onlyText(k)?'Only '+onlyText(k)+'. ':'')+'Next: '+r.n+', '+[dayWord(r.d,r.e),r.w?r.w.replace(':00','')+' '+r.m:''].filter(Boolean).join(' ')+' · '+countOf(k).toLocaleString('en-US')+(k.charAt(0)==='a'?' this week':' coming up');}
     (near[k]||[]).forEach(function(v){ s.appendChild(document.createTextNode(' Now at this address: ')); var n=el('a','',v[1]); n.href=base+'venues/'+v[0]+'/'; s.appendChild(n); });
     left.appendChild(b); left.appendChild(s); li.appendChild(left); var bs=el('div','mv-btns');
-    if(k.charAt(0)==='v'&&!shared&&(state[k]==='ok'||onlyOf(k))){var pick=el('button','fol-hide',onlyOf(k)?'Change':'Only some events'); pick.type='button'; pick.setAttribute('data-choose',k); pick.setAttribute('aria-label','Choose which events you see from '+P[k].n); bs.appendChild(pick);}
+    if(!shared&&(k.charAt(0)==='v'?state[k]==='ok'||onlyOf(k):canPick(k))){var pick=el('button','fol-hide',onlyText(k)||isGenre(k)?'Change':'Only some events'); pick.type='button'; pick.setAttribute('data-choose',k); pick.setAttribute('aria-label','Choose which events you see from '+P[k].n); bs.appendChild(pick);}
     bs.appendChild(fol(k,P[k].n,P[k].ll,!shared)); li.appendChild(bs); ul.appendChild(li);
   });
 }
@@ -945,6 +979,7 @@ document.addEventListener('click',function(ev){
   else if(b.hasAttribute('data-map-drop')){var gone=b.getAttribute('data-map-drop'); stay=true; if(F.has(gone)) flip(gone,F.all()[gone].n);}   // a second click on the map takes an area off again. The chips are for looking at just one.
   else if(b.hasAttribute('data-only')){var o=b.getAttribute('data-only'); only=o===only?'':o; days=DAYS; draw();}
   else if(b.hasAttribute('data-kind-of')) pickKind(b.getAttribute('data-kind-of'));
+  else if(b.hasAttribute('data-genres-all')){var to=b.getAttribute('data-genres-all')?['all']:[]; Object.keys(all()).filter(canPick).forEach(function(k){F.only(k,to);});}
   else if(b.hasAttribute('data-choose')){only=b.getAttribute('data-choose'); days=DAYS; draw(); $('mv-chips').scrollIntoView({block:'start'}); var c=$('mv-only-kinds').querySelector('button'); if(c) c.focus({preventScroll:true});}
   else if(b.hasAttribute('data-map-add')){if(ev.metaKey||ev.ctrlKey||ev.shiftKey) return; ev.preventDefault(); if(shared){viewOnly(); return;} stay=true; var s=b.getAttribute('data-map-add'); flip('a:'+s,b.getAttribute('data-name')); if(F.has('a:'+s)) slideTo(s);}
   else if(b.hasAttribute('data-drop')){var k=b.getAttribute('data-drop'); if(F.has(k)) flip(k,F.all()[k].n);}
@@ -983,6 +1018,14 @@ var adding=false, skip=0, SHOWN=6, whats=null, LABELS={}, PICKED='boston_interes
   var d=null; try{d=JSON.parse(localStorage.getItem(PICKED));}catch(e){}
   function part(k){return d&&Array.isArray(d[k])?d[k].filter(function(x){return typeof x==='string'&&x;}).slice(0,20):[];} return {i:part('i'),w:part('w')};})();
 root.querySelectorAll('[data-into]').forEach(function(b){LABELS[b.getAttribute('data-into')]=b.textContent;});
+// Shown, genres are one row of their own: the interests that are genres leave the other row, and following one counts as picking it
+var SAME={jazz:'jazz',latin:'latin'};
+if(GENRES_ON){
+  $('mv-genres').hidden=false; $('mv-into-said').hidden=false; $('mv-find').placeholder='Venue, neighborhood, genre, group or keyword';
+  $('mv-hid-said').textContent='Left out of the neighborhoods and genres on this page. The rest of the site still lists them.';
+  root.querySelectorAll('[data-into]').forEach(function(b){if(SAME[b.getAttribute('data-into')]) b.hidden=true;});
+}
+function chosen(){return picked.i.filter(function(i){return !GENRES_ON||!SAME[i];}).concat(GENRES_ON?Object.keys(SAME).filter(function(i){return F.has('m:'+SAME[i]);}):[]);}
 picked.i=picked.i.filter(function(i){return LABELS[i];});
 function into(part,x){
   var at=picked[part].indexOf(x); if(at<0) picked[part].push(x); else picked[part].splice(at,1);
@@ -1006,14 +1049,14 @@ function starts(text,q){var t=' '+plain(text).join(' '); return q.every(function
 function titled(titles,q){return (titles||[]).filter(function(t){return starts(t,q);});}
 // Venues worth following, best first: [venue, why]
 function rank(P,W){
-  var mine=P.v.filter(function(v){return F.has('v:'+v[0]);}), like={}, H=F.hidden(), chose=picked.i.length+picked.w.length;
+  var mine=P.v.filter(function(v){return F.has('v:'+v[0]);}), like={}, H=F.hidden(), mineToo=chosen(), chose=mineToo.length+picked.w.length;
   mine.forEach(function(v){(v[5]||'').split(' ').filter(Boolean).forEach(function(t){like[t]=(like[t]||0)+1/mine.length;});});   // how much of what they follow does it
   var areas=Object.keys(F.all()).filter(function(k){return k.charAt(0)==='a'&&shapes&&shapes.hoods[k.slice(2)];}).map(function(k){return k.slice(2);});
   var gym=mine.some(function(v){return v[6];});   // workout studios only when asked for, by a pick or by following one
   var out=P.v.filter(function(v){return v[3]>1&&!F.has('v:'+v[0])&&!H['v:'+v[0]]&&(!v[6]||chose||gym);}).map(function(v){
     var tags=(v[5]||'').split(' ').filter(Boolean), why=[], hit=false, s=Math.log(1+v[3])/Math.LN10, p=String(v[4]||'').split(',').map(Number), where='';
     picked.w.forEach(function(w){var q=plain(w), t=titled(W[v[0]],q); if(t.length||starts(v[1]+' '+v[2],q)){s+=4; hit=true; why.push('\u201c'+w+'\u201d');}});
-    picked.i.forEach(function(i){var at=tags.indexOf(i); if(at>=0){s+=3.4-Math.min(at,3)*.6; hit=true; why.push(LABELS[i]);}});
+    mineToo.forEach(function(i){var at=tags.indexOf(i); if(at>=0){s+=3.4-Math.min(at,3)*.6; hit=true; why.push(LABELS[i]);}});
     if(chose&&!hit) return null;
     if(!chose){var best=tags.slice(0,2).filter(function(t){return like[t];}).sort(function(a,b){return like[b]-like[a];})[0]; if(best){s+=2.5*like[best]; why.push(LABELS[best]);}}
     if(p[0]&&p[1]){
@@ -1058,14 +1101,14 @@ function search(){
     var P=got[0], W=got[1]; hits.textContent='';
     if(!P){hits.appendChild(el('li','mv-muted','The list of places couldn’t load. Try again in a moment.')); return;}
     var all=P.a.map(function(a){return ['a:'+a[0],a[1],'Neighborhood in '+a[2],a[3],''];}).concat(P.v.map(function(v){return ['v:'+v[0],v[1],v[2],v[3],v[4],'',v[6]||''];}),(P.g||[]).map(function(g){return ['g:'+g[0],g[1],g[2],g[3],'',g[4]];}));
-    var kinds=(P.m||[]).map(function(m){return ['m:'+m[0],m[1],'Genre, all over the city',m[2],'','','',m[3]];}).filter(function(m){return starts(m[1]+' '+m[7],q);});   // first: "jazz" is a genre before it's a bar's name
+    var kinds=(GENRES_ON&&P.m||[]).map(function(m){return ['m:'+m[0],m[1],'Genre, all over the city',m[2],'','','',m[3]];}).filter(function(m){return starts(m[1]+' '+m[7],q);});   // first: "jazz" is a genre before it's a bar's name
     function byName(x){return starts(x[1]+' '+(x[6]||''),q);}
     var ok=all.filter(function(x){return byName(x)||(isGroup(x[0])&&starts(x[1]+' '+x[2],q));}).sort(function(a,b){return byName(b)-byName(a)||b[3]-a[3];}), named={};
     ok=ok.filter(function(x){return x[3];}).slice(0,10).concat(ok.filter(function(x){return !x[3];}).slice(0,3));   // groups with nothing coming up can be followed too
     ok=kinds.concat(ok); ok.forEach(function(x){named[x[0]]=1;});
     var does=all.map(function(x){var t=named[x[0]]||x[0].charAt(0)==='a'?[]:titled(W[isGroup(x[0])?x[0]:x[0].slice(2)],q), kind=!named[x[0]]&&x[0].charAt(0)==='v'&&starts(x[2],q); return t.length||kind?x.slice(0,5).concat([t,x[6]||'',t.length+(kind?2:0)]):null;})   // [6] as in all: only a workout studio has it
       .filter(Boolean).sort(function(a,b){return b[7]-a[7]||b[3]-a[3];});
-    if(!ok.length&&!does.length) hits.appendChild(el('li','mv-muted','No venue, neighborhood, genre, group or listing matches that right now.'));
+    if(!ok.length&&!does.length) hits.appendChild(el('li','mv-muted','No venue, neighborhood, '+(GENRES_ON?'genre, ':'')+'group or listing matches that right now.'));
     ok.concat(does.slice(0,ok.length>3?3:6)).forEach(function(x){var li=el('li'), d=el('div'), b=el('b'), to=isGroup(x[0])?ok.indexOf(x)>=0?x[5]:'':hrefOf(x[0]), a=el(to?'a':'span','',x[1]); if(to) a.href=to; if(to&&isGroup(x[0])){a.target='_blank'; a.rel='noopener';} b.appendChild(a); d.appendChild(b);
       d.appendChild(el('small','',[x[2],x[3]?(x[6]?x[3]+(x[3]===1?' class':' classes'):plural(x[3],'event')):'nothing listed right now'].filter(Boolean).join(' · ')+(Array.isArray(x[5])&&x[5].length?'. Has “'+x[5][0]+'”':''))); li.appendChild(d);
       var bs=el('div','mv-btns'); if(x[0].charAt(0)==='v'&&!F.has(x[0])) bs.appendChild(F.hideButton(x[0],x[1],x[4])); bs.appendChild(fol(x[0],x[1],x[4])); li.appendChild(bs); hits.appendChild(li);});
@@ -1148,7 +1191,7 @@ function openShared(id){
   Promise.all([L.view(id),loadPlaces()]).then(function(got){
     busy--; if(coming!==turn) return; coming=null; var r=got[0], N=names(got[1]);   // another link was opened meanwhile
     if(r.status!==200||!Array.isArray(r.body.places)){shared=null; finish(); draw(); start(); F.toast(failed(r.status)); return;}
-    r.body.places.forEach(function(k){if(!/^[vagm]:[a-z0-9-]{1,90}$/.test(k)) return; shared[k]={n:N.of(k),ll:N.ll[k]}; var o=(r.body.only||{})[k]; if(Array.isArray(o)) shared[k].o=o;});
+    r.body.places.forEach(function(k){if(!/^[vagm]:[a-z0-9-]{1,90}$/.test(k)||(isGenre(k)&&!GENRES_ON)) return; shared[k]={n:N.of(k),ll:N.ll[k]}; var o=(r.body.only||{})[k]; if(Array.isArray(o)) shared[k].o=o;});
     sharedName=typeof r.body.name==='string'?r.body.name.slice(0,120):'';
     var n=Object.keys(shared).length; $('mv-shared-text').textContent=n?'Someone shared the '+plural(n,'thing')+' they follow'+(sharedName?' and named the list':'')+'. It stays up to date as they change it, and only they can change it.':'There\u2019s nothing on this list right now.';
     $('mv-shared-copy').hidden=!n; start();
@@ -1167,7 +1210,7 @@ function readLink(){
   if(shared&&!location.hash) return;
   var m=/^#add=([^&]*)(?:&hide=([^&]*))?$/.exec(location.hash); importing=null; $('mv-import').hidden=true; if(!m) return;
   function parse(t,ok){var raw=''; try{raw=decodeURIComponent(t||'');}catch(e){} var ks=raw.split(',').filter(function(x){return ok.test(x);}).slice(0,200).map(function(x){return x.replace('.',':');}); return ks.filter(function(k,i){return ks.indexOf(k)===i;});}
-  var keys=parse(m[1],/^[vagm]\.[a-z0-9-]{1,90}$/), hide=parse(m[2],/^v\.[a-z0-9-]{1,90}$/).filter(function(k){return keys.indexOf(k)<0;}); if(!keys.length&&!hide.length) return;
+  var keys=parse(m[1],/^[vagm]\.[a-z0-9-]{1,90}$/).filter(function(k){return GENRES_ON||!isGenre(k);}), hide=parse(m[2],/^v\.[a-z0-9-]{1,90}$/).filter(function(k){return keys.indexOf(k)<0;}); if(!keys.length&&!hide.length) return;
   importing=keys;
   loadPlaces().then(function(P){
     if(importing!==keys) return;
@@ -1210,7 +1253,7 @@ def render_page(hoods, site_url=None):
     site_url = site_url or seo.get_site_url()
     meta = seo.build_seo_meta_tags(
         title=f"{NAME} · {seo.SITE_NAME}", path=f"{SLUG}/", site_url=site_url, noindex=True,
-        description="Everything coming up from the venues, neighborhoods, music genres and groups you follow. No account needed.")
+        description="Everything coming up from the venues, neighborhoods and groups you follow. No account needed.")
     hoods_row = "".join(f'<button type="button" class="chip" data-hood="{s}" data-name="{escape(NP.area_info(s)["name"])}" aria-pressed="false">+ {escape(NP.area_info(s)["name"])}</button>'
                         for s in FIRST_HOODS if s in hoods)
     genres_row = "".join(f'<button type="button" class="chip" data-genre="{s}" data-name="{escape(guide_hubs.LABELS[s])}" aria-pressed="false">+ {escape(guide_hubs.LABELS[s])}</button>' for s in GENRES)
@@ -1228,21 +1271,23 @@ def render_page(hoods, site_url=None):
     <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-shared-copy" hidden>Follow these too</button><button type="button" class="mv-btn" id="mv-shared-mine">Go to My Feed</button></div></section>
   <div class="mv-note" id="mv-note" role="status" hidden></div>
   <div class="mv-chips" id="mv-chips" role="group" aria-label="What you follow"></div>
+  <p class="mv-muted mv-genre-note" id="mv-genre-note" hidden></p>
   <section class="mv-only" id="mv-only" aria-labelledby="mv-only-title" hidden><h2 id="mv-only-title"></h2>
     <div class="mv-picks" id="mv-only-kinds"></div>
     <form id="mv-only-form"><input type="text" id="mv-only-word" maxlength="40" placeholder="Or a word in the name, like board game" aria-label="Only events with this in their name" autocomplete="off"><button type="submit" class="mv-btn">Add</button></form>
     <p class="mv-muted" id="mv-only-said" role="status"></p></section>
   <section class="mv-add" id="mv-add" aria-labelledby="mv-add-title" hidden>
     <div class="mv-head"><h2 class="mv-h2" id="mv-add-title"><span id="mv-empty" hidden>Start your list</span><span id="mv-adding">Add to your list</span></h2><button type="button" class="mv-close" id="mv-shut" aria-label="Close">×</button></div>
-    <input type="search" class="mv-find" id="mv-find" placeholder="Venue, neighborhood, genre, group or keyword" aria-label="Find a venue, neighborhood or group by name or by what's on" autocomplete="off">
+    <input type="search" class="mv-find" id="mv-find" placeholder="Venue, neighborhood, group or keyword" aria-label="Find a venue, neighborhood or group by name or by what's on" autocomplete="off">
     <ul class="mv-places" id="mv-hits" aria-live="polite"></ul>
     <p class="mv-muted">Workout classes are off unless you follow a studio. <a href="../classes/#studios" style="color:var(--hood-accent)">See all the studios</a></p>
     <h3 class="mv-h3">Neighborhoods</h3>
     <div class="mv-picks">{hoods_row}<button type="button" class="chip" popovertarget="hood-menu">See all</button></div>
-    <h3 class="mv-h3">Music genres, all over the city</h3>
-    <div class="mv-picks">{genres_row}</div>
+    <div id="mv-genres" hidden><h3 class="mv-h3">Music genres</h3>
+    <p class="mv-muted" style="margin:-4px 0 10px">Adds the top pick of each day, from all over the city.</p>
+    <div class="mv-picks">{genres_row}</div></div>
     <h3 class="mv-h3">What are you into?</h3>
-    <p class="mv-muted" style="margin:-4px 0 10px">This only picks the venues suggested below. It adds nothing to your feed.</p>
+    <p class="mv-muted" id="mv-into-said" style="margin:-4px 0 10px" hidden>Helps us suggest venues below.</p>
     <div class="mv-picks">{into}<span id="mv-words" style="display:contents"></span></div>
     <h3 class="mv-h3">Suggested venues</h3>
     <div class="mv-sugs" id="mv-sugs"></div>
@@ -1258,7 +1303,7 @@ def render_page(hoods, site_url=None):
       <div class="mv-sugs" id="mv-sugs2" style="margin-top:14px"></div></section>
     <section class="mv-sec"><h2 class="mv-h2" id="mv-places-title">What you follow</h2><ul class="mv-places" id="mv-places"></ul></section>
   </div>
-  <section class="mv-sec" id="mv-hidden-box" hidden><h2 class="mv-h2">Places you hid</h2><p class="mv-left">Left out of the neighborhoods and genres on this page. The rest of the site still lists them.</p><ul class="mv-places" id="mv-hidden"></ul></section>
+  <section class="mv-sec" id="mv-hidden-box" hidden><h2 class="mv-h2">Places you hid</h2><p class="mv-left" id="mv-hid-said">Left out of the neighborhoods on this page. The rest of the site still lists them.</p><ul class="mv-places" id="mv-hidden"></ul></section>
   <section class="mv-sec mv-keep" id="mv-foot"><h2 class="mv-h2">Save or share your list</h2>
     <p class="mv-muted wide" id="mv-stars" hidden><span id="mv-stars-n"></span> <a href="../schedule/" style="color:var(--hood-accent)">See My Schedule</a></p>
     <div><h3>Your private link</h3><p class="mv-muted" id="mv-saved"></p><p class="mv-muted" id="mv-behind" role="status" hidden></p>
@@ -1381,8 +1426,31 @@ def genre_index(events):
 
 def genre_rows(events):
     """genres/<slug>.json's events, as week.json rows"""
-    soon = events[0]["_time"] + timedelta(days=FULL_DAYS) if events else None
-    return _rows(events[:max(GENRE_ROWS, sum(1 for e in events if e["_time"] < soon))] if events else [])
+    if not events:
+        return []
+    soon = events[0]["_time"] + timedelta(days=FULL_DAYS)
+    events = events[:max(GENRE_ROWS, sum(1 for e in events if e["_time"] < soon))]
+    top = top_picks(events)
+    return [dict(r, tp=1) if id(e) in top else r for e, r in zip(events, _rows(events))]
+
+
+def top_picks(events):
+    """The ids (id()) of a genre's top picks: the strongest listing of each day (event_rank), and no show more than twice. A small genre's are
+    all of them."""
+    if len(events) <= GENRE_SMALL:
+        return {id(e) for e in events}
+    days, shows, top = {}, Counter(), set()
+    for e in events:
+        if not e.get("sold_out") and e.get("_rank", 50) >= GENRE_MIN_RANK:
+            days.setdefault(e["_time"].date(), []).append(e)
+    for _day, evs in sorted(days.items()):
+        name = lambda e: re.sub(r"[^a-z0-9]+", " ", (e.get("name") or "").lower()).strip()  # noqa: E731
+        evs = [e for e in evs if shows[name(e)] < 2]
+        if evs:
+            best = min(evs, key=lambda e: (-e.get("_rank", 50), bool(e.get("_time_unknown")), e["_time"]))
+            shows[name(best)] += 1
+            top.add(id(best))
+    return top
 
 
 def _rows(events):

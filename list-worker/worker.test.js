@@ -164,5 +164,8 @@ test("a genre is kept like a place, shows on the view-only link, and can't be hi
   const env = { DB: fakeD1() }, JAZZ = { n: "Jazz & blues", t: NOW }, a = await make(env, { p: { "v:the-burren": BAR, "m:jazz": JAZZ, "m:../x": JAZZ }, h: { "m:edm": JAZZ } });
   assert.deepEqual(Object.keys(a.list.p).sort(), ["m:jazz", "v:the-burren"]);
   assert.deepEqual(a.list.h, {});
+  const every = await ask(env, { do: "save", key: a.key, set: { p: { "m:jazz": { ...JAZZ, o: ["all", "comedy"] }, "m:edm": { ...JAZZ, o: ["comedy"] } } } });
+  assert.deepEqual([every.list.p["m:jazz"].o, every.list.p["m:edm"].o], [["all"], undefined]);
+  await ask(env, { do: "save", key: a.key, del: { p: ["m:edm"] } });
   assert.deepEqual((await ask(env, { do: "view", id: a.view })).places.sort(), ["m:jazz", "v:the-burren"]);
 });

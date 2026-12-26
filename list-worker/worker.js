@@ -61,7 +61,8 @@ export function clean(part, key, rec, now) {
   if (!PLACE[part].test(key) || !name) return null;
   const out = { n: name, t: whole(r.t) };
   if (/^-?\d{1,3}\.\d{1,6},-?\d{1,3}\.\d{1,6}$/.test(r.ll)) out.ll = r.ll;
-  const only = part === "p" && key[0] === "v" && Array.isArray(r.o) ? r.o.filter(x => typeof x === "string" && ONLY.test(x)).slice(0, 8) : [];
+  const only = part !== "p" || !Array.isArray(r.o) ? [] : key[0] === "v" ? r.o.filter(x => typeof x === "string" && ONLY.test(x)).slice(0, 8)
+    : key[0] === "m" && r.o.includes("all") ? ["all"] : [];   // a genre: everything, not just its top picks
   if (only.length) out.o = only;   // only some of what's on there
   return out;
 }
