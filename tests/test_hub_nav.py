@@ -29,6 +29,16 @@ class HubNav(unittest.TestCase):
             self.assertIn("../music/", links, slug)
             self.assertIn("../edm/", links, slug)
 
+    def test_following_is_a_button_beside_neighborhoods(self):
+        """In the bar and at the top of the More menu, and no longer a small link inside the Neighborhoods menu."""
+        nav = template._main_hub_nav("music")
+        link = '<a href="../my-venues/" class="following-btn">Following</a>'
+        bar, menus = nav.split('class="hub-more-btn"', 1)
+        self.assertRegex(bar, r'popovertarget="hood-menu"[^\n]*</button>\s*' + re.escape(link))
+        more, hoods = menus.split('id="hood-menu"', 1)
+        self.assertIn('popovertarget="hood-menu">Neighborhoods</button>' + link, more)
+        self.assertNotIn("my-venues", hoods)
+
     def test_current_page_is_highlighted(self):
         html = template.render_hub_page("edm", [], site_url="https://example.com")
         self.assertRegex(html, r'<a href="\.\./edm/" class="active" aria-current="page">EDM</a>')

@@ -210,6 +210,16 @@ MORE_CSS = """
   .hub-more-panel .hub-more-grid a { display:block; padding:6px 0; border:0; background:none; border-radius:0; color:var(--fg); font-weight:600; text-decoration:none; white-space:normal; font-size:14.5px; }
   .hub-more-panel .hub-more-grid a:hover, .hub-more-panel .hub-more-grid a[aria-current] { color:var(--accent); text-decoration:underline; box-shadow:none; background:none; }
   .hub-more-head .hub-more-hoods { width:auto; margin:0 4px 0 auto; padding:0 14px; font-weight:700; font-size:14.5px; color:var(--accent); }
+  /* Following: a solid blue button beside Neighborhoods, the same on every guide whatever its colors (hence the doubled class) */
+  html body a.following-btn.following-btn.following-btn { display:inline-flex !important; align-items:center; justify-content:center; flex:0 0 auto; box-sizing:border-box; padding:6px 14px !important; border:0 !important; border-radius:999px !important;
+    background:#2563eb !important; color:#fff !important; font-weight:700 !important; opacity:1; white-space:nowrap; text-decoration:none !important; box-shadow:none !important; }
+  html body a.following-btn.following-btn.following-btn:hover { background:#1d4ed8 !important; }
+  html body a.following-btn.following-btn.following-btn.active { box-shadow:inset 0 0 0 2px rgba(255,255,255,.75) !important; }
+  /* In the bar it stays in view when the links slide to the open guide; the ring, in the bar's own color, keeps them off it */
+  html body .hub-nav-links > a.following-btn.following-btn.following-btn { position:sticky; left:0; z-index:1; align-self:stretch; box-shadow:0 0 0 6px var(--bar-bg, var(--card)) !important; }
+  .camps-hub, .markets-hub { --bar-bg:var(--bg); }   /* their bars are the page's color, not a card's */
+  html body .hub-nav-links > a.following-btn.following-btn.following-btn.active { box-shadow:inset 0 0 0 2px rgba(255,255,255,.75), 0 0 0 6px var(--bar-bg, var(--card)) !important; }
+  .hub-more-head .following-btn { min-height:36px; margin-right:12px; font-size:14.5px; }
   .hood-menu-btn { flex:0 0 auto; border:0; background:none; color:var(--muted); font:inherit; font-weight:600; padding:5px 12px; white-space:nowrap; cursor:pointer; }
   .hood-menu-btn:hover, .hood-menu-btn.active { color:var(--accent); }
   .hood-menu { width:min(980px, calc(100vw - 24px)); }
@@ -228,6 +238,11 @@ MORE_CSS = """
   .hood-menu-none { margin:14px 0; color:var(--muted); }
   @media (max-width:760px) {
     .hood-menu-btn { min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:var(--bg); }
+    /* More menu: Neighborhoods and Following share a row of their own under the heading */
+    .hub-more-head:has(.following-btn) { flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .hub-more-head:has(.following-btn) strong { flex:1 1 calc(100% - 60px); }
+    .hub-more-head .hub-more-hoods, .hub-more-head .following-btn { order:1; flex:1 1 calc(50% - 4px) !important; min-height:44px; margin:0; font-size:15px; }
+    .hub-more-head .hub-more-hoods { box-sizing:border-box; padding:0 8px; border:1px solid var(--border); border-radius:999px; background:var(--bg); color:var(--fg); }
     .hood-menu section ul { columns:2; column-gap:16px; }
     .hub-more-panel.hood-menu a { padding:10px 0 !important; }
     .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
