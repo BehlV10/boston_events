@@ -751,8 +751,9 @@ VENUE_RULES = [
     ("hava nightclub", (42.3507, -71.0647, "Theater District", "246 Tremont St, Boston", "Hava Nightclub")),
     ("big night live", (42.3656, -71.0617, "West End / TD Garden", "110 Causeway St, Boston", "Big Night Live")),
     ("symphony hall", (42.3428, -71.0858, "Fenway / Symphony", "301 Massachusetts Ave, Boston", "Symphony Hall")),
-    ("somerville theatre", (42.3968, -71.1228, "Davis Square", "55 Davis Sq, Somerville", "Somerville Theatre")),
+    # First, since Ticketmaster calls it "Crystal Ballroom at Somerville Theatre"
     ("crystal ballroom", (42.3968, -71.1228, "Davis Square", "55 Davis Sq, Somerville", "Crystal Ballroom")),
+    ("somerville theatre", (42.3968, -71.1228, "Davis Square", "55 Davis Sq, Somerville", "Somerville Theatre")),
     ("trident", (42.3484, -71.0863, "Back Bay", "338 Newbury St, Boston", "Trident Booksellers & Cafe")),
     ("remnant satellite", (42.37274, -71.09144, "East Cambridge", "877 Cambridge St, Cambridge", "Remnant Satellite")),
     ("satellite remnant", (42.37274, -71.09144, "East Cambridge", "877 Cambridge St, Cambridge", "Remnant Satellite")),
