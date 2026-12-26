@@ -208,6 +208,17 @@ class Pages(unittest.TestCase):
         self.assertEqual(days["2026-12-29"]["p"][0][3], "")   # no studio page to link to
         self.assertEqual(sum(len(d["r"]) for d in days.values()), 3)
 
+    def test_the_site_build_writes_them(self):
+        """The build hands over a flat list of events; on Dec 26 that stopped every studio page from being written."""
+        import server
+        at = datetime.now(__import__("scrapers").EASTERN).replace(hour=18, minute=0, second=0, microsecond=0) + timedelta(days=1)
+        event = {"name": "Salsa for beginners", "venue": "The Burren", "category": "dance class", "_time": at, "time": at.isoformat(), "url": "https://x.test/2", "city": "somerville"}
+        with tempfile.TemporaryDirectory() as d:
+            paths = server._write_studios(d, SP.index(harvard([])), None, [event])
+            self.assertIn("classes/", paths)
+            with open(os.path.join(d, "classes", f"{at.date()}.json"), encoding="utf-8") as f:
+                self.assertIn("Salsa for beginners", f.read())
+
     def test_every_day_on_the_page_has_its_file(self):
         import re
         days = re.findall(r'data-day="([^"]+)"', self.read("classes", "index.html"))
