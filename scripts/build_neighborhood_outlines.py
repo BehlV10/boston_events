@@ -45,7 +45,7 @@ OFFICIAL = {
 }
 # Drawn on the maps so they aren't blank there, but without a page
 NO_PAGE = ["Mission Hill", "Mattapan", "Hyde Park", "West Roxbury"]
-CAMBRIDGE_NO_PAGE = ["Cambridge Highlands", "Strawberry Hill"]
+CAMBRIDGE_NO_PAGE = ["Strawberry Hill"]
 
 
 def to_m(g):
