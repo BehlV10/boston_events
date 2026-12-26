@@ -43,8 +43,16 @@ class ElectronicOnly(unittest.TestCase):
         self.in_(night("New Year's Eve w/ Carlucci", "Scorpion Bar Boston", music_tags=["House"]), night("SPY BAR NYE 2027", "Spy Bar", music_tags=["House", "Disco"]),
                  night("NYE + Lars Huismann", "Location TBA", music_tags=["Techno"]))
 
+    def test_named_acts_and_raves_no_seller_tags(self):
+        self.in_(night("CHVRCHES - LIVE 2027", "Citizens House of Blues Boston", "music", 19), night("Know Good", "Royale", music_tags=["trap", "downtempo"]),
+                 night("DJ Shadow Celebrates 30 Years of Endtroducing", "Citizens House of Blues Boston", "music", 19),
+                 night("Black Christmas: The Winter Rave & Night Market", "Warehouse Xi", _source_venue="19hz Massachusetts"))
+        self.out(night("Know Good Trivia", "Some Bar"), night("New Year's Eve at Swingers", "Swingers", music_tags=["Tech House"]))
+        self.assertEqual(edm_hub.style_of(night("elements: Boston Drum & Bass")), "dnb")
+
     def test_style_is_the_main_one(self):
-        for tags, want in ((["Tech House"], "house"), (["big room techno/tech house"], "techno"), (["dubstep/future bass"], "bass"),
+        for tags, want in ((["Tech House"], "techhouse"), (["House", "Tech House"], "house"), (["Drum & Bass", "Jungle"], "dnb"), (["UK garage", "uk bass"], "dnb"),
+                           (["synthpop", "indie dance"], "synth"), (["indie rock", "indie dance"], "synth"), (["big room techno/tech house"], "techno"), (["dubstep/future bass"], "bass"),
                            (["pop EDM/big room"], "edm"), (["Hardcore", "Gabber"], "techno"), (["House/UK garage"], "house")):
             self.assertEqual(edm_hub.style_of(night("Someone", music_tags=tags)), want, tags)
         self.assertLessEqual({edm_hub.style_of(night("Someone", music_tags=[t])) for t in ("Techno", "x")}, {k for k, _l, _i in edm_hub.STYLES})

@@ -15726,6 +15726,17 @@ def scrape_posh_snapshot(url, ua, path=None, direct_venues=False):
     return _posh_events_from_raw(raw, direct_venues=direct_venues)
 
 
+def _posh_evening_start(start, end, name):
+    """A club night typed as "10:45 AM" to 2 AM starts at 10:45 PM. Brunches, day parties and festivals keep their hours."""
+    if not end:
+        return start
+    s, e = start.astimezone(EASTERN), end.astimezone(EASTERN)
+    if (6 <= s.hour < 12 and e.hour < 6 and timedelta(hours=13) < end - start < timedelta(hours=24)
+            and not re.search(r"(?i)\b(?:brunch|day|daytime|fest|festival|marathon|crawl|all[- ]day|morning)\b", name)):
+        return start + timedelta(hours=12)
+    return start
+
+
 def _posh_events_from_raw(raw, now=None, direct_venues=False):
     """Posh explore listings -> events. Skips listings with no real venue, out-of-area ones, venues we
     read directly (only those when direct_venues), boat-cruise/bar-crawl sellers, and keeps at most two
@@ -15743,6 +15754,10 @@ def _posh_events_from_raw(raw, now=None, direct_venues=False):
             start = datetime.fromisoformat(str(e.get("startDate")).replace("Z", "+00:00"))
         except ValueError:
             continue
+        try:
+            start = _posh_evening_start(start, datetime.fromisoformat(str(e.get("endDate")).replace("Z", "+00:00")), name)
+        except (ValueError, TypeError):
+            pass
         if not slug or not name or slug in seen or start < now - timedelta(hours=3) or start > horizon and not e.get("_own_page"):
             continue
         if (e.get("timezone") or "America/New_York") != "America/New_York":

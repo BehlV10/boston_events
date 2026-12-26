@@ -97,9 +97,24 @@ def out_of_state(text):
     return bool(_ELSEWHERE_RE.search(text) or _FAR_RE.search(text))
 
 
+# A promoter's night in another city, listed with no address: the venue and the title both name the city
+_FAR_CITY_RE = re.compile(r"\b(?:san diego|los angeles|san francisco|las vegas|new york|brooklyn|philadelphia|chicago|miami|atlanta|"
+                          r"washington dc|seattle|denver|austin|dallas|houston|nashville|new orleans|toronto|montreal)\b")
+
+
 def far_away(event):
-    """True when the event's own address is outside New England."""
-    return bool(_FAR_RE.search(_clean(event.get("address"))))
+    """True when the event's own address is outside New England, or it has none and its venue and title name a city that is."""
+    address = _clean(event.get("address"))
+    if address:
+        return bool(_FAR_RE.search(address))
+    cities = lambda text: set(_FAR_CITY_RE.findall(_clean(text).lower()))
+    return bool(cities(event.get("venue")) & cities(event.get("name")))
+
+
+def other_state_party(event):
+    """A Partiful party in New Hampshire or Rhode Island: its Boston page reaches that far, as Posh's does. Ski trips and
+    hikes that leave from here come from other sources and stay."""
+    return "partiful.com/" in (event.get("url") or "") and out_of_state(event.get("address"))
 
 
 def street_address(text):
@@ -462,7 +477,7 @@ def drop_unreachable(results):
     for r in results:
         keep = []
         for e in r.get("events") or []:
-            if far_away(e):
+            if far_away(e) or other_state_party(e):
                 far += 1
             elif e.get("venue_unknown") and (_host_of(e.get("url") or "") or "").endswith("meetup.com"):
                 hidden += 1

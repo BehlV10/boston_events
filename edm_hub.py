@@ -13,24 +13,30 @@ import dance_hub
 import dance_parties
 
 CARD_LIMIT = 1500
-STYLES = (("house", "House", "music"), ("techno", "Techno & hard dance", "music"), ("bass", "Bass, dubstep & D&B", "music"),
-          ("edm", "EDM & trance", "music"), ("electronic", "Other electronic", "music"))
+STYLES = (("house", "House", "music"), ("techhouse", "Tech house", "music"), ("techno", "Techno & hard dance", "music"),
+          ("bass", "Dubstep & bass", "music"), ("dnb", "Drum & bass, garage", "music"), ("edm", "EDM & trance", "music"),
+          ("synth", "Synthpop & indie dance", "music"), ("electronic", "Other electronic", "music"))
 
 # What a genre field says ("Tech House", "midtempo bass/dubstep"). Read in this order: "tech house" is house, "hard techno" techno.
 _TAGS = [(k, re.compile(rx, re.I)) for k, rx in (
+    ("techhouse", r"\btech[- ]house\b"),
     ("house", r"\bhouse\b|\bdeep tech\b"),
+    ("dnb", r"\bdrum ?(?:&|and|n) ?bass\b|\bd&b\b|\bdnb\b|\bjungle\b|\bgarage\b|\bukg\b|\bbreak(?:s|beats?|core)\b|\bfootwork\b"),
     ("techno", r"\btechno\b|\bhard(?:core|groove| ?dance|style)\b|\bgabber\b|\bacid\b"),
-    ("bass", r"\bbass\b|\bdubstep\b|\briddim\b|\bdrum ?(?:&|and|n) ?bass\b|\bd&b\b|\bdnb\b|\bjungle\b|\bgarage\b|\bukg\b|\bbreak(?:s|beats?|core)\b|\bmidtempo\b|\btrap/downtempo\b|\bfootwork\b"),
+    ("bass", r"\bbass\b|\bdubstep\b|\briddim\b|\bmidtempo\b|\btrap/downtempo\b"),
     ("edm", r"\bedm\b|\btrance\b|\bbig room\b(?! (?:techno|house))|\bpsy\w*\b|\beurodance\b|\bfuture rave\b"),
+    ("synth", r"\bsynth[- ]?pop\b|\bindie[- ]dance\b"),
     ("electronic", r"\belectro(?:nic|nica)?\b|\bidm\b|\bminimal\b|\brave\b|\bdowntempo\b|\bleftfield\b"),
 )]
 # The same said in a sentence, where "house", "garage", "jungle" and "acid" are mostly other things
 _HOUSE = (r"\b(?:(?:tech|deep|afro|acid|bass|progressive|melodic|funky|soulful|disco|electro|minimal|organic|vocal|latin|chicago|future|slap)[- ]house|"
           r"house (?:music|beats|classics|grooves|dj)|house (?:&|and|x|/|\+) (?:techno|tech|garage|disco)|(?:techno|garage|trance)(?:,| ?&| ?/| and| x) house)\b")
 _WORDS = [(k, re.compile(rx, re.I)) for k, rx in (
+    ("techhouse", r"\btech[- ]house\b"),
     ("house", _HOUSE),
+    ("dnb", r"\b(?:drum ?(?:&|and|n|'n'?) ?bass|d&b|dnb|breakbeat|breakcore|uk garage|ukg|speed garage)\b"),
     ("techno", r"\b(?:techno|hardgroove|hardstyle|gabber|hard dance)\b"),
-    ("bass", r"\b(?:dubstep|riddim|drum ?(?:&|and|n|'n'?) ?bass|d&b|dnb|breakbeat|breakcore|uk garage|ukg|speed garage|(?:future|heavy|melodic) bass|bass music)\b"),
+    ("bass", r"\b(?:dubstep|riddim|(?:future|heavy|melodic) bass|bass music)\b"),
     ("edm", r"\b(?:edm|psytrance|trance (?:music|night|party|classics|dj)|(?:uplifting|vocal|progressive|goa) trance|future rave|eurodance)\b"),
     ("electronic", r"\b(?:electronic (?:dance )?(?:music|beats|duo|producer|night|artist)|electronica|livecode|chiptune)\b"),
 )]
@@ -50,6 +56,8 @@ _OTHER_SOUNDS = ("latin", "caribbean", "afro", "hiphop", "bollywood", "kpop", "a
 _BRUNCH_OR_CLASS = re.compile(r"(?i)\b(?:brunch|yoga|pilates|class|workshop|lesson)\b")
 # A name the genre lists mix up with someone else: the Boston funk band, not the UK bass producer Addison Groove
 _NOT_THEM = re.compile(r"(?i)^addison groove project\b")
+# Synth bands whose seller names no genre
+_SYNTH_ACTS = re.compile(r"(?i)\b(?:ladytron|chvrches)\b")
 _CATEGORIES = ("clubbing", "music", "dance", "party", "other", "food", "community", "")
 
 
@@ -76,10 +84,12 @@ def styles_of(e):
         named = ["electronic"]
     others = _others(title)
     known = [k for k in dance_hub.known_djs(title) if k in dance_hub.ELECTRONIC]
+    if _SYNTH_ACTS.search(title):
+        return ["synth"]
     if tags:
         # "Pop/EBM", "hip-hop/pop/EDM": a source's first genre is the night's main one (nobody adds "trance" to a pop night)
         parts = [p for t in tags for p in re.split(r"\s*/\s*(?!downtempo)", t) if p.strip()] or [""]
-        first = _reads(_TAGS, next((p for p in parts if re.search(r"(?i)\btrance\b", p)), parts[0]))
+        first = _reads(_TAGS, next((p for p in parts if re.search(r"(?i)\btrance\b|\bindie[- ]dance\b", p)), parts[0]))
         if first:
             return list(dict.fromkeys(first[:1] + [k for p in parts for k in _reads(_TAGS, p)[:1]]))
         return known or ([] if others else named)
@@ -115,7 +125,8 @@ def is_edm_event(e):
     if _GOTH_NIGHTS_RE.match(title) or "goth" in dance_hub.genres_of(e) and styles[0] in ("techno", "electronic"):
         return False   # industrial and EBM nights are on /goth/
     # Restaurants, hotels and bars tag their New Year's parties "House": without a DJ named, only a club's counts
-    return not (_HOLIDAY_PARTY.search(title) and set(styles) <= {"house", "electronic"} and not _reads(_WORDS, title)
+    return not (_HOLIDAY_PARTY.search(title) and set(styles) <= {"house", "techhouse", "electronic"} and not _reads(_WORDS, title)
+                and not _RAVE.search(title)
                 and not _NAMES_AN_ACT.search(title) and not _CLUBS.search(venue))
 
 
