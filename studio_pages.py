@@ -20,7 +20,8 @@ TYPE_LABELS = (("cycling class", "Cycling"), ("pilates class", "Pilates, barre &
 # How people type a brand when it isn't how the studio writes it
 ALIASES = {"The Handle Bar": "handlebar hb", "CycleBar": "cycle bar", "B/SPOKE Studios": "bspoke", "btone FITNESS": "b tone", "EverybodyFights": "everybody fights ebf",
            "BREATHE Cambridge": "harvard square", "FitLAB Pilates": "fit lab inman square", "CorePower Yoga": "core power cpy",
-           "[solidcore]": "solid core", "SoulCycle": "soul cycle", "YogaSix": "yoga six y6", "Barre & Soul": "barre and soul"}
+           "[solidcore]": "solid core", "SoulCycle": "soul cycle", "YogaSix": "yoga six y6", "Barre & Soul": "barre and soul",
+           "JETSET Pilates": "jet set", "BODYROK – South End": "body rok bodyrock", "Boston Yoga Union": "byu", "JP Centre Yoga": "jp center jamaica plain"}
 
 
 def _where(s):
