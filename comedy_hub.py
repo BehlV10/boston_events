@@ -21,6 +21,7 @@ from urllib.parse import quote
 
 from scrapers import EASTERN
 import event_panel
+import follow_pages
 import genre_hubs
 from venues_geo import resolve_event_geo
 import hub_theme
@@ -1433,6 +1434,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         + (f'<p class="ch-sub">{escape(prof["sub"])}</p>' if prof.get("sub") else "") +
         f'<div class="ch-stats"><span><strong>{len(rows):,}</strong> {prof["unit"]}</span><span><strong>{unique_venues}</strong> venues</span>'
         f'{feat_stat}</div>'
+        f'{follow_pages.genre_button(kind)}'
         '</div>'
         f'{carousel_block}'
         f'{onsale_block}'

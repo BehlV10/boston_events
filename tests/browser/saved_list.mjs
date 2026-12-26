@@ -235,6 +235,24 @@ await run("wbeFollow.only('v:the-lilypad', ['=quiz'])"); await sleep(1800);
 await wipe(true); await go(`l/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600); w.friend = { chips: await run(chipNames) };
 await run("document.getElementById('mv-shared-copy').click()"); await sleep(300); w.friend.copied = await run("wbeFollow.all()['v:the-lilypad'].o");
 
+// A genre: found by name before the places, all over the city, saved online and shown to a friend. Only a browser that opened ?genres=on sees any of it
+const ge = out.genre = {}; await wipe(true); await go("feed/#add=m.jazz"); await sleep(400); await look("jazz"); await until("document.querySelector('#mv-hits .fol')");
+ge.off = await run("({ found: [...document.querySelectorAll('#mv-hits small')].filter(e => /Genre/.test(e.textContent)).length, row: document.getElementById('mv-genres').hidden, words: /genre/i.test(document.getElementById('mv').innerText), rows: [...document.querySelectorAll('#mv-list .ev')], chips: [...document.querySelectorAll('.mv-row [data-only]')] })");
+await go("feed/?genres=on"); await sleep(400); await look("jazz"); await until("document.querySelector('#mv-hits .fol')");
+ge.found = await run("(() => { const li = document.querySelector('#mv-hits li'); return [li.querySelector('b').textContent, li.querySelector('small').textContent, document.querySelectorAll('#mv-keepword').length]; })()");
+ge.interests = await run("Object.fromEntries(['jazz', 'latin', 'comedy'].map(k => [k, document.querySelector('[data-into=' + k + ']').hidden]))");
+await run("document.querySelector('#mv-hits .fol').click()"); await until("document.querySelectorAll('#mv-list .ev').length"); await until(KEY); await settled();
+ge.row = await run(row("m")); ge.rows = await run(listed); ge.sub = await run("document.getElementById('mv-sub').textContent"); ge.online = await online(await run(KEY)); ge.overflow = await run("document.documentElement.scrollWidth - innerWidth");
+ge.note = await run("document.getElementById('mv-genre-note').textContent"); await shot("genre-phone");
+await run("wbeFollow.hide('v:the-beehive', 'The Beehive', '')"); await go("feed/"); await until("document.querySelectorAll('#mv-list .ev').length"); await sleep(300); ge.both = await run(listed); await run("wbeFollow.unhide('v:the-beehive')");
+await run("document.querySelector('#mv-genre-note button').click()"); await sleep(200); ge.all = await run(listed); ge.allRow = await run(row("m"));
+await run("wbeFollow.add('v:the-lilypad', 'The Lilypad', '')"); await settled(); ge.onlineAll = (await (await api({ do: "open", key: await run(KEY) })).json()).list.p["m:jazz"].o; const see3 = await run("wbeFollow.list.share().split('#')[1]");
+await go("feed/?genres=off"); await until("document.querySelectorAll('.mv-row [data-only]').length"); await sleep(300); ge.unseen = { chips: await run(chipNames), saved: await run(SAVED) }; await settled();
+await wipe(true); await go(`feed/#${see3}`); await until("document.querySelectorAll('#mv-list .ev').length"); await sleep(400); ge.friendOff = await run(chipNames);
+await wipe(true); await go(`feed/?genres=on#${see3}`); await until("document.querySelectorAll('.mv-row[data-kind=m] [data-only]').length"); await sleep(400);
+await run("document.querySelector('[data-only=\"m:jazz\"]').click()"); await sleep(200); ge.friend = [await run(row("m")), await run("document.querySelectorAll('#mv-list .ev').length")];
+await run("document.getElementById('mv-shared-copy').click()"); await sleep(300); ge.copied = await run(SAVED);
+
 // The page's earlier addresses: links people saved or posted, and pages open since before the moves
 const at = "location.pathname + location.hash", olds = out.old = {};
 for (const was of ["my-venues", "following"]) {
