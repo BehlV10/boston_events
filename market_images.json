@@ -323,6 +323,10 @@
     "checked": "2026-12-22",
     "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/sCambridge_Public_Library_20200304@Keitaro_Yoshioka__004__1_.jpg"
   },
+  "https://cambridgepl.libcal.com/event/18031489": {
+    "checked": "2026-12-26",
+    "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/sCambridge_Public_Library_20200304@Keitaro_Yoshioka__004__1_.jpg"
+  },
   "https://cambridgepl.libcal.com/event/18031494": {
     "checked": "2026-12-23",
     "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/sCambridge_Public_Library_20200304@Keitaro_Yoshioka__004__1_.jpg"
@@ -590,6 +594,10 @@
   "https://lu.ma/khtzek32": {
     "checked": "2026-12-20",
     "image": "https://images.lumacdn.com/cdn-cgi/image/format=auto,fit=cover,dpr=1,anim=false,background=white,quality=75,width=800,height=420/event-social/1v/e4b3990a-7da6-4006-a60a-9778e65d34ac.png"
+  },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xDGYMA2": {
+    "checked": "2026-12-26",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xDRqMAM": {
     "checked": "2026-12-13",
@@ -957,6 +965,10 @@
   },
   "https://ticket.americanrepertorytheater.org/7703/7795": {
     "checked": "2026-12-23",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7796": {
+    "checked": "2026-12-26",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
   "https://ticket.americanrepertorytheater.org/7703/7806": {
