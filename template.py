@@ -431,6 +431,7 @@ SUBAREAS_BY_CITY = {
         ("kendall_mit", "Kendall / MIT", "🚀"),
         ("inman_sq", "Inman Square", "🎷"),
         ("porter_sq", "Porter Square", "📚"),
+        ("north_cambridge", "North Cambridge", "🚲"),
         ("east_cambridge", "East Cambridge", "⛵"),
         ("cambridge_other", "Other Cambridge", "📍"),
     ],
@@ -482,6 +483,8 @@ def resolve_subarea(city, event, geo=None):
             return ("Kendall / MIT", "kendall_mit")
         if any(k in blob for k in ["inman", "lilypad", "lily pad", "druid", "gather here"]):
             return ("Inman Square", "inman_sq")
+        if re.search(r"north cambridge|alewife|fresh pond|cambridgepark|o'neill|russell field|tilde caf|cocomango|\b2[2-6]\d\d mass", blob):
+            return ("North Cambridge", "north_cambridge")
         if any(k in blob for k in ["porter", "toad", "pemberton", "cambridge common", "lizard lounge", "mccarthys"]):
             return ("Porter Square", "porter_sq")
         if any(k in blob for k in ["east cambridge", "remnant satellite", "valente"]):
@@ -629,7 +632,7 @@ def resolve_transit_lines(city, sub_slug, event, geo=None):
     neigh = (geo.get("neighborhood") or "").lower() if geo else ""
     blob = f"{vn} {src} {neigh}"
 
-    if sub_slug in ("harvard_sq", "central_sq", "kendall_mit", "porter_sq", "davis_sq", "quincy"):
+    if sub_slug in ("harvard_sq", "central_sq", "kendall_mit", "porter_sq", "north_cambridge", "davis_sq", "quincy"):
         lines.append("red")
     elif sub_slug in ("union_sq", "inman_sq", "east_cambridge", "spring_winter_hill", "fenway_kenmore", "allston_brighton", "brookline"):
         lines.append("green")
@@ -1082,7 +1085,7 @@ def build_json_ld(events, site_url=None):
                 "name": "What neighborhoods in Greater Boston does this event guide cover?",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "The calendar covers Boston (Back Bay, Allston, Brighton, Fenway, Seaport, Downtown, South End, Dorchester, Roslindale), Cambridge (Harvard Square, Central Square, Kendall Square, Inman Square, Porter Square), and Somerville (Davis Square, Union Square, Assembly Row, Spring Hill)."
+                    "text": "The calendar covers Boston (Back Bay, Allston, Brighton, Fenway, Seaport, Downtown, South End, Dorchester, Roslindale), Cambridge (Harvard Square, Central Square, Kendall Square, Inman Square, Porter Square, North Cambridge), and Somerville (Davis Square, Union Square, Assembly Row, Spring Hill)."
                 }
             },
             {
@@ -1266,6 +1269,7 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
             <li><a href="#city=cambridge&amp;sub=central_sq">Central Square</a></li>
             <li><a href="#city=cambridge&amp;sub=kendall_east">Kendall &amp; East Cambridge</a></li>
             <li><a href="#city=cambridge&amp;sub=inman_porter">Inman &amp; Porter Square</a></li>
+            <li><a href="#city=cambridge&amp;sub=north_cambridge">North Cambridge</a></li>
           </ul>
         </div>
         <div class="directory-group">
