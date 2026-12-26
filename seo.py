@@ -296,6 +296,9 @@ def _hub_nav(active_slug, prefix="../"):
         cls = ' class="active" aria-current="page"' if slug and slug == active_slug else ""
         links.append(f'<a href="{prefix}{href[3:]}"{cls}>{label}</a>')
     links.insert(1, guide_hubs.my_feed_link_html(prefix, active_slug == follow_pages.SLUG))
+    new_years = guide_hubs.new_years_link_html(prefix, active_slug == "new-years-eve")
+    if new_years:
+        links.insert(2, new_years)
     if active_slug and active_slug not in seen:
         label = _NAV_CURRENT_LABELS.get(active_slug) or template._current_nav_label(active_slug)
         if label:

@@ -398,7 +398,7 @@ def _feed_note_css():
         '[data-theme="light"] .feed-note { background: rgba(255, 255, 255, 0.88); border-color: var(--border-hover); }',
         ".feed-note-hello { display: none; }",
         # On a phone the line is only 12px tall, so the area that takes a tap reaches past each link.
-        '@media (max-width: 860px) { [data-feed-note] .feed-note { max-width: calc(100% - 140px); } [data-feed-note] .feed-note a { position: relative; }'
+        '@media (max-width: 860px) { [data-feed-note] .feed-note { max-width: calc(100% - 140px); position: relative; top: 6px; } [data-feed-note] .feed-note a { position: relative; }'
         ' [data-feed-note] .feed-note a::after { content: ""; position: absolute; inset: -14px -4px; }'
         ' [data-feed-note] .feed-note .greeting-short { overflow: visible; }'
         ' [data-theme="light"][data-feed-note] .feed-note { margin-left: -4px; padding: 0 4px; border-radius: 4px;'

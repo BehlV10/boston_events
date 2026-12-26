@@ -105,6 +105,14 @@ class Rows(unittest.TestCase):
         self.assertIn('data-p="20"', card)
         self.assertIn('data-ll="40.70000,-73.90000"', card)
 
+    def test_both_bars_carry_the_link_in_season(self):
+        import guide_hubs, seo, template
+        from unittest import mock
+        for on in (True, False):
+            with mock.patch.object(guide_hubs, "_new_years_on", return_value=on):
+                for nav in (seo._hub_nav("feed"), seo._hub_nav("venues"), template._main_hub_nav("music")):
+                    self.assertEqual("nav-nye" in nav, on)
+
     def test_email_box_follows_the_listings(self):
         html = N.body_html(build([ev(f"NYE number {i}", venue=f"Bar {i}") for i in range(20)]), "<b>SIGNUP</b>")
         self.assertEqual(html.count("SIGNUP"), 1)
