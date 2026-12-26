@@ -388,10 +388,10 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["dropped"], {"saved": ["a:davis-square"], "toast": "Stopped following The Burren."}, r)
         self.assertEqual(sorted(r["putBack"]), sorted(three[:2]), r)
         bar = r["bar"]
-        self.assertEqual(bar["desktop"][:3], ["All Events", "My Feed", "Things to Do"], bar)
+        self.assertEqual([x for x in bar["desktop"] if x != "New Year's Eve"][:3], ["All Events", "My Feed", "Things to Do"], bar)   # that one is there in season only
         self.assertEqual(bar["desktop"][-2:], ["Neighborhoods", "More"], bar)
         self.assertEqual(bar["phone"], bar["desktop"], "one of each on a phone too, in the same order")
-        self.assertEqual(bar["alike"], 1, "every item in the bar looks the same")
+        self.assertEqual(bar["alike"], 1, "every item in the bar looks the same, but for the highlighted ones")
         self.assertEqual((bar["fromMore"], bar["taps"]), ([True, False], [True, False, True]), bar)
         self.assertEqual((r["menu"]["open"], r["menu"]["yours"], r["menu"]["overflow"]), (True, ["Davis Square"], 0), r)
         self.assertGreater(r["menu"]["all"], 25, r)

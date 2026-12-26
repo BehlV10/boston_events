@@ -368,6 +368,15 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:
             print(f"Warning: failed to write free museum days page: {e}")
 
+        # /new-years-eve/: picks, listings and late trains (new_years.py); out of the sitemap until venues post their plans
+        new_years_paths = []
+        try:
+            import new_years_page
+            if new_years_page.write(base_dir, site_url, sorted(_by_day(hub_events).items()), links=_with_affiliate_links):
+                new_years_paths = ["new-years-eve/"]
+        except Exception as e:
+            print(f"Warning: failed to write the New Year's Eve page: {e}")
+
         # /exhibitions/: museum and gallery shows read from each venue's own page (exhibitions.py)
         try:
             import exhibitions_page
@@ -470,7 +479,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
         except Exception as e:  # noqa: BLE001 - neighborhood pages are extra; never block the rest
             print(f"Warning: failed to write neighborhood pages: {e}")
 
-        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=list(event_paths) + place_paths + picks_paths)
+        write_sitemap(os.path.join(base_dir, "sitemap.xml"), site_url, extra_paths=list(event_paths) + place_paths + picks_paths + new_years_paths)
 
         # Generate dynamic OpenGraph cards for programmatic landing pages
         generate_all_og_cards(base_dir, flat_events, HUBS)

@@ -178,7 +178,8 @@ class DailyAndHours(unittest.TestCase):
 
 class HeaderBar(unittest.TestCase):
     def test_guide_pages_link_only_finished_pages(self):
-        nav = template._main_hub_nav("boston").split('class="hub-more-btn"')[0]   # the bar; the More menu has every guide
+        with mock.patch("guide_hubs._new_years_on", return_value=False):   # in season New Year's Eve joins them
+            nav = template._main_hub_nav("boston").split('class="hub-more-btn"')[0]   # the bar; the More menu has every guide
         # the 12 fixed links, plus the current page (not one of them) shown highlighted at the end
         # and Neighborhoods twice: at the end of the links on a phone, beside More on a computer
         self.assertEqual(nav.count("<a "), 15)
