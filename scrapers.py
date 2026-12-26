@@ -25,6 +25,7 @@ from dateutil.rrule import rrulestr
 from dateutil import parser
 
 import event_details
+import genre_hubs
 import editor_desk
 from pro_games import is_pro_game
 from scrape_run import RUN
@@ -19175,23 +19176,15 @@ MUSIC_VENUE_ANCHORS = {
     "the lilypad": "jazz_blues",
     "lilypad": "jazz_blues",
 
-    # Folk & Trad anchors
+    # Folk & Trad anchors. Not the pubs that also have cover bands (The Burren, McCarthy's, The Plough and Stars): there the listing has to say so
     "club passim": "folk_trad",
     "passim": "folk_trad",
-    "the burren": "folk_trad",
     "the druid": "folk_trad",
     "druid": "folk_trad",
     "the black rose": "folk_trad",
     "black rose": "folk_trad",
     "mr. dooley": "folk_trad",
-    "sally o": "folk_trad",
-    "mccarthy": "folk_trad",
-    "banter bar": "folk_trad",
-    "emmet": "folk_trad",
-    "brendan behan": "folk_trad",
     "canadian american club": "folk_trad",
-    "the plough and stars": "folk_trad",
-    "plough and stars": "folk_trad",
 
     # Electronic / Nightlife anchors
     "manray": "electronic",
@@ -19229,9 +19222,7 @@ MUSIC_GENRE_RULES = [
     ("jazz_blues", [
         r"\b(jazz|blues\b(?!(\s+screens|ky))|bebop|post-bop|hard\s+bop|dixieland|big\s+band|trad\s+jazz|jazz\s+fusion|delta\s+blues|chicago\s+blues|rhythm\s+and\s+blues|boogie\s+woogie|stride\s+piano|saxophone\s+(quartet|solo)|coltrane|thelonious|miles\s+davis|charlie\s+parker|bill\s+evans|ella\s+fitzgerald|billie\s+holiday|muddy\s+waters|b\.b\.\s+king|buddy\s+guy|howlin['\''’]?\s*wolf|straight-ahead\s+jazz|jazz\s+(trio|quartet|quintet|ensemble|orchestra|jam|collective|brunch|lounge))\b"
     ]),
-    ("folk_trad", [
-        r"\b(folk\b(?!(\s+art))|bluegrass|americana|celtic|irish\s+(session|trad|traditional|music|tunes)|seisi[uú]n|fiddle|banjo|mandolin|singer-songwriter|old-time|flatpicking|sea\s+shant(y|ies)|appalachian|honky\s*tonk|outlaw\s+country|country\s+music|acoustic\s+(folk|guitar|showcase|open\s+mic)|woody\s+guthrie|john\s+prine|townes\s+van\s+zandt|doc\s+watson|cape\s+breton)\b"
-    ]),
+    ("folk_trad", []),   # genre_hubs.folk_said, which /folk/ goes by too
     ("electronic", [
         r"\b(electronic(a)?|edm\b|techno\b|house\s+music|deep\s+house|tech\s+house|drum\s*&\s*bass|drum\s+and\s+bass|\bdnb\b|\bd&b\b|dubstep|synthwave|darkwave|ebm\b|industrial\s+(dance|music)|trance\b|psytrance|ambient\s+music|dj\s+(set|night|party)|all-night\s+dance|dance\s+party|rave\b|turntabli(sm|st)|boiler\s+room|club\s+night|modular\s+synth|synthesizer\s+music|nightclub|electro-pop|electronic\s+dance|heavy\s+bass|bass[- ]filled|bass\s+drops?|future\s+bass|melodic\s+bass|midtempo|hardstyle|uk\s+garage|\bukg\b|\bb2b\b|open\s+to\s+close|producer.{0,30}\bdj\b|\bdj\b.{0,30}producer)\b"
     ]),
@@ -19270,6 +19261,8 @@ def infer_music_genre(name, venue=None, description=None, native_genre=None, cat
 
     # Pattern matching on title & description
     for genre, patterns in MUSIC_GENRE_RULES:
+        if genre == "folk_trad" and genre_hubs.folk_said(name, description):
+            return genre
         for p in patterns:
             if re.search(p, t_str, re.IGNORECASE):
                 return genre
