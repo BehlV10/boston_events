@@ -117,16 +117,13 @@ def _music_style(e):
 
 
 def _edm_styles():
-    import template as _T
-    out = [(k, lbl, "music") for k, lbl, _emo, _rx in _T._EDM_SUBGENRE_PATTERNS]
-    if "club" not in {k for k, _l, _e in out}:
-        out.append(("club", "DJ Sets & Dance", "music"))
-    return tuple(out)
+    import edm_hub
+    return edm_hub.STYLES
 
 
 def _edm_style(e):
-    import template as _T
-    return _T._edm_tags(e)[0]
+    import edm_hub
+    return edm_hub.style_of(e)
 
 
 _MARKET_ICONS = {"farmers": "tree", "holiday": "spark", "craft": "palette", "night": "moon", "festival": "ticket"}
@@ -281,7 +278,7 @@ PROFILES = {
         "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
     },
     "edm": {
-        "h1": "EDM, Techno &amp; DJ Nights", "noun": "club nights &amp; shows", "unit": "nights", "place": "venue",
+        "h1": "EDM, House &amp; Techno", "noun": "EDM nights", "unit": "nights", "place": "venue",
         "styles": None, "style_title": "Music Style",
         "eyebrow": "Upcoming Big Shows", "feat_label": "big shows",
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
@@ -289,7 +286,7 @@ PROFILES = {
         # show at a small club (Middlesex, Phoenix Landing...) needs a picture and a $25+ ticket to make it.
         "feat_days": 60, "feat_small_room_price": 25, "feat_skip_weekly": True, "feat_prefer_image": True,
         "search_ph": "DJs, parties, clubs…", "venue_title": "Club / Venue", "map_title": "Club Map",
-        "mob": "Filter DJ Nights", "fallback_venue": "Boston Club", "more": "Load More",
+        "mob": "Filter EDM Nights", "fallback_venue": "Boston Club", "more": "Load More",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
         "free_lbl": "Free / no cover only", "soldout_lbl": "Hide sold-out nights",
     },

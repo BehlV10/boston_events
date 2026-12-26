@@ -75,7 +75,7 @@ class FeaturedGuides(unittest.TestCase):
     def test_only_curated_pages_are_featured(self):
         import comedy_hub
         curated = set(comedy_hub.PROFILES) | {"film", "things-to-do", "summer-camps", "holiday", "markets-festivals", "kids-family",
-                                                  "free-museum-days", "exhibitions"}
+                                                  "free-museum-days", "exhibitions", "dance-parties"}
         hrefs = [h.split("/")[0] for g in template.FEATURED_GUIDES for h, _ in g[3]]
         self.assertEqual([h for h in hrefs if h not in curated], [])
         for plain in ("jazz", "art", "talks", "food-drink", "trivia", "board-games", "fitness", "tech"):

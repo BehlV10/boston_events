@@ -258,7 +258,7 @@ SHOWS = [
     ("Jazz", "wallys", "../jazz/", "Wally's Cafe, Scullers and regular sessions across Cambridge and Somerville."),
     ("Comedy", "northend", "../comedy/", "Laugh Boston, The Comedy Studio, Improv Asylum, big names at the Wilbur and bar shows every night."),
     ("Folk & acoustic", "davis", "../music/", "Club Passim in Harvard Square and the listening rooms around it."),
-    ("Clubs & DJs", "", "../edm/", "Royale, Big Night Live, the Grand and warehouse-style nights."),
+    ("Clubs & DJs", "", "../dance-parties/", "Royale, Big Night Live, the Grand and warehouse-style nights."),
     ("Sports", "fenway", "../", "Red Sox from April, Celtics and Bruins from fall, the Marathon in April and the Head of the Charles in October."),
 ]
 

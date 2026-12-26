@@ -115,6 +115,15 @@ class OnePerParty(unittest.TestCase):
         self.assertEqual(len(dance_hub.one_per_party([night("Mood", "ZuZu"), night("Bass64", "ZuZu")])), 2)
 
 
+    def test_a_night_listed_as_the_room_and_as_the_building(self):
+        a = night("Gino Gallo, Zucchii", "Middle East - Corner/Bakery", about="Join us for The Corner Sessions, a night of electronic music")
+        b = night("The Corner Sessions", "The Middle East", music_tags=["Tech House"])
+        [e] = dance_hub.one_per_party([a, b])
+        self.assertEqual((e["name"], e["music_tags"]), ("Gino Gallo, Zucchii", ["Tech House"]))
+        c = night("The Corner Sessions", "Royale")
+        self.assertEqual(len(dance_hub.one_per_party([a, c])), 2)
+
+
 def feed():
     return [night("Infra Techno Night", "The Phoenix Landing", hours=4, promoter="Reset Boston", age="19+", price="Free"),
             night("Kate Seo", "Royale", hours=4, promoter="Infra", music_tags=["Techno"], price="$25"),
@@ -136,7 +145,7 @@ def busy_night():
 class Page(unittest.TestCase):
     def test_list_map_month_and_facts(self):
         evs, extra = feed(), {}
-        html = template.render_hub_page("edm", evs, extra_files=extra)
+        html = template.render_hub_page("dance-parties", evs, extra_files=extra)
         for want in ('data-view="map"', 'data-view="month"', 'data-flag="late"', 'data-flag="young"', 'id="dp-copy"', "<b>10 PM</b><span>to 2 AM</span>",
                      "Presented by Reset Boston", "<li>19+</li>", "<li>Dress code: no athletic wear", '<li class="dp-late">Open until 4 AM</li>',
                      'id="dp-near"', 'id="dp-drop"', 'id="dp-sheet"', 'data-menu="genre"', "https://www.scorpionboston.com/faq"):
@@ -151,12 +160,12 @@ class Page(unittest.TestCase):
         self.assertEqual(dance_hub.night_of(datetime(2026, 12, 27, 0, 30, tzinfo=EASTERN)).isoformat(), "2026-12-26")
 
     def test_empty_and_hostile_titles(self):
-        self.assertIn("No dance parties listed right now", template.render_hub_page("edm", []))
-        html = template.render_hub_page("edm", [night("Techno </script><b>x</b>", "Royale")])
+        self.assertIn("No dance parties listed right now", template.render_hub_page("dance-parties", []))
+        html = template.render_hub_page("dance-parties", [night("Techno </script><b>x</b>", "Royale")])
         self.assertNotIn("Techno </script>", html)
 
     def test_phones_hide_the_long_tail_of_a_night(self):
-        html = template.render_hub_page("edm", busy_night())
+        html = template.render_hub_page("dance-parties", busy_night())
         self.assertEqual((html.count('<article class="dp-row" data-i="'), html.count('<article class="dp-row dp-over" data-i="')) , (32 + 1, 10))   # + the script's own
 
     def test_browser(self):
@@ -165,9 +174,9 @@ class Page(unittest.TestCase):
         if not (chrome and node):
             self.skipTest("needs node and Chrome")
         with tempfile.TemporaryDirectory() as d:
-            for folder, events in (("edm", feed()), ("busy", busy_night())):
+            for folder, events in (("dance-parties", feed()), ("busy", busy_night())):
                 extra = {}
-                extra["index.html"] = template.render_hub_page("edm", events, extra_files=extra)
+                extra["index.html"] = template.render_hub_page("dance-parties", events, extra_files=extra)
                 os.makedirs(os.path.join(d, folder))
                 for name, text in extra.items():
                     with open(os.path.join(d, folder, name), "w", encoding="utf-8") as f:
@@ -184,7 +193,7 @@ class Page(unittest.TestCase):
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
             try:
                 proc = subprocess.run([node, os.path.join(hub_filters.ROOT, "tests", "browser", "dance_page.mjs"), chrome,
-                                       f"http://127.0.0.1:{httpd.server_address[1]}/edm/", str(hub_filters._free_port())],
+                                       f"http://127.0.0.1:{httpd.server_address[1]}/dance-parties/", str(hub_filters._free_port())],
                                       capture_output=True, text=True, timeout=90)
             finally:
                 httpd.shutdown()

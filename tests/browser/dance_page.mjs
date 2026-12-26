@@ -1,4 +1,4 @@
-// Headless-Chrome end-to-end check of /edm/ (dance_hub.py).
+// Headless-Chrome end-to-end check of /dance-parties/ (dance_hub.py).
 //   node tests/browser/dance_page.mjs <chrome> <url> <cdp_port>
 // Loads shows.json over HTTP, then tries search, genre, free, late, month, venue and reset, at computer and phone width.
 import { spawn } from "node:child_process";
@@ -111,7 +111,7 @@ const sheet = await run(`(async () => {
 })()`);
 
 // A busy night: tonight first, 30 lines until asked for the rest, then on to tomorrow
-await send("Page.navigate", { url: url.replace("/edm/", "/busy/") });
+await send("Page.navigate", { url: url.replace("/dance-parties/", "/busy/") });
 await sleep(1500);
 const busy = await run(`(async () => {
   const sleep = ms => new Promise(r => setTimeout(r, ms)), $ = id => document.getElementById(id), out = {};

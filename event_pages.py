@@ -668,6 +668,10 @@ def _chips_html(e, prefix):
     chips = []
     if genre in MUSIC_GENRES:
         guide = _GUIDES.get(genre) or ("music" if cat == "music" else "")
+        if guide == "edm":   # feeds call every club night electronic
+            import dance_parties
+            import edm_hub
+            guide = "edm" if edm_hub.is_edm_event(e) else "dance-parties" if cat == "clubbing" or dance_parties.is_dance_party(e) else "music"
         chips.append((f'{MUSIC_GENRES[genre]["icon"]} {MUSIC_GENRES[genre]["label"]}', guide))
     elif cat in _KINDS and cat not in ("other", "community"):
         chips.append((_CAT_LABELS.get(cat) or cat.title(), _GUIDES.get(cat, "")))

@@ -1,4 +1,5 @@
-"""/edm/: every dance party on the calendar, any sound, on one page. The Boston copy of nyc_events' dance_hub.py
+"""/dance-parties/: every dance party on the calendar, any sound, on one page. Electronic nights are also on /edm/, a
+guide in the shared layout (edm_hub.py). The Boston copy of nyc_events' dance_hub.py
 (/dance-parties/ there): same list, map,
 month view and filters, so a change to one belongs in the other. Boston has too few Bollywood and Afrobeats nights for
 pages of their own (0 and 1 on Dec 25, 2026); they are filters here.
@@ -27,6 +28,7 @@ import dance_parties
 import event_panel
 from scrapers import EASTERN
 
+SLUG = "dance-parties"
 CARD_LIMIT = 2000
 FIRST_NIGHTS, FIRST_MAX = 2, 160   # what the HTML itself carries; the rest is DATA_FILE
 DATA_FILE, PANEL_FILE = comedy_hub.DATA_FILE, comedy_hub.PANEL_FILE   # the names server.py writes out
@@ -61,20 +63,30 @@ ELECTRONIC = ("house", "techno", "bass", "edm", "electronic")
 
 
 def _load_djs():
-    """[(pattern, genre keys)] from dj_genres.json: DJs and weekly nights whose music we know, for listings that name only them."""
+    """[(pattern, genre key)] from dj_genres.json: DJs and weekly nights whose music we know, for listings that name only them.
+    "whole_title" holds names that are also everyday words (Marsh, Hills): they count only when they are the whole title."""
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dj_genres.json")
     try:
         with open(path, encoding="utf-8") as f:
-            groups = json.load(f)["genres"]
+            data = json.load(f)
+        groups = data["genres"]
     except (OSError, ValueError, KeyError):
         return []
-    return [(re.compile(r"(?i)(?<!\w)(?:" + "|".join(re.escape(comedy_hub._fold(n)) for n in names) + r")(?!\w)"), key)
-            for key, names in groups.items() if names]
+    any_of = lambda names: "(?:" + "|".join(re.escape(comedy_hub._fold(n)) for n in names) + ")"  # noqa: E731
+    return ([(re.compile(r"(?i)(?<!\w)" + any_of(names) + r"(?!\w)"), key) for key, names in groups.items() if names]
+            + [(re.compile(r"(?i)^\s*" + any_of(names) + r"\s*(?:\(.*\)|dj set|[@|].*|at .*)?\s*$"), key)
+               for key, names in data.get("whole_title", {}).items() if names])
 
 
 _DJS = _load_djs()
 _NOT_HOUSE = re.compile(r"(?i)\b(?:house of (?:yes|\w+)|(?:open|opera|play|mai|full|coffee|town|ware|court|brick|\w+'s) ?house|house (?:party|show|band|rules|lights)|haus)\b")
 _NOT_GENRE = re.compile(r"(?i)\b(?:industrial (?:building|space|park)|jungle (?:bird|room)|rap(?:id|ture)|la (?:latina)|dub(?:lin| step)|pop[- ]?ups?)\b")
+
+
+def known_djs(title):
+    """Genre keys of the DJs we know that a title names."""
+    folded = comedy_hub._fold(title)
+    return [k for rx, k in _DJS if rx.search(folded)]
 
 
 def genres_of(e):
@@ -90,8 +102,7 @@ def genres_of(e):
         out += [k for k, _l, rx in _GENRES if k not in out and rx.search(src)]
     if "disco" in out and "techno" not in out and "latin" in out and not re.search(r"(?i)disco|boogie", own + head):
         out.remove("disco")   # "baile funk"
-    folded = comedy_hub._fold(title)
-    out += [k for rx, k in _DJS if k not in out and rx.search(folded)]
+    out += [k for k in dict.fromkeys(known_djs(title)) if k not in out]
     if "electronic" in out and any(k in out for k in ("house", "techno", "bass", "edm")):
         out.remove("electronic")   # the page names the style itself
     return out[:4]
@@ -169,7 +180,24 @@ def one_per_party(events):
                         if not keep.get(k) and other.get(k) and (k != "end" or keep["_time"] == other["_time"]):
                             keep[k] = other[k]
                     drop.add(id(other))
-    return [e for e in events if id(e) not in drop]
+    # One night listed as the room and as the building ("Gino Gallo, Zucchii" at Middle East Corner/Bakery and "The Corner
+    # Sessions" at The Middle East): the one whose own text names the other stays, with what the other knows
+    left = [e for e in events if id(e) not in drop]
+    nights = {}
+    for e in left:
+        nights.setdefault(night_of(e["_time"]), []).append(e)
+    for group in nights.values():
+        for a in group:
+            text, room = comedy_hub._fold(f"{a.get('about') or ''} {a.get('description') or ''}"), _venue_key(a.get("venue"))
+            for b in group if text.strip() else ():
+                name, building = comedy_hub._fold(b.get("name")).strip(), _venue_key(b.get("venue"))
+                if (a is not b and id(a) not in drop and id(b) not in drop and len(name) >= 10 and building and room != building
+                        and room.startswith(building + " ") and name in text and abs(a["_time"] - b["_time"]) <= timedelta(hours=1)):
+                    for k in ("price", "promoter", "music_tags", "age", "image", "description"):
+                        if not a.get(k) and b.get(k):
+                            a[k] = b[k]
+                    drop.add(id(b))
+    return [e for e in left if id(e) not in drop]
 
 
 # --- The page ------------------------------------------------------------------------------------------------
@@ -329,7 +357,7 @@ def faq_html():
 def scene_links(end=False):
     """The guides nearest this one, under the title; end: the copy phones show under the list instead."""
     return f'<nav class="dp-scenes{" dp-scenes-end" if end else ""}" aria-label="More nights out">' + "".join(
-        f'<a href="../{s}/">{lbl}</a>' for s, lbl in (("latin", "Latin nights"), ("goth", "Goth &amp; darkwave"), ("dance", "Dance classes &amp; socials"))) + "</nav>"
+        f'<a href="../{s}/">{lbl}</a>' for s, lbl in (("edm", "EDM, house &amp; techno"), ("latin", "Latin nights"), ("goth", "Goth &amp; darkwave"), ("dance", "Dance classes &amp; socials"))) + "</nav>"
 
 
 def render_body(events, city_of, is_free_fn, files_out=None, limit=CARD_LIMIT):
@@ -440,10 +468,10 @@ def _featured(events):
 
 HEAD = comedy_hub.COMEDY_HEAD
 CSS = comedy_hub.COMEDY_CSS + """
-body.ch-edm { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:192,38,211; --dp-link:#e879f9; }
-[data-theme="light"] body.ch-edm { --dp-link:#a21caf; }
-.ch-edm .ch-hero { padding:22px 20px 18px; background:radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,.30) 0%, rgba(6,182,212,.12) 45%, #080a14 100%); }
-.ch-edm .ch-hero-top { margin-bottom:0; }
+body.ch-dance-parties { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:192,38,211; --dp-link:#e879f9; }
+[data-theme="light"] body.ch-dance-parties { --dp-link:#a21caf; }
+.ch-dance-parties .ch-hero { padding:22px 20px 18px; background:radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,.30) 0%, rgba(6,182,212,.12) 45%, #080a14 100%); }
+.ch-dance-parties .ch-hero-top { margin-bottom:0; }
 .dp-scenes { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 18px; margin-top:10px; }
 .dp-scenes a { color:#e879f9; font-size:14px; font-weight:600; line-height:32px; text-decoration:underline; text-underline-offset:3px; }
 .dp-bar, .dp-layout, .dp-notes { max-width:1320px; margin:0 auto; padding:0 20px; }
@@ -470,8 +498,8 @@ body.ch-edm { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:192,38,211;
 .dp-dates .ch-quick { margin:0; padding:0; min-width:0; }
 .dp-bar[data-view="month"] .dp-dates { display:none; }
 .dp-near-wrap { display:flex; gap:6px; flex:none; }
-.ch-edm .ch-near { min-height:36px; font-size:13px; }
-.ch-edm .ch-near.on { border-color:var(--dp-link); color:var(--dp-link); }
+.ch-dance-parties .ch-near { min-height:36px; font-size:13px; }
+.ch-dance-parties .ch-near.on { border-color:var(--dp-link); color:var(--dp-link); }
 .dp-near-note { margin:0; font-size:13.5px; font-weight:600; color:var(--c-fg); }
 .dp-near-note:empty { display:none; }
 .dp-dist { font-weight:700; color:var(--c-fg); white-space:nowrap; }
@@ -483,8 +511,8 @@ body.ch-edm { --c-red:#a21caf; --c-red-hover:#86198f; --c-accent-rgb:192,38,211;
 .dp-active[hidden] { display:none; }
 .dp-active button { min-height:34px; padding:0 12px; border:1px solid var(--dp-link); border-radius:8px; background:none; color:var(--c-fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
 .dp-active button::after { content:"×"; margin-left:8px; font-size:16px; color:var(--dp-link); }
-.ch-edm .ch-carousel-head { margin-top:18px; }
-.ch-edm .ch-pick-pill { background:rgba(0,0,0,.72); }
+.ch-dance-parties .ch-carousel-head { margin-top:18px; }
+.ch-dance-parties .ch-pick-pill { background:rgba(0,0,0,.72); }
 .dp-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,40%); gap:24px; margin-top:16px; align-items:start; }
 .dp-map-col { position:sticky; top:12px; }
 #dp-map { height:calc(100vh - 70px); min-height:380px; border-radius:12px; border:1px solid var(--c-border); background:var(--c-surface-2); isolation:isolate; }
@@ -552,11 +580,11 @@ html:not([data-theme="light"]) #dp-map .leaflet-tile-pane { filter:invert(.92) h
 .dp-notes ~ .hub-more-guides { max-width:1320px; margin:40px auto 0; padding:24px 20px 0; }
 @media (max-width:900px) {
   .dp-bar, .dp-layout, .dp-notes { padding-left:14px; padding-right:14px; }
-  .ch-edm .ch-hero { padding:14px 14px 12px; }
-  .ch-edm .ch-hero h1 { font-size:24px; margin:0 0 4px; }
-  .ch-edm .ch-sub, .ch-hero .dp-scenes { display:none; }
-  .ch-edm .ch-stats { gap:2px 14px; font-size:13px; }
-  .ch-edm .ch-stats strong { font-size:14px; }
+  .ch-dance-parties .ch-hero { padding:14px 14px 12px; }
+  .ch-dance-parties .ch-hero h1 { font-size:24px; margin:0 0 4px; }
+  .ch-dance-parties .ch-sub, .ch-hero .dp-scenes { display:none; }
+  .ch-dance-parties .ch-stats { gap:2px 14px; font-size:13px; }
+  .ch-dance-parties .ch-stats strong { font-size:14px; }
   .dp-scenes-end { display:flex; justify-content:flex-start; padding:0 14px; margin-top:28px; }
   .dp-scenes-end a { color:var(--dp-link); line-height:44px; }
 
