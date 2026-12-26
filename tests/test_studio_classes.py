@@ -103,6 +103,23 @@ class Reading(unittest.TestCase):
         with self.assertRaises(RuntimeError):   # another week than the one asked for
             S.jetset_rows(day("12/20", one), sunday)
 
+    def test_dance_complex_calendar(self):
+        def one(title, *cats, **kw):
+            return {"title": title, "utc_start_date": "2027-01-04 23:30:00", "start_date": "2027-01-04 18:30:00", "end_date": "2027-01-04 19:30:00", "url": "https://www.dancecomplex.org/event/x/",
+                    "categories": [{"slug": c} for c in cats], **kw}
+        rows = S.tribe_rows([one("BollyX, The Bollywood Workout", "classes-for-adults"), one("Primary Ballet I (Ages 4-6)", "classes-for-youth-teens"), one("&#8216;Froca Fitness", "classes")], "dance class")
+        self.assertEqual([r[:4] for r in rows], [["2027-01-04T23:30Z", 60, "BollyX, The Bollywood Workout", "dance class"], ["2027-01-04T23:30Z", 60, "\u2018Froca Fitness", "dance class"]])
+
+    def test_bollyx_finder(self):
+        def one(place, day="Jan. 4, 2027"):
+            return (f'<div class="cr-class"><div class="cr-class__box -dateTime"><ul><li>Monday</li><li>{day}</li><li>6:30 PM to 7:30 PM</li></ul></div><span class="cr-class__location">{place}</span>'
+                    '<a href="https://bollyx.com/instructor/a-b">Ana Bell</a><a class="btn--details" href="https://bollyx.com/instructor/a-b/class/1">View Info</a></div>')
+        page = one("Chelsea Recreation Center") + one("Somewhere else") + one("Chelsea Recreation Center", "Mar. 1, 2027")
+        self.assertEqual(S.bollyx_rows(page, "Chelsea Recreation Center", NOW.date()),
+                         [["2027-01-04T23:30Z", 60, "BollyX", "dance class", "Ana B", "https://bollyx.com/instructor/a-b/class/1"]])
+        with self.assertRaises(RuntimeError):
+            S.bollyx_rows("<p>something else</p>", "Chelsea Recreation Center", NOW.date())
+
     def test_names_dont_repeat_what_every_class_is(self):
         self.assertEqual([S.tidy(x) for x in ("Mixed Levels - In Person", "Flow (60 mins): IN STUDIO", "Ropes Yoga (75 mins): IN STUDIO ONLY")], ["Mixed Levels", "Flow", "Ropes Yoga"])
         self.assertIsNone(S.row("2026-12-28T17:00Z", 60, "Mixed Levels - o n l i n e"))
@@ -176,6 +193,26 @@ class Pages(unittest.TestCase):
         for p in (("venues", "index.html"), ("venues", "the-burren", "index.html"), ("neighborhoods", "harvard-square", "week.json"), ("neighborhoods", "davis-square", "week.json")):
             if os.path.exists(os.path.join(self.d, *p)):
                 self.assertNotIn("Handle Bar", self.read(*p), p)
+
+    def test_class_times_by_day(self):
+        now = datetime(2026, 12, 28, 15, 0, tzinfo=timezone.utc)
+        studio = SP.index(harvard([["2026-12-28T14:30Z", 45, "Now", "cycling class", "Maggi M", ""], ["2026-12-29T03:30Z", 45, "Late", "cycling class", "", "https://x.test/1"],
+                                   ["2027-01-20T17:00Z", 45, "Weeks away", "cycling class", "", ""]]), now)
+        at = datetime(2026, 12, 29, 18, 0, tzinfo=NOW.tzinfo).astimezone(__import__("scrapers").EASTERN)
+        events = [{"name": "Salsa for beginners", "venue": "The Burren", "category": "dance class", "_time": at, "url": "https://x.test/2"},
+                  {"name": "A concert", "venue": "The Burren", "category": "music", "_time": at, "url": "https://x.test/3"}]
+        days = SP.times(studio, [(at.date(), events)], now)
+        self.assertEqual((len(days), list(days)[0]), (7, "2026-12-28"))
+        self.assertEqual(days["2026-12-28"]["r"], [[570, 45, "Now", "cycling", 0, "Maggi M", ""], [1350, 45, "Late", "cycling", 0, "", "https://x.test/1"]])   # by Eastern time
+        self.assertEqual([r[2:4] for r in days["2026-12-29"]["r"]], [["Salsa for beginners", "dance"]])
+        self.assertEqual(days["2026-12-29"]["p"][0][3], "")   # no studio page to link to
+        self.assertEqual(sum(len(d["r"]) for d in days.values()), 3)
+
+    def test_every_day_on_the_page_has_its_file(self):
+        import re
+        days = re.findall(r'data-day="([^"]+)"', self.read("classes", "index.html"))
+        self.assertEqual(len(days), 7)
+        self.assertEqual(sorted(f"{d}.json" for d in days), sorted(f for f in os.listdir(os.path.join(self.d, "classes")) if f.endswith(".json")))
 
     def test_in_the_sitemap(self):
         self.assertEqual([r[0] for r in self.rows], ["classes/", "venues/the-handle-bar-harvard-square/"])

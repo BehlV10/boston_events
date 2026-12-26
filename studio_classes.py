@@ -18,7 +18,6 @@ studio_classes.json: {"read": when, "studios": {slug: {"name", "brand", "kind", 
 import argparse
 import html
 import json
-import math
 import os
 import re
 import subprocess
@@ -27,9 +26,11 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
+import requests
+
 from studio_list import (
-    BRAND_PAGES, CENTER, COREPOWER, DIRECTORY, DOWN_UNDER, DOWN_UNDER_PLACES, JETSET, MARIANA, MOMENCE, NEAR_KM, SINGLES, SOLIDCORE, SOULCYCLE, STATE, WALLA, XPONENTIAL,
-    city_key)
+    BRAND_PAGES, COREPOWER, DIRECTORY, JETSET, MARIANA, MOMENCE, MOVEMENT, SHARED, SINGLES, SOLIDCORE, SOLIDCORE_SITE, SOULCYCLE, STATE, WALLA, XPONENTIAL, address_of, city_key, near,
+    place_name)
 
 DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "studio_classes.json")
 DAYS = 14          # how far ahead a schedule is read
@@ -39,7 +40,7 @@ KEEP_DAYS = 10     # a studio that hasn't been readable for this long is dropped
 TYPES = (
     ("cycling class", r"cycl(?:e|ing)|\bride\b|\bspin(?:ning)?\b|\brhythm ride|\bbike\b"),
     ("boxing class", r"box(?:ing)?\b|\bbags\b|\bmitts\b|kick-?boxing|\b\d+v\d+\b|martial"),
-    ("dance class", r"salsa|bachata|rumba|timba|zumba|afro|\bdance|ballet|hip.?hop"),
+    ("dance class", r"salsa|bachata|rumba|timba|zumba|afro|\bdance|ballet|hip.?hop|bollyx|bollywood"),
     ("pilates class", r"pilates|reformer|sculpt|barre|\btoned?\b|tower"),
     ("yoga class", r"yoga|vinyasa|\bflow\b|hot ?26|bikram|\byin\b|ashtanga|meditat|breathwork|stretch|restor|iyengar|hatha"),
     ("strength class", r"strength|hiit|lift|run\b|tread|train|boot ?camp|circuit|conditioning|cardio|\babs\b|core|body|hyrox|\btrx\b|road\b|kettlebell|step\b|interval|pump"),
@@ -79,7 +80,7 @@ def tidy(title, native=""):
         letters = re.sub(r"[^A-Za-z]", "", s)
         return re.sub(r"[A-Za-z][A-Za-z&'’]*", _word, s) if len(letters) > 2 and letters.isupper() else s
 
-    title = re.sub(r"(?i)\s*[-–:]\s*in[- ](?:person|studio)(?: only)?\b|\s*\(\d+ ?min(?:ute)?s?\)", "", title or "")   # they all are, and the length is shown
+    title = re.sub(r"(?i)^in-studio\s+|\s*[-–:]\s*in[- ](?:person|studio)(?: only)?\b|\s*\(\d+ ?min(?:ute)?s?\)", "", title or "")   # they all are, and the length is shown
     name, kind = calm(title), calm(native).split(":")[0]
     if kind and class_type(name, default="") != class_type(kind, default="") and kind.lower() not in name.lower():
         name = f"{name} ({kind})"
@@ -104,12 +105,6 @@ def _utc(text, local=False):
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
 
 
-def near(lat, lng):
-    dy = (float(lat) - CENTER[0]) * 111.0
-    dx = (float(lng) - CENTER[1]) * 111.0 * math.cos(math.radians(CENTER[0]))
-    return math.hypot(dx, dy) <= NEAR_KM
-
-
 def row(start, minutes, title, native="", default=OTHER, instructor="", link=""):
     """One class, or None when it isn't one anyone can join."""
     if _SKIP.search(f"{title} {native}") or not (title or "").strip():
@@ -130,7 +125,11 @@ def studio(name, brand, kind, address, city, lat, lng, url, classes):
 
 def _get(url, headers=None, **kw):
     from scrapers import _SESSION, UA_CHROME
-    r = _SESSION.get(url, headers={"User-Agent": UA_CHROME, "Accept": "application/json, text/html;q=0.9", **(headers or {})}, timeout=25, **kw)
+    kw = {"headers": {"User-Agent": UA_CHROME, "Accept": "application/json, text/html;q=0.9", **(headers or {})}, "timeout": 25, **kw}
+    try:
+        r = _SESSION.get(url, **kw)
+    except requests.Timeout:   # a slow moment: once more
+        r = _SESSION.get(url, **kw)
     r.raise_for_status()
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}")
@@ -150,24 +149,29 @@ def mariana_classes(rows, default):
     return out
 
 
+def _pages(url):
+    out = []
+    while url and len(out) < 2000:
+        page = _get(url).json()
+        out += page["results"]
+        url = page.get("next")
+    return out
+
+
 def read_mariana(tenant, brand, kind, default, book, today):
     base = f"https://{tenant}.marianatek.com/api/customer/v1/"
     out = {}
-    for loc in _get(base + "locations?page_size=200").json()["results"]:
+    for loc in _pages(base + "locations?page_size=100"):
         lat, lng = loc.get("latitude"), loc.get("longitude")
-        if not (lat and lng and loc.get("listed", True)) or not near(lat, lng) or re.search(r"(?i)virtual|online", loc["name"]):
+        if not (lat and lng and loc.get("listed", True)) or not near(lat, lng) or re.search(r"(?i)virtual|online|\blive!|at home|partnerships|barry's x$", loc["name"]):
             continue
-        url = f"{base}classes?min_start_date={today}&max_start_date={today + timedelta(days=DAYS - 1)}&location={loc['id']}&page_size=500"
-        rows = []
-        while url and len(rows) < 2000:
-            page = _get(url).json()
-            rows += page["results"]
-            url = page.get("next")
-        place = re.sub(r"^(.*) \(Southie\)$", r"South Boston (\1)", loc["name"])
+        url = f"{base}classes?min_start_date={today}&max_start_date={today + timedelta(days=DAYS - 1)}&location={loc['id']}&page_size=100"
+        rows = _pages(url)
+        place = place_name(loc["name"])
         town = loc.get("city") or ""
         link = book if isinstance(book, str) else f"https://www.thehandlebarstudios.com/schedule/{book[loc['name']]}" if loc["name"] in book else "https://www.thehandlebarstudios.com/schedule"
-        slug, s = studio(f"{brand} – {place}", brand, kind, ", ".join(x for x in (loc.get("address_line_one"), town) if x),
-                         city_key(town, place), lat, lng, link, mariana_classes(rows, default))
+        slug, s = studio(f"{brand} – {place}", brand, kind, address_of(loc.get("address_line_one") or "", town, lat, lng),
+                         city_key(town, place, lat, lng), lat, lng, link, mariana_classes(rows, default))
         if s["classes"]:   # a location that's closed or not open yet has none
             out[slug] = s
     if not out:
@@ -184,7 +188,8 @@ def read_xponential(host, brand_id, brand, kind, default, today):
         classes = [row(_utc(x["starts_at"]), _minutes(x["starts_at"], x["ends_at"]), x["title"], "", default, (x.get("instructor") or {}).get("name") or "",
                        x.get("booking_url")) for x in rows if x.get("location_type", "physical") == "physical"]
         street = re.sub(rf",\s*{re.escape(loc['city'])}$", "", loc["address"].strip())
-        slug, s = studio(f"{brand} – {loc['name']}", brand, kind, f"{street}, {loc['city']}", city_key(loc["city"]), loc["lat"], loc["lng"],
+        place = place_name(loc["name"])
+        slug, s = studio(f"{brand} – {place}", brand, kind, address_of(street, loc["city"], loc["lat"], loc["lng"]), city_key(loc["city"], place, loc["lat"], loc["lng"]), loc["lat"], loc["lng"],
                          (loc.get("site_url") or "").split("?")[0].replace("http://", "https://"), classes)
         out[slug] = s
     if not any(s["classes"] for s in out.values()):
@@ -238,21 +243,21 @@ def branded_rows(rows, default):
 BRANDED = "https://brandedweb-next.mindbodyonline.com/components/widgets/schedules/view/%s/schedule"
 
 
-def read_down_under(places, today):
+def read_shared(brand, kind, default, widget, book, places, today):
+    """A brand with one Mindbody schedule for all its studios. `places` has what the schedule calls each: our name, address, city, pin."""
     by = {}
-    for x in parse_branded(_get(BRANDED % DOWN_UNDER).text):
+    for x in parse_branded(_get(BRANDED % widget).text):
         by.setdefault((x.get("location") or {}).get("name") or "", []).append(x)
     out = {}
     for label, rows in by.items():
         spot = places.get(label)
         if spot:
-            slug, s = studio(f"Down Under School of Yoga – {spot[0]}", "Down Under School of Yoga", "Yoga studio", spot[1], spot[2], *spot[3],
-                             "https://downunderyoga.com/full-schedule", branded_rows(rows, "yoga class"))
+            slug, s = studio(f"{brand} – {spot[0]}", brand, kind, spot[1], spot[2], *spot[3], book, branded_rows(rows, default))
             out[slug] = s
-        elif label:
-            print(f"  Down Under: no address for {label!r}, left out")
+        elif label and label not in places:   # None: known, and too far away
+            print(f"  {brand}: no address for {label!r}, left out")
     if not out:
-        raise RuntimeError("none of Down Under's studios are in its schedule")
+        raise RuntimeError(f"none of {brand}'s studios are in its schedule")
     return out
 
 
@@ -275,8 +280,48 @@ def parse_healcode(markup, default):
     return out
 
 
+def tribe_rows(events, default):
+    """The Dance Complex's calendar (WordPress's The Events Calendar). Its children's classes and online ones are left out."""
+    out = []
+    for x in events:
+        cats = {c["slug"] for c in x.get("categories") or []}
+        if x.get("all_day") or (cats and "classes-for-adults" not in cats and "classes" not in cats):
+            continue
+        out.append(row(_utc(x["utc_start_date"].replace(" ", "T") + "Z"), _minutes(x["start_date"].replace(" ", "T"), x["end_date"].replace(" ", "T")), html.unescape(x["title"]), "", default, "", x.get("url")))
+    return out
+
+
+def bollyx_rows(page, venue, today):
+    """BollyX's class finder: the classes coming up near a city, of which we keep one place's."""
+    from bs4 import BeautifulSoup
+    out, soup = [], BeautifulSoup(page, "html.parser")
+    if not soup.select_one(".js-autocomplete, .cr-class, .cr-filter, form"):
+        raise RuntimeError("BollyX's class finder isn't what it was")
+    for x in soup.select(".cr-class"):
+        where, when = x.select_one(".cr-class__location"), [li.get_text(" ", strip=True) for li in x.select(".-dateTime li")]
+        if not where or where.get_text(strip=True) != venue or len(when) < 3:
+            continue
+        day = datetime.strptime(when[1].replace(".", ""), "%b %d, %Y").date()
+        a, b = (datetime.strptime(f"{day} {t.strip()}", "%Y-%m-%d %I:%M %p") for t in when[2].split(" to "))
+        if today <= day <= today + timedelta(days=DAYS):
+            who_ = x.select_one('a[href*="/instructor/"]')
+            link = x.select_one("a.btn--details")
+            out.append(row(_utc(a.isoformat()), (b - a).seconds // 60, "BollyX", "", "dance class", who_.get_text(strip=True) if who_ else "", link["href"] if link else ""))
+    return out
+
+
 def read_single(name, kind, default, address, city, ll, url, reader, key, today):
-    if reader == "branded":
+    if reader == "bollyx":
+        classes = bollyx_rows(_get(f"https://bollyx.com/class-results?place_id={key[0]}").text, key[1], today)
+        slug, s = studio(name, name, kind, address, city, *ll, url, classes)   # once a week, and off for weeks at a time: none is fine
+        return {slug: s}
+    if reader == "tribe":
+        classes, page = [], f"{key}/wp-json/tribe/events/v1/events?per_page=50&start_date={today}&end_date={today + timedelta(days=DAYS - 1)}"
+        while page and len(classes) < 1000:
+            got = _get(page).json()
+            classes += tribe_rows(got["events"], default)
+            page = got.get("next_rest_url")
+    elif reader == "branded":
         classes = branded_rows(parse_branded(_get(BRANDED % key).text), default)
     elif reader == "healcode":
         classes = []
@@ -303,15 +348,32 @@ def momence_rows(sessions, place, default):
 
 def read_momence(brand, kind, default, host, book, places, today):
     out = {}
-    for place, address, city, ll, number in places:
+    for place, address, city, ll, numbers in places:   # a studio with two rooms has a number for each
         rows, last = [], str(today + timedelta(days=DAYS))
         for n in range(10):
             got = _get(f"https://readonly-api.momence.com/host-plugins/host/{host}/host-schedule/sessions?sessionTypes[]=fitness&fromDate={today}T05:00:00.000Z"
-                       f"&pageSize=100&page={n}&locationIds[]={number}").json()["payload"]
+                       f"&pageSize=100&page={n}" + "".join(f"&locationIds[]={x}" for x in numbers)).json()["payload"]
             rows += [x for x in got if x["startsAt"][:10] < last]
             if len(got) < 100 or got[-1]["startsAt"][:10] >= last:
                 break
         slug, s = studio(f"{brand} – {place}", brand, kind, address, city, *ll, book, momence_rows(rows, place, default))
+        out[slug] = s
+    return _some(out)
+
+
+def movement_rows(occurrences, first, last):
+    """A climbing gym's yoga and fitness classes. Its climbing lessons, youth teams and events aren't workout classes."""
+    return [row(_utc(f"{x['date']}T{x['time']}:00", local=True), x.get("durationMinutes"), x["name"], "", {"yoga": "yoga class", "fitness": "strength class"}[x["discipline"]],
+                x.get("instructor") or "", x.get("signUpLink"))
+            for x in occurrences if x["discipline"] in ("yoga", "fitness") and not x.get("canceled") and str(first) <= x["date"] <= str(last)]
+
+
+def read_movement(today):
+    out, last = {}, today + timedelta(days=DAYS - 1)
+    for place, address, city, ll, page in MOVEMENT:
+        months = sorted({f"{d:%Y-%m}" for d in (today, last)})
+        rows = [x for m in months for x in _get(f"https://movementgyms.com/api/calendar/{page}?m={m}&w=8").json()["occurrences"] if x["date"][:7] == m]
+        slug, s = studio(f"Movement – {place}", "Movement", "Climbing gym with yoga & fitness", address, city, *ll, f"https://movementgyms.com/{page}/calendar/", movement_rows(rows, today, last))
         out[slug] = s
     return _some(out)
 
@@ -391,8 +453,8 @@ def solidcore_rows(classes):
 
 def read_solidcore(today):
     out = {}
-    for place, address, city, ll, page, number in SOLIDCORE:
-        rows = _get(f"https://prod-ecs.api.bluespringhq.com/class?siteId=458110&startDateTime={today}&endDateTime={today + timedelta(days=DAYS - 1)}&locationIds={number}&version=2").json()["classes"]
+    for place, address, city, ll, page, number in SOLIDCORE:   # location numbers start again at each site: 2 is Chelsea on New York's
+        rows = _get(f"https://prod-ecs.api.bluespringhq.com/class?siteId={SOLIDCORE_SITE}&startDateTime={today}&endDateTime={today + timedelta(days=DAYS - 1)}&locationIds={number}&version=2").json()["classes"]
         slug, s = studio(f"[solidcore] – {place}", "[solidcore]", "Reformer strength studio", address, city, *ll, f"https://solidcore.co/studios/{page}", solidcore_rows(rows))
         out[slug] = s
     return _some(out)
@@ -457,7 +519,8 @@ def sources():
     out += [(m[0], lambda today, a=m: read_momence(*a, today)) for m in MOMENCE]
     out += [("JETSET Pilates", read_jetset)] if JETSET else []
     out += [(s[0], lambda today, a=s: read_single(*a, today)) for s in SINGLES]
-    out += [("Down Under School of Yoga", lambda today: read_down_under(DOWN_UNDER_PLACES, today))] if DOWN_UNDER else []
+    out += [(m[0], lambda today, a=m: read_shared(*a, today)) for m in SHARED]
+    out += [("Movement", read_movement)] if MOVEMENT else []
     return out
 
 
