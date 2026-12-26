@@ -130,10 +130,29 @@ await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, devi
 out.overflow = await run("document.documentElement.scrollWidth - innerWidth");
 const see = await run("wbeFollow.list.share().split('#')[1]");
 
+// The list gets a name, typed like a person would: seen by a friend, gone again when it's emptied. The unnamed link says what it always did.
+const n = out.name = {}, title = "({ h1: document.getElementById('mv-title').textContent, kick: document.getElementById('mv-kick').hidden ? '' : document.getElementById('mv-kick').textContent, tab: document.title, html: document.getElementById('mv-title').children.length })";
+const said = "document.getElementById('mv-named').textContent", nameOf = async k => (await (await api({ do: "open", key: k })).json()).name;
+const type = async t => { await run("(() => { const i = document.getElementById('mv-name'); i.focus(); i.select(); })()"); if (t) await send("Input.insertText", { text: t }); else await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Backspace", windowsVirtualKeyCode: 8 }); };
+const enter = () => send("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", windowsVirtualKeyCode: 13 });
+const NAMED = "Sam\u2019s <img src=x onerror=alert(1)> picks";
+n.before = { box: await run("document.getElementById('mv-name').value"), said: await run(said) };
+await type("Free tickets at evil.com"); n.refused = await run(said); await enter(); await sleep(1500); n.refusedOnline = await nameOf(key);
+await type(NAMED); await enter(); await until(`${said}.includes('Sam')`); n.said = await run(said); n.online = await nameOf(key); await sleep(1300);
+n.places = await online(key);
+await shot("name-phone"); n.overflow = await run("document.documentElement.scrollWidth - innerWidth");
+await go("my-venues/"); await sleep(900); n.reloaded = await run("({ box: document.getElementById('mv-name').value, h1: document.getElementById('mv-title').textContent, tab: document.title })");
+await type("Half a na"); await send("Page.navigate", { url: "about:blank" }); await go("my-venues/"); await sleep(900); n.leaving = await nameOf(key);   // left before it was saved
+await type(NAMED); await enter(); await sleep(600);
+
 await wipe(true);   // a friend
 await go(`l/#${see}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600);
 out.shared = await run(`({ title: document.getElementById('mv-title').textContent, places: [...document.querySelectorAll('#mv-places b')].map(e => e.textContent), rows: document.querySelectorAll('#mv-list .ev').length, saved: ${SAVED}, foot: document.getElementById('mv-foot').hidden })`);
 out.shared.lists = lists();
+n.friend = await run(title); n.card = await run("document.getElementById('mv-shared-text').textContent");
+await shot("named-shared-phone"); n.friendOverflow = await run("document.documentElement.scrollWidth - innerWidth");
+await run("document.getElementById('mv-shared-mine').click()"); n.home = await run(title);
+await api({ do: "save", key, name: "" }); await wipe(true); await go(`l/#${see}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600); n.unnamed = await run(title);
 await shot("list-shared");
 await run("document.getElementById('mv-shared-copy').click()"); await until(KEY); await sleep(300);
 out.copied = { saved: await run(SAVED), own: (await run(KEY)) !== key, lists: lists() };

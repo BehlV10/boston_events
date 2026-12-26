@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import worker, { idOf, randomId } from "./worker.js";
+import worker, { idOf, listName, randomId } from "./worker.js";
 
 // D1's prepare/bind/first/run/batch on top of Node's own SQLite, so the real SQL runs.
 function fakeD1() {
@@ -128,4 +128,34 @@ test("groups, and only some of what's on at a venue", async () => {
   assert.deepEqual((await ask(env, { do: "view", id: a.view })).only, { "v:the-hugh": ["games", "=board game"] });
   const b = await ask(env, { do: "save", key: a.key, set: { p: { "v:the-hugh": { n: "The Hugh", t: 1 } } } });
   assert.equal(b.list.p["v:the-hugh"].o, undefined);
+});
+
+test("a list's name shows on the view-only link, and lists without one are as they were", async () => {
+  const env = { DB: fakeD1() }, a = await make(env), row = () => env.DB.db.prepare("SELECT data FROM lists").get().data, before = row();
+  assert.deepEqual([a.name, a.list.n, (await ask(env, { do: "view", id: a.view })).name], ["", undefined, undefined]);
+  assert.deepEqual(Object.keys(JSON.parse(before)), ["p", "h", "s"]);
+  const b = await ask(env, { do: "save", key: a.key, name: "  Weekend\n comedy " });
+  assert.deepEqual([b.name, b.list.n], ["Weekend comedy", undefined]);
+  const v = await ask(env, { do: "view", id: a.view });
+  assert.deepEqual([v.name, v.places], ["Weekend comedy", ["v:the-burren", "a:davis-square"]]);
+  // A page from before names, on another device, changes the list and doesn't mention the name
+  await ask(env, { do: "save", key: a.key, set: { p: { "a:harlem": { n: "Harlem", t: 1 } } } });
+  assert.equal((await ask(env, { do: "view", id: a.view })).name, "Weekend comedy");
+  assert.equal((await ask(env, { do: "open", key: a.key })).name, "Weekend comedy");
+  assert.equal((await ask(env, { do: "mine" }, { headers: { Cookie: `boston_list=${a.key}` } })).name, "Weekend comedy");
+  for (const name of [5, null, {}, "Free tickets at evil.com"]) assert.equal((await ask(env, { do: "save", key: a.key, name })).name, "Weekend comedy");
+  await ask(env, { do: "save", key: a.key, name: "", del: { p: ["a:harlem"] } });
+  assert.equal(row(), before);
+  assert.equal((await ask(env, { do: "create", set: { p: { "a:davis-square": AREA } }, name: "Mine" })).name, "Mine");
+  assert.equal((await ask(env, { do: "create", name: "Only a name" })).status, 400);
+});
+
+test("a name is one short line of plain characters with no web address", () => {
+  assert.equal(listName("x".repeat(500)).length, 60);
+  assert.equal([...listName("\u{1f389}".repeat(80))].length, 60);
+  assert.equal(listName("a\u202egnp.exe\u200b\u0000 \u2066b"), "agnp.exe b");
+  assert.equal(listName("Z\u0301\u0302\u0303\u0304\u0305\u0306\u0307!"), "Z\u0301\u0302\u0303\u0304!");
+  assert.equal(listName(" \u200b\u2800\u3164 \u200d "), "");
+  for (const ok of ["Sam\u2019s picks <b>& more</b>", "J.Cole, B.B. King, St.Patrick", "Dr. Dog 8 p.m.", "Caf\u00e9 \u65e5\u672c\u8a9e \u0648\u0633\u0637", "\u{1f468}\u200d\u{1f469}\u200d\u{1f467} days", "24/7 and/or"]) assert.equal(listName(ok), ok);
+  for (const bad of ["evil.com", "see https://x", "WWW.Evil.example", "go to bit.ly/abc", "a.b.zip/x", "me@mail.org", "evil\uff0ecom", "e\u200bvil.c\u200bom"]) assert.equal(listName(bad), null, bad);
 });
