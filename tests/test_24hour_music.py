@@ -23,6 +23,9 @@ class VenueInTitle(unittest.TestCase):
             evs = scrapers.scrape_24hour_music("https://tickets.24hourmusic.com/", "ua")
         self.assertEqual([(e["name"], e["venue"]) for e in evs], [
             ("LUNASA", "Somerville Theatre"), ("Hrushka, Wendy Lucas", "The Burren (Somerville)")])
+        source = next(v for v in scrapers.VENUES if v["name"] == "24 Hour Music")
+        evs = scrapers._normalize_and_filter_events(evs, source)
+        self.assertEqual([e["category"] for e in evs], ["music", "music"])
 
 
 if __name__ == "__main__":
