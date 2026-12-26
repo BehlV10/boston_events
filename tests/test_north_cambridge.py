@@ -21,6 +21,7 @@ class NorthCambridge(unittest.TestCase):
         for venue, address, want in (("Tilde Cafe & Wine Bar", "2376 Massachusetts Ave, Cambridge", "north_cambridge"), ("Mix Bar & Kitchen", "50 Cambridgepark Drive, Cambridge", "north_cambridge"),
                                      ("Cambridge Public Library (O'Neill Branch)", "", "north_cambridge"), ("Toad", "1912 Massachusetts Ave, Cambridge", "porter_sq")):
             self.assertEqual(T.resolve_subarea("cambridge", {"name": "x", "venue": venue, "address": address}, {"address": address})[1], want, venue)
+        self.assertEqual(N.areas_of({"name": "x", "venue": "Lizard Lounge"}), ["porter-square"])
         self.assertIn("north_cambridge", [slug for slug, _name, _icon in T.SUBAREAS_BY_CITY["cambridge"]])
 
 

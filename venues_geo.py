@@ -185,7 +185,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "porter square books": (42.38987, -71.11858, "Porter Square", "25 White St, Cambridge", "Porter Square Books"),
     "cafe zing": (42.38987, -71.11858, "Porter Square", "25 White St, Cambridge", "Cafe Zing"),
     "ikeda center": (42.3717, -71.1137, "Harvard Square", "396 Harvard St, Cambridge", "Ikeda Center for Peace, Learning, and Dialogue"),
-    "lizard lounge": (42.38209, -71.11937, "North Cambridge", "1667 Massachusetts Ave, Cambridge", "Lizard Lounge"),
+    "lizard lounge": (42.38209, -71.11937, "Porter Square", "1667 Massachusetts Ave, Cambridge", "Lizard Lounge"),
     "central rock gym": (42.3940, -71.1516, "North Cambridge", "127 Smith Pl, Cambridge", "Central Rock Gym"),
 
     # Contra, English country and swing dance halls, placed at their address (US Census geocoder, 2026-12-24)
@@ -894,7 +894,7 @@ VENUE_RULES = [
     ("all she wrote", (42.3816, -71.0848, "East Somerville", "75 Washington St, Somerville", "All She Wrote Books")),
     ("manray", (42.3662, -71.1027, "Central Square", "40 Prospect St, Cambridge", "ManRay")),
     ("passim", (42.3741, -71.1204, "Harvard Square", "47 Palmer St, Cambridge", "Club Passim")),
-    ("lizard lounge", (42.38209, -71.11937, "North Cambridge", "1667 Massachusetts Ave, Cambridge", "Lizard Lounge")),
+    ("lizard lounge", (42.38209, -71.11937, "Porter Square", "1667 Massachusetts Ave, Cambridge", "Lizard Lounge")),
     ("somerville public library (east branch)", (42.38793, -71.08356, "East Somerville", "115 Broadway, Somerville", "Somerville Public Library (East Branch)")),
     ("somerville public library (west branch)", (42.3986, -71.1218, "Davis Square", "40 College Ave, Somerville", "Somerville Public Library (West Branch)")),
     ("somerville public library", (42.3858, -71.0944, "Somerville", "79 Highland Ave, Somerville", "Somerville Public Library (Central)")),
