@@ -178,8 +178,8 @@ def near_identical(name1, name2, venue_words=()):
 
 
 def _headline(title, venue_words):
-    """The title up to its first aside: "SUPREME ISLAND - MTP EVENTS" and "Supreme Island(Elite Affairs)" are one party."""
-    return _tokens(re.split(r"\s[-|@~]\s|[(\[|:]", fold(title).strip(), maxsplit=1)[0], venue_words)
+    """The title up to its first aside (not a colon: "Speed Dating at Planted Cafe: Gamers" is one of a series): "SUPREME ISLAND - MTP EVENTS" and "Supreme Island(Elite Affairs)" are one party."""
+    return _tokens(re.split(r"\s[-|@~]\s|[(\[|]", fold(title).strip(), maxsplit=1)[0], venue_words)
 
 
 def same_headline(name1, name2, venue_words=()):
@@ -197,14 +197,25 @@ def free_and_paid(a, b):
     return free(a) and paid(b) or free(b) and paid(a)
 
 
+# One organizer's titles that differ by these are two events: a class before the party, a beginner and an intermediate one
+_APART = {"class", "classes", "lesson", "lessons", "workshop", "workshops", "beginner", "beginners", "intermediate", "advanced", "rooftop", "terrace", "ballroom",
+          "loft", "penthouse", "basement", "cellar"}
+_ONCE = {"trivia", "karaoke", "bingo", "salsa"}  # not New Year's Eve: a bar can sell a second party elsewhere
+
+
 def one_calendar_twice(a, b, venue_words=()):
     """Two listings on one calendar, at one minute, for one event. A venue's own calendar means what it says (two classes at
     once), but for a trivia or karaoke night; a guide's or Meetup's has the same night from two organizers. Stricter than
     near_identical: "vs Colgate" and "vs Fairfield" are two meets, however long the rest of the title."""
     t1, t2 = _tokens(a["name"], venue_words), _tokens(b["name"], venue_words)
     if own_listing(a) or own_listing(b):
-        if not any(k in t1 and k in t2 for k in _ONE_A_NIGHT):
+        if not _ONCE & set(t1) & set(t2):
             return False
+    if _APART & (set(t1) ^ set(t2)):
+        return False
+    heads = [n.split(":")[0] for n in (fold(a["name"]), fold(b["name"])) if re.search(r"\D:\s", n)]
+    if len(heads) == 2 and _tokens(heads[0], ()) != _tokens(heads[1], ()):
+        return False  # "New York, New York: The Hirschfeld Collection" and "Art of the Street: Selections from the Hirschfeld Collection"
     n1, n2 = sorted((_names(t1), _names(t2)), key=len)
     return near_identical(a["name"], b["name"], venue_words) and len(_matched(n1, n2)) == len(n1) \
         or same_headline(a["name"], b["name"], venue_words)

@@ -99,6 +99,11 @@ class SameTitleTests(unittest.TestCase):
         for a, b, venue, source in (
                 ("Boston University Men's Swimming & Diving vs Colgate", "Boston University Men's Swimming & Diving vs Fairfield", "FitRec", "BU Terriers Athletics"),
                 ("Affordable Spanish Classes in Boston (online courses)", "Register: Affordable Russian Classes in Boston (online courses)", "Boston Area Spanish Exchange", "Downtown Boston BID"),
+                ("Argentine Tango Beginner Class", "Argentine Tango Intermediate Class", "Dance Fever Studios", "DanceUS"),
+                ("Intro to Lindy Hop: Beginner Class at Midtown Swings", "Midtown Swings \u2013 Weekly Swing Dance Party", "Danznik Studios", "NYC Swings"),
+                ("Speed Dating at Planted Cafe: Cougars & Cubs", "Speed Dating at Planted Cafe: Gamers and Geeks", "Smith Hall", "Lo"),
+                ("City Lights: The Elie and Sarah Hirschfeld Collection", "Art of the Street: Selections from the Elie and Sarah Hirschfeld Collection", "The Historical", "Lincoln Square BID"),
+                ("Off-Site: New Year's Eve @ Brooklyn Roots Collective", "New Year's Eve At Cafe Erzulie", "Cafe Erzulie", "Cafe Erzulie (own calendar)"),
                 ("3 Mile Run Starting From Davis Square", "5-6 Mile Run Starting From Davis Square", "Seven Hills Park", "Meetup Boston (by topic)"),
                 ("Craft Workshop: Longarm Studio Time - Sew by the Hour", "Craft Workshop: Sew by the Hour Studio Time", "Gather Here", "Gather Here")):
             self.assertFalse(found(a, b, venue, source), (a, b))
