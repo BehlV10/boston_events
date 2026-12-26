@@ -251,6 +251,7 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(g["held"], three + [g["spot"]], "a drag isn't a click")
         self.assertEqual((sorted(g["again"]["saved"]), g["again"]["narrowed"]), (sorted(three), 0), g)
         self.assertRegex(g["again"]["toast"], r"^Stopped following .+\.Undo", g)
+        self.assertEqual(r["lined"], {"desktop": 1, "phone": 2}, "on a computer, titles line up with and without a picture")
         t = r["touch"]
         self.assertNotEqual(t["side"]["at"], "translate(0.0 0.0)", t)
         self.assertEqual((t["side"]["y"], t["saved"]), (0, []), t)
@@ -366,6 +367,7 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(n["friend"], {"h1": named, "kick": "A shared list", "tab": f"{named}, a shared list · Wicked Boston Events", "html": 0}, r)
         self.assertIn("and named the list", n["card"], r)
         self.assertEqual(n["home"], {"h1": "Following", "kick": "", "tab": "Following · Wicked Boston Events", "html": 0}, r)
+        self.assertEqual(n["slow"], {"titles": ["\u00a0", named], "said": "Loading the list…", "start": False, "card": False}, "no stand-in name while a shared list loads")
         self.assertEqual(n["unnamed"], {"h1": "A shared list", "kick": "", "tab": "Following · Wicked Boston Events", "html": 0}, r)
         self.assertEqual((n["overflow"], n["friendOverflow"]), (0, 0), r)
         self.assertEqual(r["shared"]["title"], named, r)
@@ -381,7 +383,7 @@ class InBrowser(unittest.TestCase):
         w = r["wider"]
         self.assertEqual(w["panel"], {"text": "Hosted by Board Game Icebreakers♡ Follow", "now": "♥ Following"}, r)
         self.assertEqual(w["found"], ["Mewton Trainers"], r)
-        self.assertEqual(w["quiet"], {"found": ["Old Town PoGO | Pokémon GO group · Old Town · nothing listed right now"], "chip": "Old Town PoGOnone listed",
+        self.assertEqual(w["quiet"], {"found": ["Old Town PoGO | Pokémon GO group · Old Town · nothing listed right now"], "chip": "Old Town PoGO0",
                                       "says": "Nothing listed right now. It stays on your list, and new dates show up here.", "overflow": 0}, r)
         self.assertEqual(w["rows"], {"a": ["Inman"], "v": ["The Lilypad"], "g": ["Board Game Icebreakers", "Mewton Trainers"]}, r)
         self.assertEqual(w["all"], ["Board Game Night", "Stand-Up Hour", "Quiz of the Year", "Raid Hour", "Board Game Night"], r)
