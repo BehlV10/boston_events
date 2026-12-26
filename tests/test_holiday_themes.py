@@ -81,24 +81,41 @@ class HolidayAssetsTest(unittest.TestCase):
             self.assertLessEqual(len(H.short_greeting(h)), 32, h["key"])
             self.assertGreaterEqual(len(H.short_greeting(h)), 5, h["key"])
 
-    def test_everyday_banner_shows_the_skyline_on_a_computer(self):
-        # In banner.jpg the two tall towers' roofs are about 220px down and the shoreline is at 480px. "cover"
-        # scales the picture to the window, so each width shows a different strip: it must hold the skyline.
-        import re
+    def test_everyday_banner_is_the_wide_picture_on_a_computer(self):
+        # A long strip, wide enough that a 220px banner never zooms into it.
         from PIL import Image
         import ux_home
-        pos = int(re.search(r"\.banner \{ min-height:200px;[^}]*background-position:center (\d+)%", ux_home.top_bar_css()).group(1)) / 100
-        w0, h0 = Image.open(os.path.join(ROOT, "banner.jpg")).size
-        for width in (861, 1024, 1280, 1440, 1920, 2560):
-            scale = width / w0
-            top = (h0 * scale - 220) * pos / scale
-            self.assertLessEqual(top, 225, width)
-            self.assertGreaterEqual(top + 220 / scale, 335, width)
+        w, h = Image.open(os.path.join(ROOT, "banner_wide.jpg")).size
+        self.assertGreater(w * 220 / h, 2560)
+        css = ux_home.wide_banner_css()
+        self.assertIn("@media (min-width:861px)", css)
+        for theme in ("classic", "light", "indie", "anime"):
+            self.assertRegex(css, rf'html\[data-theme="{theme}"\] \.banner \{{[^}}]*banner_wide\.webp')
+        for h in H.HOLIDAYS:
+            self.assertNotIn(f'"{h["key"]}"', css)
 
     def test_greetings_html(self):
         html = H.greeting_html()
         for h in H.HOLIDAYS:
             self.assertIn(f'data-for="{h["key"]}"', html)
+
+
+class FeedNote(unittest.TestCase):
+    """The My Feed note takes the greeting's place from Dec 26 through Dec 31, 2026, then ends by itself."""
+
+    def test_built_through_new_years_eve_only(self):
+        for d in (date(2026, 12, 26), date(2026, 12, 31)):
+            self.assertIn('href="/feed/"', H.feed_note_html(d))
+        self.assertEqual(H.feed_note_html(date(2027, 1, 1)), "")
+
+    def test_page_checks_the_visitors_date(self):
+        self.assertIn(">= '2026-12-26'", H.feed_note_js())
+        self.assertIn("<= '2026-12-31'", H.feed_note_js())
+
+    def test_new_years_eve_keeps_its_greeting(self):
+        from html import escape
+        self.assertIn(escape(H._BY_KEY["newyearseve"]["greeting"]), H.feed_note_html(date(2026, 12, 31)))
+        self.assertIn('[data-theme="newyearseve"] .feed-note-hello', H.holiday_theme_css())
 
 
 if __name__ == "__main__":

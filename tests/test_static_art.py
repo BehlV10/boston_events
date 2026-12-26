@@ -52,7 +52,8 @@ class StaticArtTest(unittest.TestCase):
         self.assertNotRegex(page, r"url\('[^']*banner[^']*\.jpg")
         with open(os.path.join(ROOT, "_headers"), encoding="utf-8") as f:
             headers = f.read()
-        for path in ("/banner.webp", "/banner_halloween.webp", "/static/holidays/*.webp"):
+        self.assertRegex(page, r"url\('banner_wide\.webp\?v=[0-9a-f]{10}'\)")
+        for path in ("/banner.webp", "/banner_wide.webp", "/banner_halloween.webp", "/static/holidays/*.webp"):
             self.assertRegex(headers, re.escape(path) + r"\n  Cache-Control: public, max-age=31536000, immutable")
 
 

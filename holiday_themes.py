@@ -252,6 +252,10 @@ HOLIDAYS = [
                  "sky": ["#07051a", "#241a55", "#5b3a8a"], "skyline": "#08061a", "water": "#17123a"}},
 ]
 
+# The banner note that points to My Feed, in the greeting's place from the day after Christmas through
+# New Year's Eve. It ends by itself: the page checks the visitor's date, and later builds leave it out.
+FEED_NOTE_DAYS = (date(2026, 12, 26), date(2026, 12, 31))
+
 HOLIDAY_KEYS = [h["key"] for h in HOLIDAYS]
 _BY_KEY = {h["key"]: h for h in HOLIDAYS}
 
@@ -302,7 +306,7 @@ def _rgba(hex_color, a):
 # greeting sits in the empty bottom-right corner on a computer, and on a phone a short version of it
 # shares the title's 34px row (22px title + 12px greeting) instead of adding one.
 def _greeting_layout_css():
-    sel = ":is(" + ", ".join(f'[data-theme="{k}"]' for k in HOLIDAY_KEYS) + ")"
+    sel = ":is([data-feed-note], " + ", ".join(f'[data-theme="{k}"]' for k in HOLIDAY_KEYS) + ")"
     g = f"{sel} .holiday-greeting"
     return [
         ".greeting-short { display: none; }",
@@ -381,7 +385,58 @@ def holiday_theme_css():
         rules.append(f"{sel} .theme-pill-btn.active {{ background: linear-gradient(135deg, {a} 0%, {a2} 100%);"
                      f" color: #fff; box-shadow: 0 0 10px {_rgba(a, 0.5)}; }}")
         rules.append(f"{sel} .badge-highlight {{ border-color: {a}; color: {a}; }}")
-    return "\n  ".join(rules)
+    return "\n  ".join(rules + _feed_note_css())
+
+
+def _feed_note_css():
+    """My Feed takes the greeting's place while <html> has data-feed-note; a holiday's own greeting stays, in front."""
+    rules = [
+        "[data-feed-note] .holiday-greeting[data-for] { display: none; }",
+        "[data-feed-note] .feed-note { display: inline-flex; text-decoration: none; }",
+        "[data-feed-note] .feed-note u { text-underline-offset: 2px; }",
+        "[data-feed-note] .feed-note:hover u { text-decoration-thickness: 2px; }",
+        '[data-theme="light"] .feed-note { background: rgba(255, 255, 255, 0.88); border-color: var(--border-hover); }',
+        ".feed-note-hello, .feed-note-try { display: none; }",
+        # On a phone the line is only 12px tall, so the area that takes a tap reaches past it.
+        '@media (max-width: 860px) { [data-feed-note] .feed-note { position: relative; max-width: calc(100% - 140px); }'
+        ' [data-feed-note] .feed-note::after { content: ""; position: absolute; inset: -12px -8px; }'
+        ' [data-feed-note] .feed-note .greeting-short { overflow: visible; }'
+        ' [data-theme="light"][data-feed-note] .feed-note { margin-left: -4px; padding: 0 4px; border-radius: 4px;'
+        ' background: rgba(255, 255, 255, 0.88); text-shadow: none; } }',
+    ]
+    for k in _feed_note_holidays():
+        rules += [f'[data-theme="{k}"] .feed-note-hello[data-for="{k}"] {{ display: inline; }}',
+                  f'[data-theme="{k}"] .greeting-full .feed-note-hello[data-for="{k}"] {{ display: block; }}',
+                  f'@media (min-width: 861px) {{ [data-theme="{k}"] .feed-note {{ border-radius: 16px; padding: 6px 14px; line-height: 1.4; }} }}',
+                  f'[data-theme="{k}"] .feed-note-hello[data-for="{k}"] ~ .feed-note-new {{ display: none; }}',
+                  f'[data-theme="{k}"] .feed-note-hello[data-for="{k}"] ~ .feed-note-try {{ display: inline; }}']
+    return rules
+
+
+def _feed_note_holidays():
+    first, last = FEED_NOTE_DAYS
+    return sorted(set(holiday_calendar(first, (last - first).days + 1).values()))
+
+
+def feed_note_html(today):
+    """The My Feed note, or nothing once its last day is over."""
+    from html import escape
+    if today > FEED_NOTE_DAYS[1]:
+        return ""
+    def hello(text):
+        return "".join(f'<span class="feed-note-hello" data-for="{k}">{escape(text(_BY_KEY[k]))} </span>' for k in _feed_note_holidays())
+    return ('<a class="holiday-greeting feed-note" href="/feed/">'
+            f'<span class="greeting-full">{hello(lambda h: h["greeting"])}'
+            'Check out the new <u>My Feed</u> page: events from the places you follow</span>'
+            f'<span class="greeting-short">{hello(short_greeting)}'
+            '<span class="feed-note-new">Check out the new</span><span class="feed-note-try">Try</span> <u>My Feed</u></span></a>')
+
+
+def feed_note_js():
+    """For the page's first script: marks <html> while the note should show, by the visitor's own date."""
+    first, last = (d.isoformat() for d in FEED_NOTE_DAYS)
+    return (f"document.documentElement.toggleAttribute('data-feed-note', "
+            f"localISODate(new Date()) >= '{first}' && localISODate(new Date()) <= '{last}');")
 
 
 def short_greeting(h):

@@ -387,9 +387,35 @@ def top_bar_html(prefix=""):
             f'<nav aria-label="Guides">{links}</nav><button type="button" class="home-theme" id="home-theme" aria-label="Switch between dark and light"></button>{guide_hubs.neighborhoods_link_html(prefix)}{guide_hubs.more_menu_html(prefix)}</header>')
 
 
+def wide_banner_css():
+    """The everyday banner on a computer: banner_wide.jpg (scripts/make_wide_banner.py: banner.jpg carried on to
+    both sides), with a fade behind the site's name on the left. Phones use banner.jpg itself, and each holiday
+    keeps its own art."""
+    from static_art import art_url
+
+    def fade(rgb, angle, a0, a1, start, end):
+        steps = [(i / 8, (i / 8) ** 2 * (3 - i / 4)) for i in range(9)]   # eased, so the fade shows no edge
+        return f"linear-gradient({angle}, " + ", ".join(
+            f"rgba({rgb}, {a0 + (a1 - a0) * e:.3f}) calc({start} + ({end} - ({start})) * {t:g})" for t, e in steps) + ")"
+    rules = []
+    for theme, rgb, left in (("classic", "12, 14, 20", .50), ("indie", "11, 13, 17", .62), ("anime", "24, 14, 52", .55), ("light", "245, 246, 250", .84)):
+        light = theme == "light"
+        rules.append(f'    html[data-theme="{theme}"] .banner {{ background: '
+                     + fade(rgb, "90deg", left, 0, "50% - 430px" if light else "50% - 380px", "50% + 60px" if light else "50% + 140px") + ", "
+                     + fade(rgb, "180deg", 0, .40 if light else .35, "82%" if light else "72%", "100%")
+                     + f", url('{art_url('banner_wide.jpg')}') center / cover no-repeat border-box; }}")
+    # On the light theme the name is dark, so a soft pale glow keeps it clear of the trees and rooftops behind it.
+    rules.append('    html[data-theme="light"] .banner-title { position:relative; isolation:isolate; }')
+    rules.append('    html[data-theme="light"] .banner-title::before { content:""; position:absolute; inset:-6px -24px -8px; z-index:-1; '
+                 'border-radius:40px; background:rgba(238, 239, 245, .60); filter:blur(16px); }')
+    # This theme's clear button would vanish on the bright side of the sky.
+    rules.append('    html[data-theme="indie"] .banner .pill-submit-btn { background:rgba(18, 21, 28, .82); }')
+    return "  @media (min-width:861px) {\n" + "\n".join(rules) + "\n  }\n"
+
+
 def top_bar_css():
     import hub_theme
-    return hub_theme.MORE_CSS + """
+    return hub_theme.MORE_CSS + wide_banner_css() + """
   .home-nav { position:sticky; top:0; z-index:950; display:flex; align-items:center; gap:8px; height:52px; padding:0 20px; background:var(--card); border-bottom:1px solid var(--border); }
   .home-nav nav { flex:1; min-width:0; height:44px; overflow:hidden; display:flex; flex-wrap:wrap; }
   .home-nav nav a, .home-nav > .hood-menu-btn { display:inline-flex; align-items:center; height:44px; padding:0 11px; color:var(--fg); opacity:.82; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
@@ -401,7 +427,7 @@ def top_bar_css():
   @media (min-width:861px) {
     html { scroll-padding-top:60px; }
     /* The bar takes 52px, so the picture gives up more than that: events start higher on a laptop */
-    .banner { min-height:200px; padding-top:20px; padding-bottom:18px; background-position:center 34%; }   /* 34%: the strip with the skyline */
+    .banner { min-height:200px; padding-top:20px; padding-bottom:18px; }
     .banner-top-tag { display:none; }
     .banner-title { font-size:38px; }
     .day h2 { top:52px; }
