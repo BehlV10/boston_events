@@ -213,6 +213,14 @@ await run("document.querySelector('#hub-more [data-hood-menu]').click()"); await
 await run("document.getElementById('hood-menu').hidePopover()"); await size(1280, 900, false); await sleep(200); out.bar.desktop = await run(bar);
 out.bar.alike = await run(`(() => { const look = e => { const c = getComputedStyle(e); return [c.color, c.fontSize, c.fontWeight, c.fontFamily, c.padding, c.backgroundColor, c.border, c.borderRadius].join('|'); };
   return new Set([...document.querySelectorAll('.hub-nav-links > a:not(.active, .nav-hi), .hub-nav > a:not(.active)')].filter(e => e.offsetWidth).map(look)).size; })()`);
+// The highlighted links stay in the bar's view, on a phone and on a desktop, wherever the open page's own link is
+out.bar.inView = {};
+for (const [name, w, m] of [["phone", 390, true], ["desktop", 1100, false]]) {
+  await size(w, 844, m); await go(`venues/${venue}/`); await sleep(300);
+  out.bar.inView[name] = await run(`(() => { const n = document.querySelector('.hub-nav-links').getBoundingClientRect(), all = [...document.querySelectorAll('.hub-nav-links > .nav-hi')], a = all[all.length - 1], r = a.getBoundingClientRect();
+    return r.left >= n.left - 1 && r.right <= n.right && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === a; })()`);
+}
+await size(1280, 900, false); await sleep(200);
 const hood = await run("(() => { const b = document.querySelector('.hub-nav > .hood-menu-btn').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()");
 const hoodTap = async () => { await mouse("mousePressed", ...hood); await mouse("mouseReleased", ...hood, 0); await sleep(250); return run(opened); };
 out.bar.taps = [await hoodTap(), await hoodTap(), await hoodTap()]; await run("document.getElementById('hood-menu').hidePopover()"); await size(390, 844, true); await sleep(200);
