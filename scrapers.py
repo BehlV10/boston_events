@@ -12643,7 +12643,10 @@ def scrape_volo_daily(url, ua):
         address = (venue.get("formatted_address") or "").removesuffix(", USA")
         town = address.lower()
         hood = (venue.get("neighborhoodByNeighborhoodId") or {}).get("name") or ""
+        listing = "https://www.volosports.com/discover/boston?category=daily-sports"
         event = {
+            # Two things to follow (hosts.py): this sport on its own, and everything Volo runs.
+            "host_groups": [[f"Volo {sport}", f"{listing}&sports={sport.lower().replace(' ', '-')}"], ["Volo Sports", listing]],
             "name": f"{sport} {kind} with Volo Sports" + (f" ({hood})" if hood else ""),
             "date": start.isoformat(),
             "url": f"https://www.volosports.com/{'game' if game else 'd'}/{row['game_id'] if game else row['league_id']}",

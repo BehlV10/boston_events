@@ -3,5 +3,15 @@
     "name": "Harvard/Central PoGO",
     "line": "Pokémon GO group · Harvard Square",
     "campfire": "harvard"
+  },
+  "volo-pickleball": {
+    "name": "Volo Pickleball",
+    "line": "Pickleball pickups and drop-ins from Volo Sports",
+    "url": "https://www.volosports.com/discover/boston?category=daily-sports&sports=pickleball"
+  },
+  "volo-sports": {
+    "name": "Volo Sports",
+    "line": "Pickup games and drop-ins",
+    "url": "https://www.volosports.com/discover/boston?category=daily-sports"
   }
 }
