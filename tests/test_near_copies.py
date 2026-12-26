@@ -94,8 +94,11 @@ class SameTitleTests(unittest.TestCase):
                 ("PBR: Unleash the Beast - Boston, MA", "Ram PBR Boston (PBR Unleash The Beast)", "TD Garden", "The Boston Calendar"),
                 ("Holiday Jazz \u2013 Mike Mele & Joe McMahon Duo", "MONDAY dinner JAZZ \u2013 Mike Mele & Joe McMahon DUO", "Lou's", "Harvard Square (HSBA)"),
                 ("SUPREME ISLAND - MTP EVENTS", "Supreme Island(Elite Affairs)", "Hava Boston", "Posh Boston"),
-                ("No Cover Karaoke", "No Cover Karaoke w/ Miss Jade Rock", "Dani's Queer Bar", "Dani's Queer Bar")):
+                ("No Cover Karaoke", "No Cover Karaoke w/ Miss Jade Rock", "Dani's Queer Bar", "Dani's Queer Bar"),
+                ("Karaoke All Night", "Karaoke Saturday Night", "Seventh Heaven", "Seventh Heaven"),
+                ("Karaoke All Night", "Karaoke Christmas Afterparty", "Seventh Heaven", "Seventh Heaven")):
             self.assertTrue(found(a, b, venue, source), (a, b))
+            self.assertTrue(found(b, a, venue, source), (b, a))
         for a, b, venue, source in (
                 ("Boston University Men's Swimming & Diving vs Colgate", "Boston University Men's Swimming & Diving vs Fairfield", "FitRec", "BU Terriers Athletics"),
                 ("Affordable Spanish Classes in Boston (online courses)", "Register: Affordable Russian Classes in Boston (online courses)", "Boston Area Spanish Exchange", "Downtown Boston BID"),
