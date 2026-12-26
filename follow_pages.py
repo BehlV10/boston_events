@@ -462,6 +462,9 @@ PAGE_CSS = """
   .mv-place .x { flex:none; justify-content:center; width:34px; padding:0; border-left:1px solid var(--border); color:var(--muted); font-size:17px; font-weight:400; }
   .mv-place .x:hover { background:color-mix(in srgb, #e5484d 16%, transparent); color:var(--fg); }
   .mv-place:has([aria-pressed="true"]) { border-color:var(--fg); box-shadow:inset 0 -2px 0 var(--c); }
+  @media (min-width:641px) {   /* a row with no picture keeps the picture's space, so every title starts at the same place */
+    #mv-list .ev[data-no-img] { grid-template-columns:64px 58px minmax(0,1fr) 40px; } #mv-list .ev[data-no-img] .ev-b { grid-column:3; }
+  }
   .mv-place.quiet b { color:var(--muted); font-weight:500; }
   .mv-place.more button { color:var(--muted); }
   .mv-place.new { animation:mv-new 2.4s ease-out both; }
@@ -537,7 +540,7 @@ PAGE_JS = r"""<script>
 (function(){
 var root=document.getElementById('mv'), F=window.wbeFollow; if(!root||!F) return;
 var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5, GROUP_FILES=__GROUP_FILES__;
-var shared=null, sharedName='', TITLE=document.title;   // the places on somebody else's view-only list, while looking at one, and what they call it
+var shared=null, sharedName='', coming=null, TITLE=document.title;   // the places on somebody else's view-only list, while looking at one, and what they call it. `coming` until it has loaded
 function all(){return shared||F.all();}
 var TOP='boston_follow_top', top=false; try{top=localStorage.getItem(TOP)==='1';}catch(e){}   // "Top picks only": a few events per place and day
 var data={}, state={}, when='all', only='', free=false, days=DAYS, opened={}, long=false, places=null, notes=[], unfolded={};
@@ -657,8 +660,8 @@ function draw(){
   var P=all(), keys=az(P), got=collect(), dates=Object.keys(got.by).sort(), html='';
   if(only&&!P[only]){only=''; return draw();}
   tint(keys); long=false;
-  $('mv-empty').hidden=!!keys.length||!!importing; $('mv-adding').hidden=!$('mv-empty').hidden; $('mv-main').hidden=!keys.length; panel(keys); $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared;
-  var called=shared?sharedName:''; $('mv-title').textContent=called||(shared?'A shared list':'Following'); $('mv-title').className=called?'named':''; $('mv-kick').hidden=!called;
+  $('mv-empty').hidden=!!keys.length||!!importing||!!coming; $('mv-adding').hidden=!$('mv-empty').hidden; $('mv-main').hidden=!keys.length; panel(keys); $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared||!!coming;
+  var called=shared?sharedName:''; $('mv-title').textContent=called||(coming?'\u00a0':shared?'A shared list':'Following'); $('mv-title').className=called?'named':''; $('mv-kick').hidden=!called;
   document.title=called?called+', a shared list'+TITLE.replace(/^Following/,''):TITLE; $('mv-places-title').textContent=shared?'On this list':'What you follow';
   dates.slice(0,days).forEach(function(d){
     var dt=new Date(d+'T12:00:00Z'), rows=[], more=[];
@@ -684,7 +687,7 @@ function draw(){
   function many(t){return keys.filter(function(k){return k.charAt(0)===t;}).length;}
   var vs=many('v'), as=many('a'), gs=many('g'), those=only?({a:'in ',v:'at ',g:'from '}[only.charAt(0)])+P[only].n:shared?'on this list':'from what you follow', kinds=[vs?plural(vs,'venue'):'',as?plural(as,'neighborhood'):'',gs?plural(gs,'group'):''].filter(Boolean);
   $('mv-yours').hidden=!!shared||!keys.length;   // not on a shared list, which its visitors can't change; an empty page says how to start instead
-  $('mv-sub').textContent=!keys.length?(importing?'':'Follow the neighborhoods, venues and groups you care about, and this page becomes your event feed. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
+  $('mv-sub').textContent=!keys.length?(coming?'Loading the list\u2026':importing||shared?'':'Follow the neighborhoods, venues and groups you care about, and this page becomes your event feed. There\u2019s no account to make.'):busy&&!got.n?'Loading what\u2019s coming up\u2026':!got.n?'':plural(got.n,free?'free event':'event')+' '+span+(only?' '+those+(onlyOf(only)?' ('+onlyText(only)+' only)':''):' from '+(kinds.length>1?kinds.slice(0,-1).join(', ')+' and ':'')+kinds.slice(-1)+(shared?' on this list':' you follow'))+'.';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
   $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+those+'.':when==='all'?'Nothing is listed '+those+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' '+those+'. Try a longer stretch.';
   chips(P,keys); subset(P);
@@ -718,7 +721,7 @@ function chips(P,keys){
   function one(k){
     var n=state[k]==='ok'?countOf(k):0, some=onlyText(k), age=now-(added[k]||0), lit=age<NEW;
     return '<span class="mv-place'+(state[k]==='quiet'?' quiet':'')+(lit?' new':'')+'" style="--c:'+colorOf(k)+(lit?';animation-delay:-'+age+'ms':'')+'"><button type="button" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'"><i'+({v:' class="venue"',g:' class="group"'}[k.charAt(0)]||'')+'></i><b>'+esc(P[k].n)+(some?': '+esc(some):'')+'</b>'
-      +(n?'<small>'+n.toLocaleString('en-US')+'</small>':state[k]==='quiet'?'<small>none listed</small>':'')+'</button>'
+      +(state[k]==='ok'||state[k]==='quiet'?'<small>'+n.toLocaleString('en-US')+'</small>':'')+'</button>'
       +(shared?'':'<button type="button" class="x" data-drop="'+esc(k)+'" aria-label="Stop following '+esc(P[k].n)+'" title="Stop following">\u00d7</button>')+'</span>';
   }
   function kind(t,label){
@@ -1098,9 +1101,9 @@ function openMine(key){
   });
 }
 function openShared(id){
-  shared={}; sharedName=''; busy++; draw();
+  shared={}; sharedName=''; var turn=coming=[id]; busy++; draw();
   Promise.all([L.view(id),loadPlaces()]).then(function(got){
-    busy--; var r=got[0], N=names(got[1]);
+    busy--; if(coming!==turn) return; coming=null; var r=got[0], N=names(got[1]);   // another link was opened meanwhile
     if(r.status!==200||!Array.isArray(r.body.places)){shared=null; finish(); draw(); start(); F.toast(failed(r.status)); return;}
     r.body.places.forEach(function(k){if(!/^[vag]:[a-z0-9-]{1,90}$/.test(k)) return; shared[k]={n:N.of(k),ll:N.ll[k]}; var o=(r.body.only||{})[k]; if(Array.isArray(o)) shared[k].o=o;});
     sharedName=typeof r.body.name==='string'?r.body.name.slice(0,120):'';
@@ -1114,7 +1117,7 @@ $('mv-shared-copy').addEventListener('click',function(){
 $('mv-shared-mine').addEventListener('click',function(){shared=null; only=''; finish(); draw(); start();});
 function readLink(){
   var own=/^#(my|see)-([0-9A-Za-z]{12,16})$/.exec(location.hash);
-  if(own){shared=null; importing=null; $('mv-import').hidden=true; if(own[1]==='my') openMine(own[2]); else openShared(own[2]); return;}
+  if(own){shared=null; coming=null; importing=null; $('mv-import').hidden=true; if(own[1]==='my') openMine(own[2]); else openShared(own[2]); return;}
   if(shared&&!location.hash) return;
   var m=/^#add=([^&]*)(?:&hide=([^&]*))?$/.exec(location.hash); importing=null; $('mv-import').hidden=true; if(!m) return;
   function parse(t,ok){var raw=''; try{raw=decodeURIComponent(t||'');}catch(e){} var ks=raw.split(',').filter(function(x){return ok.test(x);}).slice(0,200).map(function(x){return x.replace('.',':');}); return ks.filter(function(k,i){return ks.indexOf(k)===i;});}
@@ -1168,7 +1171,7 @@ def render_page(hoods, site_url=None):
                     for k, label in (("all", "All dates"), ("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
     main_html = f"""  <div id="hood" data-arch="broadsheet"><div id="mv">
   <div class="hood-hero mv-hero"><div class="hood-hero-grid"><div>
-      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck mv-yours" id="mv-yours" hidden>Your event feed</p><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
+      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><script>if(/^#see-/.test(location.hash))document.getElementById('mv-title').textContent='\u00a0';</script><p class="hood-deck mv-yours" id="mv-yours" hidden>Your event feed</p><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
       <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>+ Add</button><button type="button" class="mv-btn" id="mv-golink" hidden>Save or share my list</button></div>
     </div><div class="hood-map-card" id="mv-map"><div class="hood-svg"></div></div></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>

@@ -14,7 +14,7 @@ db.exec(readFileSync(new URL("../../list-worker/schema.sql", import.meta.url), "
 const env = { DB: { prepare: sql => ({ bind: (...a) => ({ first: async () => db.prepare(sql).get(...a) ?? null, run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...a).changes) } }) }) }) } };
 const api = async (body, headers = {}) => worker.fetch(new Request("https://www.wickedbostonevents.com/api/list", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body),
   headers: { "User-Agent": "Mozilla/5.0", ...headers, Origin: "https://www.wickedbostonevents.com" } }), env);
-let down = false, kept = false;   // kept: the browser still has a follow.js from before lists had names
+let down = false, slow = 0, kept = false;   // kept: the browser still has a follow.js from before lists had names
 const RULES = readFileSync(new URL("../../_redirects", import.meta.url), "utf8").split("\n").map(l => l.split(/\s+/)).filter(l => /^\/(l|my-venues)(\/|$)/.test(l[0]));
 const TYPES = { html: "text/html", js: "text/javascript", json: "application/json" };
 createServer(async (req, res) => {
@@ -22,6 +22,7 @@ createServer(async (req, res) => {
   if (path === "/api/list") {
     if (down) { res.writeHead(502, { "Content-Type": "text/html" }); return res.end("<h1>Bad gateway</h1>"); }
     let body = ""; for await (const c of req) body += c;
+    if (slow) await sleep(slow);
     const r = await api(body, req.headers.cookie ? { Cookie: req.headers.cookie } : {});
     res.writeHead(r.status, { "Content-Type": "application/json", "Set-Cookie": r.headers.getSetCookie() }); return res.end(await r.text());
   }
@@ -162,6 +163,12 @@ out.shared.lists = lists();
 n.friend = await run(title); n.card = await run("document.getElementById('mv-shared-text').textContent");
 await shot("named-shared-phone"); n.friendOverflow = await run("document.documentElement.scrollWidth - innerWidth");
 await run("document.getElementById('mv-shared-mine').click()"); n.home = await run(title);
+// The same link on a slow connection: every title the page has had, from the first one
+slow = 900; const watch = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.titles = []; new MutationObserver(() => { const h = document.getElementById('mv-title'); if (!h || document.readyState === 'loading' && !h.nextElementSibling?.nextElementSibling) return;
+  if (titles[titles.length - 1] !== h.textContent) titles.push(h.textContent); }).observe(document, { childList: true, subtree: true, characterData: true });` })).result.identifier;
+await go(`l/#${see}`); n.slow = await run(`({ said: document.getElementById('mv-sub').textContent, start: !document.getElementById('mv-empty').hidden, card: !document.getElementById('mv-shared').hidden })`);
+await until("document.querySelectorAll('#mv-places li').length"); await sleep(300); n.slow.titles = await run("titles"); slow = 0;
+await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: watch });
 await api({ do: "save", key, name: "" }); await wipe(true); await go(`l/#${see}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600); n.unnamed = await run(title);
 await shot("list-shared");
 await run("document.getElementById('mv-shared-copy').click()"); await until(KEY); await sleep(300);

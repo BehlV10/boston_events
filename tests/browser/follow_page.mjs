@@ -216,13 +216,15 @@ if (out.home) {
 
 // A day with a lot on: all of it is listed, and "Top picks only" shortens it, also after a reload
 const patch = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => { const f = window.fetch; window.fetch = async (...a) => { const r = await f(...a); if (!String(a[0]).includes('venues/${venue}/next.json')) return r;
-  const d = await r.json(), x = d.rows[0]; d.rows = [0, 1, 2, 3, 4, 5, 6].map(i => ({ ...x, id: x.id + i, n: 'Busy ' + i, u: (x.u || '') + '#' + i, p: x.p && x.p + '?' + i })); return new Response(JSON.stringify(d)); }; })()` })).result.identifier;
+  const d = await r.json(), x = d.rows[0]; d.rows = [0, 1, 2, 3, 4, 5, 6].map(i => ({ ...x, id: x.id + i, n: 'Busy ' + i, u: (x.u || '') + '#' + i, p: x.p && x.p + '?' + i, i: i % 2 ? 'https://pictures.example/' + i + '.jpg' : '' })); return new Response(JSON.stringify(d)); }; })()` })).result.identifier;
 await run(`localStorage.clear(); localStorage.setItem('boston_following', JSON.stringify({ v: 1, p: { 'v:${venue}': { n: 'Busy place', t: 5 } } }))`);
 const busy = `({ rows: document.querySelectorAll('#mv-list .ev').length, more: [...document.querySelectorAll('.mv-more button')].map(e => e.textContent), on: document.getElementById('mv-top').getAttribute('aria-pressed'), offered: !document.getElementById('mv-top').hidden && document.getElementById('mv-top').getBoundingClientRect().right <= innerWidth, overflow: ${overflow} })`;
 await go("following/"); out.top = { all: await run(busy) }; await shot("phone-everything");
 await run("document.getElementById('mv-top').click()"); await sleep(200); out.top.short = await run(busy);
 await go("following/"); out.top.reload = await run(busy); await shot("phone-top-picks");
 await run("document.getElementById('mv-top').click()"); await sleep(200); out.top.back = await run(busy);
+const lefts = "new Set([...document.querySelectorAll('#mv-list .ev-b')].map(e => Math.round(e.getBoundingClientRect().left))).size";   // half of them have a picture
+out.lined = { phone: await run(lefts) }; await size(1280, 900, false); await sleep(200); out.lined.desktop = await run(lefts); await shot("desktop-lined-up"); await size(390, 844, true);
 await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: patch });
 
 // Followed under a name the site no longer uses
