@@ -261,7 +261,7 @@ function item(r,k,big,tile){   // tile: {on: "Tomorrow", more: how many other da
     +(tile?pic+'<div class="ev-b">'+title+line+'</div>':big?pic+'<div class="ev-b"><p class="fv-why">Top pick \u00b7 '+time+'</p>'+title+line+(cost?'<p class="fv-cost">'+cost+'</p>':'')+'</div>':time+'<div class="ev-b">'+title+line+'</div>'+cost+pic)+star+'</li>';
 }
 // A card with no picture gets its area's color, or one of its own for each venue
-function tileOf(k,v){if('am'.indexOf(k.charAt(0))>=0) return colorOf(k); var h=7, x=String(v||k); for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%9973; return SPARE[h%SPARE.length][isLight()?0:1];}
+function tileOf(k,v){if('am'.indexOf(k.charAt(0))>=0) return colorOf(k); var h=7, x=String(v||k); for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%9973; var c=SPARE.filter(function(p){return p[0]!=='#4B5563';}); return c[h%c.length][isLight()?0:1];}   // not the gray one
 // The best listing of a full day, by the same rank as "Top picks", when it has a picture. The same show or room doesn't lead twice
 function leadOf(rows,used){
   if(rows.length<8) return null; var best=null;
