@@ -41,7 +41,7 @@ class Looks(unittest.TestCase):
 
     def test_menu_has_every_neighborhood_once(self):
         menu = guide_hubs.hood_menu()
-        self.assertEqual([c for c, _items in menu], ["Boston", "Cambridge", "Somerville", "Brookline"])
+        self.assertEqual([c for c, _items in menu], ["Boston", "Cambridge", "Somerville", "Brookline", "Quincy"])
         self.assertCountEqual([s for _c, items in menu for s, _name in items], N.NEIGHBORHOODS)
 
 

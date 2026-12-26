@@ -1626,23 +1626,27 @@ def scrape_artysh_lab(url, ua):
     return events
 
 
-def scrape_town_library_kids(url, ua, library, town):
+def scrape_town_library_kids(url, ua, library, town, others=None):
     """Kids/family programs only from a nearby town's Assabet library calendar (same platform
-    as Somerville's). Their adult programs would flood the Outer Suburbs group."""
+    as Somerville's). Their adult programs would flood the Outer Suburbs group; the ones left out are
+    added to `others`, still with their _audiences, for a town that wants some."""
     out = []
     for e in scrape_somerville_library(url, ua):
-        tagged = any(re.match(r"(?:children|kids|youth|family|families|baby|babies|toddler|preschool)", a)
-                     for a in e.pop("_audiences", []))
-        if not tagged and e.get("category") != "family" and not is_kid_family_event(e.get("name"), None):
-            continue
-        if _teen_only(e.get("name")):
+        audiences = e.pop("_audiences", [])
+        tagged = any(re.match(r"(?:children|kids|youth|family|families|baby|babies|toddler|preschool)", a) for a in audiences)
+        kids = tagged or e.get("category") == "family" or is_kid_family_event(e.get("name"), None)
+        if not kids and others is None or _teen_only(e.get("name")):
             continue
         branch = re.sub(r"^Somerville Public Library\s*\(?|\)$", "", e.get("venue") or "").strip()
         # single-branch libraries report their own name as the branch
-        same = (not branch or town.lower() in branch.lower() or branch.lower() == "somerville public library"
+        # ("North Quincy Library" is a branch of its own, with its own address)
+        same = (not branch or re.search(rf"(?i)(?<!north )(?<!south )(?<!east )(?<!west )\b{re.escape(town)}\b", branch) or branch.lower() == "somerville public library"
                 or library.lower() in branch.lower() or branch.lower() in library.lower())
         e["venue"] = library if same else f"{library} ({branch})"
         e["locality"] = town  # card shows "Watertown", not "Outer Suburbs"
+        if not kids:
+            others.append({**e, "_audiences": audiences})
+            continue
         e["category"] = "family"
         out.append(e)
     return out
@@ -1672,8 +1676,62 @@ def scrape_waltham_library_kids(url, ua):
     return scrape_town_library_kids(url, ua, "Waltham Public Library", "Waltham")
 
 
-def scrape_quincy_library_kids(url, ua):
-    return scrape_town_library_kids(url, ua, "Thomas Crane Public Library", "Quincy")
+# Services, classes in a series and library business: useful, but not a thing to go out to
+_QUINCY_LIBRARY_SKIP_RE = re.compile(
+    r"(?i)\b(?:cancell?ed|postponed|closed|closing|online|virtual|registration begins|trustees|bookstore|job seekers?|"
+    r"english (?:language|conversation|talk)|pronunciation|literacy volunteers?|volunteer information|enrollment|medicare|"
+    r"masshealth|take home|energy bill|financial|money matters|access technology|nutrition with|suicide|young adult thrive)\b")
+_QUINCY_LIBRARY_CATEGORIES = (
+    (re.compile(r"(?i)\b(?:board games?|game (?:night|afternoon)|trivia|rpgs?|puzzles?)\b"), "gaming"),
+    (re.compile(r"(?i)\b(?:yoga|tai chi)\b"), "fitness"),
+    (re.compile(r"(?i)\bconcerts?\b"), "music"),
+    (re.compile(r"(?i)\b(?:matinee|movie @)"), "film"),
+    (re.compile(r"(?i)\b(?:book club|writing group|with author)\b"), "books"),
+    (re.compile(r"(?i)\b(?:crafternoon|crochet|knitting|fiber arts|calligraphy|art night)\b"), "art"),
+)
+
+
+def scrape_quincy_library(url, ua):
+    """Quincy's library: the kids programs, as for the other towns, and the adult ones worth a trip (game nights,
+    trivia, concerts, crafts). The calendar tags adult programs "author-talks" and teen ones "concerts"."""
+    with_adults = []
+    kids = scrape_town_library_kids(url, ua, "Thomas Crane Public Library", "Quincy", others=with_adults)
+    for e in kids + with_adults:   # rooms in the main library, not branches
+        e["venue"] = re.sub(r"\((?:Richardson Building|Makerspace)\)$", "(Main Library)", e["venue"])
+    events = [e for e in kids if not _QUINCY_LIBRARY_SKIP_RE.search(e["name"])]
+    for e in with_adults:
+        name = e["name"]
+        if "author-talks" not in e.pop("_audiences") and not re.search(r"(?i)\bknitting club\b", name):
+            continue
+        if _teen_only(name) or _QUINCY_LIBRARY_SKIP_RE.search(name):
+            continue
+        e["category"] = next((c for pattern, c in _QUINCY_LIBRARY_CATEGORIES if pattern.search(name)), "community")
+        events.append(e)
+    return events
+
+
+_QARI_FESTIVAL_RE = re.compile(
+    r"Date:\s*([A-Z][a-z]{2,8})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d).{0,30}?Time:\s*(\d{1,2})(?::(\d\d))?\s*([ap])m\s*[-–—]\s*"
+    r"(\d{1,2})(?::(\d\d))?\s*([ap])m", re.I | re.S)
+
+
+def scrape_quincy_lunar_new_year(url, ua):
+    """Quincy Asian Resources' Lunar New Year Festival. Its page has one "Date: Feb 27th, 2027 (SATURDAY) Time: 11am - 3pm"."""
+    text = " ".join(fetch_soup(url, ua).get_text(" ").replace("\u200d", " ").split())
+    m = _QARI_FESTIVAL_RE.search(text)
+    if not m:
+        return []
+    month, day, year, h1, m1, ap1, h2, m2, ap2 = m.groups()
+    day = datetime.strptime(f"{month[:3].title()} {day} {year}", "%b %d %Y")
+    at = lambda h, mins, ap: day.replace(  # noqa: E731
+        hour=int(h) % 12 + (12 if ap.lower() == "p" else 0), minute=int(mins or 0), tzinfo=EASTERN).astimezone(timezone.utc).isoformat()
+    if "North Quincy High School" not in text[m.end():m.end() + 200]:
+        return []   # moved: better missing than at the wrong place
+    return [{"name": "Quincy Lunar New Year Festival", "date": at(h1, m1, ap1), "end": at(h2, m2, ap2), "url": url,
+             "venue": "North Quincy High School", "address": "316 Hancock St, Quincy, MA 02171", "locality": "Quincy",
+             "price": "Free" if re.search(r"(?i)\badmission:?\s*(?:is\s+)?free\b|\bfree admission\b", text) else None,
+             "category": "markets",
+             "description": "Quincy Asian Resources' annual Lunar New Year festival."}]
 
 
 def scrape_lexington_library_kids(url, ua):
@@ -17892,7 +17950,8 @@ _ALL_VENUES = [
     {"name": "Belmont Library (kids)", "url": "https://belmontpubliclibrary.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_belmont_library_kids, "default_category": "family"},
     {"name": "Malden Library (kids)", "url": "https://maldenpubliclibrary.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_malden_library_kids, "default_category": "family"},
     {"name": "Waltham Library (kids)", "url": "https://waltham.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_waltham_library_kids, "default_category": "family"},
-    {"name": "Quincy Library (kids)", "url": "https://thomascranelibrary.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_quincy_library_kids, "default_category": "family"},
+    {"name": "Quincy Library", "url": "https://thomascranelibrary.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_quincy_library, "default_category": "community"},
+    {"name": "Quincy Lunar New Year Festival", "url": "https://www.qariusa.org/program/lunar-new-year-festival", "ua": UA_CHROME, "scraper": scrape_quincy_lunar_new_year, "default_category": "markets"},
     {"name": "Lexington Library (kids)", "url": "https://carylibrary.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_lexington_library_kids, "default_category": "family"},
     {"name": "Melrose Library (kids)", "url": "https://melrosepubliclibrary.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_melrose_library_kids, "default_category": "family"},
     {"name": "Revere Library (kids)", "url": "https://reverepubliclibrary.assabetinteractive.com/calendar/", "ua": UA_CHROME, "scraper": scrape_revere_library_kids, "default_category": "family"},
