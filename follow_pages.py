@@ -1163,7 +1163,7 @@ def render_page(hoods, site_url=None):
                     for k, label in (("all", "All dates"), ("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
     main_html = f"""  <div id="hood" data-arch="broadsheet"><div id="mv">
   <div class="hood-hero mv-hero"><div class="hood-hero-grid"><div>
-      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck mv-yours" id="mv-yours" hidden>Your event feed. Add or remove places anytime.</p><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
+      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck mv-yours" id="mv-yours" hidden>Your event feed</p><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
       <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>+ Add</button><button type="button" class="mv-btn" id="mv-golink" hidden>Save or share my list</button></div>
     </div><div class="hood-map-card" id="mv-map"><div class="hood-svg"></div></div></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
