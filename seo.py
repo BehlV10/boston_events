@@ -279,7 +279,7 @@ def site_footer_links(prefix="../"):
             f'{policy_pages.footer_links_html(prefix)}')
 
 
-_NAV_CURRENT_LABELS = {"venues": "Venues"}
+_NAV_CURRENT_LABELS = {"venues": "Venues", "classes": "Classes"}
 
 
 def _hub_nav(active_slug, prefix="../"):
