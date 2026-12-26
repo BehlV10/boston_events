@@ -278,7 +278,7 @@ PROFILES = {
         "free_lbl": "Free shows only", "soldout_lbl": "Hide sold-out shows",
     },
     "edm": {
-        "h1": "EDM, House &amp; Techno", "noun": "electronic nights &amp; shows", "unit": "nights", "place": "venue",
+        "h1": "EDM, House &amp; Techno", "noun": "EDM nights", "unit": "nights", "place": "venue",
         "styles": None, "style_title": "Music Style",
         "eyebrow": "Upcoming Big Shows", "feat_label": "big shows",
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
