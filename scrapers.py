@@ -19508,6 +19508,9 @@ def _normalize_and_filter_events(raw_events, v):
             e["venue"] = name
             e["venue_unknown"] = True  # placeholder = source name; dedup may find the real venue
 
+        # A saved list (a source we couldn't read this time) keeps the label it was saved with
+        if e.get("category") == "art" and _ARTS_PRESENTER_RE.match(title):
+            e["category"] = None
         cat = e.get("category")
         if cat == "classical" or (not cat and default_cat == "classical"):
             e["category"] = "music"
