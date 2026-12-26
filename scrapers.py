@@ -5425,9 +5425,26 @@ _ST_MONTHS = {m.lower(): i for i, m in enumerate(
     ["January","February","March","April","May","June","July","August","September","October","November","December"], start=1)}
 
 
+# Stage shows at the Somerville Theatre whose titles don't say so (burlesque, a Russian play, magic)
+_ST_STAGE_RE = re.compile(r"\bslutcracker\b|\blove and pigeons\b|\basi wind\b", re.I)
+
+
+def _somerville_theatre_category(title, ticket_url):
+    """The theatre's calendar doesn't label its listings, but it sells films through its own box
+    office and live shows through Ticketmaster (every listing from Oct to Dec 2026). A live show
+    is music unless its title says otherwise."""
+    if "ticketmaster." not in (ticket_url or "").lower():
+        return "film"
+    if _ST_STAGE_RE.search(title):
+        return "theater"
+    # The venue is left out: "Theatre" in its name would make every concert a play
+    cat = infer_category(title, "", "music")
+    return cat if cat in ("film", "comedy", "dance", "theater", "family", "talks") else "music"
+
+
 def scrape_somerville_theatre(url, ua):
-    """WP Theatre plugin: fetches both /events/ (live shows/concerts) and
-    /calendar/ (repertory cinema screenings), deduplicating by title + showtime."""
+    """WP Theatre plugin: fetches both /events/ and /calendar/, which mix live shows with
+    repertory film screenings, deduplicating by title + showtime."""
     urls = [
         "https://www.somervilletheatre.com/events/",
         "https://www.somervilletheatre.com/calendar/",
@@ -5484,7 +5501,7 @@ def scrape_somerville_theatre(url, ua):
                 "url": href,
                 "venue": "Somerville Theatre",
                 "price": None,
-                "category": "film",
+                "category": _somerville_theatre_category(name, href),
             })
     # Also fetch Somerville Theatre's regular now-playing movies (/movies/) as film_only=True
     try:

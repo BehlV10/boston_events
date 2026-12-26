@@ -339,6 +339,27 @@ class WpCinemaMoviesTests(unittest.TestCase):
         self.assertFalse(evs[0].get("film_only"))
         self.assertIn("Somerville Theatre /movies/ failed: HTTP 503", out.getvalue())
 
+    def test_somerville_live_shows_are_not_films(self):
+        tm, box = "https://www.ticketmaster.com/event/01", "https://internet-ticketing.com/websales/sales/CSBSOM/book?perfcode=1"
+        rows = [("Cornelius", tm, "music"), ("Global Arts Live Presents: JOHN SCOFIELD", tm, "music"),
+                ("The Slutcracker", tm, "theater"), ("Love and Pigeons", tm, "theater"),
+                ("Fusion Dance Collective presents Resonance", tm, "dance"),
+                ("Boston Comedy Festival Contest Finals", tm, "comedy"),
+                ("Eraserhead in 35mm", box, "film"), ("Pet Sematary", box, "film"),
+                ("The Blues Brothers in 35mm", box, "film"),
+                ("Warren Miller's Days Off", "https://events.humanitix.com/warren-miller", "film")]
+        day = _fmt_day(datetime.now(scrapers.EASTERN).date() + timedelta(days=1))
+        page = _soup("".join(f"""
+            <div class="wp_theatre_event"><div class="wp_theatre_event_title"><a href="/production/x/">{name}</a></div>
+              <div class="wp_theatre_event_startdate">{day}</div><div class="wp_theatre_event_starttime">8:00 pm</div>
+              <a class="wp_theatre_event_tickets_url" href="{link}">Tickets</a></div>""" for name, link, _c in rows))
+        with patch("scrapers.fetch_soup", side_effect=lambda u, ua: page), \
+             patch("scrapers._scrape_wp_cinema_movies", return_value=[]):
+            evs = scrapers.scrape_somerville_theatre("https://www.somervilletheatre.com/events/", "UA")
+        source = next(v for v in scrapers.VENUES if v["name"] == "Somerville Theatre")
+        evs = scrapers._normalize_and_filter_events(evs, source)
+        self.assertEqual({e["name"]: e["category"] for e in evs}, {name: cat for name, _l, cat in rows})
+
 
 class FilmOnlyKeptOutOfOtherOutputsTests(unittest.TestCase):
     def test_roundup_and_highlights_never_pick_film_only(self):
