@@ -139,6 +139,7 @@ class PostFormatTest(unittest.TestCase):
         self.assertFalse(R.OTHER_TOWN_RE.search("Somerville Theatre"))
 
 
+@unittest.skipUnless(os.path.exists(os.path.join(ROOT, "events.json")), "needs events.json (on the data branch)")
 class CityPostTest(unittest.TestCase):
     """Built from the real events.json: the city posts carry only their own city."""
 
@@ -276,6 +277,7 @@ class WhatsNewAndLinksTest(unittest.TestCase):
         for t in ("$5 Comedy Night", "Oyster Festival", "Bob Bradshaw Band"):
             self.assertFalse(R.DEAL_TITLE_RE.search(t), t)
 
+    @unittest.skipUnless(os.path.exists(os.path.join(ROOT, "events.json")), "needs events.json (on the data branch)")
     def test_city_posts_link_the_r_boston_post_main_post_doesnt(self):
         _, city_body = R.build_roundup("weekend", city="cambridge")
         _, main_body = R.build_roundup("weekend")
