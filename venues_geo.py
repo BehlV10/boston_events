@@ -1577,7 +1577,7 @@ def _pin_of(event):
     venue field, else None. Unlike resolve_event_geo it never uses the feed's coordinates or the title, so the
     venue and neighborhood pages only list an event where a hand-checked pin puts it. A pin is
     (lat, lng, neighborhood, street_address, canonical_name)."""
-    v_lower = (event.get("venue") or "").strip().lower()
+    v_lower = (event.get("venue") or "").strip().lower().replace("’", "'")   # feeds write "Lou’s", the tables "Lou's"
     if not v_lower:
         return None
     hit = _exact_venue_match(v_lower)
