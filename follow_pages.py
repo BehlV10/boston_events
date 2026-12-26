@@ -431,6 +431,7 @@ PAGE_CSS = """
   #mv-map { position:relative; }
   #mv-map svg { cursor:grab; touch-action:pan-y; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }   /* a finger going up or down still scrolls the page; two fingers zoom the map */
   #mv-map.dragging svg, #mv-map.dragging svg * { cursor:grabbing; }
+  #mv-map a:focus { outline:none; }   /* only ever focused by a click, where it draws a box around the area */
   #mv-recenter { position:absolute; top:8px; right:8px; min-height:36px; padding:0 12px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); color:var(--fg);
     font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
   #mv-recenter[hidden] { display:none; }
