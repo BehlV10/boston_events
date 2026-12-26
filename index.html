@@ -8035,6 +8035,16 @@
   .hub-more-panel .hub-more-grid a { display:block; padding:6px 0; border:0; background:none; border-radius:0; color:var(--fg); font-weight:600; text-decoration:none; white-space:normal; font-size:14.5px; }
   .hub-more-panel .hub-more-grid a:hover, .hub-more-panel .hub-more-grid a[aria-current] { color:var(--accent); text-decoration:underline; box-shadow:none; background:none; }
   .hub-more-head .hub-more-hoods { width:auto; margin:0 4px 0 auto; padding:0 14px; font-weight:700; font-size:14.5px; color:var(--accent); }
+  /* Following: a solid blue button beside Neighborhoods, the same on every guide whatever its colors (hence the doubled class) */
+  html body a.following-btn.following-btn.following-btn { display:inline-flex !important; align-items:center; justify-content:center; flex:0 0 auto; box-sizing:border-box; padding:6px 14px !important; border:0 !important; border-radius:999px !important;
+    background:#2563eb !important; color:#fff !important; font-weight:700 !important; opacity:1; white-space:nowrap; text-decoration:none !important; box-shadow:none !important; }
+  html body a.following-btn.following-btn.following-btn:hover { background:#1d4ed8 !important; }
+  html body a.following-btn.following-btn.following-btn.active { box-shadow:inset 0 0 0 2px rgba(255,255,255,.75) !important; }
+  /* In the bar it stays in view when the links slide to the open guide; the ring, in the bar's own color, keeps them off it */
+  html body .hub-nav-links > a.following-btn.following-btn.following-btn { position:sticky; left:0; z-index:1; align-self:stretch; box-shadow:0 0 0 6px var(--bar-bg, var(--card)) !important; }
+  .camps-hub, .markets-hub { --bar-bg:var(--bg); }   /* their bars are the page's color, not a card's */
+  html body .hub-nav-links > a.following-btn.following-btn.following-btn.active { box-shadow:inset 0 0 0 2px rgba(255,255,255,.75), 0 0 0 6px var(--bar-bg, var(--card)) !important; }
+  .hub-more-head .following-btn { min-height:36px; margin-right:12px; font-size:14.5px; }
   .hood-menu-btn { flex:0 0 auto; border:0; background:none; color:var(--muted); font:inherit; font-weight:600; padding:5px 12px; white-space:nowrap; cursor:pointer; }
   .hood-menu-btn:hover, .hood-menu-btn.active { color:var(--accent); }
   .hood-menu { width:min(980px, calc(100vw - 24px)); }
@@ -8053,6 +8063,11 @@
   .hood-menu-none { margin:14px 0; color:var(--muted); }
   @media (max-width:760px) {
     .hood-menu-btn { min-height:44px; padding:0 14px; border:1px solid var(--border); border-radius:999px; background:var(--bg); }
+    /* More menu: Neighborhoods and Following share a row of their own under the heading */
+    .hub-more-head:has(.following-btn) { flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+    .hub-more-head:has(.following-btn) strong { flex:1 1 calc(100% - 60px); }
+    .hub-more-head .hub-more-hoods, .hub-more-head .following-btn { order:1; flex:1 1 calc(50% - 4px) !important; min-height:44px; margin:0; font-size:15px; }
+    .hub-more-head .hub-more-hoods { box-sizing:border-box; padding:0 8px; border:1px solid var(--border); border-radius:999px; background:var(--bg); color:var(--fg); }
     .hood-menu section ul { columns:2; column-gap:16px; }
     .hub-more-panel.hood-menu a { padding:10px 0 !important; }
     .hub-more-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
@@ -8065,6 +8080,7 @@
   .home-nav nav a, .home-nav nav .hood-menu-btn { display:inline-flex; align-items:center; height:44px; padding:0 11px; color:var(--fg); opacity:.82; font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
   .home-nav nav .hood-menu-btn { gap:.3em; }
   .home-nav nav a:hover, .home-nav nav .hood-menu-btn:hover { opacity:1; color:var(--accent); }
+  .home-nav nav .following-btn { height:32px; margin:6px 6px; }
   .home-nav-name { display:none; font-size:18px; font-weight:800; color:var(--fg); text-decoration:none; white-space:nowrap; margin-right:10px; }
   .home-nav-name span { color:var(--accent); }
   .home-nav.past-title .home-nav-name { display:block; }
@@ -8578,7 +8594,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to events</a>
-  <header class="home-nav" id="home-nav"><a class="home-nav-name" href="#" tabindex="-1"><span>Wicked Boston</span> Events</a><nav aria-label="Guides"><button type="button" class="hood-menu-btn" popovertarget="hood-menu" aria-haspopup="true">Neighborhoods<span aria-hidden="true"> ▾</span></button><a href="my-venues/">Following</a><a href="things-to-do/">Things to Do</a><a href="highlights/">Highlights</a><a href="music/">Music</a><a href="edm/">EDM</a><a href="comedy/">Comedy</a><a href="theater/">Theater</a><a href="film/">Film</a><a href="exhibitions/">Exhibitions</a><a href="markets-festivals/">Markets &amp; Festivals</a><a href="college/">College</a></nav><button type="button" class="home-theme" id="home-theme" aria-label="Switch between dark and light"></button><button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button><div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong><button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button><button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p><div class="hub-more-grid"><section><h3>When &amp; where</h3><ul><li><a href="today/">Today</a></li><li><a href="cambridge-events-tonight/">Cambridge tonight</a></li><li><a href="this-weekend/">This weekend</a></li><li><a href="free-this-weekend/">Free this weekend</a></li><li><a href="free/">Free events</a></li><li><a href="boston/">Boston</a></li><li><a href="cambridge/">Cambridge</a></li><li><a href="somerville/">Somerville</a></li><li><a href="neighborhoods/">Neighborhoods</a></li><li><a href="venues/">Venues</a></li><li><a href="things-to-do/">Visitor&#x27;s guide</a></li></ul></section><section><h3>Music</h3><ul><li><a href="music/">Live music</a></li><li><a href="live-music-somerville/">Somerville music</a></li><li><a href="jazz/">Jazz &amp; blues</a></li><li><a href="classical/">Classical &amp; opera</a></li><li><a href="metal/">Metal &amp; punk</a></li><li><a href="goth/">Goth &amp; industrial</a></li><li><a href="latin/">Latin nights</a></li><li><a href="edm/">EDM, house &amp; techno</a></li><li><a href="dance-parties/">Dance parties</a></li></ul></section><section><h3>Going out</h3><ul><li><a href="comedy/">Comedy</a></li><li><a href="theater/">Theater</a></li><li><a href="karaoke/">Karaoke &amp; open mics</a></li><li><a href="trivia/">Trivia nights</a></li><li><a href="board-games/">Games</a></li><li><a href="dance/">Social dance</a></li><li><a href="lgbtq/">LGBTQ+</a></li><li><a href="food-drink/">Food &amp; drink</a></li></ul></section><section><h3>Arts &amp; ideas</h3><ul><li><a href="exhibitions/">Exhibitions</a></li><li><a href="free-museum-days/">Free museum days</a></li><li><a href="art/">Art events</a></li><li><a href="film/">Film</a></li><li><a href="book/">Books &amp; readings</a></li><li><a href="talks/">Talks &amp; lectures</a></li><li><a href="college/">College events</a></li><li><a href="tech/">Tech &amp; startups</a></li></ul></section><section><h3>Active &amp; hands-on</h3><ul><li><a href="fitness/">Fitness &amp; outdoors</a></li><li><a href="crafts/">Crafts &amp; workshops</a></li><li><a href="markets-festivals/">Markets &amp; festivals</a></li><li><a href="kids-family/">Kids &amp; family</a></li><li><a href="summer-camps/">Summer camps</a></li></ul></section><section><h3>Picks &amp; seasons</h3><ul><li><a href="highlights/">Highlights</a></li><li><a href="holiday/">Holiday events</a></li></ul></section></div></div><div class="hub-more-panel hood-menu" id="hood-menu" popover><p class="hub-more-head"><strong>Neighborhoods</strong><button type="button" popovertarget="hood-menu" popovertargetaction="hide" aria-label="Close">✕</button></p><p class="hood-menu-top"><a href="neighborhoods/">See them on a map</a><a href="neighborhoods/mix/">Combine a few</a><a href="my-venues/">Follow yours</a></p><div class="hood-menu-list"><section data-boro="Boston"><h3>Boston</h3><ul><li><a href="neighborhoods/downtown/">Downtown &amp; Financial District</a></li><li><a href="neighborhoods/theater-district/">Theater District &amp; Chinatown</a></li><li><a href="neighborhoods/beacon-hill/">Beacon Hill &amp; West End</a></li><li><a href="neighborhoods/north-end/">North End</a></li><li><a href="neighborhoods/back-bay/">Back Bay</a></li><li><a href="neighborhoods/south-end/">South End</a></li><li><a href="neighborhoods/fenway/">Fenway &amp; Kenmore</a></li><li><a href="neighborhoods/seaport/">Seaport &amp; Fort Point</a></li><li><a href="neighborhoods/south-boston/">South Boston</a></li><li><a href="neighborhoods/allston/">Allston</a></li><li><a href="neighborhoods/brighton/">Brighton</a></li><li><a href="neighborhoods/jamaica-plain/">Jamaica Plain</a></li><li><a href="neighborhoods/roxbury/">Roxbury</a></li><li><a href="neighborhoods/dorchester/">Dorchester</a></li><li><a href="neighborhoods/roslindale/">Roslindale</a></li><li><a href="neighborhoods/charlestown/">Charlestown</a></li><li><a href="neighborhoods/east-boston/">East Boston</a></li></ul></section><section data-boro="Cambridge"><h3>Cambridge</h3><ul><li><a href="neighborhoods/harvard-square/">Harvard Square</a></li><li><a href="neighborhoods/central-square/">Central Square</a></li><li><a href="neighborhoods/kendall-square/">Kendall Square &amp; MIT</a></li><li><a href="neighborhoods/inman-square/">Inman Square</a></li><li><a href="neighborhoods/porter-square/">Porter Square</a></li><li><a href="neighborhoods/east-cambridge/">East Cambridge</a></li></ul></section><section data-boro="Somerville"><h3>Somerville</h3><ul><li><a href="neighborhoods/davis-square/">Davis Square</a></li><li><a href="neighborhoods/union-square/">Union Square</a></li><li><a href="neighborhoods/spring-winter-hill/">Spring Hill &amp; Winter Hill</a></li><li><a href="neighborhoods/assembly-row/">Assembly Row &amp; East Somerville</a></li></ul></section><section data-boro="Brookline"><h3>Brookline</h3><ul><li><a href="neighborhoods/brookline/">Brookline</a></li></ul></section></div></div></header>
+  <header class="home-nav" id="home-nav"><a class="home-nav-name" href="#" tabindex="-1"><span>Wicked Boston</span> Events</a><nav aria-label="Guides"><button type="button" class="hood-menu-btn" popovertarget="hood-menu" aria-haspopup="true">Neighborhoods<span aria-hidden="true"> ▾</span></button><a href="my-venues/" class="following-btn">Following</a><a href="things-to-do/">Things to Do</a><a href="highlights/">Highlights</a><a href="music/">Music</a><a href="edm/">EDM</a><a href="comedy/">Comedy</a><a href="theater/">Theater</a><a href="film/">Film</a><a href="exhibitions/">Exhibitions</a><a href="markets-festivals/">Markets &amp; Festivals</a><a href="college/">College</a></nav><button type="button" class="home-theme" id="home-theme" aria-label="Switch between dark and light"></button><button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button><div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong><button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button><a href="my-venues/" class="following-btn">Following</a><button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p><div class="hub-more-grid"><section><h3>When &amp; where</h3><ul><li><a href="today/">Today</a></li><li><a href="cambridge-events-tonight/">Cambridge tonight</a></li><li><a href="this-weekend/">This weekend</a></li><li><a href="free-this-weekend/">Free this weekend</a></li><li><a href="free/">Free events</a></li><li><a href="boston/">Boston</a></li><li><a href="cambridge/">Cambridge</a></li><li><a href="somerville/">Somerville</a></li><li><a href="neighborhoods/">Neighborhoods</a></li><li><a href="venues/">Venues</a></li><li><a href="things-to-do/">Visitor&#x27;s guide</a></li></ul></section><section><h3>Music</h3><ul><li><a href="music/">Live music</a></li><li><a href="live-music-somerville/">Somerville music</a></li><li><a href="jazz/">Jazz &amp; blues</a></li><li><a href="classical/">Classical &amp; opera</a></li><li><a href="metal/">Metal &amp; punk</a></li><li><a href="goth/">Goth &amp; industrial</a></li><li><a href="latin/">Latin nights</a></li><li><a href="edm/">EDM, house &amp; techno</a></li><li><a href="dance-parties/">Dance parties</a></li></ul></section><section><h3>Going out</h3><ul><li><a href="comedy/">Comedy</a></li><li><a href="theater/">Theater</a></li><li><a href="karaoke/">Karaoke &amp; open mics</a></li><li><a href="trivia/">Trivia nights</a></li><li><a href="board-games/">Games</a></li><li><a href="dance/">Social dance</a></li><li><a href="lgbtq/">LGBTQ+</a></li><li><a href="food-drink/">Food &amp; drink</a></li></ul></section><section><h3>Arts &amp; ideas</h3><ul><li><a href="exhibitions/">Exhibitions</a></li><li><a href="free-museum-days/">Free museum days</a></li><li><a href="art/">Art events</a></li><li><a href="film/">Film</a></li><li><a href="book/">Books &amp; readings</a></li><li><a href="talks/">Talks &amp; lectures</a></li><li><a href="college/">College events</a></li><li><a href="tech/">Tech &amp; startups</a></li></ul></section><section><h3>Active &amp; hands-on</h3><ul><li><a href="fitness/">Fitness &amp; outdoors</a></li><li><a href="crafts/">Crafts &amp; workshops</a></li><li><a href="markets-festivals/">Markets &amp; festivals</a></li><li><a href="kids-family/">Kids &amp; family</a></li><li><a href="summer-camps/">Summer camps</a></li></ul></section><section><h3>Picks &amp; seasons</h3><ul><li><a href="highlights/">Highlights</a></li><li><a href="holiday/">Holiday events</a></li></ul></section></div></div><div class="hub-more-panel hood-menu" id="hood-menu" popover><p class="hub-more-head"><strong>Neighborhoods</strong><button type="button" popovertarget="hood-menu" popovertargetaction="hide" aria-label="Close">✕</button></p><p class="hood-menu-top"><a href="neighborhoods/">See them on a map</a><a href="neighborhoods/mix/">Combine a few</a></p><div class="hood-menu-list"><section data-boro="Boston"><h3>Boston</h3><ul><li><a href="neighborhoods/downtown/">Downtown &amp; Financial District</a></li><li><a href="neighborhoods/theater-district/">Theater District &amp; Chinatown</a></li><li><a href="neighborhoods/beacon-hill/">Beacon Hill &amp; West End</a></li><li><a href="neighborhoods/north-end/">North End</a></li><li><a href="neighborhoods/back-bay/">Back Bay</a></li><li><a href="neighborhoods/south-end/">South End</a></li><li><a href="neighborhoods/fenway/">Fenway &amp; Kenmore</a></li><li><a href="neighborhoods/seaport/">Seaport &amp; Fort Point</a></li><li><a href="neighborhoods/south-boston/">South Boston</a></li><li><a href="neighborhoods/allston/">Allston</a></li><li><a href="neighborhoods/brighton/">Brighton</a></li><li><a href="neighborhoods/jamaica-plain/">Jamaica Plain</a></li><li><a href="neighborhoods/roxbury/">Roxbury</a></li><li><a href="neighborhoods/dorchester/">Dorchester</a></li><li><a href="neighborhoods/roslindale/">Roslindale</a></li><li><a href="neighborhoods/charlestown/">Charlestown</a></li><li><a href="neighborhoods/east-boston/">East Boston</a></li></ul></section><section data-boro="Cambridge"><h3>Cambridge</h3><ul><li><a href="neighborhoods/harvard-square/">Harvard Square</a></li><li><a href="neighborhoods/central-square/">Central Square</a></li><li><a href="neighborhoods/kendall-square/">Kendall Square &amp; MIT</a></li><li><a href="neighborhoods/inman-square/">Inman Square</a></li><li><a href="neighborhoods/porter-square/">Porter Square</a></li><li><a href="neighborhoods/east-cambridge/">East Cambridge</a></li></ul></section><section data-boro="Somerville"><h3>Somerville</h3><ul><li><a href="neighborhoods/davis-square/">Davis Square</a></li><li><a href="neighborhoods/union-square/">Union Square</a></li><li><a href="neighborhoods/spring-winter-hill/">Spring Hill &amp; Winter Hill</a></li><li><a href="neighborhoods/assembly-row/">Assembly Row &amp; East Somerville</a></li></ul></section><section data-boro="Brookline"><h3>Brookline</h3><ul><li><a href="neighborhoods/brookline/">Brookline</a></li></ul></section></div></div></header>
   <div class="banner">
     <div class="banner-inner">
       <div class="banner-top-row">
@@ -8604,7 +8620,7 @@
       <div class="holiday-greeting" data-for="newyear"><span class="greeting-full">Happy New Year, Boston!</span><span class="greeting-short">Happy New Year, Boston!</span></div><div class="holiday-greeting" data-for="mlk"><span class="greeting-full">Martin Luther King Jr. Day: a day of service</span><span class="greeting-short">Martin Luther King Jr. Day</span></div><div class="holiday-greeting" data-for="lunarnewyear"><span class="greeting-full">Happy Lunar New Year! Celebrations in Chinatown</span><span class="greeting-short">Happy Lunar New Year!</span></div><div class="holiday-greeting" data-for="valentines"><span class="greeting-full">Happy Valentine&#x27;s Day! Date-night ideas below</span><span class="greeting-short">Happy Valentine&#x27;s Day!</span></div><div class="holiday-greeting" data-for="presidents"><span class="greeting-full">Happy Presidents&#x27; Day</span><span class="greeting-short">Happy Presidents&#x27; Day</span></div><div class="holiday-greeting" data-for="stpatricks"><span class="greeting-full">Happy St. Patrick&#x27;s Day &amp; Evacuation Day!</span><span class="greeting-short">Happy St. Patrick&#x27;s Day!</span></div><div class="holiday-greeting" data-for="piday"><span class="greeting-full">Happy Pi Day! 3.14159…</span><span class="greeting-short">Happy Pi Day!</span></div><div class="holiday-greeting" data-for="eid"><span class="greeting-full">Eid Mubarak!</span><span class="greeting-short">Eid Mubarak!</span></div><div class="holiday-greeting" data-for="easter"><span class="greeting-full">Happy Easter! Swan boats &amp; spring in the Public Garden</span><span class="greeting-short">Happy Easter!</span></div><div class="holiday-greeting" data-for="openingday"><span class="greeting-full">Opening Day at Fenway! Play ball</span><span class="greeting-short">Opening Day at Fenway!</span></div><div class="holiday-greeting" data-for="patriots"><span class="greeting-full">Patriots&#x27; Day &amp; Marathon Monday: go runners!</span><span class="greeting-short">Patriots&#x27; Day: go runners!</span></div><div class="holiday-greeting" data-for="passover"><span class="greeting-full">Chag Pesach Sameach! The first seder is tonight</span><span class="greeting-short">Chag Pesach Sameach!</span></div><div class="holiday-greeting" data-for="earthday"><span class="greeting-full">Happy Earth Day! Cleanups, plantings &amp; green events below</span><span class="greeting-short">Happy Earth Day!</span></div><div class="holiday-greeting" data-for="mothers"><span class="greeting-full">Happy Mother&#x27;s Day! It&#x27;s Lilac Sunday at the Arnold Arboretum</span><span class="greeting-short">Happy Mother&#x27;s Day!</span></div><div class="holiday-greeting" data-for="memorial"><span class="greeting-full">Memorial Day: remembering those who gave everything</span><span class="greeting-short">Memorial Day</span></div><div class="holiday-greeting" data-for="pride"><span class="greeting-full">Happy Pride, Boston!</span><span class="greeting-short">Happy Pride, Boston!</span></div><div class="holiday-greeting" data-for="bunkerhill"><span class="greeting-full">Bunker Hill Day: the Charlestown parade is today</span><span class="greeting-short">Bunker Hill Day</span></div><div class="holiday-greeting" data-for="juneteenth"><span class="greeting-full">Juneteenth: celebrating freedom</span><span class="greeting-short">Juneteenth</span></div><div class="holiday-greeting" data-for="fathers"><span class="greeting-full">Happy Father&#x27;s Day!</span><span class="greeting-short">Happy Father&#x27;s Day!</span></div><div class="holiday-greeting" data-for="july4"><span class="greeting-full">Happy Fourth of July! Fireworks over the Charles tonight</span><span class="greeting-short">Happy Fourth of July!</span></div><div class="holiday-greeting" data-for="labor"><span class="greeting-full">Happy Labor Day! Last long weekend of summer</span><span class="greeting-short">Happy Labor Day!</span></div><div class="holiday-greeting" data-for="indigenous"><span class="greeting-full">Indigenous Peoples&#x27; Day</span><span class="greeting-short">Indigenous Peoples&#x27; Day</span></div><div class="holiday-greeting" data-for="hocr"><span class="greeting-full">Head of the Charles Regatta this weekend</span><span class="greeting-short">Head of the Charles Regatta</span></div><div class="holiday-greeting" data-for="diwali"><span class="greeting-full">Happy Diwali! Festival of lights</span><span class="greeting-short">Happy Diwali!</span></div><div class="holiday-greeting" data-for="halloween"><span class="greeting-full">Happy Halloween! Costume parties &amp; haunts below</span><span class="greeting-short">Happy Halloween!</span></div><div class="holiday-greeting" data-for="election"><span class="greeting-full">It&#x27;s Election Day: polls are open 7AM–8PM</span><span class="greeting-short">It&#x27;s Election Day</span></div><div class="holiday-greeting" data-for="veterans"><span class="greeting-full">Veterans Day: thank you to everyone who served</span><span class="greeting-short">Veterans Day</span></div><div class="holiday-greeting" data-for="thanksgiving"><span class="greeting-full">Happy Thanksgiving, Boston!</span><span class="greeting-short">Happy Thanksgiving, Boston!</span></div><div class="holiday-greeting" data-for="blackfriday"><span class="greeting-full">Black Friday: skip the mall, go see a show</span><span class="greeting-short">Black Friday</span></div><div class="holiday-greeting" data-for="cybermonday"><span class="greeting-full">Cyber Monday: log off, head out</span><span class="greeting-short">Cyber Monday</span></div><div class="holiday-greeting" data-for="teaparty"><span class="greeting-full">On this night in 1773: the Boston Tea Party</span><span class="greeting-short">The Boston Tea Party, 1773</span></div><div class="holiday-greeting" data-for="hanukkah"><span class="greeting-full">Happy Hanukkah! The first candle is lit tonight</span><span class="greeting-short">Happy Hanukkah!</span></div><div class="holiday-greeting" data-for="christmas"><span class="greeting-full">Merry Christmas!</span><span class="greeting-short">Merry Christmas!</span></div><div class="holiday-greeting" data-for="newyearseve"><span class="greeting-full">First Night Boston: happy New Year&#x27;s Eve!</span><span class="greeting-short">Happy New Year&#x27;s Eve!</span></div>
       <div class="banner-meta-pill">
         <span class="pill-weather" title="Clear in Boston"><span class="chip-icon">☀️ </span>33°F <span class="weather-label">Clear</span></span><span class="pill-dot">·</span>
-        <span class="pill-stat"><strong>9,124</strong> events<span class="pill-venues"> · <strong>471</strong> venues</span></span>
+        <span class="pill-stat"><strong>9,119</strong> events<span class="pill-venues"> · <strong>471</strong> venues</span></span>
         <span class="pill-dot">·</span>
         <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="pill-social-link" title="Follow @wickedbostonevents on Instagram" aria-label="Follow @wickedbostonevents on Instagram">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:middle;"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
@@ -8673,7 +8689,7 @@
         <div class="chk-grid">
           <label class="chk">
             <input type="checkbox" class="cat-chk" value="Music &amp; nightlife" checked>
-            <span>Music &amp; nightlife <span class="count">2694</span></span>
+            <span>Music &amp; nightlife <span class="count">2689</span></span>
           </label>
 <div class="subgenre-container filter-group-genre" id="subgenre-container">
             <div class="subgenre-header">
@@ -8685,11 +8701,11 @@
             <div class="subgenre-grid">
               <label class="chk chk-subgenre">
             <input type="checkbox" class="genre-chk" value="rock_indie" checked>
-            <span><span class="genre-swatch" style="background:#ff708d"></span>Rock &amp; Indie <span class="count">426</span></span>
+            <span><span class="genre-swatch" style="background:#ff708d"></span>Rock &amp; Indie <span class="count">424</span></span>
           </label>
 <label class="chk chk-subgenre">
             <input type="checkbox" class="genre-chk" value="folk_trad" checked>
-            <span><span class="genre-swatch" style="background:#9ece6a"></span>Folk &amp; Trad <span class="count">405</span></span>
+            <span><span class="genre-swatch" style="background:#9ece6a"></span>Folk &amp; Trad <span class="count">406</span></span>
           </label>
 <label class="chk chk-subgenre">
             <input type="checkbox" class="genre-chk" value="jazz_blues" checked>
@@ -8713,17 +8729,17 @@
           </label>
 <label class="chk chk-subgenre">
             <input type="checkbox" class="genre-chk" value="pop" checked>
-            <span><span class="genre-swatch" style="background:#ffd866"></span>Pop <span class="count">50</span></span>
+            <span><span class="genre-swatch" style="background:#ffd866"></span>Pop <span class="count">48</span></span>
           </label>
             </div>
           </div>
 <label class="chk">
             <input type="checkbox" class="cat-chk" value="Dance" checked>
-            <span>Dance <span class="count">244</span></span>
+            <span>Dance <span class="count">243</span></span>
           </label>
 <label class="chk">
             <input type="checkbox" class="cat-chk" value="Stage" checked>
-            <span>Stage <span class="count">981</span></span>
+            <span>Stage <span class="count">982</span></span>
           </label>
 <label class="chk">
             <input type="checkbox" class="cat-chk" value="Arts &amp; culture" checked>
@@ -8794,7 +8810,7 @@
           </label>
 <label class="chk">
             <input type="checkbox" class="city-chk" value="cambridge" checked>
-            <span><span class="city-swatch" style="background:#e05a6b"></span>Cambridge <span class="count">2229</span></span>
+            <span><span class="city-swatch" style="background:#e05a6b"></span>Cambridge <span class="count">2228</span></span>
           </label>
 <label class="chk">
             <input type="checkbox" class="city-chk" value="somerville" checked>
@@ -8802,13 +8818,13 @@
           </label>
 <label class="chk">
             <input type="checkbox" class="city-chk" value="other" checked>
-            <span><span class="city-swatch" style="background:#9aa3b2"></span>Other <span class="count">1748</span></span>
+            <span><span class="city-swatch" style="background:#9aa3b2"></span>Other <span class="count">1744</span></span>
           </label></div>
       </div>
       <div class="filter-group transit-filter-group">
         <h3>MBTA Subway Line</h3>
         <div class="transit-chips-grid">
-      <button type="button" class="transit-chip" data-transit="red" title="Filter by MBTA Red Line"><span class="t-dot" style="background:#da291c"></span>Red Line <span class="count">3,505</span></button>
+      <button type="button" class="transit-chip" data-transit="red" title="Filter by MBTA Red Line"><span class="t-dot" style="background:#da291c"></span>Red Line <span class="count">3,504</span></button>
       <button type="button" class="transit-chip" data-transit="green" title="Filter by MBTA Green Line"><span class="t-dot" style="background:#00843d"></span>Green Line <span class="count">4,038</span></button>
       <button type="button" class="transit-chip" data-transit="orange" title="Filter by MBTA Orange Line"><span class="t-dot" style="background:#ed8b00"></span>Orange Line <span class="count">2,335</span></button>
       <button type="button" class="transit-chip" data-transit="blue" title="Filter by MBTA Blue Line"><span class="t-dot" style="background:#003da5"></span>Blue Line <span class="count">21</span></button>
@@ -8819,7 +8835,7 @@
         <div class="chk-grid">
         <label class="chk">
           <input type="checkbox" class="recur-chk" value="once" checked>
-          <span>One-time <span class="count">6105</span></span>
+          <span>One-time <span class="count">6100</span></span>
         </label>
         <label class="chk">
           <input type="checkbox" class="recur-chk" value="weekly" checked>
@@ -10254,7 +10270,7 @@
           </label>
 <label class="chk">
             <input type="checkbox" class="venue-chk" value="SeatGeek" checked>
-            <span>SeatGeek <span class="count">51</span></span>
+            <span>SeatGeek <span class="count">48</span></span>
           </label>
 <label class="chk">
             <input type="checkbox" class="venue-chk" value="Second Sun Rising" checked>
@@ -10438,7 +10454,7 @@
           </label>
 <label class="chk">
             <input type="checkbox" class="venue-chk" value="The Boston Calendar" checked>
-            <span>The Boston Calendar <span class="count">397</span></span>
+            <span>The Boston Calendar <span class="count">396</span></span>
           </label>
 <label class="chk">
             <input type="checkbox" class="venue-chk" value="The Boston Synagogue (via Eventbrite)" checked>
@@ -10574,7 +10590,7 @@
           </label>
 <label class="chk">
             <input type="checkbox" class="venue-chk" value="Ticketmaster" checked>
-            <span>Ticketmaster <span class="count">76</span></span>
+            <span>Ticketmaster <span class="count">75</span></span>
           </label>
 <label class="chk">
             <input type="checkbox" class="venue-chk" value="Trident Booksellers &amp; Cafe" checked>
@@ -12736,7 +12752,7 @@
     let uxUnder20 = false;
     let uxByTime = false;     // one list in start-time order instead of city and category
     const UX_TZ = 'America/New_York';
-    const uxIndexUrl = "search_index.txt?v=55dc94f2ce";
+    const uxIndexUrl = "search_index.txt?v=f12a072718";
     const artsBoxes = document.querySelectorAll('.artsub-chk');
     function syncArtsPanel() {
       const ab = Array.from(catBoxes).find(b => b.value === ARTS_BUCKET);

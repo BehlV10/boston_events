@@ -56,6 +56,7 @@ import clean_layout
 import picks_strip
 import follow_pages
 import hosts
+import near_copies
 from pro_games import is_pro_game
 import ux_home
 from college import (
@@ -9263,6 +9264,21 @@ def _fold_second_copies(cards, word_freq=None):
     return [e for e in cards if id(e) not in drop]
 
 
+def _fold_near_copies(cards):
+    """Listings of one event under nearly the same title, SeatGeek's among them (near_copies.py)."""
+    leads = [e for e in cards if e.get("_source_venue") == LEADS_SOURCE]  # fold_leads matches those
+    kept = {id(e) for e in near_copies.merge(
+        [e for e in cards if e.get("_source_venue") != LEADS_SOURCE],
+        venue_words=lambda e: _venue_words(e.get("venue")),
+        pin=resolve_event_geo,
+        is_resale=lambda e: _is_resale_link({"venue": e.get("_source_venue"), "url": e.get("url")}),
+        rank=lambda e: (_source_priority(e.get("_source_venue")), near_copies.own_listing(e), bool(e.get("price")), bool(e.get("image"))),
+        as_link=lambda e: {"venue": e.get("_source_venue") or "source", "url": e.get("url"), "price": e.get("price"), "name": e.get("name")},
+        after=lambda g, c: _prefer_seller_link(c, [(g.get("url"), g.get("venue"), g.get("_time"))]),  # Royale's page gives way to its Ticketmaster one
+    )} | {id(e) for e in leads}
+    return [e for e in cards if id(e) in kept]
+
+
 def _merge_duplicates(events, word_freq=None):
     """Collapse events sharing a normalized name or head title within the same day bucket.
 
@@ -9740,7 +9756,7 @@ def _merge_duplicates(events, word_freq=None):
                 seen_head.setdefault(head, []).append(e)
             out.append(e)
 
-    return _fold_second_copies(out, word_freq)
+    return _fold_near_copies(_fold_second_copies(out, word_freq))
 
 
 # A page about one night. 19hz linking to it from another date is 19hz's mistake, not a second party.
