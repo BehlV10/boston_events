@@ -9,6 +9,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if BASE_DIR not in sys.path:
     sys.path.insert(0, BASE_DIR)
 
+import scrapers  # noqa: E402
 from scrapers import infer_category, infer_music_genre  # noqa: E402
 
 
@@ -38,6 +39,13 @@ class CategoryTests(unittest.TestCase):
         self.assertEqual(infer_category("Global Arts Live Presents: Flamenco Dance Night", "", "music"),
                          infer_category("Flamenco Dance Night", "", "music"))
         self.assertEqual(infer_category("Arts & Crafts Night", "Crystal Ballroom", "music"), "art")
+
+    def test_a_saved_list_drops_the_old_art_label(self):
+        source = next(v for v in scrapers.VENUES if v["name"] == "Crystal Ballroom")
+        saved = [{"name": n, "date": "2099-03-27T00:00:00+00:00", "url": "https://x.example/", "venue": "Crystal Ballroom", "category": "art"}
+                 for n in ("Global Arts Live Presents: RED BARAAT", "Paint Night")]
+        got = {e["name"]: e["category"] for e in scrapers._normalize_and_filter_events(saved, source)}
+        self.assertEqual(got, {"Global Arts Live Presents: RED BARAAT": "music", "Paint Night": "art"})
 
     def test_musical_bingo_is_a_game_night(self):
         self.assertEqual(infer_category("Musical Bingo", "Castle Island Brewing"), "gaming")
