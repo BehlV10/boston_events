@@ -15,6 +15,7 @@ Only rescrapes what can have changed. Posh's explore API has no "updated since" 
   * every FULL_EVERY_DAYS the run pages "This Month" to pick up newly posted listings.
   * every run also reads the pages of ORGANIZERS (posh.vip/g/<name>), whose nights the explore list only
     shows a few weeks ahead. They are kept apart, under "organizers"; a page that fails keeps its last list.
+  * event pages (posh.vip/e/<name>) are read once each, PLACES_PER_RUN a run, for the address the lists leave out.
 Listings are merged by Posh id; one missing from a sweep is dropped only if it falls inside the range
 that sweep covered. The file is rewritten (and committed) only when a listing was added, changed or
 removed, or the last commit is older than HEARTBEAT_DAYS (so the scrape's stale alarm stays quiet).
@@ -42,6 +43,7 @@ GAP = 5.0
 MAX_PAGES = 150
 FULL_EVERY_DAYS = 3
 HEARTBEAT_DAYS = 3
+PLACES_PER_RUN = 40   # event pages read for their address
 # Boston dance organizers, read whole: {Posh name: which of their venues to keep, for the ones that also tour}
 ORGANIZERS = {"bsmntboston": None, "bijou": None, "province-44": None, "ramenhousecollective": None,
               "kheavens-events": None, "treblemonsters": r"\bcaveau\b"}
@@ -146,21 +148,53 @@ def parse_organizer(page, only=None):
     return out
 
 
+def _get_text(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
 def fetch_organizers(old, gap=GAP, get_text=None):
     """{name: nights} for ORGANIZERS. A page that fails keeps its last list, and ends the round."""
-    def _get(url):
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return resp.read().decode("utf-8", "replace")
-
     out = {k: v for k, v in (old or {}).items() if k in ORGANIZERS}
     for name, only in ORGANIZERS.items():
         if gap:
             time.sleep(gap)
         try:
-            out[name] = parse_organizer((get_text or _get)(f"https://posh.vip/g/{name}"), only)
+            out[name] = parse_organizer((get_text or _get_text)(f"https://posh.vip/g/{name}"), only)
         except (urllib.error.URLError, OSError, ValueError) as exc:
             print(f"Posh organizer {name}: {exc}; keeping the last lists", file=sys.stderr)
+            break
+    return out
+
+
+_PLACE_RE = re.compile(r'"venueName":"(?:[^"\\]|\\.)*","venueAddress":"((?:[^"\\]|\\.)*)","location":\{"lat":(-?[\d.]+),"lng":(-?[\d.]+)')
+
+
+def place_in_page(page):
+    """[address, lat, lng] from an event's page, or None: the lists only name the venue."""
+    m = _PLACE_RE.search((page or "").replace('\\"', '"'))
+    if not m or not re.search(r"\d", m.group(1)):
+        return None
+    return [m.group(1).strip(), float(m.group(2)), float(m.group(3))]
+
+
+def fetch_places(old, events, now, gap=GAP, limit=PLACES_PER_RUN, get_text=None):
+    """{event id: [address, lat, lng] or None}, asking each event's page once, soonest first, a few per run. The first
+    refusal ends the round. Finished events are forgotten."""
+    ids = {_key(e): e for e in events if _key(e) and e.get("url") and _when(e)}
+    out = {k: v for k, v in (old or {}).items() if k in ids}
+    todo = sorted((e for k, e in ids.items() if k not in out and _when(e) < now + timedelta(days=60)), key=_when)
+    for e in todo[:limit]:
+        if gap:
+            time.sleep(gap)
+        try:
+            out[_key(e)] = place_in_page((get_text or _get_text)(f"https://posh.vip/e/{urllib.parse.quote(e['url'])}"))
+        except (urllib.error.URLError, OSError, ValueError) as exc:
+            if getattr(exc, "code", None) in (404, 410):
+                out[_key(e)] = None
+                continue
+            print(f"Posh event pages: {exc}; the rest wait for the next run", file=sys.stderr)
             break
     return out
 
@@ -211,14 +245,17 @@ def run(snap, now, full=False, gap=GAP, get_json=None, get_text=None):
         raise RuntimeError(f"Posh returned no listings for {when!r}")
     events, (added, changed, removed) = merge(snap.get("events") or [], fresh, now)
     organizers = fetch_organizers(snap.get("organizers"), gap=gap, get_text=get_text)
+    places = fetch_places(snap.get("places"), [*events, *(e for nights in organizers.values() for e in nights)], now,
+                          gap=gap, get_text=get_text)
     stamp = now.isoformat(timespec="seconds")
     summary = (f"Posh {when.lower()}: {pages} pages, {added} new, {changed} changed, {removed} gone; "
                f"{len(events)} listings")
     heartbeat_due = _age(snap, "fetched_at", now) >= timedelta(days=HEARTBEAT_DAYS)
-    if not (added or changed or removed or organizers != (snap.get("organizers") or {}) or heartbeat_due or full and not snap.get("full_at")):
+    if not (added or changed or removed or organizers != (snap.get("organizers") or {})
+            or places != (snap.get("places") or {}) or heartbeat_due or full and not snap.get("full_at")):
         return None, summary + " (no changes, not writing)"
     new = {"fetched_at": stamp, "full_at": stamp if full else snap.get("full_at"), "events": events,
-           "organizers": organizers}
+           "organizers": organizers, "places": places}
     return new, summary
 
 
