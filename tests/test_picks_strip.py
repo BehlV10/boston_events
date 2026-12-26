@@ -2,7 +2,7 @@
 import os
 import sys
 import unittest
-from datetime import datetime
+from datetime import datetime, timezone
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -49,6 +49,21 @@ class PicksStrip(unittest.TestCase):
         self.assertFalse(ok("Christmas night with 500% energy in the whole city, come and dance."))
         self.assertFalse(ok(plain, name="Christmas Bash", source="Posh Boston"))
         self.assertFalse(ok(plain + " Each and every Friday.", day=11))
+
+    def test_tonights_picks_last_until_midnight_in_boston(self):
+        import json
+        import template
+        pick = {"id": "x", "match": {"name_contains": "x"}, "expires": "2026-12-25"}
+
+        def left(utc):
+            class Clock(datetime):
+                @classmethod
+                def now(cls, tz=None):
+                    return utc.astimezone(tz)
+            with mock.patch("template.datetime", Clock), mock.patch("builtins.open", mock.mock_open(read_data=json.dumps([pick]))):
+                return len(template._load_highlights())
+        self.assertEqual(left(datetime(2026, 12, 26, 0, 10, tzinfo=timezone.utc)), 1)   # 7:10 PM on the 25th
+        self.assertEqual(left(datetime(2026, 12, 26, 5, 10, tzinfo=timezone.utc)), 0)
 
 
 if __name__ == "__main__":

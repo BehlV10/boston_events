@@ -10149,7 +10149,7 @@ def _load_highlights():
             with open(path, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, list):
-                    now_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+                    now_str = datetime.now(EASTERN).strftime("%Y-%m-%d")   # not UTC: tonight's picks last until midnight here
                     active = []
                     for h in data:
                         exp = h.get("expires")
