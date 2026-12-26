@@ -5425,9 +5425,26 @@ _ST_MONTHS = {m.lower(): i for i, m in enumerate(
     ["January","February","March","April","May","June","July","August","September","October","November","December"], start=1)}
 
 
+# Stage shows at the Somerville Theatre whose titles don't say so (burlesque, a Russian play, magic)
+_ST_STAGE_RE = re.compile(r"\bslutcracker\b|\blove and pigeons\b|\basi wind\b", re.I)
+
+
+def _somerville_theatre_category(title, ticket_url):
+    """The theatre's calendar doesn't label its listings, but it sells films through its own box
+    office and live shows through Ticketmaster (every listing from Oct to Dec 2026). A live show
+    is music unless its title says otherwise."""
+    if "ticketmaster." not in (ticket_url or "").lower():
+        return "film"
+    if _ST_STAGE_RE.search(title):
+        return "theater"
+    # The venue is left out: "Theatre" in its name would make every concert a play
+    cat = infer_category(title, "", "music")
+    return cat if cat in ("film", "comedy", "dance", "theater", "family", "talks") else "music"
+
+
 def scrape_somerville_theatre(url, ua):
-    """WP Theatre plugin: fetches both /events/ (live shows/concerts) and
-    /calendar/ (repertory cinema screenings), deduplicating by title + showtime."""
+    """WP Theatre plugin: fetches both /events/ and /calendar/, which mix live shows with
+    repertory film screenings, deduplicating by title + showtime."""
     urls = [
         "https://www.somervilletheatre.com/events/",
         "https://www.somervilletheatre.com/calendar/",
@@ -5484,7 +5501,7 @@ def scrape_somerville_theatre(url, ua):
                 "url": href,
                 "venue": "Somerville Theatre",
                 "price": None,
-                "category": "film",
+                "category": _somerville_theatre_category(name, href),
             })
     # Also fetch Somerville Theatre's regular now-playing movies (/movies/) as film_only=True
     try:
@@ -7672,6 +7689,9 @@ def scrape_meetup_group(url, ua):
         if street:
             # "826 Cambridge St" still needs its town; "27 Columbus Ave, Boston, MA 02116, USA" doesn't
             ev["address"] = venue_places._tidy(street if not town or venue_places.town_in(street) else f"{street}, {town}")
+        host = ((state.get((v.get("group") or {}).get("__ref") or "") or {}).get("name") or "").strip()
+        if host:
+            ev["host"] = host
         events.append(ev)
     return events
 
@@ -7789,6 +7809,8 @@ def scrape_meetup_topics(url, ua):
                     ev["address"] = ", ".join(x for x in (venue.get("address"), venue.get("city")) if x)
                 if v.get("_resolved_image"):
                     ev["image"] = v["_resolved_image"]
+                if group_name:
+                    ev["host"] = group_name
                 events.append(ev)
     return events
 
@@ -7825,6 +7847,10 @@ def scrape_meetup(url, ua):
                 "description": (ev.get("description") or "")[:200],
                 "about": event_details.about_text(ev.get("description")),
             })
+            org = ev.get("organizer")
+            org = (org[0] if isinstance(org, list) and org else org) or {}
+            if isinstance(org, dict) and (org.get("name") or "").strip():
+                events[-1]["host"] = org["name"].strip()
     return events
 
 
@@ -7929,6 +7955,11 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         ev_dict["address"] = address
     if neighborhood:
         ev_dict["neighborhood"] = neighborhood
+    if cal_name.strip() and cal_name.strip().lower() != "personal":   # a person's own calendar isn't a group
+        ev_dict["host"] = cal_name.strip()
+        slug = (entry.get("calendar") or {}).get("slug")
+        if slug:
+            ev_dict["host_url"] = f"https://lu.ma/{slug}"
     img_url = _extract_image_url(ev.get("cover_url"))
     if img_url:
         ev_dict["image"] = img_url
@@ -15575,6 +15606,8 @@ def _posh_events_from_raw(raw, now=None, direct_venues=False):
                 "price": f"${p:g}+" if p else None,
                 "category": "clubbing",
             }
+            if group:
+                ev["host"] = group
             if secret_loc:
                 ev["venue_unknown"] = True
                 ev["locality"] = "Boston"

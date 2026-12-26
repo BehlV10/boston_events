@@ -6,7 +6,7 @@
 //   {do: "save", key, set, del}    changes only, so two devices don't overwrite each other -> {view, list}
 //   {do: "open", key}              look at a list before using it: changes nothing and sets no cookie -> {view, list}
 //   {do: "mine"}                   the list in this browser's cookie, for a browser that cleared its storage -> {key, view, list} or {}
-//   {do: "view", id}               the view-only link: the followed places' page names and nothing else -> {places}
+//   {do: "view", id}               the view-only link: what's followed, by page name, and nothing else -> {places, only}
 //   {do: "delete", key, keep}      empties it. Its other devices get 410 and forget it too, or with keep, hold on to
 //                                  their own copy and stop saving here.
 //   {do: "forget"}                 drops this browser's cookie
@@ -16,7 +16,8 @@ const LIVE = ["https://www.wickedbostonevents.com", "https://wickedbostonevents.
 const STAGING = "https://staging.wicked-boston-events.pages.dev";
 const BOTS = /bot|crawl|spider|slurp|preview|headless|lighthouse|python|curl|wget/i;
 const KEY = /^[0-9A-Za-z]{16}$/, VIEW = /^[0-9A-Za-z]{12}$/;
-const PLACE = { p: /^[va]:[a-z0-9-]{1,90}$/, h: /^v:[a-z0-9-]{1,90}$/ };
+const PLACE = { p: /^[vag]:[a-z0-9-]{1,90}$/, h: /^v:[a-z0-9-]{1,90}$/ };
+const ONLY = /^(?:[a-z]{1,20}|=[a-z0-9 ]{1,38})$/;
 const STAR = /^ev_[0-9a-zA-Z_-]{1,60}$/;   // the id on every card (template.py)
 const MAX_ITEMS = 300, MAX_BYTES = 150000, MAX_NEW_PER_DAY = 5000;
 const DAY = 86400, KEEP_DAYS = 365, SEEN_EVERY = 7;
@@ -57,6 +58,8 @@ export function clean(part, key, rec, now) {
   if (!PLACE[part].test(key) || !name) return null;
   const out = { n: name, t: whole(r.t) };
   if (/^-?\d{1,3}\.\d{1,6},-?\d{1,3}\.\d{1,6}$/.test(r.ll)) out.ll = r.ll;
+  const only = part === "p" && key[0] === "v" && Array.isArray(r.o) ? r.o.filter(x => typeof x === "string" && ONLY.test(x)).slice(0, 8) : [];
+  if (only.length) out.o = only;   // only some of what's on there
   return out;
 }
 
@@ -135,7 +138,10 @@ async function handle(body, request, env, live, now) {
   if (body.do === "view") {
     if (typeof body.id !== "string" || !VIEW.test(body.id)) return [404];
     const row = await db.prepare("SELECT data FROM lists WHERE view = ?1").bind(body.id).first();
-    return row && inUse(row) ? [200, { places: Object.keys(JSON.parse(row.data).p) }] : [404];
+    if (!row || !inUse(row)) return [404];
+    const p = JSON.parse(row.data).p, only = {};
+    for (const k of Object.keys(p)) if (p[k].o) only[k] = p[k].o;
+    return [200, { places: Object.keys(p), ...(Object.keys(only).length ? { only } : {}) }];
   }
 
   if (body.do === "delete") {

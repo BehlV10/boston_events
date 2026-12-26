@@ -310,7 +310,7 @@ def neighborhoods_button_html(active=False):
 
 
 def my_venues_link_html(prefix="../", active=False):
-    return f'<a href="{prefix}my-venues/"{" class=active aria-current=page" if active else ""}>My venues</a>'
+    return f'<a href="{prefix}my-venues/"{" class=active aria-current=page" if active else ""}>Following</a>'
 
 
 def neighborhoods_menu_html(prefix="../"):

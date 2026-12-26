@@ -9,7 +9,7 @@ eventPanel(host) wires the panel up; the page tells it how its cards look:
   ready(li)      false for a card without details  key(li)        finds the card again after a redraw
   sameDay(iso)   the cards showing on that day    at(li)          {epoch, lat, lng}, 0 when not known
   info(li)       {title, url, iso, when, epoch, endEpoch, lat, lng, venue, price, paid, cal, slug, sharePage, pic, about,
-                 altHTML, whereHTML, noteHTML}
+                 altHTML, whereHTML, noteHTML, hosts}   hosts: [[slug, name]] of who's putting it on (hosts.py), if known
   dayWord(iso, epoch)   "Tonight"                 saved(li), save(li)   the card's own star
 """
 
@@ -223,6 +223,7 @@ JS = SWIPE_JS + r"""
           <p class="ev-when"><b>${esc([word, ev.when].filter(Boolean).join(', '))}</b>${ev.price ? ` · ${esc(ev.price)}` : ''}</p>
           ${ev.altHTML ? `<p class="ev-alt">${ev.altHTML.replace(/^\s*also\s/, 'Also ')}</p>` : ''}
           <p class="ev-where">${ev.whereHTML}</p>
+          ${(ev.hosts || []).map(h => `<p class="ev-host" data-h="${esc(JSON.stringify(h))}">Hosted by ${esc(h[1])}</p>`).join('')}
           <div class="ev-acts">
             ${ev.url ? `<a class="ev-go" href="${esc(ev.url)}" target="_blank" rel="noopener">${ev.paid ? 'Get tickets' : 'Go to event page'} →</a>` : ''}
             <button type="button" data-act="save"></button>
