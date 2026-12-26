@@ -56,6 +56,7 @@ import area_pick
 import clean_layout
 import picks_strip
 import follow_pages
+import genre_hubs
 import hosts
 import near_copies
 from pro_games import is_pro_game
@@ -1302,11 +1303,11 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
 
         <h3 style="margin-top:18px;">Music Subgenres</h3>
         <ul class="genre-tag-list">
-          <li><a href="#cat=Music+%26+nightlife&amp;genre=rock_indie">Indie &amp; Rock</a></li>
+          <li><a href="rock/">Indie &amp; Rock</a></li>
           <li><a href="#cat=Music+%26+nightlife&amp;genre=hiphop_rnb">Hip-Hop &amp; R&amp;B</a></li>
           <li><a href="#cat=Music+%26+nightlife&amp;genre=jazz_blues">Jazz, Soul &amp; Blues</a></li>
           <li><a href="#cat=Music+%26+nightlife&amp;genre=electronic">Electronic &amp; Techno</a></li>
-          <li><a href="#cat=Music+%26+nightlife&amp;genre=folk_trad">Folk &amp; Americana</a></li>
+          <li><a href="folk/">Folk &amp; Americana</a></li>
           <li><a href="#cat=Music+%26+nightlife&amp;genre=classical">Classical &amp; Symphony</a></li>
         </ul>
 
@@ -1328,6 +1329,8 @@ def build_seo_directory_html(all_events_flat, all_venue_names):
           <li><a href="goth/">Goth, Industrial &amp; Darkwave Nights</a></li>
           <li><a href="lgbtq/">LGBTQ+, Queer &amp; Drag Events</a></li>
           <li><a href="jazz/">Live Jazz &amp; Blues</a></li>
+          <li><a href="rock/">Rock &amp; Indie Shows</a></li>
+          <li><a href="folk/">Folk, Irish Music &amp; Country</a></li>
           <li><a href="film/">Indie, Repertory &amp; 35mm Film</a></li>
           <li><a href="theater/">Theater, Broadway &amp; Stage</a></li>
           <li><a href="dance/">Social Dance (Salsa, Swing &amp; More)</a></li>
@@ -1729,6 +1732,8 @@ def _matches_niche(niche, e):
         if cat in ("music", "clubbing") and any(v in venue for v in _JAZZ_VENUES):
             return True
         return bool(_JAZZ_RE.search(title)) or (genre == "jazz_blues" and cat in ("music", "clubbing"))
+    if niche in ("rock", "folk"):
+        return genre_hubs.belongs(niche, e)
     if niche == "film":
         if kids:
             return False
@@ -2270,6 +2275,28 @@ HUBS = {
         "og_badge": "JAZZ & BLUES",
         "og_image": "og-jazz.jpg",
         "query": "#cat=Music+%26+nightlife&genre=jazz_blues"
+    },
+    "rock": {
+        "title": "Rock & Indie Shows in Boston, Cambridge & Somerville",
+        "h1": "Rock & Indie Shows",
+        "niche_filter": "rock",
+        "limit": 1000,
+        "show_details": True,
+        "subtitle": "Indie, punk, metal, jam bands, and tributes, from O'Brien's, Midway Cafe, and the Middle East to The Sinclair, Roadrunner, and TD Garden.",
+        "og_badge": "ROCK & INDIE",
+        "og_image": "og-rock.jpg",
+        "query": "#cat=Music+%26+nightlife&genre=rock_indie"
+    },
+    "folk": {
+        "title": "Folk, Irish Music & Country in Boston, Cambridge & Somerville",
+        "h1": "Folk, Irish Music & Country",
+        "niche_filter": "folk",
+        "limit": 1000,
+        "show_details": True,
+        "subtitle": "Irish sessions, bluegrass, songwriters, and country, at Club Passim, The Burren, The Druid, McCarthy's, and the bigger rooms.",
+        "og_badge": "FOLK & IRISH",
+        "og_image": "og-folk.jpg",
+        "query": "#cat=Music+%26+nightlife&genre=folk_trad"
     },
     "film": {
         "title": "Boston Film, Indie Movies & 35mm Screenings",
@@ -10420,9 +10447,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
         cat = _effective_category(e)
         genre = e.get("genre")
-        if not genre and cat in ("music", "clubbing"):
-            genre = infer_music_genre(e.get("name"), e.get("venue"), description=e.get("description"), category=cat)
-            e["genre"] = genre
+        if cat in ("music", "clubbing"):
+            genre = e["genre"] = genre_hubs.genre(e)
 
         bucket = category_bucket(cat)
         if genre and genre in MUSIC_GENRES:
@@ -10850,9 +10876,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     genre_counts = {g: 0 for g in genre_order}
     for e in all_events_flat:
         g = e.get("genre")
-        if not g and (e.get("category") or "") in ("music", "clubbing"):
-            g = infer_music_genre(e.get("name"), e.get("venue"), description=e.get("description"), category=e.get("category"))
-            e["genre"] = g
+        if (e.get("category") or "") in ("music", "clubbing"):
+            g = e["genre"] = genre_hubs.genre(e)
         if g in genre_counts:
             genre_counts[g] += 1
 

@@ -208,12 +208,13 @@ def _pin(e):
 
 
 def _genre(e):
-    from scrapers import MUSIC_GENRES, infer_music_genre
+    import genre_hubs
+    from scrapers import MUSIC_GENRES
 
     if e.get("category") not in ("music", "clubbing", "classical"):
         return None
-    g = e.get("music_genre") or e.get("genre")
-    return g if g in MUSIC_GENRES else infer_music_genre(_title(e), _venue(e), description=e.get("description"), category=e.get("category"))
+    g = e.get("music_genre") or genre_hubs.genre(e)
+    return g if g in MUSIC_GENRES else None
 
 
 _stations = None
@@ -652,7 +653,7 @@ def _pic_html(e):
 
 
 # The guide for a kind of event: music genre or category -> page slug
-_GUIDES = {"jazz_blues": "jazz", "electronic": "edm", "classical": "classical", "latin_global": "latin", "music": "music", "comedy": "comedy",
+_GUIDES = {"rock_indie": "rock", "folk_trad": "folk", "jazz_blues": "jazz", "electronic": "edm", "classical": "classical", "latin_global": "latin", "music": "music", "comedy": "comedy",
            "theater": "theater", "film": "film", "art": "art", "books": "book", "talks": "talks", "tech": "tech", "family": "kids-family",
            "kids": "kids-family", "markets": "markets-festivals", "food": "food-drink", "dance": "dance", "gaming": "board-games"}
 _CITY_GUIDES = {"boston": "Boston", "cambridge": "Cambridge", "somerville": "Somerville"}
