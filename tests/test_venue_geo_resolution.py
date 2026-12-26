@@ -39,6 +39,15 @@ class ResolveEventGeoTest(unittest.TestCase):
         self.assertNotEqual(geo["venue"], "Long Live Roxbury")
         self.assertTrue(near(geo, 42.4648, -70.9512, 10))
 
+    def test_crystal_ballroom_is_not_filed_under_somerville_theatre(self):
+        # Ticketmaster's name for the ballroom holds both names, so its shows went on the theatre's page
+        for name, want in [("Crystal Ballroom at Somerville Theatre", "Crystal Ballroom"),
+                           ("Crystal Ballroom", "Crystal Ballroom"),
+                           ("Somerville Theatre", "Somerville Theatre"),
+                           ("Somerville Theatre Davis Square", "Somerville Theatre")]:
+            geo = G.resolve_event_geo({"venue": name, "_source_venue": "Ticketmaster"})
+            self.assertEqual(geo["venue"], want, name)
+
     def test_title_pattern_still_used_when_nothing_else(self):
         geo = G.resolve_event_geo({"name": "Jazz night at Wally's", "venue": "", "_source_venue": "Some Calendar"})
         self.assertEqual(geo["venue"], "Wally's Café")
