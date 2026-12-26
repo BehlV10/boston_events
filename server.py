@@ -449,8 +449,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             _written, venue_rows = venue_pages.write_venue_pages(base_dir, venue_index, site_url, keep=studios)
             place_paths += [row[0] for row in venue_rows]
             if studio_pages:   # with no schedules yet it still lists the studios we only link to
-                place_paths += [row[0] for row in studio_pages.write(base_dir, studios, site_url, place_events)]
-                print(f"wrote workout studios: {len(studios)}, {sum(len(v['events']) for v in studios.values()):,} classes")
+                place_paths += _write_studios(base_dir, studios, site_url, place_events)
             import auto_venues
             auto_venues.remember(venue_index, datetime.now(auto_venues.EASTERN).date().isoformat())
             import hosts
@@ -535,6 +534,18 @@ def _api_events(venues, event_index=None):
         import event_pages
         event_pages.tag_pages(events, event_index)
     return events
+
+
+def _write_studios(base_dir, studios, site_url, events):
+    """/classes/ and the workout studios' pages; returns their paths for the sitemap. Its own try, so trouble here never costs the venue pages."""
+    try:
+        import studio_pages
+        rows = studio_pages.write(base_dir, studios, site_url, sorted(_by_day(events).items()))
+        print(f"wrote workout studios: {len(studios)}, {sum(len(v['events']) for v in studios.values()):,} classes")
+        return [row[0] for row in rows]
+    except Exception as e:  # noqa: BLE001
+        print(f"Warning: failed to write the workout studios: {type(e).__name__}: {e}")
+        return []
 
 
 def _by_day(events):
