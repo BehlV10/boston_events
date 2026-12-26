@@ -507,7 +507,7 @@ function apply(){
     if(!sec.querySelector('.ev')){sec.remove(); return;}
     sec.hidden=!any;
   });
-  if(countEl) countEl.textContent=n?(n+' upcoming event'+(n===1?'':'s')+(cat||free?' match':'')):'';
+  if(countEl) countEl.textContent=n?(n+' upcoming '+(countEl.getAttribute('data-word')||'event events').split(' ')[n===1?0:1]+(cat||free?' match':'')):'';
   if(empty) empty.hidden=!!n;
 }
 document.querySelectorAll('.chip[data-k]').forEach(function(b){
@@ -599,7 +599,7 @@ def venue_kind(v):
 
     from neighborhood_pages import _cat_label
 
-    kind = venue_info.info_for(v["slug"]).get("kind")
+    kind = (v.get("info") or venue_info.info_for(v["slug"])).get("kind")
     if kind:
         return kind
     cats = Counter((e.get("category") or "").lower() for e in v["events"] if e.get("category"))
@@ -663,25 +663,27 @@ def render_venue_page(v, venues, site_url=None):
     path = f"venues/{v['slug']}/"
     events = v["events"]
     n = len(events)
-    info = venue_info.info_for(v["slug"])
+    studio = v.get("studio")   # a workout studio (studio_pages.py): classes, not events
+    info = v.get("info") or venue_info.info_for(v["slug"])
     kind = venue_kind(v)
+    word = ("class", "classes") if studio else ("event", "events")
     about = info.get("about") or _fallback_about(v)
     where = _where_line(v)
     icon, hue = _main_kind(v)
     sample = "; ".join(dict.fromkeys(e.get("name") or "" for e in events[:4]))[:120]
-    desc = (f"{about} {n:,} upcoming event{'s' if n != 1 else ''}"
+    desc = (f"{about} {n:,} upcoming {word[n != 1]}"
             f"{f', including {sample}' if sample else ''}.")
     if len(desc) > 300:
         desc = desc[:297].rsplit(" ", 1)[0] + "…"
     meta = seo.build_seo_meta_tags(
-        title=f"{v['name']} Events & Tickets · {seo.SITE_NAME}", description=desc, path=path,
+        title=f"{v['name']} {'Class Schedule' if studio else 'Events & Tickets'} · {seo.SITE_NAME}", description=desc, path=path,
         site_url=site_url, noindex=is_thin_venue(v), feed_path="feed.xml" if v.get("auto") else f"{path}feed.xml",
         feed_title=None if v.get("auto") else f"{v['name']} · {seo.SITE_NAME}")
     hours_html, week = _hours_card(info)
     place = {"@context": "https://schema.org", "@type": _schema_type(kind), "name": v["name"],
              "url": seo.page_url(path, site_url), "description": about,
              "geo": {"@type": "GeoCoordinates", "latitude": v["lat"], "longitude": v["lng"]},
-             "address": {"@type": "PostalAddress", "streetAddress": v["address"], "addressLocality": _borough(v) or "Boston",
+             "address": {"@type": "PostalAddress", "streetAddress": v["address"], "addressLocality": v.get("town") or _borough(v) or "Boston",
                          "addressRegion": "MA", "addressCountry": "US"}}
     if info.get("website"):
         place["sameAs"] = info["website"]
@@ -689,14 +691,14 @@ def render_venue_page(v, venues, site_url=None):
         place["telephone"] = info["phone"]
     if week:
         place["openingHours"] = venue_info.schema_hours(week)
-    items = [s for s in (seo.event_schema(e, site_url) for e in events[:50]) if s]
+    items = [] if studio else [s for s in (seo.event_schema(e, site_url) for e in events[:50]) if s]
     if items:
         place["event"] = items
-    crumbs = _crumbs(site_url, ("Venues", "venues/"), (v["name"], path))
+    crumbs = _crumbs(site_url, ("Workout classes", "classes/") if studio else ("Venues", "venues/"), (v["name"], path))
 
     # Header: crumb, kind, name, where, about.
     hood = _neighborhood_link(v)
-    crumb = ['<a href="../">Venues</a>']
+    crumb = ['<a href="../../classes/">Workout classes</a>' if studio else '<a href="../">Venues</a>']
     if _borough(v):
         crumb.append(escape(_borough(v)))
     if hood:
@@ -715,8 +717,8 @@ def render_venue_page(v, venues, site_url=None):
     if info.get("phone"):
         tel = re.sub(r"[^\d+]", "", info["phone"])
         facts.append(("Phone", f'<a href="tel:{escape(tel)}">{escape(info["phone"])}</a>'))
-    for label, text in (("Events start", _start_text(events)), ("Tickets", _price_text(events)),
-                        ("When", _nights_text(events))):
+    for label, text in () if studio else (("Events start", _start_text(events)), ("Tickets", _price_text(events)),
+                                          ("When", _nights_text(events))):
         if text:
             facts.append((label, escape(text)))
     if info.get("wheelchair"):
@@ -728,6 +730,9 @@ def render_venue_page(v, venues, site_url=None):
             '<a class="v-btn" href="events.ics">Add to calendar</a>']
     if v.get("auto"):   # no feeds of its own (write_venue_pages)
         btns.pop()
+    if studio:
+        btns.insert(0, f'<a class="v-btn primary" href="{escape(info["website"])}" target="_blank" rel="noopener">Book on their site</a>')
+        btns[1] = btns[1].replace("v-btn primary", "v-btn")
     side = (f'<aside class="v-side">{hours_html}'
             f'<section class="v-card fold-narrow" data-foldbox="venue-facts"><h2 class="fold-head">Good to know{hub_theme.fold_button("the venue")}</h2><dl class="v-facts">{facts_html}</dl></section>'
             f'<div class="v-btns">{"".join(btns)}</div></aside>')
@@ -760,10 +765,10 @@ def render_venue_page(v, venues, site_url=None):
             lis.append(f'<li><a href="../{o["slug"]}/"><span class="ic" style="--h:{oh}"><svg><use href="#i-{oi}"/></svg></span>'
                        f'<span><b>{escape(o["name"])}</b><small>{escape(venue_kind(o))} · {dist} · '
                        f'{len(o["events"]):,} upcoming</small></span></a></li>')
-        near_html = (f'<nav class="v-near" aria-label="Venues nearby"><h2>Nearby venues</h2><ul>{"".join(lis)}</ul>'
+        near_html = (f'<nav class="v-near" aria-label="{'Studios' if studio else 'Venues'} nearby"><h2>Nearby {'studios' if studio else 'venues'}</h2><ul>{"".join(lis)}</ul>'
                      + (f'<p class="v-more"><a href="{escape(hood[1])}">Everything happening in {escape(hood[0])} →</a></p>' if hood else "")
                      + "</nav>")
-    empty = ('<p class="v-empty" id="v-empty" hidden>No upcoming events listed here right now'
+    empty = (f'<p class="v-empty" id="v-empty" hidden>No upcoming {word[1]} listed here right now'
              + (f' — check <a href="{escape(info["website"])}" target="_blank" rel="noopener">the venue\'s website</a>'
                 if info.get("website") else "") + '.</p>')
     main_html = f"""  <div class="v-hero" style="--h:{hue}">
@@ -777,7 +782,7 @@ def render_venue_page(v, venues, site_url=None):
   <div class="v-grid">
     <div class="v-main">
       {bar}
-      <p class="v-count" id="v-count">{n:,} upcoming event{'s' if n != 1 else ''}</p>
+      <p class="v-count" id="v-count" data-word="{" ".join(word)}">{n:,} upcoming {word[n != 1]}</p>
       <div id="v-list">{_day_sections(shown)}</div>
       {empty}
       {more}
@@ -842,16 +847,16 @@ def render_venue_directory(venues, site_url=None):
     return _shell(meta, [ld, _crumbs(site_url, ("Venues", "venues/"))], main_html, "", "../", directory="venues")
 
 
-def write_venue_pages(base_dir, venues, site_url=None):
+def write_venue_pages(base_dir, venues, site_url=None, keep=()):
     """Write /venues/ and every venue's page + feeds. Returns (files written, sitemap rows).
-    Folders under venues/ left over from an earlier local build are removed."""
+    Folders under venues/ left over from an earlier local build are removed, but for `keep` (the studios', studio_pages.py)."""
     from page_feeds import write_page_feeds
 
     site_url = site_url or seo.get_site_url()
     root = os.path.join(base_dir, "venues")
     os.makedirs(root, exist_ok=True)
     for name in os.listdir(root):
-        if os.path.isdir(os.path.join(root, name)) and name not in venues:
+        if os.path.isdir(os.path.join(root, name)) and name not in venues and name not in keep:
             shutil.rmtree(os.path.join(root, name))
     written, sitemap = [], [("venues/", "daily", "0.7")]
     path = os.path.join(root, "index.html")

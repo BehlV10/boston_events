@@ -64,6 +64,7 @@ jobs:
             echo "::warning::No events.json snapshot on the data branch; scraping without a last good list."
           fi
           rm -f events.json.snapshot
+          git show FETCH_HEAD:studio_classes.json > studio_classes.json 2>/dev/null || rm -f studio_classes.json
 
       # Unit + acceptance tests (tests/test_acceptance.py has one test per site bug found so far).
       # A failure stops the job before anything is scraped, committed or deployed, so the live
@@ -101,6 +102,13 @@ jobs:
           else
             python server.py export events.json
           fi
+
+      # Workout studios' class schedules, about 90 seconds. Kept apart from the events; a studio that can't be read keeps its last list.
+      - name: Read the workout studios' schedules
+        if: github.event_name != 'push' && inputs.reuse_listings != true
+        continue-on-error: true
+        timeout-minutes: 5
+        run: python studio_classes.py
 
       # Resident Advisor and the Posh snapshot fail quietly (the site keeps their last good list),
       # so open an issue, which emails the repo owner, while one is failing; close it once it works.
@@ -162,6 +170,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf "$RUNNER_TEMP/data" && mkdir -p "$RUNNER_TEMP/data"
           cp events.json "$RUNNER_TEMP/data/"
+          if [ -s studio_classes.json ]; then cp studio_classes.json "$RUNNER_TEMP/data/"; fi
           export GIT_INDEX_FILE="$RUNNER_TEMP/data.index"
           git --work-tree="$RUNNER_TEMP/data" add -A .
           tree=$(git write-tree)
