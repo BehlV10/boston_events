@@ -452,7 +452,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             hoods = neighborhood_pages.neighborhood_index(sorted(_by_day(place_events).items()))
             _written, hood_rows = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
             place_paths += [row[0] for row in hood_rows]
-            import follow_pages  # /my-venues/ and the follow buttons' files, from the two sets of pages above
+            import follow_pages  # /following/ and the follow buttons' files, from the two sets of pages above
             follow_pages.write_follow_pages(base_dir, venue_index, hoods, site_url, groups)
             print(f"wrote neighborhood pages: {len(hoods)} neighborhoods, {len(hood_rows) - 1} in the sitemap")
         except Exception as e:  # noqa: BLE001 - neighborhood pages are extra; never block the rest

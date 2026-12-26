@@ -6632,7 +6632,7 @@ def _main_hub_nav(hub_slug, nav_class=""):
     current = ' class="active" aria-current="page"'
     import guide_hubs
     links = [f'    <a href="{href}"{current if slug == hub_slug else ""}>{label}</a>' for href, label, slug in _MAIN_NAV]
-    links[1:1] = [guide_hubs.neighborhoods_button_html(hub_slug == "neighborhoods"), guide_hubs.my_venues_link_html(active=hub_slug == "my-venues")]
+    links[1:1] = [guide_hubs.neighborhoods_button_html(hub_slug == "neighborhoods"), guide_hubs.my_venues_link_html(active=hub_slug == "following")]
     links = "\n".join(links)
     # A page that isn't one of the fixed links (Comedy, Tech, the weekend guide...) still shows where you are.
     extra = _current_nav_label(hub_slug)

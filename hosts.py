@@ -1,5 +1,5 @@
 """Who puts an event on: a Meetup group, a Posh or Eventbrite organizer, a Luma calendar, a Pokémon GO community.
-A venue is where; a host is who, and can be followed the same way on /my-venues/ ("g:<slug>" in follow_pages.py).
+A venue is where; a host is who, and can be followed the same way on /following/ ("g:<slug>" in follow_pages.py).
 
 Readers that know the organizer put its name in event["host"] (and its page in event["host_url"]). For the rest it's read
 off the listing or its source. Copies of one event from several sources keep all their hosts (template._merge_duplicates).

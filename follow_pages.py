@@ -1,21 +1,22 @@
-"""Follow venues, neighborhoods and groups without an account, and /my-venues/ ("Following"), what's coming up from them.
+"""Follow venues, neighborhoods and groups without an account, and /following/ ("Following"), what's coming up from them.
 
 The list lives in the visitor's browser (localStorage 'boston_following'), next to My Schedule, and is saved online under a private link
 (see "The saved copy" below). The page also asks for one events file per followed place, so the host's request logs show which were opened:
     {"v": 1, "p": {"v:lilypad": {"n": "Lilypad", "ll": "42.37370,-71.10080", "t": 1766400000}, "a:davis-square": {...}}}
 Keys are "v:" + the venue page's slug or "a:" + the neighborhood page's slug or "g:" + a group's (hosts.py). n is the name when it was followed.
 A venue followed for some of its events only has "o": INTERESTS keys and words in the name, ["games", "=board game"].
-Venues the visitor doesn't want are kept the same way under "h". They're left out of the followed neighborhoods on /my-venues/
+Venues the visitor doesn't want are kept the same way under "h". They're left out of the followed neighborhoods on /following/
 and nowhere else. A place is followed or hidden, never both: the last button pressed wins.
 
 What gets written:
-    my-venues/index.html     the page (one static file; its script reads the list and fetches the places on it)
-    my-venues/follow.js      the follow buttons, the "Following" pill and the list itself, on every page
-    my-venues/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
-    my-venues/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
-    my-venues/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
+    following/index.html     the page (one static file; its script reads the list and fetches the places on it)
+    following/follow.js      the follow buttons, the "Following" pill and the list itself, on every page
+    following/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
+    following/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
+    following/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
     venues/<slug>/next.json  that venue's next events, as neighborhood_pages.week.json rows
 Neighborhoods use the week.json they already have.
+All of it was at /my-venues/ until Dec 25, 2026. _redirects sends that address on, page and files, and browsers keep what's after the #.
 
 A venue's address on the site comes from its name (venue_pages.venue_slug), so a new name is a new address. When a followed
 venue has no next.json, the page looks it up in places.json, in this order (settle() in PAGE_JS):
@@ -30,13 +31,13 @@ the venues they follow are like, with places in or near what they follow first. 
 
 The saved copy (list-worker/, SYNC in FOLLOW_JS): the first time someone follows, hides or stars something, the browser gets a list of its
 own at /api/list, with two links. Places and starred events (My Schedule) are on the same list.
-    /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /my-venues/ and in the "Following" links.
+    /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /following/ and in the "Following" links.
     /l/#see-<12 letters>     view only: the followed places, not the hidden ones or the starred events. Its title is the list's name, if it has one
 Both are after the #, which browsers don't send, so they aren't in request logs. localStorage 'boston_list' holds {"k": key, "v": view id,
 "b": the list as we last got it, "at": when, "n": its name, "u": 1 while that name isn't saved online yet}. What changed since "b" is sent, never the whole list, so two devices can't undo each other.
 A cookie our server sets brings the list back when a browser clears localStorage (Safari does after a week without a visit). When the
 service can't be reached everything still works from the browser, and the page offers an older kind of link that holds the place names
-themselves (/my-venues/#add=v.lilypad,a.davis-square&hide=v.some-bar), which asks before adding them.
+themselves (/following/#add=v.lilypad,a.davis-square&hide=v.some-bar), which asks before adding them.
 """
 
 import json
@@ -46,7 +47,7 @@ from collections import Counter
 from datetime import timedelta
 from html import escape
 
-SLUG = "my-venues"
+SLUG = "following"
 MAX_ROWS = 60        # of a venue's events in next.json, or all of the next FULL_DAYS if that's more; its own page has the rest
 FULL_DAYS = 14
 GROUP_TITLES = 4     # and per group
@@ -117,7 +118,7 @@ CSS = """
 FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in localStorage and saved under a private link.
 (function () {
   if (window.wbeFollow) return;
-  var KEY = 'boston_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/my-venues/';
+  var KEY = 'boston_following', me = document.currentScript, HOME = me && me.src ? new URL('.', me.src).href : '/following/';
   var memory = null;   // used when the browser refuses to save (some private windows)
   function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   function saved() {

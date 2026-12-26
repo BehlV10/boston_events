@@ -15,6 +15,7 @@ const env = { DB: { prepare: sql => ({ bind: (...a) => ({ first: async () => db.
 const api = async (body, headers = {}) => worker.fetch(new Request("https://www.wickedbostonevents.com/api/list", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body),
   headers: { "User-Agent": "Mozilla/5.0", ...headers, Origin: "https://www.wickedbostonevents.com" } }), env);
 let down = false;
+const RULES = readFileSync(new URL("../../_redirects", import.meta.url), "utf8").split("\n").map(l => l.split(/\s+/)).filter(l => /^\/(l|my-venues)(\/|$)/.test(l[0]));
 const TYPES = { html: "text/html", js: "text/javascript", json: "application/json" };
 createServer(async (req, res) => {
   const path = req.url.split("?")[0];
@@ -24,7 +25,10 @@ createServer(async (req, res) => {
     const r = await api(body, req.headers.cookie ? { Cookie: req.headers.cookie } : {});
     res.writeHead(r.status, { "Content-Type": "application/json", "Set-Cookie": r.headers.getSetCookie() }); return res.end(await r.text());
   }
-  if (path === "/l/") { res.writeHead(302, { Location: "/my-venues/" }); return res.end(); }   // _redirects
+  for (const [from, to, code] of RULES) {
+    const all = from.endsWith("*"), stem = from.replace("*", "");
+    if (all ? path.startsWith(stem) : path === from) { res.writeHead(+code, { Location: to.replace(":splat", path.slice(stem.length)) }); return res.end(); }
+  }
   const file = join(folder, path.endsWith("/") ? path + "index.html" : path);
   if (!existsSync(file)) { res.writeHead(path === "/" ? 200 : 404, { "Content-Type": "text/html" }); return res.end("<!doctype html><title>x</title>"); }
   res.writeHead(200, { "Content-Type": TYPES[file.split(".").pop()] || "application/octet-stream" }); res.end(readFileSync(file));
@@ -65,19 +69,19 @@ const settled = async () => { await sleep(200); for (let i = 0; i < 60; i++) { i
 
 await send("Page.enable"); await send("Runtime.enable"); await send("Network.enable");
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-await go("my-venues/"); await sleep(500);
+await go("following/"); await sleep(500);
 out.nothingYet = lists();
 await go("venues/the-burren/");
 await run("document.querySelector('.fol[data-fol]').click()"); await until(KEY, "a list after the first follow");
 const key = await run(KEY);
 out.first = { key, lists: lists(), pill: await run("new URL(document.querySelector('.my-venues-pill').href).hash") };
-await go("my-venues/"); await until("document.querySelectorAll('#mv-places li').length && location.hash");
+await go("following/"); await until("document.querySelectorAll('#mv-places li').length && location.hash");
 out.reload = { key: await run(KEY), hash: await run("location.hash"), lists: lists(), places: await run("[...document.querySelectorAll('#mv-places b')].map(e => e.textContent)") };
 await go("venues/the-burren/");
 await run("document.querySelector('.ev-star').click()"); await settled();
 out.starred = Object.keys((await (await api({ do: "open", key })).json()).list.s).length;
 await go("neighborhoods/davis-square/");
-await run("document.querySelector('.fol[data-fol]').click()"); await go("my-venues/"); await sleep(600);
+await run("document.querySelector('.fol[data-fol]').click()"); await go("following/"); await sleep(600);
 out.quick = await online(key);
 await shot("list-phone");
 
@@ -104,17 +108,17 @@ await run("document.querySelector('#mv-chips [data-drop]').click()"); await slee
 out.order.online = (await online(key)).length;
 await run("document.querySelector('.fol-toast button').click()"); await sleep(2000);
 out.order.after = await run(chips);
-await go("my-venues/"); await sleep(1200);
+await go("following/"); await sleep(1200);
 out.order.reloaded = await run(chips);
 
 // The chips: two rows, A to Z, a new one lit up in its place, and a long row cut short
 const kept = await run("JSON.stringify(Object.assign({}, localStorage))"), row = t => `[...document.querySelectorAll('.mv-row[data-kind="${t}"] [data-only] b')].map(e => e.textContent)`;
 const lit = "[...document.querySelectorAll('.mv-place.new b')].map(e => e.textContent)", put = p => run(`localStorage.clear(); localStorage.setItem('boston_list', '{"off":1}'); localStorage.setItem('boston_following', JSON.stringify({ v: 1, p: ${JSON.stringify(p)}, h: {} }))`);
 await put({ "v:the-rockwell": { n: "The Rockwell", t: 1 }, "a:the-loop": { n: "The Loop", t: 1 }, "v:the-burren": { n: "the burren", t: 1 }, "a:roxbury": { n: "Roxbury", t: 1 }, "v:armory": { n: "The Armory", t: 1 }, "a:allston": { n: "Allston", t: 1 } });
-await go("my-venues/"); await sleep(300);
+await go("following/"); await sleep(300);
 out.rows = { Neighborhoods: await run(row("a")), Venues: await run(row("v")), list: await run("document.querySelectorAll('#mv-places li').length"), lit: await run(lit) };
 await run("wbeFollow.add('a:back-bay', 'Back Bay', '')"); await sleep(100); out.rows.lit2 = await run(lit);
-await put(Object.fromEntries([...Array(15)].map((_, i) => ["v:x" + i, { n: "X" + i, t: 1 }]).concat([["a:roxbury", { n: "Roxbury", t: 1 }]]))); await go("my-venues/"); await sleep(300);
+await put(Object.fromEntries([...Array(15)].map((_, i) => ["v:x" + i, { n: "X" + i, t: 1 }]).concat([["a:roxbury", { n: "Roxbury", t: 1 }]]))); await go("following/"); await sleep(300);
 out.rows.more = await run("(() => { const b = document.querySelector('[data-unfold]'), t = b.textContent; b.click(); return t; })()"); out.rows.all = await run("document.querySelectorAll('.mv-row [data-only]').length");
 out.rows.phone = await run("document.documentElement.scrollWidth - innerWidth");
 await run(`localStorage.clear(); Object.entries(${kept}).forEach(([k, v]) => localStorage.setItem(k, v))`);
@@ -122,7 +126,7 @@ await run(`localStorage.clear(); Object.entries(${kept}).forEach(([k, v]) => loc
 await wipe(false);   // the browser clears localStorage and keeps our cookie
 await go("venues/the-burren/"); await until(KEY, "the list back from the cookie"); await sleep(300);
 out.cleared = await run(`({ saved: ${SAVED}, stars: ${STARS}, key: ${KEY} })`);
-await run("localStorage.removeItem('boston_starred_events')"); await go("my-venues/"); await sleep(1200);
+await run("localStorage.removeItem('boston_starred_events')"); await go("following/"); await sleep(1200);
 out.starsLost = Object.keys((await (await api({ do: "open", key })).json()).list.s).length;
 await send("Emulation.setDeviceMetricsOverride", { width: 1200, height: 900, deviceScaleFactor: 1, mobile: false });
 await shot("list-desktop");
@@ -141,8 +145,8 @@ await type("Free tickets at evil.com"); n.refused = await run(said); await enter
 await type(NAMED); await enter(); await until(`${said}.includes('Sam')`); n.said = await run(said); n.online = await nameOf(key); await sleep(1300);
 n.places = await online(key);
 await shot("name-phone"); n.overflow = await run("document.documentElement.scrollWidth - innerWidth");
-await go("my-venues/"); await sleep(900); n.reloaded = await run("({ box: document.getElementById('mv-name').value, h1: document.getElementById('mv-title').textContent, tab: document.title })");
-await type("Half a na"); await send("Page.navigate", { url: "about:blank" }); await go("my-venues/"); await sleep(900); n.leaving = await nameOf(key);   // left before it was saved
+await go("following/"); await sleep(900); n.reloaded = await run("({ box: document.getElementById('mv-name').value, h1: document.getElementById('mv-title').textContent, tab: document.title })");
+await type("Half a na"); await send("Page.navigate", { url: "about:blank" }); await go("following/"); await sleep(900); n.leaving = await nameOf(key);   // left before it was saved
 await type(NAMED); await enter(); await sleep(600);
 
 await wipe(true);   // a friend
@@ -158,26 +162,26 @@ await run("document.getElementById('mv-shared-copy').click()"); await until(KEY)
 out.copied = { saved: await run(SAVED), own: (await run(KEY)) !== key, lists: lists() };
 await api({ do: "delete", key: await run(KEY) });
 await wipe(true);
-await go("my-venues/#my-0000000000000000"); await until("document.querySelector('.fol-toast')");
+await go("following/#my-0000000000000000"); await until("document.querySelector('.fol-toast')");
 out.badLink = await run("document.querySelector('.fol-toast span').textContent");
 
 await wipe(true); down = true;
-await go("venues/the-burren/"); await run("document.querySelector('.fol[data-fol]').click()"); await sleep(1800); await go("my-venues/"); await sleep(900);
+await go("venues/the-burren/"); await run("document.querySelector('.fol[data-fol]').click()"); await sleep(1800); await go("following/"); await sleep(900);
 out.down = await run(`({ saved: ${SAVED}, text: /only in this browser/.test(document.getElementById('mv-saved').textContent), old: /#add=v\\.the-burren$/.test(document.getElementById('mv-link').value) })`);
-down = false; await go("my-venues/"); await until(KEY); await sleep(300);
+down = false; await go("following/"); await until(KEY); await sleep(300);
 const second = await run(KEY);
 out.back = await online(second);
 await run("document.getElementById('mv-here').click()"); await until("wbeFollow.list.saving() === 'off'"); await sleep(300);
 out.hereOnly = { saved: await run(SAVED), online: (await api({ do: "open", key: second })).status, hash: await run("location.hash") };
-await go("my-venues/"); await sleep(400); out.hereOnly.again = await run("wbeFollow.list.saving()");
+await go("following/"); await sleep(400); out.hereOnly.again = await run("wbeFollow.list.saving()");
 
 await wipe(true);
-await go(`my-venues/#my-${key}`); await until("!document.getElementById('mv-import').hidden"); await run("document.getElementById('mv-import-yes').click()"); await until(KEY); await sleep(1500);
+await go(`following/#my-${key}`); await until("!document.getElementById('mv-import').hidden"); await run("document.getElementById('mv-import-yes').click()"); await until(KEY); await sleep(1500);
 const copy = await run("JSON.stringify(Object.assign({}, localStorage))");
 await run("document.getElementById('mv-delete').click()"); await until(`!${KEY}`); await sleep(400);
 out.deleted = { saved: await run(SAVED), stars: await run(STARS), online: (await api({ do: "open", key })).status, lists: lists(), cookie: await run("document.cookie") };
 await run(`Object.entries(${copy}).forEach(([k, v]) => localStorage.setItem(k, v))`);   // the device that wasn't there when it was deleted
-await go("my-venues/"); await until(`!${KEY}`); await sleep(300);
+await go("following/"); await until(`!${KEY}`); await sleep(300);
 out.elsewhere = await run(`({ saved: ${SAVED}, key: ${KEY} })`);
 
 // Groups, and only some of what's on at a venue
@@ -187,7 +191,7 @@ const w = out.wider = {};
 await go("neighborhoods/inman-square/"); await run("(() => { const a = [...document.querySelectorAll('.ev h3 a')].find(x => x.textContent === 'Board Game Night'); a.click(); })()"); await until("document.querySelector('.ev-panel .ev-host .fol')");
 w.panel = await run("({ text: document.querySelector('.ev-host').textContent })"); await run("document.querySelector('.ev-host .fol').click()"); w.panel.now = await run("document.querySelector('.ev-host .fol').textContent");
 await run("wbeFollow.add('v:the-lilypad', 'The Lilypad', ''); wbeFollow.add('a:inman-square', 'Inman', '')");
-await go("my-venues/"); await run("document.getElementById('mv-open').click(); (() => { const i = document.getElementById('mv-find'); i.value = 'mewton'; i.dispatchEvent(new Event('input')); })()"); await until("document.querySelector('#mv-hits .fol')");
+await go("following/"); await run("document.getElementById('mv-open').click(); (() => { const i = document.getElementById('mv-find'); i.value = 'mewton'; i.dispatchEvent(new Event('input')); })()"); await until("document.querySelector('#mv-hits .fol')");
 w.found = await run("[...document.querySelectorAll('#mv-hits b')].map(e => e.textContent)"); await run("document.querySelector('#mv-hits .fol').click(); document.getElementById('mv-shut').click()"); await sleep(700);
 // A group with nothing coming up: found by its name or what it is, and it stays on the list
 const look = q => run(`(() => { const i = document.getElementById('mv-find'); i.value = '${q}'; i.dispatchEvent(new Event('input')); })()`).then(() => sleep(300));
@@ -203,9 +207,17 @@ w.overflow = await run("document.documentElement.scrollWidth - innerWidth");
 await sleep(1800); const kept2 = await run(KEY), theirs = (await (await api({ do: "open", key: kept2 })).json()).list.p;
 w.online = { o: theirs["v:the-lilypad"].o, groups: Object.keys(theirs).filter(k => k[0] === "g").sort() };
 const see2 = await run("wbeFollow.list.share().split('#')[1]");
-await wipe(false); await go("my-venues/"); await until(KEY); await sleep(900); w.reloaded = (await run(chipNames))[1];
+await wipe(false); await go("following/"); await until(KEY); await sleep(900); w.reloaded = (await run(chipNames))[1];
 await run(`${lily}.click(); document.querySelector('[data-kind-of=""]').click()`); await sleep(1800); w.everything = (await (await api({ do: "open", key: kept2 })).json()).list.p["v:the-lilypad"].o ?? null;
 await run("wbeFollow.only('v:the-lilypad', ['=quiz'])"); await sleep(1800);
 await wipe(true); await go(`l/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); await sleep(600); w.friend = { chips: await run(chipNames) };
 await run("document.getElementById('mv-shared-copy').click()"); await sleep(300); w.friend.copied = await run("wbeFollow.all()['v:the-lilypad'].o");
+
+// The page's first address, /my-venues/: links people saved or posted, and pages open since before the move
+const at = "location.pathname + location.hash", m = out.old = {};
+await go(`my-venues/#${see2}`); await until("document.querySelectorAll('#mv-places li').length"); m.shared = [await run(at), see2];
+await wipe(true); await go("my-venues/#add=v.the-burren"); await until("!document.getElementById('mv-import').hidden"); m.named = await run(at);
+await run("wbeFollow.add('v:some-place', 'Some Place')"); await go(`my-venues/#my-${kept2}`); await until("!document.getElementById('mv-import').hidden"); m.mine = [await run(at), kept2]; m.list = await run(SAVED);
+await go("venues/the-burren/"); m.script = await run(`new Promise(done => { delete window.wbeFollow; const s = document.createElement('script'); s.src = '/my-venues/follow.js'; s.onload = async () => {
+  const F = window.wbeFollow, r = await fetch(new URL('places.json', F.home).href); done({ home: new URL(F.home).pathname, places: (await r.json()).v.length > 0 }); }; document.body.appendChild(s); })`);
 done({ ...out, pageErrors });

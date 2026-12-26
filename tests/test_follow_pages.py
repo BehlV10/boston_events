@@ -84,7 +84,7 @@ class Files(unittest.TestCase):
     def test_every_venue_page_has_a_button_and_its_events(self):
         page = self.read("venues", "the-burren", "index.html")
         self.assertIn('data-fol="v:the-burren" data-name="The Burren" data-ll="42.39546,-71.12150"', page)
-        self.assertIn("my-venues/follow.js'", page)
+        self.assertIn("following/follow.js'", page)
         nxt = json.loads(self.read("venues", "the-burren", "next.json"))
         self.assertEqual((nxt["name"], nxt["n"], len(nxt["rows"])), ("The Burren", 5, 5))
         self.assertEqual(nxt["rows"][0]["vh"], "venues/the-burren/")
@@ -94,7 +94,7 @@ class Files(unittest.TestCase):
         self.assertIn('data-fol="a:davis-square"', self.read("neighborhoods", "davis-square", "index.html"))
 
     def test_places_lists_what_is_open_and_what_is_quiet(self):
-        p = json.loads(self.read("my-venues", "places.json"))
+        p = json.loads(self.read("following", "places.json"))
         self.assertEqual([v[0] for v in p["v"]], ["the-burren", "the-rockwell"])
         self.assertIn("scullers-jazz-club", p["quiet"])
         self.assertNotIn("the-burren", p["quiet"])
@@ -104,11 +104,11 @@ class Files(unittest.TestCase):
             return F.interests_of({"slug": "no-such-venue", "name": venue, "events": [{"name": n, "category": c} for n, c in events]})
         self.assertCountEqual(about("Bar", ("Trivia Night", "gaming"), ("Karaoke", "nightlife")), ["games", "karaoke", "dj"])
         self.assertEqual(about("Bar", *[("Band", "music")] * 30, ("One Drag Show", "party")), ["live"])
-        self.assertEqual(json.loads(self.read("my-venues", "whats-on.json"))["the-rockwell"], ["Trio A", "Trio B", "Trio C", "Trio D"])
-        self.assertTrue(all(v[5] == "live" for v in json.loads(self.read("my-venues", "places.json"))["v"]))
+        self.assertEqual(json.loads(self.read("following", "whats-on.json"))["the-rockwell"], ["Trio A", "Trio B", "Trio C", "Trio D"])
+        self.assertTrue(all(v[5] == "live" for v in json.loads(self.read("following", "places.json"))["v"]))
 
     def test_page_stays_out_of_search(self):
-        self.assertRegex(self.read("my-venues", "index.html"), r'<meta name="robots" content="noindex')
+        self.assertRegex(self.read("following", "index.html"), r'<meta name="robots" content="noindex')
 
     def test_busy_venue_keeps_two_full_weeks(self):
         v = self.venues["the-burren"]
@@ -142,9 +142,17 @@ class Files(unittest.TestCase):
             rule = re.search(r"const ADDRESS = (/.+/i);", f.read())[1]
         self.assertIn("ADDRESS=" + rule + ",", F.PAGE_JS)
 
+    def test_first_address_still_works(self):
+        """The page was at /my-venues/ until Dec 25, 2026. Links to it are saved and posted, so these lines stay."""
+        with open(os.path.join(ROOT, "_redirects"), encoding="utf-8") as f:
+            rules = f.read().splitlines()
+        for line in ("/my-venues /following/ 301", "/my-venues/ /following/ 301", "/my-venues/* /following/:splat 301", "/l/ /following/ 302"):
+            self.assertIn(line, rules)
+        self.assertEqual(F.SLUG, "following")
+
     def test_not_committed(self):
         with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as f:
-            self.assertIn("/my-venues/\n", f.read())
+            self.assertIn("/following/\n", f.read())
 
 
 class Groups(unittest.TestCase):
@@ -172,10 +180,10 @@ class Groups(unittest.TestCase):
         self.assertNotRegex(page, r'href="events\.ics|wyllo(?:/|%2F)(?:events|feed)')
 
     def test_groups_are_in_the_search_and_have_their_events(self):
-        got = {g[0]: g for g in self.read("my-venues", "places.json")["g"]}
+        got = {g[0]: g for g in self.read("following", "places.json")["g"]}
         self.assertEqual(sorted(got), ["boardgame-icebreakers", "mewton-trainers", "old-town-pogo"], "a host that is a venue isn't a group")
         self.assertEqual(got["boardgame-icebreakers"][1:], ["Board Game Icebreakers", "Group · at The Lilypad", 2, "https://www.meetup.com/boardgame-icebreakers/"])
-        g = self.read("my-venues", "groups", f"{F.group_file('mewton-trainers')}.json")["mewton-trainers"]
+        g = self.read("following", "groups", f"{F.group_file('mewton-trainers')}.json")["mewton-trainers"]
         self.assertEqual((g["name"], [r["n"] for r in g["rows"]]), ("Mewton Trainers", ["Raid Hour"]))
         self.assertEqual(json.loads(g["rows"][0]["gr"]), [["mewton-trainers", "Mewton Trainers"]])
 
@@ -186,11 +194,11 @@ class Groups(unittest.TestCase):
         self.assertLess(page.index('<p class="ev-host" data-h='), page.index("new CustomEvent('ev-open'"))
 
     def test_a_group_with_nothing_coming_up_can_be_found_and_followed(self):
-        got = {g[0]: g for g in self.read("my-venues", "places.json")["g"]}
+        got = {g[0]: g for g in self.read("following", "places.json")["g"]}
         self.assertEqual(got["old-town-pogo"][1:], ["Old Town PoGO", "Pokémon GO group · Old Town", 0, ""])
-        self.assertNotIn("g:old-town-pogo", self.read("my-venues", "whats-on.json"))
+        self.assertNotIn("g:old-town-pogo", self.read("following", "whats-on.json"))
         for slug in ("old-town-pogo", "oldtown-pogo"):
-            self.assertEqual(self.read("my-venues", "groups", f"{F.group_file(slug)}.json")[slug], {"name": "Old Town PoGO", "url": "", "n": 0, "rows": []})
+            self.assertEqual(self.read("following", "groups", f"{F.group_file(slug)}.json")[slug], {"name": "Old Town PoGO", "url": "", "n": 0, "rows": []})
 
     def test_a_venues_events_say_what_kind_they_are(self):
         rows = self.read("venues", "the-lilypad", "next.json")["rows"]
@@ -232,7 +240,7 @@ class InBrowser(unittest.TestCase):
         g = r["drag"]
         self.assertEqual((g["before"], g["recentered"]), ("translate(0.0 0.0)", "translate(0.0 0.0)"), g)
         self.assertNotEqual(g["after"], g["before"], g)
-        self.assertEqual((g["saved"], g["path"], g["button"]), (three, "/my-venues/", True), g)
+        self.assertEqual((g["saved"], g["path"], g["button"]), (three, "/following/", True), g)
         self.assertGreater(g["names"], 0, g)
         self.assertEqual(g["picked"], three + [g["spot"]], g)
         self.assertLess(g["off"], 4, g)
@@ -304,6 +312,12 @@ class InBrowser(unittest.TestCase):
         r = json.loads(proc.stdout.strip().splitlines()[-1])
         self.assertEqual(r["pageErrors"], [], r)
         self.assertEqual(r["nothingYet"], 0, "a visitor who saves nothing gets no list")
+        old = r["old"]   # /my-venues/, the page's first address
+        self.assertEqual(old["shared"][0], "/following/#" + old["shared"][1], r)
+        self.assertEqual(old["named"], "/following/#add=v.the-burren", r)
+        self.assertEqual(old["mine"][0], "/following/#my-" + old["mine"][1], r)
+        self.assertEqual(old["list"], ["v:some-place"], "what this browser follows is still there")
+        self.assertEqual(old["script"], {"home": "/my-venues/", "places": True}, r)
         first = r["first"]
         self.assertRegex(first["key"], r"^[0-9A-Za-z]{16}$")
         self.assertEqual((first["lists"], first["pill"]), (1, f"#my-{first['key']}"), r)

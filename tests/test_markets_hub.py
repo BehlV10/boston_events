@@ -182,7 +182,7 @@ class HeaderBar(unittest.TestCase):
         # the 12 fixed links, plus the current page (not one of them) shown highlighted at the end
         self.assertEqual(nav.count("<a "), 13)
         self.assertIn('<a href="../boston/" class="active" aria-current="page">', nav)
-        for href in ("../", "../things-to-do/", "../highlights/", "../music/", "../theater/", "../my-venues/",
+        for href in ("../", "../things-to-do/", "../highlights/", "../music/", "../theater/", "../following/",
                      "../markets-festivals/", "../college/", "../edm/"):
             self.assertIn(f'href="{href}"', nav)
         html = template.render_hub_page("markets-festivals", [], site_url="https://example.com")
