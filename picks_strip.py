@@ -93,16 +93,18 @@ CSS = r"""
   .op-h a:hover { text-decoration:underline; }
   .op ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:10px; }
   .op li { min-width:0; display:flex; }
-  .op li a, [data-theme] .op li a { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; padding:0 13px 11px; overflow:hidden; border:1px solid rgba(255, 196, 0, .38); border-radius:10px; background:rgba(255, 196, 0, .08); color:var(--fg); text-decoration:none; }
+  .op li a, [data-theme] .op li a { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; padding:12px; border:1px solid rgba(255, 196, 0, .38); border-radius:10px; background:rgba(255, 196, 0, .08); color:var(--fg); text-decoration:none; }
   .op li a:hover { background:rgba(255, 196, 0, .14); }
-  .op-pic { display:flex; align-items:center; justify-content:center; height:124px; margin:0 -13px 8px; overflow:hidden; background:linear-gradient(160deg, rgba(217, 119, 6, .5), rgba(217, 119, 6, .16)), #17141a; }
-  .op-pic img { width:100%; height:100%; object-fit:cover; object-position:50% 35%; display:block; }
+  .op-top { display:flex; gap:12px; min-width:0; }
+  .op-top > span:last-child { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .op-pic { flex:none; display:flex; align-items:center; justify-content:center; width:84px; height:84px; overflow:hidden; border-radius:8px; background:linear-gradient(160deg, rgba(217, 119, 6, .5), rgba(217, 119, 6, .16)), #17141a; }
+  .op-pic img { width:100%; height:100%; object-fit:cover; object-position:50% 12%; display:block; }
   .op-pic:not(:has(img))::after { content:""; width:34px; height:34px; background:#fff; opacity:.8; -webkit-mask:__ICON__ center/contain no-repeat; mask:__ICON__ center/contain no-repeat; }
   .op-t { display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:700; color:#f5c542; }
   [data-theme="light"] .op-t { color:#92400e; }
   .op-n { font-size:15.5px; font-weight:600; line-height:1.3; }
   .op-v { font-size:13.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .op-w { margin-top:3px; font-size:13.5px; line-height:1.4; }
+  .op-w { font-size:13.5px; line-height:1.4; }
   .op-n, .op-w { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .op-w { -webkit-line-clamp:3; }
   @media (max-width: 900px) {
@@ -164,8 +166,8 @@ JS = r"""
           <ul>${cards.map((li, i) => {
             const why = li.querySelector('.curator-note'), label = why && why.querySelector('.note-label'), a = li.querySelector('.what > a');
             const note = why ? why.textContent.slice(label ? label.textContent.length : 0).trim() : text(li, '.desc'), area = text(li, '.subarea-tag');
-            return `<li><a href="${escapeHTML(a ? a.href : '#')}" data-i="${i}"><span class="op-pic">${li.dataset.img ? `<img src="${escapeHTML(li.dataset.img)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span class="op-t"><span>${escapeHTML(uxWhen(li).split(' · ')[0])}</span><span>${escapeHTML(text(li, '.cost'))}</span></span>
-              <span class="op-n">${escapeHTML(uxTitle(li))}</span><span class="op-v">${escapeHTML([text(li, '.venue-link'), area].filter(Boolean).join(', '))}</span>${note ? `<span class="op-w">${escapeHTML(note)}</span>` : ''}</a></li>`;
+            return `<li><a href="${escapeHTML(a ? a.href : '#')}" data-i="${i}"><span class="op-top"><span class="op-pic">${li.dataset.img ? `<img src="${escapeHTML(li.dataset.img)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span><span class="op-t"><span>${escapeHTML(uxWhen(li).split(' · ')[0])}</span><span>${escapeHTML(text(li, '.cost'))}</span></span>
+              <span class="op-n">${escapeHTML(uxTitle(li))}</span><span class="op-v">${escapeHTML([text(li, '.venue-link'), area].filter(Boolean).join(', '))}</span></span></span>${note ? `<span class="op-w">${escapeHTML(note)}</span>` : ''}</a></li>`;
           }).join('')}</ul>`;
         const h2 = day.querySelector('h2');
         if (html !== was) { box.innerHTML = html; was = html; }   // redrawn only when it changes, so a swipe or focus isn't lost

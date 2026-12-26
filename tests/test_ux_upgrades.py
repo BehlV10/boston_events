@@ -88,6 +88,13 @@ class CarouselPictures(unittest.TestCase):
         small = carousel_images.shrink(buf.getvalue())
         with Image.open(io.BytesIO(small)) as im:
             self.assertEqual((im.format, im.size), ("WEBP", (520, 320)))
+        tall = Image.new("RGB", (600, 1200), (0, 0, 200))
+        tall.paste((255, 255, 255), (0, 100, 600, 300))   # a face near the top
+        buf = io.BytesIO()
+        tall.save(buf, "PNG")
+        with Image.open(io.BytesIO(carousel_images.shrink(buf.getvalue(), square=True))) as im:
+            self.assertEqual(im.size, (240, 240))
+            self.assertGreater(im.convert("RGB").getpixel((120, 30))[0], 200)
         self.assertIsNone(carousel_images.shrink(b"<html>not a picture</html>"))
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "music"))
@@ -120,7 +127,7 @@ class CarouselPictures(unittest.TestCase):
                 carousel_images._fetch = real
             for name in ("index.html", "deferred_days.html", "days/2026-12-29.html"):
                 html = open(os.path.join(d, name)).read()
-                self.assertRegex(html, r'data-img="carousel/[0-9a-f]{16}\.webp"')
+                self.assertRegex(html, r'data-img="carousel/[0-9a-f]{16}-sq\.webp"')
                 self.assertIn('data-img="https://a.com/bad.jpg"', html)
 
 
