@@ -362,4 +362,11 @@ def fetch_campfire_boston(
     except Exception:
         pass
 
-    return parse_campfire_map_objects(all_objs, horizon_days=horizon_days, now=ref_now)
+    events = parse_campfire_map_objects(all_objs, horizon_days=horizon_days, now=ref_now)
+    # Which groups Campfire showed us and how many of their meetups we list, for the run's log
+    posted = {}
+    for ev in {((o or {}).get("event") or {}).get("id"): (o or {}).get("event") or {} for o in all_objs}.values():
+        posted.setdefault(((ev.get("club") or {}).get("name") or "no group").strip(), []).append(ev)
+    listed = [e.get("host") or "no group" for e in events]
+    print("Campfire groups (listed/posted): " + (", ".join(f"{club} {listed.count(' '.join(club.split()))}/{len(evs)}" for club, evs in sorted(posted.items())) or "none"))
+    return events

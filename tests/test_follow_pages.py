@@ -56,6 +56,8 @@ def build(d, results=None):
     events = [e for _d, evs in dated for e in evs]
     venues = V.venue_index(events, known=os.path.join(d, "no-such-file"))
     groups = hosts.group_index(events, venues)
+    if results:   # and a group we know that has nothing coming up (hosts.with_quiet)
+        groups["old-town-pogo"] = {"slug": "old-town-pogo", "name": "Old Town PoGO", "url": "", "line": "Pokémon GO group · Old Town", "events": [], "also": ["oldtown-pogo"]}
     pages = event_pages.event_page_index(events)
     event_pages.tag_pages(events, pages)
     hoods = N.neighborhood_index(dated)
@@ -134,6 +136,12 @@ class Files(unittest.TestCase):
         after = F.PAGE_JS[F.PAGE_JS.index("function readLink"):]
         self.assertNotIn("innerHTML", after)
 
+    def test_page_and_service_refuse_the_same_names(self):
+        import re
+        with open(os.path.join(ROOT, "list-worker", "worker.js"), encoding="utf-8") as f:
+            rule = re.search(r"const ADDRESS = (/.+/i);", f.read())[1]
+        self.assertIn("ADDRESS=" + rule + ",", F.PAGE_JS)
+
     def test_not_committed(self):
         with open(os.path.join(ROOT, ".gitignore"), encoding="utf-8") as f:
             self.assertIn("/my-venues/\n", f.read())
@@ -165,7 +173,7 @@ class Groups(unittest.TestCase):
 
     def test_groups_are_in_the_search_and_have_their_events(self):
         got = {g[0]: g for g in self.read("my-venues", "places.json")["g"]}
-        self.assertEqual(sorted(got), ["boardgame-icebreakers", "mewton-trainers"], "a host that is a venue isn't a group")
+        self.assertEqual(sorted(got), ["boardgame-icebreakers", "mewton-trainers", "old-town-pogo"], "a host that is a venue isn't a group")
         self.assertEqual(got["boardgame-icebreakers"][1:], ["Board Game Icebreakers", "Group · at The Lilypad", 2, "https://www.meetup.com/boardgame-icebreakers/"])
         g = self.read("my-venues", "groups", f"{F.group_file('mewton-trainers')}.json")["mewton-trainers"]
         self.assertEqual((g["name"], [r["n"] for r in g["rows"]]), ("Mewton Trainers", ["Raid Hour"]))
@@ -176,6 +184,13 @@ class Groups(unittest.TestCase):
         page = template.render_page(more(), out_dir=self.tmp.name)   # its later days go there, not over the site's
         self.assertIn('data-h="[[&quot;boardgame-icebreakers&quot;,&quot;Board Game Icebreakers&quot;]]"', page)
         self.assertLess(page.index('<p class="ev-host" data-h='), page.index("new CustomEvent('ev-open'"))
+
+    def test_a_group_with_nothing_coming_up_can_be_found_and_followed(self):
+        got = {g[0]: g for g in self.read("my-venues", "places.json")["g"]}
+        self.assertEqual(got["old-town-pogo"][1:], ["Old Town PoGO", "Pokémon GO group · Old Town", 0, ""])
+        self.assertNotIn("g:old-town-pogo", self.read("my-venues", "whats-on.json"))
+        for slug in ("old-town-pogo", "oldtown-pogo"):
+            self.assertEqual(self.read("my-venues", "groups", f"{F.group_file(slug)}.json")[slug], {"name": "Old Town PoGO", "url": "", "n": 0, "rows": []})
 
     def test_a_venues_events_say_what_kind_they_are(self):
         rows = self.read("venues", "the-lilypad", "next.json")["rows"]
@@ -315,7 +330,19 @@ class InBrowser(unittest.TestCase):
         self.assertEqual(r["cleared"], {"saved": r["merged"], "stars": 1, "key": first["key"]}, r)
         self.assertEqual(r["starsLost"], 1, "losing the stars alone doesn't remove them everywhere")
         # View only
-        self.assertEqual(r["shared"]["title"], "A shared list", r)
+        # What the list is called: typed by one visitor, read by another, never as HTML
+        n, named = r["name"], "Sam’s <img src=x onerror=alert(1)> picks"
+        self.assertEqual(n["before"], {"box": "", "said": "Your friends see “A shared list” at the top."}, r)
+        self.assertEqual((n["refused"], n["refusedOnline"]), ("A name can’t have a web address in it, so this one isn’t saved.", ""), r)
+        self.assertEqual((n["said"], n["online"], n["places"]), (f"Your friends see “{named}” at the top.", named, r["merged"]), r)
+        self.assertEqual(n["reloaded"], {"box": named, "h1": "Following", "tab": "Following · Wicked Boston Events"}, r)
+        self.assertEqual(n["leaving"], "Half a na", "a name typed just before leaving the page is saved")
+        self.assertEqual(n["friend"], {"h1": named, "kick": "A shared list", "tab": f"{named}, a shared list · Wicked Boston Events", "html": 0}, r)
+        self.assertIn("and named the list", n["card"], r)
+        self.assertEqual(n["home"], {"h1": "Following", "kick": "", "tab": "Following · Wicked Boston Events", "html": 0}, r)
+        self.assertEqual(n["unnamed"], {"h1": "A shared list", "kick": "", "tab": "Following · Wicked Boston Events", "html": 0}, r)
+        self.assertEqual((n["overflow"], n["friendOverflow"]), (0, 0), r)
+        self.assertEqual(r["shared"]["title"], named, r)
         self.assertEqual(sorted(r["shared"]["places"]), ["Davis Square", "Roxbury", "The Burren"], r)
         self.assertEqual((r["shared"]["saved"], r["shared"]["foot"], r["shared"]["lists"]), ([], True, 1), r)
         self.assertGreater(r["shared"]["rows"], 0, r)
@@ -328,6 +355,8 @@ class InBrowser(unittest.TestCase):
         w = r["wider"]
         self.assertEqual(w["panel"], {"text": "Hosted by Board Game Icebreakers♡ Follow", "now": "♥ Following"}, r)
         self.assertEqual(w["found"], ["Mewton Trainers"], r)
+        self.assertEqual(w["quiet"], {"found": ["Old Town PoGO | Pokémon GO group · Old Town · nothing listed right now"], "chip": "Old Town PoGOnone listed",
+                                      "says": "Nothing listed right now. It stays on your list, and new dates show up here.", "overflow": 0}, r)
         self.assertEqual(w["rows"], {"a": ["Inman"], "v": ["The Lilypad"], "g": ["Board Game Icebreakers", "Mewton Trainers"]}, r)
         self.assertEqual(w["all"], ["Board Game Night", "Stand-Up Hour", "Quiz of the Year", "Raid Hour", "Board Game Night"], r)
         self.assertEqual(w["kinds"], ["Everything", "Trivia & games 3", "Comedy 1"], r)

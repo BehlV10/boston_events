@@ -13,7 +13,7 @@ What gets written:
     my-venues/follow.js      the follow buttons, the "Following" pill and the list itself, on every page
     my-venues/places.json    every venue and neighborhood with a page, for the search box, the suggestions and venues that moved
     my-venues/whats-on.json  the names of each venue's next listings, so a keyword ("vinyl") finds the places that do it
-    my-venues/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files
+    my-venues/groups/<n>.json  every group's next events, {slug: {name, url, n, rows}}, in GROUP_FILES files. Quiet groups too (hosts.with_quiet)
     venues/<slug>/next.json  that venue's next events, as neighborhood_pages.week.json rows
 Neighborhoods use the week.json they already have.
 
@@ -31,9 +31,9 @@ the venues they follow are like, with places in or near what they follow first. 
 The saved copy (list-worker/, SYNC in FOLLOW_JS): the first time someone follows, hides or stars something, the browser gets a list of its
 own at /api/list, with two links. Places and starred events (My Schedule) are on the same list.
     /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /my-venues/ and in the "Following" links.
-    /l/#see-<12 letters>     view only: the followed places, not the hidden ones or the starred events
+    /l/#see-<12 letters>     view only: the followed places, not the hidden ones or the starred events. Its title is the list's name, if it has one
 Both are after the #, which browsers don't send, so they aren't in request logs. localStorage 'boston_list' holds {"k": key, "v": view id,
-"b": the list as we last got it, "at": when}. What changed since "b" is sent, never the whole list, so two devices can't undo each other.
+"b": the list as we last got it, "at": when, "n": its name, "u": 1 while that name isn't saved online yet}. What changed since "b" is sent, never the whole list, so two devices can't undo each other.
 A cookie our server sets brings the list back when a browser clears localStorage (Safari does after a week without a visit). When the
 service can't be reached everything still works from the browser, and the page offers an older kind of link that holds the place names
 themselves (/my-venues/#add=v.lilypad,a.davis-square&hide=v.some-bar), which asks before adding them.
@@ -290,11 +290,12 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
     }
     if (!same('p') || !same('h')) write(m.p, false, m.h);
   }
-  function adopt(k, v, theirs, b) {   // their list, with what changed here since b on top
+  function adopt(k, v, theirs, b, name, sent) {   // their list, with what changed here since b on top. sent: the name we asked for
     var d = since(b, mine()), m = JSON.parse(JSON.stringify(theirs)), st = state();
     PARTS.forEach(function (x) { d.del[x].forEach(function (key) { delete m[x][key]; }); Object.keys(d.set[x]).forEach(function (key) { m[x][key] = d.set[x][key]; }); });
     Object.keys(d.set.p).forEach(function (key) { delete m.h[key]; }); Object.keys(d.set.h).forEach(function (key) { delete m.p[key]; });
-    keep({ k: k, v: v, b: theirs, at: Math.floor(Date.now() / 1000), told: st.told });
+    var wait = typeof name !== 'string' || (st.u && st.n !== sent);   // typed since, or a service that doesn't know names: hold on to ours
+    keep({ k: k, v: v, b: theirs, at: Math.floor(Date.now() / 1000), told: st.told, n: (wait ? st.n : name) || undefined, u: wait ? st.u : undefined });
     put(m);
   }
   function ask(body) {   // -> {status, body}. status 1: no answer from the service (offline, or a copy of the site without it)
@@ -308,18 +309,18 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
     if (memory) return Promise.resolve();
     return alone(function () {
       var st = state(), b = st.k ? base(st) : none(), now = mine(); if (st.off || (!st.k && !count(now))) return;
-      var d = since(b, now);
-      return ask(st.k ? { do: 'save', key: st.k, set: d.set, del: d.del } : { do: 'create', set: d.set }).then(function (r) {
+      var d = since(b, now), name = st.u || !st.k ? st.n || '' : undefined;
+      return ask(st.k ? { do: 'save', key: st.k, set: d.set, del: d.del, name: name } : { do: 'create', set: d.set, name: name }).then(function (r) {
         trouble = r.status === 200 ? 0 : r.status;
-        if (r.status === 200) adopt(st.k || r.body.key, r.body.view, r.body.list, b);
-        else if (r.status === 404 && st.k) { keep({ told: st.told }); later(); }   // a year unopened: start a new one from what's here
-        else if (r.status === 410 && r.body.kept) keep({ off: 1 });
+        if (r.status === 200) adopt(st.k || r.body.key, r.body.view, r.body.list, b, r.body.name, name);
+        else if (r.status === 404 && st.k) { keep({ told: st.told, n: st.n }); later(); }   // a year unopened: start a new one from what's here
+        else if (r.status === 410 && r.body.kept) keep({ off: 1, n: st.n });
         else if (r.status === 410) { keep({}); put(none()); toast('This list was deleted.'); }
       });
     }).then(function () { told(); remind(); });
   }
   function later() { clearTimeout(soon); soon = setTimeout(sync, WAIT); }
-  function changed() { var st = state(); if (!st.off && !memory && since(st.k ? base(st) : none(), mine()).n) later(); }
+  function changed() { var st = state(); if (!st.off && !memory && (st.u || since(st.k ? base(st) : none(), mine()).n)) later(); }
   function remind() {   // once, when there's something worth keeping
     var st = state(); if (!st.k || st.told || onPage || count(mine()) < 3) return;
     st.told = 1; keep(st);
@@ -332,12 +333,15 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
     link: function () { var st = state(); return st.k ? new URL('../l/#my-' + st.k, HOME).href : ''; },
     share: function () { var st = state(); return st.v ? new URL('../l/#see-' + st.v, HOME).href : ''; },
     stars: function () { return Object.keys(mine().s).length; },
-    start: function () { keep({}); return sync(); },
+    name: function () { return state().n || ''; },
+    named: function () { return !state().u; },   // saved online
+    rename: function (name) { var st = state(); if (!st.k || name === (st.n || '')) return; st.n = name; st.u = 1; keep(st); later(); told(); },
+    start: function () { keep({ n: state().n }); return sync(); },
     sync: sync,
     open: function (key) { return ask({ do: 'open', key: key }); },
     view: function (id) { return ask({ do: 'view', id: id }); },
     // Use a list from a link here. What this browser had is added to it.
-    use: function (key, got) { return alone(function () { adopt(key, got.view, got.list, none()); }).then(sync); },
+    use: function (key, got) { return alone(function () { adopt(key, got.view, got.list, none(), got.name || '', state().n); }).then(sync); },
     // Off our server. keepHere: this browser and the list's other devices each keep their own copy.
     remove: function (keepHere) {
       clearTimeout(soon);
@@ -345,23 +349,23 @@ FOLLOW_JS = r"""// follow_pages.py: the places this browser follows, kept in loc
         var st = state(); if (!st.k) return done({ status: 200 });
         return ask({ do: 'delete', key: st.k, keep: !!keepHere }).then(done);
       });
-      function done(r) { if (r.status === 200) { keep(keepHere ? { off: 1 } : {}); if (!keepHere) put(none()); } told(); return r.status === 200; }
+      function done(r) { if (r.status === 200) { keep(keepHere ? { off: 1, n: state().n } : {}); if (!keepHere) put(none()); } told(); return r.status === 200; }
     }
   };
   document.addEventListener('follow-change', changed);
   document.addEventListener('stars-saved', changed);
   window.addEventListener('pagehide', function () {   // leaving before the wait is over. The next page sends it again if this doesn't arrive.
     var st = state(); if (!soon || !st.k || st.off) return;
-    var d = since(base(st), mine()); if (d.n) ask({ do: 'save', key: st.k, set: d.set, del: d.del });
+    var d = since(base(st), mine()); if (d.n || st.u) ask({ do: 'save', key: st.k, set: d.set, del: d.del, name: st.u ? st.n || '' : undefined });
   });
   (function () {
     var st = state(), link = /^#(my|see)-/.test(location.hash) && onPage;
     if (st.k) api.home = HOME + '#my-' + st.k;
     if (st.off || memory) return;
     if (!st.k && /(?:^|; )boston_list_on=1/.test(document.cookie)) api.list.ready = alone(function () {
-      return ask({ do: 'mine' }).then(function (r) { if (r.status === 200 && r.body.key && !state().k) { adopt(r.body.key, r.body.view, r.body.list, none()); changed(); } });
+      return ask({ do: 'mine' }).then(function (r) { if (r.status === 200 && r.body.key && !state().k) { adopt(r.body.key, r.body.view, r.body.list, none(), r.body.name, state().n); changed(); } });
     }).then(told);
-    else if (st.k ? onPage || since(base(st), mine()).n || Date.now() / 1000 - (st.at || 0) > FRESH : onPage && !link) api.list.ready = sync();
+    else if (st.k ? onPage || st.u || since(base(st), mine()).n || Date.now() / 1000 - (st.at || 0) > FRESH : onPage && !link) api.list.ready = sync();
   })();
 
   // --- The Neighborhoods menu in the top bar (guide_hubs.py): every neighborhood, a box to find one, and the ones you follow ---
@@ -416,6 +420,8 @@ PAGE_CSS = """
   /* On top of the neighborhood pages' own styles (neighborhood_v2.py) */
   #hood { --hood-accent-l:#2563eb; --hood-accent-d:#5d9bff; }
   .mv-hero h1 { font-family:var(--hood-display); font-weight:700; font-size:clamp(38px,6vw,60px); letter-spacing:-.025em; line-height:1; }
+  .mv-hero h1.named { font-size:clamp(32px,4.6vw,48px); line-height:1.05; overflow-wrap:anywhere; }   /* a visitor's own words, up to 60 characters */
+  .mv-kick { margin:0 0 8px; color:var(--muted); font-family:var(--hood-mono); font-size:13px; }
   .mv-hero .hood-deck { font-size:16px; }
   .mv-hero .hood-hero-grid { grid-template-columns:minmax(0,1fr) minmax(260px,1fr); }
   .mv-hero .hood-svg { height:auto; aspect-ratio:340/216; }
@@ -508,6 +514,8 @@ PAGE_CSS = """
   .mv-keep { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 40px; }
   .mv-keep .mv-h2, .mv-keep .wide { grid-column:1/-1; } .mv-keep p { margin:0; } .mv-keep h3 { margin:0 0 6px; font-size:15px; font-weight:600; }
   .mv-link { display:block; width:100%; box-sizing:border-box; margin:12px 0 0; padding:10px 11px; border:1px solid var(--border); border-radius:var(--hood-radius); background:var(--card); color:var(--fg); font-family:var(--hood-mono); font-size:16px; }
+  .mv-keep label { display:block; margin:14px 0 0; font-size:14px; font-weight:600; }
+  .mv-link.mv-name { margin:6px 0; background:var(--bg); font-family:inherit; }
   .mv-keep .mv-acts { margin-top:10px; }
   .mv-end { display:flex; flex-wrap:wrap; gap:0 18px; font-size:14px; }
   .mv-end button, .mv-end a { color:var(--muted); background:none; border:0; padding:10px 0; font:inherit; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
@@ -527,7 +535,7 @@ PAGE_JS = r"""<script>
 (function(){
 var root=document.getElementById('mv'), F=window.wbeFollow; if(!root||!F) return;
 var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5, GROUP_FILES=__GROUP_FILES__;
-var shared=null;   // the places on somebody else's view-only list, while looking at one
+var shared=null, sharedName='', TITLE=document.title;   // the places on somebody else's view-only list, while looking at one, and what they call it
 function all(){return shared||F.all();}
 var data={}, state={}, when='all', only='', free=false, days=DAYS, opened={}, places=null, notes=[], unfolded={};
 var shapes=null, colors={};
@@ -647,7 +655,8 @@ function draw(){
   if(only&&!P[only]){only=''; return draw();}
   tint(keys);
   $('mv-empty').hidden=!!keys.length||!!importing; $('mv-adding').hidden=!$('mv-empty').hidden; $('mv-main').hidden=!keys.length; panel(keys); $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared;
-  $('mv-title').textContent=shared?'A shared list':'Following'; $('mv-places-title').textContent=shared?'On this list':'What you follow';
+  var called=shared?sharedName:''; $('mv-title').textContent=called||(shared?'A shared list':'Following'); $('mv-title').className=called?'named':''; $('mv-kick').hidden=!called;
+  document.title=called?called+', a shared list'+TITLE.replace(/^Following/,''):TITLE; $('mv-places-title').textContent=shared?'On this list':'What you follow';
   dates.slice(0,days).forEach(function(d){
     var dt=new Date(d+'T12:00:00Z'), rows=[], more=[];
     Object.keys(got.by[d]).forEach(function(k){
@@ -997,12 +1006,15 @@ function search(){
     var P=got[0], W=got[1]; hits.textContent='';
     if(!P){hits.appendChild(el('li','mv-muted','The list of places couldn’t load. Try again in a moment.')); return;}
     var all=P.a.map(function(a){return ['a:'+a[0],a[1],'Neighborhood in '+a[2],a[3],''];}).concat(P.v.map(function(v){return ['v:'+v[0],v[1],v[2],v[3],v[4]];}),(P.g||[]).map(function(g){return ['g:'+g[0],g[1],g[2],g[3],'',g[4]];}));
-    var ok=all.filter(function(x){return starts(x[1],q);}).sort(function(a,b){return b[3]-a[3];}).slice(0,6), named={}; ok.forEach(function(x){named[x[0]]=1;});
+    function byName(x){return starts(x[1],q);}
+    var ok=all.filter(function(x){return byName(x)||(isGroup(x[0])&&starts(x[1]+' '+x[2],q));}).sort(function(a,b){return byName(b)-byName(a)||b[3]-a[3];}), named={};
+    ok=ok.filter(function(x){return x[3];}).slice(0,6).concat(ok.filter(function(x){return !x[3];}).slice(0,3));   // groups with nothing coming up can be followed too
+    ok.forEach(function(x){named[x[0]]=1;});
     var does=all.map(function(x){var t=named[x[0]]||x[0].charAt(0)==='a'?[]:titled(W[isGroup(x[0])?x[0]:x[0].slice(2)],q), kind=!named[x[0]]&&x[0].charAt(0)==='v'&&starts(x[2],q); return t.length||kind?x.slice(0,5).concat([t,t.length+(kind?2:0)]):null;})
       .filter(Boolean).sort(function(a,b){return b[6]-a[6]||b[3]-a[3];});
     if(!ok.length&&!does.length) hits.appendChild(el('li','mv-muted','No venue, neighborhood, group or listing matches that right now.'));
     ok.concat(does.slice(0,ok.length>3?3:6)).forEach(function(x){var li=el('li'), d=el('div'), b=el('b'), to=isGroup(x[0])?ok.indexOf(x)>=0?x[5]:'':hrefOf(x[0]), a=el(to?'a':'span','',x[1]); if(to) a.href=to; if(to&&isGroup(x[0])){a.target='_blank'; a.rel='noopener';} b.appendChild(a); d.appendChild(b);
-      d.appendChild(el('small','',[x[2],plural(x[3],'event')].filter(Boolean).join(' · ')+(Array.isArray(x[5])&&x[5].length?'. Has “'+x[5][0]+'”':''))); li.appendChild(d);
+      d.appendChild(el('small','',[x[2],x[3]?plural(x[3],'event'):'nothing listed right now'].filter(Boolean).join(' · ')+(Array.isArray(x[5])&&x[5].length?'. Has “'+x[5][0]+'”':''))); li.appendChild(d);
       var bs=el('div','mv-btns'); if(x[0].charAt(0)==='v'&&!F.has(x[0])) bs.appendChild(F.hideButton(x[0],x[1],x[4])); bs.appendChild(fol(x[0],x[1],x[4])); li.appendChild(bs); hits.appendChild(li);});
     if(does.length&&picked.w.indexOf(said.toLowerCase())<0){var li=el('li'), k=el('button','mv-btn','Keep “'+said+'” as an interest'); k.type='button'; k.id='mv-keepword'; k.setAttribute('data-word',said.toLowerCase().slice(0,40)); li.appendChild(k); hits.appendChild(li);}
   });
@@ -1023,15 +1035,25 @@ function saving(){
   $('mv-behind').hidden=!(on&&L.behind()); $('mv-behind').textContent=L.behind()===413?'Your list is too long to save the latest changes online. They\u2019re still in this browser.':'Your latest changes are only in this browser so far. We\u2019ll save them when the connection is back.';
   $('mv-link').value=on?L.link():any?oldLink():''; $('mv-linkbox').hidden=!any||how==='wait';
   $('mv-sharebox').hidden=!on||!Object.keys(F.all()).length; $('mv-golink').hidden=!any||!!shared; $('mv-share').value=on?L.share():'';
+  naming();
   $('mv-online').hidden=how!=='off'; $('mv-here').hidden=!on; $('mv-delete').hidden=!any&&!on;
   var n=L.stars(); $('mv-stars').hidden=!n||!!shared; $('mv-stars-n').textContent='\u2605 '+plural(n,'starred event')+' on your list too.';
   if(on&&!shared&&!importing&&!location.hash) history.replaceState(null,'',location.pathname+location.search+'#my-'+L.key());
 }
+// What the list is called on its view-only link. A name with a web address in it isn't kept (list-worker/worker.js has the same rule).
+var ADDRESS=/:\/\/|\bwww\.|[a-z0-9]\.(?:com|net|org|info|biz|io|co|me|app|xyz|site|online|shop|store|top|club|live|link|ly|gg|tv|ru|cn|us|uk|nyc|boston)\b|[a-z0-9]\.[a-z]{2,}\//i, nameBox=$('mv-name'), refused=false;
+function naming(){
+  var n=L.name(), ok=L.named(); if(!refused&&document.activeElement!==nameBox) nameBox.value=n;
+  $('mv-named').textContent=refused?'A name can\u2019t have a web address in it, so this one isn\u2019t saved.':ok?'Your friends see \u201c'+(n||'A shared list')+'\u201d at the top.':L.behind()?'The name isn\u2019t saved yet. We\u2019ll try again.':'Saving\u2026';
+}
+nameBox.addEventListener('input',function(){var n=nameBox.value.replace(/\s+/g,' ').trim(); refused=ADDRESS.test(n.normalize('NFKC')); if(!refused) L.rename(n); naming();});
+nameBox.addEventListener('change',function(){if(!L.named()) L.sync();});
+nameBox.addEventListener('keydown',function(ev){if(ev.key==='Enter'&&!ev.isComposing) nameBox.blur();});
 document.addEventListener('list-saved',saving); document.addEventListener('stars-change',saving);
 root.addEventListener('click',function(ev){
   var b=ev.target.closest('[data-copy], [data-send]'); if(!b) return;
   var box=$(b.getAttribute('data-copy')||b.getAttribute('data-send'));
-  if(b.hasAttribute('data-send')){navigator.share({title:box.id==='mv-share'?'What I follow':'Following',url:box.value}).catch(function(){}); return;}
+  if(b.hasAttribute('data-send')){navigator.share({title:box.id==='mv-share'?L.name()||'What I follow':'Following',url:box.value}).catch(function(){}); return;}
   var done=function(){b.textContent='Copied'; setTimeout(function(){b.textContent='Copy link';},1600);};
   box.select(); if(navigator.clipboard) navigator.clipboard.writeText(box.value).then(done,function(){document.execCommand('copy'); done();}); else {document.execCommand('copy'); done();}
 });
@@ -1068,12 +1090,13 @@ function openMine(key){
   });
 }
 function openShared(id){
-  shared={}; busy++; draw();
+  shared={}; sharedName=''; busy++; draw();
   Promise.all([L.view(id),loadPlaces()]).then(function(got){
     busy--; var r=got[0], N=names(got[1]);
     if(r.status!==200||!Array.isArray(r.body.places)){shared=null; finish(); draw(); start(); F.toast(failed(r.status)); return;}
     r.body.places.forEach(function(k){if(!/^[vag]:[a-z0-9-]{1,90}$/.test(k)) return; shared[k]={n:N.of(k),ll:N.ll[k]}; var o=(r.body.only||{})[k]; if(Array.isArray(o)) shared[k].o=o;});
-    var n=Object.keys(shared).length; $('mv-shared-text').textContent=n?'Someone shared the '+plural(n,'thing')+' they follow. It stays up to date as they change it, and only they can change it.':'There\u2019s nothing on this list right now.';
+    sharedName=typeof r.body.name==='string'?r.body.name.slice(0,120):'';
+    var n=Object.keys(shared).length; $('mv-shared-text').textContent=n?'Someone shared the '+plural(n,'thing')+' they follow'+(sharedName?' and named the list':'')+'. It stays up to date as they change it, and only they can change it.':'There\u2019s nothing on this list right now.';
     $('mv-shared-copy').hidden=!n; start();
   });
 }
@@ -1137,7 +1160,7 @@ def render_page(hoods, site_url=None):
                     for k, label in (("all", "All dates"), ("today", "Today"), ("weekend", "This weekend"), ("week", "Next 7 days")))
     main_html = f"""  <div id="hood" data-arch="broadsheet"><div id="mv">
   <div class="hood-hero mv-hero"><div class="hood-hero-grid"><div>
-      <h1 id="mv-title">Following</h1><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
+      <p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">Following</h1><p class="hood-deck" id="mv-sub" aria-live="polite"></p>
       <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>+ Add</button><button type="button" class="mv-btn" id="mv-golink" hidden>Save or share my list</button></div>
     </div><div class="hood-map-card" id="mv-map"><div class="hood-svg"></div></div></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
@@ -1179,6 +1202,8 @@ def render_page(hoods, site_url=None):
       <div id="mv-linkbox" hidden><input class="mv-link" id="mv-link" readonly aria-label="Your list's private link">
       <div class="mv-acts"><button type="button" class="mv-btn main" data-copy="mv-link">Copy link</button><button type="button" class="mv-btn" data-send="mv-link" hidden>Send</button></div></div></div>
     <div id="mv-sharebox" hidden><h3>Share it with a friend</h3><p class="mv-muted">This link shows what you follow and can't change it. The places you hid and your starred events aren't on it.</p>
+      <label for="mv-name">Name your list</label><input class="mv-link mv-name" id="mv-name" maxlength="60" placeholder="Weekend comedy picks" enterkeyhint="done" autocomplete="off" dir="auto" aria-describedby="mv-named">
+      <p class="mv-muted" id="mv-named" role="status"></p>
       <input class="mv-link" id="mv-share" readonly aria-label="View-only link to your list">
       <div class="mv-acts"><button type="button" class="mv-btn" data-copy="mv-share">Copy link</button><button type="button" class="mv-btn" data-send="mv-share" hidden>Send</button></div></div>
     <p class="mv-end wide"><button type="button" id="mv-online" hidden>Save it online</button><button type="button" id="mv-here" hidden>Keep it in this browser only</button><button type="button" id="mv-delete" hidden>Delete my list</button> <a href="../privacy/">Privacy</a></p>
@@ -1236,7 +1261,7 @@ def interests_of(v):
 def whats_on(venues, groups=None):
     """{venue slug or "g:" + group slug: the names of its next listings, each once}"""
     out = {}
-    for slug, v in [*sorted(venues.items()), *((f"g:{s}", g) for s, g in sorted((groups or {}).items()))]:
+    for slug, v in [*sorted(venues.items()), *((f"g:{s}", g) for s, g in sorted((groups or {}).items()) if g["events"])]:
         names, most = {}, TITLES if "url" not in v else GROUP_TITLES
         for e in v["events"]:
             name = " ".join((e.get("name") or "").split())
@@ -1259,12 +1284,15 @@ def places(venues, hoods, groups=None):
 
 
 def group_line(g):
-    """What to say about a group in the search: where it mostly meets."""
+    """What to say about a group in the search: where it mostly meets. What it was last time, for one with nothing coming up."""
     import venue_pages
 
+    if not g["events"]:
+        return g.get("line") or "Group"
+    kind = "Pokémon GO group" if any("campfire" in str(e.get("url") or "") for e in g["events"]) else "Group"
     at = Counter(venue_pages.display_venue(e.get("venue") or "") for e in g["events"] if not e.get("_venue_unknown"))
     top = next((v for v, _n in at.most_common(1) if v and v.lower() != g["name"].lower()), "")
-    return f"Group · {'mostly at' if len(at) > 1 else 'at'} {top}" if top else "Group"
+    return f"{kind} · {'mostly at' if len(at) > 1 else 'at'} {top}" if top else kind
 
 
 def group_file(slug):

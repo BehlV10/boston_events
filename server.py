@@ -443,6 +443,7 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             auto_venues.remember(venue_index, datetime.now(auto_venues.EASTERN).date().isoformat())
             import hosts
             groups = hosts.group_index(place_events, venue_index)   # before the neighborhood pages, whose rows name them
+            groups = hosts.with_quiet(groups, venue_index, venues, datetime.now(auto_venues.EASTERN).date().isoformat())
             print(f"wrote venue pages: {len(venue_index)} venues, {len(venue_rows) - 1} in the sitemap")
         except Exception as e:  # noqa: BLE001 - venue pages are extra; never block the rest
             print(f"Warning: failed to write venue pages: {e}")

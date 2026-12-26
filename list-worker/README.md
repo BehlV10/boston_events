@@ -7,6 +7,9 @@ described on /privacy/, so change `policy_pages.py` if this changes.
 - **`worker.js`** (Cloudflare Worker `boston-saved-lists`, `POST /api/list`) reads and writes the D1 database `boston-saved-lists` (`schema.sql`).
   The database holds a hash of each link's key, so the links can't be read out of it.
 - `/l/#my-...` can change a list; `/l/#see-...` only shows the followed places. The staging site uses the same service and database.
+- A list can have a name (`n` in its data), which the view-only link shows in place of "A shared list". It's one visitor's words read by
+  strangers, so `listName()` keeps one line of 60 characters with no web address in it, and the page shows it as plain text under
+  the words "A shared list". A `worker.js` from before names drops the name of each list it saves.
 - A list goes a year after it was last opened (the daily cron), and a starred event a day after it starts.
 - Limits: 300 places, 300 hidden and 300 starred per list, 5 new lists a minute per visitor, 5,000 new lists a day. Past a limit,
   or when the service is down, the page keeps working from the browser and tries again later.

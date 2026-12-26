@@ -311,7 +311,9 @@ def neighborhoods_button_html(active=False):
 
 
 def my_venues_link_html(prefix="../", active=False):
-    return f'<a href="{prefix}my-venues/"{" class=active aria-current=page" if active else ""}>Following</a>'
+    """The blue Following button that goes beside Neighborhoods, in the top bar and at the top of the More menu."""
+    here = ' active" aria-current="page"' if active else '"'
+    return f'<a href="{prefix}my-venues/" class="following-btn{here}>Following</a>'
 
 
 def neighborhoods_menu_html(prefix="../"):
@@ -321,8 +323,7 @@ def neighborhoods_menu_html(prefix="../"):
         for title, items in hood_menu())
     return ('<div class="hub-more-panel hood-menu" id="hood-menu" popover><p class="hub-more-head"><strong>Neighborhoods</strong>'
             '<button type="button" popovertarget="hood-menu" popovertargetaction="hide" aria-label="Close">✕</button></p>'
-            f'<p class="hood-menu-top"><a href="{prefix}neighborhoods/">See them on a map</a><a href="{prefix}neighborhoods/mix/">Combine a few</a>'
-            f'<a href="{prefix}my-venues/">Follow yours</a></p>'
+            f'<p class="hood-menu-top"><a href="{prefix}neighborhoods/">See them on a map</a><a href="{prefix}neighborhoods/mix/">Combine a few</a></p>'
             f'<div class="hood-menu-list">{groups}</div></div>')
 
 
@@ -334,5 +335,6 @@ def more_menu_html(prefix="../", active=None):
         for title, items in GUIDE_GROUPS)
     return ('<button type="button" class="hub-more-btn" popovertarget="hub-more" aria-haspopup="true">More<span aria-hidden="true"> ▾</span></button>'
             f'<div class="hub-more-panel" id="hub-more" popover><p class="hub-more-head"><strong>All guides</strong>'
-            '<button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button><button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
+            '<button type="button" class="hub-more-hoods" popovertarget="hood-menu">Neighborhoods</button>'
+            f'{my_venues_link_html(prefix, active == "my-venues")}<button type="button" popovertarget="hub-more" popovertargetaction="hide" aria-label="Close">✕</button></p>'
             f'<div class="hub-more-grid">{groups}</div></div>{neighborhoods_menu_html(prefix)}')

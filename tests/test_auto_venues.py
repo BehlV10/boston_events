@@ -1,5 +1,6 @@
 """Pages for venues nobody has pinned by hand (auto_venues.py), and who puts an event on (hosts.py)."""
 import datetime as dt
+import json
 import os
 import sys
 import tempfile
@@ -96,6 +97,36 @@ class Hosts(unittest.TestCase):
         self.assertEqual({s: (g["name"], len(g["events"]), g["also"]) for s, g in got.items()},
                          {"mitoc": ("MITOC", 1, []), "bostonclub": ("Boston Club", 3, ["boston-club"])}, "the venue itself isn't a group")
         self.assertEqual(evs[2]["_groups"], [("bostonclub", "Boston Club")])
+
+    def test_a_group_with_nothing_coming_up_is_still_known(self):
+        with tempfile.TemporaryDirectory() as d:
+            path, hand = os.path.join(d, "cache", "seen.json"), os.path.join(d, "hand.json")
+            with open(hand, "w", encoding="utf-8") as f:
+                json.dump({"quiet-pogo": {"name": "Quiet/Central PoGO", "line": "Pokémon GO group · A Square", "campfire": "quiet"}, "the-burren": {"name": "A venue"}}, f)
+            page = lambda slug, **kw: {"venue": f"Meetup group: {slug}", "url": f"https://www.meetup.com/{slug}/events/", "events": [], **kw}  # noqa: E731
+            sources = [page("slow-hikers"), page("Chess-Fans", venue="Meetup: Chess Fans Club"), page("busy", events=[{"name": "x"}]), page("broken", error="HTTP 500"),
+                       page("meetup-group-ssvjxnol"), {"venue": "A Bar", "url": "https://www.eventbrite.com/o/a-bar-119000001", "events": []}]
+            live = {"mitoc": {"slug": "mitoc", "name": "MITOC", "url": "https://mitoc.example/", "events": [{"name": "Hike", "venue": "Blue Hills"}], "also": ["m-i-t-oc"]}}
+            ask = lambda groups, day, src=(): H.with_quiet(groups, {}, src, day, path, hand)  # noqa: E731
+            got = ask(live, "2027-01-01", sources)
+            self.assertEqual({s: (g["name"], len(g["events"])) for s, g in got.items()},
+                             {"mitoc": ("MITOC", 1), "quiet-pogo": ("Quiet/Central PoGO", 0), "slow-hikers": ("Slow Hikers", 0), "chess-fans": ("Chess Fans Club", 0)})
+            self.assertEqual(got["quiet-pogo"]["line"], "Pokémon GO group · A Square")
+            got = ask({}, "2027-06-01")   # its events have run out
+            self.assertEqual((got["mitoc"]["name"], got["mitoc"]["url"], got["mitoc"]["line"], got["mitoc"]["events"]), ("MITOC", "https://mitoc.example/", "Group · at Blue Hills", []))
+            self.assertEqual(got["mitoc"]["also"], ["m-i-t-oc"], "its other address still works")
+            self.assertNotIn("mitoc", ask({}, "2028-06-01"), "a year without an event")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("[1]")
+            self.assertEqual(set(ask({}, "2028-06-01")), {"quiet-pogo"})
+
+    def test_a_club_goes_by_the_name_we_know_it_under(self):
+        with tempfile.TemporaryDirectory() as d:
+            hand = os.path.join(d, "hand.json")
+            with open(hand, "w", encoding="utf-8") as f:
+                json.dump({"quiet-pogo": {"name": "Quiet/Central PoGO", "campfire": "quiet"}}, f)
+            self.assertEqual(H._club_slug("The Quiet Square Trainers", hand), "quiet-pogo")
+            self.assertEqual(H._club_slug("Quieter Trainers", hand), "quieter-trainers")
 
 
 if __name__ == "__main__":
