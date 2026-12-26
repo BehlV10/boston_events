@@ -267,11 +267,13 @@ PROFILES = {
     "music": {
         "h1": "Live Music &amp; Concerts", "noun": "concerts &amp; shows", "unit": "shows", "place": "venue",
         "styles": _MUSIC_STYLES, "style_title": "Genre",
-        "eyebrow": "Big Concerts · Next Three Weeks", "feat_label": "big concerts",
+        "eyebrow": "Big Concerts Soon &amp; Worth Booking Ahead", "feat_label": "big concerts",
         "big_rooms": None, "big_tag": "", "feat_price": None, "feat_skip_style": None,
-        # The listing runs for months, so the row needs its own cutoff to match its title. A pick at a
-        # small room (Yellowcard at Off the Rails) ranks with the headline rooms, above a routine big-club night.
-        "feat_window_days": 21, "feat_pick_pts": 4, "feat_prefer_image": True,
+        # A pick at a small room (Yellowcard at Off the Rails) ranks with the headline rooms, above a routine
+        # big-club night. The next three weeks come first, then later concerts that may sell out (as in theater),
+        # three a room at most so one symphony season doesn't take them all.
+        "feat_pick_pts": 4, "feat_soon_days": 21, "feat_soon_max": 35, "feat_later_per_room": 3,
+        "feat_prefer_image": True,
         "search_ph": "Artists, venues, genres…", "venue_title": "Venue", "map_title": "Venue Map",
         "mob": "Filter Concerts", "fallback_venue": "Boston Venue", "more": "Load More Shows",
         "disclaimer": "*Lineups and set times change. Click through to confirm with the venue.",
@@ -1085,7 +1087,8 @@ def _build_featured_cards(rows, prof=None):
     if prof.get("feat_soon_days"):
         soon_end = (datetime.now(EASTERN).date() + timedelta(days=prof["feat_soon_days"])).isoformat()
         candidates.sort(key=lambda x: x[1]["date"] > soon_end)   # stable: best first within each half
-    grouped, order, per_venue, per_act, passed_over = {}, [], {}, {}, set()
+    later_max = prof.get("feat_later_per_room", _FEAT_PER_ROOM)
+    grouped, order, per_venue, per_act, passed_over, later_venue = {}, [], {}, {}, set(), {}
     for _score, r in candidates:
         # One card per act and room: "LCD Soundsystem | Live @ Brooklyn Steel" and "LCD Soundsystem w/ ..." match.
         vlow = _room_key(r["venue"], prof)
@@ -1100,12 +1103,17 @@ def _build_featured_cards(rows, prof=None):
             if r["date"] <= soon_end and len(order) >= soon_max:
                 passed_over.add(key)
                 continue
+            later = bool(soon_end) and r["date"] > soon_end
+            if later and later_venue.get(vlow, 0) >= later_max:
+                continue
             if fill and (len(order) >= 24 or (_score < 0 and (len(order) >= fill or per_venue.get(vlow)))):
                 continue
             if len(order) >= _FEAT_MAX or per_venue.get(vlow, 0) >= _FEAT_PER_ROOM \
                     or per_act.get(key[0], 0) >= _FEAT_PER_ACT:
                 continue
             per_venue[vlow] = per_venue.get(vlow, 0) + 1
+            if later:
+                later_venue[vlow] = later_venue.get(vlow, 0) + 1
             per_act[key[0]] = per_act.get(key[0], 0) + 1
             grouped[key] = {
                 "date": r["date"],
@@ -1367,9 +1375,6 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         feat_rows = rows + [fr for fr in (_feat_row(e, prof, lambda x: _get_event_highlight(x, highlights), style_keys)
                                                        for e in events[limit:])
                             if fr and fr["date"] <= last.isoformat()]
-    if prof.get("feat_window_days"):
-        feat_end = (today + timedelta(days=prof["feat_window_days"])).isoformat()
-        feat_rows = [r for r in feat_rows if r["date"] <= feat_end]
     feat_html, feat_count = _build_featured_cards(feat_rows, prof)
     # Propagate cached og:images (including ones just fetched for featured cards), hand-entered
     # images, and same-act images into the listing cards without extra network requests.

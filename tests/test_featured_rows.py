@@ -61,11 +61,18 @@ class FeaturedRowTests(unittest.TestCase):
         self.assertEqual(len(re.findall(r'class="ch-feat-title"><a[^>]*>Soon', hero)), 35)
         self.assertIn("Sellout Musical", hero)
 
-    def test_music_row_keeps_to_its_three_weeks(self):
+    def test_music_row_puts_sooner_shows_first_and_keeps_later_ones(self):
         evs = [_ev("Samara Joy", "Symphony Hall", 17), _ev("Boyz II Men", "MGM Music Hall at Fenway", 53)]
         hero, _f, _b = ch.render_body(evs, kind="music", limit=3000)
-        self.assertIn("Samara Joy", hero)
-        self.assertNotIn("Boyz II Men", hero)
+        self.assertLess(hero.index("Samara Joy"), hero.index("Boyz II Men"))
+        rooms = ("The Sinclair", "Royale", "Roadrunner", "Regattabar", "Big Night Live", "Paradise Rock Club")
+        soon = [_ev(f"Soon{i} {v}", v, 1 + i) for v in rooms for i in range(10)]
+        hero, _f, _b = ch.render_body(soon + evs[1:], kind="music", limit=3000)
+        self.assertEqual(len(re.findall(r'class="ch-feat-title"><a[^>]*>Soon', hero)), 35)
+        self.assertIn("Boyz II Men", hero)   # a crowded month still leaves room for what's worth booking early
+        season = [_ev(f"Symphony{i}", "Symphony Hall", 30 + i) for i in range(8)]
+        hero, _f, _b = ch.render_body(season + evs[1:], kind="music", limit=3000)
+        self.assertEqual(len(re.findall(r'class="ch-feat-title"><a[^>]*>Symphony', hero)), 3)
 
     def test_music_pick_at_a_small_room_beats_big_club_nights(self):
         # 60 big-club nights, no more than 10 a room, all sooner than the pick: enough to fill the row
