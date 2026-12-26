@@ -63,6 +63,16 @@ class FillInTests(unittest.TestCase):
         self.assertIsNone(ours[0]["events"][0]["price"])
         self.assertEqual([e["name"] for e in out["events"]], ["Torn And Frayed"])
 
+    def test_a_new_years_eve_price_stays_with_its_own_show(self):
+        # Dec 2026: one venue's $17-$22 landed on 13 other New Year's Eve listings, and its own show was never added
+        party = _ev("New Year's Eve Party at Mighty Squirrel", (2026, 11, 9, 20, 0), "Mighty Squirrel Fenway")
+        dance = _ev("New Year's Eve Dance at Epic Ballroom", (2026, 11, 9, 19, 30), "Epic Ballroom")
+        ours = [{"venue": "Guide", "events": [party, dance]}]
+        html = _page(("2026-11-09", [_row("The Lilypad", "8:00pm", "New Year's Eve", "$17-$22 / 21+")]))
+        out = self.run_fill(ours, html)
+        self.assertEqual((party["price"], dance["price"]), (None, None))
+        self.assertEqual([e["name"] for e in out["events"]], ["New Year's Eve"])
+
     def test_headliner_match_and_renamed_listing(self):
         ours = [{"venue": "TD Garden", "events": [_ev("sombr - You Are The Reason Tour", (2026, 11, 18, 18, 0), "TD Garden")]},
                 {"venue": "The Row Hotel", "events": [_ev("Live Music @ The Row Hotel", (2026, 11, 12, 18, 0), "The Row Hotel")]}]

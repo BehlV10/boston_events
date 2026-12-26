@@ -107,6 +107,12 @@ def parse_neffa(page, url, price=None, now=None):
 EPIC = ("Epic Ballroom", "26 New St, Cambridge, MA 02138")
 
 
+def _swing_link(post, home):
+    """The post's ticket form, else the home page it is on: the posts' own links ("/?p=2232") answer 404."""
+    form = post.find("a", href=re.compile(r"^https?://[^/]*(?:wufoo|eventbrite|ticket|square)[^/]*/", re.I))
+    return form["href"] if form else home
+
+
 def parse_swing_central(page, url, now=None):
     """The dated posts on Boston Swing Central's home page. "NO SOCIAL 12/25" is not a dance. The New Year's Eve post is
     used again each year: when its text gives an older year, its price is that year's and is left out."""
@@ -130,7 +136,7 @@ def parse_swing_central(page, url, now=None):
         name = re.sub(r"\s+[–-]\s+(?:%s)[a-z]*\.? \d{1,2}(?:st|nd|rd|th)?$" % "|".join(_MONTHS), "", name, flags=re.I)
         if not re.search(r"\b(?:swing|lindy)\b", name, re.I):
             name += " (Swing Dance)"
-        events.append({"name": name, "date": _iso(day, clock or (20, 0)), "url": urljoin(url, title["href"]), "venue": EPIC[0], "address": EPIC[1],
+        events.append({"name": name, "date": _iso(day, clock or (20, 0)), "url": _swing_link(post, url), "venue": EPIC[0], "address": EPIC[1],
                        "price": None if old else door_price(lines), "category": "dance"})
     if not dated:
         raise ValueError("Boston Swing Central: no dated posts on its home page, the layout may have changed")
