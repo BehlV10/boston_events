@@ -54,6 +54,12 @@ class Venues(unittest.TestCase):
         self.assertEqual(venue_pages._where_line({"neighborhood": "Somerville", "city": "somerville"}), "Somerville")
         self.assertEqual(venue_pages._where_line({"neighborhood": "Harvard Square", "city": "cambridge"}), "Harvard Square, Cambridge")
 
+    def test_havas_names_are_one_venue(self):
+        """Posh writes Supreme Island's room four ways"""
+        for venue in ("Hava", "Hava Boston", "HAVA Nightclub", "HAVA Night Club"):
+            self.assertEqual(venues_geo._pin_of({"venue": venue})[0], "Hava Nightclub")
+        self.assertEqual(venues_geo._pin_of({"venue": "Havana Club"})[0], "Havana Club")
+
     def test_pin_of_uses_the_venue_field_only(self):
         self.assertIsNone(venues_geo._pin_of({"venue": "", "name": "Live at The Sinclair"}))
         self.assertEqual(venues_geo._pin_of({"venue": "the sinclair"})[0], "The Sinclair")
