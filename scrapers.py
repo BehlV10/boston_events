@@ -1073,7 +1073,8 @@ def _parse_eventbrite_json_ld(soup):
             ev = item.get("item") or {}
             if ev.get("@type") != "Event":
                 continue
-            iso = ev.get("startDate")
+            iso = re.sub(r"([+-]\d\d)(\d\d)$", r"\1:\2", ev.get("startDate") or "") if "T" in (ev.get("startDate") or "") \
+                else ev.get("startDate")   # "-0500": Python 3.9 reads only "-05:00"
             if iso and "T" not in iso:
                 # When date has no time, default to 19:00 (7 PM) Eastern rather than midnight,
                 # and use dynamic EASTERN timezone so it never shifts days between EST/EDT
@@ -1096,6 +1097,11 @@ def _parse_eventbrite_json_ld(soup):
             geo = loc.get("geo") or {} if isinstance(loc, dict) else {}
             lat = geo.get("latitude")
             lng = geo.get("longitude")
+            # Collection pages put the point in the address; a real street address has a number
+            addr = loc.get("address") if isinstance(loc, dict) and isinstance(loc.get("address"), dict) else {}
+            street = addr.get("streetAddress") or ""
+            if lat is None and re.search(r"\d", street):
+                lat, lng = addr.get("latitude"), addr.get("longitude")
             ev_dict = {
                 "name": ev.get("name"),
                 "date": iso,
@@ -15409,6 +15415,90 @@ def scrape_sofar_sounds(url, ua):
     return events
 
 
+# ── Talks in bars (Lectures on Tap, After 5 Society) ───────────────────────────────────────────
+#
+# Both sell on Eventbrite. Their organizer pages list only the next dozen talks across every city,
+# so each one's Boston collection page is read instead. Collections carry no prices; the organizer
+# page fills in those it has.
+
+_BAR_TALK_ORGS = {
+    "Lectures on Tap": "https://www.eventbrite.com/o/lectures-on-tap-86136754923",
+    "After 5 Society": "https://www.eventbrite.com/o/after-5-society-120724085237",
+}
+_LOT_COLLECTION_RE = re.compile(r"https://www\.eventbrite\.com/cc/lectures-on-tap-boston-([a-z]+)-(20\d\d)-\d+")
+_MONTH_NAMES = ("january", "february", "march", "april", "may", "june", "july", "august",
+                "september", "october", "november", "december")
+
+
+def _lot_collections(html, today):
+    """Lectures on Tap's Boston collections (one per month) linked from a page, this month's and later."""
+    found = {}
+    for m in _LOT_COLLECTION_RE.finditer(html):
+        month = next((i for i, n in enumerate(_MONTH_NAMES, 1) if n.startswith(m.group(1)[:3])), None)
+        if month and (int(m.group(2)), month) >= (today.year, today.month):
+            found[m.group(0)] = (int(m.group(2)), month)
+    return sorted(found, key=found.get)
+
+
+def _bar_talk_place(series, venue):
+    """(venue, geo fields) for a talk. The bar is often secret ("Boston - Seaport", "West End (address
+    found in email confirmation)"): those get the neighborhood, never Eventbrite's made-up pin."""
+    from venues_geo import SOFAR_NEIGHBORHOODS
+    hood = re.sub(r"\s*\(address.*?\)", "", venue or "", flags=re.I)
+    hood = re.sub(r"^boston\s*[-–—]\s*|\s+boston$", "", hood.strip(), flags=re.I).strip()
+    spot = SOFAR_NEIGHBORHOODS.get(hood.lower())
+    if not spot:
+        return venue, {}
+    return f"{series} ({hood})", {"lat": spot[0], "lng": spot[1], "neighborhood": spot[2], "address": spot[3]}
+
+
+def _scrape_bar_talks(series, pages, ua):
+    now = datetime.now(timezone.utc)
+    try:
+        prices = {e["url"].split("?")[0]: e.get("price") for e in scrape_eventbrite_org(_BAR_TALK_ORGS[series], ua)}
+    except Exception:
+        prices = {}
+    events, seen = [], set()
+    for html in pages:
+        for e in _parse_eventbrite_json_ld(BeautifulSoup(html, "html.parser")):
+            link = (e.get("url") or "").split("?")[0]
+            if not e.get("date") or not link or link in seen or datetime.fromisoformat(e["date"]) < now - timedelta(hours=3):
+                continue
+            seen.add(link)
+            venue, geo = _bar_talk_place(series, e.get("venue"))
+            events.append({**e, **geo, "url": link, "venue": venue, "price": prices.get(link), "category": "talks",
+                           # "After5Boston - Linguistic Landscapes:  How" / 'Lectures on Tap-"The Future"'
+                           "name": re.sub(r"\s+", " ", re.sub(r"^(Lectures on Tap|After5Boston)\s*[-–—]\s*", r"\1 - ", e["name"])).strip()})
+    return events
+
+
+def scrape_lectures_on_tap(url, ua):
+    """Lectures on Tap in Boston. Its site links the newest month's collection, and each collection
+    links its siblings, so a new month is picked up without a code change."""
+    def get(link):
+        r = _SESSION.get(link, headers={"User-Agent": ua or UA_CHROME}, timeout=20)
+        r.raise_for_status()
+        return r.text
+    today = datetime.now(EASTERN).date()
+    home = get(url)
+    pages = {}
+    todo = _lot_collections(home, today)
+    # Between seasons the site still links last month's collection: read it for links to newer ones
+    todo = todo or [m.group(0) for m in _LOT_COLLECTION_RE.finditer(home)][:1]
+    while todo and len(pages) < 6:
+        link = todo.pop(0)
+        pages[link] = get(link)
+        todo += [u for u in _lot_collections(pages[link], today) if u not in pages and u not in todo]
+    return _scrape_bar_talks("Lectures on Tap", pages.values(), ua)
+
+
+def scrape_after5_society(url, ua):
+    """After 5 Society's Boston talks, from its one standing Boston collection."""
+    r = _SESSION.get(url, headers={"User-Agent": ua or UA_CHROME}, timeout=20)
+    r.raise_for_status()
+    return _scrape_bar_talks("After 5 Society", [r.text], ua)
+
+
 _NEXT_FLIGHT_RE = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)')
 
 
@@ -17969,6 +18059,8 @@ _ALL_VENUES = [
     {"name": "Ticketmaster", "url": "https://www.ticketmaster.com/", "ua": UA_CHROME, "scraper": scrape_ticketmaster, "default_category": "music"},
     {"name": "SeatGeek", "url": "https://seatgeek.com/cities/boston", "ua": UA_CHROME, "scraper": scrape_seatgeek, "default_category": "music"},
     {"name": "Eventbrite Boston", "url": "https://www.eventbrite.com/d/ma--boston/events/", "ua": UA_CHROME, "scraper": scrape_eventbrite_search, "default_category": None},
+    {"name": "Lectures on Tap", "url": "https://www.lecturesontap.com/boston", "ua": UA_CHROME, "scraper": scrape_lectures_on_tap, "default_category": "talks"},
+    {"name": "After 5 Society", "url": "https://www.eventbrite.com/cc/after5society-boston-events-4850825", "ua": UA_CHROME, "scraper": scrape_after5_society, "default_category": "talks"},
     {"name": "Aeronaut Brewing", "url": "https://d3izki9aezxlkr.cloudfront.net/public_events.json", "ua": UA_CHROME, "scraper": scrape_aeronaut, "default_category": "food"},
     {"name": "Versus Boston (via Eventbrite)", "url": "https://www.eventbrite.com/o/versus-105910382141", "ua": UA_CHROME, "scraper": scrape_eventbrite_org, "default_category": "gaming"},
     {"name": "Make Friends After College (via Eventbrite)", "url": "https://www.eventbrite.com/o/make-friends-after-college-98390790901", "ua": UA_CHROME, "scraper": scrape_eventbrite_org, "default_category": "community"},
