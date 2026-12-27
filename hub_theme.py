@@ -96,44 +96,29 @@ THEME_TOGGLE_HTML = ('<button type="button" class="hub-theme-toggle" id="hub-the
                      'aria-label="Switch between light and dark mode" title="Light / dark mode">'
                      '<span class="sun">☀️</span><span class="moon">🌙</span></button>')
 
-# Runs on every page that shares the header: slides the bar to the open guide, adds the skip link, and keeps
+# Runs on every page that shares the header: keeps the highlighted links in the bar in view, adds the skip link, and keeps
 # My Schedule. A star is <button class="ev-star" data-star='[title, epoch, venue, link, day, id]'> (comedy_hub.star_html);
 # it writes the same two localStorage entries as the stars on the main calendar (template.py, eventKey), so
 # one schedule holds what was saved anywhere on the site.
 SITE_JS = """<script>
 (function () {
-  var nav = document.querySelector('.hub-nav-links') || document.querySelector('.hub-nav'), cur = nav && nav.querySelector('a.active');
-  // The highlighted links (My Feed and, in season, New Year's Eve) stay in view at the left: both on a wide bar, the last one on a phone
+  var nav = document.querySelector('.hub-nav-links') || document.querySelector('.hub-nav');
+  // The bar always starts at the left, on every page. When a visitor swipes it, the highlighted links (My Feed and,
+  // in season, New Year's Eve) stay in view: both on a wide bar, the last one on a phone
   (function () {
   var hi = nav ? [].slice.call(nav.querySelectorAll('a.nav-hi')) : [];
-  function slide() {
-    var wide = nav.clientWidth > 420, x = function (a) { return a.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft; }, first, pinned = 0;
-    hi.forEach(function (a) { a.style.position = 'static'; });
-    first = hi[0] ? x(hi[0]) : 0;
-    var to = cur ? x(cur) : 0;
-    hi.forEach(function (a) { a.style.position = ''; a.style.left = (wide ? pinned : 0) + 'px'; pinned = (wide ? pinned : 0) + a.offsetWidth + 10; });
-    var at = to, room = nav.clientWidth - 28;
-    to = cur && hi.indexOf(cur) < 0 ? at - pinned - Math.max(0, room - pinned - cur.offsetWidth) / 2 : 0;
-    nav.style.paddingRight = '';
-    if (to <= first) { nav.scrollLeft = wide || hi.length < 2 ? 0 : first; return; }
-    // Stop where a whole link starts right after the highlighted ones, so none is cut mid-word; the nearest stop that keeps the open page's link in view
-    var stop = at - pinned;
-    [].forEach.call(nav.children, function (a) {
-      var s = a.offsetWidth && hi.indexOf(a) < 0 ? x(a) - pinned : -1;
-      if (s > 0 && s <= at - pinned && at + cur.offsetWidth - s <= room && Math.abs(s - to) < Math.abs(stop - to)) stop = s;
-    });
-    var short = stop + nav.clientWidth - nav.scrollWidth;
-    if (short > 0) nav.style.paddingRight = 28 + Math.ceil(short) + 'px';
-    nav.scrollLeft = stop;
+  function pin() {
+    var wide = nav.clientWidth > 420, left = 0;
+    hi.forEach(function (a) { a.style.left = left + 'px'; if (wide) left += a.offsetWidth + 10; });
   }
   if (nav) {
     // What slides under them is hidden by the bar's own color, which differs by guide and by light or dark
     var bar = nav.closest('header'), paint = function () { if (bar) nav.style.setProperty('--nav-bar', getComputedStyle(bar).backgroundColor); };
-    paint(); slide();
+    paint(); pin();
     new MutationObserver(function () { paint(); setTimeout(paint, 400); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     var width = innerWidth;
-    addEventListener('resize', function () { if (innerWidth !== width) { width = innerWidth; slide(); } });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(slide);
+    addEventListener('resize', function () { if (innerWidth !== width) { width = innerWidth; pin(); } });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(pin);
   }
   })();
   var main = document.querySelector('main');
