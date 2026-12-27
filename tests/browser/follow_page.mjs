@@ -213,13 +213,13 @@ await run("document.querySelector('#hub-more [data-hood-menu]').click()"); await
 await run("document.getElementById('hood-menu').hidePopover()"); await size(1280, 900, false); await sleep(200); out.bar.desktop = await run(bar);
 out.bar.alike = await run(`(() => { const look = e => { const c = getComputedStyle(e); return [c.color, c.fontSize, c.fontWeight, c.fontFamily, c.padding, c.backgroundColor, c.border, c.borderRadius].join('|'); };
   return new Set([...document.querySelectorAll('.hub-nav-links > a:not(.active, .nav-hi), .hub-nav > a:not(.active)')].filter(e => e.offsetWidth).map(look)).size; })()`);
-// The highlighted links stay in the bar's view, on a phone and on a desktop, wherever the open page's own link is
+// The bar starts at its first link wherever the open page's own link is; swiped, the last highlighted link stays in view
 out.bar.inView = {};
 for (const [name, w, m] of [["phone", 390, true], ["desktop", 1100, false]]) {
   await size(w, 844, m); await go(`venues/${venue}/`); await sleep(300);
-  out.bar.inView[name] = await run(`(() => { const n = document.querySelector('.hub-nav-links').getBoundingClientRect(), all = [...document.querySelectorAll('.hub-nav-links > .nav-hi')], a = all[all.length - 1], r = a.getBoundingClientRect();
-    return r.left >= n.left - 1 && r.right <= n.right && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === a
-      && ![...document.querySelectorAll('.hub-nav-links > a:not(.nav-hi)')].some(b => { const t = document.createRange(); t.selectNodeContents(b); const q = t.getBoundingClientRect(); return b.offsetWidth && q.left < r.right && q.right > r.right + 8; }); })()`);   // and no link is cut mid-word beside it
+  out.bar.inView[name] = await run(`(() => { const bar = document.querySelector('.hub-nav-links'), start = bar.scrollLeft; bar.scrollLeft = 300;
+    const n = bar.getBoundingClientRect(), all = [...bar.querySelectorAll('.nav-hi')], a = all[all.length - 1], r = a.getBoundingClientRect();
+    return start === 0 && bar.scrollLeft > 0 && r.left >= n.left - 1 && r.right <= n.right && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === a; })()`);
 }
 await size(1280, 900, false); await sleep(200);
 const hood = await run("(() => { const b = document.querySelector('.hub-nav > .hood-menu-btn').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2]; })()");
