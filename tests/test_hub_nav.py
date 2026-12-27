@@ -3,6 +3,8 @@ import re
 import unittest
 from unittest import mock
 
+import exhibitions
+import hub_theme
 import template
 
 FINISHED = ["../", "../feed/", "../things-to-do/", "../highlights/", "../music/", "../edm/", "../comedy/", "../theater/",
@@ -56,6 +58,10 @@ class HubNav(unittest.TestCase):
             html = template.render_hub_page(slug, [], site_url="https://example.com")
             nav = re.search(r'<nav class="hub-nav[^"]*">(.*?)</nav>', html, re.S).group(1).split('class="hub-more-btn"')[0]
             self.assertEqual(re.findall(r'<a href="([^"]+)" class="active" aria-current="page">', nav), [f"../{slug}/"], slug)
+
+    def test_bar_always_starts_at_the_left(self):
+        for js in (hub_theme.SITE_JS, exhibitions.JS):
+            self.assertNotIn("nav.scrollLeft", js)
 
     def test_kids_header_scrolls_away_on_phones(self):
         # The 8-link bar wraps to four rows on a phone; pinned, it would cover a fifth of the screen.
