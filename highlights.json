@@ -13818,5 +13818,16 @@
     "start_date": "2026-12-27",
     "expires": "2026-12-27",
     "from_post": true
+  },
+  {
+    "id": "2026-12-28-zoolights",
+    "match": {
+      "name_contains": "zoolights"
+    },
+    "badge": "Editor's Pick",
+    "note": "Walk the zoo after dark among holiday light displays, on through Jan 3.",
+    "start_date": "2026-12-28",
+    "expires": "2026-12-31",
+    "from_post": true
   }
 ]
