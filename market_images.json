@@ -451,6 +451,10 @@
     "checked": "2026-12-22",
     "image": "https://s3.amazonaws.com/library.harvardartmuseums.org/production/1810/e3963ae3cff6af81.jpg"
   },
+  "https://harvardartmuseums.org/event/4139": {
+    "checked": "2026-12-27",
+    "image": "https://s3.amazonaws.com/library.harvardartmuseums.org/production/1829/01KY2NWZC9YDY4PPFEAEGNMVWZ.jpg"
+  },
   "https://harvardartmuseums.org/event/4205": {
     "checked": "2026-12-25",
     "image": "https://s3.amazonaws.com/library.harvardartmuseums.org/production/1957/01M20JTHV7STGCSZMC6EXFV49Y.jpg"
@@ -882,6 +886,10 @@
   "https://therockwell.org/calendar/angela-autumn/": {
     "checked": "2026-12-06",
     "image": "https://therockwell.org/wp-content/uploads/2026/11/angela-autumn-1213.png"
+  },
+  "https://therockwell.org/calendar/boston-celtic-music-festival-2027/": {
+    "checked": "2026-12-27",
+    "image": "https://therockwell.org/wp-content/uploads/2026/11/boston-celtic-music-festival-2027-116.png"
   },
   "https://therockwell.org/calendar/boston-in-12-massacres-part-iv/": {
     "checked": "2026-12-13",
