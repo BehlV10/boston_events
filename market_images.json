@@ -659,6 +659,10 @@
     "checked": "2026-12-22",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
+  "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xEPVMA2": {
+    "checked": "2026-12-27",
+    "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
+  },
   "https://lyricstage.my.salesforce-sites.com/ticket/#/instances/a0FQp000007xESjMAM": {
     "checked": "2026-12-26",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
@@ -997,6 +1001,10 @@
   },
   "https://ticket.americanrepertorytheater.org/7703/7812": {
     "checked": "2026-12-24",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7813": {
+    "checked": "2026-12-27",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
   "https://ticket.americanrepertorytheater.org/7703/7877": {
@@ -1538,6 +1546,10 @@
   "https://www.themadmonkfish.com/event/1226-peter-kontrimas-quartet/": {
     "checked": "2026-12-22",
     "image": "https://images.getbento.com/accounts/737e51ecce7c8b1f34a877926b0a8e38/media/images/57697PeterKontrimas.jpg?w=1200&fit=crop&auto=compress,format&cs=origin&h=600"
+  },
+  "https://www.themadmonkfish.com/event/1227-the-mad-monkfish-jazz-orchestra-led-by-pete-kenagy/": {
+    "checked": "2026-12-27",
+    "image": "https://images.getbento.com/accounts/737e51ecce7c8b1f34a877926b0a8e38/media/images/2365561689w926.jpeg?w=1200&fit=crop&auto=compress,format&cs=origin&h=600"
   },
   "https://www.ticketmaster.com/event/010064E7E31BAEF5?did=ap1": {
     "checked": "2026-12-20",
