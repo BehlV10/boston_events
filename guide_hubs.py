@@ -43,6 +43,21 @@ def _by_title(*rules, venue=False):
     return style
 
 
+_talk_kind = _by_title(("museum", r"\b(gallery talk|artist talk|curator|museum|exhibition)"), ("panel", r"\b(panel|debate|forum|symposium|in conversation|conversation with)"),
+                       ("science", r"\b(science|scien|astronom|physics|history|archaeolog|climate|brain|nature)"))
+_BAR_TALK_SERIES = (("tap", re.compile(r"(?i)\blectures? on tap\b")), ("after5", re.compile(r"(?i)\bafter ?5 ?(?:boston|society)\b")),
+                    ("astro", re.compile(r"(?i)\bastronomy on tap\b")),
+                    ("pub", re.compile(r"(?i)\b(?:tavern talk|science by the pint|pint of science|binge thinking|nerd nite|profs (?:and|&) pints|(?:science|history) on tap)\b")))
+_BAR_RE = re.compile(r"(?i)\b(?:brewing|brewery|taproom|beer hall|pub|tavern)\b")
+
+
+def _talk_style(e):
+    """Talks in bars by series, then any other talk at a bar, then the kind of talk."""
+    title = e.get("title") or e.get("name") or ""
+    series = next((k for k, rx in _BAR_TALK_SERIES if rx.search(title)), None)
+    return series or ("pub" if _BAR_RE.search(e.get("venue") or "") else _talk_kind(e))
+
+
 def _genre_of(e):
     from comedy_hub import _music_style
     return _music_style(e)
@@ -134,9 +149,9 @@ SPECS = {
         style_of=_by_title(("poetry", r"\b(poet|spoken word)"), ("club", r"\b(book club|book group|reading group|book discussion|silent book)"), ("story", r"\b(storytell|story slam|the moth)")),
         style_title="Type", accent="#0f766e", glow="20,184,166", search="Authors, bookstores…", eyebrow="Author nights coming up", noun="book events", place="bookstore"),
     "talks": dict(
-        styles=(("panel", "Panels & debates", "people"), ("museum", "Gallery & museum talks", "palette"), ("science", "Science & history", "spark"), ("other", "Lectures & talks", "mic")),
-        style_of=_by_title(("museum", r"\b(gallery talk|artist talk|curator|museum|exhibition)"), ("panel", r"\b(panel|debate|forum|symposium|in conversation|conversation with)"),
-                           ("science", r"\b(science|scien|astronom|physics|history|archaeolog|climate|brain|nature|nerd nite)")),
+        styles=(("tap", "Lectures on Tap", "glass"), ("after5", "After 5 Society", "glass"), ("astro", "Astronomy on Tap", "glass"), ("pub", "Other talks in bars", "glass"),
+                ("panel", "Panels & debates", "people"), ("museum", "Gallery & museum talks", "palette"), ("science", "Science & history", "spark"), ("other", "Lectures & talks", "mic")),
+        style_of=_talk_style,
         style_title="Type", accent="#0f766e", glow="20,184,166", search="Topics, speakers, places…", eyebrow="Talks coming up", noun="talks", unit="talks"),
     "art": dict(
         styles=(("opening", "Openings & parties", "glass"), ("tour", "Tours & talks", "mic"), ("draw", "Drawing & open studios", "palette"), ("other", "Exhibitions & events", "palette")),

@@ -661,6 +661,8 @@ SOFAR_NEIGHBORHOODS: Dict[str, Tuple[float, float, str, str]] = {
     "south end": (42.3388, -71.0765, "South End", "South End, Boston"),
     "sowa": (42.3420, -71.0660, "SoWa (South End)", "South End, Boston"),
     "seaport district": (42.3497, -71.0420, "Seaport", "Seaport, Boston"),
+    "seaport": (42.3497, -71.0420, "Seaport", "Seaport, Boston"),
+    "west end": (42.3644, -71.0661, "West End", "West End, Boston"),
     "fort point": (42.3505, -71.0500, "Fort Point (Seaport)", "Fort Point, Boston"),
     "south boston": (42.3334, -71.0495, "South Boston", "South Boston, Boston"),
     "southie": (42.3334, -71.0495, "South Boston", "South Boston, Boston"),
@@ -693,6 +695,9 @@ SOFAR_NEIGHBORHOODS: Dict[str, Tuple[float, float, str, str]] = {
 }
 for _hood, (_lat, _lng, _label, _addr) in SOFAR_NEIGHBORHOODS.items():
     VENUE_COORDINATES[f"sofar sounds ({_hood})"] = (_lat, _lng, _label, _addr, f"Sofar Sounds ({_label})")
+    # Talks whose bar is only in the ticket email (scrapers.scrape_bar_talks) are placed the same way
+    for _series in ("Lectures on Tap", "After 5 Society"):
+        VENUE_COORDINATES[f"{_series.lower()} ({_hood})"] = (_lat, _lng, _label, _addr, f"{_series} ({_label})")
 
 
 VENUE_RULES = [

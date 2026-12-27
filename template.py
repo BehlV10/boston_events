@@ -109,7 +109,8 @@ _TALK_EVENT_RE = re.compile(
 # Talks whatever category the source gave them (Symphony Hall's speaker series is "music",
 # Lectures on Tap at a brewery "food", Harvard Book Store's events at the Brattle "film")
 _TALK_ANY_RE = re.compile(
-    r"\b(?:speakers?\s+series|lectures?\s+on\s+tap|lecture\s+series|colloquium|tavern\s+talk|starr\s+forum|"
+    r"\b(?:speakers?\s+series|lectures?\s+on\s+tap|astronomy\s+on\s+tap|after5boston|science\s+by\s+the\s+pint|"
+    r"pint\s+of\s+science|binge\s+thinking|lecture\s+series|colloquium|tavern\s+talk|starr\s+forum|"
     r"at\s+harvard\s+book\s+store|harvard\s+book\s+store\s+welcomes)\b|^(?:a|an|in)\s+conversation\s+with\b", re.I)
 # Places whose own events are talks
 _TALK_VENUE_RE = re.compile(r"(?i)\b(?:wbur\s+cityspace|massachusetts\s+historical\s+society)\b")
@@ -2467,9 +2468,9 @@ HUBS = {
         "niche_filter": "talks",
         "collapse_series": True,
         "limit": 200,
-        "window_days": 45,
+        "window_days": 60,
         "show_details": True,
-        "subtitle": "Public lectures, gallery talks, panels, speaker series and conversations at the BPL, WBUR CitySpace, MIT, Harvard, Boston College, museums and Lectures on Tap. Author events at bookstores are on the books page.",
+        "subtitle": "Public lectures, gallery talks, panels, speaker series and conversations at the BPL, WBUR CitySpace, MIT, Harvard, Boston College, museums, plus talks in bars from Lectures on Tap, After 5 Society and Astronomy on Tap. Author events at bookstores are on the books page.",
         "og_badge": "TALKS & LECTURES",
         "og_image": "og-talks.jpg",
         "query": "#q=lecture"
