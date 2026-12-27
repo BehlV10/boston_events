@@ -12526,17 +12526,6 @@
     "from_post": true
   },
   {
-    "id": "2026-12-29-nibble-holiday-cooking-class-brazilian-h",
-    "match": {
-      "name_contains": "nibble holiday cooking class: brazilian holiday baking classics"
-    },
-    "badge": "Editor's Pick",
-    "note": "Learn traditional Brazilian festive baking recipes in this free, community-run culinary session from Somerville's Nibble program.",
-    "start_date": "2026-12-29",
-    "expires": "2026-12-29",
-    "from_post": true
-  },
-  {
     "id": "2026-12-29-the-sloppy-boys",
     "match": {
       "name_contains": "the sloppy boys"
@@ -12576,17 +12565,6 @@
     },
     "badge": "Editor's Pick",
     "note": "Race the clock against fellow jigsaw fans in a lighthearted, free afternoon puzzling showdown.",
-    "start_date": "2026-12-30",
-    "expires": "2026-12-30",
-    "from_post": true
-  },
-  {
-    "id": "2026-12-30-pigeons-playing-ping-pong-nye-2026-21",
-    "match": {
-      "name_contains": "pigeons playing ping pong: nye 2026 (21+)"
-    },
-    "badge": "Editor's Pick",
-    "note": "The high-energy funk-jam quartet kicks off its two-night Boston New Year's run with an intimate warm-up show in Allston.",
     "start_date": "2026-12-30",
     "expires": "2026-12-30",
     "from_post": true
@@ -12935,18 +12913,6 @@
     "from_post": true
   },
   {
-    "id": "2027-01-01-ward-hayden-the-outliers-new-year-s-day",
-    "match": {
-      "name_contains": "ward hayden & the outliers new years day",
-      "venue_contains": "Lizard Lounge"
-    },
-    "badge": "Editor's Pick",
-    "note": "Local roots-country outfit Ward Hayden & The Outliers return for their annual New Year's Day Hank Williams tribute show.",
-    "start_date": "2027-01-01",
-    "expires": "2027-01-01",
-    "from_post": true
-  },
-  {
     "id": "2027-01-01-star-family-singers-beetsblog-miss-bones",
     "match": {
       "name_contains": "star family singers / beetsblog / miss bones / jetties"
@@ -13198,17 +13164,6 @@
     },
     "badge": "Editor's Pick",
     "note": "The chamber ensemble pairs Beethoven string quartets with contemporary repertoire inside Goethe-Institut's Back Bay townhouse.",
-    "start_date": "2027-01-03",
-    "expires": "2027-01-03",
-    "from_post": true
-  },
-  {
-    "id": "2027-01-03-boston-university-men-s-hockey-vs-mcgill",
-    "match": {
-      "name_contains": "boston university men's"
-    },
-    "badge": "Editor's Pick",
-    "note": "The Terriers face off against Montreal's McGill University in an afternoon exhibition match at their cozy campus rink.",
     "start_date": "2027-01-03",
     "expires": "2027-01-03",
     "from_post": true

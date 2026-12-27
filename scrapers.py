@@ -25,6 +25,7 @@ from dateutil.rrule import rrulestr
 from dateutil import parser
 
 import event_details
+import free_claims
 import genre_hubs
 import editor_desk
 from pro_games import is_pro_game
@@ -1034,13 +1035,15 @@ def _parse_eventbrite_server_data(html):
         if ev.get("is_free") or ticket_avail.get("is_free"):
             price = "Free"
         else:
-            min_price = ticket_avail.get("minimum_ticket_price") or {}
+            min_price = ticket_avail.get("available_minimum_ticket_price") or ticket_avail.get("minimum_ticket_price") or {}
             try:
                 val = float(min_price["major_value"]) if min_price.get("major_value") else (min_price.get("value") or 0) / 100
                 if val > 0:   # $0 without is_free is pay-what-you-wish or donation
                     price = f"${val:g}"
             except Exception:
                 pass
+        if free_claims.eb_sold_out(ev):
+            price = "Sold out"
 
         ev_dict = {
             "name": name,
@@ -13866,9 +13869,9 @@ def scrape_feral(url, ua):
                 if tix.get("is_free"):
                     price = "Free"
                 else:
-                    min_tix = tix.get("minimum_ticket_price") or {}
+                    min_tix = tix.get("available_minimum_ticket_price") or tix.get("minimum_ticket_price") or {}
                     val = min_tix.get("major_value")
-                    price = _dollars(val) if val else None
+                    price = "Sold out" if free_claims.eb_sold_out(e) else _dollars(val) if val else None
                 key = (name.lower(), s_date)
                 if key not in seen:
                     seen.add(key)
@@ -20259,6 +20262,8 @@ def _do_scrape_all(force=False):
     _run_pass("event_details", event_details.fill, results)
     _run_pass("stated_charges", use_stated_charges, results)
     _run_pass("foreign_prices", drop_foreign_prices, results)
+    _run_pass("free_claims", free_claims.clean, results)
+    _run_pass("free_claim_pages", free_claims.check_pages, results)
     # After every source and page has given the places it knows
     import venue_places
     _run_pass("venue_places", venue_places.apply, results, _SESSION, CACHE_DIR)

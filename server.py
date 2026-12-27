@@ -280,6 +280,8 @@ def export_html(path="index.html", force=False, source_json="events.json"):
     if not venues:
         venues = get_all_events(force=force)
 
+    import free_claims
+    free_claims.clean(venues)   # a build between crawls reuses the saved listings
     if not luckyseat:
         luckyseat = fetch_luckyseat_boston()
 
