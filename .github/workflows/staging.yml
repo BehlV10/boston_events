@@ -43,7 +43,10 @@ jobs:
 
       - name: Listings
         run: |
-          test "$(wc -c < events.json)" -gt 100000   # the live site's listings, in main
+          # the live site's listings: scrape.yml keeps them on the `data` branch, not main
+          git fetch -q --depth=1 origin data
+          for f in events.json studio_classes.json; do git show "FETCH_HEAD:$f" > "$f" || rm -f "$f"; done
+          test "$(wc -c < events.json)" -gt 100000
 
       - uses: actions/setup-python@v5
         with:
