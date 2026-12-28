@@ -6,7 +6,7 @@ import { spawn } from "node:child_process";
 import { writeFileSync } from "node:fs";
 const [,, chromePath, file, port, clock, picture, width = "1280"] = process.argv;
 const chrome = spawn(chromePath, ["--headless=new", "--no-sandbox", `--remote-debugging-port=${port}`,
-  `--user-data-dir=${process.env.TMPDIR || "/tmp"}/after-midnight-${port}`, "--no-first-run",
+  `--user-data-dir=${process.env.TMPDIR || "/tmp"}/after-midnight-${port}`, "--no-first-run", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
   `--window-size=${width},900`, "about:blank"], { stdio: "ignore" });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const done = (out, code = 0) => { console.log(JSON.stringify(out)); chrome.kill(); process.exit(code); };
