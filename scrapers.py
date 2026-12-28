@@ -7991,6 +7991,10 @@ def _luma_entry_to_event(entry, now, default_category="community"):
     geo = ev.get("geo_address_info") or {}
     cal = entry.get("calendar") or {}
 
+    # "zoom", "meet", "youtube"...: without this an online event takes its organizer's name as the venue
+    if not geo and (ev.get("location_type") or "offline") not in ("offline", "unknown", "missing", "tbd"):
+        return None
+
     if geo.get("mode") == "shown" and (geo.get("address") or geo.get("short_address")):
         addr = geo.get("address") or geo.get("short_address")
         city = geo.get("city") or "Boston"

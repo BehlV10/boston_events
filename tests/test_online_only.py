@@ -2,7 +2,9 @@
 import os
 import sys
 import tempfile
+import time
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -26,6 +28,13 @@ ONLINE = [
     ev("Job Club", "Ethical Culture Society", "This event will be held via Zoom. Please email the host for the Zoom link."),
     ev("Night Owls Storytime", "Milton Public Library", "Miss Sara will offer this storytime live on Zoom."),
     ev("Le palais", "Le French Book Club", "Online French Book Club: Le Palais. Read French literature."),
+    # 2026-12-28 audit: online, under a real place's name or address
+    ev("Food Forest Coalition Meeting", "NYC Park (Virtual/Online Events)"),
+    ev("Ready to Settle Down?", "4 2nd Street, Jersey City", "Zoom Speed Dating for Jersey City Locals. Speed dating from home."),
+    ev("Long-Term Love", "223 Montgomery Street", "Meet singles nearby. Event Details Format: Virtual on Zoom. Location: From home"),
+    ev("Belmont Story Swap", "Town Hall", "Go to our site for how to join the Story Swap on Zoom."),
+    ev("Planning Board Meeting", "Somerville City Hall", "This meeting will be conducted via remote participation."),
+    ev("King Lear Discussion", "Polonsky Shakespeare Center", "All sessions will be held via Zoom."),
 ]
 IN_PERSON = [
     ev("JCW Writing Prompts (In-Person & Online)", "157B"),
@@ -41,6 +50,8 @@ IN_PERSON = [
     ev("Tuesday Yoga", "Unity Palo Alto", "Location: in person at Unity Palo Alto or on Zoom"),
     ev("Noon Zazen", "Kannon Do", "*NOTE: This event does not occur online.*"),
     ev("Tech singing", "Planet Rose", "Bring your songs that are hard to sing over Zoom, like duets."),
+    ev("Author Talk", "City Lights", "This event will also be broadcast live on zoom."),
+    ev("Intro to Birding", "Central Park", "Click here to register online Event Registration is closed."),
     ev("NYE Party", "Bar", "Buy tickets online. Register online for a discount."),
 ]
 
@@ -60,6 +71,47 @@ class OnlineOnlyTests(unittest.TestCase):
         self.assertTrue(online_only_page(page.format("Drawing", "Registrants will be sent a link to participate through Zoom.")))
         self.assertEqual(online_only_page(page.format("Gallery Kit", "Make art in the galleries.")), "")
         self.assertEqual(online_only_page(page.format("Book Group", "In person at the library. This class is held on Zoom too.")), "")
+
+    def test_page_wording_from_the_december_28_audit(self):
+        page = "<main><h1>{}</h1><p>{}</p></main>"
+        for text in ("Led by Siewli Stark. Register: Meeting Registration – Zoom", "When January 28 Where Online - Zoom",
+                     "Join the DCC virtually for our space.", "Virtual Trainings: the first Thursday of the month.",
+                     "Join us for a virtual panel discussion on Monday."):
+            self.assertTrue(online_only_page(page.format("Event", text)), text)
+
+    def test_other_events_on_the_page_do_not_count(self):
+        about = "Watch birds among the monuments with an expert guide. Meet at the main gate at 8am and bring binoculars. " * 3
+        for more in ("Event Navigation « Pathways Virtual Open House", "Previous Previous January 10 Free Online Member Event",
+                     "Related Events Virtual Event: Haunted Stroll"):
+            self.assertEqual(online_only_page(f"<main><h1>Birding</h1><p>{about}</p><p>{more}</p></main>"), "", more)
+
+    def test_an_event_soon_is_read_again(self):
+        pages = {"page": "<main>Screening at the center.</main>"}
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = os.path.join(tmp, "pages.json")
+
+            def run(days, at):
+                day = time.strftime("%Y-%m-%d", time.gmtime(at + days * 86400))
+                rs = [{"venue": "Center", "url": "https://c.org", "events": [ev("Film Screening", "Center", url="https://c.org/film", date=day)]}]
+                with mock.patch("online_only.time.time", return_value=at):
+                    return drop_online_only(rs, lambda url: pages["page"], cache)
+
+            now = time.time()
+            self.assertEqual(run(4, now), 0)
+            pages["page"] = "<main>Location: online</main>"
+            self.assertEqual(run(3, now + 86400), 0)  # not soon yet: the first answer stands
+            self.assertEqual(run(1, now + 3 * 86400), 1)
+
+    def test_luma_online_events_are_not_put_at_the_organizer(self):
+        from datetime import datetime, timedelta, timezone
+
+        from scrapers import _luma_entry_to_event
+        now = datetime.now(timezone.utc)
+        entry = {"event": {"name": "Support Group", "url": "x", "start_at": (now + timedelta(days=2)).isoformat(), "location_type": "zoom"},
+                 "calendar": {"name": "Brooklyn Community Pride Center"}}
+        self.assertIsNone(_luma_entry_to_event(entry, now))
+        entry["event"]["location_type"] = "offline"
+        self.assertIsNotNone(_luma_entry_to_event(entry, now))
 
     def test_structured_data(self):
         online = '<script>{"startDate": "x", "startDate": "x", "eventAttendanceMode": "https://schema.org/OnlineEventAttendanceMode"}</script>'
