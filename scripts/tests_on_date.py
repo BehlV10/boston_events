@@ -10,6 +10,7 @@ Needs `pip install time-machine`. This file is the same in nyc_events and boston
 import os
 import shutil
 import sys
+import time
 import unittest
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -28,6 +29,13 @@ def main(argv):
         os.environ.pop(name, None)
     which = shutil.which
     shutil.which = lambda cmd, *a, **k: None if "chrom" in str(cmd).lower() else which(cmd, *a, **k)
+    # A file a test writes gets the real clock's time, so a cache saved a moment ago would look days old
+    began, shift, getmtime, real = time.time(), when.timestamp() - time.time(), os.path.getmtime, time_machine.escape_hatch.time.time
+
+    def mtime(path):
+        saved = getmtime(path)
+        return saved + shift if began - 1 <= saved <= real() else saved
+    os.path.getmtime = mtime
     print(f"Running the tests as if it were {when:%A, %B %-d, %Y, %-I:%M %p} in New York")
     with time_machine.travel(when, tick=True):
         names = [f"tests.{n}" if not n.startswith("tests") else n for n in argv[1:]]
