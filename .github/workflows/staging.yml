@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: read
+  issues: write   # one issue while the changes being tried conflict with the live code
 
 concurrency:
   group: staging
@@ -33,15 +34,36 @@ jobs:
           ref: staging
           fetch-depth: 0
 
+      # When the live code changed the same lines, the staging copy can't be brought up to date until someone merges
+      # them. A push to staging fails and says so. The morning refresh leaves the copy as it was and opens one issue
+      # (GitHub emails it), closed once they fit again: it used to fail, and send an email, every morning until then.
       - name: Add the latest live code to the changes being tried
+        id: merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "Staging copy is out of date: its changes conflict with the live site"
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git log --first-parent --format=%s origin/main..HEAD | sed -E 's/^Staging: //' | grep -vE "^Merge (branch 'main'|remote-tracking branch 'origin/main')|\[skip ci\]" > "$RUNNER_TEMP/changes.txt" || true
           cat "$RUNNER_TEMP/changes.txt"
-          git merge --no-edit origin/main || { echo "::error::staging conflicts with main. Merge main into staging by hand, or reset staging."; exit 1; }
+          open_issue=$(gh issue list --state open --limit 200 --json number,title --jq '[.[] | select(.title == env.TITLE)][0].number // empty' || true)
+          if git merge --no-edit origin/main; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+            if [ -n "$open_issue" ]; then gh issue close "$open_issue" --comment "They fit together again." || true; fi
+          elif [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "::warning::staging conflicts with main; the staging copy was left as it was."
+            files=$(git diff --name-only --diff-filter=U)
+            if [ -z "$open_issue" ]; then
+              gh issue create --title "$TITLE" --body "$(printf 'The live site is not affected. The staging copy stays as it was until this is settled: merge `main` into `staging` by hand, or reset `staging` to `main` if everything on it is live or dropped.\n\nFiles that conflict:\n\n%s\n\nThis issue closes itself after a morning refresh or a push to `staging` that fits.' "$files")"
+            fi
+          else
+            echo "::error::staging conflicts with main. Merge main into staging by hand, or reset staging."
+            exit 1
+          fi
 
       - name: Listings
+        if: steps.merge.outputs.ready == 'true'
         run: |
           # the live site's listings: scrape.yml keeps them on the `data` branch, not main
           git fetch -q --depth=1 origin data
@@ -49,12 +71,15 @@ jobs:
           test "$(wc -c < events.json)" -gt 100000
 
       - uses: actions/setup-python@v5
+        if: steps.merge.outputs.ready == 'true'
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+        if: steps.merge.outputs.ready == 'true'
 
       - name: Small carousel pictures from the live builds
+        if: steps.merge.outputs.ready == 'true'
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -64,8 +89,10 @@ jobs:
             carousel-${{ runner.os }}-
 
       - run: python server.py export html index.html && cp index.html events.html
+        if: steps.merge.outputs.ready == 'true'
 
       - name: Publish the staging copy
+        if: steps.merge.outputs.ready == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
