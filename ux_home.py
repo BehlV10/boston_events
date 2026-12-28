@@ -166,6 +166,7 @@ HOME_CSS = r"""
   .tag-btn.clear { border-color:transparent; color:var(--accent); text-decoration:underline; }
   [data-theme="light"] .useful-featured .useful-cat-head, [data-theme="indie"] .useful-featured .useful-cat-head { color:var(--fg) !important; }
   .past-banner-text strong { color:var(--fg); }
+  .day { scroll-margin-top:calc(var(--cl-top, 0px) + var(--cl-h, 0px) + 8px); }
   .has-shows .when-alt:not(.show-times) { display:none; }
   .venue-tag .when-alt { display:inline; font-size:inherit; }
   .venue-tag .when-alt::before { content:" · "; white-space:pre; }
@@ -863,6 +864,41 @@ HOME_JS = event_panel.SWIPE_JS + r"""
       const fill = Math.max(0, UX_LIMIT - next.length);
       return new Set([...(fill ? started.slice(-fill) : []), ...next.slice(0, UX_LIMIT)]);
     }
+    // After midnight the day opens on today. Last night's events that may still be going (stillLiveFromYesterday
+    // in apply()) wait behind one line under today's heading. They show without a tap only when today has
+    // nothing to show, so nothing is out of reach. Returns how many it put away.
+    function uxFoldLastNight(yesterdayISO, loading) {
+      const find = iso => daySections.find(d => d.dataset.date === iso);
+      const on = d => !!d && !d.classList.contains('out-of-week') && !d.classList.contains('empty');
+      const night = find(yesterdayISO), today = find(todayISO);
+      const count = on(night) ? parseInt(night.querySelector('h2 .count').textContent, 10) || 0 : 0;
+      const canFold = count > 0 && !starredOnly && (timeFilter === 'today' || timeFilter === 'all' || showAll) && (on(today) || loading);
+      const fold = canFold && !uxLastNightOpen;
+      if (fold) night.classList.add('out-of-week');
+      let bar = uxEl('last-night-bar');
+      if (canFold && today) {
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.id = 'last-night-bar';
+          bar.className = 'past-events-banner';
+          bar.innerHTML = '<div class="past-banner-info"><span class="past-banner-text"></span></div>'
+            + '<div class="past-banner-actions"><button type="button" class="past-banner-btn" id="btn-last-night"></button></div>';
+          bar.querySelector('button').addEventListener('click', () => {
+            uxLastNightOpen = !uxLastNightOpen;
+            apply();
+            uxScrollTo(find(uxLastNightOpen ? fmtISO(addDays(parseISO(todayISO), -1)) : todayISO));
+          });
+        }
+        if (bar.parentElement !== today) today.querySelector('h2').insertAdjacentElement('afterend', bar);
+        bar.querySelector('.past-banner-text').innerHTML = `<strong>${count}</strong> event${count === 1 ? '' : 's'} from last night may still be going`;
+        const btn = bar.querySelector('button');
+        btn.textContent = uxLastNightOpen ? 'Hide them' : 'Show them';
+        btn.setAttribute('aria-expanded', uxLastNightOpen ? 'true' : 'false');
+        bar.style.display = 'flex';
+      } else if (bar) bar.style.display = 'none';
+      return fold ? count : 0;
+    }
+
     function uxLimitBucket(bucket, shown) {
       const full = bucket._open || starredOnly || shown.length <= UX_LIMIT + 2;
       const lead = full ? null : uxLead(shown);

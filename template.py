@@ -15331,6 +15331,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     const artKey = cat => (cat === 'arts' ? 'art' : cat);
     let uxViewOnly = false;   // search inside the current view instead of every date
     let uxUnder20 = false;
+    let uxLastNightOpen = false;   // after midnight: last night's list unfolded (ux_home.py uxFoldLastNight)
     let uxByTime = false;     // one list in start-time order instead of city and category
     const UX_TZ = 'America/New_York';
     const uxIndexUrl = {json.dumps(index_src)};
@@ -17322,6 +17323,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         totalVisible += dayVisible;
       }});
 
+      totalVisible -= uxFoldLastNight(yesterdayISO, viewLoading);
+
       // Update past events notice banner
       const pastBanner = document.getElementById('past-events-banner');
       if (pastBanner) {{
@@ -17361,7 +17364,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         ongoingEl.style.display = (timeFilter === 'all' || showAll) ? '' : 'none';
       }}
 
-      const visibleDays = activeDays.filter(d => !d.classList.contains('empty')).length;
+      const visibleDays = activeDays.filter(d => !d.classList.contains('empty') && !d.classList.contains('out-of-week')).length;
       const noEventsEl = document.getElementById('no-events-msg');
       if (noEventsEl) {{
         const noneVisible = visibleDays === 0 && !viewLoading;
