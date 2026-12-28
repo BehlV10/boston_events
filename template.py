@@ -9,6 +9,7 @@ import re
 import unicodedata
 from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
+from functools import lru_cache
 from html import escape, unescape
 from urllib.parse import quote, urlparse
 
@@ -8850,13 +8851,17 @@ def _unknown_venue_could_match(e1, e2):
     return n1 == n2 or bool(w1 & w2) or (min(len(n1), len(n2)) >= 5 and not (w1 and w2) and not (w1 or w2))
 
 
+@lru_cache(maxsize=None)
+def _place_words(venue):
+    return frozenset(_drop_weak({re.sub(r"s$", "", x) for x in re.findall(r"\w+", (venue or "").lower()) if len(x) >= 2} - _VENUE_GENERIC_WORDS))
+
+
 def _same_physical_venue(e1, e2):
     """Stricter venue check than _merge_duplicates' _venue_match: same geo pin, or a shared
     distinctive word ("Sinclair", "Royale") — not just "Public Library" or "Music Hall"."""
     if _unknown_venue_could_match(e1, e2):
         return True
-    w = lambda v: _drop_weak({re.sub(r"s$", "", x) for x in re.findall(r"\w+", (v or "").lower()) if len(x) >= 2} - _VENUE_GENERIC_WORDS)
-    if w(e1.get("venue")) & w(e2.get("venue")):
+    if _place_words(e1.get("venue")) & _place_words(e2.get("venue")):
         return True
     if _only_occasion_shared(e1, e2):
         return False  # next-door bars, each with a New Year's Eve party
@@ -9017,6 +9022,7 @@ _SHARED_WORD_STOP = _TITLE_STOPWORDS | {
 }
 
 
+@lru_cache(maxsize=None)
 def _fold(t):
     t = unicodedata.normalize("NFKD", unescape(t or "")).encode("ascii", "ignore").decode()
     return t.lower()
@@ -9027,9 +9033,10 @@ def _distinctive_words(title, venue_words=()):
             if len(w) >= 3 and w not in _SHARED_WORD_STOP and w not in venue_words}
 
 
+@lru_cache(maxsize=None)
 def _title_numbers(title):
     """Numbers in a title other than years: "Round 3", "Day 2", "No. 5"."""
-    return {n for n in re.findall(r"\d+", _fold(title)) if not re.fullmatch(r"(?:19|20)\d\d", n)}
+    return frozenset(n for n in re.findall(r"\d+", _fold(title)) if not re.fullmatch(r"(?:19|20)\d\d", n))
 
 
 def _numbers_conflict(t1, t2):
@@ -9040,16 +9047,32 @@ def _numbers_conflict(t1, t2):
     return bool(n1 and n2 and not (n1 <= n2 or n2 <= n1))
 
 
+@lru_cache(maxsize=None)
 def _venue_words(v):
-    return _drop_weak({re.sub(r"s$", "", x) for x in re.findall(r"[a-z0-9]+", _fold(v)) if len(x) >= 2} - _VENUE_GENERIC_WORDS)
+    return frozenset(_drop_weak({re.sub(r"s$", "", x) for x in re.findall(r"[a-z0-9]+", _fold(v)) if len(x) >= 2} - _VENUE_GENERIC_WORDS))
+
+
+@lru_cache(maxsize=None)
+def _occasion_words(name, source):
+    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(name).replace("'", "").replace("\u2019", "")))
+    if "nye" in words or "years" in words:
+        words |= {"new", "year", "eve"}
+    return frozenset(words - (set(re.findall(r"[a-z]{3,}", _fold(source))) - _PARTY_PLACE_WORDS))
 
 
 def _occasion_words_in(e):
     """A title's words with the holiday spelled one way ("NYE27", "New Years Eve") and the source's own name left out."""
-    words = set(re.findall(r"[a-z]+|[0-9]+", _fold(e.get("name")).replace("'", "").replace("\u2019", "")))
-    if "nye" in words or "years" in words:
-        words |= {"new", "year", "eve"}
-    return words - (set(re.findall(r"[a-z]{3,}", _fold(e.get("_source_venue")))) - _PARTY_PLACE_WORDS)
+    return _occasion_words(e.get("name"), e.get("_source_venue"))
+
+
+@lru_cache(maxsize=None)
+def _party_venue_words(venue):
+    """The words that name a venue, for _only_occasion_shared."""
+    words = _venue_words(venue) - _PARTY_PLACE_WORDS
+    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
+    if not words and set(re.findall(r"[a-z0-9]+", _fold(venue))) - _PARTY_PLACE_WORDS:
+        words = {re.sub(r"[^a-z0-9]", "", _fold(venue))}
+    return frozenset(words)
 
 
 def _only_occasion_shared(e1, e2):
@@ -9058,10 +9081,7 @@ def _only_occasion_shared(e1, e2):
     both are at one spot (a bar's name and its street address)."""
     if e1.get("_venue_unknown") or e2.get("_venue_unknown"):
         return False
-    vw1, vw2 = (_venue_words(e.get("venue")) - _PARTY_PLACE_WORDS for e in (e1, e2))
-    # "Q.E.D. Astoria" has no word left, but it is a name; "Brooklyn" or "TBA" is not one
-    vw1, vw2 = (vw or {re.sub(r"[^a-z0-9]", "", _fold(e.get("venue")))} if set(re.findall(r"[a-z0-9]+", _fold(e.get("venue")))) - _PARTY_PLACE_WORDS else vw
-                for vw, e in ((vw1, e1), (vw2, e2)))
+    vw1, vw2 = _party_venue_words(e1.get("venue")), _party_venue_words(e2.get("venue"))
     if not vw1 or not vw2 or vw1 & vw2:
         return False
     w1, w2 = _occasion_words_in(e1), _occasion_words_in(e2)
@@ -9365,6 +9385,28 @@ def _fold_near_copies(cards):
     return [e for e in cards if id(e) in kept]
 
 
+_MATCH_GENERIC_WORDS = {
+    "the", "at", "in", "of", "and", "boston", "cambridge", "somerville",
+    "theatre", "theater", "tavern", "pub", "bar", "lounge", "brewery",
+    "brewing", "cafe", "café", "center", "hall", "club", "studio", "house", "room",
+    # every library shares these; branches are told apart by their own names
+    "public", "library", "branch", "main", "central", "square", "sq", "arena", "stadium",
+    # sports facilities: "Conte Forum" is not "Malden Valley Forum", "Case Gym" not "Plofker Gym"
+    "gymnasium", "gym", "forum", "field", "rink", "ice", "pool", "court", "athletic", "athletics",
+    "recreation", "sports", "track", "complex", "park",
+    # "Next Stop Comedy" is not "Goofs Comedy Club", "458 Western Ave" not "225 Northern Ave"
+    "comedy", "jazz", "music", "arts", "art", "events", "co", "company", "st", "street", "ave", "avenue", "rd", "road", "blvd",
+}
+
+
+@lru_cache(maxsize=None)   # _merge_duplicates asks for every pair of listings on a day
+def _match_words(venue_low):
+    """The words that tell one venue from another, for _merge_duplicates' _venue_match."""
+    # len >= 2: the "s" of "Dani's" / "Lou's" is not a shared venue word
+    words = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", venue_low) if len(w) >= 2} - _MATCH_GENERIC_WORDS
+    return frozenset(words - _WEAK_VENUE_WORDS or words)
+
+
 def _merge_duplicates(events, word_freq=None):
     """Collapse events sharing a normalized name or head title within the same day bucket.
 
@@ -9483,22 +9525,7 @@ def _merge_duplicates(events, word_freq=None):
             return True
         if v1_low == v2_low:
             return True
-        generic_vwords = {
-            "the", "at", "in", "of", "and", "boston", "cambridge", "somerville",
-            "theatre", "theater", "tavern", "pub", "bar", "lounge", "brewery",
-            "brewing", "cafe", "café", "center", "hall", "club", "studio", "house", "room",
-            # every library shares these; branches are told apart by their own names
-            "public", "library", "branch", "main", "central", "square", "sq", "arena", "stadium",
-            # sports facilities: "Conte Forum" is not "Malden Valley Forum", "Case Gym" not "Plofker Gym"
-            "gymnasium", "gym", "forum", "field", "rink", "ice", "pool", "court", "athletic", "athletics",
-            "recreation", "sports", "track", "complex", "park",
-            # "Next Stop Comedy" is not "Goofs Comedy Club", "458 Western Ave" not "225 Northern Ave"
-            "comedy", "jazz", "music", "arts", "art", "events", "co", "company", "st", "street", "ave", "avenue", "rd", "road", "blvd",
-        }
-        # len >= 2: the "s" of "Dani's" / "Lou's" is not a shared venue word
-        w1 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v1_low) if len(w) >= 2} - generic_vwords
-        w2 = {re.sub(r"s$", "", w) for w in re.findall(r"\w+", v2_low) if len(w) >= 2} - generic_vwords
-        w1, w2 = _drop_weak(w1), _drop_weak(w2)
+        w1, w2 = _match_words(v1_low), _match_words(v2_low)
         if w1 and w2 and (w1 & w2):
             return True
         if e1 and e2:

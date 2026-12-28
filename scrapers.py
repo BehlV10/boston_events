@@ -17569,6 +17569,8 @@ def _run_dates(text, today=None):
             end = make(m2 or m1, d2 or d1, today.year)
             if (today - end).days > 120:
                 end = make(m2 or m1, d2 or d1, today.year + 1)
+            elif (end - today).days > 300:  # "December 30" read on January 2 has just ended
+                end = make(m2 or m1, d2 or d1, today.year - 1)
             start = make(m1, d1, end.year)
             if start > end:
                 start = make(m1, d1, end.year - 1)
