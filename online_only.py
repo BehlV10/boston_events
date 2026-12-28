@@ -134,6 +134,7 @@ _PAGE_SKIP_RE = re.compile(
 PAGES_PER_RUN, PAGES_PER_HOST, PAGE_TTL, PAGE_SECONDS = 300, 15, 21 * 86400, 240
 # An event can move online at the last minute (weather), so one in the next two days is read again
 SOON_DAYS, SOON_TTL = 2, 12 * 3600
+RULES = 2  # raise it when the page rules change: answers from older rules are asked again
 
 
 def drop_online_only(results, fetch=None, cache_path=None, limit=PAGES_PER_RUN, seconds=PAGE_SECONDS):
@@ -183,7 +184,8 @@ def drop_online_only(results, fetch=None, cache_path=None, limit=PAGES_PER_RUN, 
             break
         group = by_host.setdefault(urlparse(url).netloc, [])
         ttl = SOON_TTL if pages[url][:10] <= soon else PAGE_TTL
-        if now - (cache.get(url) or {}).get("ts", 0) > ttl and len(group) < PAGES_PER_HOST:
+        known = cache.get(url) or {}
+        if (known.get("rules") != RULES or now - known.get("ts", 0) > ttl) and len(group) < PAGES_PER_HOST:
             group.append(url)
             picked += 1
 
@@ -192,7 +194,7 @@ def drop_online_only(results, fetch=None, cache_path=None, limit=PAGES_PER_RUN, 
             if time.monotonic() - started > seconds:
                 return
             try:
-                cache[url] = {"ts": now, "why": online_only_page(fetch(url))}
+                cache[url] = {"ts": now, "rules": RULES, "why": online_only_page(fetch(url))}
             except Exception as exc:
                 status = getattr(getattr(exc, "response", None), "status_code", None)
                 if status in (404, 410):

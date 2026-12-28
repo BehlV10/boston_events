@@ -1,4 +1,5 @@
 """Online-only events stay off the site: cases from the 2026-12-21 audit of every listing."""
+import json
 import os
 import sys
 import tempfile
@@ -101,6 +102,16 @@ class OnlineOnlyTests(unittest.TestCase):
             pages["page"] = "<main>Location: online</main>"
             self.assertEqual(run(3, now + 86400), 0)  # not soon yet: the first answer stands
             self.assertEqual(run(1, now + 3 * 86400), 1)
+
+    def test_answers_from_older_rules_are_asked_again(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = os.path.join(tmp, "pages.json")
+            url = "https://c.org/talk"
+            with open(cache, "w", encoding="utf-8") as f:
+                json.dump({url: {"ts": time.time(), "why": ""}}, f)
+            day = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 20 * 86400))
+            rs = [{"venue": "Center", "url": "https://c.org", "events": [ev("Book Talk", "Center", url=url, date=day)]}]
+            self.assertEqual(drop_online_only(rs, lambda u: "<main>Where Online - Zoom</main>", cache), 1)
 
     def test_luma_online_events_are_not_put_at_the_organizer(self):
         from datetime import datetime, timedelta, timezone
