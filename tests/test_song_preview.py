@@ -16,7 +16,7 @@ import ux_home
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CARDS = [("The World Is a Beautiful Place & I Am No Longer Afraid to Die", "music"), ("Stand-Up Hour", "comedy"),
-         ("Damn the Torpedoes - Tom Petty Tribute", "music"), ("Yaya Bey", "music")]
+         ("Damn the Torpedoes - Tom Petty Tribute", "music"), ("Yaya Bey", "music"), ("LCD Soundsystem", "music")]
 PAGE = """<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
 <style>:root { --bg:#0c0e14; --card:#161a24; --fg:#eee; --muted:#99a; --border:#333; --accent:#6cf; } body { font-family:sans-serif; } %s</style></head><body>%s
 <script src="panel.js"></script><script>
@@ -79,20 +79,67 @@ class SongPreviewTest(unittest.TestCase):
         return json.loads(p.stdout)
 
     def test_who_is_playing(self):
-        """Titles from the live calendar (December 2026), and who should be looked up."""
-        got = self.run_js("console.log(JSON.stringify(A[0].map(evActs)));", list(ACTS) + NOBODY)
-        self.assertEqual(dict(zip(list(ACTS) + NOBODY, got)), {**ACTS, **{t: [] for t in NOBODY}})
+        """Titles from the live calendar (December 2026), and who should be looked up (Python & JS agree)."""
+        titles = list(ACTS) + NOBODY
+        expected = {**ACTS, **{t: [] for t in NOBODY}}
+        got = self.run_js("console.log(JSON.stringify(A[0].map(evActs)));", titles)
+        self.assertEqual(dict(zip(titles, got)), expected)
+        self.assertEqual({t: song_preview.extract_acts(t) for t in titles}, expected)
 
     def test_only_the_very_same_name_counts(self):
         same = [["The Rapture", "Rapture"], ["Nick Cave & the Bad Seeds", "Nick Cave and The Bad Seeds"], ["Mūlghī", "Mulghi"], ["Guns N' Roses", "GUNS N’ ROSES"]]
         other = [["Live Jazz Jam", "LIVE"], ["Photoshop Essentials", "Photoshop"], ["Peace, Love & Lights", "Peace"], ["", ""], ["!!!", "???"]]
         self.assertEqual(self.run_js("console.log(JSON.stringify(A[0].map(x => evSameAct(...x))));", same + other), [True] * len(same) + [False] * len(other))
+        self.assertEqual([song_preview.same_act(a, b) for a, b in same + other], [True] * len(same) + [False] * len(other))
 
     def test_picks_a_song_with_apples_own_addresses(self):
         song = {"artistName": "Yaya Bey", "trackName": "Right", "previewUrl": "https://audio-ssl.itunes.apple.com/a.m4a", "artworkUrl100": "https://is1-ssl.mzstatic.com/a.jpg", "trackViewUrl": "https://music.apple.com/us/album/1"}
         bad = [{**song, "artistName": "Yaya Bey Tribute"}, {**song, "previewUrl": None}, {**song, "previewUrl": "https://evil.example/a.m4a"}, {**song, "trackViewUrl": "javascript:alert(1)"}]
         got = self.run_js("console.log(JSON.stringify([evPickSong(A[0], 'yaya bey'), evPickSong(A[1], 'yaya bey'), evPickSong(undefined, 'x')]));", bad + [song], bad)
         self.assertEqual((got[0]["track"], got[1:]), ("Right", [None, None]))
+        self.assertEqual(song_preview.pick_song(bad + [song], "yaya bey")["track"], "Right")
+        self.assertIsNone(song_preview.pick_song(bad, "yaya bey"))
+
+    def test_cache_reuses_previous_scrape_and_writes_public_json(self):
+        """Artists already in song_previews.json aren't re-fetched on the next scrape; misses retry after RETRY_DAYS."""
+        from datetime import date, timedelta
+        calls = []
+        hit = {"artist": "LCD Soundsystem", "track": "Dance Yrself Clean", "audio": "https://audio-ssl.itunes.apple.com/lcd.m4a",
+               "art": "https://is1-ssl.mzstatic.com/lcd.jpg", "link": "https://music.apple.com/us/album/1"}
+        orig = song_preview._lookup
+        try:
+            song_preview._lookup = lambda name: (calls.append(name), hit if name == "LCD Soundsystem" else None)[1]
+            events = [{"category": "music", "name": "LCD Soundsystem"}, {"category": "music", "name": "Obscure Local Act"}, {"category": "comedy", "name": "Stand-Up Hour"}]
+            d0 = date(2026, 12, 28)
+            with tempfile.TemporaryDirectory() as d:
+                cache_path = os.path.join(d, "song_previews.json")
+                pub_path = os.path.join(d, "static", "song_previews.json")
+                song_preview.refresh(events, path=cache_path, today=d0, delay=0)
+                self.assertEqual(calls, ["LCD Soundsystem", "Obscure Local Act"])
+                # Next scrape: both hit and miss are cached, so zero API calls
+                calls.clear()
+                song_preview.refresh(events, path=cache_path, today=d0 + timedelta(days=3), delay=0)
+                self.assertEqual(calls, [])
+                # After RETRY_DAYS, only the miss is retried; the hit is still reused
+                song_preview.refresh(events, path=cache_path, today=d0 + timedelta(days=song_preview.RETRY_DAYS), delay=0)
+                self.assertEqual(calls, ["Obscure Local Act"])
+                # Public file has only hits for current events (no misses, no ts)
+                pub = song_preview.write_public(events, out_path=pub_path, cache_path=cache_path)
+                self.assertEqual(list(pub.keys()), ["lcd soundsystem"])
+                self.assertNotIn("ts", pub["lcd soundsystem"])
+                with open(pub_path, encoding="utf-8") as f:
+                    self.assertEqual(json.load(f), pub)
+                # Rate limit stops without recording a false miss
+                calls.clear()
+                def _limited(name):
+                    calls.append(name)
+                    raise song_preview.RateLimited("429")
+                song_preview._lookup = _limited
+                song_preview.refresh([{"category": "music", "name": "Yaya Bey"}], path=cache_path, today=d0, delay=0)
+                self.assertEqual(calls, ["Yaya Bey"])
+                self.assertNotIn("yaya bey", song_preview._load(cache_path))
+        finally:
+            song_preview._lookup = orig
 
     def test_a_failure_is_not_kept_and_an_answer_is(self):
         got = self.run_js("""
@@ -107,14 +154,20 @@ class SongPreviewTest(unittest.TestCase):
         self.assertIn("<strong>Apple</strong>", policy_pages._privacy_main())
 
     def test_in_a_browser(self):
-        """tests/browser/song_preview.mjs: fits a phone, plays, and a failed try isn't kept. Skipped without Chrome."""
+        """tests/browser/song_preview.mjs: fits a phone, plays, uses static cache on iPhone, and retries failed live tries."""
         from test_hub_filters import _chrome, _free_port
         chrome, node = _chrome(), shutil.which("node")
         if not (chrome and node):
             self.skipTest("needs node and Chrome")
         with tempfile.TemporaryDirectory() as d:
             cards = "".join(f'<p class="card" id="c{i}" data-cat="{cat}"><a href="https://x.example/">{title.replace("&", "&amp;")}</a></p>' for i, (title, cat) in enumerate(CARDS))
-            for name, text in (("index.html", PAGE % (event_panel.CSS, cards)), ("panel.js", event_panel.script())):
+            os.makedirs(os.path.join(d, "static"), exist_ok=True)
+            saved = {"lcd soundsystem": {"artist": "LCD Soundsystem", "track": "Dance Yrself Clean",
+                                         "audio": "https://audio-ssl.itunes.apple.com/lcd.m4a",
+                                         "art": "https://is1-ssl.mzstatic.com/lcd.jpg",
+                                         "link": "https://music.apple.com/us/album/1"}}
+            for name, text in (("index.html", PAGE % (event_panel.CSS, cards)), ("panel.js", event_panel.script()),
+                               (song_preview.PUBLIC_PATH, json.dumps(saved))):
                 with open(os.path.join(d, name), "w", encoding="utf-8") as f:
                     f.write(text)
             p = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "song_preview.mjs"), chrome, d, str(_free_port()), str(_free_port()),
@@ -126,7 +179,8 @@ class SongPreviewTest(unittest.TestCase):
             self.assertEqual(got, {"shown": True, "link": True, "credit": True, "button": True, "name": True, "over": 0, "markup": False}, f"{width} wide")
         self.assertEqual(r["button"], ["▶ Play", "❚❚ Pause", "▶ Play"], "it follows the player, whoever stops it")
         self.assertEqual(r["playing"], [1, 0], "closing the details stops it")
-        self.assertEqual((r["other"], r["tribute"], r["failed"], r["again"]), ("none", True, True, False), r)
+        self.assertEqual((r["other"], r["tribute"], r["iphoneCached"], r["failed"], r["again"]), ("none", True, False, True, False), r)
+        self.assertNotIn("LCD Soundsystem", r["asked"], "cached artist didn't call iTunes API")
         self.assertEqual(r["asked"][-2:], ["Yaya Bey", "Yaya Bey"], "asked again after a failure")
 
 

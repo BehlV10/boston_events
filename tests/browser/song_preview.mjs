@@ -11,7 +11,8 @@ const root = `http://127.0.0.1:${httpPort}/`, sleep = ms => new Promise(r => set
 createServer(async (req, res) => {
   const file = join(folder, req.url === "/" ? "index.html" : req.url.split("?")[0]);
   if (!existsSync(file)) { res.writeHead(404); return res.end(); }
-  res.writeHead(200, { "Content-Type": file.endsWith(".js") ? "text/javascript" : "text/html" }); res.end(readFileSync(file));
+  const ct = file.endsWith(".js") ? "text/javascript" : file.endsWith(".json") ? "application/json" : "text/html";
+  res.writeHead(200, { "Content-Type": ct }); res.end(readFileSync(file));
 }).listen(+httpPort, "127.0.0.1");
 
 const chrome = spawn(chromePath, ["--headless=new", "--no-sandbox", "--hide-scrollbars", `--remote-debugging-port=${port}`, `--user-data-dir=${process.env.TMPDIR || "/tmp"}/song-${port}`,
@@ -74,7 +75,9 @@ await run("document.querySelector('.ev-pv-btn').click()"); out.playing = [await 
 await shut(); out.playing.push(await run("playing"));
 await open(1); out.other = await hidden(); await shut();   // not a music event
 await open(2); out.tribute = await hidden(); await shut();
-await run("down = true"); await open(3); out.failed = await hidden(); await shut();
+await run("down = true");
+await open(4); out.iphoneCached = await hidden(); await shut();   // pre-resolved in static/song_previews.json works even when iTunes fails
+await open(3); out.failed = await hidden(); await shut();
 await run("down = false"); await open(3); out.again = await hidden();
 out.asked = await run("asked");
 done({ ...out, pageErrors });
