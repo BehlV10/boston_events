@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
@@ -274,6 +275,7 @@ class OsmKinds(unittest.TestCase):
             os.makedirs(os.path.join(tmp, ".cache"))
             with open(os.path.join(tmp, ".cache", "osm_boston_bookstores.json"), "w") as f:
                 json.dump(els, f)
+            os.utime(f.name, (time.time(),) * 2)   # saved now, also when the tests run as of another day (tests_on_date.py)
             with mock.patch.object(dv, "ROOT", tmp):
                 out = dv.osm_kind_places(["bookstores"])
         self.assertEqual([p["name"] for p in out], ["Trident", "No city"])
