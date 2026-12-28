@@ -2863,9 +2863,28 @@ def drop_foreign_prices(results):
     return n
 
 
+# What a ticket seller adds on top, not a ticket price: "a $1.50 transaction fee per ticket for all online purchases"
+_FEE_KIND = r"(?:transaction|service|processing|booking|convenience|handling|ticketing)\s+(?:fees?|charges?|surcharges?)|surcharges?"
+_ADDED_FEE_RE = re.compile(
+    r"\$\s?\d{1,3}(?:\.\d{2})?\s+(?:" + _FEE_KIND + r")\b|\b(?:" + _FEE_KIND + r")\s+(?:of|is)\s+\$\s?\d{1,3}(?:\.\d{2})?", re.I)
+
+# A reduced rate listed after the regular one: "$17.50 / $12 senior and students / $10 youth"
+_REDUCED_RATE_RE = re.compile(
+    r"(\$\s?\d{1,3}(?:\.\d{2})?[^$.!?\n]{0,40}?)[/,;|]\s*\$\s?\d{1,3}(?:\.\d{2})?\s+(?:for\s+)?"
+    r"(?:(?:\w+\s+)?members|seniors?|students?|youth)\b(?!\s+(?:tickets?\s+)?(?:show|night|matinee|class))", re.I)
+
+
+def _regular_price_text(text):
+    """The text without added fees or reduced rates, leaving the price most people pay."""
+    text, n = _ADDED_FEE_RE.sub("fee", text or ""), 1
+    while n:
+        text, n = _REDUCED_RATE_RE.subn(r"\1", text)
+    return text
+
+
 def admission_price(text):
     """'$10 CASH ONLY cover' -> '$10'; 'Tickets $15 adv / $20 door' -> '$15–$20'; None if no admission price."""
-    amounts = sorted({float(a) for m in _ADMISSION_PRICE_RE.finditer(text or "")
+    amounts = sorted({float(a) for m in _ADMISSION_PRICE_RE.finditer(_regular_price_text(text))
                       for a in re.findall(r"\d{1,3}(?:\.\d{2})?", m.group(1) or m.group(2))} - {0.0})
     if not amounts:
         return None
