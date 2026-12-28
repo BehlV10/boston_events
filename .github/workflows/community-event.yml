@@ -26,7 +26,7 @@ jobs:
     # newer pending run in that group.
     concurrency:
       group: ${{ (github.event.action == 'suggest-venue' || github.event.inputs.submission_type == 'venue') && 'pages' || format('event-submission-{0}', github.run_id) }}
-      cancel-in-progress: false
+      queue: max   # wait behind a queued site build, don't replace it
     timeout-minutes: 10
     env:
       # The submission worker's URL (Settings → Secrets and variables → Actions → Variables).
