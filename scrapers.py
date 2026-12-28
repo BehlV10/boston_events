@@ -2284,14 +2284,8 @@ def scrape_footlight_club(url, ua):
     return scrape_ovationtix_calendar(url, ua, 36903, "Footlight Club", "7A Eliot St, Jamaica Plain, MA")
 
 
-_CAMBRIDGE_FAMILIES_TOPIC = "{4E643AB6-0153-4FE4-A112-51C0B463F2F3}"
-_CAMBRIDGE_FORM = "body_0$content_0$"
+_CAMBRIDGE_FAMILIES_TOPIC = "4e643ab601534fe4a11251c0b463f2f3"
 _CAMBRIDGE_SKIP_RE = re.compile(r"(?i)\b(?:meeting|hearing|commission|committee|board of)\b")
-
-
-def _cambridge_form(page):
-    return {k: html.unescape(v) for k, v in
-            re.findall(r'<input[^>]+type="hidden"[^>]+name="([^"]+)"[^>]+value="([^"]*)"', page)}
 
 
 def _cambridge_rows(page):
@@ -2312,28 +2306,25 @@ def _cambridge_rows(page):
 
 
 def scrape_cambridge_families(url, ua):
-    """Cambridge's Center for Families events, from the city calendar. Its topic filter is an ASP.NET
-    form post, so each step sends back the page's hidden fields, filter first and then month view."""
-    session = requests.Session()
-    session.headers["User-Agent"] = ua
-
-    def post(page, target):
-        form = {**_cambridge_form(page), f"{_CAMBRIDGE_FORM}ddlTopic": _CAMBRIDGE_FAMILIES_TOPIC,
-                "__EVENTTARGET": target, "__EVENTARGUMENT": ""}
-        time.sleep(1.5)
-        return session.post(url, data=form, timeout=30).text
-
-    try:
-        page = post(post(session.get(url, timeout=25).text, f"{_CAMBRIDGE_FORM}submitFilter"),
-                    f"{_CAMBRIDGE_FORM}viewMonth")
-    except Exception:
-        return []
+    """Cambridge's Center for Families events, from the city calendar filtered by topic. It shows one month at a
+    time, so next month's page is read too when it is less than two weeks off."""
     now = datetime.now(EASTERN)
+    ahead = now + timedelta(days=MIN_LOOKAHEAD_DAYS)
+    starts = [now] + ([ahead.replace(day=1)] if ahead.month != now.month else [])
+    rows = []
+    for n, start in enumerate(starts):
+        if n:
+            time.sleep(1.5)
+        resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=25, params={
+            "start": f"{start:%Y%m%d}T000000", "topic": _CAMBRIDGE_FAMILIES_TOPIC, "view": "month",
+            "page": 1, "resultsperpage": 50})
+        resp.raise_for_status()
+        rows += [r for r in _cambridge_rows(resp.text) if r not in rows]
     return [{"name": title, "date": start.astimezone(timezone.utc).isoformat(),
              "url": f"https://www.cambridgema.gov{link}", "venue": place.split(",")[0][:80] or "City of Cambridge",
              "address": place, "price": "Free" if re.search(r"(?i)\bfree\b", summary) else None,
              "category": "family", "description": summary[:200]}
-            for start, title, link, place, summary in _cambridge_rows(page)
+            for start, title, link, place, summary in rows
             if start >= now and not _CAMBRIDGE_SKIP_RE.search(title)]
 
 
@@ -4066,7 +4057,7 @@ def _clean_ical_description(desc):
 def scrape_tribe_ical(url, ua):
     """A WordPress Events Calendar (Tribe) ?ical=1 feed. It sends only the next ~15 events, so
     step the list's start day (tribe-bar-date) forward until the feed reaches two weeks out."""
-    base = url.split("?")[0].rstrip("/")
+    base = url.split("?")[0].rstrip("/").removesuffix("/list")
     out, seen = [], set()
     horizon = _lookahead_iso()
     day = datetime.now(EASTERN).date()
@@ -18121,7 +18112,7 @@ _ALL_VENUES = [
     {"name": "Do617", "url": "https://do617.com/events", "ua": UA_CHROME, "scraper": scrape_do617, "default_category": None},
     {"name": "Middle East Cambridge", "url": "https://mideastoffers.com", "ua": UA_CHROME, "scraper": scrape_middle_east, "default_category": "music"},
     {"name": "The Wilbur", "url": "https://app.ticketmaster.com/discovery/v2/events.json?venueId=KovZpZAEAIvA&size=100&sort=date,asc", "ua": UA_CHROME, "scraper": scrape_ticketmaster_discovery, "default_category": "comedy"},
-    {"name": "The Dance Complex", "url": "https://www.dancecomplex.org/events/?ical=1", "ua": UA_CHROME, "scraper": scrape_tribe_ical, "default_category": "dance"},
+    {"name": "The Dance Complex", "url": "https://www.dancecomplex.org/events-at-dc/list/?ical=1", "ua": UA_CHROME, "scraper": scrape_tribe_ical, "default_category": "dance"},
     {"name": "Dorchester Brewing Company", "url": "https://www.dorchesterbrewing.com/events/", "ua": UA_CHROME, "scraper": scrape_dorchester_brewing, "default_category": "food"},
     {"name": "The Huntington Theatre", "url": "https://www.huntingtontheatre.org/season/", "ua": UA_CHROME, "scraper": scrape_huntington_theatre, "default_category": "theater"},
     {"name": "CCAE (Cambridge Center for Adult Education)", "url": "https://ccae.org/events", "ua": UA_CHROME, "scraper": scrape_ccae, "default_category": "community"},
