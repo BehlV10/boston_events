@@ -41,14 +41,6 @@
    "url": "https://www.todaytix.com/boston/shows/47579-by-any-other-name"
   },
   {
-   "name": "Dar Williams - In-app Lottery",
-   "venue": "City Winery Boston",
-   "price": null,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48794-dar-williams"
-  },
-  {
    "name": "Edgar Meyer, Mike Marshall & George Meyer",
    "venue": "Sanders Theatre",
    "price": 55,
@@ -127,14 +119,6 @@
    "lottery": 17,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48796-lovesexy-tribute-2-the-music-of-prince"
-  },
-  {
-   "name": "Mamma Mia! ABBA Fabulous Brunch - Holiday Edition! - In-app Lottery",
-   "venue": "City Winery Boston",
-   "price": null,
-   "lottery": null,
-   "category": "Concerts",
-   "url": "https://www.todaytix.com/boston/shows/48514-mamma-mia-abba-fabulous-brunch-holiday-edition"
   },
   {
    "name": "Meet the Cartozians",
@@ -241,5 +225,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-27T04:25:10+00:00"
+ "fetched_at": "2026-12-28T01:51:11+00:00"
 }
