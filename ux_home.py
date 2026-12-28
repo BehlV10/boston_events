@@ -379,7 +379,7 @@ HOME_CSS = r"""
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
   }
-""" + event_panel.SWIPE_CSS + follow_pages.CSS
+""" + event_panel.SWIPE_CSS + event_panel.PREVIEW_CSS + follow_pages.CSS
 
 
 
@@ -458,7 +458,7 @@ def top_bar_css():
 """
 
 
-HOME_JS = event_panel.SWIPE_JS + r"""
+HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
     // ---- ux_home.py ----
     const uxEl = id => document.getElementById(id);
     const uxCalm = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1301,7 +1301,14 @@ HOME_JS = event_panel.SWIPE_JS + r"""
     uxPanel.className = 'ev-panel';
     uxPanel.setAttribute('aria-labelledby', 'ev-panel-title');
     document.body.appendChild(uxPanel);
-    let uxPanelLi = null, uxPanelKey = '', uxPushed = false;
+    let uxPanelLi = null, uxPanelKey = '', uxPushed = false, uxAudio = null;
+    function uxStopAudio() {
+      if (!uxAudio) return;
+      uxAudio.pause();
+      uxAudio.removeAttribute('src');
+      uxAudio.load();
+      uxAudio = null;
+    }
     // The list can be redrawn while the panel is open, so find the card again by its key.
     const uxPanelCard = () => uxPanelLi && uxPanelLi.isConnected ? uxPanelLi
       : Array.from(document.querySelectorAll('.event')).find(li => eventKey(li) === uxPanelKey) || uxPanelLi;
@@ -1355,6 +1362,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
     }
 
     function uxOpenPanel(li) {
+      uxStopAudio();
       const day = li.closest('[data-date]'), iso = day ? day.dataset.date : '', e = +li.dataset.epoch || 0;
       const a = li.querySelector('.what > a'), url = a ? a.href : '', title = uxTitle(li), esc = escapeHTML;
       const price = li.querySelector('.venue-tag .price'), venue = li.querySelector('.venue-link'), hood = li.querySelector('.subarea-tag');
@@ -1382,6 +1390,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
           </div>
           <div class="ev-cal" hidden><button type="button" data-cal="google">Google Calendar</button><button type="button" data-cal="ics">Apple or Outlook</button></div>
           ${host ? `<p class="ev-src">From ${esc(host)}. Check there before you go: times and prices can change.</p>` : ''}
+          ${geo.cat === 'music' ? '<div class="ev-preview" hidden></div>' : ''}
           ${note ? note.outerHTML : ''}
           <p class="ev-about">${desc ? esc(desc.textContent) : ''}</p>
           ${geo.lat ? `<h3>Where</h3><div class="ev-map" role="group" aria-label="Map with a pin at the venue"></div>
@@ -1401,6 +1410,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
       document.dispatchEvent(new CustomEvent('ev-open', { detail: { slug, title } }));   // follow_pages.py adds its buttons, tally.js counts it
       uxPanel.querySelector('#ev-panel-title').focus({ preventScroll: true });
       if (slug) uxPanelMore(slug, uxPanelKey);
+      if (geo.cat === 'music') { const forKey = uxPanelKey; evPreview(uxPanel, title, () => forKey === uxPanelKey, a => { uxAudio = a; }); }
     }
     // The picture, the street and the full description come from the event's own page, fetched only when it's opened.
     async function uxPanelMore(slug, key) {
@@ -1461,7 +1471,7 @@ HOME_JS = event_panel.SWIPE_JS + r"""
     });
     uxPanel.addEventListener('close', () => {
       const li = uxPanelCard(), a = li && li.querySelector('.what > a');
-      uxPanelKey = ''; evDropMap(); uxPanel.replaceChildren();
+      uxStopAudio(); uxPanelKey = ''; evDropMap(); uxPanel.replaceChildren();
       if (a) a.focus({ preventScroll: true });
       if (uxPushed) { uxPushed = false; history.back(); }
     });
