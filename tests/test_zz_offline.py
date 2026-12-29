@@ -22,7 +22,7 @@ _LOCAL = {None, "", "localhost", "127.0.0.1", "::1", "0.0.0.0"}
 _attempts = []
 # The deploy runs this suite with its keys set, a pull request without: with a key, a test that only reached the
 # "no key" path elsewhere asks the real service. No test may depend on that, so none sees a key (tests set their own).
-_KEYS = ("AMC_VENDOR_KEY", "GRACENOTE_API_KEY", "SERPAPI_KEY", "TMDB_READ_TOKEN", "TICKETMASTER_API_KEY")
+_KEYS = ("AMC_VENDOR_KEY", "GRACENOTE_API_KEY", "SERPAPI_KEY", "TMDB_READ_TOKEN", "EVENTBRITE_TOKEN", "TICKETMASTER_API_KEY")
 
 
 def _refuse(host):

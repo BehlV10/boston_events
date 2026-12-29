@@ -8013,7 +8013,11 @@ def _luma_entry_to_event(entry, now, default_category="community"):
         if cents == 0:
             price = "Free"
         elif cents is not None:
-            price = f"${cents / 100:.2f}".removesuffix(".00")  # "$20.80", not "$20.8"
+            top = (t_info.get("max_price") or {}).get("cents")
+            text = lambda c: f"${c / 100:.2f}".removesuffix(".00")  # "$20.80", not "$20.8"  # noqa: E731
+            price = f"{text(cents)}–{text(top)[1:]}" if top and top > cents else text(cents)
+    if t_info.get("spots_remaining") == 0:   # Luma's page says "Sold Out" then; no limit is None
+        price = "Sold out"
 
     hosts = [h.get("name") for h in (entry.get("hosts") or []) if h.get("name")]
     cal_desc = cal.get("description_short")
@@ -20276,6 +20280,8 @@ def _do_scrape_all(force=False):
         print(f"moved shows: dropped {moved} listings still on the old date")
     # Last of the page reads: nice to have, so everything above gets the time first
     _run_pass("event_details", event_details.fill, results)
+    import eventbrite_check
+    _run_pass("eventbrite_check", eventbrite_check.check, results)
     _run_pass("stated_charges", use_stated_charges, results)
     _run_pass("foreign_prices", drop_foreign_prices, results)
     _run_pass("free_claims", free_claims.clean, results)

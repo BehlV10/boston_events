@@ -44,6 +44,9 @@ jobs:
       AMC_VENDOR_KEY: ${{ secrets.AMC_VENDOR_KEY }}
       GRACENOTE_API_KEY: ${{ secrets.GRACENOTE_API_KEY }}
       SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      # Eventbrite private token (eventbrite.com > Account settings > Developer links > API keys), for eventbrite_check.py.
+      # Without it Eventbrite may refuse GitHub's machines, and its listings stay as they were.
+      EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}
       # Film posters Wikipedia doesn't have (film_posters.py; skipped while unset).
       TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
       # Ticketmaster Discovery API (venue calendars, prices, original-seller links).

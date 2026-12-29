@@ -8586,8 +8586,19 @@ _PARTY_PLACE_WORDS = _OCCASION_WORDS | {
     "venue", "warehouse"}
 
 
+# "Wednesday at the Tavern" comes down to "wednesday", which is no event's name
+_DATE_HEAD_RE = re.compile(
+    r"(?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?|today|tonight|tomorrow|weekend|morning|afternoon|evening"
+    r"|january|february|march|april|may|june|july|august|september|october|november|december"
+    r"|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec|\d{1,2}(?:st|nd|rd|th))")
+
+
 def _is_generic_head(head):
-    return head in GENERIC_HEADS or not (set(head.split()) - _OCCASION_WORDS)
+    words = set(head.split()) - _OCCASION_WORDS
+    dates = {w for w in words if _DATE_HEAD_RE.fullmatch(w)}
+    if dates:  # "january 1", but not the musical "1776"
+        words = {w for w in words - dates if not w.isdigit()}
+    return head in GENERIC_HEADS or not words
 
 
 GENERIC_DESCRIPTOR_PREFIXES = {
@@ -8818,6 +8829,26 @@ def _located_far_apart(e1, e2, miles=0.5):
     dlat = (g1["lat"] - g2["lat"]) * 69.0
     dlng = (g1["lng"] - g2["lng"]) * 51.3  # miles per degree of longitude at Boston's latitude
     return (dlat * dlat + dlng * dlng) ** 0.5 > miles
+
+
+def _elsewhere(e1, e2):
+    """True for listings at two named places over half a mile apart, which no title rule may merge: four bars' trivia nights
+    were hidden inside Tavern of Tales' (2026-12-28). A pin can be wrong, so one venue name inside the other is one place
+    ("House of Blues" / "Citizens House of Blues Boston"); two names that each say more are two branches ("Buttermilk &
+    Bourbon, Back Bay" / "..., Arsenal Yards"). As in nyc_events, whose version also weighs the titles."""
+    if any(e.get("_venue_unknown") or e.get("_venue_bare_city") for e in (e1, e2)):
+        return False
+    w1, w2 = (_place_words(e.get("venue") or "") for e in (e1, e2))
+    if not w1 or not w2 or w1 <= w2 or w2 <= w1:
+        return False
+    return _located_far_apart(e1, e2)
+
+
+@lru_cache(maxsize=None)
+def _place_words(venue):
+    """Every word of a venue's name but the city's and "the"."""
+    return frozenset(re.sub(r"(?<=\w\w)s$", "", w) for w in re.findall(r"[a-z0-9]+", _fold(venue).replace("'", "").replace("\u2019", ""))) \
+        - {"the", "at", "in", "of", "and", "boston", "ma", "massachusett", "usa"}
 
 
 _CITY_WORDS = {"boston", "cambridge", "somerville", "brookline", "medford", "arlington", "watertown", "newton",
@@ -9377,6 +9408,7 @@ def _fold_near_copies(cards):
         [e for e in cards if e.get("_source_venue") != LEADS_SOURCE],
         venue_words=lambda e: _venue_words(e.get("venue")),
         pin=resolve_event_geo,
+        elsewhere=_elsewhere,
         is_resale=lambda e: _is_resale_link({"venue": e.get("_source_venue"), "url": e.get("url")}),
         rank=lambda e: (_source_priority(e.get("_source_venue")), near_copies.own_listing(e), bool(e.get("price")), bool(e.get("image"))),
         as_link=lambda e: {"venue": e.get("_source_venue") or "source", "url": e.get("url"), "price": e.get("price"), "name": e.get("name")},
@@ -9579,7 +9611,7 @@ def _merge_duplicates(events, word_freq=None):
                 c_venue = (cand.get("venue") or "").lower()
                 if _numbers_conflict(raw_name, cand.get("name")):
                     continue
-                if _venue_match(venue, c_venue, e, cand):
+                if _venue_match(venue, c_venue, e, cand) and not _elsewhere(e, cand):
                     if not _is_different_show(e, cand):
                         match = cand
                         break
@@ -9590,7 +9622,7 @@ def _merge_duplicates(events, word_freq=None):
                 c_venue = (cand.get("venue") or "").lower()
                 if _separate_listings(e, cand) or _numbers_conflict(raw_name, cand.get("name")):
                     continue
-                if _venue_match(venue, c_venue, e, cand) and not _is_different_show(e, cand):
+                if _venue_match(venue, c_venue, e, cand) and not _is_different_show(e, cand) and not _elsewhere(e, cand):
                     cand_head = _normalize_title_head(cand.get("name") or "", venue=cand.get("venue"))
                     if cand_head and not _is_generic_head(cand_head):
                         if (cand_head in head or head in cand_head) and min(len(head), len(cand_head)) >= 6:
@@ -9610,7 +9642,7 @@ def _merge_duplicates(events, word_freq=None):
                 c_venue = (cand.get("venue") or "").lower()
                 if _separate_listings(e, cand):
                     continue
-                if _venue_match(venue, c_venue, e, cand) and not _is_different_show(e, cand):
+                if _venue_match(venue, c_venue, e, cand) and not _is_different_show(e, cand) and not _elsewhere(e, cand):
                     t_e = e.get("_time")
                     t_c = cand.get("_time")
                     if t_e and t_c:
@@ -9653,7 +9685,7 @@ def _merge_duplicates(events, word_freq=None):
         if not match:
             keys_e = _title_variants(raw_name)
             for cand in out:
-                if not _same_physical_venue(e, cand) or _is_different_show(e, cand):
+                if not _same_physical_venue(e, cand) or _is_different_show(e, cand) or _elsewhere(e, cand):
                     continue
                 keys_c = _title_variants(cand.get("name") or "")
                 if _numbers_conflict(raw_name, cand.get("name")):
@@ -9680,7 +9712,7 @@ def _merge_duplicates(events, word_freq=None):
             for cand in out:
                 # No _far_apart check: ticket sellers' venue pins are often off by a few blocks, and
                 # the venue-name overlap required here already places both at the same venue.
-                if _same_event_retitled(e, cand, word_freq):
+                if _same_event_retitled(e, cand, word_freq) and not _elsewhere(e, cand):
                     match = cand
                     break
 
