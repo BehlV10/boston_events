@@ -305,12 +305,6 @@
   "match": "Harvard Book Store, 1256, Massachusetts Avenue, Riverside, Cambridge, Middlesex County, Massachusetts, 02138, United Sta",
   "type": "shop/books"
  },
- "127 Smith Pl, Cambridge": {
-  "lat": 42.394004,
-  "lng": -71.151593,
-  "match": "Olympia Fencing Center, 127, Smith Place, Cambridge Highlands, Cambridge, Middlesex County, Massachusetts, 02138, United",
-  "type": "leisure/sports_centre"
- },
  "1301 Boylston St, Boston": {
   "lat": 42.344745,
   "lng": -71.098389,
@@ -473,6 +467,12 @@
   "match": "Lizard Lounge, 1667, Massachusetts Avenue, Baldwin, Cambridge, Middlesex County, Massachusetts, 02140, United States",
   "type": "amenity/nightclub"
  },
+ "170 Alewife Brook Pkwy, Cambridge": {
+  "lat": 42.392601,
+  "lng": -71.141077,
+  "match": "170, Alewife Brook Parkway, North Cambridge, Cambridge, Middlesex County, Massachusetts, 02140, United States",
+  "type": "place/house"
+ },
  "170 Beacon St, Boston": {
   "lat": 42.354632,
   "lng": -71.076472,
@@ -550,6 +550,12 @@
   "lng": -71.095494,
   "match": "MGM Music Hall, 2, Lansdowne Street, Landsdown, Fenway-Kenmore, Boston, Suffolk County, Massachusetts, 02115, United Sta",
   "type": "amenity/theatre"
+ },
+ "20 Brattle St, Cambridge": {
+  "lat": 42.373142,
+  "lng": -71.12024,
+  "match": "Central Rock Gym Harvard, 20, Brattle Street, West Cambridge, Cambridge, Middlesex County, Massachusetts, 02318, United ",
+  "type": "leisure/sports_centre"
  },
  "20 Talbot Ave, Medford": null,
  "200 Brighton Ave, Allston": {
@@ -1315,6 +1321,12 @@
   "match": "Mass Ave Music, 487, Somerville Avenue, Spring Hill Historic District, Ball Square, Somerville, Middlesex County, Massac",
   "type": "amenity/school"
  },
+ "5 David Ortiz Dr, Boston": {
+  "lat": 42.347365,
+  "lng": -71.100524,
+  "match": "Central Rock Gym Fenway, 5, David Ortiz Drive, Audubon Circle, Landsdown, Fenway-Kenmore, Boston, Suffolk County, Massac",
+  "type": "leisure/sports_centre"
+ },
  "5 John F. Kennedy St, Cambridge": {
   "lat": 42.373316,
   "lng": -71.119695,
@@ -1647,6 +1659,12 @@
   "type": "amenity/bar"
  },
  "738 Massachusetts Ave, Cambridge (Downstairs)": null,
+ "74 Acton St, Watertown": {
+  "lat": 42.369422,
+  "lng": -71.198741,
+  "match": "Central Rock Gym Watertown, 74, Acton Street, Bemis, Watertown, Middlesex County, Massachusetts, 02472, United States",
+  "type": "leisure/sports_centre"
+ },
  "74 Walden St, Concord": {
   "lat": 42.457895,
   "lng": -71.34914,
@@ -1767,6 +1785,12 @@
   "match": "College of Fine Arts, 855, Commonwealth Avenue, Allston, Boston, Suffolk County, Massachusetts, 02215, United States",
   "type": "building/university"
  },
+ "87 Arsenal Yards Blvd, Watertown": {
+  "lat": 42.361835,
+  "lng": -71.158604,
+  "match": "Arsenal Yards Boulevard, Arsenal Yards, Watertown, Middlesex County, Massachusetts, 02135, United States",
+  "type": "highway/unclassified"
+ },
  "87 Santilli Hwy, Everett": {
   "lat": 42.406134,
   "lng": -71.067762,
@@ -1880,5 +1904,11 @@
   "lng": -71.119499,
   "match": "Paradise Rock Club, 967, Commonwealth Avenue, Packard's Corner, Allston, Boston, Suffolk County, Massachusetts, 02446, U",
   "type": "amenity/music_venue"
+ },
+ "99 Beverly St, Boston": {
+  "lat": 42.365057,
+  "lng": -71.058928,
+  "match": "Central Rock Gym, 99, Beverly Street, West End, Boston, Suffolk County, Massachusetts, 02114, United States",
+  "type": "leisure/sports_centre"
  }
 }

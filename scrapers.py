@@ -17366,6 +17366,30 @@ def _lz_decompress_utf16(compressed):
             num_bits += 1
 
 
+def _styledcalendar_starts(ev, start, moved, now, cutoff):
+    """When a StyledCalendar event happens between now and cutoff. A repeating event is listed once, at its
+    first date, with its Google Calendar RRULE/EXDATE lines; dates in `moved` have an entry of their own."""
+    lines = ev.get("recurrence") or []
+    rule = next((l for l in lines if l.startswith("RRULE")), None)
+    if not rule:
+        return [start]
+    skip = set(moved)
+    try:
+        for line in lines:
+            if line.startswith("EXDATE"):
+                head, _, dates = line.partition(":")
+                skip.update(_ical_parse_dt(head, d).astimezone(timezone.utc) for d in dates.split(","))
+        for d in ev.get("exdate") or []:
+            d = datetime.fromisoformat(d.replace("Z", "+00:00"))
+            skip.add((d if d.tzinfo else d.replace(tzinfo=EASTERN)).astimezone(timezone.utc))
+        # In local time, so a 1 PM event stays at 1 PM when the clocks change
+        local = start.astimezone(EASTERN)
+        starts = rrulestr(rule, dtstart=local).between(now.astimezone(EASTERN), cutoff.astimezone(EASTERN), inc=True)
+    except (ValueError, TypeError):
+        return [start]
+    return [d for d in (s.astimezone(timezone.utc) for s in starts) if d not in skip]
+
+
 def scrape_boston_fiber_company(url, ua):
     """Boston Fiber Company classes & stitch nights (StyledCalendar embed API)."""
     r = _SESSION.get(
@@ -17386,6 +17410,12 @@ def scrape_boston_fiber_company(url, ua):
             raw_evs = json.loads(dec)
         except ValueError:
             continue
+        moved = {}   # changed dates of a repeating event: "<its id>_20241121T230000Z"
+        for ev in raw_evs:
+            m_id = re.match(r"(.+)_(\d{8}T\d{6})Z$", ev.get("id") or "")
+            if m_id:
+                moved.setdefault(m_id.group(1), set()).add(
+                    datetime.strptime(m_id.group(2), "%Y%m%dT%H%M%S").replace(tzinfo=timezone.utc))
         for ev in raw_evs:
             title = (ev.get("title") or "").strip()
             start_raw = ev.get("start") or ""
@@ -17402,21 +17432,21 @@ def scrape_boston_fiber_company(url, ua):
                     dt_utc = dt.astimezone(timezone.utc)
             except ValueError:
                 continue
-            if dt_utc < now or dt_utc > cutoff:
-                continue
             desc_html = (ev.get("extendedProps") or {}).get("description") or ""
             m_link = re.search(r'href=["\'](https://(?:www\.)?bostonfibercompany\.com/[^"\']+)["\']', desc_html, re.I)
             ev_url = m_link.group(1) if m_link else url
-            key = (title.lower(), dt_utc.isoformat()[:16])
-            if key in seen:
-                continue
-            seen.add(key)
-            events.append({
-                "name": title[:160],
-                "date": dt_utc.isoformat(),
-                "url": ev_url,
-                "venue": "Boston Fiber Company",
-            })
+            m_at = re.search(r"@\s*(\S.*)$", title)   # "BFC @Dorchester Brewing" isn't at the shop
+            for when in _styledcalendar_starts(ev, dt_utc, moved.get(ev.get("id"), ()), now, cutoff):
+                key = (title.lower(), when.isoformat()[:16])
+                if when < now or when > cutoff or key in seen:
+                    continue
+                seen.add(key)
+                events.append({
+                    "name": title[:160],
+                    "date": when.isoformat(),
+                    "url": ev_url,
+                    "venue": m_at.group(1).strip() if m_at else "Boston Fiber Company",
+                })
     return events
 
 
@@ -17502,30 +17532,25 @@ def scrape_partiful_organizer(url, ua, default_venue="Boston"):
 
 
 def _parse_time_start(text, default_hm=(19, 0)):
-    """Parse start (hour, minute) from strings like '11 am – 2 pm', '6:30 – 11:45 pm', '8:30 pm'."""
-    if not text:
-        return default_hm
-    m = re.search(
-        r"\b(\d{1,2})(?::(\d{2}))\s*(am|pm)?(?:\s*[-–—]\s*\d{1,2}(?::\d{2})?\s*(am|pm))?"
-        r"|\b(\d{1,2})\s*(am|pm)\b"
-        r"|\b(\d{1,2})\s*[-–—]\s*\d{1,2}(?::\d{2})?\s*(am|pm)\b",
-        text, re.I,
-    )
-    if not m:
-        return default_hm
-    if m.group(1):
-        h, mn, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or m.group(4) or "").lower()
-    elif m.group(5):
-        h, mn, ap = int(m.group(5)), 0, (m.group(6) or "").lower()
-    else:
-        h, mn, ap = int(m.group(7)), 0, (m.group(8) or "").lower()
-    if ap == "pm" and h < 12:
-        h += 12
-    elif ap == "am" and h == 12:
-        h = 0
-    if not (0 <= h <= 23 and 0 <= mn <= 59):
-        return default_hm
-    return (h, mn)
+    """Parse start (hour, minute) from strings like '11 am – 2 pm', '6:30 – 11:45 pm', '11 – 2 pm', '8:30 pm'."""
+    for m in re.finditer(
+        r"\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?(?:\s*[-–—]\s*(\d{1,2})(?::\d{2})?\s*(am|pm))?\b", text or "", re.I,
+    ):
+        h, mn, ap = int(m.group(1)), int(m.group(2) or 0), (m.group(3) or "").lower()
+        if not ap and m.group(5):
+            # One am/pm for the whole range belongs to the end: "11 – 2 pm" starts in the morning
+            ap = m.group(5).lower()
+            if h <= 12 and h % 12 > int(m.group(4)) % 12:
+                ap = "am" if ap == "pm" else "pm"
+        if not ap and m.group(2) is None:
+            continue   # a bare number, not a time
+        if ap == "pm" and h < 12:
+            h += 12
+        elif ap == "am" and h == 12:
+            h = 0
+        if h <= 23 and mn <= 59:
+            return (h, mn)
+    return default_hm
 
 
 def scrape_boston_connection(url, ua):
@@ -17574,47 +17599,6 @@ def scrape_boston_connection(url, ua):
             "venue": venue or "Boston",
             "category": cat,
             "description": desc,
-        })
-    return events
-
-
-def scrape_tasting_notes(url, ua):
-    """Tasting Notes: A Symposium — twice-monthly philosophy & conversation nights."""
-    soup = fetch_soup(url, ua)
-    now = datetime.now(timezone.utc)
-    today = datetime.now(EASTERN).date()
-    # Grab default year from season heading like "Winter 2027"
-    page_text = soup.get_text(" ", strip=True)
-    m_yr = re.search(r"(?:Winter|Spring|Summer|Fall)\s+(20\d{2})", page_text, re.I)
-    default_year = int(m_yr.group(1)) if m_yr else today.year
-    events = []
-    for li in soup.select("li.session"):
-        when_el = li.select_one(".when")
-        h3 = li.find("h3")
-        if not when_el or not h3:
-            continue
-        when_txt = when_el.get_text(" ", strip=True)
-        m_d = re.search(r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2})", when_txt, re.I)
-        if not m_d:
-            continue
-        try:
-            d = datetime.strptime(f"{m_d.group(1)[:3]} {m_d.group(2)} {default_year}", "%b %d %Y").date()
-        except ValueError:
-            continue
-        hm = _parse_time_start(when_txt[m_d.end():], (19, 0))
-        dt_utc = datetime(d.year, d.month, d.day, hm[0], hm[1], tzinfo=EASTERN).astimezone(timezone.utc)
-        if dt_utc < now:
-            continue
-        sess_no = li.select_one(".session-no")
-        prefix = f"Tasting Notes ({sess_no.get_text(strip=True)}): " if sess_no else "Tasting Notes: "
-        title = f"{prefix}{h3.get_text(' ', strip=True)}"
-        loc_p = [p.get_text(" ", strip=True) for p in li.find_all("p") if "session-no" not in (p.get("class") or [])]
-        venue = loc_p[0] if loc_p else "Boston"
-        events.append({
-            "name": title[:160],
-            "date": dt_utc.isoformat(),
-            "url": url,
-            "venue": venue,
         })
     return events
 
@@ -17745,6 +17729,30 @@ _CRG_BOSTON_LOCATIONS = [
 ]
 
 
+_CRG_DATE_RE = re.compile(
+    r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?\b"
+    r"(?:,?\s*(20\d{2}))?,?\s*(?:(?:at|from|@|[-–—|])\s*)?"
+    r"(\d{1,2}(?::\d{2})?\s*(?:am|pm)?(?:\s*[-–—]\s*\d{1,2}(?::\d{2})?\s*(?:am|pm))?)(?![\d:])", re.I)
+
+
+def _crg_event_start(text, today):
+    """The first coming date a gym event page gives together with a start time, or None. A date alone is
+    often a month-long challenge ("January 1st – January 31st") or a deadline, so no time is guessed."""
+    for m in _CRG_DATE_RE.finditer(text):
+        hm = _parse_time_start(m.group(4), None)
+        if not hm:
+            continue
+        try:
+            d = datetime.strptime(f"{m.group(1)} {m.group(2)} {m.group(3) or today.year}", "%B %d %Y").date()
+            if not m.group(3) and (today - d).days > 180:
+                d = d.replace(year=d.year + 1)   # "January 8th" read in December
+        except ValueError:
+            continue
+        if today <= d <= today + timedelta(days=120):
+            return datetime(d.year, d.month, d.day, hm[0], hm[1], tzinfo=EASTERN)
+    return None
+
+
 def scrape_central_rock_gym(url, ua):
     """Central Rock Gym Greater Boston locations (WordPress multisite events CPT)."""
     headers = {"User-Agent": ua or UA_CHROME}
@@ -17786,29 +17794,10 @@ def scrape_central_rock_gym(url, ua):
                 body_txt = esoup.get_text(" ", strip=True)
             except Exception:
                 continue
-            # Look for an explicit upcoming date in the event body
-            m_d = re.search(
-                r"(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?(?:,?\s*(20\d{2}))?",
-                body_txt, re.I,
-            )
-            if not m_d:
+            start = _crg_event_start(body_txt, today)
+            if not start:
                 continue
-            yr = int(m_d.group(3)) if m_d.group(3) else today.year
-            try:
-                d = datetime.strptime(f"{m_d.group(1)} {m_d.group(2)} {yr}", "%B %d %Y").date()
-            except ValueError:
-                continue
-            if not m_d.group(3) and d < today - timedelta(days=30):
-                try:
-                    d_next = d.replace(year=yr + 1)
-                    if (d_next - today).days <= 90:
-                        d = d_next
-                except ValueError:
-                    pass
-            if d < today or d > today + timedelta(days=120):
-                continue
-            hm = _parse_time_start(body_txt[m_d.end():m_d.end() + 80], (18, 0))
-            dt_utc = datetime(d.year, d.month, d.day, hm[0], hm[1], tzinfo=EASTERN).astimezone(timezone.utc)
+            dt_utc = start.astimezone(timezone.utc)
             if dt_utc < now:
                 continue
             out.append({
@@ -19019,7 +19008,6 @@ _ALL_VENUES = [
     {"name": "Boston Roundnet", "url": "https://www.bostonroundnet.com/events", "ua": UA_CHROME, "scraper": scrape_boston_roundnet, "default_category": "sports"},
     {"name": "Boston Philosophy Circle", "url": "https://partiful.com/u/nexUKMRAtsDWVNV1neor", "ua": UA_CHROME, "scraper": scrape_partiful_organizer, "default_category": "community"},
     {"name": "Boston Connection", "url": "https://bostonconnection.org/events", "ua": UA_CHROME, "scraper": scrape_boston_connection, "default_category": "community"},
-    {"name": "Tasting Notes", "url": "https://tastingnotes.events", "ua": UA_CHROME, "scraper": scrape_tasting_notes, "default_category": "community"},
     {"name": "Boston Leather Guild", "url": "https://bostonleatherguild.com/meeting-schedule", "ua": UA_CHROME, "scraper": scrape_boston_leather_guild, "default_category": "art"},
     {"name": "Boston Fiber Company", "url": "https://www.bostonfibercompany.com/pages/classes-events", "ua": UA_CHROME, "scraper": scrape_boston_fiber_company, "default_category": "art"},
     {"name": "FOUND Boston", "url": "https://found.boston/pages/found-boston", "ua": UA_CHROME, "scraper": scrape_found_boston, "default_category": "markets"},
