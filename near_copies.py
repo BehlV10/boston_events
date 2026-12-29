@@ -281,8 +281,9 @@ def same_room(a, b, pin, alike=0.0):
     return False
 
 
-def pairs(cards, venue_words, pin, is_resale, rank):
-    """[(hidden, kept, why)] for one day's cards. why is "resale" or "same"."""
+def pairs(cards, venue_words, pin, is_resale, rank, elsewhere=None):
+    """[(hidden, kept, why)] for one day's cards. why is "resale" or "same". elsewhere(a, b) is True for two listings
+    in different places, which are never one event."""
     listed = [e for e in cards if e.get("name") and isinstance(e.get("_time"), datetime) and not e.get("film_only") and not e.get("_venue_unknown")]
     # 3:30 AM is SeatGeek's "time to be announced"
     no_time = [bool(e.get("_time_unknown")) or (e["_time"].hour, e["_time"].minute) in ((0, 0), (3, 30)) for e in listed]
@@ -302,7 +303,7 @@ def pairs(cards, venue_words, pin, is_resale, rank):
 
     def near(i):
         for j in sorted({j for w in words[i] for j in by_word[w]} - {i}):
-            if not (stage[i] and stage[j] and stage[i] != stage[j]):
+            if not (stage[i] and stage[j] and stage[i] != stage[j]) and not (elsewhere and elsewhere(listed[i], listed[j])):
                 yield j
 
     gone, out = set(), []
@@ -342,10 +343,10 @@ _FILL = ("image", "description", "about", "page_image", "address", "ends_at", "g
 _SOLD = ("sold_out", "waitlist", "rsvp_full")
 
 
-def merge(cards, venue_words, pin, is_resale, rank, as_link, after=None):
+def merge(cards, venue_words, pin, is_resale, rank, as_link, after=None, elsewhere=None):
     """The day's cards without the second listings. as_link(e) is a listing as an "also on" link of the card that stays;
     after(hidden, kept) is the site's own last word on that card."""
-    found = pairs(cards, venue_words, pin, is_resale, rank)
+    found = pairs(cards, venue_words, pin, is_resale, rank, elsewhere)
     into = {id(g): c for g, c, _ in found}
     for g, c, why in found:
         while id(c) in into:  # its card was itself a copy of a third one
