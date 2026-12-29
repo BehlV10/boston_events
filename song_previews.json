@@ -7,11 +7,31 @@
   "track": "When You Fall (feat. Sinclair Jennings)",
   "ts": "2026-12-29"
  },
+ "a very disco nye": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "acoustic jam and sing": {
   "miss": true,
   "ts": "2026-12-29"
  },
  "alex calabrese": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "alexandra kirby": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a8/9d/05/a89d052e-f28d-b438-70b1-bafd34d77cc7/199900880086.jpg/100x100bb.jpg",
+  "artist": "Alexandra Kirby",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/17/67/8b/17678b30-683d-8e9f-a409-b2135f37bb7e/mzaf_10145443709763003475.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/monotony/1880441133?i=1880441135&uo=4",
+  "track": "Monotony",
+  "ts": "2026-12-29"
+ },
+ "alexandra kirby and friends": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "baker thomas band wednesdays": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -47,6 +67,14 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "castle of our skins": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "celtic clan": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "colm obrien": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/94/2e/90/942e9055-8715-2351-c94c-70a7af4d20e0/884501694117.jpg/100x100bb.jpg",
   "artist": "Colm O'Brien",
@@ -55,8 +83,24 @@
   "track": "Belfast Mill",
   "ts": "2026-12-29"
  },
+ "danielle miraglia": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/45/d5/9e/45d59ed5-c98b-768b-f102-94f310bbd574/634457027855.jpg/100x100bb.jpg",
+  "artist": "Danielle Miraglia",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/3e/72/86/3e728657-952f-d2f6-83f6-51abcde0c7da/mzaf_17054015351773275097.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/pick-up-the-gun/1528086065?i=1528086370&uo=4",
+  "track": "Pick Up the Gun",
+  "ts": "2026-12-29"
+ },
  "dave foley 9 late": {
   "miss": true,
+  "ts": "2026-12-29"
+ },
+ "deer tick": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/84/0a/23/840a2357-c044-6e68-c9b0-9fad7821bb79/720841900801_Cover.jpg/100x100bb.jpg",
+  "artist": "Deer Tick",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2e/0c/22/2e0c22ef-0df9-908f-dfca-3ca1998e4afd/mzaf_14745838080486612079.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/twenty-miles/1783201577?i=1783201615&uo=4",
+  "track": "Twenty Miles",
   "ts": "2026-12-29"
  },
  "dinner with sam cerra": {
@@ -67,12 +111,56 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "duppy conquerors": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/61/1f/0e/611f0e8b-327b-9350-caa9-1f7bbad7d67d/099864002121.jpg/100x100bb.jpg",
+  "artist": "Duppy Conquerors",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview114/v4/28/68/0d/28680d1c-abfc-faba-2328-bf68ea47adc8/mzaf_17487335815153293120.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/spirit-catchers/1523959008?i=1523959152&uo=4",
+  "track": "Spirit Catchers",
+  "ts": "2026-12-29"
+ },
+ "early buzz": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "elias cardoso": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/d4/8b/e7/d48be7b5-6be7-72a5-3b6e-674136f2df3d/artwork.jpg/100x100bb.jpg",
+  "artist": "Elias Cardoso",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/31/a0/20/31a0202b-b41e-25fa-3255-1879e68d3267/mzaf_5434360816723888537.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/in-a-while/1638283450?i=1638283451&uo=4",
+  "track": "In a While",
+  "ts": "2026-12-29"
+ },
+ "elias cardoso and friends": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "ellis paul": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/y2003/m09/d26/h04/s03.ccffbxos.jpg/100x100bb.jpg",
+  "artist": "Ellis Paul",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/63/20/da/6320da04-bb8d-cbe0-f08d-d8bdb6b1a9d8/mzaf_9936468411557228309.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/the-world-aint-slowin-down/2768697?i=2768661&uo=4",
+  "track": "The World Ain't Slowin' Down",
+  "ts": "2026-12-29"
+ },
+ "ellis paul and friends": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "fandango featuring danielle miraglia": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "fenwa teryen": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/75/ce/82/75ce8277-3d60-dcda-9220-1d92d67ce429/artwork.jpg/100x100bb.jpg",
   "artist": "Fenwa Teryen",
   "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1a/44/4d/1a444d61-590d-e632-aef5-fc629a0f15a9/mzaf_7698879871863617947.plus.aac.p.m4a",
   "link": "https://music.apple.com/us/album/mississippi/1833596953?i=1833596957&uo=4",
   "track": "Mississippi",
+  "ts": "2026-12-29"
+ },
+ "free organ concert as part of first nightr boston 2027": {
+  "miss": true,
   "ts": "2026-12-29"
  },
  "fringe": {
@@ -93,6 +181,22 @@
  },
  "gabriel maia quintet": {
   "miss": true,
+  "ts": "2026-12-29"
+ },
+ "gill aharon trio": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music4/v4/bb/f6/eb/bbf6ebe9-36ae-20ce-88aa-c7511b639816/884501955157.jpg/100x100bb.jpg",
+  "artist": "The Gill Aharon Trio",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview71/v4/f9/36/93/f936932a-7650-f59b-06b5-0fd5e782410b/mzaf_3524812225036508809.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/stuck/714987781?i=714987812&uo=4",
+  "track": "Stuck",
+  "ts": "2026-12-29"
+ },
+ "grain thief": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/d2/af/e6/d2afe6f5-b8ee-3767-e1b7-6612d1d41a93/859740141999_cover.jpg/100x100bb.jpg",
+  "artist": "Grain Thief",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview114/v4/6b/db/9f/6bdb9f40-9ed4-0e5b-8d93-7f72d523d858/mzaf_1578642043552642990.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/pedal-down/1521608296?i=1521608375&uo=4",
+  "track": "Pedal Down",
   "ts": "2026-12-29"
  },
  "hot slander": {
@@ -127,6 +231,18 @@
   "track": "Everybody Loves Me But You",
   "ts": "2026-12-29"
  },
+ "kinetic orbital strike": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/8d/1d/db/8d1ddbb1-e332-0407-43ea-307131321eed/5063341068615_cover.jpg/100x100bb.jpg",
+  "artist": "Kinetic Orbital Strike",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/1b/40/f0/1b40f0ce-c906-a879-3b7f-f437cb9865a8/mzaf_4903315308659506966.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/nameless-graves/1701632877?i=1701632878&uo=4",
+  "track": "Nameless Graves",
+  "ts": "2026-12-29"
+ },
+ "la vie en lous": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "lars wicklund": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/82/fc/9d/82fc9d73-116d-25ba-1060-b38523f64d9c/198999971668.jpg/100x100bb.jpg",
   "artist": "Lars Wicklund",
@@ -135,11 +251,31 @@
   "track": "When the Hammer Falls",
   "ts": "2026-12-29"
  },
+ "lilypad variety show": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "los mambiseros": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "mccarthy family": {
   "miss": true,
   "ts": "2026-12-29"
  },
  "mood": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "mourning night nye": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "new years eve at redbones": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "nye pre party show": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -175,11 +311,51 @@
   "track": "Horizon",
   "ts": "2026-12-29"
  },
+ "pink tax": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/24/39/e6/2439e613-c6e9-c875-edb2-1b58105b0010/artwork.jpg/100x100bb.jpg",
+  "artist": "Pink Tax",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview112/v4/89/26/b7/8926b763-6103-0e75-60cd-3e45d1d7951d/mzaf_1457427758521776566.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/just-a-girl/1644381801?i=1644381802&uo=4",
+  "track": "Just a Girl",
+  "ts": "2026-12-29"
+ },
+ "pink tax with tara sunne": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "ring in 2027 in the napoleon room": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "ritual grief": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ba/a1/86/baa18622-393a-a58a-a8f9-5f78d21cc07b/artwork.jpg/100x100bb.jpg",
+  "artist": "Ritual Grief",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f2/a7/cd/f2a7cdb5-e3d9-83dc-79bc-a653748140df/mzaf_7350434430226969268.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/warpath/6798212623?i=6798212625&uo=4",
+  "track": "Warpath",
+  "ts": "2026-12-29"
+ },
  "roots music tuesdays": {
   "miss": true,
   "ts": "2026-12-29"
  },
  "sam cerra": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "seamus noonan": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "seamus noonan and friends": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "soundz of now": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "splintered nye": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -207,6 +383,10 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "traditional irish music session": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "untidy 20th anniversary show": {
   "miss": true,
   "ts": "2026-12-29"
@@ -217,6 +397,30 @@
   "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/71/05/d9/7105d9ff-8d76-8e1f-ac5f-fc23f1135e85/mzaf_12224510524790780762.plus.aac.p.m4a",
   "link": "https://music.apple.com/us/album/seconds-till-midnight/1614834463?i=1614834471&uo=4",
   "track": "Seconds Till Midnight",
+  "ts": "2026-12-29"
+ },
+ "wailer wednesdays": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "wooden planks": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "xen chron": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/6b/48/ca/6b48ca38-053d-d284-3cd7-a6fdfd80a675/5050580751422_cover.jpg/100x100bb.jpg",
+  "artist": "Xen Chron",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/d8/50/a2/d850a248-05a7-406e-45a1-91d984fb831d/mzaf_10803051693493270270.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/sure-why-not/1593409875?i=1593409880&uo=4",
+  "track": "Sure Why Not",
+  "ts": "2026-12-29"
+ },
+ "yoko miwa trio": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/32/dd/37/32dd37e5-2551-f998-6cc4-1b01608624b4/888295579377.jpg/100x100bb.jpg",
+  "artist": "Yoko Miwa Trio",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/46/fc/29/46fc29fe-a418-7905-c485-28e284c894b6/mzaf_8009160758628749088.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/dear-prudence/1227720479?i=1227720854&uo=4",
+  "track": "Dear Prudence",
   "ts": "2026-12-29"
  }
 }
