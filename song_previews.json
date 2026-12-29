@@ -1,4 +1,8 @@
 {
+ "2027 minutes in heaven": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "a beez": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music5/v4/af/ea/f3/afeaf368-40c1-cbb2-7418-d3185dc0d53e/artwork.jpg/100x100bb.jpg",
   "artist": "The A-Beez",
@@ -63,6 +67,14 @@
   "track": "Another Tomorrow",
   "ts": "2026-12-29"
  },
+ "boba lee": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "booty vortex": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "boston poetry slam": {
   "miss": true,
   "ts": "2026-12-29"
@@ -72,6 +84,14 @@
   "ts": "2026-12-29"
  },
  "celtic clan": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "celtic clan trio": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "christine fawson quartet": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -91,6 +111,10 @@
   "track": "Pick Up the Gun",
   "ts": "2026-12-29"
  },
+ "dave and the shades": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "dave foley 9 late": {
   "miss": true,
   "ts": "2026-12-29"
@@ -107,6 +131,22 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "diode": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "disco lemonades midnight masquerade nye party": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "dj yunomi": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/30/5d/d1/305dd1d8-1d87-53dd-e464-a77a6895d349/cover.jpg/100x100bb.jpg",
+  "artist": "DJ Yunomi",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview113/v4/3e/c4/f4/3ec4f474-915a-887c-3734-96d2f01876f5/mzaf_5861365600611023107.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/waiting/1479355691?i=1479355693&uo=4",
+  "track": "Waiting",
+  "ts": "2026-12-29"
+ },
  "django cadre": {
   "miss": true,
   "ts": "2026-12-29"
@@ -120,6 +160,10 @@
   "ts": "2026-12-29"
  },
  "early buzz": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "elephant in the room": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -159,7 +203,15 @@
   "track": "Mississippi",
   "ts": "2026-12-29"
  },
+ "find your hero": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "free organ concert as part of first nightr boston 2027": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "friday club with lima sounds": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -191,6 +243,34 @@
   "track": "Stuck",
   "ts": "2026-12-29"
  },
+ "girlyman": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/30/7e/58/mzi.hkmrdpkm.jpg/100x100bb.jpg",
+  "artist": "Girlyman",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d8/bb/e2/d8bbe2d9-1f17-7330-ae5e-8f95138d386d/mzaf_3797940328179445814.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/somewhere-different-now/453995652?i=453995668&uo=4",
+  "track": "Somewhere Different Now",
+  "ts": "2026-12-29"
+ },
+ "glitter ball": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/f9/32/86/mzi.cgwmfazd.jpg/100x100bb.jpg",
+  "artist": "Glitter-ball",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/62/fe/fa/62fefa52-3afe-38ae-f5d5-b42f2ab7c598/mzaf_4100345958028433582.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/boogie-shoes/310060331?i=310060484&uo=4",
+  "track": "Boogie Shoes",
+  "ts": "2026-12-29"
+ },
+ "glitter boys nye": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "govt mule": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/ba/72/ee/mzi.nyjgixfe.jpg/100x100bb.jpg",
+  "artist": "Gov't Mule",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d5/b0/8c/d5b08c28-f9d5-1239-de0d-52a4552b8d05/mzaf_2093043766874532396.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/soulshine/203064435?i=203065348&uo=4",
+  "track": "Soulshine",
+  "ts": "2026-12-29"
+ },
  "grain thief": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/d2/af/e6/d2afe6f5-b8ee-3767-e1b7-6612d1d41a93/859740141999_cover.jpg/100x100bb.jpg",
   "artist": "Grain Thief",
@@ -199,12 +279,32 @@
   "track": "Pedal Down",
   "ts": "2026-12-29"
  },
+ "helena delaney": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "helena delaney and friends": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "hippie hour": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "hot slander": {
   "miss": true,
   "ts": "2026-12-29"
  },
  "irish session": {
   "miss": true,
+  "ts": "2026-12-29"
+ },
+ "jackiem joyner": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d2/d6/b6/d2d6b6ce-cf60-ed14-ca13-d9b8fc77c358/125042.jpg/100x100bb.jpg",
+  "artist": "Jackiem Joyner",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/98/8e/f0/988ef088-5591-7205-e5dd-2ce976670ac9/mzaf_3945168962441031340.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/im-waiting-for-you/1886554633?i=1886554873&uo=4",
+  "track": "I'm Waiting For You",
   "ts": "2026-12-29"
  },
  "johnny trama": {
@@ -243,6 +343,14 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "laflamme": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/df/23/f8/df23f837-238b-fcda-2e6d-442d2d05ef74/artwork.jpg/100x100bb.jpg",
+  "artist": "LaFlamme",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview123/v4/a8/95/65/a8956500-69eb-39f0-7ae0-43a8dbb897ee/mzaf_16145941185742108776.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/short-rest/1665423425?i=1665423428&uo=4",
+  "track": "Short Rest",
+  "ts": "2026-12-29"
+ },
  "lars wicklund": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/82/fc/9d/82fc9d73-116d-25ba-1060-b38523f64d9c/198999971668.jpg/100x100bb.jpg",
   "artist": "Lars Wicklund",
@@ -251,7 +359,15 @@
   "track": "When the Hammer Falls",
   "ts": "2026-12-29"
  },
+ "late buzz": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "lilypad variety show": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "lima sounds": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -275,7 +391,27 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "new years eve bash": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "new years eve with costa": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "nye disco at the distillery": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "nye lawrence favela encantada": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "nye pre party show": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "owsleys owls": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -327,6 +463,10 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "ring in the new year": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "ritual grief": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ba/a1/86/baa18622-393a-a58a-a8f9-5f78d21cc07b/artwork.jpg/100x100bb.jpg",
   "artist": "Ritual Grief",
@@ -343,6 +483,26 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "samantha farrell": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/d2/6e/1c/d26e1ca3-3645-b5b2-535d-4137164d4638/889211135189.jpg/100x100bb.jpg",
+  "artist": "Samantha Farrell",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/Music3/v4/e7/c2/86/e7c28633-0fba-2b1a-5555-e809c60af06f/mzaf_7056127615458998145.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/shoulda-known-better/932935042?i=932935054&uo=4",
+  "track": "Shoulda Known Better",
+  "ts": "2026-12-29"
+ },
+ "samara joy": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/3c/1f/b8/3c1fb8bc-0b20-19c0-0993-250b8091b7d9/22UMGIM80456.rgb.jpg/100x100bb.jpg",
+  "artist": "Samara Joy",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/de/65/0f/de650fd1-f4c5-ff26-775d-63ca4c990bd2/mzaf_12142558896384871202.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/guess-who-i-saw-today/1637144888?i=1637144893&uo=4",
+  "track": "Guess Who I Saw Today",
+  "ts": "2026-12-29"
+ },
+ "samara joy and the boston pops": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "seamus noonan": {
   "miss": true,
   "ts": "2026-12-29"
@@ -351,7 +511,19 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "siha han": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/6d/4c/47/6d4c478a-0ae0-8d63-9a57-c2046778d97d/8809961032042.jpg/100x100bb.jpg",
+  "artist": "Siha Han",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/4a/14/10/4a14104e-3e82-ea25-87d2-f4022d7ab950/mzaf_7908971747169166226.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/possibilities/1702457983?i=1702458346&uo=4",
+  "track": "Possibilities",
+  "ts": "2026-12-29"
+ },
  "soundz of now": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "southie live music club": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -371,6 +543,14 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "timba messengers": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f0/a9/10/f0a9109b-7089-1d5e-9f3f-88733c6d202f/artwork.jpg/100x100bb.jpg",
+  "artist": "The Timba Messengers",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/60/ec/ff/60ecff3e-c267-3f44-9feb-1990e9e01dd2/mzaf_7021709626150977955.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/feeling-good-timba-version/1890009907?i=1890009908&uo=4",
+  "track": "Feeling Good (Timba Version)",
+  "ts": "2026-12-29"
+ },
  "toni ballard": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f3/a7/c0/f3a7c012-0339-c87f-1439-78f6935899f7/199199700119.jpg/100x100bb.jpg",
   "artist": "Toni Ballard",
@@ -384,6 +564,10 @@
   "ts": "2026-12-29"
  },
  "traditional irish music session": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "traditional irish session": {
   "miss": true,
   "ts": "2026-12-29"
  },
@@ -403,6 +587,14 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "ward hayden": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
+ "ward hayden and the outliers nye": {
+  "miss": true,
+  "ts": "2026-12-29"
+ },
  "wooden planks": {
   "miss": true,
   "ts": "2026-12-29"
@@ -413,6 +605,10 @@
   "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/d8/50/a2/d850a248-05a7-406e-45a1-91d984fb831d/mzaf_10803051693493270270.plus.aac.p.m4a",
   "link": "https://music.apple.com/us/album/sure-why-not/1593409875?i=1593409880&uo=4",
   "track": "Sure Why Not",
+  "ts": "2026-12-29"
+ },
+ "y2k27": {
+  "miss": true,
   "ts": "2026-12-29"
  },
  "yoko miwa trio": {
