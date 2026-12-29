@@ -13,6 +13,7 @@ import unittest
 import exhibitions
 import film_posters
 import market_images
+import song_preview
 import template
 import theater_deals
 
@@ -62,6 +63,9 @@ if not LIVE:
     def _no_poster_lookup(names):
         raise film_posters.RateLimited("tests run offline")  # stops asking and records no miss
 
+    def _no_song_lookup(name):
+        raise song_preview.RateLimited("tests run offline")  # stops asking and records no miss
+
     _refresh_deals, _refresh_exhibitions = theater_deals.refresh, exhibitions.refresh
 
     # Tests of the refresh itself bring their own pages (fetch=)
@@ -72,6 +76,7 @@ if not LIVE:
         return _refresh_exhibitions(path, *args, **kwargs) if "fetch" in kwargs else exhibitions.load_snapshot(path)
 
     film_posters._lookup_batch = _no_poster_lookup
+    song_preview._lookup = _no_song_lookup
     market_images._fetch_og_image = lambda url: ""
     theater_deals.refresh = _saved_deals
     exhibitions.refresh = _saved_exhibitions

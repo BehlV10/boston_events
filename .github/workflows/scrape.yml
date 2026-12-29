@@ -161,7 +161,7 @@ jobs:
             git check-ignore -q "$p" && continue   # *.txt also finds the built search_index.txt
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then paths="$paths $p"; else echo "::warning::Not staging $p: it doesn't exist"; fi
           done
-          git add $paths $(ls serpapi_showtimes.json film_posters.json market_images.json 2>/dev/null)
+          git add $paths $(ls serpapi_showtimes.json film_posters.json market_images.json song_previews.json static/song_previews.json 2>/dev/null)
           if git diff --staged --quiet; then
             echo "no changes"
           else
