@@ -584,7 +584,7 @@ body.comedy-hub .hub-grid { display: block; }
   scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px;
 }
 .ch-carousel::-webkit-scrollbar { display: none; }
-.ch-feat { flex: 0 0 245px; scroll-snap-align: start; display: flex; flex-direction: column; }
+.ch-feat { flex: 0 0 245px; min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column; }
 .ch-feat-media {
   position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; text-decoration: none; color: var(--c-muted);
   background: var(--c-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden;
@@ -698,6 +698,7 @@ span.ch-feat-time { color: var(--c-fg); }
 .ch-card-actions { display: grid; grid-template-columns: minmax(112px, auto) 36px auto; gap: 0 4px; align-items: center; justify-items: end; }
 .ch-card-actions .ev-star { width: 36px; height: 36px; border: 0; background: none; font-size: 20px; }
 /* The price ends the venue's line, and a button leads to the tickets. A free show's button is an outline that says Details. */
+.ch-price i { font-style: normal; }
 .ch-price b { font-weight: 600; color: var(--c-fg); white-space: nowrap; }
 .ch-price b.free { color: var(--c-green); }
 .ch-cta {
@@ -768,6 +769,8 @@ span.ch-feat-time { color: var(--c-fg); }
   .ch-card[data-i] .ch-card-main { grid-column: 2 / -1; grid-row: 1 / span 2; }
   .ch-card[data-i] .ch-thumb { grid-column: 1; grid-row: 2 / span 2; width: 70px; height: 58px; margin-top: 6px; }
   .ch-card[data-i] .ch-cta { grid-column: 2; grid-row: 3; justify-self: start; min-width: 132px; min-height: 40px; margin-top: 7px; }
+  /* The price often starts a new line here: a wider space sets it off, not a dot left behind on the line above */
+  .ch-price { word-spacing: .5em; } .ch-price b { word-spacing: normal; } .ch-price i { display: none; }
   .ch-card[data-i] .ch-cta.soldout { justify-content: flex-start; padding: 0; }
   .ch-card[data-i] .ev-star { grid-column: 3; grid-row: 3; width: 44px; height: 44px; margin-top: 5px; }
 }
@@ -1578,7 +1581,7 @@ def card_html(s, v, styles=_COMEDY_STYLES, n=0):
     area = s.get("a", v.get("a") or "")
     meta = (f'<button type="button" class="ch-venue-btn" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</button>'
             + (f" · {_h(area)}" if area else "") + (f" · {_h(kind)}" if kind else "")
-            + (f'<span class="ch-price"> · <b{" class=free" if s.get("f") else ""}>{_h(label)}</b></span>' if label not in ("Tickets", "Sold out") else "")
+            + (f'<span class="ch-price"> <i>· </i><b{" class=free" if s.get("f") else ""}>{_h(label)}</b></span>' if label not in ("Tickets", "Sold out") else "")
             + (f'<span class="ch-venue-page"> · <a href="{_h(v["p"])}">Venue info</a></span>' if v.get("p") else ""))
     desc = f'<p class="ch-desc">{_h(s["x"])}</p>' if s.get("x") else ""
     if s.get("al"):
@@ -2008,7 +2011,7 @@ COMEDY_JS = near_words.add_to("""<script>
       '<div class="ch-card-main"><h3 class="ch-card-title">' + titleHtml + '</h3><p class="ch-card-meta">' +
       '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>' +
       (area ? ' · ' + esc(area) : '') + dist + (kind ? ' · ' + esc(kind) : '') +
-      (label !== 'Tickets' && !s.so ? '<span class="ch-price"> · <b' + (s.f ? ' class=free' : '') + '>' + esc(label) + '</b></span>' : '') +
+      (label !== 'Tickets' && !s.so ? '<span class="ch-price"> <i>· </i><b' + (s.f ? ' class=free' : '') + '>' + esc(label) + '</b></span>' : '') +
       (v.p ? '<span class="ch-venue-page"> · <a href="' + esc(v.p) + '">Venue info</a></span>' : '') + '</p>' +
       (s.al ? '<p class="ch-also">' + esc(s.al) + '</p>' : '') + (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</div>' + thumb +
       '</div><div class="ch-card-actions">' + cta + starHtml(s, v) +
