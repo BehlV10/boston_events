@@ -695,8 +695,11 @@ a.ch-venue-btn { text-decoration: none; }
 .ch-venue-btn:hover { color: var(--c-accent); text-decoration: underline; }
 .ch-venue-page a, a.ch-venue-page { color: var(--c-muted); text-decoration: underline; text-decoration-color: var(--c-border); text-underline-offset: 3px; }
 .ch-venue-page a:hover, a.ch-venue-page:hover { color: var(--c-accent); }
-.ch-card-actions { display: grid; grid-template-columns: minmax(112px, auto) 36px auto; gap: 0 4px; align-items: center; justify-items: end; }
-.ch-card-actions .ev-star { width: 36px; height: 36px; border: 0; background: none; font-size: 20px; }
+.ch-card-actions { display: grid; grid-template-columns: minmax(112px, auto) auto; gap: 0 4px; align-items: center; justify-items: end; }
+/* The star is right after the name, on the last word's line, with room around it for a thumb (as on My Feed) */
+.ch-card-name { font-size: 16.5px; line-height: 1.32; }
+.ch-card-name .ch-card-title { display: inline; padding-right: 29px; }
+.ch-card-name .ev-star { position: relative; width: 44px; height: 44px; margin: -14px -8px -14px -36px; border: 0; background: none; font-size: 20px; vertical-align: middle; }
 /* The price ends the venue's line, and a button leads to the tickets. A free show's button is an outline that says Details. */
 .ch-price i, .ch-dot { font-style: normal; }
 .ch-price b { font-weight: 600; color: var(--c-fg); white-space: nowrap; }
@@ -747,7 +750,7 @@ a.ch-venue-btn { text-decoration: none; }
 .ch-layout ~ .hub-more-guides, main > .hub-more-guides { max-width: 1260px; margin: 40px auto 0; padding: 24px 20px 0; }
 
 /* Narrow computers and tablets: Share is in the show's details */
-@media (max-width: 1100px) { .ch-share { display: none; } .ch-card-actions { grid-template-columns: minmax(112px, auto) 36px; } }
+@media (max-width: 1100px) { .ch-share { display: none; } .ch-card-actions { grid-template-columns: minmax(112px, auto); } }
 @media (max-width: 900px) {
   .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board { width: calc(100% - 28px); }
   .ch-layout { grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin-top: 12px; }
@@ -755,21 +758,21 @@ a.ch-venue-btn { text-decoration: none; }
   .ch-chk { min-height: 44px; }
   .ch-hero { padding: 20px 14px; }
 }
-/* Phones: the picture sits under the time, and the button, with the price in it, and the star share one line on the right of the
-   venue. A long venue's name is cut with an ellipsis, so every row lines up. The names line up with or without a picture. [data-i] is a show's row; the classes page has rows of its own. */
+/* Phones: the picture sits under the time, the star right after the name, and the button on the right of the venue with the
+   price in it. A long venue's name is cut with an ellipsis, so every row lines up. The names line up with or without a picture. [data-i] is a show's row; the classes page has rows of its own. */
 @media (max-width: 640px) {
   .ch-card { padding: 11px 0; }
   .ch-card-lead { grid-template-columns: 70px minmax(0, 1fr); gap: 0 10px; }
   .ch-card-time { font-size: 14px; }
-  .ch-card-title { font-size: 15.5px; }
+  .ch-card-title, .ch-card-name { font-size: 15.5px; }
   .ch-card-meta { font-size: 14px; }
   .ch-card .ch-desc { display: none; }
   .ch-card:has(.ch-tag.pick) .ch-desc { display: -webkit-box; }
   .ch-venue-page { display: none; }
-  .ch-card[data-i] .ch-card-top { grid-template-columns: 70px minmax(0, 1fr) auto 32px; grid-template-rows: auto auto auto 1fr; gap: 0 8px; }
+  .ch-card[data-i] .ch-card-top { grid-template-columns: 70px minmax(0, 1fr) auto; grid-template-rows: auto auto auto 1fr; gap: 0 8px; }
   .ch-card[data-i] :is(.ch-card-lead, .ch-card-main, .ch-card-actions) { display: contents; }
   .ch-card[data-i] .ch-card-time { grid-column: 1; grid-row: 1; }
-  .ch-card[data-i] .ch-card-title { grid-column: 2 / -1; grid-row: 1; }
+  .ch-card[data-i] .ch-card-name { grid-column: 2 / -1; grid-row: 1; }
   .ch-card[data-i] .ch-card-meta { grid-column: 2; grid-row: 2; min-width: 0; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ch-card[data-i] .ch-also { grid-column: 2 / -1; grid-row: 3; margin-top: 4px; }
   .ch-card[data-i] .ch-desc { grid-column: 2 / -1; grid-row: 4; margin-top: 4px; }
@@ -780,7 +783,6 @@ a.ch-venue-btn { text-decoration: none; }
   .ch-cta-w { display: none; } .ch-cta-n { display: inline; }
   .ch-card:has(.ch-cta-n) .ch-price { display: none; }
   .ch-card[data-i] .ch-cta.soldout { padding: 0; }
-  .ch-card[data-i] .ev-star { grid-column: 4; grid-row: 2; align-self: start; width: 44px; height: 44px; margin: 5px -12px 0 0; }
 }
 """ + event_panel.CSS + """
   .ev-panel { --card:var(--c-surface); --border:var(--c-border); --fg:var(--c-fg); --muted:var(--c-muted); }
@@ -1605,8 +1607,9 @@ def card_html(s, v, styles=_COMEDY_STYLES, n=0):
         desc = f'<p class="ch-also">{_h(s["al"])}</p>' + desc
     return (f'<article class="ch-card" data-i="{n}"><div class="ch-card-top"><div class="ch-card-lead">'
             f'<p class="ch-card-time">{_h(s.get("tm"))}</p>'
-            f'<div class="ch-card-main"><h3 class="ch-card-title">{title_html}{pick}</h3><p class="ch-card-meta">{meta}</p>{desc}</div>'
-            + thumb + '</div><div class="ch-card-actions">' + cta + star_html(title, s.get("e"), v["n"], url, s["d"], "ev_" + s.get("id", ""))
+            f'<div class="ch-card-main"><div class="ch-card-name"><h3 class="ch-card-title">{title_html}</h3>'
+            + star_html(title, s.get("e"), v["n"], url, s["d"], "ev_" + s.get("id", "")) + f'{pick}</div><p class="ch-card-meta">{meta}</p>{desc}</div>'
+            + thumb + '</div><div class="ch-card-actions">' + cta
             + f'<button type="button" class="ch-share" title="Share show" aria-label="Share {_h(title)}" data-url="{_h(url)}" '
             + f'data-title="{_h(title)}">Share</button></div></div></article>')
 
@@ -2021,7 +2024,7 @@ COMEDY_JS = near_words.add_to("""<script>
     var label = priceLabel(s), out = '" target="_blank" rel="noopener"';
     var cta = s.so || !s.u ? '<span class="ch-cta soldout">' + (s.so ? buttonLabel(s) : '') + '</span>'
       : '<a class="ch-cta' + (s.f ? ' free' : '') + '" href="' + esc(s.u) + out + '>' + buttonHtml(s) + '</a>';
-    var titleHtml = (s.u ? '<a href="' + esc(s.u) + out + '>' + esc(s.t) + '</a>' : esc(s.t)) + (s.pk ? '<span class="ch-tag pick">Our pick</span>' : '');
+    var titleHtml = (s.u ? '<a href="' + esc(s.u) + out + '>' + esc(s.t) + '</a>' : esc(s.t)), pick = s.pk ? '<span class="ch-tag pick">Our pick</span>' : '';
     var img = s.i ? '<img src="' + esc(s.i) + '" alt="" width="96" height="64" loading="lazy" onerror="this.parentNode.remove()">' : '';
     var thumb = !img ? '' : s.u ? '<a class="ch-thumb" href="' + esc(s.u) + out + ' aria-hidden="true" tabindex="-1">' + img + '</a>' : '<span class="ch-thumb">' + img + '</span>';
     var area = s.a != null ? s.a : (v.a || '');
@@ -2030,14 +2033,14 @@ COMEDY_JS = near_words.add_to("""<script>
     return (
       '<article class="ch-card" data-i="' + s._n + '"><div class="ch-card-top"><div class="ch-card-lead">' +
       '<p class="ch-card-time">' + esc(s.tm) + '</p>' +
-      '<div class="ch-card-main"><h3 class="ch-card-title">' + titleHtml + '</h3><p class="ch-card-meta">' +
+      '<div class="ch-card-main"><div class="ch-card-name"><h3 class="ch-card-title">' + titleHtml + '</h3>' + starHtml(s, v) + pick + '</div><p class="ch-card-meta">' +
       (v.p ? '<a class="ch-venue-btn" href="' + esc(v.p) + '" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</a>'
         : '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>') +
       (rest.length ? '<i class="ch-dot"> · </i>' + rest.join(' · ') : '') +
       (label !== 'Tickets' && !s.so ? '<span class="ch-price"> <i>· </i><b' + (s.f ? ' class=free' : '') + '>' + esc(label) + '</b></span>' : '') +
       (v.p ? '<span class="ch-venue-page"> · <a href="' + esc(v.p) + '">Venue info</a></span>' : '') + '</p>' +
       (s.al ? '<p class="ch-also">' + esc(s.al) + '</p>' : '') + (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</div>' + thumb +
-      '</div><div class="ch-card-actions">' + cta + starHtml(s, v) +
+      '</div><div class="ch-card-actions">' + cta +
       '<button type="button" class="ch-share" title="Share show" aria-label="Share ' + esc(s.t) + '" data-url="' + esc(s.u) + '" data-title="' + esc(s.t) + '">Share</button>' +
       '</div></div></article>'
     );

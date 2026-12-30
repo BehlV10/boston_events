@@ -82,11 +82,11 @@ A guide should feel like its subject before you read a word. Comedy is a club's 
 | Event row on the main page | `clean_layout.py` (look), `template.py` (markup) | Star, time, name, venue, tags |
 | Event row on a guide | `card_html()` in `comedy_hub.py` and its twin `cardHtml()` in `COMEDY_JS` | Change both together: the first rows are built ahead, the rest in the browser |
 | Price on a guide row | `price_label()` in `comedy_hub.py` | On a computer it ends the venue's line: "Free" or "From $25". On a phone it is on the button. Left out when it isn't known |
-| Ticket button on a guide row | `button_html()` in `comedy_hub.py`, `.ch-cta` | Solid "Get Tickets" on a computer. On a phone it is on the right, beside the star, with the price: "Tickets · $25+", where the plus says it is the lowest price. A free event gets an outlined "Details", with "Free" in green on a phone, and never says tickets. "Sold out" is plain words. No arrow |
+| Ticket button on a guide row | `button_html()` in `comedy_hub.py`, `.ch-cta` | Solid "Get Tickets" on a computer. On a phone it is on the right with the price: "Tickets · $25+", where the plus says it is the lowest price. A free event gets an outlined "Details", with "Free" in green on a phone, and never says tickets. "Sold out" is plain words. No arrow |
 | Venue on a guide row | `.ch-venue-btn` | On a computer it filters the list, and Venue info opens the page. On a phone the name opens the venue's page, on one line: a long one is cut with an ellipsis, so rows line up |
 | Photo on a guide row | `.ch-thumb` | Small, on the right on a computer and under the time on a phone. No photo, no box, and the names still line up |
 | Our pick | `.ch-tag.pick` | Gold words beside the name, no pill |
-| Star | `star_html()` in `comedy_hub.py` | At the end of a row on a computer. On a phone it is on the ticket button's line, to its right. On My Feed it follows the name |
+| Star | `star_html()` in `comedy_hub.py` | Right after the name, on its last line, in guides and on My Feed on a phone. On a computer My Feed has it at the end of a row |
 | Filters | chips for quick choices, one sheet on a phone | A chosen filter is filled in, not only outlined |
 | Venue names in filters | `source_label()` in `template.py` | Visitors never see our own notes, like "(own calendar)". Sources with nothing coming up are left out |
 | Icons | `line_icons.py` | Line drawings in the text color. The sun and moon on the light and dark button are the only emoji on a button, and it has a name for screen readers |
@@ -123,7 +123,7 @@ Don't change these as a tidy-up. Ask first.
 - Each guide has its own look.
 - A neighborhood's name is in a serif.
 - No drawn stand-in for a missing photo.
-- On a phone, a guide's ticket button is on the right with the price in it, in one line with the star, and the photo stays.
+- On a phone, a guide's ticket button is on the right with the price in it, the star is right after the name, and the photo stays.
 
 ## Rules from the list we don't follow, on purpose
 
