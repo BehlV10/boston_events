@@ -755,8 +755,8 @@ a.ch-venue-btn { text-decoration: none; }
   .ch-chk { min-height: 44px; }
   .ch-hero { padding: 20px 14px; }
 }
-/* Phones: the picture sits under the time, the star after the name, and the button on the right with the price in it, as on the
-   classes page. The names line up with or without a picture. [data-i] is a show's row; the classes page has rows of its own. */
+/* Phones: the picture sits under the time, and the button, with the price in it, and the star share one line on the right of the
+   venue. A long venue's name is cut with an ellipsis, so every row lines up. The names line up with or without a picture. [data-i] is a show's row; the classes page has rows of its own. */
 @media (max-width: 640px) {
   .ch-card { padding: 11px 0; }
   .ch-card-lead { grid-template-columns: 70px minmax(0, 1fr); gap: 0 10px; }
@@ -766,21 +766,21 @@ a.ch-venue-btn { text-decoration: none; }
   .ch-card .ch-desc { display: none; }
   .ch-card:has(.ch-tag.pick) .ch-desc { display: -webkit-box; }
   .ch-venue-page { display: none; }
-  .ch-card[data-i] .ch-card-top { grid-template-columns: 70px minmax(0, 1fr) auto 28px; grid-template-rows: auto auto auto 1fr; gap: 0 10px; }
+  .ch-card[data-i] .ch-card-top { grid-template-columns: 70px minmax(0, 1fr) auto 32px; grid-template-rows: auto auto auto 1fr; gap: 0 8px; }
   .ch-card[data-i] :is(.ch-card-lead, .ch-card-main, .ch-card-actions) { display: contents; }
   .ch-card[data-i] .ch-card-time { grid-column: 1; grid-row: 1; }
-  .ch-card[data-i] .ch-card-title { grid-column: 2 / 4; grid-row: 1; }
-  .ch-card[data-i] .ch-card-meta { grid-column: 2; grid-row: 2; margin-top: 3px; }
+  .ch-card[data-i] .ch-card-title { grid-column: 2 / -1; grid-row: 1; }
+  .ch-card[data-i] .ch-card-meta { grid-column: 2; grid-row: 2; min-width: 0; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ch-card[data-i] .ch-also { grid-column: 2 / -1; grid-row: 3; margin-top: 4px; }
   .ch-card[data-i] .ch-desc { grid-column: 2 / -1; grid-row: 4; margin-top: 4px; }
   .ch-card[data-i] .ch-thumb { grid-column: 1; grid-row: 1 / span 4; align-self: start; width: 70px; height: 58px; margin-top: 26px; }
-  .ch-card[data-i] .ch-cta { grid-column: 3 / -1; grid-row: 2; align-self: start; justify-self: end; min-width: 0; min-height: 44px; margin-top: 5px; padding: 0 12px; }
-  .ch-card[data-i] .ch-venue-btn { display: block; width: fit-content; }   /* on a line of its own, so no dot is left hanging */
+  .ch-card[data-i] .ch-cta { grid-column: 3; grid-row: 2; align-self: start; min-width: 0; min-height: 44px; margin-top: 5px; padding: 0 10px; }
+  .ch-card[data-i] .ch-venue-btn { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }   /* on a line of its own, so no dot is left hanging */
   .ch-card[data-i] .ch-dot { display: none; }
   .ch-cta-w { display: none; } .ch-cta-n { display: inline; }
   .ch-card:has(.ch-cta-n) .ch-price { display: none; }
   .ch-card[data-i] .ch-cta.soldout { padding: 0; }
-  .ch-card[data-i] .ev-star { grid-column: 4; grid-row: 1; width: 44px; height: 44px; margin: -12px -8px -12px -8px; }
+  .ch-card[data-i] .ev-star { grid-column: 4; grid-row: 2; align-self: start; width: 44px; height: 44px; margin: 5px -12px 0 0; }
 }
 """ + event_panel.CSS + """
   .ev-panel { --card:var(--c-surface); --border:var(--c-border); --fg:var(--c-fg); --muted:var(--c-muted); }
