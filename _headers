@@ -1,7 +1,11 @@
-# /events is the homepage copied to events.html for old links: keep it out of search (Search Console "Duplicate").
+# /events is the homepage copied to events.html for old links; deferred_days and /days/* are HTML fragments loaded by script.
 /events
   X-Robots-Tag: noindex
 /events.html
+  X-Robots-Tag: noindex
+/deferred_days*
+  X-Robots-Tag: noindex
+/days/*
   X-Robots-Tag: noindex
 # Banner art: the pages' addresses carry ?v=<hash of the picture> (static_art.py), so a changed picture is a new address.
 /banner.webp

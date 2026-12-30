@@ -75,5 +75,56 @@ class Offers(unittest.TestCase):
                 self.assertTrue(o["availability"].endswith("/InStock"), name)
 
 
+class SchemaUrls(unittest.TestCase):
+    def test_schema_url_encodes_non_ascii_and_spaces_without_double_encoding(self):
+        self.assertEqual(
+            seo.schema_url("https://carpenter.center/exhibitions/sónia-almeida-margins-of-error"),
+            "https://carpenter.center/exhibitions/s%C3%B3nia-almeida-margins-of-error",
+        )
+        self.assertEqual(
+            seo.schema_url("  https://example.com/my show?q=a%20b&p=50%#top  "),
+            "https://example.com/my%20show?q=a%20b&p=50%25#top",
+        )
+        self.assertEqual(seo.schema_url("https://café.example/show"), "https://xn--caf-dma.example/show")
+
+    def test_schema_url_rejects_invalid_and_uses_fallback(self):
+        for bad in (None, "", "   ", "/relative/path", "www.example.com/show", "mailto:hi@example.com",
+                    "javascript:alert(1)", "https://", "https://localhost/show", "https://example.com/a\nb"):
+            self.assertIsNone(seo.schema_url(bad), bad)
+            self.assertEqual(seo.schema_url(bad, f"{SITE}/"), f"{SITE}/", bad)
+
+    def test_event_and_offer_never_emit_invalid_urls(self):
+        for bad in (None, "", "/events/123", "www.sinclair.example/show", "mailto:boxoffice@sinclair.example"):
+            e = _ev(url=bad, price="$25")
+            listed = seo.event_schema(e, SITE)
+            self.assertEqual(listed["url"], f"{SITE}/", bad)
+            self.assertEqual(listed["offers"]["url"], f"{SITE}/", bad)
+            self.assertEqual(listed["organizer"]["url"], f"{SITE}/", bad)
+            page = event_pages._ld_events({"slug": "x", "events": [e]}, SITE, "e/x/")[0]
+            self.assertEqual(page["url"], f"{SITE}/e/x/", bad)
+            self.assertEqual(page["offers"]["url"], f"{SITE}/e/x/", bad)
+            self.assertNotIn("url", page["organizer"], bad)
+            blocks = re.findall(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', template.build_json_ld([e], site_url=SITE), re.S)
+            home = next(d for d in map(json.loads, blocks) if d["@type"] == "ItemList")["itemListElement"][0]["item"]
+            self.assertEqual(home["url"], f"{SITE}/", bad)
+            self.assertEqual(home["offers"]["url"], f"{SITE}/", bad)
+            self.assertNotIn("url", seo.event_offer(e, bad), bad)
+
+    def test_event_and_exhibition_encode_non_ascii_urls(self):
+        import exhibitions
+
+        raw = "https://carpenter.center/exhibitions/sónia-almeida-margins-of-error"
+        want = "https://carpenter.center/exhibitions/s%C3%B3nia-almeida-margins-of-error"
+        e = _ev(url=raw, price="$20")
+        listed = seo.event_schema(e, SITE)
+        self.assertEqual(listed["url"], want)
+        self.assertEqual(listed["offers"]["url"], want)
+        ld_html = exhibitions.json_ld([{"title": "Sónia Almeida", "venue": "Carpenter Center", "url": raw}], SITE)
+        data = json.loads(re.search(r"<script[^>]*>(.*?)</script>", ld_html, re.S).group(1))
+        ev = data["itemListElement"][0]["item"]
+        self.assertEqual(ev["url"], want)
+        self.assertEqual(ev["location"]["address"], "Boston, MA")
+
+
 if __name__ == "__main__":
     unittest.main()
