@@ -507,7 +507,7 @@ _PHONE_CSS = """
   .ch-bar .ch-near-note { margin:0; color:var(--c-fg); font-weight:600; }
   .ch-day-hdr { position:sticky; top:calc(var(--ch-top, 60px) - 1px); z-index:5; margin-top:16px; padding:8px 0 6px; font-size:26px; background:var(--c-bg); }
   .ch-card button.ch-venue-btn { pointer-events:none; }   /* a tap on a card opens it; "See all" at a venue is in the details */
-  .ch-card a.ch-venue-btn { text-decoration:underline; text-decoration-color:var(--c-border); text-underline-offset:3px; padding:6px 0; }
+  .ch-card a.ch-venue-btn { text-decoration:underline; text-decoration-color:var(--c-border); text-underline-offset:3px; }
   .ev-panel .ch-here-too { min-height:44px; padding:0; border:0; background:none; color:var(--c-accent); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 
   .ch-layout[data-view="map"] .ch-map-col { display:block; }
@@ -698,7 +698,7 @@ a.ch-venue-btn { text-decoration: none; }
 .ch-card-actions { display: grid; grid-template-columns: minmax(112px, auto) 36px auto; gap: 0 4px; align-items: center; justify-items: end; }
 .ch-card-actions .ev-star { width: 36px; height: 36px; border: 0; background: none; font-size: 20px; }
 /* The price ends the venue's line, and a button leads to the tickets. A free show's button is an outline that says Details. */
-.ch-price i { font-style: normal; }
+.ch-price i, .ch-dot { font-style: normal; }
 .ch-price b { font-weight: 600; color: var(--c-fg); white-space: nowrap; }
 .ch-price b.free { color: var(--c-green); }
 .ch-cta {
@@ -707,7 +707,7 @@ a.ch-venue-btn { text-decoration: none; }
   font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
 }
 .ch-cta-n { display: none; }
-.ch-cta-n b { margin-left: .3em; color: var(--c-green); }
+.ch-cta-n b { color: var(--c-green); }
 .ch-cta:hover { background: color-mix(in srgb, var(--c-accent) 86%, var(--c-fg)); }
 .ch-cta.free { background: none; border-color: var(--c-border); color: var(--c-fg); }
 .ch-cta.free:hover { border-color: var(--c-accent); color: var(--c-accent); }
@@ -775,6 +775,8 @@ a.ch-venue-btn { text-decoration: none; }
   .ch-card[data-i] .ch-desc { grid-column: 2 / -1; grid-row: 4; margin-top: 4px; }
   .ch-card[data-i] .ch-thumb { grid-column: 1; grid-row: 1 / span 4; align-self: start; width: 70px; height: 58px; margin-top: 26px; }
   .ch-card[data-i] .ch-cta { grid-column: 3 / -1; grid-row: 2; align-self: start; justify-self: end; min-width: 0; min-height: 44px; margin-top: 5px; padding: 0 12px; }
+  .ch-card[data-i] .ch-venue-btn { display: block; width: fit-content; }   /* on a line of its own, so no dot is left hanging */
+  .ch-card[data-i] .ch-dot { display: none; }
   .ch-cta-w { display: none; } .ch-cta-n { display: inline; }
   .ch-card:has(.ch-cta-n) .ch-price { display: none; }
   .ch-card[data-i] .ch-cta.soldout { padding: 0; }
@@ -1568,7 +1570,7 @@ def button_html(s):
     """The button's words: a computer's, then a phone's, where the price is on the button. Listings mostly give only
     the lowest price, so it reads "$25+"."""
     price = price_label(s)
-    short = ('Details · <b class="free">Free</b>' if s.get("f") else
+    short = ('Details · <b>Free</b>' if s.get("f") else
              f'Tickets · {_h(price[5:])}+' if price.startswith("From ") else "Tickets")
     return f'<span class="ch-cta-w">{button_label(s)}</span><span class="ch-cta-n">{short}</span>'
 
@@ -1595,7 +1597,7 @@ def card_html(s, v, styles=_COMEDY_STYLES, n=0):
     # A press on the venue filters the list on a computer. On a phone the name is a plain link to the venue's page.
     meta = ((f'<a class="ch-venue-btn" href="{_h(v["p"])}" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</a>' if v.get("p") else
              f'<button type="button" class="ch-venue-btn" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</button>')
-            + (f" · {_h(area)}" if area else "") + (f" · {_h(kind)}" if kind else "")
+            + ('<i class="ch-dot"> · </i>' + " · ".join(_h(x) for x in (area, kind) if x) if area or kind else "")
             + (f'<span class="ch-price"> <i>· </i><b{" class=free" if s.get("f") else ""}>{_h(label)}</b></span>' if label not in ("Tickets", "Sold out") else "")
             + (f'<span class="ch-venue-page"> · <a href="{_h(v["p"])}">Venue info</a></span>' if v.get("p") else ""))
     desc = f'<p class="ch-desc">{_h(s["x"])}</p>' if s.get("x") else ""
@@ -2009,7 +2011,7 @@ COMEDY_JS = near_words.add_to("""<script>
   function priceLabel(s) { return s.so ? 'Sold out' : s.f ? 'Free' : (s.c || 'Tickets').replace('Tickets from ', 'From '); }
   function buttonLabel(s) { return s.so ? 'Sold out' : s.f ? 'Details' : 'Get Tickets'; }
   function buttonHtml(s) {
-    var p = priceLabel(s), n = s.f ? 'Details · <b class="free">Free</b>' : p.indexOf('From ') === 0 ? 'Tickets · ' + esc(p.slice(5)) + '+' : 'Tickets';
+    var p = priceLabel(s), n = s.f ? 'Details · <b>Free</b>' : p.indexOf('From ') === 0 ? 'Tickets · ' + esc(p.slice(5)) + '+' : 'Tickets';
     return '<span class="ch-cta-w">' + buttonLabel(s) + '</span><span class="ch-cta-n">' + n + '</span>';
   }
   function cardHtml(s) {
@@ -2023,14 +2025,15 @@ COMEDY_JS = near_words.add_to("""<script>
     var img = s.i ? '<img src="' + esc(s.i) + '" alt="" width="96" height="64" loading="lazy" onerror="this.parentNode.remove()">' : '';
     var thumb = !img ? '' : s.u ? '<a class="ch-thumb" href="' + esc(s.u) + out + ' aria-hidden="true" tabindex="-1">' + img + '</a>' : '<span class="ch-thumb">' + img + '</span>';
     var area = s.a != null ? s.a : (v.a || '');
-    var dist = distByVenue && distByVenue[s.v] != null ? ' · <span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
+    var dist = distByVenue && distByVenue[s.v] != null ? '<span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
+    var rest = [esc(area), dist, esc(kind)].filter(Boolean);
     return (
       '<article class="ch-card" data-i="' + s._n + '"><div class="ch-card-top"><div class="ch-card-lead">' +
       '<p class="ch-card-time">' + esc(s.tm) + '</p>' +
       '<div class="ch-card-main"><h3 class="ch-card-title">' + titleHtml + '</h3><p class="ch-card-meta">' +
       (v.p ? '<a class="ch-venue-btn" href="' + esc(v.p) + '" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</a>'
         : '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>') +
-      (area ? ' · ' + esc(area) : '') + dist + (kind ? ' · ' + esc(kind) : '') +
+      (rest.length ? '<i class="ch-dot"> · </i>' + rest.join(' · ') : '') +
       (label !== 'Tickets' && !s.so ? '<span class="ch-price"> <i>· </i><b' + (s.f ? ' class=free' : '') + '>' + esc(label) + '</b></span>' : '') +
       (v.p ? '<span class="ch-venue-page"> · <a href="' + esc(v.p) + '">Venue info</a></span>' : '') + '</p>' +
       (s.al ? '<p class="ch-also">' + esc(s.al) + '</p>' : '') + (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</div>' + thumb +

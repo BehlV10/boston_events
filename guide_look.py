@@ -72,7 +72,7 @@ def mix(a, b, part):
 
 # How much of the guide's color is in the ground, the second shade and the line
 _DEPTH = {"light": (.13, .19, .27), "dark": (.13, .18, .26)}
-_DEPTHS = {"comedy": {"light": (.28, .36, .07), "dark": (.21, .28, .06)}}   # a real wall: the bricks are darker than the mortar
+_DEPTHS = {"comedy": {"light": (.26, .33, .12), "dark": (.21, .28, .07)}}   # a real wall: the bricks are darker than the mortar
 _TINTS = {"comedy": ("#b8552b", "#e58a5f")}   # brick, not the pink that a pale red makes
 
 
