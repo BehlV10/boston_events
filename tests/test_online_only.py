@@ -135,6 +135,12 @@ class OnlineOnlyTests(unittest.TestCase):
         self.assertTrue(online_only(ev("Morning Meditation", "Lincoln Square BID", url=url)))
         self.assertEqual(online_only(ev("Morning Meditation", "Lincoln Square BID", url=url.replace("-5", "-6"))), "")
 
+    def test_pages_confirmed_on_december_30(self):
+        for url in ("https://tfana.org/events/king-lear-discussion-group-with-tanya-pollard-2027-01-28-700-pm",
+                    "https://njpac.org/event/a-roof-over-every-head/#register",
+                    "https://intrepidmuseum.org/inspiration-academy-new-year-kick"):
+            self.assertTrue(online_only(ev("Event", "Venue", url=url)), url)
+
     def test_series_confirmed_by_hand(self):
         base = "https://www.lgbtbrooklyn.org/event-details/"
         for n in (8, 9):

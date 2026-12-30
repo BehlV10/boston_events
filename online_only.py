@@ -53,6 +53,10 @@ _TEXT_ROOM_RE = re.compile(
 
 # Confirmed online by opening their pages in the 2026-12-21 audit; the listing itself doesn't say so
 _KNOWN_ONLINE = {
+    # 2026-12-30: "Where Online - Zoom", "virtual panel discussion", "virtual open house"
+    "tfana.org/events/king-lear-discussion-group-with-tanya-pollard-2027-01-28-700-pm",
+    "njpac.org/event/a-roof-over-every-head",
+    "intrepidmuseum.org/inspiration-academy-new-year-kick",
     "acemakerspace.org/event/ace-makerspace-board-meeting-virtual-1-12-27",
     "acemakerspace.org/event/new-member-orientation-now-online-1-7-27",
     "bronxriver.org/event/friends-of-shoelace-park-meeting-9",
