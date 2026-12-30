@@ -1149,8 +1149,8 @@ def build_json_ld(events, site_url=None):
                 "longitude": geo["lng"]
             }
 
-        url = e.get("url") or e.get("link") or f"{site_url}/"
-        ev_img = e.get("img") or e.get("image") or f"{site_url}/og-image.jpg"
+        url = seo.schema_url(e.get("url") or e.get("link"), f"{site_url}/")
+        ev_img = seo.schema_url(e.get("img") or e.get("image"), f"{site_url}/og-image.jpg")
         ev_schema = {
             "@type": "Event",
             "name": title,
@@ -6759,7 +6759,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         venue_name = e.get("venue") or e.get("_source_venue") or "Boston Area Venue"
         city = _event_city(venue_name, e.get("_source_venue"), e)
         city_label = CITY_LABELS.get(city, "Boston")
-        url = e.get("url") or e.get("link") or hub_canonical
+        url = seo.schema_url(e.get("url") or e.get("link"), hub_canonical)
         geo = resolve_event_geo(e)
         start_date, end_date = _ld_dates(e)
         if not start_date:
@@ -6786,7 +6786,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                 "longitude": geo["lng"]
             }
 
-        ev_img = e.get("img") or e.get("image") or f"{site_url}/og-image.jpg"
+        ev_img = seo.schema_url(e.get("img") or e.get("image"), f"{site_url}/og-image.jpg")
         hub_ev = {
             "@type": "ListItem",
             "position": idx + 1,

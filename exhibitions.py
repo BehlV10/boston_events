@@ -1530,23 +1530,27 @@ def walks_html(walk_list):
 
 
 def json_ld(shows, site_url, limit=60):
+    import seo
+
+    page = f"{site_url.rstrip('/')}/{SLUG}/"
     items = []
     for i, s in enumerate(shows[:limit], 1):
-        ev = {"@type": "ExhibitionEvent", "name": s["title"], "url": s["url"],
+        ev = {"@type": "ExhibitionEvent", "name": s["title"], "url": seo.schema_url(s.get("url"), page),
               "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
               "location": {"@type": "Place", "name": s["venue"],
-                           "address": s.get("address") or "New York, NY"}}
+                           "address": s.get("address") or "Boston, MA"}}
         if s.get("start"):
             ev["startDate"] = s["start"]
         if s.get("end"):
             ev["endDate"] = s["end"]
-        if s.get("image"):
-            ev["image"] = s["image"]
+        img = seo.schema_url(s.get("image"))
+        if img:
+            ev["image"] = img
         if s.get("free"):
             ev["isAccessibleForFree"] = True
         items.append({"@type": "ListItem", "position": i, "item": ev})
     data = {"@context": "https://schema.org", "@type": "ItemList", "name": "Art exhibitions on view in Boston, Cambridge and Somerville",
-            "url": f"{site_url.rstrip('/')}/{SLUG}/", "numberOfItems": len(shows), "itemListElement": items}
+            "url": page, "numberOfItems": len(shows), "itemListElement": items}
     return f'<script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>'
 
 
