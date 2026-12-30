@@ -391,8 +391,8 @@ CSS = """
   .fm-g-on.fm-g-off { background: transparent; color: var(--muted); font-weight: 400; pointer-events: none; }
   .fm-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 10px 2px 0; }
   .fm-legend .fm-g { width: 22px; }
-  .fm-mhead { font-size: 28px; margin: 6px 0 6px; letter-spacing: -.01em; }
-  .fm-mhead span { color: var(--muted); font-weight: 500; }
+  .fm-mhead { font-family: var(--head); font-size: 34px; margin: 6px 0 6px; letter-spacing: -.01em; }
+  .fm-mhead span { color: var(--muted); }
   .fm-month + .fm-month .fm-mhead { margin-top: 30px; }
   .fm-day { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; padding: 12px 0; scroll-margin-top: 72px;
             border-top: 1px dashed var(--border); }
