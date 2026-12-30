@@ -10950,7 +10950,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             arts_boxes = "\n".join(
                 f'''<label class="chk chk-subgenre">
             <input type="checkbox" class="artsub-chk" value="{escape(k)}" checked>
-            <span>{escape(lbl)} <span class="count">{arts_counts.get(k, 0)}</span></span>
+            <span>{escape(re.sub(r"^[^\w(]+", "", lbl))} <span class="count">{arts_counts.get(k, 0)}</span></span>
           </label>'''
                 for k, lbl in ARTS_SUBCATEGORIES)
             cat_items.append(item_html + "\n" + f'''<div class="subgenre-container filter-group-arts" id="artsub-container">
@@ -10986,7 +10986,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         </label>
         <label class="chk">
           <input type="checkbox" class="recur-chk" value="weekly" checked>
-          <span><span class="chip-icon">↻ </span>Weekly recurring <span class="count">{recurring_count}</span></span>
+          <span>Weekly recurring <span class="count">{recurring_count}</span></span>
         </label>'''
 
     venue_counts = {v: 0 for v in all_venue_names}

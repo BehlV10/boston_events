@@ -37,7 +37,8 @@ LIGHT_THEME_CSS = """
     background: rgba(255, 255, 255, 0.85);
     border-color: var(--border);
   }
-  [data-theme="light"] .theme-pill-btn:hover { color: var(--fg); }
+  [data-theme="light"] .theme-pill-btn:not(.active) { color: #475569; }
+  [data-theme="light"] .theme-pill-btn:not(.active):hover { color: var(--fg); }
   [data-theme="light"] .theme-pill-btn.active { background: var(--accent); color: #fff; box-shadow: 0 1px 4px rgba(37, 99, 235, 0.35); }
   [data-theme="light"] .theme-pill-holiday { color: var(--fg); }
   [data-theme="light"] .holiday-greeting { color: var(--fg); }
