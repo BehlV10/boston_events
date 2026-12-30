@@ -90,8 +90,8 @@ CSS = """
 .sc-tabs button:focus-visible { outline:2px solid var(--c-fg); outline-offset:-4px; }
 .sc-n { color:var(--c-muted); }
 /* What kind of class it is, in the first column: a line icon in the kind's color */
-.sc-kind { display:grid; place-items:center; width:40px; height:40px; justify-self:end; border-radius:8px; background:rgba(var(--sc-c),.16); color:var(--c-fg); }
-.sc-kind::before { content:""; width:24px; height:24px; background:currentColor; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
+.sc-ico { display:grid; place-items:center; width:40px; height:40px; justify-self:end; border-radius:8px; background:rgba(var(--sc-c),.16); color:var(--c-fg); }
+.sc-ico::before { content:""; width:24px; height:24px; background:currentColor; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
 .sc-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%,420px),1fr)); gap:0 36px; }
 .sc-grid .ch-card { border-top:1px solid var(--c-border); }
 .sc-grid .ch-card-lead { grid-template-columns:40px minmax(0,1fr); }
@@ -370,7 +370,7 @@ def _key(t):
 
 
 def _icon(types):
-    return f'<span class="sc-kind{f" sc-{types[0]}" if types else ""}" data-ph="ball" aria-hidden="true"></span>'
+    return f'<span class="sc-ico{f" sc-{types[0]}" if types else ""}" data-ph="ball" aria-hidden="true"></span>'
 
 
 def _studio_card(title, meta, tags, action, find, types, city, ll=""):
