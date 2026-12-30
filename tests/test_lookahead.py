@@ -56,6 +56,20 @@ class TribeIcal(unittest.TestCase):
         self.assertIn("/events/list/?ical=1&tribe-bar-date=", urls[1])
         self.assertGreaterEqual(max(e["date"] for e in out), scrapers._lookahead_iso())
 
+    def test_a_list_address_is_stepped_too(self):
+        """The Dance Complex's calendar moved to /events-at-dc/list/ (its old address still answers, with nothing)."""
+        urls = []
+
+        def fake(url, ua):
+            urls.append(url)
+            return [_ev(len(urls) * 2, "a")]
+
+        with mock.patch.object(scrapers, "scrape_ical", side_effect=fake):
+            scrapers.scrape_tribe_ical("https://dance.example/events-at-dc/list/?ical=1", "ua")
+        self.assertTrue(urls[1].startswith("https://dance.example/events-at-dc/list/?ical=1&tribe-bar-date="))
+        url = next(v["url"] for v in scrapers.VENUES if v["name"] == "The Dance Complex")
+        self.assertEqual(url, "https://www.dancecomplex.org/events-at-dc/list/?ical=1")
+
 
 if __name__ == "__main__":
     unittest.main()

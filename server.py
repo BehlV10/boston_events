@@ -304,6 +304,12 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             theater_deals.refresh("boston")
         except Exception as e:  # noqa: BLE001
             print(f"Warning: theater deals refresh failed: {e}")
+        try:  # 30-second song previews cached across scrapes (song_previews.json -> static/song_previews.json)
+            import song_preview
+            song_preview.refresh(place_events)
+            song_preview.write_public(place_events, os.path.join(base_dir, song_preview.PUBLIC_PATH))
+        except Exception as e:  # noqa: BLE001
+            print(f"Warning: song preview refresh failed: {e}")
         event_index = None
         try:   # one index, so the guides' details panels only name pages that get written
             import event_pages

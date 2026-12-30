@@ -189,6 +189,20 @@ class DirectFamilyCalendars(unittest.TestCase):
         self.assertEqual((start.hour, start.minute, title), (18, 15, "Family Literacy Night"))
         self.assertEqual(place, "City Hall, 795 Massachusetts Ave")
 
+    def test_cambridge_reads_next_month_near_the_end_of_this_one(self):
+        """The calendar shows one month at a time: on December 28 the January family days were missing."""
+        card = ('<li class="eventItem"><time datetime="2030-01-09 10:00:00"><strong><span>10:00 AM</span></strong></time>'
+                '<a id="x" href="/citycalendar/view.aspx?guid=abc123">Winter Family Fun Day</a>'
+                '<em class="location">Rindge Field, Cambridge</em><p>A free event.</p></li>')
+        now = datetime(2029, 12, 28, 12, tzinfo=EASTERN)
+        with patch.object(S._SESSION, "get", side_effect=[MagicMock(text=""), MagicMock(text=card)]) as get, \
+                patch.object(S.time, "sleep"), patch.object(S, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = now
+            events = S.scrape_cambridge_families("https://www.cambridgema.gov/citycalendar", "ua")
+        self.assertEqual([c.kwargs["params"]["start"] for c in get.call_args_list], ["20291228T000000", "20300101T000000"])
+        self.assertEqual([(e["name"], e["date"], e["price"]) for e in events],
+                         [("Winter Family Fun Day", "2030-01-09T15:00:00+00:00", "Free")])
+
     def test_discovery_museum_skips_members_only(self):
         card = ('<h3 class="teaser-title h2"><a href="/events-programs/{0}">{1}</a></h3>'
                 '<time datetime="2030-11-12T10:00:00-05:00">10:00am</time>')

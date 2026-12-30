@@ -13,6 +13,7 @@ import unittest
 import exhibitions
 import film_posters
 import market_images
+import song_preview
 import template
 import theater_deals
 
@@ -21,7 +22,7 @@ _LOCAL = {None, "", "localhost", "127.0.0.1", "::1", "0.0.0.0"}
 _attempts = []
 # The deploy runs this suite with its keys set, a pull request without: with a key, a test that only reached the
 # "no key" path elsewhere asks the real service. No test may depend on that, so none sees a key (tests set their own).
-_KEYS = ("AMC_VENDOR_KEY", "GRACENOTE_API_KEY", "SERPAPI_KEY", "TMDB_READ_TOKEN", "TICKETMASTER_API_KEY")
+_KEYS = ("AMC_VENDOR_KEY", "GRACENOTE_API_KEY", "SERPAPI_KEY", "TMDB_READ_TOKEN", "EVENTBRITE_TOKEN", "TICKETMASTER_API_KEY")
 
 
 def _refuse(host):
@@ -62,6 +63,9 @@ if not LIVE:
     def _no_poster_lookup(names):
         raise film_posters.RateLimited("tests run offline")  # stops asking and records no miss
 
+    def _no_song_lookup(name):
+        raise song_preview.RateLimited("tests run offline")  # stops asking and records no miss
+
     _refresh_deals, _refresh_exhibitions = theater_deals.refresh, exhibitions.refresh
 
     # Tests of the refresh itself bring their own pages (fetch=)
@@ -72,6 +76,7 @@ if not LIVE:
         return _refresh_exhibitions(path, *args, **kwargs) if "fetch" in kwargs else exhibitions.load_snapshot(path)
 
     film_posters._lookup_batch = _no_poster_lookup
+    song_preview._lookup = _no_song_lookup
     market_images._fetch_og_image = lambda url: ""
     theater_deals.refresh = _saved_deals
     exhibitions.refresh = _saved_exhibitions

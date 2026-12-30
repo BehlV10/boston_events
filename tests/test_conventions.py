@@ -1,5 +1,6 @@
 """Convention sites (MICE, PAX East, Boskone...): dates and daily hours read from each site, one card
 per day with its own hours, labelled "thru Sun" / "Final day", kept on the page until it closes."""
+import functools
 import unittest
 from datetime import date, datetime, timedelta
 from unittest import mock
@@ -79,9 +80,10 @@ class RunCards(unittest.TestCase):
     def _mice(self, days_ahead=1):
         d1 = datetime.now(EASTERN).date() + timedelta(days=days_ahead)
         d2 = d1 + timedelta(days=1)
+        at = lambda d, hour: datetime(d.year, d.month, d.day, hour, tzinfo=EASTERN).isoformat()   # -05:00 or, in summer, -04:00
         mk = lambda d, close: {
             "name": "MICE: Massachusetts Independent Comics Expo", "venue": "808 Gallery at Boston University",
-            "date": f"{d.isoformat()}T11:00:00-05:00", "end": f"{d.isoformat()}T{close}:00:00-05:00",
+            "date": at(d, 11), "end": at(d, close),
             "run_start": d1.isoformat(), "run_end": d2.isoformat(), "category": "family"}
         return d1, d2, [mk(d1, 18), mk(d2, 17)]
 
@@ -158,7 +160,9 @@ class PublicExpos(unittest.TestCase):
         if body is not None:
             page.body = mock.Mock()
             page.body.get_text.return_value = body
-        with mock.patch.object(scrapers, "fetch_soup", return_value=page):
+        read = functools.partial(scrapers.parse_convention_text, today=self.TODAY)   # the day the text was saved
+        with mock.patch.object(scrapers, "fetch_soup", return_value=page), \
+                mock.patch.object(scrapers, "parse_convention_text", read):
             return scrapers.scrape_convention_site(url, "ua")
 
     def test_anime_boston_reads_the_body_not_a_stale_title(self):

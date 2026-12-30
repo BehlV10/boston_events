@@ -1,0 +1,58 @@
+name: Tests on coming dates
+
+# The live update runs the tests before it publishes, so one that breaks on a certain date stops the site that day.
+# On Dec 25, 26 and 27, 2026 that happened, mostly over January dates read in December. This runs the tests as if it
+# were days still ahead, so they turn up here first: nothing here touches the site. A failure names the date; to
+# see it on your own computer: pip install time-machine && python scripts/tests_on_date.py 2027-01-01T00:20
+
+on:
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: "20 13 * * 1"   # Mondays, for weeks without a pull request
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coming-dates-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # New York time. "tonight" is just after the next midnight, the hour that broke most often; Dec 31 and
+        # Jan 1 are the next ones.
+        day: [tonight, in 10 days, in 5 weeks, Dec 31, Jan 1]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt "time-machine>=2.16"
+      # events.json lives on the `data` branch (not main); some tests build from the real file.
+      - name: Restore events.json from the data branch
+        run: |
+          git fetch -q --depth=1 origin data && git show FETCH_HEAD:events.json > events.json || rm -f events.json
+          git show FETCH_HEAD:studio_classes.json > studio_classes.json 2>/dev/null || rm -f studio_classes.json
+      - name: Tests as of that day
+        env:
+          DAY: ${{ matrix.day }}
+          TZ: America/New_York
+        run: |
+          case "$DAY" in
+            tonight) when=$(date -d tomorrow +%Y-%m-%dT00:20) ;;
+            "in 10 days") when=$(date -d "+10 days" +%Y-%m-%dT05:00) ;;
+            "in 5 weeks") when=$(date -d "+35 days" +%Y-%m-%dT12:00) ;;
+            "Dec 31") when=$(date +%Y-12-31T18:00) ;;
+            "Jan 1") when=$(( $(date +%Y) + 1 ))-01-01T00:20 ;;
+          esac
+          # The tests themselves run in UTC, as in the live update
+          TZ=UTC python -W ignore scripts/tests_on_date.py "$when"

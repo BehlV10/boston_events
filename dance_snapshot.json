@@ -187,9 +187,20 @@
     "price": null,
     "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2-2/2027-02-24/",
     "venue": "Park Avenue Congregational Church"
+   },
+   {
+    "address": "1555 Massachusetts Avenue, Cambridge, MA",
+    "category": "dance",
+    "date": "2027-02-27T00:30:00+00:00",
+    "description": "English Dance Basics are available, starting at 7:10pm; please talk to the person at the door if interested. Tonight’s dance is mask optional, unless circumstances change as the date approaches. Please bring your own water bottle. Most dances are cal",
+    "end": "2027-02-27T02:30:00+00:00",
+    "name": "Harvard Square English Dance",
+    "price": null,
+    "url": "https://www.cds-boston.org/event/harvard-square-english-dance-6-2-2/2027-02-26/",
+    "venue": "Harvard-Epworth United Methodist Church"
    }
   ],
-  "fetched_at": "2026-12-26T07:03:52+00:00"
+  "fetched_at": "2026-12-28T19:10:52+00:00"
  },
  "neffa": {
   "events": [
@@ -254,7 +265,7 @@
     "venue": "Concord Scout House"
    }
   ],
-  "fetched_at": "2026-12-26T07:03:52+00:00"
+  "fetched_at": "2026-12-28T19:10:52+00:00"
  },
  "swing_central": {
   "events": [
@@ -277,6 +288,6 @@
     "venue": "Epic Ballroom"
    }
   ],
-  "fetched_at": "2026-12-26T07:03:52+00:00"
+  "fetched_at": "2026-12-28T19:10:52+00:00"
  }
 }

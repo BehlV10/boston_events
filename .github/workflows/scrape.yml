@@ -20,14 +20,21 @@ permissions:
   id-token: write
   issues: write   # scripts/source_alerts.py: one issue per watched source while it's failing
 
+# A newer run replaces a waiting one of its own kind only: the newest merged pull request holds the ones before
+# it. Different kinds queue for the job's "pages" group below, where one run at a time builds and publishes. With
+# one group for all, a pull request merged 10 seconds after a scheduled scrape queued cancelled it (Dec 26, 2026).
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: scrape-${{ github.event_name }}-${{ inputs.reuse_listings }}
 
 jobs:
   scrape:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    concurrency:
+      group: pages
+      queue: max
+    # Tests (~6m) + sources (~6m) + studios (~3m) + pages (~8m) + deploy (~1m) is about 25m, which was also the limit until
+    # it cut off the scrape of Dec 27, 2026. The limit only catches a run that hangs, so keep it well above that.
+    timeout-minutes: 60
     outputs:
       pages_artifact: ${{ steps.pages_artifact.outcome }}
     env:
@@ -37,6 +44,9 @@ jobs:
       AMC_VENDOR_KEY: ${{ secrets.AMC_VENDOR_KEY }}
       GRACENOTE_API_KEY: ${{ secrets.GRACENOTE_API_KEY }}
       SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      # Eventbrite private token (eventbrite.com > Account settings > Developer links > API keys), for eventbrite_check.py.
+      # Without it Eventbrite may refuse GitHub's machines, and its listings stay as they were.
+      EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}
       # Film posters Wikipedia doesn't have (film_posters.py; skipped while unset).
       TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
       # Ticketmaster Discovery API (venue calendars, prices, original-seller links).
@@ -92,6 +102,7 @@ jobs:
             carousel-${{ runner.os }}-
 
       - name: Scrape events (full on schedule/manual; reuse snapshot on push or when asked)
+        id: scrape
         env:
           REUSE: ${{ github.event_name == 'push' || inputs.reuse_listings == true }}
         run: |
@@ -119,6 +130,17 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: python scripts/source_alerts.py events.json
+      # The cache step above keeps the sources' saved copies only when the whole run succeeds. Keep them as soon as they
+      # are read, so a run that fails later doesn't leave the next one to read every site again.
+      - name: Keep what was read, even if a later step fails
+        if: always() && steps.scrape.outcome != 'skipped' && github.event_name != 'push' && inputs.reuse_listings != true
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            .cache/venues
+          key: venue-cache-${{ runner.os }}-${{ github.run_id }}-scraped
+
       - run: python server.py export html index.html
       - run: cp index.html events.html
 
@@ -142,7 +164,7 @@ jobs:
             git check-ignore -q "$p" && continue   # *.txt also finds the built search_index.txt
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then paths="$paths $p"; else echo "::warning::Not staging $p: it doesn't exist"; fi
           done
-          git add $paths $(ls serpapi_showtimes.json film_posters.json market_images.json 2>/dev/null)
+          git add $paths $(ls serpapi_showtimes.json film_posters.json market_images.json song_previews.json static/song_previews.json 2>/dev/null)
           if git diff --staged --quiet; then
             echo "no changes"
           else
@@ -246,6 +268,17 @@ jobs:
       - name: Ping Search Engines (IndexNow)
         continue-on-error: true
         run: python scripts/ping_indexnow.py
+
+  # A run that hits its time limit counts as "cancelled", not failed, so nothing says that the site wasn't
+  # updated: on Dec 27, 2026 the day's scrape was cut off that way. This makes such a run fail, which GitHub emails about.
+  cut-off:
+    needs: scrape
+    if: ${{ always() && needs.scrape.result == 'cancelled' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::The site was not updated: the scrape was cancelled or hit its time limit (timeout-minutes in scrape.yml)."
+          exit 1
 
   # The backup copy. GitHub Pages is sometimes slow enough to time out, which must not fail the run.
   deploy:

@@ -75,10 +75,10 @@ class OnSaleStripRenderingTests(unittest.TestCase):
             },
         ]
         html = template.render_hub_page("comedy", events)
-        self.assertIn("Going On Sale Soon (1)", html)  # deduped to 1 card
+        self.assertIn("Going on sale soon (1)", html)  # deduped to 1 card
         self.assertIn("Presale live", html)
         self.assertIn("calendar.google.com/calendar/render", html)
-        self.assertIn("+ Remind me", html)
+        self.assertIn("Remind me", html)
 
     def test_strip_omitted_when_no_upcoming_onsale(self):
         show_dt = _dt.datetime.now(scrapers.EASTERN) + _dt.timedelta(days=5)
@@ -117,7 +117,7 @@ class OnSaleStripRenderingTests(unittest.TestCase):
             "presale_count": 4,
         })
         html = template.render_hub_page("comedy", filler)
-        self.assertIn("Going On Sale Soon (1)", html)
+        self.assertIn("Going on sale soon (1)", html)
         self.assertIn("NOEL MILLER: LIVE", html)
 
 

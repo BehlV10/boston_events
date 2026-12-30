@@ -99,9 +99,19 @@ _HEADING_DATE_RE = re.compile(
 )
 
 
-def _extract_dates(body, ref_year=None):
-    """Return sorted unique ISO dates found in day headings (e.g. 'FRIDAY, NOV 27')."""
-    today = date.today()
+def _post_day(md_path):
+    """The day a post is for, from its file name ("weekday-roundup-2026-12-28.md"), or None."""
+    m = re.search(r"\d{4}-\d{2}-\d{2}", os.path.basename(md_path or ""))
+    try:
+        return date.fromisoformat(m.group()) if m else None
+    except ValueError:
+        return None
+
+
+def _extract_dates(body, ref_year=None, on=None):
+    """Return sorted unique ISO dates found in day headings (e.g. 'FRIDAY, NOV 27'), in the year of `on` (the post's
+    day; today if not given): a December post turned into an email in January still asks for December's weather."""
+    today = on or date.today()
     year = ref_year or today.year
     found = []
     for mon_s, day_s in _HEADING_DATE_RE.findall(body.upper()):
@@ -125,13 +135,13 @@ _TITLE_RANGE_RE = re.compile(
 )
 
 
-def _dates_from_title(title, ref_year=None):
+def _dates_from_title(title, ref_year=None, on=None):
     """ISO dates for the range in a title like 'NYC weekend roundup: Nov 27–29' (at most 7 days)."""
     for mon1, d1, mon2, d2 in _TITLE_RANGE_RE.findall(title or ""):
         m1, m2 = _MONTHS.get(mon1.lower()), _MONTHS.get((mon2 or mon1).lower())
         if not (m1 and m2):
             continue
-        today = date.today()
+        today = on or date.today()
         y1 = ref_year or (today.year + 1 if (m1 == 1 and today.month == 12) else today.year)
         y2 = y1 + 1 if m2 < m1 else y1
         try:
@@ -143,9 +153,9 @@ def _dates_from_title(title, ref_year=None):
     return []
 
 
-def fetch_weather_strip(body, ref_year=None, title=""):
+def fetch_weather_strip(body, ref_year=None, title="", on=None):
     """Fetch Boston daily forecast from Open-Meteo for the days in `body` and render a compact email table."""
-    dates = _extract_dates(body, ref_year=ref_year) or _dates_from_title(title, ref_year=ref_year)
+    dates = _extract_dates(body, ref_year=ref_year, on=on) or _dates_from_title(title, ref_year=ref_year, on=on)
     if not dates:
         return ""
     lat, lon = WEATHER_COORDS
@@ -387,7 +397,7 @@ def write_email(md_path, out_dir=None, include_weather=True):
     subject, preview = subject_and_preview(title, body)
     mode = email_mode(md_path, title)
     is_weekend, is_weekdays = mode == "weekend", mode == "weekday"
-    weather_html = fetch_weather_strip(body, title=title) if include_weather else ""
+    weather_html = fetch_weather_strip(body, title=title, on=_post_day(md_path)) if include_weather else ""
     body, kept, total = trim_for_email(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays)
     html = body_to_html(body, weather_html=weather_html, is_weekend=is_weekend, is_weekdays=is_weekdays, kept=kept, total=total)
     out_dir = out_dir or os.path.join(ROOT, "email")

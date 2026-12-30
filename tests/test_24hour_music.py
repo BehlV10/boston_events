@@ -2,6 +2,7 @@
 import os
 import sys
 import unittest
+from datetime import datetime, timedelta
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -11,9 +12,11 @@ import scrapers  # noqa: E402
 
 class VenueInTitle(unittest.TestCase):
     def test_a_burren_show_at_the_somerville_theatre_is_listed_there(self):
+        night = datetime.now(scrapers.EASTERN) + timedelta(days=30)
+
         def perf(event, eid):
             return {"Event": event, "EventID": eid, "Venue": "The Burren", "VenueCity": "Somerville",
-                    "PerformanceDateTime": "Saturday, March 06, 2027 08:00:00 PM"}
+                    "PerformanceDateTime": f"{night:%A, %B %d, %Y} 08:00:00 PM"}
         reply = mock.Mock()
         reply.json.return_value = {"performance": [
             perf("LUNASA @ Somerville Theater!  (Tix Available @ SOMERVILLE THEATER WEBSITE.  Links Below", 1735),

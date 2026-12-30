@@ -9,9 +9,11 @@ eventPanel(host) wires the panel up; the page tells it how its cards look:
   ready(li)      false for a card without details  key(li)        finds the card again after a redraw
   sameDay(iso)   the cards showing on that day    at(li)          {epoch, lat, lng}, 0 when not known
   info(li)       {title, url, iso, when, epoch, endEpoch, lat, lng, venue, price, paid, cal, slug, sharePage, pic, about,
-                 altHTML, whereHTML, noteHTML, hosts}   hosts: [[slug, name]] of who's putting it on (hosts.py), if known
+                 altHTML, whereHTML, noteHTML, hosts, cat}   hosts: [[slug, name]] of who's putting it on (hosts.py), if known
   dayWord(iso, epoch)   "Tonight"                 saved(li), save(li)   the card's own star
 """
+
+import song_preview
 
 CSS = r"""
   .ev-panel { position:fixed; inset:0 0 0 auto; width:min(460px, 100vw); height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; border-left:1px solid var(--border); background:var(--card); color:var(--fg); overflow-y:auto; overscroll-behavior:contain; font-size:15px; line-height:1.55; }
@@ -107,9 +109,56 @@ SWIPE_JS = r"""
 
 """
 
-CSS += SWIPE_CSS
+PREVIEW_CSS = r"""
+  .ev-preview { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 12px; margin:0 0 14px; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
+  .ev-preview[hidden] { display:none; }
+  .ev-pv-btn { flex:0 0 44px; height:44px; padding:0; border:0; border-radius:50%; background:var(--accent); color:#0c0e14; font-size:14px; cursor:pointer; }
+  [data-theme="light"] .ev-pv-btn { color:#fff; }
+  .ev-pv-art { flex:0 0 44px; width:44px; height:44px; border-radius:6px; object-fit:cover; background:var(--border); }
+  .ev-pv-meta { flex:1 1 0; min-width:0; }
+  .ev-pv-meta b, .ev-pv-meta span { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; line-height:1.4; }
+  .ev-pv-meta span { font-size:13px; color:var(--muted); }
+  .ev-pv-bar { height:3px; margin-top:6px; border-radius:2px; background:var(--border); overflow:hidden; }
+  .ev-pv-bar i { display:block; height:100%; width:0; background:var(--accent); }
+  .ev-panel .ev-pv-from { flex:1 0 100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin:0; font-size:12px; color:var(--muted); }
+  .ev-pv-from a { display:inline-flex; align-items:center; min-height:32px; color:var(--accent); font-size:13px; font-weight:600; }
+  .ev-pv-from img { display:block; width:auto; height:32px; }
+"""
 
-JS = SWIPE_JS + r"""
+PREVIEW_JS = (song_preview.JS + r"""
+    async function evPreview(box, title, stillOpen, setAudio) {
+      const slot = box.querySelector('.ev-preview'), song = slot && await evSong(title);
+      if (!song || !stillOpen() || !box.open || !slot.isConnected) return;
+      const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      slot.innerHTML = `<button type="button" class="ev-pv-btn"></button>`
+        + (song.art ? `<img class="ev-pv-art" src="${esc(song.art)}" alt="" referrerpolicy="no-referrer">` : '')
+        + `<div class="ev-pv-meta"><b>${esc(song.track)}</b><span>${esc(song.artist)}</span><div class="ev-pv-bar" aria-hidden="true"><i></i></div></div>`
+        + `<p class="ev-pv-from"><a href="${esc(song.link)}" target="_blank" rel="noopener">__APPLE__</a> <span>30-second preview provided courtesy of iTunes</span></p>`;
+      const btn = slot.querySelector('.ev-pv-btn'), bar = slot.querySelector('.ev-pv-bar i');
+      // The button follows the player, which a phone's own controls or a call can stop too
+      const show = on => { btn.textContent = on ? '❚❚' : '▶\uFE0E'; btn.setAttribute('aria-label', `${on ? 'Pause' : 'Play'} 30-second preview of ${song.track} by ${song.artist}`); };
+      show(false);
+      slot.hidden = false;
+      let mine = null;
+      btn.addEventListener('click', () => {
+        if (!mine) {
+          const a = mine = new Audio(song.audio);
+          setAudio(a);
+          a.addEventListener('play', () => show(true));
+          a.addEventListener('pause', () => show(false));
+          a.addEventListener('timeupdate', () => { if (a.duration) bar.style.width = `${Math.min(100, a.currentTime / a.duration * 100)}%`; });
+          a.addEventListener('ended', () => { show(false); bar.style.width = '0'; });
+          a.addEventListener('error', () => { show(false); mine = null; });   // the next tap tries again
+        }
+        if (mine.paused) mine.play().catch(() => show(false)); else mine.pause();
+      });
+    }
+
+""").replace("__APPLE__", song_preview.LINK)
+
+CSS += SWIPE_CSS + PREVIEW_CSS
+
+JS = SWIPE_JS + PREVIEW_JS + r"""
     // ---- event_panel.py ----
     // The hour in the city (0-23), wherever the visitor is
     function evHour(ms, tz) { return +new Date(ms).toLocaleString('en-US', { timeZone: tz, hour: 'numeric', hourCycle: 'h23' }); }
@@ -191,7 +240,14 @@ JS = SWIPE_JS + r"""
       document.body.appendChild(box);
       const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
       const page = slug => new URL(`e/${slug}/`, host.root()).href;
-      let card = null, key = '', near = [], pushed = false;
+      let card = null, key = '', near = [], pushed = false, audio = null;
+      function stopAudio() {
+        if (!audio) return;
+        audio.pause();
+        audio.removeAttribute('src');
+        audio.load();
+        audio = null;
+      }
       // The list can be redrawn while the panel is open, so find the card again by its key.
       const current = () => card && card.isConnected ? card : Array.from(document.querySelectorAll(host.card)).find(li => host.key(li) === key) || card;
 
@@ -212,6 +268,7 @@ JS = SWIPE_JS + r"""
         return out;
       }
       function open(li) {
+        stopAudio();
         const ev = host.info(li), word = host.dayWord(ev.iso, ev.epoch);
         let site = '';
         try { site = new URL(ev.url).hostname.replace(/^www\./, ''); } catch (_) {}
@@ -225,17 +282,18 @@ JS = SWIPE_JS + r"""
           <p class="ev-where">${ev.whereHTML}</p>
           ${(ev.hosts || []).map(h => `<p class="ev-host" data-h="${esc(JSON.stringify(h))}">Hosted by ${esc(h[1])}</p>`).join('')}
           <div class="ev-acts">
-            ${ev.url ? `<a class="ev-go" href="${esc(ev.url)}" target="_blank" rel="noopener">${ev.paid ? 'Get tickets' : 'Go to event page'} →</a>` : ''}
+            ${ev.url ? `<a class="ev-go" href="${esc(ev.url)}" target="_blank" rel="noopener">${ev.paid ? 'Get tickets' : 'Go to event page'}</a>` : ''}
             <button type="button" data-act="save"></button>
             ${ev.cal ? '<button type="button" data-act="cal" aria-expanded="false">Calendar</button>' : ''}
             <button type="button" data-act="share">Share</button>
           </div>
           <div class="ev-cal" hidden><button type="button" data-cal="google">Google Calendar</button><button type="button" data-cal="ics">Apple or Outlook</button></div>
           ${site ? `<p class="ev-src">From ${esc(site)}. Check there before you go: times and prices can change.</p>` : ''}
+          ${ev.cat === 'music' ? '<div class="ev-preview" hidden></div>' : ''}
           ${ev.noteHTML || ''}
           <p class="ev-about">${esc(ev.about)}</p>
           ${ev.lat ? `<h3>Where</h3><div class="ev-map" role="group" aria-label="Map with a pin at the venue"></div>
-            <p class="ev-dir"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(ev.venue ? ev.venue + ' ' : '')}${ev.lat.toFixed(5)}%2C${ev.lng.toFixed(5)}" target="_blank" rel="noopener">Directions →</a></p>` : ''}
+            <p class="ev-dir"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(ev.venue ? ev.venue + ' ' : '')}${ev.lat.toFixed(5)}%2C${ev.lng.toFixed(5)}" target="_blank" rel="noopener">Directions</a></p>` : ''}
           ${near.length ? `<h3>Also nearby ${word === 'Tonight' ? 'tonight' : 'around then'}</h3><ul class="ev-near">${near.map((x, i) => `<li><button type="button" data-near="${i}"><b>${esc(x.info.title)}</b><span>${esc([x.info.when, x.info.venue, x.mi < .05 ? 'same spot' : x.mi.toFixed(1) + ' mi'].filter(Boolean).join(' · '))}</span></button></li>`).join('')}</ul>` : ''}
         </div>`;
         box.querySelectorAll('.venue-map-jump').forEach(x => x.remove());
@@ -250,6 +308,7 @@ JS = SWIPE_JS + r"""
         box.querySelector('#ev-panel-title').focus({ preventScroll: true });
         document.dispatchEvent(new CustomEvent('ev-open', { detail: { slug: ev.slug, title: ev.title } }));   // counted by tally.js
         if (ev.slug) more(ev.slug, key);
+        if (ev.cat === 'music') { const forKey = key; evPreview(box, ev.title, () => forKey === key, a => { audio = a; }); }
       }
       // The picture and the full description come from the event's own page, fetched only when it's opened.
       async function more(slug, forKey) {
@@ -310,7 +369,7 @@ JS = SWIPE_JS + r"""
       });
       box.addEventListener('close', () => {
         const li = current(), a = li && host.link(li);
-        key = ''; evDropMap(); box.replaceChildren();
+        stopAudio(); key = ''; evDropMap(); box.replaceChildren();
         if (a) a.focus({ preventScroll: true });
         if (pushed) { pushed = false; history.back(); }
       });

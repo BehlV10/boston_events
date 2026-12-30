@@ -558,6 +558,10 @@
   "tmdb": true,
   "url": ""
  },
+ "irandu vaanam": {
+  "checked": "2026-12-28",
+  "url": "https://upload.wikimedia.org/wikipedia/en/d/d1/Irandu_Vaanam.jpg"
+ },
  "it s a wonderful life 80th anniversary": {
   "checked": "2026-12-22",
   "tmdb": true,
@@ -917,6 +921,10 @@
   "checked": "2026-11-29",
   "url": ""
  },
+ "pendulum": {
+  "checked": "2026-12-28",
+  "url": "https://upload.wikimedia.org/wikipedia/en/c/c6/Pendulum_2027_poster.jpg"
+ },
  "perfect memory": {
   "checked": "2026-11-29",
   "url": ""
@@ -957,6 +965,11 @@
  "project hail mary": {
   "checked": "2026-12-07",
   "url": "https://upload.wikimedia.org/wikipedia/en/3/3b/Project_Hail_Mary_poster.jpg"
+ },
+ "puella magi madoka magica the movie rebellion": {
+  "checked": "2026-12-28",
+  "tmdb": true,
+  "url": ""
  },
  "ramayana part 1": {
   "checked": "2026-11-29",
@@ -1031,6 +1044,16 @@
  },
  "see raise the red lantern alamo drafthouse pre film coffee": {
   "checked": "2026-11-29",
+  "url": ""
+ },
+ "see river amc assembly row": {
+  "checked": "2026-12-28",
+  "tmdb": true,
+  "url": ""
+ },
+ "see slayground amc assembly row": {
+  "checked": "2026-12-28",
+  "tmdb": true,
   "url": ""
  },
  "sertab erener": {
