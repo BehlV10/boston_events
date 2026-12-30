@@ -23,6 +23,10 @@
     "checked": "2026-12-22",
     "image": ""
   },
+  "https://artsatthearmory.org/events/smut-slam-3-2026-09-01-2027-01-05/": {
+    "checked": "2026-12-30",
+    "image": "https://artsatthearmory.org/wp-content/uploads/2022/01/smut-slam-boston-open-mic.webp"
+  },
   "https://artsatthearmory.org/events/somerville-flea-holiday-market-2026-2/": {
     "checked": "2026-12-13",
     "image": "https://artsatthearmory.org/wp-content/uploads/2023/10/somerville-flea-market.webp"
@@ -235,6 +239,10 @@
     "checked": "2026-12-23",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_35_54.png"
   },
+  "https://cambridgepl.libcal.com/event/15756152": {
+    "checked": "2026-12-30",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_35_54.png"
+  },
   "https://cambridgepl.libcal.com/event/15757478": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_37_12.png"
@@ -319,6 +327,10 @@
     "checked": "2026-12-23",
     "image": "https://lcimages.s3.amazonaws.com/data/feat_img/3963/7052/1655404083.png"
   },
+  "https://cambridgepl.libcal.com/event/17494903": {
+    "checked": "2026-12-30",
+    "image": "https://lcimages.s3.amazonaws.com/data/feat_img/3963/7052/1655404083.png"
+  },
   "https://cambridgepl.libcal.com/event/17499741": {
     "checked": "2026-12-23",
     "image": "https://cityofcambridge.sharepoint.com/:i:/r/sites/cplallstaff/Shared%20Documents/Youth%20Services/Programming/Standardized%20Program%20Descriptions/2026_NewProgramImages/ca7%20OConnell%20Early%20Childhood/ca7%20Story%20Time.png?csf=1&web=1&e=0WVWLd"
@@ -331,12 +343,20 @@
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_09_04_10_45_56.png"
   },
+  "https://cambridgepl.libcal.com/event/17856985": {
+    "checked": "2026-12-30",
+    "image": "https://d68g328n4ug0e.cloudfront.net/data/feat_img/3963/7052/1761597252.png"
+  },
   "https://cambridgepl.libcal.com/event/17885156": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_10_24_10_38_36.jpg"
   },
   "https://cambridgepl.libcal.com/event/17888900": {
     "checked": "2026-12-22",
+    "image": "https://lcimages.s3.amazonaws.com/data/feat_img/3963/7052/1611778564.jpg"
+  },
+  "https://cambridgepl.libcal.com/event/17888901": {
+    "checked": "2026-12-30",
     "image": "https://lcimages.s3.amazonaws.com/data/feat_img/3963/7052/1611778564.jpg"
   },
   "https://cambridgepl.libcal.com/event/17938413": {
@@ -493,6 +513,10 @@
   },
   "https://goterriers.com/calendar.aspx?game_id=33334&sport_id=3": {
     "checked": "2026-12-22",
+    "image": ""
+  },
+  "https://goterriers.com/calendar.aspx?game_id=33336&sport_id=3": {
+    "checked": "2026-12-30",
     "image": ""
   },
   "https://goterriers.com/g1": {
@@ -1609,6 +1633,10 @@
   },
   "https://www.rosekennedygreenway.org/events/the-frostival-ferris-wheel-24/": {
     "checked": "2026-12-29",
+    "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/01/Ferris-Wheel-Calendar-Page-1.png?wsr"
+  },
+  "https://www.rosekennedygreenway.org/events/the-frostival-ferris-wheel-25/": {
+    "checked": "2026-12-30",
     "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/01/Ferris-Wheel-Calendar-Page-1.png?wsr"
   },
   "https://www.rosekennedygreenway.org/events/the-frostival-ferris-wheel-4-2026-12-24/": {
