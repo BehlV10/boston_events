@@ -589,7 +589,7 @@ body.comedy-hub .hub-grid { display: block; }
   position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; text-decoration: none; color: var(--c-muted);
   background: var(--c-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
-.ch-feat-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ch-feat-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .ch-feat-mic { font-size: 34px; }
 .ch-feat-top { position: absolute; inset: 8px 8px auto; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 /* Words on a picture get a solid ground: a see-through one reads on some photos and not on others */
@@ -756,7 +756,7 @@ span.ch-feat-time { color: var(--c-fg); }
   .ch-thumb { display: none; }
   .ch-card { padding: 9px 0; }
   .ch-card-top { grid-template-columns: minmax(0, 1fr) 40px; gap: 0 4px; }
-  .ch-card-lead { grid-template-columns: 58px minmax(0, 1fr); gap: 0 10px; }
+  .ch-card-lead { grid-template-columns: 70px minmax(0, 1fr); gap: 0 10px; }
   .ch-card-time { font-size: 14px; }
   .ch-card-title { font-size: 15.5px; }
   .ch-card-actions { display: contents; }
