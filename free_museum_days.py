@@ -356,7 +356,7 @@ def teaser_html(today, days=7, limit=6, data=None, city="boston"):
 
 CSS = """
   .fm-main { max-width: 1080px; margin: 0 auto; padding: 16px 16px 48px; }
-  .fm-hero { margin: 6px 0 12px; padding: 22px 22px 20px; border-radius: 14px; }
+  .fm-hero { margin: 6px 0 12px; padding: 22px 22px 20px; border-radius: 14px; background: var(--card); }
   .fm-eyebrow { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .fm-hero h1 { margin: 0 0 8px; }
   .fm-hero .fm-lede { max-width: 660px; margin: 0; }
