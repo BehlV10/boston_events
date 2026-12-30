@@ -28,7 +28,7 @@ NEWSLETTER_NAME = "Wicked Boston Events Weekly"
 SLUG = "newsletter"
 TITLE = f"Get the {NEWSLETTER_NAME} email · Wicked Boston Events"
 DESCRIPTION = ("A free weekly email with the best things to do in Boston, Cambridge & Somerville: concerts, "
-               "comedy, markets, free events and more. One email a week, unsubscribe anytime.")
+               "comedy, markets, free events and more. One or two emails a week, unsubscribe anytime.")
 
 # --- Sign-up box (links to the page) ---
 
@@ -127,7 +127,7 @@ def render_newsletter_page(site_url=None):
 <main>
   <div class="nl-cols"><div>
   <h1>Your week in Boston, sorted</h1>
-  <p class="nl-lede">One email a week with the best things to do in Boston, Cambridge &amp; Somerville,
+  <p class="nl-lede">The best things to do in Boston, Cambridge &amp; Somerville in one or two emails a week,
   picked from 300+ local calendars so you don't have to dig.</p>
   <p class="nl-in">Concerts and DJ nights, comedy, markets and festivals, and plenty that's free.</p>
   <p class="nl-fine">We only use your email to send {escape(NEWSLETTER_NAME)}. No spam, no selling your info.</p>
