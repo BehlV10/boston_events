@@ -3,8 +3,9 @@ Disallow: /roundup/
 Allow: /
 
 # AI model-training crawlers: event listings go stale long before a model ships, so opt out.
-# (Also blocked at the Cloudflare firewall; Google-Extended and Applebot-Extended are
-# robots.txt-only opt-outs and don't affect Google Search or Apple search.)
+# (Also blocked at the Cloudflare firewall; Applebot-Extended is a robots.txt-only opt-out
+# that doesn't affect Apple search. Google-Extended is allowed below because Gemini uses it
+# for live grounding and URL reading as well as training.)
 User-agent: GPTBot
 Disallow: /
 
@@ -12,9 +13,6 @@ User-agent: ClaudeBot
 Disallow: /
 
 User-agent: anthropic-ai
-Disallow: /
-
-User-agent: Google-Extended
 Disallow: /
 
 User-agent: Applebot-Extended
@@ -37,6 +35,10 @@ Disallow: /
 
 # Search & AI answer crawlers: these index pages to cite and link them, so they're allowed.
 User-agent: Googlebot
+Disallow: /roundup/
+Allow: /
+
+User-agent: Google-Extended
 Disallow: /roundup/
 Allow: /
 
