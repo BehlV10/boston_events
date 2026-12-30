@@ -74,6 +74,10 @@ _KNOWN_ONLINE = {
     "somervillepubliclibrary.assabetinteractive.com/calendar/online-intermediate-ell-conversation-group-364",
 }
 
+# The same for a series whose every date gets a new link. The center's calendar gives its street address,
+# but the sign-up page (lu.ma/GASS14Slot1) says the appointments are on Zoom.
+_KNOWN_ONLINE_SERIES = ("lgbtbrooklyn.org/event-details/gender-affirming-surgery-support-letters-counseling",)
+
 
 # Where an event's own page turns to other events
 _PAGE_REST_RE = re.compile(r"\b(?:more|related|upcoming|other|similar) (?:events|programs)\b|\byou may also like\b|\bevent navigation\b|\bprevious previous\b", re.I)
@@ -88,7 +92,8 @@ def online_only(event):
     name = str(event.get("name") or "")
     venue, address = str(event.get("venue") or ""), str(event.get("address") or "")
     text = str(event.get("description") or "")
-    if _bare(event.get("url")) in _KNOWN_ONLINE:
+    url = _bare(event.get("url"))
+    if url in _KNOWN_ONLINE or url.startswith(_KNOWN_ONLINE_SERIES):
         return "page checked by hand"
     if _ROOM_RE.search(name):
         return ""
