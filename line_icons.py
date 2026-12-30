@@ -8,7 +8,6 @@ from urllib.parse import quote
 
 ICONS = {
     "music": '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
-    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
     "moon": '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
     "mic": '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>',
     "ticket": '<path d="M3 7a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-4z"/><path d="M14 5v2M14 11v2M14 17v2"/>',
@@ -38,20 +37,13 @@ def _url(key):
     return "url('data:image/svg+xml," + quote(svg.replace('"', "\x00"), safe=" /:=<>,.-()").replace("%00", '"').replace("<", "%3C").replace(">", "%3E") + "')"
 
 
-def svg(key, size=18):
-    """The drawing itself, for a page that doesn't carry CSS (the main calendar)."""
-    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
-            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONS[key]}</svg>')
-
-
 def tag(key, cls=""):
     return f'<span class="li li-{key}{" " + cls if cls else ""}" aria-hidden="true"></span>'
 
 
 # Places keep their pin: venue links, and the buttons that sort by distance
-_ALSO = {"film": ",.fh-ph,.film-poster-ph"}   # posters that failed to load
 _PINNED = (".hub-venue-link", ".ch-near", ".mk-near-btn", ".camp-near-btn", ".camp-where > a", ".ch-qk#dp-near")
-CSS = ("\n  " + " ".join(f'.li-{k},[data-ph="{k}"]{_ALSO.get(k, "")}{{--li:{_url(k)}}}' for k in ICONS)
+CSS = ("\n  " + " ".join(f'.li-{k},[data-ph="{k}"]{{--li:{_url(k)}}}' for k in ICONS)
        + "\n  .li, .fc-ph::after { display:inline-block; flex:none; width:1.2em; height:1.2em; background:currentColor; vertical-align:-.22em;"
          " -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }\n  "
        + ", ".join(f"{s}::before" for s in _PINNED)

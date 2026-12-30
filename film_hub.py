@@ -208,11 +208,12 @@ def _feat_card(f, today):
     tag = f'<span class="fh-tag">{escape(f["tags"][0])}</span>' if f["tags"] else ""
     url = escape(f["url"]) if f["url"] else ""
     img = (f'<img src="{escape(f["image"])}" alt="" loading="lazy" '
-           f'onerror="this.parentNode.classList.add(\'fh-ph\');this.remove()">') if f["image"] else ""
-    media_cls = "fh-media" + ("" if f["image"] else " fh-ph")
-    media = (f'<a class="{media_cls}" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
-             if url else f'<div class="{media_cls}" aria-hidden="true">') + img + \
-            f'<span class="fh-date">{escape(f["t"].strftime("%a %b %-d"))}</span>{tag}' + ("</a>" if url else "</div>")
+           f'onerror="this.parentNode.remove()">') if f["image"] else ""
+    media = ""   # no picture, or one that fails to load: no box, and the words start the card
+    if img:
+        media = (f'<a class="fh-media" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
+                 if url else '<div class="fh-media" aria-hidden="true">') + img + \
+                f'<span class="fh-date">{escape(f["t"].strftime("%a %b %-d"))}</span>{tag}' + ("</a>" if url else "</div>")
     title = f'<a href="{url}" target="_blank" rel="noopener">{escape(f["title"])}</a>' if url else escape(f["title"])
     more = f' <span class="fh-more">+{f["more"]} more</span>' if f["more"] else ""
     return (f'<article class="fh-card">{media}<div class="fh-body"><h3 class="fh-title">{title}</h3>'
@@ -360,8 +361,6 @@ FILM_CSS = """
   .fh-card { flex:0 0 230px; scroll-snap-align:start; display:flex; flex-direction:column; }
   .fh-media { position:relative; display:block; aspect-ratio:16/10; border-radius:10px; overflow:hidden; text-decoration:none; background:var(--card-hover); }
   .fh-media img { width:100%; height:100%; object-fit:cover; display:block; }
-  .fh-ph { display:flex; align-items:center; justify-content:center; color:var(--muted); }
-  .fh-ph::before { content:""; width:38px; height:38px; background:currentColor; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
   .fh-date, .fh-tag { position:absolute; top:8px; padding:3px 8px; border-radius:6px; font-size:12.5px; font-weight:700; line-height:1.35; }
   .fh-date { left:8px; background:#0c0e14; color:#fff; }
   .fh-tag { right:8px; background:#fff; color:#161a24; }
@@ -403,8 +402,7 @@ FILM_CSS = """
   .film-card { display:flex; gap:16px; border-bottom:1px solid var(--film-line); padding:16px 0; }
   .film-poster { flex:none; width:64px; height:96px; border-radius:8px; overflow:hidden; background:var(--film-tag-bg); }
   .film-poster img { width:100%; height:100%; object-fit:cover; display:block; }
-  .film-poster-ph { display:flex; align-items:center; justify-content:center; }
-  .film-poster-ph::after { content:""; width:24px; height:24px; background:currentColor; opacity:.55; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
+  .film-poster-ph { background:none; }   /* no poster: a gap, so the names still line up */
   .film-main { min-width:0; flex:1; }
   .film-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 8px; }
   .film-head h3 { margin:0; font-size:16px; line-height:1.3; flex:1 1 100%; }

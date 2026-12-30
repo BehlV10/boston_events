@@ -6,13 +6,13 @@ How wickedbostonevents.com should look, read and behave, so every page feels lik
 
 **Dial:** ENERGY 3 / RHYTHM 4 / MOTION 2 (each out of 10)
 
-When this guide and a request disagree, the request wins, and this file changes with it.
+When this guide and a request disagree, the request wins, and this file changes with it. The anti-slop list this began from is a checklist, not the boss: where the owner picked something else, the pick stays (see the end of this file).
 
 ## The five rules
 
 1. **The event comes first.** Time, name, place and price, in that order, in every list on every page.
-2. **One accent.** Blue means "you can press this". Gold means "our pick" or "saved". Green means "free". No other color carries meaning, except the neighborhood colors on maps.
-3. **One heading face.** Barlow Condensed for page titles and day headings; the phone's own font for everything else.
+2. **One accent on a page.** It means "you can press this": blue on the site, and a guide's own color on that guide. Gold means "our pick" or "saved", and green means "free". No other color carries meaning, except the neighborhood colors on maps.
+3. **One heading face.** Barlow Condensed for page titles and day headings; the phone's own font for everything else. A neighborhood's own name is the one exception.
 4. **Both themes, always.** A page is not finished until it reads well in light and dark.
 5. **Plain words.** Say what the reader gets. No filler, no hype.
 
@@ -35,9 +35,10 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 
 `tests/test_design.py` holds every text color to 4.5:1 or better on the page and on a card, in both themes.
 
+- Each guide has its own color and pattern, listed in `guide_look.py`. See "A guide's own look".
 - Text over a photo needs a fade behind it. Look at it in both themes, at phone width.
 - Neighborhoods keep a color each, because the maps and combined lists use it to tell areas apart.
-- The kids, camps and markets pages keep their paper background and drawn banner. They are the only pages with their own background.
+- The camps and holiday pages keep their paper background and drawn banner. They are the only pages with their own background.
 - The holiday themes may dress up the main page for their day.
 
 ## Type
@@ -45,21 +46,34 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 | Use | Face | Size |
 |---|---|---|
 | Page title | Barlow Condensed 700 | 34 to 48px, by screen width |
+| Neighborhood's name, on its page | Fraunces 700, a serif | 34 to 50px, by screen width |
 | Day heading | Barlow Condensed 700 | 28 to 30px |
 | Event name | system, 600 to 700 | 16 to 17px |
 | Venue, note, price | system, 400 to 600 | 14 to 15px |
 | Smallest text anywhere | system | 12px |
 
 - Sentence case everywhere: "Going on sale soon", not "GOING ON SALE SOON". No wide letter spacing.
-- The font file is served from the site itself. Never load one from another site.
+- Both font files are served from the site itself. Never load one from another site.
 
 ## Layout
 
 - One column of rows for lists. A card is for something that stands alone, like a deal, not for every event.
 - A phone screen should show at least three events once the filters are past.
-- Titles start at the left edge, where the list starts. No centered openings.
+- Titles start at the left edge, where the list starts. The newsletter page is the one exception: it has one job, so it is one centered column, with the sign-up box right under a line on what arrives.
 - Spacing steps: 4, 8, 12, 16, 24, 32px. Corners: 8px on controls, 12 to 16px on boxes, round only on pills.
 - Lines and space separate things. Shadows are only for what floats above the page, like a menu or a sheet.
+
+## A guide's own look
+
+A guide should feel like its subject before you read a word. Comedy is a club's brick wall, Jazz is piano keys, Theater is a curtain, Kids is a row of ducklings, Boston is the Zakim Bridge, Cambridge is the Longfellow Bridge and Somerville is a street of triple-deckers.
+
+- **What changes:** the color you press, and a drawn pattern behind the title.
+- **What stays the same:** the rows, the type, the spacing and where everything is.
+- **Both themes:** each pattern has a light and a dark version. A guide is never dark in light mode.
+- **Reading comes first:** `tests/test_guide_look.py` holds the words to 4.5:1 on every shade of a pattern, and the color to 4.5:1 as text and behind a button's words.
+- **Strong colors** go only on an edge along the top, like paper flags or a stall's awning, where no words sit.
+- **A new guide** needs one line in `LOOKS`. Draw something people know from the subject, not a random shape.
+- Camps and the holiday page have their own drawn banners. Exhibitions leads with real artwork.
 
 ## Parts
 
@@ -67,18 +81,21 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 |---|---|---|
 | Event row on the main page | `clean_layout.py` (look), `template.py` (markup) | Star, time, name, venue, tags |
 | Event row on a guide | `card_html()` in `comedy_hub.py` and its twin `cardHtml()` in `COMEDY_JS` | Change both together: the first rows are built ahead, the rest in the browser |
-| Price link | `price_label()` in `comedy_hub.py` | "Free", "From $25", "Tickets" or "Sold out". It is the link itself, so it has no arrow |
+| Price on a guide row | `price_label()` in `comedy_hub.py` | On a computer it ends the venue's line: "Free" or "From $25". On a phone it is on the button. Left out when it isn't known |
+| Ticket button on a guide row | `button_html()` in `comedy_hub.py`, `.ch-cta` | Solid "Get Tickets" on a computer. On a phone it is on the right with the price: "Tickets · $25+", where the plus says it is the lowest price. A free event gets an outlined "Details", with "Free" in green on a phone, and never says tickets. "Sold out" is plain words. No arrow |
+| Venue on a guide row | `.ch-venue-btn` | On a computer it filters the list, and Venue info opens the page. On a phone the name opens the venue's page |
+| Photo on a guide row | `.ch-thumb` | Small, on the right on a computer and under the time on a phone. No photo, no box, and the names still line up |
 | Our pick | `.ch-tag.pick` | Gold words beside the name, no pill |
-| Star | `star_html()` in `comedy_hub.py` | At the end of a row on a computer. On My Feed it follows the name on a phone |
+| Star | `star_html()` in `comedy_hub.py` | At the end of a row on a computer. On a phone it follows the name |
 | Filters | chips for quick choices, one sheet on a phone | A chosen filter is filled in, not only outlined |
 | Venue names in filters | `source_label()` in `template.py` | Visitors never see our own notes, like "(own calendar)". Sources with nothing coming up are left out |
-| Icons | `line_icons.py` | Line drawings in the text color. An emoji is never a button |
+| Icons | `line_icons.py` | Line drawings in the text color. The sun and moon on the light and dark button are the only emoji on a button, and it has a name for screen readers |
 | Top bar and themes | `hub_theme.py`, `light_theme.py` | |
 | Sign-up box | `newsletter.py` | One box, one line on what arrives and how often |
 
 ## States
 
-Every control needs all of these: normal, hover, keyboard focus (a 2px outline you can see), pressed or chosen, and disabled. Every list needs an empty state that says what to change. A picture that fails to load leaves the row as if there had been none.
+Every control needs all of these: normal, hover, keyboard focus (a 2px outline you can see), pressed or chosen, and disabled. Every list needs an empty state that says what to change. A picture that fails to load leaves the row or card as if there had been none: no drawn stand-in.
 
 Controls are at least 44px tall on a phone. Nothing moves by itself, apart from a loading sign.
 
@@ -100,6 +117,23 @@ Don't change these as a tidy-up. Ask first.
 - Following a genre stays hidden from visitors for now.
 - Fitness classes stay off the main page.
 - The blue Following button beside Neighborhoods.
+- Guide rows keep a photo and a clear Get Tickets button.
+- The newsletter page is centered, with a lobster above the headline, standing still. The sign-up form opens with one too.
+- The sun and moon emoji on the light and dark button.
+- Each guide has its own look.
+- A neighborhood's name is in a serif.
+- No drawn stand-in for a missing photo.
+- On a phone, a guide's ticket button is on the right with the price in it, and the photo stays.
+
+## Rules from the list we don't follow, on purpose
+
+| The rule | What we do | Why |
+|---|---|---|
+| No emoji as icons (R-04) | Sun and moon on the theme button, the lobster on the newsletter page | The owner's picks: friendlier, and everyone knows them. Both are hidden from screen readers, and the button has a name |
+| One accent across the site (R-01, R-29) | A color per guide | Guides that all look the same are forgettable. One accent on any one page still holds |
+| One type family (R-06, R-20) | A serif for a neighborhood's name | It gives those pages a sense of place. Small text stays in the plain font |
+| No decoration that isn't information (R-13) | A drawn pattern behind each guide's title | It says which guide this is at a glance. No glow, nothing moves, and it is tested for contrast |
+| No colored side stripe | The stripe beside each category on the main page | Part of the layout the owner picked |
 
 ## Check it
 

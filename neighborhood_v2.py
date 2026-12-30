@@ -47,8 +47,10 @@ _V2_CSS = """
   .hood-hero h1 { margin:0; font-family:inherit; font-size:16px; line-height:1.04; }
   .hood-hero h1 .pre, .hood-hero h1 .post { display:block; font-size:16px; font-weight:600; line-height:1.3; color:var(--muted); }
   .hood-hero h1 .pre { margin-bottom:6px; } .hood-hero h1 .post { margin-top:8px; }
-  .hood-hero h1 .name { display:block; font-family:var(--head);
-    font-size:clamp(40px,5.4vw,60px); line-height:.98; }
+  /* The one serif on the site: the neighborhood's own name */
+  @font-face { font-family:"Fraunces"; font-weight:700; font-display:swap; src:url("/static/fonts/fraunces-700.woff2") format("woff2"); }
+  .hood-hero h1 .name { display:block; font-family:"Fraunces","Iowan Old Style",Georgia,serif; font-weight:700;
+    font-size:clamp(34px,4.6vw,50px); letter-spacing:-.02em; line-height:1.04; }
   .hood-deck { margin:12px 0 0; font-size:15px; color:var(--muted); max-width:54ch; line-height:1.5; }
   .hood-meta { color:var(--muted); font-size:13px; margin:12px 0 0; }
   .hood-meta a { color:var(--hood-accent); text-decoration:none; border-bottom:1px solid color-mix(in srgb, var(--hood-accent) 45%, transparent); }

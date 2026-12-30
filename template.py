@@ -60,6 +60,7 @@ import clean_layout
 import picks_strip
 import follow_pages
 import genre_hubs
+import guide_look
 import hosts
 import near_copies
 from pro_games import is_pro_game
@@ -77,7 +78,6 @@ from college import (
 )
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
-import line_icons
 import hub_theme
 import seo
 from newsletter import newsletter_signup_html
@@ -1150,8 +1150,8 @@ def build_json_ld(events, site_url=None):
                 "longitude": geo["lng"]
             }
 
-        url = e.get("url") or e.get("link") or f"{site_url}/"
-        ev_img = e.get("img") or e.get("image") or f"{site_url}/og-image.jpg"
+        url = seo.schema_url(e.get("url") or e.get("link"), f"{site_url}/")
+        ev_img = seo.schema_url(e.get("img") or e.get("image"), f"{site_url}/og-image.jpg")
         ev_schema = {
             "@type": "Event",
             "name": title,
@@ -6733,7 +6733,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         venue_name = e.get("venue") or e.get("_source_venue") or "Boston Area Venue"
         city = _event_city(venue_name, e.get("_source_venue"), e)
         city_label = CITY_LABELS.get(city, "Boston")
-        url = e.get("url") or e.get("link") or hub_canonical
+        url = seo.schema_url(e.get("url") or e.get("link"), hub_canonical)
         geo = resolve_event_geo(e)
         start_date, end_date = _ld_dates(e)
         if not start_date:
@@ -6760,7 +6760,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
                 "longitude": geo["lng"]
             }
 
-        ev_img = e.get("img") or e.get("image") or f"{site_url}/og-image.jpg"
+        ev_img = seo.schema_url(e.get("img") or e.get("image"), f"{site_url}/og-image.jpg")
         hub_ev = {
             "@type": "ListItem",
             "position": idx + 1,
@@ -7737,7 +7737,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
         hub_js = camps_tail + _CAMPS_FILTER_JS
     elif is_shared_ch:
         kind = hub["style"]
-        kids_head, kids_css, body_class = _ch.COMEDY_HEAD, _ch.COMEDY_CSS, f' class="comedy-hub ch-{kind}"'
+        kids_head, kids_css, body_class = _ch.COMEDY_HEAD, _ch.COMEDY_CSS, f' class="comedy-hub ch-{kind}{" look" if hub_slug in guide_look.LOOKS else ""}"'
         if kind == "edm":   # filtered links from when the dance parties page was here (Dec 22-25, 2026)
             kids_head += ("\n<script>if (/(?:^#|&)(?:when|genre|boro|q|free|late|day|young|queer|view|venue)=/.test(location.hash)) "
                           "location.replace('../dance-parties/' + location.hash);</script>")
@@ -7763,7 +7763,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             _fp.refresh(filtered)   # look up posters for new picture-less titles (cached in film_posters.json)
         except Exception as err:
             print(f"  Film posters skipped: {err}")
-        kids_head, kids_css, body_class = "", _fh.FILM_CSS, ' class="film-hub"'
+        kids_head, kids_css, body_class = "", _fh.FILM_CSS, ' class="film-hub look"'
         hero_html, city_chips_html, cards_body = _fh.render_body(
             filtered, city_of=lambda e: _event_city(e, None) or "other", query=hub.get("query", ""),
             title="Film, Indie Movies & 35mm", subtitle="")
@@ -7794,6 +7794,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     theme_style = ("kids" if is_kids else "camps" if is_camps else "edm" if is_edm else "college" if is_college
                    else "markets" if is_markets else "list")
     kids_css = kids_css + hub_theme.BASE_CSS + hub_theme.STYLE_CSS[theme_style]
+    kids_css += guide_look.css(hub_slug, *((".film-hero", ("film-gold", "film-gold-ink", "muted")) if hub_slug == "film" else ()))
 
     import guide_hubs
     hub_guides_html = guide_hubs.related_html(hub_slug)
@@ -13882,7 +13883,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     font-family: inherit;
     line-height: 1.35;
   }}
-  .theme-pill-btn svg {{ display: block; }}
   .theme-pill-btn:hover {{
     color: #fff;
   }}
@@ -14794,10 +14794,10 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         <div class="theme-toggle-wrap">
           <div class="theme-toggle-pills" role="radiogroup" aria-label="Visual Theme">
             <button type="button" class="theme-pill-btn theme-pill-holiday{' active' if seasonal_key else ''}" id="theme-pill-holiday" data-theme="{seasonal_key or ''}" role="radio" aria-checked="{'true' if seasonal_key else 'false'}" title="{escape(seasonal_label or '')} theme"{'' if seasonal_key else ' hidden'}><span class="holiday-pill-emoji">{seasonal_icon or ''}</span><span class="holiday-pill-label">{escape(seasonal_label or '')}</span></button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic Dark Theme" aria-label="Classic Dark Theme">{line_icons.svg("moon", 16)}</button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'light' else ''}" data-theme="light" role="radio" aria-checked="{'true' if default_theme == 'light' else 'false'}" title="Light Theme" aria-label="Light Theme">{line_icons.svg("sun", 16)}</button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'indie' else ''}" data-theme="indie" role="radio" aria-checked="{'true' if default_theme == 'indie' else 'false'}" title="Indie Guide Theme" aria-label="Indie Guide Theme">Indie</button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'anime' else ''}" data-theme="anime" role="radio" aria-checked="{'true' if default_theme == 'anime' else 'false'}" title="Anime Theme" aria-label="Anime Theme">Anime</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic Dark Theme" aria-label="Classic Dark Theme">🌙</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'light' else ''}" data-theme="light" role="radio" aria-checked="{'true' if default_theme == 'light' else 'false'}" title="Light Theme" aria-label="Light Theme">☀️</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'indie' else ''}" data-theme="indie" role="radio" aria-checked="{'true' if default_theme == 'indie' else 'false'}" title="Indie Guide Theme" aria-label="Indie Guide Theme">📰</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'anime' else ''}" data-theme="anime" role="radio" aria-checked="{'true' if default_theme == 'anime' else 'false'}" title="Anime Theme" aria-label="Anime Theme">🌸</button>
           </div>
         </div>
       </div>

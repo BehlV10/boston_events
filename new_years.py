@@ -538,8 +538,13 @@ def _jan1_html(data, labels, heading, sub=""):
 
 
 def json_ld(data, page_url):
-    items = [{"@type": "ListItem", "position": i + 1, "name": _plain(r["e"].get("name")), "url": _href(r["e"])}
-             for i, r in enumerate(r for r in data["picks"] if _href(r["e"]))]
+    import seo
+
+    items = []
+    for r in data["picks"]:
+        u = seo.schema_url(_href(r["e"]))
+        if u:
+            items.append({"@type": "ListItem", "position": len(items) + 1, "name": _plain(r["e"].get("name")), "url": u})
     ld = {"@context": "https://schema.org", "@type": "CollectionPage", "name": title(data["city"], data["eve"]), "url": page_url,
           "mainEntity": {"@type": "ItemList", "numberOfItems": len(items), "itemListElement": items}}
     return '<script type="application/ld+json">' + json.dumps(ld).replace("</", "<\\/") + "</script>"

@@ -25,7 +25,6 @@ import follow_pages
 import genre_hubs
 from venues_geo import resolve_event_geo
 import hub_theme
-import line_icons
 import near_words
 
 CARD_LIMIT = 1500
@@ -507,7 +506,8 @@ _PHONE_CSS = """
   .ch-near-note { margin:0 0 6px; font-size:13.5px; }
   .ch-bar .ch-near-note { margin:0; color:var(--c-fg); font-weight:600; }
   .ch-day-hdr { position:sticky; top:calc(var(--ch-top, 60px) - 1px); z-index:5; margin-top:16px; padding:8px 0 6px; font-size:26px; background:var(--c-bg); }
-  .ch-card .ch-venue-btn { pointer-events:none; }   /* a tap on a card opens it; "See all" at a venue is in the details */
+  .ch-card button.ch-venue-btn { pointer-events:none; }   /* a tap on a card opens it; "See all" at a venue is in the details */
+  .ch-card a.ch-venue-btn { text-decoration:underline; text-decoration-color:var(--c-border); text-underline-offset:3px; }
   .ev-panel .ch-here-too { min-height:44px; padding:0; border:0; background:none; color:var(--c-accent); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 
   .ch-layout[data-view="map"] .ch-map-col { display:block; }
@@ -584,13 +584,12 @@ body.comedy-hub .hub-grid { display: block; }
   scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px;
 }
 .ch-carousel::-webkit-scrollbar { display: none; }
-.ch-feat { flex: 0 0 245px; scroll-snap-align: start; display: flex; flex-direction: column; }
+.ch-feat { flex: 0 0 245px; min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column; }
 .ch-feat-media {
   position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; text-decoration: none; color: var(--c-muted);
   background: var(--c-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .ch-feat-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.ch-feat-mic { font-size: 34px; }
 .ch-feat-top { position: absolute; inset: 8px 8px auto; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
 /* Words on a picture get a solid ground: a see-through one reads on some photos and not on others */
 .ch-date-pill, .ch-pick-pill { padding: 3px 8px; border-radius: 6px; font-size: 12.5px; font-weight: 700; line-height: 1.35; }
@@ -683,7 +682,7 @@ span.ch-feat-time { color: var(--c-fg); }
 .ch-card-time { margin: 0; padding-top: 1px; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: right; color: var(--c-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ch-card-main { grid-column: 2; grid-row: 1; min-width: 0; }
 /* On the right, so a show without a picture leaves a gap at the end of its row and the names still line up */
-.ch-thumb { grid-column: 3; grid-row: 1; width: 84px; height: 58px; border-radius: 6px; overflow: hidden; background: var(--c-surface-2); display: block; }
+.ch-thumb { grid-column: 3; grid-row: 1; width: 96px; height: 64px; border-radius: 6px; overflow: hidden; background: var(--c-surface-2); display: block; }
 .ch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ch-card-title { font-size: 16.5px; font-weight: 600; line-height: 1.32; margin: 0; overflow-wrap: anywhere; }
 .ch-card-title a { color: var(--c-fg); text-decoration: none; }
@@ -692,22 +691,27 @@ span.ch-feat-time { color: var(--c-fg); }
 .ch-venue-btn {
   background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); cursor: pointer; text-align: left;
 }
+a.ch-venue-btn { text-decoration: none; }
 .ch-venue-btn:hover { color: var(--c-accent); text-decoration: underline; }
 .ch-venue-page a, a.ch-venue-page { color: var(--c-muted); text-decoration: underline; text-decoration-color: var(--c-border); text-underline-offset: 3px; }
 .ch-venue-page a:hover, a.ch-venue-page:hover { color: var(--c-accent); }
-.ch-card-actions { display: grid; grid-template-columns: minmax(84px, auto) 36px auto; gap: 0 4px; align-items: center; justify-items: end; }
+.ch-card-actions { display: grid; grid-template-columns: minmax(112px, auto) 36px auto; gap: 0 4px; align-items: center; justify-items: end; }
 .ch-card-actions .ev-star { width: 36px; height: 36px; border: 0; background: none; font-size: 20px; }
-/* The price is the way to the tickets. On phones a tap opens the details, which have the button, so the price joins the venue's line. */
-.ch-price { display: none; }
+/* The price ends the venue's line, and a button leads to the tickets. A free show's button is an outline that says Details. */
+.ch-price i, .ch-dot { font-style: normal; }
 .ch-price b { font-weight: 600; color: var(--c-fg); white-space: nowrap; }
 .ch-price b.free { color: var(--c-green); }
 .ch-cta {
-  display: inline-flex; align-items: center; justify-content: flex-end; min-height: 36px;
-  color: var(--c-accent); font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums;
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 112px; min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--c-accent); border-radius: 8px; background: var(--c-accent); color: var(--c-on);
+  font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
 }
-.ch-cta:hover { text-decoration: underline; text-underline-offset: 3px; }
-.ch-cta.free { color: var(--c-green); }
-.ch-cta.soldout { color: var(--c-muted); font-weight: 500; }
+.ch-cta-n { display: none; }
+.ch-cta-n b { color: var(--c-green); }
+.ch-cta:hover { background: color-mix(in srgb, var(--c-accent) 86%, var(--c-fg)); }
+.ch-cta.free { background: none; border-color: var(--c-border); color: var(--c-fg); }
+.ch-cta.free:hover { border-color: var(--c-accent); color: var(--c-accent); }
+.ch-cta.soldout { background: none; border-color: transparent; color: var(--c-muted); font-weight: 500; }
 .ch-share { min-height: 36px; padding: 0 6px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--c-muted); cursor: pointer; }
 .ch-share:hover { color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
 .ch-tags { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; }
@@ -743,7 +747,7 @@ span.ch-feat-time { color: var(--c-fg); }
 .ch-layout ~ .hub-more-guides, main > .hub-more-guides { max-width: 1260px; margin: 40px auto 0; padding: 24px 20px 0; }
 
 /* Narrow computers and tablets: Share is in the show's details */
-@media (max-width: 1100px) { .ch-share { display: none; } .ch-card-actions { grid-template-columns: minmax(84px, auto) 36px; } }
+@media (max-width: 1100px) { .ch-share { display: none; } .ch-card-actions { grid-template-columns: minmax(112px, auto) 36px; } }
 @media (max-width: 900px) {
   .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board { width: calc(100% - 28px); }
   .ch-layout { grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin-top: 12px; }
@@ -751,22 +755,32 @@ span.ch-feat-time { color: var(--c-fg); }
   .ch-chk { min-height: 44px; }
   .ch-hero { padding: 20px 14px; }
 }
-/* Phones: time, name, star; the price ends the venue's line. Pictures stay in the row at the top. */
+/* Phones: the picture sits under the time, the star after the name, and the button on the right with the price in it, as on the
+   classes page. The names line up with or without a picture. [data-i] is a show's row; the classes page has rows of its own. */
 @media (max-width: 640px) {
-  .ch-thumb { display: none; }
-  .ch-card { padding: 9px 0; }
-  .ch-card-top { grid-template-columns: minmax(0, 1fr) 40px; gap: 0 4px; }
+  .ch-card { padding: 11px 0; }
   .ch-card-lead { grid-template-columns: 70px minmax(0, 1fr); gap: 0 10px; }
   .ch-card-time { font-size: 14px; }
   .ch-card-title { font-size: 15.5px; }
-  .ch-card-actions { display: contents; }
-  .ch-card-actions .ev-star { grid-column: 2; grid-row: 1; width: 44px; height: 44px; margin: -6px 0 -4px; }
-  .ch-cta { display: none; }
-  .ch-price { display: inline; }
+  .ch-card-meta { font-size: 14px; }
   .ch-card .ch-desc { display: none; }
   .ch-card:has(.ch-tag.pick) .ch-desc { display: -webkit-box; }
-  .ch-card-meta { font-size: 14px; }
   .ch-venue-page { display: none; }
+  .ch-card[data-i] .ch-card-top { grid-template-columns: 70px minmax(0, 1fr) auto 28px; grid-template-rows: auto auto auto 1fr; gap: 0 10px; }
+  .ch-card[data-i] :is(.ch-card-lead, .ch-card-main, .ch-card-actions) { display: contents; }
+  .ch-card[data-i] .ch-card-time { grid-column: 1; grid-row: 1; }
+  .ch-card[data-i] .ch-card-title { grid-column: 2 / 4; grid-row: 1; }
+  .ch-card[data-i] .ch-card-meta { grid-column: 2; grid-row: 2; margin-top: 3px; }
+  .ch-card[data-i] .ch-also { grid-column: 2 / -1; grid-row: 3; margin-top: 4px; }
+  .ch-card[data-i] .ch-desc { grid-column: 2 / -1; grid-row: 4; margin-top: 4px; }
+  .ch-card[data-i] .ch-thumb { grid-column: 1; grid-row: 1 / span 4; align-self: start; width: 70px; height: 58px; margin-top: 26px; }
+  .ch-card[data-i] .ch-cta { grid-column: 3 / -1; grid-row: 2; align-self: start; justify-self: end; min-width: 0; min-height: 44px; margin-top: 5px; padding: 0 12px; }
+  .ch-card[data-i] .ch-venue-btn { display: block; width: fit-content; }   /* on a line of its own, so no dot is left hanging */
+  .ch-card[data-i] .ch-dot { display: none; }
+  .ch-cta-w { display: none; } .ch-cta-n { display: inline; }
+  .ch-card:has(.ch-cta-n) .ch-price { display: none; }
+  .ch-card[data-i] .ch-cta.soldout { padding: 0; }
+  .ch-card[data-i] .ev-star { grid-column: 4; grid-row: 1; width: 44px; height: 44px; margin: -12px -8px -12px -8px; }
 }
 """ + event_panel.CSS + """
   .ev-panel { --card:var(--c-surface); --border:var(--c-border); --fg:var(--c-fg); --muted:var(--c-muted); }
@@ -922,7 +936,6 @@ def _build_featured_cards(rows, prof=None):
     """Big rooms, our picks and (comedy) higher-ticket advance-booking shows."""
     prof = prof or _profile("comedy")
     min_price = prof["feat_price"]
-    icon = prof["styles"][0][2]
     candidates = []
     seen = {}
     if prof.get("feat_skip_weekly"):
@@ -1036,16 +1049,15 @@ def _build_featured_cards(rows, prof=None):
         badge = f'<span class="ch-pick-pill">{escape(c["tag"])}</span>' if c["tag"] else ""
         media_inner = (
             f'<img src="{escape(c["image"])}" alt="{escape(c["title"])}" loading="lazy" '
-            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic li li-{icon}\'}}))">'
-            if c["image"] else line_icons.tag(icon, "ch-feat-mic")
-        )
+            f'onerror="this.closest(\'.ch-feat-media\').remove()">'
+        )   # no picture, or one that fails to load: no box, and the words start the card
         media_box = (
             f'<a class="ch-feat-media" href="{escape(first_url)}" target="_blank" rel="noopener">'
             f'{media_inner}<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></a>'
             if first_url else
             f'<div class="ch-feat-media">{media_inner}'
             f'<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></div>'
-        )
+        ) if c["image"] else ""
         title_html = (
             f'<a href="{escape(first_url)}" target="_blank" rel="noopener">{escape(c["title"])}</a>'
             if first_url else escape(c["title"])
@@ -1543,10 +1555,24 @@ def star_html(title, epoch, venue, url, day, key):
 
 
 def price_label(s):
-    """What a row says at its end, which is also the way to the tickets: "Free", "From $25", "Tickets", "Sold out"."""
+    """The price at the end of a row's venue line: "Free", "From $25", "Tickets", "Sold out"; "Tickets" when it isn't known, which card_html() leaves out."""
     if s.get("so"):
         return "Sold out"
     return "Free" if s.get("f") else (s.get("c") or "Tickets").replace("Tickets from ", "From ")
+
+
+def button_label(s):
+    """The row's button on a computer. The price is on the venue's line, so the button says only what a press does."""
+    return "Sold out" if s.get("so") else "Details" if s.get("f") else "Get Tickets"
+
+
+def button_html(s):
+    """The button's words: a computer's, then a phone's, where the price is on the button. Listings mostly give only
+    the lowest price, so it reads "$25+"."""
+    price = price_label(s)
+    short = ('Details · <b>Free</b>' if s.get("f") else
+             f'Tickets · {_h(price[5:])}+' if price.startswith("From ") else "Tickets")
+    return f'<span class="ch-cta-w">{button_label(s)}</span><span class="ch-cta-n">{short}</span>'
 
 
 def card_html(s, v, styles=_COMEDY_STYLES, n=0):
@@ -1558,19 +1584,21 @@ def card_html(s, v, styles=_COMEDY_STYLES, n=0):
         kind = s["sl"] + (f" · {kind}" if kind else "")
     url, title = s.get("u") or "", s.get("t") or ""
     label = price_label(s)
-    cta = (f'<span class="ch-cta soldout">{label}</span>' if s.get("so") or not url
-           else f'<a class="ch-cta{" free" if s.get("f") else ""}" href="{_h(url)}" target="_blank" rel="noopener">{_h(label)}</a>')
+    cta = (f'<span class="ch-cta soldout">{button_label(s) if s.get("so") else ""}</span>' if s.get("so") or not url
+           else f'<a class="ch-cta{" free" if s.get("f") else ""}" href="{_h(url)}" target="_blank" rel="noopener">{button_html(s)}</a>')
     title_html = f'<a href="{_h(url)}" target="_blank" rel="noopener">{_h(title)}</a>' if url else _h(title)
     pick = '<span class="ch-tag pick">Our pick</span>' if s.get("pk") else ""
     thumb = ""
     if s.get("i"):   # a picture that fails to load leaves the row as if there had been none
-        img = f'<img src="{_h(s["i"])}" alt="" width="84" height="58" loading="lazy" onerror="this.parentNode.remove()">'
+        img = f'<img src="{_h(s["i"])}" alt="" width="96" height="64" loading="lazy" onerror="this.parentNode.remove()">'
         thumb = (f'<a class="ch-thumb" href="{_h(url)}" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">{img}</a>' if url
                  else f'<span class="ch-thumb">{img}</span>')
     area = s.get("a", v.get("a") or "")
-    meta = (f'<button type="button" class="ch-venue-btn" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</button>'
-            + (f" · {_h(area)}" if area else "") + (f" · {_h(kind)}" if kind else "")
-            + (f'<span class="ch-price"> · <b{" class=free" if s.get("f") else ""}>{_h(label)}</b></span>' if label != "Tickets" else "")
+    # A press on the venue filters the list on a computer. On a phone the name is a plain link to the venue's page.
+    meta = ((f'<a class="ch-venue-btn" href="{_h(v["p"])}" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</a>' if v.get("p") else
+             f'<button type="button" class="ch-venue-btn" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</button>')
+            + ('<i class="ch-dot"> · </i>' + " · ".join(_h(x) for x in (area, kind) if x) if area or kind else "")
+            + (f'<span class="ch-price"> <i>· </i><b{" class=free" if s.get("f") else ""}>{_h(label)}</b></span>' if label not in ("Tickets", "Sold out") else "")
             + (f'<span class="ch-venue-page"> · <a href="{_h(v["p"])}">Venue info</a></span>' if v.get("p") else ""))
     desc = f'<p class="ch-desc">{_h(s["x"])}</p>' if s.get("x") else ""
     if s.get("al"):
@@ -1943,7 +1971,7 @@ COMEDY_JS = near_words.add_to("""<script>
 
   document.addEventListener('click', function (ev) {
     var fv = ev.target.closest('[data-filter-venue]');
-    if (fv) {
+    if (fv && !(fv.matches('a.ch-venue-btn') && (phone() || ev.metaKey || ev.ctrlKey || ev.shiftKey))) {   // on a phone a venue's name opens its page
       ev.preventDefault();
       var panel = fv.closest('.ev-panel'), name = fv.getAttribute('data-filter-venue');
       if (panel) {   // closing the details goes back one step first
@@ -1981,25 +2009,32 @@ COMEDY_JS = near_words.add_to("""<script>
 
   // Mirrors card_html() in comedy_hub.py, which builds the first page into the HTML.
   function priceLabel(s) { return s.so ? 'Sold out' : s.f ? 'Free' : (s.c || 'Tickets').replace('Tickets from ', 'From '); }
+  function buttonLabel(s) { return s.so ? 'Sold out' : s.f ? 'Details' : 'Get Tickets'; }
+  function buttonHtml(s) {
+    var p = priceLabel(s), n = s.f ? 'Details · <b>Free</b>' : p.indexOf('From ') === 0 ? 'Tickets · ' + esc(p.slice(5)) + '+' : 'Tickets';
+    return '<span class="ch-cta-w">' + buttonLabel(s) + '</span><span class="ch-cta-n">' + n + '</span>';
+  }
   function cardHtml(s) {
     var v = VENUES[s.v] || { n: '' }, last = STYLES.length - 1;
     var kind = (s.s || 0) === last ? '' : (STYLES[s.s || 0] || ['', ''])[1];
     if (s.sl) kind = s.sl + (kind ? ' · ' + kind : '');
     var label = priceLabel(s), out = '" target="_blank" rel="noopener"';
-    var cta = s.so || !s.u ? '<span class="ch-cta soldout">' + label + '</span>'
-      : '<a class="ch-cta' + (s.f ? ' free' : '') + '" href="' + esc(s.u) + out + '>' + esc(label) + '</a>';
+    var cta = s.so || !s.u ? '<span class="ch-cta soldout">' + (s.so ? buttonLabel(s) : '') + '</span>'
+      : '<a class="ch-cta' + (s.f ? ' free' : '') + '" href="' + esc(s.u) + out + '>' + buttonHtml(s) + '</a>';
     var titleHtml = (s.u ? '<a href="' + esc(s.u) + out + '>' + esc(s.t) + '</a>' : esc(s.t)) + (s.pk ? '<span class="ch-tag pick">Our pick</span>' : '');
-    var img = s.i ? '<img src="' + esc(s.i) + '" alt="" width="84" height="58" loading="lazy" onerror="this.parentNode.remove()">' : '';
+    var img = s.i ? '<img src="' + esc(s.i) + '" alt="" width="96" height="64" loading="lazy" onerror="this.parentNode.remove()">' : '';
     var thumb = !img ? '' : s.u ? '<a class="ch-thumb" href="' + esc(s.u) + out + ' aria-hidden="true" tabindex="-1">' + img + '</a>' : '<span class="ch-thumb">' + img + '</span>';
     var area = s.a != null ? s.a : (v.a || '');
-    var dist = distByVenue && distByVenue[s.v] != null ? ' · <span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
+    var dist = distByVenue && distByVenue[s.v] != null ? '<span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
+    var rest = [esc(area), dist, esc(kind)].filter(Boolean);
     return (
       '<article class="ch-card" data-i="' + s._n + '"><div class="ch-card-top"><div class="ch-card-lead">' +
       '<p class="ch-card-time">' + esc(s.tm) + '</p>' +
       '<div class="ch-card-main"><h3 class="ch-card-title">' + titleHtml + '</h3><p class="ch-card-meta">' +
-      '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>' +
-      (area ? ' · ' + esc(area) : '') + dist + (kind ? ' · ' + esc(kind) : '') +
-      (label !== 'Tickets' ? '<span class="ch-price"> · <b' + (s.f ? ' class=free' : '') + '>' + esc(label) + '</b></span>' : '') +
+      (v.p ? '<a class="ch-venue-btn" href="' + esc(v.p) + '" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</a>'
+        : '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>') +
+      (rest.length ? '<i class="ch-dot"> · </i>' + rest.join(' · ') : '') +
+      (label !== 'Tickets' && !s.so ? '<span class="ch-price"> <i>· </i><b' + (s.f ? ' class=free' : '') + '>' + esc(label) + '</b></span>' : '') +
       (v.p ? '<span class="ch-venue-page"> · <a href="' + esc(v.p) + '">Venue info</a></span>' : '') + '</p>' +
       (s.al ? '<p class="ch-also">' + esc(s.al) + '</p>' : '') + (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</div>' + thumb +
       '</div><div class="ch-card-actions">' + cta + starHtml(s, v) +

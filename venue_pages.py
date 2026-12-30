@@ -549,8 +549,9 @@ def _shell(meta, ld_blocks, main_html, footer_lead, prefix, directory=None, nav=
     if directory:
         import comedy_hub
         import directory_pages
-        head, css = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS + directory_pages.CSS
-        body = f'<body class="comedy-hub dir-page ch-{directory}">'
+        import guide_look
+        head, css = comedy_hub.COMEDY_HEAD, comedy_hub.COMEDY_CSS + directory_pages.CSS + guide_look.css(directory)
+        body = f'<body class="comedy-hub dir-page ch-{directory}{" look" if directory in guide_look.LOOKS else ""}">'
     elif look:
         head, css, body = look[0], look[1], f'<body class="{look[2]}">'
 

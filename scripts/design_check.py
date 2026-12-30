@@ -97,7 +97,9 @@ def check(path):
             out[rule] = items
 
     faces = []
-    for _s, d in rules:
+    for s, d in rules:
+        if ".hood-hero h1 .name" in s or (s.endswith("@font-face") and "Fraunces" in d):
+            continue   # the owner's pick: a neighborhood's own name is in a serif
         for stack in re.findall(r"(?:font-family|--head|--big|--hood-display|--hood-mono)\s*:\s*([^;]+)", d) + \
                 re.findall(r"(?<![\w-])font\s*:[^;]*?px(?:/[\d.]+)?\s+([^;]+)", d):
             first = stack.replace("!important", "").split(",")[0].strip(" \"'")
@@ -119,6 +121,7 @@ def check(path):
                                 and not re.search(r"border(?:-color|-bottom-color)?\s*:|box-shadow\s*:", d)
                                 and not any(s.replace(":focus", "") in s2 and ":focus" in s2 and "border" in d2 for s2, d2 in rules)])
     add("no emoji in buttons and headings", [t[:60] for _n, a, t in page.controls if not {"data-star", "data-venue", "data-filter-venue"} & set(a) and
+                                             not re.search(r"theme-toggle|theme-pill|home-theme", (a.get("class") or "")) and   # the owner's pick
                                              "http" not in (a.get("href") or "") and
                                              EMOJI.search("".join(c for c in t if c not in KEPT_SIGNS))]
         + [t[:60] for _l, t in page.headings if _l < 3 and EMOJI.search("".join(c for c in t if c not in KEPT_SIGNS))])

@@ -427,13 +427,18 @@ def _ld_events(page, site_url, path):
         if not start:
             continue
         place, _loc, _street = _place(e)
-        src = e.get("url") or e.get("link")
+        canonical = seo.page_url(path, site_url)
+        src = seo.schema_url(e.get("url") or e.get("link"))
+        img = seo.schema_url(_image(e)) or f"{site_url}/og-image.jpg"
+        organizer = {"@type": "Organization", "name": e.get("_source_venue") or _venue(e)}
+        if src:
+            organizer["url"] = src
         item = {"@context": "https://schema.org", "@type": "Event", "name": _title(e), "startDate": start,
                 "eventStatus": "https://schema.org/EventScheduled",
                 "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-                "location": place, "url": f"{site_url}/{path}", "offers": seo.event_offer(e, src),
-                "image": [_image(e) or f"{site_url}/og-image.jpg"],
-                "organizer": {"@type": "Organization", "name": e.get("_source_venue") or _venue(e), "url": src}}
+                "location": place, "url": canonical, "offers": seo.event_offer(e, src or canonical),
+                "image": [img],
+                "organizer": organizer}
         end = end or (_end_time(e) and _end_time(e).isoformat(timespec="seconds"))
         if end:
             item["endDate"] = end
@@ -450,6 +455,7 @@ _PAGE_CSS = """
   main h1 { margin:0 0 8px; }
   .where { color:var(--muted); margin:0 0 18px; }
   .ev-hero { width:auto; max-width:100%; max-height:420px; border-radius:12px; margin:0 0 18px; display:block; }
+  @media (max-width:640px) { .ev-hero { margin-inline:auto; } }   /* a tall poster sits in the middle, with no blank strip on one side */
   .facts { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin:0 0 18px; }
   .facts dt { font-size:14px; color:var(--muted); margin-top:10px; }
   .facts dt:first-child { margin-top:0; }

@@ -126,7 +126,7 @@ class MarketsPage(unittest.TestCase):
         self.assertEqual(self.html.count(">Copley Square Farmers Market<"), 2)
 
     def test_days_are_split_by_town(self):
-        self.assertIn('class="comedy-hub ch-markets"', self.html)
+        self.assertIn('class="comedy-hub ch-markets look"', self.html)
         self.assertIn('class="ch-boro-hdr"', self.html)
         self.assertIn('class="ch-sidebar"', self.html)
 
@@ -157,7 +157,7 @@ class DailyAndHours(unittest.TestCase):
         self.assertEqual([e["name"] for e in daily], ["Snowport Holiday Market"])
         self.assertEqual([e["name"] for e in dated], ["Copley Square Farmers Market"] * 2)
         html = template.render_hub_page("markets-festivals", events, site_url="https://example.com")
-        self.assertIn('class="comedy-hub ch-markets"', html)
+        self.assertIn('class="comedy-hub ch-markets look"', html)
         self.assertIn("Snowport Holiday Market", html)
         self.assertIn("Copley Square Farmers Market", html)
 

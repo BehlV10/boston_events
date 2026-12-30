@@ -128,7 +128,7 @@ class HubPageAcceptance(unittest.TestCase):
                                "url": f"https://x.test/{city}/story", "venue": src, "price": "Free"}]}
                   for src, city in (("Cambridge Public Library", "cambridge"), ("Boston Public Library", "boston"))]
         html = self._hub("free", venues)
-        self.assertIn('class="comedy-hub ch-free"', html)
+        self.assertIn('class="comedy-hub ch-free look"', html)
         self.assertIn('class="ch-sidebar"', html)
         self.assertIn('class="ch-style-chk" value="family"', html)
         list_html = html.split('id="ch-list"', 1)[1].split('id="ch-more-wrap"', 1)[0]
@@ -144,7 +144,7 @@ class HubPageAcceptance(unittest.TestCase):
         html = self._hub("kids-family", [{
             "venue": "Kids source", "url": "https://kids.test", "error": None,
             "events": [dict(e, date=when.isoformat(), url=f"https://kids.test/{i}") for i, e in enumerate(events)]}])
-        self.assertIn('class="comedy-hub ch-kids"', html)
+        self.assertIn('class="comedy-hub ch-kids look"', html)
         self.assertIn('class="ch-style-chk" value="story"', html)
         self.assertIn('class="ch-style-chk" value="nature"', html)
         self.assertNotIn('class="ch-style-chk" value="play"', html)
