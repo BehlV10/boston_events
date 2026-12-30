@@ -16,67 +16,68 @@ from html import escape
 
 _ROOT = os.path.dirname(os.path.abspath(__file__))
 
-# page style, (accent on light, accent on dark), intro
+# (accent on light, accent on dark), intro. The accent is how areas are told apart on the map and in a combined list,
+# so it stays even though the rest of the site has one accent (DESIGN.md).
 OVERRIDES = {
-    "harvard-square": {"arch": "broadsheet", "accent": ("#A51C30", "#F87171"),
+    "harvard-square": {"accent": ("#A51C30", "#F87171"),
         "deck": "Brattle to JFK Street: folk at Club Passim, bands at the Sinclair, repertory film, stand-up, bookstores and the Harvard museums."},
-    "central-square": {"arch": "zine", "accent": ("#C2410C", "#FB923C"),
+    "central-square": {"accent": ("#C2410C", "#FB923C"),
         "deck": "Mass Ave after dark: the Middle East, Sonia and the Cantab, dance floors on Brookline Street and classes at the Dance Complex."},
-    "kendall-square": {"arch": "waterfront", "accent": ("#0E7490", "#22D3EE"),
+    "kendall-square": {"accent": ("#0E7490", "#22D3EE"),
         "deck": "Main Street to Cambridge Crossing: MIT talks and concerts, startup meetups and outdoor nights by the T."},
-    "inman-square": {"arch": "stage", "accent": ("#7E22CE", "#C084FC"),
+    "inman-square": {"accent": ("#7E22CE", "#C084FC"),
         "deck": "Cambridge and Hampshire Streets: jazz and improvised music at Lilypad, sessions at the Druid and the cafés between."},
-    "porter-square": {"arch": "broadsheet", "accent": ("#B45309", "#FBBF24"),
+    "porter-square": {"accent": ("#B45309", "#FBBF24"),
         "deck": "Mass Ave from Harvard toward Davis: Toad, Lizard Lounge and the cafés along the avenue."},
-    "north-cambridge": {"arch": "zine", "accent": ("#0F766E", "#5EEAD4"),
+    "north-cambridge": {"accent": ("#0F766E", "#5EEAD4"),
         "deck": "Mass Ave past Porter toward Arlington, Alewife and Fresh Pond: neighborhood bars, the O'Neill library and Russell Field."},
-    "east-cambridge": {"arch": "waterfront", "accent": ("#1D4ED8", "#60A5FA"),
+    "east-cambridge": {"accent": ("#1D4ED8", "#60A5FA"),
         "deck": "Cambridge Street east of Inman, CambridgeSide and Lechmere."},
-    "davis-square": {"arch": "stage", "accent": ("#BE123C", "#FB7185"),
+    "davis-square": {"accent": ("#BE123C", "#FB7185"),
         "deck": "Holland to Elm Street: the Somerville Theatre, Crystal Ballroom, the Burren, the Rockwell and the bars around the T."},
-    "union-square": {"arch": "zine", "accent": ("#4D7C0F", "#A3E635"),
+    "union-square": {"accent": ("#4D7C0F", "#A3E635"),
         "deck": "Bow Market to Boynton Yards: comedy, bands at the Jungle and Sally O'Brien's, and markets at Arts at the Armory."},
-    "spring-winter-hill": {"arch": "broadsheet", "accent": ("#15803D", "#4ADE80"),
+    "spring-winter-hill": {"accent": ("#15803D", "#4ADE80"),
         "deck": "Highland Ave and Broadway between Davis and Union: the library, the Growing Center and Magoun Square."},
-    "assembly-row": {"arch": "waterfront", "accent": ("#0F766E", "#2DD4BF"),
+    "assembly-row": {"accent": ("#0F766E", "#2DD4BF"),
         "deck": "Assembly Row on the Mystic, Broadway in East Somerville and the breweries and makers around them."},
-    "downtown": {"arch": "broadsheet", "accent": ("#1E40AF", "#93C5FD"),
+    "downtown": {"accent": ("#1E40AF", "#93C5FD"),
         "deck": "Downtown Crossing to the harbor: Faneuil Hall, Quincy Market, Government Center and the Financial District."},
-    "theater-district": {"arch": "stage", "accent": ("#B91C1C", "#F87171"),
+    "theater-district": {"accent": ("#B91C1C", "#F87171"),
         "deck": "Tremont and Washington Streets: the Wang, Shubert, Wilbur, Colonial and Paramount, with Chinatown next door."},
-    "beacon-hill": {"arch": "broadsheet", "accent": ("#7C2D12", "#FDBA74"),
+    "beacon-hill": {"accent": ("#7C2D12", "#FDBA74"),
         "deck": "Boston Common and the Public Garden, Beacon Hill's side streets, and TD Garden in the West End."},
-    "north-end": {"arch": "stage", "accent": ("#166534", "#86EFAC"),
+    "north-end": {"accent": ("#166534", "#86EFAC"),
         "deck": "Hanover and Salem Streets, the Old North Church and the harbor side."},
-    "back-bay": {"arch": "broadsheet", "accent": ("#92400E", "#FCD34D"),
+    "back-bay": {"accent": ("#92400E", "#FCD34D"),
         "deck": "Copley Square, Newbury and Boylston Streets, the Prudential and the Esplanade."},
-    "south-end": {"arch": "stage", "accent": ("#9D174D", "#F472B6"),
+    "south-end": {"accent": ("#9D174D", "#F472B6"),
         "deck": "Tremont and Washington Streets: jazz at Wally's, stages at the BCA, and SoWa's galleries and markets."},
-    "fenway": {"arch": "stage", "accent": ("#047857", "#34D399"),
+    "fenway": {"accent": ("#047857", "#34D399"),
         "deck": "Lansdowne Street and Kenmore, Symphony Hall, Berklee, the MFA and the Gardner."},
-    "seaport": {"arch": "waterfront", "accent": ("#0369A1", "#38BDF8"),
+    "seaport": {"accent": ("#0369A1", "#38BDF8"),
         "deck": "Fort Point to the harbor: the ICA, Leader Bank Pavilion, galleries and the waterfront."},
-    "south-boston": {"arch": "waterfront", "accent": ("#3F6212", "#BEF264"),
+    "south-boston": {"accent": ("#3F6212", "#BEF264"),
         "deck": "Broadway's bars, Castle Island and the L Street beaches."},
-    "allston": {"arch": "zine", "accent": ("#6D28D9", "#A78BFA"),
+    "allston": {"accent": ("#6D28D9", "#A78BFA"),
         "deck": "Harvard, Brighton and Comm Aves: Brighton Music Hall, Paradise and the Allston bars."},
-    "brighton": {"arch": "broadsheet", "accent": ("#A16207", "#FACC15"),
+    "brighton": {"accent": ("#A16207", "#FACC15"),
         "deck": "Brighton Center, Oak Square and Cleveland Circle."},
-    "jamaica-plain": {"arch": "zine", "accent": ("#166534", "#4ADE80"),
+    "jamaica-plain": {"accent": ("#166534", "#4ADE80"),
         "deck": "Centre and South Streets: the Midway Café, Jamaica Pond and the Arnold Arboretum."},
-    "roxbury": {"arch": "broadsheet", "accent": ("#B45309", "#FB923C"),
+    "roxbury": {"accent": ("#B45309", "#FB923C"),
         "deck": "Nubian Square, Fort Hill and the north side of Franklin Park."},
-    "dorchester": {"arch": "broadsheet", "accent": ("#1D4ED8", "#7DD3FC"),
+    "dorchester": {"accent": ("#1D4ED8", "#7DD3FC"),
         "deck": "Savin Hill and Fields Corner to Ashmont and Lower Mills, with the JFK Library on Columbia Point."},
-    "roslindale": {"arch": "broadsheet", "accent": ("#0F766E", "#5EEAD4"),
+    "roslindale": {"accent": ("#0F766E", "#5EEAD4"),
         "deck": "Roslindale Village and the streets around Adams Park."},
-    "charlestown": {"arch": "waterfront", "accent": ("#1E3A8A", "#93C5FD"),
+    "charlestown": {"accent": ("#1E3A8A", "#93C5FD"),
         "deck": "City Square, the Navy Yard, the USS Constitution and Bunker Hill."},
-    "east-boston": {"arch": "waterfront", "accent": ("#0E7490", "#67E8F9"),
+    "east-boston": {"accent": ("#0E7490", "#67E8F9"),
         "deck": "Maverick and Central Squares, Piers Park and the harbor."},
-    "brookline": {"arch": "stage", "accent": ("#86198F", "#E879F9"),
+    "brookline": {"accent": ("#86198F", "#E879F9"),
         "deck": "Coolidge Corner and its theater, Brookline Village and Washington Square."},
-    "quincy": {"arch": "waterfront", "accent": ("#9A3412", "#FDBA74"),
+    "quincy": {"accent": ("#9A3412", "#FDBA74"),
         "deck": "Quincy Center, Wollaston and North Quincy on the Red Line, and the harbor at Marina Bay."},
 }
 
@@ -87,21 +88,6 @@ T_LINES = {
     "Commuter Rail": ("Commuter Rail", "#80276C", "#fff"),
 }
 STATION_NEAR_M = 170
-
-PAPER_TINTS = {
-    "broadsheet": ("#FAF7F2", "#121412"),
-    "stage": ("#FBF9F6", "#111010"),
-    "waterfront": ("#F7F9F8", "#101415"),
-    "zine": ("#F6F7F3", "#0D0E0C"),
-}
-
-FONTS_HEAD = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700'
-    '&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">\n'
-)
-
 
 
 def _simplify(ring):
@@ -176,16 +162,6 @@ def t_lines_html(lines):
     return f'<span class="tline-row" role="img" aria-label="On the T: {escape(", ".join(names))}">{spans}</span>'
 
 
-def coords_label(slug):
-    polys = polys_for(slug)
-    if not polys:
-        return ""
-    pts = [p for r in polys for p in r]
-    cx = sum(p[0] for p in pts) / len(pts)
-    cy = sum(p[1] for p in pts) / len(pts)
-    return f"{cy:.3f}°N · {abs(cx):.3f}°W"
-
-
 def short_label(slug, name):
     import neighborhood_pages as N
 
@@ -206,11 +182,9 @@ def nickname(slug, name):
 
 
 def theme_for(slug, info, rows=()):
-    """One neighborhood's look: arch, accent, accent_dark, paper_light, paper_dark, lines, deck, coords, short."""
+    """One neighborhood's look: accent, accent_dark, lines, deck, short."""
     ov = OVERRIDES[slug]
-    paper_l, paper_d = PAPER_TINTS[ov["arch"]]
-    return {"arch": ov["arch"], "accent": ov["accent"][0], "accent_dark": ov["accent"][1], "paper_light": paper_l,
-            "paper_dark": paper_d, "lines": t_lines(slug), "deck": ov["deck"], "coords": coords_label(slug),
+    return {"accent": ov["accent"][0], "accent_dark": ov["accent"][1], "lines": t_lines(slug), "deck": ov["deck"],
             "short": short_label(slug, info["name"])}
 
 

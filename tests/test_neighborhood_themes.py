@@ -52,7 +52,7 @@ class Pages(unittest.TestCase):
             read = lambda *p: open(os.path.join(d, "neighborhoods", *p), encoding="utf-8").read()  # noqa: E731
             page, mix, shapes = read("davis-square", "index.html"), read("mix", "index.html"), json.loads(read("shapes.json"))
         self.assertNotIn("noindex", page)
-        for part in ('data-arch="stage"', 'class="hood-svg"', 'class="tline-row"', 'id="hood-combo-rule"', 'placeholder="Find a neighborhood"'):
+        for part in ('class="hood-svg"', 'class="tline-row"', 'id="hood-combo-rule"', 'placeholder="Find a neighborhood"'):
             self.assertIn(part, page)
         self.assertIn('content="noindex, follow"', mix)
         self.assertIn('class="hood-svg"', mix)
