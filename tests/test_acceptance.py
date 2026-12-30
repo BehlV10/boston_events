@@ -160,7 +160,7 @@ class HubPageAcceptance(unittest.TestCase):
                             venue="Melrose Public Library") for i, e in enumerate(events)]}])
         self.assertIn('id="ch-free"', html)
         self.assertIn('id="ch-date"', html)
-        self.assertIn('<span class="ch-tag free">Free</span>', html)
+        self.assertIn('<a class="ch-cta free" ', html)
 
 
 class MergeAcceptance(unittest.TestCase):

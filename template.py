@@ -77,6 +77,7 @@ from college import (
 )
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
+import line_icons
 import hub_theme
 import seo
 from newsletter import newsletter_signup_html
@@ -2689,7 +2690,7 @@ _HUB_MARKET_JS = """<script>
                       '<strong style="font-size:14px;"><a href="' + url + '" target="_blank" rel="noopener" style="color:#b23a26;text-decoration:none;">' + title + '</a></strong><br>' +
                       (venue ? '<span style="color:#6b5a4e;">' + venue + '</span><br>' : '') +
                       (timeText ? '<span style="color:#2f6f4f;font-weight:700;">' + timeText + '</span><br>' : '') +
-                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#b23a26;font-size:12px;font-weight:600;">Event Info →</a>' +
+                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#b23a26;font-size:12px;font-weight:600;">Event Info</a>' +
                       '</div>';
       marker.bindPopup(popupHtml);
       markersLayer.addLayer(marker);
@@ -3303,7 +3304,7 @@ _MARKETS_CSS = """
     border-radius: 999px;
     padding: 2px 8px;
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     color: var(--muted);
   }
@@ -3349,18 +3350,18 @@ _MARKETS_CSS = """
   .mk-time-col { display: flex; flex-direction: column; gap: 2px; }
   .mk-when { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
   .mk-hours { font-weight: 800; color: #b23a26; font-variant-numeric: tabular-nums; font-size: 13px; line-height: 1.25; }
-  .mk-span { font-weight: 700; color: #2f6f4f; font-size: 11.5px; line-height: 1.25; }
+  .mk-span { font-weight: 700; color: #2f6f4f; font-size: 12px; line-height: 1.25; }
   .mk-content-col { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .mk-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .markets-hub .mk-card .hub-title { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
   .markets-hub .mk-card .hub-title a { color: #2a1f1a; text-decoration: none; }
   .markets-hub .mk-card .hub-title a:hover { color: var(--accent); text-decoration: underline; }
   .mk-badges { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .mk-kind { font-size: 11.5px; font-weight: 700; color: #7a3a1c; background: #fdf0e3; border-radius: 999px; padding: 2px 8px; }
+  .mk-kind { font-size: 12px; font-weight: 700; color: #7a3a1c; background: #fdf0e3; border-radius: 999px; padding: 2px 8px; }
   .mk-k-farmers { background: #e8f3e6; color: #2f6f4f; } .mk-k-holiday { background: #fbe6e2; color: #a8321f; }
   .mk-k-flea { background: #efe7f6; color: #5d3f8a; } .mk-k-craft { background: #fdf0d8; color: #8a5a10; }
   .mk-k-festival { background: #e3eef8; color: #2d5d8a; }
-  .mk-dist-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #e8f3e6; color: #2f6f4f; border: 1px solid #c2e2be; }
+  .mk-dist-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #e8f3e6; color: #2f6f4f; border: 1px solid #c2e2be; }
   .markets-hub .mk-card .hub-meta { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
   .markets-hub .hub-desc { font-size: 13px; color: var(--muted); margin: 2px 0 0; line-height: 1.4; }
 
@@ -3388,7 +3389,7 @@ _LIST_HUB_CSS = """
   .list-hub .hub-c-somerville { background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
   .list-hub .hub-c-boston { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
   .list-hub .hub-c-other { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
-  .list-hub .hub-city-head .count { font-size: 11.5px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.06); padding: 1px 7px; border-radius: 999px; }
+  .list-hub .hub-city-head .count { font-size: 12px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.06); padding: 1px 7px; border-radius: 999px; }
   .list-hub .hub-city-list { display: flex; flex-direction: column; gap: 4px; }
   .list-hub .hub-row {
     display: grid;
@@ -3552,9 +3553,7 @@ def _kid_tags(e):
 
 _KID_AGE_PILL = {"baby": "Babies (0–1)", "toddler": "Toddlers (1–3)", "preschool": "Preschool (3–5)", "bigkid": "Kids (5–12)", "family": "All ages"}
 
-_KIDS_FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
-               '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-               '<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">')
+_KIDS_FONTS = ""   # these pages use the same type as the rest of the site
 
 _KIDS_HERO_ART = """<svg class="kids-hero-art" viewBox="0 0 900 220" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
   <defs><linearGradient id="kh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe5fb"/><stop offset="1" stop-color="#e6f5fd"/></linearGradient></defs>
@@ -3577,7 +3576,7 @@ _KIDS_HERO_ART = """<svg class="kids-hero-art" viewBox="0 0 900 220" aria-hidden
   <g transform="translate(560,40) rotate(12)"><polygon points="0,-34 26,0 0,40 -26,0" fill="#ff8fab"/><line x1="0" y1="-34" x2="0" y2="40" stroke="#fff" stroke-width="3"/><line x1="-26" y1="0" x2="26" y2="0" stroke="#fff" stroke-width="3"/>
     <path d="M0,40 q-14,22 6,38 q18,16 -2,34" stroke="#7a6a9a" stroke-width="2.5" fill="none"/>
     <path d="M-4,66 l-10,-4 l4,10 z M2,96 l-10,-2 l6,9 z" fill="#ffd45c"/></g>
-  <g font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="800" font-size="34" text-anchor="middle">
+  <g font-family="Barlow Condensed, Trebuchet MS, sans-serif" font-weight="800" font-size="34" text-anchor="middle">
     <g transform="translate(150,172) rotate(-6)"><rect x="-27" y="-27" width="54" height="54" rx="9" fill="#ff9aa2"/><text y="12" fill="#fff">A</text></g>
     <g transform="translate(206,178) rotate(5)"><rect x="-27" y="-27" width="54" height="54" rx="9" fill="#7cc6f5"/><text y="12" fill="#fff">B</text></g>
     <g transform="translate(178,124) rotate(-2)"><rect x="-27" y="-27" width="54" height="54" rx="9" fill="#8fd6a8"/><text y="12" fill="#fff">C</text></g>
@@ -3592,14 +3591,12 @@ _KIDS_CSS = """
     --bg: #fbf6ec; --card: #ffffff; --card-hover: #ffffff; --fg: #3a3550; --muted: #7c7590;
     --accent: #2f86c8; --border: #efe4d2; --green: #2f9e5b; --sky: #d6eefc; --sky-deep: #8fcdf0;
     background: #fbf6ec radial-gradient(#efe2cc 1.2px, transparent 1.4px) 0 0 / 22px 22px;
-    font-family: "Nunito", "Avenir Next Rounded", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
   }
   .kids-hub h1, .kids-hub h2, .kids-hub h3, .kids-hub .logo, .kids-hub .kid-chip, .kids-hub .cta-btn {
-    font-family: "Baloo 2", "Avenir Next Rounded", "Trebuchet MS", system-ui, sans-serif;
+    font-family: var(--head);
   }
   .kids-hub header {
-    background: #ffffffd9;
-    backdrop-filter: blur(8px);
+    background: #ffffff;
     border-bottom: 2px dashed #e7d8bf;
     position: sticky;
     top: env(safe-area-inset-top, 0px);
@@ -3688,8 +3685,6 @@ _KIDS_CSS = """
     font-size: 15px;
     font-weight: 800;
     color: #2b5d86;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     margin: 0;
   }
   .kid-reset-btn {
@@ -3720,8 +3715,6 @@ _KIDS_CSS = """
     font-size: 12px;
     font-weight: 800;
     color: #7c7590;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
   .kid-select {
     appearance: none;
@@ -3858,7 +3851,6 @@ _KIDS_CSS = """
     flex-wrap: wrap;
   }
   .kids-hub .hub-title {
-    font-family: "Nunito", system-ui, sans-serif;
     font-weight: 800;
     font-size: 15px;
     line-height: 1.35;
@@ -3887,7 +3879,7 @@ _KIDS_CSS = """
     gap: 4px;
   }
   .kid-age {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
@@ -3898,7 +3890,7 @@ _KIDS_CSS = """
   .kids-hub .badge-free {
     background: #dff5e6;
     color: #23824a;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 6px;
@@ -3906,7 +3898,7 @@ _KIDS_CSS = """
   .kids-hub .badge-price {
     background: #f4efe6;
     color: #6f6884;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
   }
@@ -4018,7 +4010,7 @@ _KIDS_FILTER_JS = """<script>
       var btn = laterBox.querySelector('button');
       if (btn) { btn.disabled = true; btn.textContent = 'Loading more dates…'; }
       laterLoad = fetch(laterBox.dataset.src).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
-        if (!html) { if (btn) { btn.disabled = false; btn.textContent = 'Show more dates →'; } laterLoad = null; return; }
+        if (!html) { if (btn) { btn.disabled = false; btn.textContent = 'Show more dates'; } laterLoad = null; return; }
         laterBox.insertAdjacentHTML('beforebegin', html);
         laterBox.remove();
         laterBox = null;
@@ -4261,8 +4253,6 @@ _EDM_CSS = """
     font-size: 0.44em;
     color: var(--cyan);
     font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
     margin-top: 6px;
     -webkit-text-fill-color: var(--cyan);
     text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
@@ -4328,8 +4318,6 @@ _EDM_CSS = """
     font-size: 14px;
     font-weight: 800;
     color: #fff;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     margin: 0;
   }
   .edm-reset-btn {
@@ -4356,11 +4344,9 @@ _EDM_CSS = """
     gap: 4px;
   }
   .edm-filter-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
   .edm-select {
     appearance: none;
@@ -4441,7 +4427,7 @@ _EDM_CSS = """
   .edm-c-boston { background: rgba(255, 0, 127, 0.10); color: var(--pink); border: 1px solid rgba(255, 0, 127, 0.35); text-shadow: 0 0 6px rgba(255, 0, 127, 0.3); }
   .edm-c-other { background: rgba(168, 85, 247, 0.10); color: var(--purple); border: 1px solid rgba(168, 85, 247, 0.35); }
   .edm-city-head .count {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--muted);
     background: rgba(255, 255, 255, 0.06);
@@ -4504,10 +4490,8 @@ _EDM_CSS = """
     flex-wrap: wrap;
   }
   .edm-card-subgenre {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
     color: var(--edm-band);
     white-space: nowrap;
   }
@@ -4534,7 +4518,7 @@ _EDM_CSS = """
     flex-wrap: wrap;
   }
   .edm-card-neigh {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     background: rgba(255, 255, 255, 0.06);
     padding: 1px 6px;
@@ -4945,8 +4929,6 @@ _COLLEGE_CSS = """
     font-size: 14px;
     font-weight: 500;
     color: var(--accent);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     margin-top: 6px;
   }
   .col-hero-copy p {
@@ -5012,8 +4994,6 @@ _COLLEGE_CSS = """
     font-size: 14px;
     font-weight: 800;
     color: #fff;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     margin: 0;
   }
   .col-reset-btn {
@@ -5044,11 +5024,9 @@ _COLLEGE_CSS = """
     gap: 4px;
   }
   .col-filter-label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #94a3b8;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
   .col-city-section {
     margin-top: 14px;
@@ -5078,7 +5056,7 @@ _COLLEGE_CSS = """
   .col-c-boston { background: rgba(74, 222, 128, 0.12); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
   .col-c-other { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
   .col-city-head .count {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     color: #94a3b8;
     background: rgba(255, 255, 255, 0.06);
@@ -5245,7 +5223,7 @@ _COLLEGE_CSS = """
     background: rgba(93, 155, 255, 0.16);
     color: var(--accent);
     font-weight: 700;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
     letter-spacing: 0.02em;
@@ -5254,7 +5232,7 @@ _COLLEGE_CSS = """
   .college-hub .badge-kind {
     background: rgba(255, 255, 255, 0.06);
     color: #e2e8f0;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
   }
@@ -5262,7 +5240,7 @@ _COLLEGE_CSS = """
     background: rgba(234, 179, 8, 0.16);
     color: #facc15;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
     border: 1px solid rgba(250, 204, 21, 0.25);
@@ -5270,7 +5248,7 @@ _COLLEGE_CSS = """
   .college-hub .badge-price {
     background: rgba(255, 255, 255, 0.06);
     color: #94a3b8;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
   }
@@ -5279,7 +5257,7 @@ _COLLEGE_CSS = """
     font-size: 12px;
   }
   .college-hub .col-transit-tag {
-    font-size: 11px;
+    font-size: 12px;
     color: #94a3b8;
     background: rgba(255, 255, 255, 0.05);
     padding: 2px 7px;
@@ -5584,8 +5562,6 @@ _CAMPS_CSS = """
     font-size: 14px;
     font-weight: 800;
     color: #14532d;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     margin: 0;
   }
   .camp-reset-btn {
@@ -5604,10 +5580,8 @@ _CAMPS_CSS = """
     gap: 4px;
   }
   .camp-filter-label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
     color: var(--muted);
   }
   .camps-sidebar .camp-select {
@@ -5643,7 +5617,7 @@ _CAMPS_CSS = """
     border-color: #14532d;
   }
   .camp-near-info {
-    font-size: 11.5px;
+    font-size: 12px;
     color: #15803d;
     font-weight: 600;
     margin-top: 4px;
@@ -5753,7 +5727,7 @@ _CAMPS_CSS = """
     flex-wrap: wrap;
   }
   .camp-badge {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
@@ -5770,7 +5744,7 @@ _CAMPS_CSS = """
     border: 1px solid #ddd6fe;
   }
   .camp-dist-badge {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 8px;
     border-radius: 999px;
@@ -5854,7 +5828,7 @@ _CAMPS_CSS = """
     border-radius: 999px;
     padding: 2px 8px;
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     color: var(--muted);
   }
@@ -6117,7 +6091,7 @@ _CAMPS_FILTER_JS = """<script>
                       '<strong style="font-size:14px;"><a href="' + url + '" target="_blank" rel="noopener" style="color:#2b6e3f;text-decoration:none;">' + title + '</a></strong><br>' +
                       (where ? '<span style="color:#526456;">' + where + '</span><br>' : '') +
                       (price ? '<span style="color:#1e4d2b;font-weight:600;">' + price + '</span><br>' : '') +
-                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#2b6e3f;font-size:12px;font-weight:700;">Camp Website →</a>' +
+                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#2b6e3f;font-size:12px;font-weight:700;">Camp Website</a>' +
                       '</div>';
       marker.bindPopup(popupHtml);
       markersLayer.addLayer(marker);
@@ -6499,7 +6473,7 @@ def _camp_card(c):
   </div>
   <dl class="camp-facts">{''.join(facts)}</dl>
   {note}
-  <div class="camp-foot">{season}<a class="camp-site" href="{url}" target="_blank" rel="noopener">Camp site →</a>
+  <div class="camp-foot">{season}<a class="camp-site" href="{url}" target="_blank" rel="noopener">Camp site</a>
     <span class="camp-sources">Checked {checked.strftime('%b')} {checked.day}, {checked.year}: {sources}</span></div>
 </article>"""
 
@@ -6659,7 +6633,7 @@ def _camps_sections(camps):
   <section class="camp-panel"><h2>How we check this</h2>
     <p>Everything here comes from the camp's own site or a city document, linked on each card. If a fact isn't published we say so, and we never estimate. Dates and prices can change, so confirm with the camp before you plan around them. Spot a mistake or missing camp? Tell us on Instagram at @wickedbostonevents.</p>
   </section>
-  <p><a href="../kids-family/">See year-round kids and family events →</a></p>
+  <p><a href="../kids-family/">See year-round kids and family events</a></p>
 </div>
 """
     return hero, filters, tail
@@ -6966,7 +6940,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             span = f"{first.strftime('%b %-d')}–{last.strftime('%-d') if first.month == last.month else last.strftime('%b %-d')}"
             cards_html.append(
                 f'<div id="kids-later" class="kids-later" data-src="later.html" data-days="{escape(json.dumps(later_days))}">'
-                f'<button type="button" class="cta-btn">Show {span} →</button></div>')
+                f'<button type="button" class="cta-btn">Show {span}</button></div>')
     elif is_edm:
         def _render_edm_card(e):
             nonlocal edm_free_count
@@ -7027,7 +7001,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     <div class="edm-card-row-meta">
       <span class="edm-card-venue">{venue}</span>
       <span class="edm-card-neigh">{escape(neigh)}</span>
-      <a href="{url}" target="_blank" rel="noopener" class="edm-ticket-link">Tickets / Info →</a>
+      <a href="{url}" target="_blank" rel="noopener" class="edm-ticket-link">Tickets / Info</a>
     </div>
     {desc_html}
   </div>
@@ -7417,14 +7391,14 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
 .film-th-wrap { position:relative; }
 .film-th-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--fg); font:600 13px/1.2 inherit; cursor:pointer; }
 .film-th-btn:hover, .film-th-btn.filtered { border-color:var(--accent); color:var(--accent); }
-.film-th-badge { font-size:11px; font-weight:700; opacity:.85; }
+.film-th-badge { font-size:12px; font-weight:700; opacity:.85; }
 .film-th-panel { position:absolute; left:0; top:calc(100% + 6px); z-index:40; width:min(320px, 90vw); max-height:380px; display:flex; flex-direction:column; background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.35); overflow:hidden; }
 .film-th-panel[hidden] { display:none; }
 .film-th-actions { display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid var(--border); }
 .film-th-actions button { padding:4px 8px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--fg); font:600 12px/1 inherit; cursor:pointer; }
 .film-th-actions .film-th-done { margin-left:auto; background:var(--accent); border-color:var(--accent); color:#fff; }
 .film-th-list { overflow-y:auto; padding:6px 10px 10px; }
-.film-th-ghead { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:8px 0 4px; }
+.film-th-ghead { font-size:12px; font-weight:700; color:var(--muted); margin:8px 0 4px; }
 .film-th-opt { display:flex; align-items:center; gap:8px; padding:4px 2px; font-size:13px; cursor:pointer; }
 .film-th-opt input { accent-color:var(--accent); }
 </style>"""
@@ -7521,7 +7495,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     hero_html = f"""<div class="hero">
     <h1>{hub['title']}</h1>
     <p>{hub['subtitle']}</p>
-    <a href="../{hub['query']}" class="cta-btn">Open Full Interactive Calendar &amp; Filters →</a>
+    <a href="../{hub['query']}" class="cta-btn">Open Full Interactive Calendar &amp; Filters</a>
   </div>"""
     list_carousel = ""
     if hub_slug in LIST_HUB_CAROUSELS:
@@ -7612,7 +7586,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <p>{hub['subtitle']}</p>
       <div class="kids-hero-bar">
         <div class="kids-stats"><span class="kids-stat">{n_cards} activities in the next {n_days} days</span><span class="kids-stat">{kid_free} free</span><span class="kids-stat">{len(kid_places)} places</span></div>
-        <a href="../{hub['query']}" class="cta-btn">Full calendar →</a>
+        <a href="../{hub['query']}" class="cta-btn">Full calendar</a>
       </div>
     </div>
   </div>"""
@@ -7691,7 +7665,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <p>{hub['subtitle']}</p>
       <div class="mk-hero-bar">
         <div class="mk-stats"><span class="mk-stat">{this_week} this week</span>{f'<span class="mk-stat">{open_today} open today</span>' if open_today else ''}<span class="mk-stat">{len(towns)} neighborhoods &amp; towns</span></div>
-        <a href="../{hub['query']}" class="cta-btn">Full calendar →</a>
+        <a href="../{hub['query']}" class="cta-btn">Full calendar</a>
       </div>
     </div>
   </div>"""
@@ -7782,9 +7756,6 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             hero_html = hero_html + theater_board
             kids_css += theater_deals.CSS
         cards_html = [cards_body]
-        import guide_hubs
-        if kind in guide_hubs.SPECS:
-            kids_css += guide_hubs.css(kind)
     elif hub.get("style") == "film":
         import film_hub as _fh
         import film_posters as _fp
@@ -7853,16 +7824,6 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
 {hub_theme.THEME_HEAD_JS}
 {kids_head}
 <style>
-  :root {{
-    --bg: #0c0e14;
-    --card: #151822;
-    --card-hover: #1c202e;
-    --fg: #eef1f8;
-    --muted: #8e96a8;
-    --accent: #5d9bff;
-    --border: rgba(255, 255, 255, 0.08);
-    --green: #4ade80;
-  }}
   body {{
     margin: 0;
     padding: 0;
@@ -7959,7 +7920,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
   }}
   .hub-guide-card-info p {{
     margin: 0;
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--muted);
     line-height: 1.35;
   }}
@@ -8073,14 +8034,12 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     margin-bottom: 8px;
   }}
   .hub-date {{
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
   }}
   .badge {{
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 8px;
     border-radius: 999px;
     font-weight: 600;
@@ -10510,7 +10469,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             if "no cover" in low_p:
                 price_tag = f'<span class="price free">{price_raw}</span>'
             elif "free" in low_p and any(k in low_p for k in ("before", "rsvp", "w/", "with", "min", "drink", "catch", "member", "student")):
-                price_tag = f'<span class="price free free-catch" title="Free with a condition — check listing">{price_raw}</span>'
+                price_tag = f'<span class="price free free-catch" title="Free with a condition, check the listing">{price_raw}</span>'
             elif "free" in low_p or price_raw in ("$0", "0"):
                 price_tag = f'<span class="price free">{price_raw}</span>'
             else:
@@ -10520,7 +10479,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             if "no cover" in blob_low:
                 price_tag = '<span class="price free">No cover</span>'
             elif re.search(r"\bfree\s+(?:before|until|til|'til)\s+\d", blob_low):
-                price_tag = '<span class="price free free-catch" title="Free before a cutoff time — check listing">Free w/ catch</span>'
+                price_tag = '<span class="price free free-catch" title="Free before a cutoff time, check the listing">Free w/ catch</span>'
             elif re.search(r"\bfree\s+(?:with|w/)\s+rsvp\b", blob_low):
                 price_tag = '<span class="price free free-catch" title="Free with RSVP">Free / RSVP</span>'
             else:
@@ -10675,9 +10634,9 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         hl = _get_event_highlight(e, highlights)
         hl_class = (" highlighted spotlight" if hl.get("spotlight") else " highlighted") if hl else ""
         hl_attr = ' data-highlight="true"' if hl else ""
-        b_text = (hl.get("badge") or "Editor's Pick") if hl else ""
+        b_text = re.sub(r"(?i)editor's pick", "Our pick", hl.get("badge") or "Our pick") if hl else ""
         note = hl.get("note") if hl else None
-        tooltip = f"{b_text} — {note}" if (note and b_text) else (note or b_text or "Curated recommendation")
+        tooltip = f"{b_text}: {note}" if (note and b_text) else (note or b_text or "Curated recommendation")
         hl_badge = f' <span class="badge-highlight" title="{escape(tooltip)}">{escape(b_text.replace("✨", "").strip())}</span>' if hl else ""
         meetup_badge = ' <span class="badge-meetup" title="Meetup group event">Meetup</span>' if "meetup.com" in (ev_url or "").lower() else ""
         note_html = f'<div class="curator-note"><span class="note-label">Why we recommend:</span> {clean_layout.note_text(note)}</div>' if note else ""
@@ -10786,7 +10745,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             </div>
             <div class="past-banner-actions">
               <button type="button" class="past-banner-btn" id="btn-toggle-past">Show earlier today</button>
-              <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See Tomorrow →</button>
+              <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See tomorrow</button>
             </div>
           </div>''' if is_today else ""
         return f'''
@@ -10876,13 +10835,13 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
                 lucky_items = "".join(_lucky_li(s) for s in lucky_shows)
                 lucky_html = f'''
           <div class="deals-sub">
-            <div class="deals-sub-head"><a href="https://www.luckyseat.com/" target="_blank" rel="noopener">LuckySeat — Boston</a></div>
+            <div class="deals-sub-head"><a href="https://www.luckyseat.com/" target="_blank" rel="noopener">LuckySeat, Boston</a></div>
             <ul class="deals-list">{lucky_items}</ul>
           </div>'''
             elif DEAL_LINKS:
                 lucky_html = '''
           <div class="deals-sub">
-            <div class="deals-sub-head">LuckySeat — Boston</div>
+            <div class="deals-sub-head">LuckySeat, Boston</div>
             <p class="hint">No active Boston lotteries right now.</p>
           </div>'''
             other_deals_html = ""
@@ -10991,7 +10950,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             arts_boxes = "\n".join(
                 f'''<label class="chk chk-subgenre">
             <input type="checkbox" class="artsub-chk" value="{escape(k)}" checked>
-            <span>{escape(lbl)} <span class="count">{arts_counts.get(k, 0)}</span></span>
+            <span>{escape(re.sub(r"^[^\w(]+", "", lbl))} <span class="count">{arts_counts.get(k, 0)}</span></span>
           </label>'''
                 for k, lbl in ARTS_SUBCATEGORIES)
             cat_items.append(item_html + "\n" + f'''<div class="subgenre-container filter-group-arts" id="artsub-container">
@@ -11027,16 +10986,17 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         </label>
         <label class="chk">
           <input type="checkbox" class="recur-chk" value="weekly" checked>
-          <span><span class="chip-icon">↻ </span>Weekly recurring <span class="count">{recurring_count}</span></span>
+          <span>Weekly recurring <span class="count">{recurring_count}</span></span>
         </label>'''
 
     venue_counts = {v: 0 for v in all_venue_names}
     for e in all_events_flat:
         venue_counts[e.get("_source_venue", "")] = venue_counts.get(e.get("_source_venue", ""), 0) + 1
 
+    # A source with nothing coming up is there but not shown: a saved filter must still know it when it has events again
     sorted_venue_names = sorted(all_venue_names, key=lambda v: source_label(v).strip().lower())
     venue_boxes = "\n".join(
-        f'''<label class="chk">
+        f'''<label class="chk"{"" if venue_counts.get(v) else " hidden data-empty"}>
             <input type="checkbox" class="venue-chk" value="{escape(v)}" checked>
             <span>{escape(source_label(v))} <span class="count">{venue_counts.get(v, 0)}</span></span>
           </label>'''
@@ -11270,10 +11230,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
     color: #ffd866;
     text-shadow: 0 1px 8px rgba(0,0,0,0.6);
   }}
@@ -11282,13 +11240,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     height: 8px;
     border-radius: 50%;
     background: #4ade80;
-    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
-    animation: livepulse 2s infinite;
-  }}
-  @keyframes livepulse {{
-    0% {{ box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }}
-    70% {{ box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }}
-    100% {{ box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }}
   }}
   .banner-title {{
     margin: 0;
@@ -11314,9 +11265,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     flex-wrap: nowrap;
     gap: 8px;
     align-self: flex-start;
-    background: rgba(18, 21, 31, 0.72);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: rgba(18, 21, 31, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
     padding: 5px 14px;
@@ -11342,7 +11291,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     background: linear-gradient(135deg, #ffd866 0%, #f29e4c 100%);
     color: #0c0e14;
     font-weight: 750;
-    font-size: 11px;
+    font-size: 12px;
     padding: 3px 10px;
     border-radius: 999px;
     border: none;
@@ -11369,10 +11318,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
     color: var(--muted);
     margin-bottom: 5px;
   }}
@@ -11380,7 +11327,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     background: none;
     border: none;
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     padding: 0 4px;
@@ -11397,7 +11344,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     gap: 2px;
   }}
   .chk-subgenre {{
-    font-size: 11.5px;
+    font-size: 12px;
     opacity: 0.9;
   }}
   .chk-saved span {{ font-weight: 600; color: #f59e0b; }}
@@ -11412,7 +11359,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     color: #34d399;
     border-radius: var(--radius-sm);
     padding: 4px 8px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
@@ -11438,7 +11385,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     justify-content: center;
     color: var(--muted);
     text-decoration: none;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 550;
     transition: color 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
     opacity: 0.85;
@@ -11516,17 +11463,17 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   aside.useful .deals-list a {{ color: var(--accent); text-decoration: none; display: block; }}
   aside.useful .deals-list a:hover {{ text-decoration: underline; }}
   aside.useful .deal-name {{ display: block; font-weight: 500; }}
-  aside.useful .deal-meta {{ display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }}
+  aside.useful .deal-meta {{ display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }}
   aside.useful .deals-sub {{ margin-top: 8px; }}
   aside.useful .deals-sub:first-child {{ margin-top: 0; }}
-  aside.useful .deals-sub-head {{ font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }}
+  aside.useful .deals-sub-head {{ font-size: 12px; color: var(--muted); margin-bottom: 4px; }}
   aside.useful .deals-sub-head a {{ color: var(--muted); text-decoration: none; }}
   aside.useful .deals-sub-head a:hover {{ color: var(--accent); }}
-  aside.useful h3 {{ margin: 0 0 4px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }}
-  aside.useful p.hint {{ margin: 0 0 10px; color: var(--muted); font-size: 11px; }}
+  aside.useful h3 {{ margin: 0 0 4px; font-size: 12px; color: var(--muted); }}
+  aside.useful p.hint {{ margin: 0 0 10px; color: var(--muted); font-size: 12px; }}
   .useful-cat {{ margin-top: 10px; }}
   .useful-cat:first-of-type {{ margin-top: 4px; }}
-  .useful-cat-head {{ font-size: 11px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 4px; }}
+  .useful-cat-head {{ font-size: 12px; font-weight: 600; letter-spacing: 0.02em; margin-bottom: 4px; }}
   .useful-cat ul {{ list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 2px; }}
   .useful-cat li a {{ color: var(--accent); text-decoration: none; font-size: 12px; display: block; padding: 2px 0; }}
   .useful-cat li a:hover {{ text-decoration: underline; }}
@@ -11651,7 +11598,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   }}
   .subarea-tag {{
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
   }}
 
@@ -11830,7 +11777,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     color: var(--muted);
     padding: 4px 10px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
@@ -11867,7 +11814,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   }}
   .transit-chip .count {{
     margin-left: auto;
-    font-size: 10px;
+    font-size: 12px;
     opacity: 0.7;
     font-weight: 500;
     padding: 1px 5px;
@@ -11883,7 +11830,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     contain-intrinsic-size: auto 600px;
   }}
   .day h2 {{ margin: 0 0 12px; font-size: 17px; font-weight: 700; display:flex; align-items:center; gap:8px; color: var(--fg); position: sticky; top: 0; background: var(--card); padding: 4px 0 8px; z-index: 2; }}
-  .count {{ background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }}
+  .count {{ background: rgba(255, 255, 255, 0.06); color: var(--muted); font-size: 12px; padding: 2px 8px; border-radius: 999px; font-weight: 500; }}
   .cities {{ display: flex; flex-direction: column; gap: 18px; margin-top: 6px; }}
   .city-section {{
     --city-color: var(--accent);
@@ -11943,8 +11890,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
   }}
   .city-pill .city-dot {{
     background: var(--city-color);
@@ -11953,7 +11898,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   .city-head .count {{
     background: rgba(255, 255, 255, 0.06);
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 8px;
     border-radius: 999px;
     font-weight: 600;
@@ -11971,8 +11916,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   .bucket[data-bucket="Kids & Family"]      {{ --accent: #ffb8d1; }}
   .bucket[data-bucket="Tech & Startups"]    {{ --accent: #7aa2f7; }}
   .bucket[data-bucket="Markets & Festivals"] {{ --accent: #f4a261; }}
-  .bucket-head {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); font-weight: 600; cursor: pointer; user-select: none; }}
-  .bucket-head::after {{ content: "▾"; font-size: 11px; color: var(--muted); margin-left: auto; transition: transform 0.15s ease; }}
+  .bucket-head {{ display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--accent); font-weight: 600; cursor: pointer; user-select: none; }}
+  .bucket-head::after {{ content: "▾"; font-size: 12px; color: var(--muted); margin-left: auto; transition: transform 0.15s ease; }}
   .bucket-head .count {{ background: transparent; color: var(--muted); }}
   .bucket.collapsed > ul {{ display: none; }}
   .bucket.collapsed > .bucket-head {{ margin-bottom: 0; }}
@@ -12021,7 +11966,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     border: 1px solid var(--border);
     color: var(--muted);
     font-family: inherit;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     cursor: pointer;
     line-height: 1.15;
@@ -12036,7 +11981,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     transform: translateY(-1px);
   }}
   .btn-upvote .upvote-arrow {{
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1;
     margin-bottom: 2px;
     transition: transform 0.15s ease;
@@ -12078,10 +12023,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     gap: 3px;
     padding: 2px 7px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
     background: rgba(242, 158, 76, 0.15);
     border: 1px solid rgba(242, 158, 76, 0.4);
     color: #f29e4c;
@@ -12111,42 +12054,34 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     gap: 3px;
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    background: linear-gradient(135deg, #ffd866 0%, #f29e4c 100%);
+    background: #ffd866;
     color: #0c0e14;
     border: none;
-    box-shadow: 0 0 10px rgba(255, 216, 102, 0.5);
     vertical-align: middle;
-    animation: badge-pulse-glow 2.5s infinite;
-  }}
-  @keyframes badge-pulse-glow {{
-    0%, 100% {{ box-shadow: 0 0 8px rgba(255, 216, 102, 0.4); transform: scale(1); }}
-    50% {{ box-shadow: 0 0 16px rgba(255, 216, 102, 0.7); transform: scale(1.03); }}
   }}
   .when {{ color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; padding-top: 2px; font-weight: 500; }}
   .what {{ min-width: 0; overflow-wrap: break-word; word-break: break-word; }}
   .what a {{ color: #79aeff; text-decoration: none; font-weight: 500; }}
   .what a:hover {{ text-decoration: underline; color: #a5caff; }}
-  .venue-tag {{ color: var(--muted); font-size: 11px; margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }}
+  .venue-tag {{ color: var(--muted); font-size: 12px; margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }}
   .venue-link {{ color: var(--muted); text-decoration: none; border-bottom: 1px dotted rgba(154,163,178,0.4); }}
   .venue-link:hover {{ color: var(--fg); border-bottom-color: var(--fg); }}
   .subarea-tag i {{ font-style: normal; }}
   .vt1, .vt2 {{ display: contents; }}
-  .venue-online {{ color: var(--muted); font-size: 11px; }}
-  .cat-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid; }}
-  .venue-tag .college-tag {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; border: 1px solid var(--border); color: var(--muted); text-decoration: none; }}
+  .venue-online {{ color: var(--muted); font-size: 12px; }}
+  .cat-pill {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 600; line-height: 1.3; border: 1px solid; }}
+  .venue-tag .college-tag {{ display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 600; line-height: 1.3; border: 1px solid var(--border); color: var(--muted); text-decoration: none; }}
   .venue-tag a.college-tag:hover {{ color: var(--fg); text-decoration: none; }}
-  .price {{ display:inline-block; margin-left: 8px; background: rgba(255,255,255,0.06); color: var(--muted); font-size: 11px; padding: 2px 7px; border-radius: 5px; font-weight: 500; vertical-align: middle; }}
+  .price {{ display:inline-block; margin-left: 8px; background: rgba(255,255,255,0.06); color: var(--muted); font-size: 12px; padding: 2px 7px; border-radius: 5px; font-weight: 500; vertical-align: middle; }}
   .price.free {{ background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); font-weight: 700; }}
   .price.free-catch {{ background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); font-weight: 600; }}
-  .price.ticketed {{ background: rgba(139, 178, 255, 0.12); color: #8bb2ff; border: 1px solid rgba(139, 178, 255, 0.3); font-weight: 600; font-size: 10px; }}
-  .cal-btn {{ background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 5px; font-size: 10px; font-weight: 500; text-decoration: none; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 3px; font-family: inherit; transition: all 0.15s ease; }}
+  .price.ticketed {{ background: rgba(139, 178, 255, 0.12); color: #8bb2ff; border: 1px solid rgba(139, 178, 255, 0.3); font-weight: 600; font-size: 12px; }}
+  .cal-btn {{ background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--muted); padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 500; text-decoration: none; cursor: pointer; line-height: 1.3; display: inline-flex; align-items: center; gap: 3px; font-family: inherit; transition: all 0.15s ease; }}
   .cal-btn:hover {{ color: #fff; border-color: var(--accent); background: rgba(93,155,255,0.15); }}
-  .recur {{ display:inline-block; margin-left: 8px; background: rgba(255,122,178,0.14); color: #ff7ab2; font-size: 10px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.02em; }}
-  .also-listed {{ display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }}
+  .recur {{ display:inline-block; margin-left: 8px; background: rgba(255,122,178,0.14); color: #ff7ab2; font-size: 12px; padding: 2px 6px; border-radius: 4px; letter-spacing: 0.02em; }}
+  .also-listed {{ display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }}
   .also-listed a {{ color: var(--accent); text-decoration: none; }}
   .also-listed a:hover {{ text-decoration: underline; }}
   .also-listed .also-src {{ color: var(--muted); }}
@@ -12172,18 +12107,18 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
   /* Filter Groups */
   .filter-group {{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; }}
-  .filter-group h3 {{ margin: 0 0 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); display: flex; align-items:center; gap:8px; flex-wrap:wrap; }}
+  .filter-group h3 {{ margin: 0 0 8px; font-size: 12px; color: var(--muted); display: flex; align-items:center; gap:8px; flex-wrap:wrap; }}
   .filter-group h3 .spacer {{ flex:1; }}
-  .filter-group h3 button {{ background: none; border: 1px solid var(--border); color: var(--muted); font-size: 10px; padding: 1px 8px; border-radius: 999px; cursor: pointer; font-family: inherit; letter-spacing: 0; text-transform: none; }}
+  .filter-group h3 button {{ background: none; border: 1px solid var(--border); color: var(--muted); font-size: 12px; padding: 1px 8px; border-radius: 999px; cursor: pointer; font-family: inherit; letter-spacing: 0; text-transform: none; }}
   .filter-group h3 button:hover {{ color: var(--fg); border-color: var(--fg); }}
-  .filter-badge {{ background: var(--accent); color: #0d1117; font-size: 10px; font-weight: 700; padding: 1px 7px; border-radius: 999px; text-transform: none; letter-spacing: 0; }}
+  .filter-badge {{ background: var(--accent); color: #0d1117; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; text-transform: none; letter-spacing: 0; }}
   .reset-filters-bar {{ margin-bottom: 8px; }}
   .btn-reset-filters {{
     width: 100%;
     background: rgba(224, 90, 107, 0.12);
     border: 1px solid rgba(224, 90, 107, 0.35);
     color: #ff7b72;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 6px 12px;
     border-radius: var(--radius-md);
@@ -12203,6 +12138,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   .filter-group.venues .chk-grid {{ max-height: 280px; overflow-y: auto; }}
   .chk-grid {{ display:flex; flex-direction: column; gap:2px; }}
   .chk {{ display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; padding: 3px 4px; border-radius: 6px; }}
+  .chk[hidden] {{ display: none; }}
   .chk:hover {{ background: rgba(255,255,255,0.03); }}
   .chk input {{ accent-color: var(--accent); margin: 0; flex-shrink: 0; }}
   .chk > span {{ display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; }}
@@ -12225,18 +12161,16 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
     margin-bottom: 6px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }}
   .btn-clear-time-range {{
     background: none;
     border: 1px solid var(--border);
     color: var(--muted);
-    font-size: 10px;
+    font-size: 12px;
     padding: 1px 7px;
     border-radius: 999px;
     cursor: pointer;
@@ -12258,10 +12192,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     gap: 3px;
   }}
   .time-input-wrap label {{
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     font-weight: 600;
   }}
   .time-dropdown {{
@@ -12271,7 +12203,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     color: var(--fg);
     padding: 5px 6px;
     border-radius: var(--radius-sm);
-    font-size: 11.5px;
+    font-size: 12px;
     font-family: inherit;
     cursor: pointer;
     transition: border-color 0.15s ease;
@@ -12289,7 +12221,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   }}
   .time-range-active-indicator {{
     margin-top: 6px;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--accent);
     font-weight: 600;
     line-height: 1.3;
@@ -12305,10 +12237,10 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   #search-input {{ width:100%; background:var(--bg); border:1px solid var(--border); color:var(--fg); padding:8px 36px 8px 10px; border-radius:var(--radius-sm); font-size:13px; font-family:inherit; transition: border-color 0.15s ease, box-shadow 0.15s ease; }}
   #search-input:focus {{ outline:none; border-color:var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }}
   #search-input::placeholder {{ color:var(--muted); }}
-  .search-kbd {{ position: absolute; right: 10px; background: rgba(255, 255, 255, 0.08); color: var(--muted); font-size: 11px; padding: 1px 6px; border-radius: 4px; pointer-events: none; font-family: monospace; border: 1px solid rgba(255,255,255,0.06); }}
+  .search-kbd {{ position: absolute; right: 10px; background: rgba(255, 255, 255, 0.08); color: var(--muted); font-size: 12px; padding: 1px 6px; border-radius: 4px; pointer-events: none; font-family: monospace; border: 1px solid rgba(255,255,255,0.06); }}
   .search-clear-btn {{ position: absolute; right: 8px; background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 2px 6px; line-height: 1; }}
   .search-clear-btn:hover {{ color: var(--fg); }}
-  .search-status {{ margin-top: 6px; font-size: 11px; color: var(--accent); font-weight: 500; }}
+  .search-status {{ margin-top: 6px; font-size: 12px; color: var(--accent); font-weight: 500; }}
 
   /* Week navigation */
   .week-nav {{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 8px 12px; }}
@@ -12326,8 +12258,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   .mini-cal-head button {{ background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 10px; font-size: 14px; cursor: pointer; font-family: inherit; line-height: 1; }}
   .mini-cal-head button:hover {{ border-color: var(--accent); color: var(--accent); }}
   #cal-month-label {{ flex: 1; text-align: center; font-size: 13px; font-weight: 600; }}
-  .mini-cal-grid {{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 11px; }}
-  .mini-cal-grid .dow {{ text-align: center; color: var(--muted); font-size: 10px; padding: 2px 0; letter-spacing: 0.04em; }}
+  .mini-cal-grid {{ display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }}
+  .mini-cal-grid .dow {{ text-align: center; color: var(--muted); font-size: 12px; padding: 2px 0; letter-spacing: 0.04em; }}
   .mini-cal-grid .d {{ text-align: center; padding: 6px 0; border-radius: 6px; cursor: pointer; color: var(--muted); background: transparent; border: 1px solid transparent; position: relative; user-select: none; transition: background 0.12s ease; }}
   .mini-cal-grid .d.has-events {{ color: var(--fg); }}
   .mini-cal-grid .d.has-events::after {{ content:''; position:absolute; bottom: 2px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }}
@@ -12343,7 +12275,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   .mini-cal-grid .d.in-range {{ background: rgba(93,155,255,0.22); color: var(--fg); border-radius: 0; }}
   .mini-cal-grid .d.blank {{ cursor: default; }}
   .mini-cal-grid .d:not(.blank):hover {{ border-color: var(--accent); }}
-  .mini-cal-hint {{ font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }}
+  .mini-cal-hint {{ font-size: 12px; color: var(--muted); text-align: center; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--border); }}
   .event.hidden {{ display: none; }}
   .day.empty, .day.out-of-week {{ display: none; }}
   .no-events-msg {{
@@ -12388,7 +12320,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     color: var(--accent);
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.02em;
   }}
@@ -12413,7 +12345,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     color: var(--fg);
     border-radius: var(--radius-sm);
     padding: 4px 10px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     font-family: inherit;
@@ -12442,7 +12374,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   }}
   .event.past-time .when::after {{
     content: " (earlier)";
-    font-size: 10px;
+    font-size: 12px;
     opacity: 0.7;
     font-weight: 400;
   }}
@@ -12486,8 +12418,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   }}
   .directory-col h3 {{
     font-size: 13px;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     color: var(--accent);
     margin: 0 0 10px;
   }}
@@ -12534,7 +12464,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border);
-    font-size: 11px;
+    font-size: 12px;
   }}
   .venue-directory-list {{
     max-height: 320px;
@@ -12542,7 +12472,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     padding-right: 6px;
   }}
   .dir-cnt {{
-    font-size: 10px;
+    font-size: 12px;
     opacity: 0.7;
   }}
   .aeo-faq-block {{
@@ -12701,7 +12631,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     background: transparent;
     border: 1px solid var(--border);
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 4px 10px;
     border-radius: 999px;
@@ -12725,7 +12655,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     display: inline-flex;
     align-items: center;
     gap: 3px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
@@ -12829,7 +12759,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     color: var(--fg);
     border-radius: 999px;
     padding: 4px 10px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -12882,7 +12812,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   }}
   .map-hint {{
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
   }}
   .map-tool-btn {{
     background: rgba(255, 255, 255, 0.05);
@@ -12890,7 +12820,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     color: var(--fg);
     border-radius: var(--radius-sm);
     padding: 3px 10px;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     font-family: inherit;
     transition: all 0.15s ease;
@@ -13060,7 +12990,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     color: #fff;
   }}
   .popup-neighborhood {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--accent);
     font-weight: 500;
   }}
@@ -13081,7 +13011,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     background: rgba(255, 255, 255, 0.03);
   }}
   .popup-time {{
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
   }}
   .popup-title {{
@@ -13094,7 +13024,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     text-decoration: underline;
   }}
   .popup-price {{
-    font-size: 10px;
+    font-size: 12px;
     color: var(--muted);
     margin-left: 6px;
   }}
@@ -13103,7 +13033,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     font-weight: 600;
   }}
   .popup-more {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     text-align: center;
     padding: 4px 0 2px;
@@ -13116,7 +13046,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     justify-content: flex-end;
   }}
   .popup-dir-link {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--accent);
     text-decoration: none;
   }}
@@ -13179,7 +13109,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   .ongoing .event {{ padding: 8px 12px; }}
   .fail {{ max-width: 1320px; margin: 0 auto; padding: 8px 24px; color: var(--warn); font-size: 12px; }}
   .fail a {{ color: var(--warn); }}
-  .other-note {{ max-width: 1320px; margin: 0 auto; padding: 4px 24px 0; color: var(--muted); font-size: 11px; }}
+  .other-note {{ max-width: 1320px; margin: 0 auto; padding: 4px 24px 0; color: var(--muted); font-size: 12px; }}
   footer {{ max-width: 1320px; margin: 0 auto; padding: 0 24px 32px; color: var(--muted); font-size: 12px; text-align: center; }}
 
   /* Mobile Responsive */
@@ -13195,7 +13125,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     .banner {{ min-height: 190px; padding: 24px 16px 16px; width: 100%; max-width: 100vw; }}
     .banner-meta-pill {{
       border-radius: var(--radius-md);
-      font-size: 11.5px;
+      font-size: 12px;
       padding: 5px 10px;
       gap: 6px 8px;
       max-width: 100%;
@@ -13307,7 +13237,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     }}
     .sub-chip {{
       padding: 3px 9px;
-      font-size: 11px;
+      font-size: 12px;
     }}
     .quick-chips-bar {{
       flex-wrap: nowrap;
@@ -13337,7 +13267,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     }}
     .week-nav button {{
       padding: 4px 7px;
-      font-size: 11px;
+      font-size: 12px;
       white-space: nowrap;
       flex-shrink: 0;
     }}
@@ -13374,7 +13304,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       margin-bottom: 5px;
     }}
     .when {{
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       color: var(--accent);
       padding-top: 0;
@@ -13386,7 +13316,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     }}
     .when-alt {{
       display: inline;
-      font-size: 10.5px;
+      font-size: 12px;
     }}
     .what {{
       min-width: 0;
@@ -13401,11 +13331,11 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       padding: 4px 6px;
     }}
     .cat-pill {{
-      font-size: 10px;
+      font-size: 12px;
       padding: 1px 5px;
     }}
     .venue-tag {{
-      font-size: 11px;
+      font-size: 12px;
       gap: 4px;
     }}
     .day {{
@@ -13482,10 +13412,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     gap: 4px;
     padding: 2px 7px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     background: rgba(93, 155, 255, 0.15);
     border: 1px solid rgba(93, 155, 255, 0.3);
     color: #5d9bff;
@@ -13499,7 +13427,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     margin-left: 6px;
     padding: 1px 6px;
     border-radius: 999px;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.03em;
     background: rgba(246, 64, 96, 0.14);
@@ -13520,7 +13448,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     gap: 4px;
     padding: 2px 8px;
     border-radius: 999px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.02em;
     background: rgba(255, 184, 0, 0.16);
@@ -13634,8 +13562,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     right: 0;
     bottom: 0;
     background: rgba(6, 8, 12, 0.78);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     z-index: 99999;
     display: flex;
     align-items: center;
@@ -13887,7 +13813,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     filter: brightness(1.08);
   }}
   .form-footer-note {{
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     text-align: center;
     margin-top: 4px;
@@ -13913,9 +13839,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     justify-self: end;
     display: inline-flex;
     align-items: center;
-    background: rgba(15, 18, 25, 0.7);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(15, 18, 25, 0.9);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     padding: 3px;
@@ -13926,7 +13850,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       grid-template-areas: "themes themes" "tag add";
       row-gap: 10px;
     }}
-    .banner-top-tag {{ font-size: 10px; letter-spacing: 0.08em; white-space: nowrap; }}
+    .banner-top-tag {{ font-size: 12px; letter-spacing: 0.08em; white-space: nowrap; }}
   }}
   .theme-toggle-wrap .theme-pill-btn {{ font-size: 14px; padding: 3px 9px; }}
   .theme-pill-holiday {{ display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #fff; }}
@@ -13949,7 +13873,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     border: none;
     background: transparent;
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     padding: 2px 7px;
     border-radius: 999px;
@@ -13958,6 +13882,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     font-family: inherit;
     line-height: 1.35;
   }}
+  .theme-pill-btn svg {{ display: block; }}
   .theme-pill-btn:hover {{
     color: #fff;
   }}
@@ -14022,7 +13947,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   }}
   [data-theme="indie"] .banner-top-tag {{
     color: #cbd5e1;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.16em;
     font-weight: 650;
     text-shadow: none;
@@ -14127,10 +14052,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     text-decoration: underline;
   }}
   [data-theme="indie"] .cat-pill {{
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     border-radius: 3px;
     padding: 2px 6px;
     background: rgba(255, 255, 255, 0.05) !important;
@@ -14139,7 +14062,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   }}
   [data-theme="indie"] .cal-btn {{
     border-radius: 4px;
-    font-size: 11px;
+    font-size: 12px;
     padding: 1px 7px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: transparent;
@@ -14183,7 +14106,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   [data-theme="indie"] .past-banner-badge {{
     background: rgba(255, 255, 255, 0.08);
     color: #e2a85a;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     border-radius: 3px;
@@ -14204,10 +14127,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   }}
   [data-theme="indie"] .indie-jump-label {{
     display: inline-block;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--muted);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 3px;
@@ -14873,10 +14794,10 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         <div class="theme-toggle-wrap">
           <div class="theme-toggle-pills" role="radiogroup" aria-label="Visual Theme">
             <button type="button" class="theme-pill-btn theme-pill-holiday{' active' if seasonal_key else ''}" id="theme-pill-holiday" data-theme="{seasonal_key or ''}" role="radio" aria-checked="{'true' if seasonal_key else 'false'}" title="{escape(seasonal_label or '')} theme"{'' if seasonal_key else ' hidden'}><span class="holiday-pill-emoji">{seasonal_icon or ''}</span><span class="holiday-pill-label">{escape(seasonal_label or '')}</span></button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic Dark Theme">🌙</button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'light' else ''}" data-theme="light" role="radio" aria-checked="{'true' if default_theme == 'light' else 'false'}" title="Light Theme">☀️</button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'indie' else ''}" data-theme="indie" role="radio" aria-checked="{'true' if default_theme == 'indie' else 'false'}" title="Indie Guide Theme">📰</button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'anime' else ''}" data-theme="anime" role="radio" aria-checked="{'true' if default_theme == 'anime' else 'false'}" title="Anime Theme">🌸</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic Dark Theme" aria-label="Classic Dark Theme">{line_icons.svg("moon", 16)}</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'light' else ''}" data-theme="light" role="radio" aria-checked="{'true' if default_theme == 'light' else 'false'}" title="Light Theme" aria-label="Light Theme">{line_icons.svg("sun", 16)}</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'indie' else ''}" data-theme="indie" role="radio" aria-checked="{'true' if default_theme == 'indie' else 'false'}" title="Indie Guide Theme" aria-label="Indie Guide Theme">Indie</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'anime' else ''}" data-theme="anime" role="radio" aria-checked="{'true' if default_theme == 'anime' else 'false'}" title="Anime Theme" aria-label="Anime Theme">Anime</button>
           </div>
         </div>
       </div>
@@ -15096,8 +15017,8 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   <footer>
     {newsletter_signup_html()}
     <p>Wicked Boston Events · Live local music, comedy, arts, outdoors &amp; community events across Greater Boston.</p>
-    <p style="margin-top:6px; font-size:11px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker. · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="footer-social-link">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">Add to Home Screen</button></span></p>
-    <p class="footer-legal" style="margin-top:6px; font-size:11px;"><a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="support/">Help &amp; contact</a> · <a href="support/#assistant">Use in Claude or ChatGPT</a></p>
+    <p style="margin-top:6px; font-size:12px; opacity:0.85;">Data compiled directly from venue calendars and official local community feeds. Not affiliated with any commercial ticketing broker. · <a href="https://www.instagram.com/wickedbostonevents/" target="_blank" rel="noopener" class="footer-social-link">Instagram: @wickedbostonevents</a><span id="pwa-install-wrap" hidden> · <button type="button" class="footer-pwa-btn" onclick="installPWA()">Add to Home Screen</button></span></p>
+    <p class="footer-legal" style="margin-top:6px; font-size:12px;"><a href="privacy/">Privacy</a> · <a href="terms/">Terms</a> · <a href="support/">Help &amp; contact</a> · <a href="support/#assistant">Use in Claude or ChatGPT</a></p>
   </footer>
   <div class="cal-menu" id="cal-menu" role="menu" aria-label="Add to calendar" hidden>
     <button type="button" role="menuitem" data-cal="google">Google Calendar</button>
@@ -15911,7 +15832,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
           </div>
           <div class="past-banner-actions">
             <button type="button" class="past-banner-btn" id="btn-toggle-past">Show earlier today</button>
-            <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See Tomorrow →</button>
+            <button type="button" class="past-banner-btn btn-tomorrow" id="btn-banner-tomorrow" style="display: none;">See tomorrow</button>
           </div>
         `;
         h2.insertAdjacentElement('afterend', pastBanner);
@@ -17478,7 +17399,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
           hintEl.textContent = `Range: ${{fmtShort(s)}} – ${{fmtShort(e)}} (click any date to start new range)`;
         }} else if (rangeStart && !rangeEnd) {{
           const s = parseISO(rangeStart);
-          hintEl.textContent = `Selected ${{fmtShort(s)}} — click a 2nd date to set range`;
+          hintEl.textContent = `Selected ${{fmtShort(s)}}. Click a 2nd date to set range`;
         }} else {{
           hintEl.textContent = 'Select a date, or click a 2nd date to pick a range';
         }}

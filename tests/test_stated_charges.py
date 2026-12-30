@@ -13,7 +13,7 @@ class StatedCharges(unittest.TestCase):
         self.assertEqual([e["price"] for e in ev], ["$15", "Free - $482.02", "Free - $30"])
 
     def test_free_range_is_not_a_starting_price(self):
-        self.assertEqual(comedy_hub._cta_label("Free - $251.81", False, False), "Get Tickets →")
+        self.assertEqual(comedy_hub._cta_label("Free - $251.81", False, False), "Tickets")
 
 
 if __name__ == "__main__":

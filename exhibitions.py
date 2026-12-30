@@ -1733,7 +1733,7 @@ CSS = """
   .ex-chip.active:not(.ex-tab) small { color: inherit; opacity: .7; }
   .ex-filters { order: 9; flex: none; }
   .ex-filters[aria-expanded="true"] { border-color: var(--fg); }
-  .ex-filters b { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 7px; padding: 0 5px; border-radius: 9px; background: var(--ex); color: var(--ex-on); font-size: 11px; }
+  .ex-filters b { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 7px; padding: 0 5px; border-radius: 9px; background: var(--ex); color: var(--ex-on); font-size: 12px; }
   .ex-sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; flex: none; }
   .ex-panel { position: absolute; top: calc(100% - 4px); right: 0; width: min(620px, 100%); max-height: calc(100vh - 90px); overflow-y: auto; background: var(--card);
               border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; box-shadow: 0 24px 60px -12px rgba(0,0,0,.45); }
@@ -1801,7 +1801,7 @@ CSS = """
   .ex-rows .ex-card { display: grid; grid-template-columns: 150px 1fr; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--border); }
   .ex-rows .ex-body { padding: 0; align-self: center; }
   .ex-rows .ex-img.ex-noimg::after { font-size: 15px; inset: auto 9px 8px; }
-  .ex-rows .ex-badge { top: 6px; left: 6px; font-size: 11px; padding: 2px 6px; }
+  .ex-rows .ex-badge { top: 6px; left: 6px; font-size: 12px; padding: 2px 6px; }
   .ex-rows .ex-ghead { margin: 26px 0 6px; }
   .ex-rows .ex-about { grid-column: 1 / -1; margin: 0; }
   @media (min-width: 900px) {
@@ -1848,13 +1848,13 @@ CSS = """
   .ex-walk-area { margin: 30px 0 14px; font-size: 19px; } .ex-walk-group:first-of-type .ex-walk-area { margin-top: 0; }
   .ex-walk-top { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: 100%; height: 190px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; background: none; }
   .ex-route { width: 100%; height: 100%; background: var(--ex-soft); }
-  .ex-route polyline { fill: none; stroke: var(--ex); stroke-width: 2.5; stroke-linejoin: round; } .ex-route circle { fill: var(--ex); } .ex-route text { fill: var(--ex-on); font: 700 11px system-ui, sans-serif; }
+  .ex-route polyline { fill: none; stroke: var(--ex); stroke-width: 2.5; stroke-linejoin: round; } .ex-route circle { fill: var(--ex); } .ex-route text { fill: var(--ex-on); font: 700 12px system-ui, sans-serif; }
   .ex-walk-art { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 3px; min-height: 0; background: var(--card); }
   .ex-walk-art img { width: 100%; height: 100%; min-height: 0; object-fit: cover; display: block; } .ex-walk-art img:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .ex-walk-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 12px; }
   .ex-walk h4 { margin: 0; font-size: 18px; line-height: 1.25; letter-spacing: -.015em; } .ex-walk h4 span { color: var(--muted); font-weight: 500; font-size: 15px; margin-left: 3px; }
   .ex-walk-free, .ex-walk-paid { flex: none; font-size: 12.5px; font-weight: 700; } .ex-walk-free { color: var(--ex-open); } .ex-walk-paid { color: var(--gold); }
-  .ex-walk-fee { font-style: normal; font-weight: 600; font-size: 11px; color: var(--gold); }
+  .ex-walk-fee { font-style: normal; font-weight: 600; font-size: 12px; color: var(--gold); }
   .ex-walk-meta { margin: 3px 0 10px; font-size: 13.5px; color: var(--muted); } .ex-walk-dist { color: var(--ex); font-weight: 700; }
   .ex-walk-actions { display: flex; gap: 16px; align-items: center; margin-bottom: 6px; font-size: 13.5px; font-weight: 600; }
   .ex-walk-actions button, .ex-side-back { height: 34px; padding: 0 14px; border-radius: 9px; border: 1px solid var(--border); background: var(--card); color: var(--fg); font-size: 13.5px !important; font-weight: 600 !important; }
@@ -1865,7 +1865,7 @@ CSS = """
   .ex-main li div > strong, .ex-main li div > small, .ex-main li div > span { display: block; } .ex-main li small { color: var(--muted); }
   .ex-walk li a, .ex-side li a { color: inherit; text-underline-offset: 2px; }
   .ex-walk-n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ex); color: var(--ex-on); font-weight: 700; font-size: 12px; display: grid; place-items: center; }
-  .ex-walk-closing { color: var(--gold); font-weight: 600; font-size: 11.5px; } .ex-walk-none { color: var(--muted); }
+  .ex-walk-closing { color: var(--gold); font-weight: 600; font-size: 12px; } .ex-walk-none { color: var(--muted); }
   .ex-side h3 { margin: 16px 0 2px; font-size: 21px; letter-spacing: -.02em; } .ex-side h3 span { color: var(--muted); font-weight: 500; font-size: 16px; } .ex-side ol { margin-top: 16px; }
   .ex-notes { margin-top: 64px; padding-top: 22px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; } .ex-notes p { max-width: 72ch; } .ex-notes a { color: var(--fg); }
   .ex-notes h2 { font-size: 16px; color: var(--fg); margin: 0; }

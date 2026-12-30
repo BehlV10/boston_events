@@ -20,12 +20,9 @@ PICTURE_DAYS = 14   # a card shows something on soon, not a picture from a show 
 _BOROUGHS = ("boston", "cambridge", "somerville")   # the cities, in this order; any other after them
 
 CSS = """
-body.comedy-hub.dir-page { --c-red:#2563eb; --c-red-hover:#1d4ed8; --c-accent-rgb:59,130,246; }
-body.comedy-hub.dir-page.ch-neighborhoods { --c-red:#0f766e; --c-red-hover:#115e59; --c-accent-rgb:20,184,166; }
-.dir-page .ch-hero { background:radial-gradient(ellipse 70% 90% at 50% 0%, rgba(var(--c-accent-rgb),.32) 0%, rgba(var(--c-accent-rgb),.08) 50%, #0c0e14 100%); }
 .dir-page [hidden] { display:none !important; }
 .dir-page .ch-feat-media svg { width:40px; height:40px; color:hsl(var(--h) 75% 78%); opacity:.9; }
-.dir-page .ch-feat-media { background:radial-gradient(circle at 30% 20%, hsl(var(--h) 60% 45% / .55), transparent 65%), #151822; }
+.dir-page .ch-feat-media { background:hsl(var(--h) 30% 22%); }
 .dir-page .ch-feat-media img { position:absolute; inset:0; z-index:1; }
 .dir-page .ch-feat-top { z-index:2; }
 .dp-wrap { max-width:1260px; margin:22px auto 0; padding:0 20px; }
@@ -35,21 +32,20 @@ body.comedy-hub.dir-page.ch-neighborhoods { --c-red:#0f766e; --c-red-hover:#115e
 .dp-note:empty { display:none; }
 .dp-note { margin:4px 0 0; color:var(--c-muted); font-size:14px; }
 .dp-map { height:420px; margin:12px 0 0; border:1px solid var(--c-border); border-radius:14px; overflow:hidden; background:var(--c-surface); z-index:0; }
-.dp-sec h2 { display:flex; align-items:baseline; gap:10px; margin:26px 0 12px; font-size:20px; }
-.dp-sec h2 span { font-size:13px; font-weight:500; color:var(--c-muted); }
+.dp-sec h2 { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 12px; margin:34px 0 14px; padding-bottom:8px; border-bottom:2px solid var(--c-fg); font-family:var(--head); font-size:32px; line-height:1.05; }
+.dp-sec h2 span { font-size:20px; color:var(--c-muted); }
 .dp-grid { list-style:none; margin:0; padding:0; display:grid; gap:14px; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); }
 .dp-card { display:flex; flex-direction:column; height:100%; box-sizing:border-box; overflow:hidden; color:var(--c-fg); text-decoration:none;
-  background:var(--c-surface); border:1px solid var(--c-border); border-radius:12px; transition:transform .15s ease, border-color .15s ease; }
-.dp-card:hover { transform:translateY(-2px); border-color:var(--c-red); }
+  background:var(--c-surface); border:1px solid var(--c-border); border-radius:12px; }
+.dp-card:hover { border-color:var(--c-accent); }
 .dp-body { display:flex; flex-direction:column; gap:3px; padding:11px 13px 13px; }
 .dp-body b, .dp-line { display:block; }
 .dp-body b { font-size:15.5px; line-height:1.25; margin-bottom:2px; }
-.dp-line { font-size:12.5px; color:var(--c-muted); }
-.dp-next { margin-top:6px; font-size:13px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-.dp-next time { color:var(--c-amber-text); font-weight:700; }
+.dp-line { font-size:14px; color:var(--c-muted); }
+.dp-next { margin-top:6px; font-size:14px; line-height:1.35; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.dp-next time { color:var(--c-fg); font-weight:700; }
 .dp-more { margin:14px 0 0; }
 .dp-wrap .hub-more-guides { --border:var(--c-border); }
-@media (prefers-reduced-motion:reduce) { .dp-card, .dp-card:hover { transition:none; transform:none; } }
 @media (max-width:760px) {
   .dp-wrap { padding:0 14px; margin-top:14px; }
   .dp-chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin-right:-14px; padding-right:14px; }
@@ -135,7 +131,7 @@ function draw(){
     var a=li.querySelector('a'), d=document.createElement('div'), l=document.createElement('a'), s=document.createElement('div');
     l.href=a.getAttribute('href'); l.textContent=li.querySelector('b').textContent; l.style.fontWeight='700'; s.textContent=li.querySelector('.dp-line').textContent;
     d.appendChild(l); d.appendChild(s);
-    L.circleMarker(li._ll,{radius:7,weight:1.5,color:'#fff',fillColor:getComputedStyle(document.body).getPropertyValue('--c-red').trim(),fillOpacity:.9}).bindPopup(d).addTo(dots);});
+    L.circleMarker(li._ll,{radius:7,weight:1.5,color:'#fff',fillColor:getComputedStyle(document.body).getPropertyValue('--c-accent').trim(),fillOpacity:.9}).bindPopup(d).addTo(dots);});
   if(near) L.circleMarker(near,{radius:8,weight:3,color:'#fff',fillColor:'#dc2626',fillOpacity:1}).bindPopup('You').addTo(dots);
   if(near) map.setView(near,14); else if(pts.length) map.fitBounds(pts,{padding:[24,24],maxZoom:15});
 }
@@ -267,7 +263,7 @@ def render(slug, title, sub, places, stats, word, eyebrow, find, kinds=(), extra
     today = datetime.now(EASTERN).date()
     row = _featured(places, today)
     if row:
-        row = (f'<div class="ch-carousel-head"><span class="ch-eyebrow">{escape(eyebrow)}</span><div class="ch-arrows">'
+        row = (f'<div class="ch-carousel-head"><h2 class="ch-row-h">{escape(eyebrow)}</h2><div class="ch-arrows">'
                '<button type="button" class="ch-arrow" data-dir="-1" aria-label="Scroll left">‹</button>'
                '<button type="button" class="ch-arrow" data-dir="1" aria-label="Scroll right">›</button></div></div>'
                f'<div class="ch-carousel" id="dp-row">{row}</div>')

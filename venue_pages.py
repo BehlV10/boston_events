@@ -392,14 +392,13 @@ _VENUE_CSS = """
   main { max-width:1040px; }
   [hidden] { display:none !important; }
   .v-hero { padding:28px 0 8px; }
-  .v-crumb { font-size:13px; color:var(--muted); margin:0 0 14px; }
+  .v-crumb { font-size:14px; color:var(--muted); margin:0 0 14px; }
   .v-crumb a { color:var(--muted); text-decoration:none; } .v-crumb a:hover { color:var(--fg); }
-  .v-kind { display:inline-flex; align-items:center; gap:8px; font-size:13px; letter-spacing:.04em; text-transform:uppercase;
+  .v-kind { display:inline-flex; align-items:center; gap:8px; font-size:15px; font-weight:600;
     color:hsl(var(--h) 70% 72%); margin:0 0 6px; }
   [data-theme="light"] .v-kind { color:hsl(var(--h) 55% 36%); }
   .v-kind svg { width:18px; height:18px; }
-  .v-hero h1 { margin:0; font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif; font-weight:400;
-    font-size:clamp(38px,6.5vw,60px); line-height:1.04; letter-spacing:-.01em; }
+  .v-hero h1 { margin:0; font-size:clamp(42px,6.5vw,68px); line-height:.98; }
   .v-where { color:var(--muted); font-size:15px; margin:10px 0 0; }
   .v-where a { color:var(--accent); text-decoration:none; }
   .v-follow { margin:14px 0 0; }
@@ -407,12 +406,12 @@ _VENUE_CSS = """
   .v-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:36px; align-items:start; margin-top:22px; }
   .v-side { position:sticky; top:16px; display:flex; flex-direction:column; gap:14px; }
   .v-card { border:1px solid var(--border); border-radius:14px; background:var(--card); padding:16px 18px; }
-  .v-card h2 { font-size:13px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; font-weight:600; }
+  .v-card h2 { font-size:16px; margin:0 0 10px; font-weight:700; }
   .v-card h2.fold-head { display:flex; align-items:center; justify-content:space-between; }
   @media (max-width:820px) { .v-card.folded h2.fold-head { margin:0; } }
   .v-facts { margin:0; display:grid; gap:12px; }
   .v-facts div { display:grid; gap:2px; }
-  .v-facts dt { font-size:12px; color:var(--muted); }
+  .v-facts dt { font-size:13px; color:var(--muted); }
   .v-facts dd { margin:0; font-size:15px; overflow-wrap:anywhere; }
   .v-facts a { color:var(--accent); text-decoration:none; } .v-facts a:hover { text-decoration:underline; }
   .v-open { display:inline-block; font-size:13px; font-weight:600; margin:0 0 8px; padding:2px 10px; border-radius:999px;
@@ -421,14 +420,14 @@ _VENUE_CSS = """
   .v-hours { width:100%; border-collapse:collapse; font-size:14px; }
   .v-hours td { padding:3px 0; vertical-align:top; } .v-hours td + td { text-align:right; color:var(--muted); }
   .v-hours tr.today td { font-weight:600; color:var(--fg); }
-  .v-note { font-size:12px; color:var(--muted); margin:10px 0 0; }
+  .v-note { font-size:13px; color:var(--muted); margin:10px 0 0; }
   .v-note a { color:inherit; }
   .v-btns { display:flex; flex-wrap:wrap; gap:8px; }
   .v-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:999px; font-size:14px;
     border:1px solid var(--border); color:var(--fg); text-decoration:none; background:transparent; }
   .v-btn:hover { border-color:var(--accent); color:var(--accent); }
-  .v-btn.primary { background:var(--accent); border-color:var(--accent); color:var(--bg); }
-  .v-btn.primary:hover { color:var(--bg); filter:brightness(1.08); }
+  .v-btn.primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .v-btn.primary:hover { color:var(--on-accent); text-decoration:underline; }
   .v-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 4px; }
   .chip { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; font:inherit; font-size:13px;
     border:1px solid var(--border); background:transparent; color:var(--fg); cursor:pointer; }
@@ -436,15 +435,14 @@ _VENUE_CSS = """
   .chip[aria-pressed="true"] { background:var(--fg); color:var(--bg); border-color:var(--fg); }
   .chip span { color:var(--muted); font-size:12px; } .chip[aria-pressed="true"] span { color:inherit; }
   .v-count { font-size:14px; color:var(--muted); margin:6px 0 0; }
-  .day h2 { font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif; font-weight:400;
-    font-size:24px; margin:28px 0 4px; display:flex; gap:10px; align-items:baseline; }
+  .day h2 { font-family:var(--head); font-size:28px; line-height:1.05; margin:30px 0 0; padding-bottom:7px; border-bottom:2px solid var(--fg); display:flex; gap:10px; align-items:baseline; }
   .day h2 span { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:13px; color:var(--muted); }
   .evs { list-style:none; margin:0; padding:0; }
   .ev { display:grid; grid-template-columns:58px 64px minmax(0,1fr) 44px; gap:14px; align-items:start; padding:14px 0;
     border-top:1px solid var(--border); }
   .evs .ev:first-child { border-top:0; }
   .ev-t { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; padding-top:2px; }
-  .ev-t small { display:block; font-size:11px; font-weight:400; color:var(--muted); }
+  .ev-t small { display:block; font-size:12px; font-weight:400; color:var(--muted); }
   .ev-img { position:relative; width:64px; height:64px; border-radius:10px; overflow:hidden; display:flex;
     align-items:center; justify-content:center; background:hsl(var(--h) 55% 55% / .16); color:hsl(var(--h) 70% 72%); }
   [data-theme="light"] .ev-img { background:hsl(var(--h) 60% 50% / .12); color:hsl(var(--h) 55% 34%); }
@@ -460,7 +458,7 @@ _VENUE_CSS = """
   .v-empty { padding:24px 0; color:var(--muted); }
   .v-more { margin:22px 0 0; font-size:14px; color:var(--muted); }
   .v-near { margin:44px 0 0; }
-  .v-near h2 { font-family:"Iowan Old Style","Palatino Linotype",Palatino,Charter,Georgia,serif; font-weight:400; font-size:26px; margin:0 0 14px; }
+  .v-near h2 { font-family:var(--head); font-size:28px; line-height:1.05; margin:0 0 14px; }
   .v-near ul { list-style:none; padding:0; margin:0; display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); }
   .v-near ul a { display:flex; gap:12px; align-items:center; padding:12px 14px; border:1px solid var(--border); border-radius:12px;
     background:var(--card); color:var(--fg); text-decoration:none; height:100%; box-sizing:border-box; }
@@ -772,10 +770,10 @@ def render_venue_page(v, venues, site_url=None):
                        f'<span><b>{escape(o["name"])}</b><small>{escape(venue_kind(o))} · {dist} · '
                        f'{len(o["events"]):,} upcoming</small></span></a></li>')
         near_html = (f'<nav class="v-near" aria-label="{'Studios' if studio else 'Venues'} nearby"><h2>Nearby {'studios' if studio else 'venues'}</h2><ul>{"".join(lis)}</ul>'
-                     + (f'<p class="v-more"><a href="{escape(hood[1])}">Everything happening in {escape(hood[0])} →</a></p>' if hood else "")
+                     + (f'<p class="v-more"><a href="{escape(hood[1])}">Everything happening in {escape(hood[0])}</a></p>' if hood else "")
                      + "</nav>")
     empty = (f'<p class="v-empty" id="v-empty" hidden>No upcoming {word[1]} listed here right now'
-             + (f' — check <a href="{escape(info["website"])}" target="_blank" rel="noopener">the venue\'s website</a>'
+             + (f', check <a href="{escape(info["website"])}" target="_blank" rel="noopener">the venue\'s website</a>'
                 if info.get("website") else "") + '.</p>')
     main_html = f"""  <div class="v-hero" style="--h:{hue}">
     <p class="v-crumb">{" › ".join(crumb)}</p>

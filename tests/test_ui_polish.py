@@ -36,14 +36,12 @@ class CurrentPageInHeader(unittest.TestCase):
         self.assertNotIn(":not(.kids-nav)", hub_theme.TOGGLE_CSS)
 
 
-class ComedyPlaceholders(unittest.TestCase):
-    def test_cards_without_a_photo_get_a_placeholder(self):
-        self.assertIn("ch-thumb ch-thumb-ph", comedy_hub.COMEDY_JS)
-        self.assertIn(".ch-thumb-ph::after", comedy_hub.COMEDY_CSS)
+class ComedyPictures(unittest.TestCase):
+    def test_a_row_without_a_photo_has_no_empty_picture_box(self):
+        self.assertNotIn("ch-thumb-ph", comedy_hub.COMEDY_JS + comedy_hub.COMEDY_CSS)
 
-    def test_broken_photos_fall_back_to_the_placeholder(self):
-        self.assertNotIn("this.parentNode.remove()", comedy_hub.COMEDY_JS)
-        self.assertIn("classList.add(\\'ch-thumb-ph\\')", comedy_hub.COMEDY_JS)
+    def test_a_photo_that_fails_to_load_leaves_the_row_as_if_it_had_none(self):
+        self.assertIn('onerror="this.parentNode.remove()"', comedy_hub.COMEDY_JS)
 
 
 class OldGuideUrlsRedirect(unittest.TestCase):

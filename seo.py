@@ -55,7 +55,7 @@ def build_seo_meta_tags(title=None, description=None, path="", image_path="og-im
 <meta name="description" content="{d}">
 <meta name="robots" content="{robots}">
 <link rel="canonical" href="{escape(canonical)}">
-<link rel="alternate" type="application/rss+xml" title="{escape(feed_title or f'{SITE_NAME} — upcoming events')}" href="{escape(page_url(feed_path, site_url))}">
+<link rel="alternate" type="application/rss+xml" title="{escape(feed_title or f'{SITE_NAME}: upcoming events')}" href="{escape(page_url(feed_path, site_url))}">
 <meta property="og:locale" content="en_US">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{SITE_NAME}">
@@ -223,8 +223,6 @@ def _upcoming(dated, days=None, start=None, include_tba=False, live=False, now=N
 
 
 _HUB_CSS = """
-  :root { --bg:#0c0e14; --card:#151822; --card-hover:#1c202e; --fg:#eef1f8; --muted:#8e96a8; --accent:#5d9bff;
-          --border:rgba(255,255,255,0.08); --green:#4ade80; --gold:#ffd866; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--fg); line-height:1.5;
          font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
@@ -263,7 +261,6 @@ _HUB_CSS = """
   .count { color:var(--muted); font-size:13px; margin-bottom:14px; }
   .cta { display:inline-block; background:var(--accent); color:#0c0e14; padding:10px 20px; border-radius:999px;
          font-weight:700; font-size:14px; text-decoration:none; }
-  h2.day { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); margin:26px 0 10px; }
   .grid { display:flex; flex-direction:column; gap:8px; }
   .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:10px 14px; min-width:0;
           display:grid; grid-template-columns:78px minmax(0,1fr); column-gap:12px; align-items:start; }
@@ -273,7 +270,7 @@ _HUB_CSS = """
   @media (max-width:520px) { .card { grid-template-columns:64px minmax(0,1fr); column-gap:10px; } }
   .card:hover { background:var(--card-hover); }
   .meta { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); }
-  .badge { font-size:11px; padding:1px 8px; border-radius:999px; font-weight:600; white-space:nowrap; }
+  .badge { font-size:12px; padding:1px 8px; border-radius:999px; font-weight:600; white-space:nowrap; }
   .free { background:rgba(74,222,128,.16); color:var(--green); border:1.5px solid var(--green); }
   .price { background:rgba(255,255,255,.08); }
   .card h3 { font-size:15px; margin:0 0 3px; line-height:1.35; overflow-wrap:anywhere; }

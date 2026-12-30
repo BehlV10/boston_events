@@ -146,7 +146,7 @@ CSS = r"""
     display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 13px; font:inherit; font-size:14px; font-weight:600; line-height:1;
     color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:10px; box-shadow:none; cursor:pointer; white-space:nowrap; }
   .cl-bar .cl-btn:hover, .cl-bar .quick-btn:hover, .cl-bar .map-toggle-btn:hover, .cl-days button:hover, .cl-bar .cl-near .view-btn:hover { border-color:var(--accent); color:var(--fg); }
-  .cl-btn i { font-style:normal; font-size:11px; color:var(--muted); }
+  .cl-btn i { font-style:normal; font-size:12px; color:var(--muted); }
   .cl-btn .cl-label { overflow:hidden; text-overflow:ellipsis; max-width:170px; line-height:1.3; }
   @media (max-width:1399px) { .cl-btn .cl-label { max-width:120px; } }
   .cl-btn .cl-n:empty { display:none; }
@@ -254,6 +254,7 @@ CSS = r"""
   .event .cost .free { color:var(--green); }
   .event .cost .avail { margin:0; padding:0; border:0; background:none; font-size:13px; }
   .event .star-btn { position:static; justify-self:end; align-self:center; width:34px; height:28px; margin:-4px 0; padding:0; font-size:18px; line-height:1; text-align:center; color:var(--muted); }
+  .event .star-btn { opacity:1; }
   .event .star-btn.starred { color:#f5c542; }
   [data-theme="light"] .event .star-btn.starred { color:#b45309; }
   .event .desc, main .event .curator-note { display:none !important; }
@@ -366,7 +367,7 @@ CSS = r"""
     .bucket { margin:0 0 0 -12px; padding:0 0 0 9px; border-left-width:3px !important; }
     .bucket-head { min-height:36px; padding:0; }
     .event, .event:hover, body.map-open .event, .hour .event { grid-template-columns:58px minmax(0, 1fr) auto 34px; column-gap:8px; padding:7px 0; align-items:baseline; border-left:0 !important; }
-    .event .when { grid-area:1 / 1 / 3 / 2; font-size:14px; } .event .when i { font-size:11px; }
+    .event .when { grid-area:1 / 1 / 3 / 2; font-size:14px; } .event .when i { font-size:12px; }
     .event .what { grid-area:1 / 2 / 2 / 4; } .event .what > a, [data-theme] .event .what > a { font-size:15px; line-height:1.3; display:inline; }
     .event .cost { grid-area:2 / 3; font-size:14px; }
     .event .venue-tag, body.simple-view .event .venue-tag, body.map-open .event .venue-tag { grid-area:2 / 2; font-size:13.5px; line-height:1.4; }
@@ -380,7 +381,7 @@ CSS = r"""
     .near-events-list .event { position:relative; } .near-events-list .event .venue-tag { gap:6px; }
     .near-events-list .event .vt2 { position:absolute; left:0; bottom:8px; width:58px; text-align:right; }
     .near-events-list .event .dist-badge { display:inline; margin:0; padding:0; border:0; background:none; font-size:12px; }
-    .near-events-list .event .when.word { font-size:11.5px; white-space:nowrap; }
+    .near-events-list .event .when.word { font-size:12px; white-space:nowrap; }
     .hour { display:block; }
     .hour-n { top:calc(var(--cl-h, 60px) + 28px); z-index:1; display:flex; align-items:baseline; gap:4px; padding:7px 0 3px; background:var(--card); font-size:31px; }
     .hour-n small { font-size:17px; margin:0; } .hour-n span { margin:0 0 0 6px; }
@@ -511,7 +512,7 @@ JS_POST = r"""
       find.type = 'search'; find.id = 'cl-venue-find'; find.placeholder = 'Find a venue'; find.setAttribute('aria-label', 'Find a venue in this list');
       const venueList = group('venue-all').querySelector('.chk-grid');
       venueList.before(find);
-      find.addEventListener('input', () => { const q = uxWords(find.value).join(' '); venueList.querySelectorAll('.chk').forEach(l => { l.hidden = !!q && !(' ' + uxWords(l.textContent).join(' ')).includes(' ' + q); l.style.display = l.hidden ? 'none' : ''; }); });
+      find.addEventListener('input', () => { const q = uxWords(find.value).join(' '); venueList.querySelectorAll('.chk:not([data-empty])').forEach(l => { l.hidden = !!q && !(' ' + uxWords(l.textContent).join(' ')).includes(' ' + q); l.style.display = l.hidden ? 'none' : ''; }); });
 
       const placePrice = () => (uxPhone.matches ? one('.cl-price') : one('.cl-quick')).append(uxEl('quick-free'), uxEl('quick-under20'));
       // Near Me and Drop Pin: beside Map on a computer, a row of their own under the search box on a phone

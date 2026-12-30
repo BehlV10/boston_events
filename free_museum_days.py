@@ -351,30 +351,25 @@ def teaser_html(today, days=7, limit=6, data=None, city="boston"):
                   for e in entries[:limit])
     return (f'<aside class="fm-teaser" data-foldbox="museums"><div class="fm-teaser-head fold-head"><h2>Free museum days this week</h2>'
             f'{hub_theme.fold_button("free museum days", shut=True)}</div><ul>{lis}</ul>'
-            f'<a class="fm-teaser-all" href="../{SLUG}/">All free museum days, by who gets in free →</a></aside>')
+            f'<a class="fm-teaser-all" href="../{SLUG}/">All free museum days, by who gets in free</a></aside>')
 
 
 CSS = """
   .fm-main { max-width: 1080px; margin: 0 auto; padding: 16px 16px 48px; }
-  .fm-hero { margin: 10px 0 6px; padding: 26px 26px 22px; border-radius: 22px; color: #fff; position: relative; overflow: hidden;
-             background: radial-gradient(120% 140% at 100% 0%, #f7b267 0%, rgba(247,178,103,0) 55%),
-                         radial-gradient(90% 120% at 0% 100%, #4cc9a5 0%, rgba(76,201,165,0) 60%),
-                         linear-gradient(135deg, #2b2d6e 0%, #6a3fa0 100%); }
-  .fm-hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 220px; height: 220px; border-radius: 50%;
-                    border: 28px solid rgba(255,255,255,.08); pointer-events: none; }
-  .fm-eyebrow { margin: 0 0 6px; font-size: 12.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
-  .fm-hero h1 { font-size: clamp(1.7rem, 4.4vw, 2.6rem); line-height: 1.1; margin: 0 0 10px; color: #fff; letter-spacing: -.01em; }
-  .fm-hero .fm-lede { color: rgba(255,255,255,.9); max-width: 640px; margin: 0; }
+  .fm-hero { margin: 6px 0 4px; padding: 14px 0 16px; border-bottom: 1px solid var(--border); }
+  .fm-eyebrow { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .fm-hero h1 { margin: 0 0 8px; }
+  .fm-hero .fm-lede { max-width: 660px; margin: 0; }
   .fm-lede { color: var(--muted); font-size: 1.02rem; line-height: 1.55; }
-  .fm-stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-  .fm-stat { background: rgba(255,255,255,.14); backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,.22);
-             border-radius: 14px; padding: 9px 14px; min-width: 96px; }
-  .fm-stat b { display: block; font-size: 22px; line-height: 1.1; }
-  .fm-stat-next b { font-size: 15px; padding-top: 4px; }
-  .fm-stat span { font-size: 12px; opacity: .85; }
+  .fm-stats { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 14px; }
+  .fm-stat { color: var(--fg); text-decoration: none; min-height: 44px; }
+  a.fm-stat-link:hover span { text-decoration: underline; }
+  .fm-stat b { display: block; font-size: 22px; line-height: 1.2; font-weight: 700; }
+  .fm-stat-next b { font-size: 16px; line-height: 26px; }
+  .fm-stat span { font-size: 13px; color: var(--muted); }
   .fm-picker { position: sticky; top: 0; z-index: 6; background: var(--bg); padding: 10px 0 8px; margin: 6px 0 0;
                display: flex; align-items: flex-start; gap: 10px; }
-  .fm-picker-label { padding-top: 8px; font-weight: 800; font-size: 13px; white-space: nowrap; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .fm-picker-label { padding-top: 8px; font-weight: 800; font-size: 13px; white-space: nowrap; color: var(--muted); }
   .fm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .fm-chip { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px 7px 10px; border-radius: 999px;
              border: 1px solid var(--border); background: var(--card); color: var(--fg); font: inherit; font-size: 13.5px;
@@ -387,7 +382,7 @@ CSS = """
   .fm-gmonth { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 12px 12px 10px; }
   .fm-gmonth h3 { margin: 0 0 8px; font-size: 14px; }
   .fm-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; font-size: 12.5px; }
-  .fm-g-dow { color: var(--muted); font-size: 10.5px; font-weight: 700; padding-bottom: 2px; }
+  .fm-g-dow { color: var(--muted); font-size: 12px; font-weight: 700; padding-bottom: 2px; }
   .fm-g { display: grid; place-items: center; aspect-ratio: 1; border-radius: 9px; color: var(--muted); text-decoration: none; }
   .fm-g-past { opacity: .4; }
   .fm-g-on { background: #1c8047; color: #fff; font-weight: 800; transition: transform .12s, opacity .12s; }
@@ -396,8 +391,8 @@ CSS = """
   .fm-g-on.fm-g-off { background: transparent; color: var(--muted); font-weight: 400; pointer-events: none; }
   .fm-legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin: 10px 2px 0; }
   .fm-legend .fm-g { width: 22px; }
-  .fm-mhead { font-size: 28px; margin: 6px 0 6px; letter-spacing: -.01em; }
-  .fm-mhead span { color: var(--muted); font-weight: 500; }
+  .fm-mhead { font-family: var(--head); font-size: 34px; margin: 6px 0 6px; letter-spacing: -.01em; }
+  .fm-mhead span { color: var(--muted); }
   .fm-month + .fm-month .fm-mhead { margin-top: 30px; }
   .fm-day { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 14px; padding: 12px 0; scroll-margin-top: 72px;
             border-top: 1px dashed var(--border); }
@@ -405,7 +400,7 @@ CSS = """
   .fm-day:target .fm-list { box-shadow: 0 0 0 3px var(--accent); }
   .fm-date { margin: 0; display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 14px;
              background: var(--card); border: 1px solid var(--border); position: sticky; top: 70px; text-align: center; align-self: start; }
-  .fm-dow { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .fm-dow { font-size: 12px; font-weight: 800; color: var(--muted); }
   .fm-dnum { font-size: 28px; font-weight: 800; line-height: 1.05; }
   .fm-mon { font-size: 12px; color: var(--muted); }
   .fm-today .fm-date { background: var(--fg); border-color: var(--fg); }
@@ -413,8 +408,7 @@ CSS = """
   .fm-list, .fm-anylist { list-style: none; margin: 0; padding: 0; }
   .fm-list { display: grid; gap: 8px; border-radius: 16px; transition: box-shadow .2s; }
   .fm-card { display: flex; gap: 12px; padding: 12px 14px; background: var(--card); border: 1px solid var(--border);
-             border-left: 4px solid var(--green, #2e7d32); border-radius: 14px; }
-  .fm-k-pwyw { border-left-color: #e0a030; }
+             border-radius: 14px; }
   .fm-mono { flex: 0 0 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: 800; font-size: 13.5px;
              color: hsl(var(--h) 55% 28%); background: hsl(var(--h) 70% 88%); letter-spacing: .02em; }
   .fm-body { min-width: 0; flex: 1; }
@@ -460,7 +454,7 @@ CSS = """
     .fm-stat { padding: 6px 10px; min-width: 0; }
     .fm-stat b { font-size: 17px; }
     .fm-stat-next b { font-size: 14px; padding-top: 2px; }
-    .fm-stat span { font-size: 11px; }
+    .fm-stat span { font-size: 12px; }
     .fm-picker { margin-left: -16px; margin-right: -16px; padding: 8px 16px; }
     .fm-picker-label { display: none; }
     .fm-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }

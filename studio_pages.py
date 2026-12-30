@@ -82,36 +82,37 @@ def _mask(paths):
 
 CSS = """
 .sc-page [hidden] { display:none !important; }
-body.sc-page { --sc-link:#4ade80; } [data-theme="light"] body.sc-page { --sc-link:#15803d; }
-.sc-page .ch-hero { padding:24px 20px; } .sc-page .ch-hero-top { margin:0; } .sc-page .ch-sub { margin-bottom:8px; }
-.sc-page .ch-sub a { color:#86efac; }
-.sc-tabs { display:inline-grid; grid-template-columns:1fr 1fr; margin-top:16px; border:1px solid rgba(255,255,255,.2); border-radius:10px; overflow:hidden; }
-.sc-tabs button { min-height:42px; padding:0 22px; border:0; background:rgba(0,0,0,.35); color:#fff; font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
-.sc-tabs button + button { border-left:1px solid rgba(255,255,255,.2); }
-.sc-tabs button[aria-pressed="true"] { background:var(--c-red); }
-.sc-tabs button:focus-visible { outline:2px solid #fff; outline-offset:-4px; }
+.sc-page .ch-sub a { color:var(--c-accent); }
+.sc-tabs { display:inline-grid; grid-template-columns:1fr 1fr; margin-top:16px; border:1px solid var(--c-border); border-radius:10px; overflow:hidden; }
+.sc-tabs button { min-height:44px; padding:0 22px; border:0; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:15px; font-weight:700; cursor:pointer; }
+.sc-tabs button + button { border-left:1px solid var(--c-border); }
+.sc-tabs button[aria-pressed="true"] { background:var(--c-accent); color:var(--c-on); }
+.sc-tabs button:focus-visible { outline:2px solid var(--c-fg); outline-offset:-4px; }
 .sc-n { color:var(--c-muted); }
-.sc-page .ch-card:hover { border-color:rgba(var(--c-accent-rgb),.6); }
-.sc-page .ch-thumb-ph { background:linear-gradient(160deg, rgba(var(--sc-c,var(--c-accent-rgb)),.34), rgba(var(--sc-c,var(--c-accent-rgb)),.1)), #17141a; border-color:rgba(var(--sc-c,var(--c-accent-rgb)),.3); }
-.sc-page .ch-thumb-ph::after { font-size:26px; }
-.sc-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%,420px),1fr)); gap:10px; }
-.sc-grid .ch-tags { margin-top:10px; }
-.sc-page .ch-day-hdr small { margin-left:8px; font:500 13.5px/1 system-ui,sans-serif; color:var(--c-muted); }
+/* What kind of class it is, in the first column: a line icon in the kind's color */
+.sc-ico { display:grid; place-items:center; width:40px; height:40px; justify-self:end; border-radius:8px; background:rgba(var(--sc-c),.16); color:var(--c-fg); }
+.sc-ico::before { content:""; width:24px; height:24px; background:currentColor; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
+.sc-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%,420px),1fr)); gap:0 36px; }
+.sc-grid .ch-card { border-top:1px solid var(--c-border); }
+.sc-grid .ch-card-lead { grid-template-columns:40px minmax(0,1fr); }
+.sc-page .ch-day-hdr small { margin-left:8px; font-size:20px; color:var(--c-muted); }
 .sc-page .ch-card .fol, .sc-go { display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box; min-height:36px; min-width:96px; padding:0 14px; border:1px solid var(--c-border);
   border-radius:8px; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:13px; font-weight:700; text-decoration:none; }
-.sc-page .ch-card .fol:hover, .sc-go:hover { border-color:var(--sc-link); color:var(--sc-link); }
-.sc-page .ch-card .fol[aria-pressed="true"] { border-color:var(--sc-link); background:rgba(var(--c-accent-rgb),.2); }
-.sc-lead { margin:0 0 14px; font-size:13.5px; color:var(--c-muted); } .sc-lead a { color:var(--sc-link); }
-.sc-page .ch-near.on, .sc-page .ch-card-title a:hover, .sc-page .ch-venue-btn:hover, .sc-page .ch-venue-page:hover, .sc-page .ch-map-note button, .sc-page .ch-pop-links a, .sc-page .ch-reset:hover { color:var(--sc-link); }
-.sc-page .ch-pin { display:flex; background:#15803d; } .sc-page .ch-many { background:#14532d; }
-.sc-page .leaflet-popup-content .ch-pop-links a, .sc-page .leaflet-popup-content a { color:#15803d; }
+.sc-page .ch-card .fol:hover, .sc-go:hover { border-color:var(--c-accent); color:var(--c-accent); }
+.sc-page .ch-card .fol[aria-pressed="true"] { border-color:var(--c-accent); background:rgba(var(--c-accent-rgb),.2); }
+.sc-lead { margin:0 0 14px; font-size:13.5px; color:var(--c-muted); } .sc-lead a { color:var(--c-accent); }
+.sc-page .ch-near.on, .sc-page .ch-card-title a:hover, .sc-page .ch-venue-btn:hover, .sc-page .ch-venue-page:hover, .sc-page .ch-map-note button, .sc-page .ch-pop-links a, .sc-page .ch-reset:hover { color:var(--c-accent); }
+.sc-page .ch-pin { display:flex; }
+.sc-page .leaflet-popup-content a { color:#1d4ed8; }
 .sc-wait { min-height:60vh; }
 @media (min-width:901px) { .sc-lead { display:none; } }   /* the header says it; phones have no room for it there */
 @media (max-width:900px) {
-  .sc-page .ch-hero { padding:14px 14px 16px; } .sc-tabs { display:grid; margin-top:12px; } .sc-tabs button { min-height:44px; }
-  .sc-page .ch-open-sheet.on, .sc-page .ch-feed-head .ch-near[aria-pressed="true"], .sc-page .ch-spot-in .ch-see { color:var(--sc-link); }
-  .sc-page .ch-active button, .sc-page .ch-open-sheet.on { border-color:var(--sc-link); }
-  .sc-page [data-mode="studios"] .ch-card-top { flex-direction:row; } .sc-page [data-mode="studios"] .ch-card-actions { width:auto; }
+  .sc-tabs { display:grid; margin-top:12px; } .sc-tabs button { min-height:44px; }
+  .sc-page .ch-open-sheet.on, .sc-page .ch-feed-head .ch-near[aria-pressed="true"], .sc-page .ch-spot-in .ch-see { color:var(--c-accent); }
+  .sc-page .ch-active button, .sc-page .ch-open-sheet.on { border-color:var(--c-accent); }
+  .sc-page .ch-card-top { grid-template-columns:minmax(0,1fr) auto; }
+  .sc-page .ch-card-actions { display:block; }
+  .sc-page .ch-cta { display:inline-flex; min-height:44px; }
   .sc-page .ch-card .fol, .sc-go { min-height:44px; min-width:0; }
   .ch-page:has([data-mode="studios"]) .ch-open-sheet { flex:1; }
   .sc-page .ch-spot-in a { display:block; min-height:44px; box-sizing:border-box; padding:8px 0; border-top:1px solid var(--c-border); color:var(--c-fg); font-size:14.5px; font-weight:600; text-decoration:none; }
@@ -183,11 +184,11 @@ function drawStudios(){
 
 function card(r){   // the price goes in the button, as on the other guides; one that says more ("$32 mat, $48 reformer") is a tag
   var p=r._p, u=web(r[6])||web(p.site), own=web(p.page,true), t=esc(r[2]), cost=r[7]||p.price||'', short=/^\$[\d.]+$/.test(cost);
-  return '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><span class="ch-thumb ch-thumb-ph sc-'+r[3]+'" aria-hidden="true"></span><div class="ch-card-main"><h3 class="ch-card-title">'+
-    (u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>':t)+'</h3><p class="ch-card-meta"><span class="ch-card-time">'+clock(r[0])+'</span> \u00b7 <button type="button" class="ch-venue-btn" data-at="'+esc(p.name)+'">'+esc(p.name)+'</button>'+
+  return '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><p class="ch-card-time">'+clock(r[0])+'</p><div class="ch-card-main"><h3 class="ch-card-title">'+
+    (u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>':t)+'</h3><p class="ch-card-meta"><button type="button" class="ch-venue-btn" data-at="'+esc(p.name)+'">'+esc(p.name)+'</button>'+
     (p.hood?' \u00b7 '+esc(p.hood):'')+(p._mi!=null?' \u00b7 <span class="ch-dist">'+far(p._mi)+'</span>':'')+(own?' \u00b7 <a class="ch-venue-page" href="'+esc(own)+'">Studio info</a>':'')+
     '</p><div class="ch-tags">'+[NAMES[r[3]],r[1]?r[1]+' min':'',r[5]?'with '+r[5]:'',short&&u?'':cost].filter(Boolean).map(function(x){return '<span class="ch-tag">'+esc(x)+'</span>';}).join('')+'</div></div></div>'+
-    (u?'<div class="ch-card-actions"><a class="ch-cta" href="'+esc(u)+'" target="_blank" rel="noopener">'+(own?'Book':'Details')+(short?' \u00b7 '+cost:'')+' \u2192</a></div>':'')+'</div></article>';
+    (u?'<div class="ch-card-actions"><a class="ch-cta" href="'+esc(u)+'" target="_blank" rel="noopener">'+(own?'Book':'Details')+(short?' \u00b7 '+cost:'')+'</a></div>':'')+'</div></article>';
 }
 function load(d){   // a day's classes are a file of their own, read when it's picked
   if(loading===d) return; loading=d;
@@ -369,7 +370,7 @@ def _key(t):
 
 
 def _icon(types):
-    return f'<span class="ch-thumb ch-thumb-ph{f" sc-{types[0]}" if types else ""}" data-ph="ball" aria-hidden="true"></span>'
+    return f'<span class="sc-ico{f" sc-{types[0]}" if types else ""}" data-ph="ball" aria-hidden="true"></span>'
 
 
 def _studio_card(title, meta, tags, action, find, types, city, ll=""):
@@ -518,7 +519,7 @@ def render(studios, site_url=None, now=None, days=None):
 </div>
 {guide_hubs.related_html(SLUG)}
 {JS}"""
-    look = (_head(next(iter(days or ()), "")), comedy_hub.COMEDY_CSS + guide_hubs.css("fitness") + CSS, "comedy-hub ch-fitness sc-page")   # the accent of the fitness guide
+    look = (_head(next(iter(days or ()), "")), comedy_hub.COMEDY_CSS + CSS, "comedy-hub ch-fitness sc-page")
     return V._shell(meta, [ld, V._crumbs(site_url, ("Classes", f"{SLUG}/"))], main_html, "", "../", nav=SLUG, look=look)
 
 
