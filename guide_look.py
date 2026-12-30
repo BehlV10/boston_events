@@ -45,6 +45,8 @@ LOOKS = {
     # out and about
     "fitness": ("lanes", "#0b6e55", "#43d9b0"),
     "classes": ("lanes", "#0b6e55", "#43d9b0"),
+    "kids-family": ("ducklings", "#0b6693", "#6cc7f7"),
+    "markets-festivals": ("awning", "#a13d0c", "#ffab73"),
     "crafts": ("stitches", "#8f5206", "#f6bd74"),
     # when and where
     "today": ("rays", "#a8500a", "#ffc24d"),
@@ -243,6 +245,20 @@ def _stitches(g, s, l):
     return 80, 80, "all", x(20, 20, l) + x(40, 40, l) + x(60, 20, l) + x(20, 60, l) + x(60, 60, l) + x(40, 8, s) + x(40, 72, s) + x(4, 40, s) + x(76, 40, s)
 
 
+def _ducklings(g, s, l):
+    """A duck and her ducklings in a row on the pond, as in the Public Garden."""
+    duck = lambda x, y, k, c: (f'<g transform="translate({x} {y}) scale({k})" fill="{c}"><path d="M0 14Q4 22 14 20 18 16 18 8H30Q50 8 58-2 60 28 32 28 6 28 0 14z"/>'  # noqa: E731
+                               f'<circle cx="17" cy="0" r="10"/><path d="M9-3-3 1 9 5z"/><circle cx="14" cy="-2" r="1.6" fill="{g}"/></g>')
+    ripples = f'<path d="M0 88q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="{s}" stroke-width="3"/>'
+    return 240, 100, "low", ripples + duck(14, 54, 1.05, l) + "".join(duck(x, 68, .55, s if i % 2 else l) for i, x in enumerate((92, 140, 188)))
+
+
+def _awning(g, s, l):
+    """A market stall's striped awning."""
+    return 64, 30, "top", (f'<path d="M0 0h32v20a16 10 0 0 1-32 0z" fill="{{a}}"/><path d="M32 0h32v20a16 10 0 0 1-32 0z" fill="{{b}}"/>'
+                           f'<path d="M0 .75h64" stroke="{l}" stroke-width="1.5"/>')
+
+
 def _rays(g, s, l):
     from math import cos, pi, sin
     wedges = []
@@ -297,9 +313,10 @@ def _subway(g, s, l):
 
 PATTERNS = {name[1:]: fn for name, fn in list(globals().items()) if name.startswith("_") and name[1:] in {p for p, _l, _d in LOOKS.values()}}
 
-# A few edges need more than one color: paper flags, lit bulbs. No words ever sit on these.
+# A few edges need more than one color: paper flags, a stall's awning, lit bulbs. No words ever sit on these.
 _EXTRA = {
     "papel": {"light": ("#d6336c", "#0f8b8d", "#e8890c"), "dark": ("#ff7aa8", "#3fd0c9", "#ffb54d")},
+    "awning": {"light": ("#c2410c", "#fff7ed", "#c2410c"), "dark": ("#e07a3f", "#f3e3d3", "#e07a3f")},
     "bulbs": {"light": ("#d99a06", "#f2b632", "#d99a06"), "dark": ("#ffd866", "#ffd866", "#ffd866")},
 }
 

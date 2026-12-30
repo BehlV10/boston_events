@@ -11,8 +11,8 @@ import guide_look
 
 class Looks(unittest.TestCase):
     def test_every_guide_in_the_shared_layout_has_a_look(self):
-        drawn_banner = {"kids", "markets"}
-        for slug in [*guide_hubs.SPECS, *(set(comedy_hub.PROFILES) - drawn_banner), "dance-parties", "film", "free-museum-days",
+        renamed = {"kids": "kids-family", "markets": "markets-festivals"}
+        for slug in [*guide_hubs.SPECS, *(renamed.get(p, p) for p in comedy_hub.PROFILES), "dance-parties", "film", "free-museum-days",
                      "classes", "neighborhoods", "venues"]:
             self.assertIn(slug, guide_look.LOOKS)
 
@@ -43,7 +43,7 @@ class Looks(unittest.TestCase):
         css = guide_look.css("comedy")
         self.assertIn('[data-theme="light"] body.look .ch-hero', css)
         self.assertEqual(css.count("{"), css.count("}"))
-        self.assertEqual(guide_look.css("markets-festivals"), "")
+        self.assertEqual(guide_look.css("summer-camps"), "")
 
 
 class PhoneButton(unittest.TestCase):

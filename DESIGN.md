@@ -38,7 +38,7 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 - Each guide has its own color and pattern, listed in `guide_look.py`. See "A guide's own look".
 - Text over a photo needs a fade behind it. Look at it in both themes, at phone width.
 - Neighborhoods keep a color each, because the maps and combined lists use it to tell areas apart.
-- The kids, camps and markets pages keep their paper background and drawn banner. They are the only pages with their own background.
+- The camps and holiday pages keep their paper background and drawn banner. They are the only pages with their own background.
 - The holiday themes may dress up the main page for their day.
 
 ## Type
@@ -65,15 +65,15 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 
 ## A guide's own look
 
-A guide should feel like its subject before you read a word. Comedy is a club's brick wall, Jazz is piano keys, Theater is a curtain, Boston is the Zakim Bridge, Cambridge is the Longfellow Bridge and Somerville is a street of triple-deckers.
+A guide should feel like its subject before you read a word. Comedy is a club's brick wall, Jazz is piano keys, Theater is a curtain, Kids is a row of ducklings, Boston is the Zakim Bridge, Cambridge is the Longfellow Bridge and Somerville is a street of triple-deckers.
 
 - **What changes:** the color you press, and a drawn pattern behind the title.
 - **What stays the same:** the rows, the type, the spacing and where everything is.
 - **Both themes:** each pattern has a light and a dark version. A guide is never dark in light mode.
 - **Reading comes first:** `tests/test_guide_look.py` holds the words to 4.5:1 on every shade of a pattern, and the color to 4.5:1 as text and behind a button's words.
-- **Strong colors** go only on an edge along the top, like paper flags or lit bulbs, where no words sit.
+- **Strong colors** go only on an edge along the top, like paper flags or a stall's awning, where no words sit.
 - **A new guide** needs one line in `LOOKS`. Draw something people know from the subject, not a random shape.
-- Kids, camps, markets and the holiday page have their own drawn banners. Exhibitions leads with real artwork.
+- Camps and the holiday page have their own drawn banners. Exhibitions leads with real artwork.
 
 ## Parts
 

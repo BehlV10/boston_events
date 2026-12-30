@@ -144,7 +144,7 @@ class HubPageAcceptance(unittest.TestCase):
         html = self._hub("kids-family", [{
             "venue": "Kids source", "url": "https://kids.test", "error": None,
             "events": [dict(e, date=when.isoformat(), url=f"https://kids.test/{i}") for i, e in enumerate(events)]}])
-        self.assertIn('class="comedy-hub ch-kids"', html)
+        self.assertIn('class="comedy-hub ch-kids look"', html)
         self.assertIn('class="ch-style-chk" value="story"', html)
         self.assertIn('class="ch-style-chk" value="nature"', html)
         self.assertNotIn('class="ch-style-chk" value="play"', html)
