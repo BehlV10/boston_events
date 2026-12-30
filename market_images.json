@@ -339,6 +339,10 @@
     "checked": "2026-12-28",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_07_29_11_25_37.png"
   },
+  "https://cambridgepl.libcal.com/event/17330674": {
+    "checked": "2026-12-30",
+    "image": "https://i.ebayimg.com/images/g/xaEAAeSw42JrA9h2/s-l1600.webp"
+  },
   "https://cambridgepl.libcal.com/event/17466744": {
     "checked": "2026-12-22",
     "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/ifp.jpeg"
@@ -446,6 +450,14 @@
   "https://cambridgepl.libcal.com/event/18223026": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/data/feat_img/3963/7052/1729360262.jpg"
+  },
+  "https://cambridgepl.libcal.com/event/18234403": {
+    "checked": "2026-12-30",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_27_54.png"
+  },
+  "https://cambridgepl.libcal.com/event/18258232": {
+    "checked": "2026-12-30",
+    "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/Image__27_.jpeg"
   },
   "https://cart.bostonballet.org/41278/41294": {
     "checked": "2026-12-13",
@@ -1111,6 +1123,10 @@
     "checked": "2026-12-29",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
+  "https://ticket.americanrepertorytheater.org/7703/7798": {
+    "checked": "2026-12-30",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
   "https://ticket.americanrepertorytheater.org/7703/7806": {
     "checked": "2026-12-12",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
@@ -1557,6 +1573,10 @@
   },
   "https://www.meetup.com/boston-web-dev-class/events/317899354/": {
     "checked": "2026-12-28",
+    "image": "https://secure.meetupstatic.com/photos/event/6/c/a/7/600_536187815.jpeg"
+  },
+  "https://www.meetup.com/boston-web-dev-class/events/317899802/": {
+    "checked": "2026-12-30",
     "image": "https://secure.meetupstatic.com/photos/event/6/c/a/7/600_536187815.jpeg"
   },
   "https://www.meetup.com/bostongaymers/events/317708039/": {
