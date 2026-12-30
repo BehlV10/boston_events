@@ -208,11 +208,12 @@ def _feat_card(f, today):
     tag = f'<span class="fh-tag">{escape(f["tags"][0])}</span>' if f["tags"] else ""
     url = escape(f["url"]) if f["url"] else ""
     img = (f'<img src="{escape(f["image"])}" alt="" loading="lazy" '
-           f'onerror="this.parentNode.classList.add(\'fh-ph\');this.remove()">') if f["image"] else ""
-    media_cls = "fh-media" + ("" if f["image"] else " fh-ph")
-    media = (f'<a class="{media_cls}" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
-             if url else f'<div class="{media_cls}" aria-hidden="true">') + img + \
-            f'<span class="fh-date">{escape(f["t"].strftime("%a %b %-d"))}</span>{tag}' + ("</a>" if url else "</div>")
+           f'onerror="this.parentNode.remove()">') if f["image"] else ""
+    media = ""   # no picture, or one that fails to load: no box, and the words start the card
+    if img:
+        media = (f'<a class="fh-media" href="{url}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">'
+                 if url else '<div class="fh-media" aria-hidden="true">') + img + \
+                f'<span class="fh-date">{escape(f["t"].strftime("%a %b %-d"))}</span>{tag}' + ("</a>" if url else "</div>")
     title = f'<a href="{url}" target="_blank" rel="noopener">{escape(f["title"])}</a>' if url else escape(f["title"])
     more = f' <span class="fh-more">+{f["more"]} more</span>' if f["more"] else ""
     return (f'<article class="fh-card">{media}<div class="fh-body"><h3 class="fh-title">{title}</h3>'
@@ -283,7 +284,7 @@ def render_body(events, city_of=None, query="", title="Movies & Film in Boston",
     feats = featured_screenings(events, today)
     carousel = ""
     if feats:
-        carousel = f"""<div class="fh-feat-box" data-foldbox="featured"><div class="fh-carousel-head fold-head"><span class="fh-eyebrow">Special screenings · next two weeks</span>
+        carousel = f"""<div class="fh-feat-box" data-foldbox="featured"><div class="fh-carousel-head fold-head"><h2 class="fh-row-h">Special screenings · next two weeks</h2>
       <div class="fh-arrows"><button type="button" class="fh-arrow fold-extra" data-dir="-1" aria-label="Scroll left">‹</button><button type="button" class="fh-arrow fold-extra" data-dir="1" aria-label="Scroll right">›</button>{hub_theme.fold_button("special screenings")}</div></div>
     <div class="fh-carousel" id="fh-carousel">{"".join(_feat_card(f, today) for f in feats)}</div></div>"""
     hero = f"""<div class="film-hero"><div class="film-hero-inner">
@@ -338,49 +339,38 @@ def render_body(events, city_of=None, query="", title="Movies & Film in Boston",
 
 
 FILM_CSS = """
-  body.film-hub { --film-gold:#f5c26b; --film-gold-ink:#1a1206; --film-line:#262b3a; --film-tag-bg:#3a2c12; }
-  [data-theme="light"] body.film-hub, html[data-theme="light"] body.film-hub {
-    --film-gold:#8a5a0a; --film-gold-ink:#fff; --film-line:#e2e6ef; --film-tag-bg:#fdf1d8; }
+  body.film-hub { --film-gold:var(--accent); --film-gold-ink:var(--on-accent); --film-line:color-mix(in srgb, var(--fg) 14%, transparent); --film-tag-bg:var(--card-hover); }
   body.film-hub main { max-width:none; padding:0 0 56px; }
   body.film-hub .hub-grid { display:block; }
-  .film-hero { color:#fff; padding:26px 20px 24px; border-bottom:1px solid rgba(255,255,255,.08);
-    background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(245,194,107,.22) 0%, rgba(229,72,77,.10) 40%, rgba(10,10,14,.96) 100%),
-                repeating-linear-gradient(90deg, #0d0d12 0 22px, #111118 22px 24px); }
+  .film-hero { padding:30px 20px 24px; border-bottom:1px solid var(--film-line); }
   .film-hero-inner, .film-wrap { max-width:1180px; margin:0 auto; }
   .film-wrap { padding:0 20px; }
-  .film-hero-top { text-align:center; margin-bottom:18px; }
-  .film-hero-badge { display:inline-block; font-size:12px; letter-spacing:.14em; color:#f5c26b; font-weight:800; margin-bottom:6px; }
-  .film-hero h1 { color:#fff; font-size:clamp(26px,4vw,38px); margin:0 0 6px; letter-spacing:-.01em; }
-  .film-sub { margin:0 auto 10px; max-width:720px; color:rgba(255,255,255,.75); font-size:14.5px; }
-  .film-stats { display:flex; justify-content:center; gap:8px 20px; flex-wrap:wrap; color:rgba(255,255,255,.7); font-size:14px; }
-  .film-stats strong { color:#fff; font-size:18px; }
+  .film-hero-top { margin-bottom:22px; }
+  .film-hero h1 { font-family:var(--head); font-size:clamp(38px,5vw,56px); line-height:1; margin:0 0 8px; text-wrap:balance; }
+  .film-sub { margin:0 0 8px; max-width:66ch; color:var(--muted); font-size:16px; }
+  .film-stats { display:flex; gap:2px 18px; flex-wrap:wrap; color:var(--muted); font-size:16px; }
+  .film-stats strong { color:var(--fg); font-variant-numeric:tabular-nums; }
   .fh-carousel-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-  .fh-eyebrow { font-size:11px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:rgba(255,255,255,.78); }
+  .fh-row-h { margin:0; font-size:17px; font-weight:700; line-height:1.3; }
   .fh-arrows { display:flex; gap:6px; }
-  .fh-arrow { width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,.24); background:rgba(0,0,0,.5); color:#fff;
-    font-size:18px; line-height:1; cursor:pointer; display:grid; place-items:center; }
-  .fh-arrow:hover { background:#f5c26b; border-color:#f5c26b; color:#1a1206; }
-  .fh-carousel { display:flex; gap:12px; overflow-x:auto; scroll-behavior:smooth; scroll-snap-type:x mandatory; scrollbar-width:none; padding-bottom:4px; }
+  .fh-arrow { width:36px; height:36px; border-radius:8px; border:1px solid var(--film-line); background:var(--card); color:var(--fg);
+    font-size:20px; line-height:1; cursor:pointer; display:grid; place-items:center; }
+  .fh-arrow:hover { border-color:var(--accent); color:var(--accent); }
+  .fh-carousel { display:flex; gap:14px; overflow-x:auto; scroll-behavior:smooth; scroll-snap-type:x mandatory; scrollbar-width:none; padding-bottom:4px; }
   .fh-carousel::-webkit-scrollbar { display:none; }
-  .fh-card { flex:0 0 230px; scroll-snap-align:start; background:rgba(18,18,24,.9); border:1px solid rgba(255,255,255,.13); border-radius:12px;
-    overflow:hidden; display:flex; flex-direction:column; transition:transform .15s ease, border-color .15s ease; }
-  .fh-card:hover { transform:translateY(-2px); border-color:rgba(245,194,107,.6); }
-  .fh-media { position:relative; display:block; aspect-ratio:16/10; overflow:hidden; text-decoration:none; background:#16131a; }
+  .fh-card { flex:0 0 230px; scroll-snap-align:start; display:flex; flex-direction:column; }
+  .fh-media { position:relative; display:block; aspect-ratio:16/10; border-radius:10px; overflow:hidden; text-decoration:none; background:var(--card-hover); }
   .fh-media img { width:100%; height:100%; object-fit:cover; display:block; }
-  .fh-ph { display:flex; align-items:center; justify-content:center;
-    background: radial-gradient(circle at 50% 30%, rgba(245,194,107,.45), rgba(229,72,77,.18) 45%, #15121a 100%); }
-  .fh-ph::before { content:""; width:38px; height:38px; background:#fff; opacity:.75; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
-  .fh-date { position:absolute; top:8px; left:8px; font-size:11px; font-weight:700; background:rgba(0,0,0,.68); color:#fff;
-    border:1px solid rgba(255,255,255,.16); border-radius:999px; padding:2px 8px; }
-  .fh-tag { position:absolute; top:8px; right:8px; font-size:10.5px; font-weight:800; color:#f5c26b; background:rgba(26,18,6,.82);
-    border:1px solid rgba(245,194,107,.45); border-radius:999px; padding:2px 7px; }
-  .fh-body { padding:11px 13px 13px; display:flex; flex-direction:column; gap:4px; flex:1; }
-  .fh-title { margin:0; font-size:15px; line-height:1.25; font-weight:750; color:#fff; display:-webkit-box; -webkit-line-clamp:2;
-    -webkit-box-orient:vertical; overflow:hidden; min-height:37px; }
-  .fh-title a { color:inherit; text-decoration:none; } .fh-title a:hover { color:#f5c26b; }
-  .fh-venue { font-size:12.5px; color:rgba(255,255,255,.7); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .fh-when { margin-top:auto; padding-top:4px; font-size:12.5px; font-weight:700; color:#f5c26b; }
-  .fh-more { color:rgba(255,255,255,.55); font-weight:600; }
+  .fh-date, .fh-tag { position:absolute; top:8px; padding:3px 8px; border-radius:6px; font-size:12.5px; font-weight:700; line-height:1.35; }
+  .fh-date { left:8px; background:#0c0e14; color:#fff; }
+  .fh-tag { right:8px; background:#fff; color:#161a24; }
+  .fh-body { padding:10px 2px 0; display:flex; flex-direction:column; gap:3px; flex:1; }
+  .fh-title { margin:0; font-size:16px; line-height:1.28; font-weight:700; display:-webkit-box; -webkit-line-clamp:2;
+    -webkit-box-orient:vertical; overflow:hidden; }
+  .fh-title a { color:var(--fg); text-decoration:none; } .fh-title a:hover { color:var(--accent); }
+  .fh-venue { font-size:14px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fh-when { padding-top:3px; font-size:14px; font-weight:600; }
+  .fh-more { color:var(--muted); font-weight:500; }
 
   .film-filters { position:sticky; top:0; z-index:5; background:var(--bg); padding:12px 0 10px; border-bottom:1px solid var(--film-line); margin-bottom:14px; }
   .film-days { display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; scrollbar-width:thin; }
@@ -403,32 +393,30 @@ FILM_CSS = """
   .film-th-act { padding:4px 10px; border-radius:6px; border:1px solid var(--film-line); background:transparent; color:var(--fg); font:inherit; font-size:12px; cursor:pointer; }
   .film-th-act:last-child { margin-left:auto; background:var(--film-gold); border-color:var(--film-gold); color:var(--film-gold-ink); font-weight:700; }
   .film-th-list { overflow-y:auto; padding:8px 10px 10px; display:flex; flex-direction:column; gap:10px; }
-  .film-th-boro { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  .film-th-boro { font-size:14px; font-weight:700; margin-bottom:4px; }
   .film-th-opt { display:flex; align-items:center; gap:8px; padding:4px 2px; font-size:13px; color:var(--fg); cursor:pointer; }
   .film-th-opt input { accent-color:var(--film-gold); }
   .film-day { display:none; } .film-day.active { display:block; }
-  .film-day-title { font-size:18px; margin:6px 0 12px; color:var(--muted); font-weight:600; }
-  .film-grid { display:grid; grid-template-columns:1fr; gap:10px; align-items:start; }
-  .film-card { display:flex; gap:12px; background:var(--card); border:1px solid var(--film-line); border-radius:14px; padding:13px 15px; }
-  .film-card.film-special { box-shadow: inset 3px 0 0 var(--film-gold); border-color:color-mix(in srgb, var(--film-gold) 40%, var(--film-line)); }
+  .film-day-title { font-family:var(--head); font-size:32px; line-height:1.05; margin:14px 0 0; padding-bottom:8px; border-bottom:2px solid var(--fg); }
+  .film-grid { display:block; }
+  .film-card { display:flex; gap:16px; border-bottom:1px solid var(--film-line); padding:16px 0; }
   .film-poster { flex:none; width:64px; height:96px; border-radius:8px; overflow:hidden; background:var(--film-tag-bg); }
   .film-poster img { width:100%; height:100%; object-fit:cover; display:block; }
-  .film-poster-ph { display:flex; align-items:center; justify-content:center; }
-  .film-poster-ph::after { content:""; width:24px; height:24px; background:currentColor; opacity:.55; -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }
+  .film-poster-ph { background:none; }   /* no poster: a gap, so the names still line up */
   .film-main { min-width:0; flex:1; }
   .film-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 8px; }
   .film-head h3 { margin:0; font-size:16px; line-height:1.3; flex:1 1 100%; }
   .film-head h3 a { color:var(--fg); text-decoration:none; } .film-head h3 a:hover { color:var(--film-gold); }
-  .film-tag { font-size:11px; padding:2px 7px; border-radius:6px; background:var(--film-tag-bg); color:var(--film-gold); font-weight:700; }
-  .film-count { font-size:11px; color:var(--muted); }
-  .film-desc { margin:6px 0 0; font-size:13px; color:var(--muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .film-tag { font-size:13.5px; color:var(--fg); font-weight:700; }
+  .film-count { font-size:13.5px; color:var(--muted); }
+  .film-desc { margin:4px 0 0; max-width:78ch; font-size:14px; color:var(--muted); line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .film-rows { list-style:none; margin:9px 0 0; padding:0; display:flex; flex-direction:column; gap:8px; }
   .film-row { display:flex; flex-direction:column; gap:4px; }
-  .film-theater { font-size:13px; font-weight:650; color:var(--fg); } .film-boro { color:var(--muted); font-weight:400; }
+  .film-theater { font-size:14px; font-weight:600; color:var(--fg); } .film-boro { color:var(--muted); font-weight:400; }
   .film-times { display:flex; flex-wrap:wrap; gap:5px; }
-  .film-time { font-size:12.5px; padding:3px 9px; border-radius:7px; border:1px solid var(--film-line); color:var(--fg); text-decoration:none; font-variant-numeric:tabular-nums; }
+  .film-time { font-size:14px; padding:4px 10px; border-radius:7px; border:1px solid var(--film-line); color:var(--fg); text-decoration:none; font-variant-numeric:tabular-nums; }
   .film-time:hover { border-color:var(--film-gold); color:var(--film-gold); }
-  .film-time.past { opacity:.35; }
+  .film-time.past { opacity:.55; text-decoration:line-through; }
   @media (min-width:761px) {
     .film-row { display:grid; grid-template-columns:minmax(200px, 260px) 1fr; align-items:start; gap:6px 14px; }
     .film-theater { padding-top:3px; }

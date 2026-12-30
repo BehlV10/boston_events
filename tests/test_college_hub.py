@@ -170,12 +170,10 @@ class CollegeHub(unittest.TestCase):
         self.assertNotIn("vs Maine", self.html)            # 40 days out
 
     def test_cards_carry_school_kind_and_free_for_the_filters(self):
-        self.assertIn('class="comedy-hub ch-college"', self.html)
-        self.assertIn('<span class="ch-tag school">BU</span>', self.html)
-        self.assertIn('<span class="ch-tag school">MIT</span>', self.html)
-        self.assertIn('<span class="ch-tag free">Free</span>', self.html)
-        self.assertIn('<span class="ch-tag">Games</span>', self.html)
-        self.assertIn('<span class="ch-tag">Talks &amp; lectures</span>', self.html)
+        self.assertIn('class="comedy-hub ch-college look"', self.html)
+        self.assertIn(' · BU · Games', self.html)
+        self.assertIn('<a class="ch-cta free" ', self.html)
+        self.assertIn(' · MIT · Talks &amp; lectures', self.html)
 
     def test_filter_chips_only_for_schools_and_kinds_present(self):
         schools = re.findall(r'<option value="(\w+)">', self.html.split('id="ch-school"')[1].split("</select>")[0])

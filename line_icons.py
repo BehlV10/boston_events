@@ -1,7 +1,7 @@
 """Small line icons drawn in the text's own color: the set the day, venue and neighborhood pages use, usable from any page's CSS.
 
 tag("music") is an icon to put beside text. A box with class li-music (or data-ph="music") hands the drawing to
-its children as --li, which is how a card without a photo gets its picture (.ch-thumb-ph, .fc-ph).
+its children as --li, which is how a card without a photo gets its picture (.fc-ph).
 CSS is part of hub_theme.SITE_CSS."""
 
 from urllib.parse import quote
@@ -42,10 +42,9 @@ def tag(key, cls=""):
 
 
 # Places keep their pin: venue links, and the buttons that sort by distance
-_ALSO = {"film": ",.fh-ph,.film-poster-ph"}   # posters that failed to load
 _PINNED = (".hub-venue-link", ".ch-near", ".mk-near-btn", ".camp-near-btn", ".camp-where > a", ".ch-qk#dp-near")
-CSS = ("\n  " + " ".join(f'.li-{k},[data-ph="{k}"]{_ALSO.get(k, "")}{{--li:{_url(k)}}}' for k in ICONS)
-       + "\n  .li, .ch-thumb-ph::after, .fc-ph::after { display:inline-block; flex:none; width:1.2em; height:1.2em; background:currentColor; vertical-align:-.22em;"
+CSS = ("\n  " + " ".join(f'.li-{k},[data-ph="{k}"]{{--li:{_url(k)}}}' for k in ICONS)
+       + "\n  .li, .fc-ph::after { display:inline-block; flex:none; width:1.2em; height:1.2em; background:currentColor; vertical-align:-.22em;"
          " -webkit-mask:var(--li) center/contain no-repeat; mask:var(--li) center/contain no-repeat; }\n  "
        + ", ".join(f"{s}::before" for s in _PINNED)
        + f' {{ content:""; display:inline-block; flex:none; width:1.1em; height:1.1em; margin-right:.3em; vertical-align:-.18em; background:currentColor;'

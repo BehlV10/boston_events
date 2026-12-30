@@ -25,7 +25,6 @@ import follow_pages
 import genre_hubs
 from venues_geo import resolve_event_geo
 import hub_theme
-import line_icons
 import near_words
 
 CARD_LIMIT = 1500
@@ -357,7 +356,7 @@ PROFILES = {
     "highlights": {
         "h1": "Boston Event Highlights", "noun": "highlights", "unit": "picks", "place": "venue",
         "styles": _HIGHLIGHTS_STYLES, "style_title": "Category",
-        "eyebrow": "Top Editor's Picks · Upcoming", "feat_label": "top picks",
+        "eyebrow": "Our picks, coming up", "feat_label": "top picks",
         "big_rooms": None, "big_tag": "Highlight", "feat_price": None, "feat_skip_style": None,
         "feat_prefer_image": True,
         "search_ph": "Concerts, theater, comedy, markets…", "venue_title": "Venue", "map_title": "Highlights Map",
@@ -428,46 +427,35 @@ GUIDE_FIRST_MAX, GUIDE_STEP = 120, 60   # guide_hubs pages: a borough's first da
 
 
 COMEDY_HEAD = (
-    '<link rel="preconnect" href="https://fonts.googleapis.com">\n'
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n'
-    '<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">\n'
     '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">\n'
     '<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>'
-)
-
-_BRICK_SVG = (
-    "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'%3E"
-    "%3Crect width='80' height='40' fill='%23120b0c'/%3E"
-    "%3Cpath d='M0 20h80M0 40h80M40 0v20M0 20v20M80 20v20' stroke='%23251618' stroke-width='2'/%3E"
-    "%3C/svg%3E"
 )
 
 _PHONE_CSS = """
 .ch-bar, .ch-map-col, .ch-by-time, .ch-spot { display:none; }
 .ch-sheet { color:var(--c-fg); }
-.ch-map-note { margin:6px 0 0; font-size:12px; line-height:1.45; color:var(--c-muted); }
-.ch-map-note button { border:0; background:none; padding:4px 0; font:inherit; font-weight:600; color:var(--c-red); text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
-.ch-many { background:#1f2937; font-size:12.5px; }
+.ch-map-note { margin:6px 0 0; font-size:13px; line-height:1.45; color:var(--c-muted); }
+.ch-map-note button { border:0; background:none; padding:4px 0; font:inherit; font-weight:600; color:var(--c-accent); text-decoration:underline; text-underline-offset:2px; cursor:pointer; }
+.ch-many { background:#161a24; font-size:12.5px; }
 .ch-picking #ch-map, .ch-picking #ch-map .leaflet-interactive { cursor:crosshair; }
-.ch-picking .ch-map-wrap { outline:3px solid var(--c-red); outline-offset:2px; }
+.ch-picking .ch-map-wrap { outline:3px solid var(--c-accent); outline-offset:2px; }
 .ch-picking #ch-map .leaflet-marker-icon { pointer-events:none !important; opacity:.55; }
 @media (max-width:900px) {
   /* A short header and picture row, so the list starts on the first screen */
   body:is(:has(.ch-page), .ch-dance-parties) .ch-hero { padding:14px 14px 12px; }
-  body:is(:has(.ch-page), .ch-dance-parties) .ch-hero h1 { font-size:23px; line-height:1.2; margin:0 0 4px; }
-  body:is(:has(.ch-page), .ch-dance-parties) .ch-stats { gap:2px 14px; font-size:13px; }
-  body:is(:has(.ch-page), .ch-dance-parties) .ch-stats strong { font-size:14px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-hero h1 { font-size:34px; margin:0 0 4px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-stats { gap:2px 14px; font-size:14px; }
   body:has(.ch-page) .ch-sub { display:none; }
   body:has(.ch-page) .ch-hero-top { margin-bottom:10px; }
   body:is(:has(.ch-page), .ch-dance-parties) .ch-carousel-head { margin-bottom:8px; }
-  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat { flex:0 0 272px; flex-direction:row; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat { flex:0 0 272px; flex-direction:row; gap:11px; }
   body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-media { flex:0 0 96px; width:96px; aspect-ratio:auto; min-height:104px; }
   body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-media img { position:absolute; inset:0; }
   body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-top { top:5px; left:5px; right:5px; }
   body:is(:has(.ch-page), .ch-dance-parties) .ch-pick-pill { display:none; }
-  body:is(:has(.ch-page), .ch-dance-parties) .ch-date-pill { padding:2px 6px; }
-  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-body { min-width:0; padding:9px 11px; gap:3px; }
-  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-title { min-height:0; font-size:14.5px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-date-pill { padding:2px 5px; font-size:12px; white-space:nowrap; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-body { min-width:0; padding:0; gap:2px; }
+  body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-title { font-size:15px; }
   body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-times { padding-top:2px; }
   body:is(:has(.ch-page), .ch-dance-parties) .ch-feat-time + .ch-feat-time { display:none; }
 
@@ -480,14 +468,14 @@ _PHONE_CSS = """
   .ch-views { order:1; flex:none; display:grid; grid-template-columns:1fr 1fr; margin-left:auto; border:1px solid var(--c-border); border-radius:10px; overflow:hidden; }
   .ch-views button { min-height:44px; padding:0 14px; border:0; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
   .ch-views button + button { border-left:1px solid var(--c-border); }
-  .ch-views button[aria-pressed="true"] { background:var(--c-red); color:#fff; }
+  .ch-views button[aria-pressed="true"] { background:var(--c-accent); color:var(--c-on); }
   .ch-feed-col > .ch-quick { display:none; }
   .ch-bar .ch-quick { flex:1; min-width:0; margin:0; padding:0 18px 0 0; -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent); }
   .ch-open-sheet { order:1; flex:none; min-height:44px; margin-left:auto; padding:0 14px; border:1px solid var(--c-border); border-radius:10px; background:var(--c-surface); color:var(--c-fg); font:inherit; font-size:14px; font-weight:700; cursor:pointer; }
-  .ch-open-sheet.on { border-color:var(--c-red); color:var(--c-red); }
+  .ch-open-sheet.on { border-color:var(--c-accent); color:var(--c-accent); }
   .ch-active { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
   .ch-active[hidden] { display:none; }
-  .ch-active button { flex:none; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-height:40px; padding:0 12px; border:1px solid var(--c-red); border-radius:8px; background:none; color:var(--c-fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
+  .ch-active button { flex:none; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-height:40px; padding:0 12px; border:1px solid var(--c-accent); border-radius:8px; background:none; color:var(--c-fg); font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; }
 
   .ch-layout { margin-top:0; }
   .ch-layout > .ch-sidebar { display:none; }
@@ -501,25 +489,26 @@ _PHONE_CSS = """
   .ch-sheet-body { overflow-y:auto; overscroll-behavior:contain; padding:4px 16px 18px; }
   .ch-sheet .ch-sidebar { position:static; max-height:none; padding:0; border:0; border-radius:0; background:none; overflow:visible; }
   .ch-sheet .ch-fg-map, .ch-sheet .ch-reset, .ch-sheet .ch-fg-search { display:none; }
-  .ch-sheet .ch-fg-title { font-size:15px; letter-spacing:0; text-transform:none; color:var(--c-fg); }
+  .ch-sheet .ch-fg-title { font-size:15px; }
   .ch-sheet .ch-chk { min-height:44px; font-size:15px; }
   .ch-sheet .ch-chk input { width:20px; height:20px; }
   .ch-sheet-foot { display:flex; gap:8px; padding:10px 16px calc(10px + env(safe-area-inset-bottom, 0px)); border-top:1px solid var(--c-border); }
   .ch-sheet-foot button { min-height:48px; padding:0 18px; border:1px solid var(--c-border); border-radius:10px; background:none; color:var(--c-fg); font:inherit; font-weight:700; cursor:pointer; }
-  .ch-sheet-foot .ch-show { flex:1; border-color:var(--c-red); background:var(--c-red); color:#fff; }
+  .ch-sheet-foot .ch-show { flex:1; border-color:var(--c-accent); background:var(--c-accent); color:var(--c-on); }
 
   /* The sort row over the list; the same buttons sit on the map in the map view */
-  .ch-feed-head { flex-wrap:nowrap; align-items:center; min-height:44px; margin-bottom:0; }
+  .ch-feed-head { flex-wrap:nowrap; min-height:44px; margin-bottom:0; }
   .ch-feed-count { flex:1 1 0; }
   .ch-feed-head .ch-near-wrap { gap:0; flex:none; }
   .ch-feed-head .ch-near { display:block; min-height:44px; padding:0 9px; border:0; border-radius:0; background:none; color:var(--c-muted); font-size:13.5px; }
   .ch-feed-head .ch-near::before { display:none; }
-  .ch-feed-head .ch-near[aria-pressed="true"] { color:var(--c-red); font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
+  .ch-feed-head .ch-near[aria-pressed="true"] { color:var(--c-accent); font-weight:700; text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
   .ch-near-note { margin:0 0 6px; font-size:13.5px; }
   .ch-bar .ch-near-note { margin:0; color:var(--c-fg); font-weight:600; }
-  .ch-day-hdr { position:sticky; top:calc(var(--ch-top, 60px) - 1px); z-index:5; padding-top:8px; background:var(--c-bg); }
-  .ch-card .ch-venue-btn { pointer-events:none; }   /* a tap on a card opens it; "See all" at a venue is in the details */
-  .ev-panel .ch-here-too { min-height:44px; padding:0; border:0; background:none; color:var(--c-red); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .ch-day-hdr { position:sticky; top:calc(var(--ch-top, 60px) - 1px); z-index:5; margin-top:16px; padding:8px 0 6px; font-size:26px; background:var(--c-bg); }
+  .ch-card button.ch-venue-btn { pointer-events:none; }   /* a tap on a card opens it; "See all" at a venue is in the details */
+  .ch-card a.ch-venue-btn { text-decoration:underline; text-decoration-color:var(--c-border); text-underline-offset:3px; }
+  .ev-panel .ch-here-too { min-height:44px; padding:0; border:0; background:none; color:var(--c-accent); font:inherit; font-size:14px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
 
   .ch-layout[data-view="map"] .ch-map-col { display:block; }
   .ch-layout[data-view="map"] .ch-feed-col { display:none; }
@@ -537,351 +526,262 @@ _PHONE_CSS = """
   .ch-spot-in button { display:block; width:100%; min-height:44px; padding:8px 0; border:0; border-top:1px solid var(--c-border); background:none; color:var(--c-fg); font:inherit; font-size:14.5px; font-weight:600; text-align:left; cursor:pointer; }
   .ch-spot-in strong + button, .ch-spot-in span + button { margin-top:8px; }
   .ch-spot-in small { display:block; font-size:13px; font-weight:500; color:var(--c-muted); }
-  .ch-spot-in .ch-see { color:var(--c-red); }
+  .ch-spot-in .ch-see { color:var(--c-accent); }
 }
 """
 
-COMEDY_CSS = f"""
-body.comedy-hub {{
-  --c-red: #DC281D;
-  --c-red-hover: #C91F1A;
-  --c-amber: #F59E0B;
-  --c-amber-text: #F59E0B;
-  --c-bg: #0f1117;
-  --c-surface: #171a24;
-  --c-surface-2: #1f2433;
-  --c-border: rgba(255,255,255,0.09);
-  --c-fg: #f3f5fa;
-  --c-muted: #98a2b3;
+COMEDY_CSS = """
+/* The guides' names for the site's colors (design_tokens.py) */
+body.comedy-hub {
+  --c-accent: var(--accent);
+  --c-accent-hover: color-mix(in srgb, var(--accent) 86%, var(--fg));
+  --c-accent-rgb: 93,155,255;
+  --c-on: var(--on-accent);
+  --c-gold: var(--gold);
+  --c-bg: var(--bg);
+  --c-surface: var(--card);
+  --c-surface-2: var(--card-hover);
+  --c-border: color-mix(in srgb, var(--fg) 14%, transparent);
+  --c-fg: var(--fg);
+  --c-muted: var(--muted);
+  --c-green: var(--green);
+  --c-pick-bg: rgba(255,196,0,0.08);
   background: var(--c-bg);
   color: var(--c-fg);
-}}
-[data-theme="light"] body.comedy-hub,
-html[data-theme="light"] body.comedy-hub {{
-  --c-bg: #f8fafc;
-  --c-surface: #ffffff;
-  --c-surface-2: #f1f5f9;
-  --c-border: #e2e8f0;
-  --c-fg: #111827;
-  --c-muted: #5b6779;
-  --c-amber-text: #b45309;
-}}
-body.comedy-hub main {{ max-width: none; padding: 0 0 56px; }}
-body.comedy-hub .hub-grid {{ display: block; }}
+}
+[data-theme="light"] body.comedy-hub { --c-accent-rgb: 37,99,235; }
+body.comedy-hub main { max-width: none; padding: 0 0 56px; }
+body.comedy-hub .hub-grid { display: block; }
 
-/* Same layout, own accent per hub */
-body.comedy-hub.ch-music {{ --c-red: #6d4aff; --c-red-hover: #5835ee; --c-accent-rgb: 109,74,255; }}
-body.comedy-hub.ch-edm {{ --c-red: #c026d3; --c-red-hover: #a21caf; --c-accent-rgb: 192,38,211; }}
-body.comedy-hub.ch-markets {{ --c-red: #c2410c; --c-red-hover: #9a3412; --c-accent-rgb: 194,65,12; }}
-body.comedy-hub.ch-kids {{ --c-red: #0276b3; --c-red-hover: #0369a1; --c-accent-rgb: 2,132,199; }}
-body.comedy-hub.ch-theater {{ --c-red: #be123c; --c-red-hover: #9f1239; --c-accent-rgb: 190,18,60; }}
-body.comedy-hub.ch-free {{ --c-red: #059669; --c-red-hover: #047857; --c-accent-rgb: 5,150,105; }}
-body.comedy-hub.ch-college {{ --c-red: #2563eb; --c-red-hover: #1d4ed8; --c-accent-rgb: 37,99,235; }}
-body.comedy-hub.ch-highlights {{ --c-red: #b45309; --c-red-hover: #92400e; --c-accent-rgb: 217,119,6; }}
-.ch-music .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(109,74,255,0.32) 0%, rgba(236,72,153,0.10) 45%, #0c0a16 100%);
-}}
-.ch-edm .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(192,38,211,0.30) 0%, rgba(6,182,212,0.12) 45%, #080a14 100%);
-}}
-.ch-markets .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(234,88,12,0.30) 0%, rgba(245,158,11,0.12) 45%, #120d0a 100%);
-}}
-.ch-kids .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(2,132,199,0.32) 0%, rgba(56,189,248,0.12) 45%, #0a101a 100%);
-}}
-.ch-theater .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(190,18,60,0.34) 0%, rgba(245,158,11,0.10) 45%, #14090d 100%);
-}}
-.ch-free .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(16,185,129,0.32) 0%, rgba(52,211,153,0.10) 45%, #071410 100%);
-}}
-.ch-college .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(37,99,235,0.34) 0%, rgba(185,28,28,0.12) 45%, #0a0f1c 100%);
-}}
-.ch-highlights .ch-hero {{
-  background: radial-gradient(ellipse 70% 90% at 50% 0%, rgba(245,158,11,0.34) 0%, rgba(217,119,6,0.12) 45%, #141008 100%);
-}}
-
-/* Brick-Wall Hero */
-.ch-hero {{
-  background-color: #120b0c;
-  background-image:
-    radial-gradient(ellipse 65% 80% at 50% 0%, rgba(231,44,33,0.28) 0%, rgba(245,158,11,0.09) 42%, rgba(12,8,9,0.92) 100%),
-    url("{_BRICK_SVG}");
-  color: #fff;
-  padding: 28px 20px 28px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}}
-/* The glows are see-through and the header text is always white, so light mode needs the dark ground too */
-.ch-hero {{ background-color: #0c0a10 !important; }}
-.ch-hero-inner {{ max-width: 1260px; margin: 0 auto; }}
-.ch-hero-top {{ text-align: center; margin-bottom: 20px; }}
-.ch-hero h1 {{
-  font-family: 'Fredoka', system-ui, -apple-system, sans-serif;
-  font-size: clamp(26px, 4vw, 38px); font-weight: 700; margin: 0 0 6px; color: #fff;
-}}
-.ch-stats {{ display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: rgba(255,255,255,0.7); margin: 0; }}
-.ch-stats strong {{ color: #fff; font-size: 18px; }}
-.ch-sub {{ max-width: 660px; margin: 0 auto 10px; font-size: 14.5px; line-height: 1.5; color: rgba(255,255,255,0.78); }}
-.ch-quick {{ display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; padding-bottom: 2px; }}
-.ch-quick::-webkit-scrollbar {{ display: none; }}
-.ch-qk {{ flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--c-border); background: var(--c-surface);
-  color: var(--c-fg); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }}
-.ch-qk:hover {{ border-color: var(--c-red); }}
-.ch-qk[aria-pressed="true"] {{ background: var(--c-red); border-color: var(--c-red); color: #fff; }}
-.ch-also {{ margin: 7px 0 0; font-size: 12.5px; color: var(--c-muted); font-weight: 600; }}
-.ch-chk[hidden], .ch-fg[hidden] {{ display: none; }}
-.ch-card-actions .ev-star {{ width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--c-border); background: var(--c-surface); font-size: 17px; }}
-.ch-carousel-head {{ display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }}
-.ch-eyebrow {{ font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,0.75); }}
-.ch-arrows {{ display: flex; gap: 6px; align-items: center; color: #fff; }}
-.ch-carousel-head {{ gap: 10px; }} .ch-feat-box.folded .ch-carousel-head {{ margin-bottom: 0; }}
-.ch-arrow {{
-  width: 32px; height: 32px; border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.24); background: rgba(0,0,0,0.5);
-  color: #fff; font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center;
-}}
-.ch-arrow:hover {{ background: var(--c-red); border-color: var(--c-red); }}
-.ch-carousel {{
-  display: flex; gap: 12px; overflow-x: auto; scroll-behavior: smooth;
+/* The top of a guide: what it is and how much is on, then the shows worth planning around */
+.ch-hero { padding: 30px 20px 24px; border-bottom: 1px solid var(--c-border); background: var(--c-bg); }
+.ch-hero-inner { max-width: 1220px; margin: 0 auto; }
+.ch-hero-top { margin-bottom: 22px; }
+.ch-hero-top:last-child { margin-bottom: 0; }
+.ch-hero h1 { font-family: var(--head); font-size: clamp(38px, 5vw, 56px); line-height: 1; margin: 0 0 8px; text-wrap: balance; }
+.ch-stats { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: 0; font-size: 16px; color: var(--c-muted); }
+.ch-stats strong { color: var(--c-fg); font-variant-numeric: tabular-nums; }
+.ch-sub { max-width: 66ch; margin: 0 0 8px; font-size: 16px; line-height: 1.5; color: var(--c-muted); }
+.ch-quick { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin-bottom: 12px; padding-bottom: 2px; }
+.ch-quick::-webkit-scrollbar { display: none; }
+.ch-qk { flex: 0 0 auto; min-height: 40px; padding: 0 13px; border-radius: 10px; border: 1px solid var(--c-border); background: var(--c-surface);
+  color: var(--c-fg); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ch-qk:hover { border-color: var(--c-accent); }
+.ch-qk[aria-pressed="true"] { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on); }
+.ch-also { margin: 2px 0 0; font-size: 13.5px; color: var(--c-muted); }
+.ch-chk[hidden], .ch-fg[hidden] { display: none; }
+.ch-carousel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ch-feat-box.folded .ch-carousel-head { margin-bottom: 0; }
+.ch-row-h { margin: 0; font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--c-fg); }
+.ch-arrows { display: flex; gap: 6px; align-items: center; }
+.ch-arrow {
+  width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--c-border); background: var(--c-surface);
+  color: var(--c-fg); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center;
+}
+.ch-arrow:hover { border-color: var(--c-accent); color: var(--c-accent); }
+.ch-carousel {
+  display: flex; gap: 14px; overflow-x: auto; scroll-behavior: smooth;
   scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 4px;
-}}
-.ch-carousel::-webkit-scrollbar {{ display: none; }}
-.ch-feat {{
-  flex: 0 0 245px; scroll-snap-align: start;
-  background: rgba(18,18,24,0.88); backdrop-filter: blur(8px);
-  border: 1px solid rgba(255,255,255,0.13); border-radius: 12px; overflow: hidden;
-  display: flex; flex-direction: column;
-  transition: transform .15s ease, border-color .15s ease;
-}}
-.ch-feat:hover {{ transform: translateY(-2px); border-color: rgba(245,158,11,0.55); }}
-.ch-feat-media {{
-  position: relative; width: 100%; aspect-ratio: 16 / 10; text-decoration: none; color: inherit;
-  background: radial-gradient(circle at 50% 25%, rgba(231,44,33,0.42), rgba(245,158,11,0.16) 45%, #16131a 100%);
-  display: flex; align-items: center; justify-content: center; overflow: hidden;
-}}
-.ch-feat-media img {{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .2s ease; }}
-a.ch-feat-media:hover img {{ transform: scale(1.03); }}
-.ch-feat-media:has(> .ch-feat-mic) {{ background: radial-gradient(circle at 30% 20%, rgba(var(--c-accent-rgb, 231,44,33),.55), transparent 60%), #151822; }}
-.ch-feat-mic {{ font-size: 36px; opacity: .78; filter: drop-shadow(0 4px 12px rgba(0,0,0,0.6)); }}
-.ch-feat-top {{
-  position: absolute; top: 8px; left: 8px; right: 8px;
-  display: flex; justify-content: space-between; align-items: center; gap: 6px;
-}}
-.ch-feat-body {{ padding: 12px 13px 13px; display: flex; flex-direction: column; gap: 5px; flex: 1; }}
-.ch-date-pill {{
-  font-size: 11px; font-weight: 700; background: rgba(0,0,0,0.65); color: #fff;
-  border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; padding: 2px 8px;
-}}
-.ch-pick-pill {{
-  font-size: 10.5px; font-weight: 700; color: #F59E0B;
-  background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35);
-  border-radius: 999px; padding: 2px 7px;
-}}
-.ch-feat-title {{
-  font-weight: 700; font-size: 15px; line-height: 1.25; color: #fff;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 38px;
-}}
-.ch-feat-title a {{ color: inherit; text-decoration: none; }}
-.ch-feat-title a:hover {{ color: #fbbf24; }}
-.ch-feat-venue {{ font-size: 12.5px; color: rgba(255,255,255,0.7); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-.ch-feat-times {{ margin-top: auto; padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }}
-.ch-feat-time {{ font-size: 12.5px; font-weight: 700; color: #F59E0B; text-decoration: none; }}
-.ch-feat-time:hover {{ color: #fbbf24; text-decoration: underline; }}
+}
+.ch-carousel::-webkit-scrollbar { display: none; }
+.ch-feat { flex: 0 0 245px; min-width: 0; scroll-snap-align: start; display: flex; flex-direction: column; }
+.ch-feat-media {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; text-decoration: none; color: var(--c-muted);
+  background: var(--c-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+.ch-feat-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ch-feat-top { position: absolute; inset: 8px 8px auto; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+/* Words on a picture get a solid ground: a see-through one reads on some photos and not on others */
+.ch-date-pill, .ch-pick-pill { padding: 3px 8px; border-radius: 6px; font-size: 12.5px; font-weight: 700; line-height: 1.35; }
+.ch-date-pill { background: #0c0e14; color: #fff; }
+.ch-pick-pill { background: #ffd866; color: #1d1a00; }
+.ch-feat-body { padding: 10px 2px 0; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+.ch-feat-title {
+  font-weight: 700; font-size: 16px; line-height: 1.28; color: var(--c-fg);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ch-feat-title a { color: inherit; text-decoration: none; }
+.ch-feat-title a:hover { color: var(--c-accent); }
+.ch-feat-venue { font-size: 14px; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-feat-times { padding-top: 3px; display: flex; flex-direction: column; gap: 3px; }
+.ch-feat-time { font-size: 14px; font-weight: 600; color: var(--c-accent); text-decoration: none; }
+span.ch-feat-time { color: var(--c-fg); }
+.ch-feat-time:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* Compact Going On Sale Soon strip */
-.ch-onsale-wrap {{ margin-top: 16px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); }}
-.ch-onsale-head {{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }}
-.ch-onsale-sub {{ font-size: 12px; color: rgba(255,255,255,0.62); }}
-.ch-onsale-strip {{
-  display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x proximity;
-  padding-bottom: 4px; scrollbar-width: none;
-}}
-.ch-onsale-strip::-webkit-scrollbar {{ display: none; }}
-.ch-onsale-card {{
-  flex: 0 0 250px; scroll-snap-align: start;
-  background: rgba(255,255,255,0.055); border: 1px solid rgba(245,158,11,0.28);
-  border-radius: 11px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px;
-}}
-.ch-onsale-card:hover {{ border-color: rgba(245,158,11,0.6); background: rgba(255,255,255,0.08); }}
-.ch-onsale-badges {{ display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }}
-.ch-onsale-when {{
-  font-size: 11px; font-weight: 700; color: #111; background: #F59E0B;
-  border-radius: 999px; padding: 1px 8px;
-}}
-.ch-onsale-pre {{
-  font-size: 10.5px; font-weight: 700; color: #fde68a;
-  background: rgba(245,158,11,0.18); border: 1px solid rgba(245,158,11,0.35);
-  border-radius: 999px; padding: 1px 7px;
-}}
-.ch-onsale-title {{
-  font-size: 13.5px; font-weight: 700; color: #fff;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}}
-.ch-onsale-title a {{ color: inherit; text-decoration: none; }}
-.ch-onsale-title a:hover {{ color: #fbbf24; }}
-.ch-onsale-meta {{ font-size: 11.5px; color: rgba(255,255,255,0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-.ch-onsale-actions {{ display: flex; align-items: center; gap: 10px; margin-top: 2px; font-size: 11.5px; font-weight: 700; }}
-.ch-onsale-remind {{ color: #fbbf24; text-decoration: none; }}
-.ch-onsale-remind:hover {{ text-decoration: underline; }}
-.ch-onsale-link {{ color: rgba(255,255,255,0.8); text-decoration: none; margin-left: auto; }}
-.ch-onsale-link:hover {{ color: #fff; text-decoration: underline; }}
+/* Tickets going on sale soon */
+.ch-onsale-wrap { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--c-border); }
+.ch-onsale-head { display: flex; align-items: baseline; gap: 2px 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.ch-onsale-sub { font-size: 14px; color: var(--c-muted); }
+.ch-onsale-strip { display: flex; gap: 0 28px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 4px; scrollbar-width: none; }
+.ch-onsale-strip::-webkit-scrollbar { display: none; }
+.ch-onsale-card { flex: 0 0 250px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 2px; }
+.ch-onsale-badges { display: flex; align-items: baseline; gap: 2px 10px; flex-wrap: wrap; font-size: 13.5px; font-weight: 700; }
+.ch-onsale-when { color: var(--c-fg); }
+.ch-onsale-pre { color: var(--c-muted); font-weight: 600; }
+.ch-onsale-title { font-size: 15.5px; font-weight: 700; color: var(--c-fg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-onsale-title a { color: inherit; text-decoration: none; }
+.ch-onsale-title a:hover { color: var(--c-accent); }
+.ch-onsale-meta { font-size: 13.5px; color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-onsale-actions { display: flex; align-items: center; gap: 18px; font-size: 14px; font-weight: 600; }
+.ch-onsale-remind, .ch-onsale-link { display: inline-flex; align-items: center; min-height: 32px; color: var(--c-accent); text-decoration: none; }
+.ch-onsale-remind:hover, .ch-onsale-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* Sidebar + Feed Layout */
-.ch-layout {{
-  max-width: 1260px; margin: 22px auto 0; padding: 0 20px;
-  display: grid; grid-template-columns: 270px minmax(0, 1fr);
-  gap: 24px; align-items: start;
-}}
-/* Boxes some guides put between the hero and the list: lined up with the list, not the window */
-.comedy-hub main > .fm-teaser, .comedy-hub main > .td-board {{
+/* Filters beside the list */
+.ch-layout {
+  box-sizing: border-box; max-width: 1260px; margin: 22px auto 0; padding: 0 20px;
+  display: grid; grid-template-columns: 250px minmax(0, 1fr);
+  gap: 36px; align-items: start;
+}
+/* Boxes some guides put between the top and the list: lined up with the list, not the window */
+.comedy-hub main > .fm-teaser, .comedy-hub main > .td-board {
   box-sizing: border-box; width: min(1220px, calc(100% - 40px)); margin: 22px auto 0;
-}}
-.ch-sidebar {{
-  position: sticky; top: 16px;
-  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 14px;
-  padding: 16px; display: flex; flex-direction: column; gap: 16px;
-  max-height: calc(100vh - 32px); overflow-y: auto;
-}}
-.ch-fg {{ display: flex; flex-direction: column; gap: 7px; }}
-.ch-fg-title {{
-  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--c-muted); margin: 0;
-}}
-.ch-input, .ch-select {{
-  width: 100%; padding: 8px 10px; border-radius: 8px;
-  border: 1px solid var(--c-border); background: var(--c-surface-2); color: var(--c-fg);
-  font: inherit; font-size: 13.5px; outline: none;
-}}
-.ch-input:focus, .ch-select:focus {{ border-color: var(--c-red); }}
-.ch-chk {{
-  display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--c-fg); cursor: pointer;
-}}
-.ch-chk input {{ accent-color: var(--c-red); width: 15px; height: 15px; }}
-.ch-reset {{
-  width: 100%; padding: 7px 10px; border-radius: 8px;
-  border: 1px solid var(--c-border); background: transparent; color: var(--c-muted);
-  font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer;
-}}
-.ch-reset:hover {{ border-color: var(--c-red); color: var(--c-red); }}
-.ch-map-wrap {{ border-radius: 10px; overflow: hidden; border: 1px solid var(--c-border); height: 220px; background: var(--c-surface-2); }}
-#ch-map {{ width: 100%; height: 100%; }}
-.ch-pin {{
-  background: #E72C21; color: #fff; font-weight: 800; font-size: 11px;
+}
+.ch-sidebar {
+  position: sticky; top: 16px; display: flex; flex-direction: column; gap: 20px;
+  max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; padding: 2px;
+}
+.ch-fg { display: flex; flex-direction: column; gap: 7px; }
+.ch-fg-title { font-size: 14px; font-weight: 700; color: var(--c-fg); margin: 0; }
+.ch-input, .ch-select {
+  width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--c-fg) 42%, transparent); background: var(--c-surface); color: var(--c-fg);
+  font: inherit; font-size: 14px;
+}
+.ch-input:focus, .ch-select:focus { border-color: var(--c-accent); }
+.ch-chk { display: flex; align-items: center; gap: 9px; min-height: 26px; font-size: 14px; color: var(--c-fg); cursor: pointer; }
+.ch-chk input { accent-color: var(--c-accent); width: 16px; height: 16px; flex: none; }
+.ch-reset {
+  align-self: flex-start; min-height: 36px; padding: 0; border: 0; background: none; color: var(--c-accent);
+  font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+.ch-map-wrap { border-radius: 10px; overflow: hidden; border: 1px solid var(--c-border); height: 220px; background: var(--c-surface-2); }
+#ch-map { width: 100%; height: 100%; }
+.ch-pin {
+  background: #2563eb; color: #fff; font-weight: 800; font-size: 12px;
   border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px rgba(0,0,0,0.35);
   display: flex; align-items: center; justify-content: center;
-}}
+}
 
-/* Grouped Feed */
-.ch-feed-head {{
-  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px;
-  margin-bottom: 10px;
-}}
+/* The list: a day, a borough, then one row per show, read as on the main calendar */
+.ch-feed-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
 /* Shrinks before "Near me" would drop to a line of its own on phones */
-.ch-feed-count {{ flex: 1 1 130px; min-width: 0; font-size: 13.5px; color: var(--c-muted); font-weight: 600; }}
-.ch-day-hdr {{
-  font-family: 'Fredoka', system-ui, sans-serif;
-  font-size: 20px; font-weight: 700; margin: 24px 0 10px; padding-bottom: 6px;
-  border-bottom: 2px solid var(--c-border); color: var(--c-fg);
-}}
-.ch-day-hdr:first-child {{ margin-top: 0; }}
-.ch-boro-hdr {{
-  font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
-  color: var(--c-muted); margin: 14px 0 8px;
-}}
-.ch-cards {{ display: flex; flex-direction: column; gap: 10px; }}
-.ch-card {{
-  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;
-  padding: 14px 16px; transition: border-color .14s ease;
-}}
-.ch-card:hover {{ border-color: rgba(231,44,33,0.45); }}
-.ch-card-top {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }}
-.ch-card-lead {{ display: flex; align-items: flex-start; gap: 12px; min-width: 0; flex: 1; }}
-.ch-thumb {{ flex: 0 0 88px; width: 88px; height: 64px; border-radius: 8px; overflow: hidden; background: var(--c-surface-2); border: 1px solid var(--c-border); display: block; }}
-.ch-thumb img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
-.ch-thumb-ph {{ display: flex; align-items: center; justify-content: center; text-decoration: none;
-  background: radial-gradient(circle at 50% 18%, rgba(255,210,140,0.34), rgba(255,210,140,0) 62%), linear-gradient(160deg, rgba(var(--c-accent-rgb, 231,44,33),.42) 0%, rgba(var(--c-accent-rgb, 231,44,33),.14) 100%), #17141a;
-  border-color: rgba(var(--c-accent-rgb, 231,44,33),0.28); }}
-.ch-thumb-ph::after {{ content: ""; font-size: 24px; color: #fff; opacity: .8; }}
-.ch-card-main {{ min-width: 0; flex: 1; }}
-.ch-card-title {{ font-size: 16px; font-weight: 700; line-height: 1.25; margin: 0 0 4px; }}
-.ch-card-title a {{ color: var(--c-fg); text-decoration: none; }}
-.ch-card-title a:hover {{ color: var(--c-red); }}
-.ch-card-meta {{ font-size: 13px; color: var(--c-muted); margin: 0; }}
-.ch-card-time {{ font-weight: 700; color: var(--c-amber-text); }}
-.ch-venue-btn {{
-  background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); font-weight: 600; cursor: pointer; text-align: left;
-}}
-.ch-venue-btn:hover {{ color: var(--c-red); text-decoration: underline; }}
-.ch-venue-page {{ color: var(--c-muted); font-size: 12.5px; text-decoration: underline; text-underline-offset: 2px; }}
-.ch-venue-page:hover {{ color: var(--c-red); }}
-.ch-card-actions {{ display: flex; align-items: center; gap: 6px; flex-shrink: 0; }}
-.ch-cta {{
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 148px; padding: 8px 13px; border-radius: 8px;
-  background: var(--c-red); color: #fff !important; font-size: 13px; font-weight: 700;
-  text-decoration: none !important; white-space: nowrap;
-}}
-.ch-cta:hover {{ background: var(--c-red-hover); }}
-.ch-cta.soldout {{ background: var(--c-surface-2); color: var(--c-muted) !important; border: 1px solid var(--c-border); pointer-events: none; }}
-.ch-share {{
-  padding: 0 11px; height: 34px; font: inherit; font-size: 13px; font-weight: 600; border-radius: 8px; border: 1px solid var(--c-border);
-  background: var(--c-surface); color: var(--c-muted); cursor: pointer; display: grid; place-items: center;
-}}
-.ch-share:hover {{ border-color: var(--c-red); color: var(--c-red); }}
-.ch-tags {{ display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }}
-.ch-tag {{
-  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-  background: var(--c-surface-2); color: var(--c-muted); border: 1px solid var(--c-border);
-}}
-.ch-tag.pick {{ background: rgba(245,158,11,0.14); color: var(--c-amber-text); border-color: rgba(245,158,11,0.35); }}
-.ch-tag.free {{ background: rgba(16,185,129,0.14); color: #10b981; border-color: rgba(16,185,129,0.35); }}
-.ch-tag.school {{ background: rgba(var(--c-accent-rgb, 37,99,235),0.16); color: var(--c-fg); border-color: rgba(var(--c-accent-rgb, 37,99,235),0.38); }}
-.ch-desc {{
-  margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--c-muted);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}}
-.ch-more-wrap {{ text-align: center; margin-top: 20px; }}
-.ch-empty {{
-  background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 12px;
-  padding: 28px 18px; text-align: center; color: var(--c-muted);
-}}
-.ch-disclaimer {{ text-align: center; font-size: 12px; color: var(--c-muted); font-style: italic; margin-top: 12px; }}
+.ch-feed-count { flex: 1 1 130px; min-width: 0; font-size: 14px; color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.ch-day-hdr {
+  font-family: var(--head); font-size: 32px; line-height: 1.05; margin: 30px 0 0; padding-bottom: 8px;
+  border-bottom: 2px solid var(--c-fg); color: var(--c-fg);
+}
+.ch-day-hdr:first-child { margin-top: 0; }
+.ch-boro-hdr { font-family: var(--head); font-size: 24px; line-height: 1.1; color: var(--c-fg); margin: 18px 0 6px; }
+.ch-cards { display: block; }
+.ch-card { padding: 12px 0; border-top: 1px solid var(--c-border); }
+.ch-cards > .ch-card:first-child { border-top: 0; }
+.ch-card:hover { background: var(--c-surface); }
+.ch-card:has(.ch-tag.pick) { background: var(--c-pick-bg); }
+.ch-card-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 18px; align-items: start; }
+.ch-card-lead { display: grid; grid-template-columns: 76px minmax(0, 1fr) auto; gap: 0 16px; min-width: 0; align-items: start; }
+.ch-card-time { margin: 0; padding-top: 1px; font-size: 15px; font-weight: 600; line-height: 1.35; text-align: right; color: var(--c-fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ch-card-main { grid-column: 2; grid-row: 1; min-width: 0; }
+/* On the right, so a show without a picture leaves a gap at the end of its row and the names still line up */
+.ch-thumb { grid-column: 3; grid-row: 1; width: 96px; height: 64px; border-radius: 6px; overflow: hidden; background: var(--c-surface-2); display: block; }
+.ch-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ch-card-title { font-size: 16.5px; font-weight: 600; line-height: 1.32; margin: 0; overflow-wrap: anywhere; }
+.ch-card-title a { color: var(--c-fg); text-decoration: none; }
+.ch-card-title a:hover { color: var(--c-accent); }
+.ch-card-meta { font-size: 14px; line-height: 1.5; color: var(--c-muted); margin: 1px 0 0; }
+.ch-venue-btn {
+  background: none; border: 0; padding: 0; font: inherit; color: var(--c-fg); cursor: pointer; text-align: left;
+}
+a.ch-venue-btn { text-decoration: none; }
+.ch-venue-btn:hover { color: var(--c-accent); text-decoration: underline; }
+.ch-venue-page a, a.ch-venue-page { color: var(--c-muted); text-decoration: underline; text-decoration-color: var(--c-border); text-underline-offset: 3px; }
+.ch-venue-page a:hover, a.ch-venue-page:hover { color: var(--c-accent); }
+.ch-card-actions { display: grid; grid-template-columns: minmax(112px, auto) 36px auto; gap: 0 4px; align-items: center; justify-items: end; }
+.ch-card-actions .ev-star { width: 36px; height: 36px; border: 0; background: none; font-size: 20px; }
+/* The price ends the venue's line, and a button leads to the tickets. A free show's button is an outline that says Details. */
+.ch-price i, .ch-dot { font-style: normal; }
+.ch-price b { font-weight: 600; color: var(--c-fg); white-space: nowrap; }
+.ch-price b.free { color: var(--c-green); }
+.ch-cta {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 112px; min-height: 36px; padding: 0 14px;
+  border: 1px solid var(--c-accent); border-radius: 8px; background: var(--c-accent); color: var(--c-on);
+  font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
+}
+.ch-cta-n { display: none; }
+.ch-cta-n b { color: var(--c-green); }
+.ch-cta:hover { background: color-mix(in srgb, var(--c-accent) 86%, var(--c-fg)); }
+.ch-cta.free { background: none; border-color: var(--c-border); color: var(--c-fg); }
+.ch-cta.free:hover { border-color: var(--c-accent); color: var(--c-accent); }
+.ch-cta.soldout { background: none; border-color: transparent; color: var(--c-muted); font-weight: 500; }
+.ch-share { min-height: 36px; padding: 0 6px; border: 0; background: none; font: inherit; font-size: 14px; color: var(--c-muted); cursor: pointer; }
+.ch-share:hover { color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
+.ch-tags { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; }
+.ch-tag { font-size: 14px; color: var(--c-muted); }
+.ch-tag.pick { margin-left: 8px; font-size: 13.5px; font-weight: 700; color: var(--c-gold); white-space: nowrap; }
+.ch-tag.school { color: var(--c-fg); font-weight: 600; }
+.ch-desc {
+  margin: 2px 0 0; max-width: 78ch; font-size: 14px; line-height: 1.45; color: var(--c-muted);
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ch-card:has(.ch-tag.pick) .ch-desc { -webkit-line-clamp: 2; color: var(--c-fg); }
+.ch-more-wrap { text-align: center; margin-top: 20px; }
+.ch-empty { padding: 28px 0; color: var(--c-muted); }
+.ch-disclaimer { font-size: 13.5px; color: var(--c-muted); margin-top: 16px; }
 
-/* Near me: one quiet chip; the radius picker only appears once it's on */
-.ch-near-wrap {{ display: flex; align-items: center; gap: 6px; }}
-.ch-near {{
-  padding: 5px 11px; border-radius: 999px; border: 1px solid var(--c-border);
-  background: var(--c-surface); color: var(--c-fg); font: inherit; font-size: 12.5px; font-weight: 600;
+/* Near me: one quiet button; the radius picker only appears once it's on */
+.ch-near-wrap { display: flex; align-items: center; gap: 6px; }
+.ch-near {
+  min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--c-border);
+  background: var(--c-surface); color: var(--c-fg); font: inherit; font-size: 14px; font-weight: 600;
   cursor: pointer; white-space: nowrap; max-width: 240px; display: inline-flex; align-items: center; gap: 6px;
-}}
-.ch-near-lbl {{ overflow: hidden; text-overflow: ellipsis; min-width: 0; }}
-.ch-near:hover {{ border-color: var(--c-red); }}
-.ch-near.on {{ background: rgba(var(--c-accent-rgb, 231,44,33),0.12); border-color: rgba(var(--c-accent-rgb, 231,44,33),0.5); color: var(--c-red); }}
-.ch-radius {{ width: auto; padding: 4px 8px; font-size: 12.5px; border-radius: 999px; }}
-.ch-near-note {{ font-size: 12.5px; color: var(--c-muted); margin: -4px 0 10px; }}
-.ch-near-note:empty {{ display: none; }}
-.ch-dist {{ font-weight: 700; color: var(--c-fg); }}
-.ch-you {{ width: 14px; height: 14px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(37,99,235,0.35); }}
-.ch-pop-links a {{ color: var(--c-red); font-weight: 700; }}
+}
+.ch-near-lbl { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ch-near:hover { border-color: var(--c-accent); }
+.ch-near.on { background: rgba(var(--c-accent-rgb),0.12); border-color: var(--c-accent); color: var(--c-accent); }
+.ch-radius { width: auto; min-height: 36px; padding: 4px 8px; }
+.ch-near-note { font-size: 14px; color: var(--c-muted); margin: -2px 0 10px; }
+.ch-near-note:empty { display: none; }
+.ch-dist { font-weight: 700; color: var(--c-fg); }
+.ch-you { width: 14px; height: 14px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(37,99,235,0.35); }
+.leaflet-popup-content .ch-pop-links a { color: #1d4ed8; font-weight: 700; }
 
-.ch-layout ~ .hub-more-guides, main > .hub-more-guides {{ max-width: 1260px; margin: 40px auto 0; padding: 24px 20px 0; }}
+.ch-layout ~ .hub-more-guides, main > .hub-more-guides { max-width: 1260px; margin: 40px auto 0; padding: 24px 20px 0; }
 
-@media (max-width: 900px) {{
-  .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board {{ width: calc(100% - 28px); }}
-  .ch-layout {{ grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin-top: 12px; }}
-  .ch-card-top {{ flex-direction: column; }}
-  .ch-thumb {{ flex: 0 0 64px; width: 64px; height: 64px; }}
-  .ch-card-actions {{ width: 100%; }}
-  .ch-cta {{ flex: 1; min-height: 44px; box-sizing: border-box; }}
-  .ch-qk {{ min-height: 44px; }}
-  .ch-near, .ch-select, .ch-input, .ch-reset {{ min-height: 44px; }}
-  .ch-card-actions .ch-share {{ height: 44px; }}
-  .ch-card-actions .ev-star {{ width: 44px; height: 44px; }}
-  .ch-chk {{ min-height: 40px; }}
-  .ch-hero {{ padding: 20px 14px; }}
-}}
+/* Narrow computers and tablets: Share is in the show's details */
+@media (max-width: 1100px) { .ch-share { display: none; } .ch-card-actions { grid-template-columns: minmax(112px, auto) 36px; } }
+@media (max-width: 900px) {
+  .comedy-hub main > .fm-teaser, .comedy-hub main > .td-board { width: calc(100% - 28px); }
+  .ch-layout { grid-template-columns: minmax(0, 1fr); padding: 0 14px; margin-top: 12px; }
+  .ch-qk, .ch-near, .ch-select, .ch-input, .ch-reset { min-height: 44px; }
+  .ch-chk { min-height: 44px; }
+  .ch-hero { padding: 20px 14px; }
+}
+/* Phones: the picture sits under the time, the star after the name, and the button on the right with the price in it, as on the
+   classes page. The names line up with or without a picture. [data-i] is a show's row; the classes page has rows of its own. */
+@media (max-width: 640px) {
+  .ch-card { padding: 11px 0; }
+  .ch-card-lead { grid-template-columns: 70px minmax(0, 1fr); gap: 0 10px; }
+  .ch-card-time { font-size: 14px; }
+  .ch-card-title { font-size: 15.5px; }
+  .ch-card-meta { font-size: 14px; }
+  .ch-card .ch-desc { display: none; }
+  .ch-card:has(.ch-tag.pick) .ch-desc { display: -webkit-box; }
+  .ch-venue-page { display: none; }
+  .ch-card[data-i] .ch-card-top { grid-template-columns: 70px minmax(0, 1fr) auto 28px; grid-template-rows: auto auto auto 1fr; gap: 0 10px; }
+  .ch-card[data-i] :is(.ch-card-lead, .ch-card-main, .ch-card-actions) { display: contents; }
+  .ch-card[data-i] .ch-card-time { grid-column: 1; grid-row: 1; }
+  .ch-card[data-i] .ch-card-title { grid-column: 2 / 4; grid-row: 1; }
+  .ch-card[data-i] .ch-card-meta { grid-column: 2; grid-row: 2; margin-top: 3px; }
+  .ch-card[data-i] .ch-also { grid-column: 2 / -1; grid-row: 3; margin-top: 4px; }
+  .ch-card[data-i] .ch-desc { grid-column: 2 / -1; grid-row: 4; margin-top: 4px; }
+  .ch-card[data-i] .ch-thumb { grid-column: 1; grid-row: 1 / span 4; align-self: start; width: 70px; height: 58px; margin-top: 26px; }
+  .ch-card[data-i] .ch-cta { grid-column: 3 / -1; grid-row: 2; align-self: start; justify-self: end; min-width: 0; min-height: 44px; margin-top: 5px; padding: 0 12px; }
+  .ch-card[data-i] .ch-venue-btn { display: block; width: fit-content; }   /* on a line of its own, so no dot is left hanging */
+  .ch-card[data-i] .ch-dot { display: none; }
+  .ch-cta-w { display: none; } .ch-cta-n { display: inline; }
+  .ch-card:has(.ch-cta-n) .ch-price { display: none; }
+  .ch-card[data-i] .ch-cta.soldout { padding: 0; }
+  .ch-card[data-i] .ev-star { grid-column: 4; grid-row: 1; width: 44px; height: 44px; margin: -12px -8px -12px -8px; }
+}
 """ + event_panel.CSS + """
   .ev-panel { --card:var(--c-surface); --border:var(--c-border); --fg:var(--c-fg); --muted:var(--c-muted); }
   .ev-panel .ev-where a { color:var(--accent); }
@@ -924,14 +824,14 @@ def _price_num(price):
 
 def _cta_label(price, is_free, soldout):
     if soldout:
-        return "Sold Out"
+        return "Sold out"
     if is_free:
-        return "Free · Info →"
+        return "Free"
     num = _price_num(price)
     if num is not None:
         s = f"{num:.0f}" if num.is_integer() else f"{num:.2f}"
-        return f"Tickets from ${s} →"
-    return "Get Tickets →"
+        return f"Tickets from ${s}"
+    return "Tickets"
 
 
 def _is_major_theater(venue, rooms=MAJOR_THEATERS):
@@ -1033,10 +933,9 @@ def _feat_row(e, prof, highlight_of, style_keys):
 
 
 def _build_featured_cards(rows, prof=None):
-    """Big rooms, Editor's Picks and (comedy) higher-ticket advance-booking shows."""
+    """Big rooms, our picks and (comedy) higher-ticket advance-booking shows."""
     prof = prof or _profile("comedy")
     min_price = prof["feat_price"]
-    icon = prof["styles"][0][2]
     candidates = []
     seen = {}
     if prof.get("feat_skip_weekly"):
@@ -1125,7 +1024,7 @@ def _build_featured_cards(rows, prof=None):
                 "title": r["title"],
                 "venue": r["venue"],
                 "image": r.get("image") or "",
-                "tag": "Editor's Pick" if r["pick"] else (prof["big_tag"] if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
+                "tag": "Our pick" if r["pick"] else (prof["big_tag"] if r["major"] else (f"${int(r['price_num'])}+" if r["price_num"] else "")),
                 "times": [],
             }
             order.append(key)
@@ -1150,22 +1049,21 @@ def _build_featured_cards(rows, prof=None):
         badge = f'<span class="ch-pick-pill">{escape(c["tag"])}</span>' if c["tag"] else ""
         media_inner = (
             f'<img src="{escape(c["image"])}" alt="{escape(c["title"])}" loading="lazy" '
-            f'onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{{className:\'ch-feat-mic li li-{icon}\'}}))">'
-            if c["image"] else line_icons.tag(icon, "ch-feat-mic")
-        )
+            f'onerror="this.closest(\'.ch-feat-media\').remove()">'
+        )   # no picture, or one that fails to load: no box, and the words start the card
         media_box = (
             f'<a class="ch-feat-media" href="{escape(first_url)}" target="_blank" rel="noopener">'
             f'{media_inner}<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></a>'
             if first_url else
             f'<div class="ch-feat-media">{media_inner}'
             f'<div class="ch-feat-top"><span class="ch-date-pill">{escape(c["date_lbl"])}</span>{badge}</div></div>'
-        )
+        ) if c["image"] else ""
         title_html = (
             f'<a href="{escape(first_url)}" target="_blank" rel="noopener">{escape(c["title"])}</a>'
             if first_url else escape(c["title"])
         )
         t_links = "".join(
-            f'<a class="ch-feat-time" href="{escape(u)}" target="_blank" rel="noopener">{escape(tl)} →</a>'
+            f'<a class="ch-feat-time" href="{escape(u)}" target="_blank" rel="noopener">{escape(tl)}</a>'
             if u else f'<span class="ch-feat-time">{escape(tl)}</span>'
             for tl, u in c["times"]
         )
@@ -1243,7 +1141,7 @@ def _build_onsale_strip(rows, prof, now_utc=None):
         title_html = (f'<a href="{escape(url)}" target="_blank" rel="noopener">{escape(r["title"])}</a>'
                       if url else escape(r["title"]))
         remind_url = _gcal_onsale_url(r["title"], r["venue"], dt, url)
-        tix_link = (f'<a class="ch-onsale-link" href="{escape(url)}" target="_blank" rel="noopener">Tickets →</a>'
+        tix_link = (f'<a class="ch-onsale-link" href="{escape(url)}" target="_blank" rel="noopener">Tickets</a>'
                     if url else "")
         cards.append(
             '<article class="ch-onsale-card">'
@@ -1251,15 +1149,15 @@ def _build_onsale_strip(rows, prof, now_utc=None):
             f'<div class="ch-onsale-title">{title_html}</div>'
             f'<div class="ch-onsale-meta">{escape(r["venue"])} · Show {escape(r["date_short"])}</div>'
             f'<div class="ch-onsale-actions">'
-            f'<a class="ch-onsale-remind" href="{escape(remind_url)}" target="_blank" rel="noopener">+ Remind me</a>'
+            f'<a class="ch-onsale-remind" href="{escape(remind_url)}" target="_blank" rel="noopener">Remind me</a>'
             f'{tix_link}</div>'
             '</article>'
         )
     return (
         '<div class="ch-onsale-wrap">'
         '<div class="ch-onsale-head">'
-        f'<span class="ch-eyebrow">Going On Sale Soon ({len(cards)})</span>'
-        '<span class="ch-onsale-sub">High-demand drops · set a reminder before tickets open</span>'
+        f'<h2 class="ch-row-h">Going on sale soon ({len(cards)})</h2>'
+        '<span class="ch-onsale-sub">Reminders go off 15 minutes before tickets open</span>'
         '</div>'
         f'<div class="ch-onsale-strip">{"".join(cards)}</div>'
         '</div>'
@@ -1399,7 +1297,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
     if feat_html:
         carousel_block = (
             '<div class="ch-feat-box" data-foldbox="featured"><div class="ch-carousel-head fold-head">'
-            f'<span class="ch-eyebrow">{prof["eyebrow"]}</span>'
+            f'<h2 class="ch-row-h">{prof["eyebrow"]}</h2>'
             '<div class="ch-arrows">'
             '<button type="button" class="ch-arrow fold-extra" id="ch-prev" aria-label="Scroll left">‹</button>'
             '<button type="button" class="ch-arrow fold-extra" id="ch-next" aria-label="Scroll right">›</button>'
@@ -1512,7 +1410,7 @@ def render_body(events, city_of=None, is_free_fn=None, query="", title="", subti
         f'<label class="ch-chk"{" hidden" if prof.get("one_price") or prof.get("hide_free_chk") else ""}><input type="checkbox" id="ch-free"><span>{prof["free_lbl"]}</span></label>'
         f'<label class="ch-chk"><input type="checkbox" id="ch-avail" checked><span>{prof["soldout_lbl"]}</span></label>'
         '</div>'
-        '<button type="button" class="ch-reset" id="ch-reset">↺ Reset filters</button>'
+        '<button type="button" class="ch-reset" id="ch-reset">Reset filters</button>'
         f'<div class="ch-fg ch-fg-map" id="ch-map-home"><p class="ch-fg-title">{prof["map_title"]}</p>'
         f'<div class="ch-map-box" id="ch-map-box"><div class="ch-map-wrap"><div id="ch-map" aria-label="{prof["map_title"]}"></div>'
         '<div class="ch-spot" id="ch-spot" role="region" aria-label="At this spot" hidden></div></div>'
@@ -1656,45 +1554,61 @@ def star_html(title, epoch, venue, url, day, key):
             f'aria-label="Save to My Schedule" title="Save to My Schedule">☆</button>')
 
 
+def price_label(s):
+    """The price at the end of a row's venue line: "Free", "From $25", "Tickets", "Sold out"; "Tickets" when it isn't known, which card_html() leaves out."""
+    if s.get("so"):
+        return "Sold out"
+    return "Free" if s.get("f") else (s.get("c") or "Tickets").replace("Tickets from ", "From ")
+
+
+def button_label(s):
+    """The row's button on a computer. The price is on the venue's line, so the button says only what a press does."""
+    return "Sold out" if s.get("so") else "Details" if s.get("f") else "Get Tickets"
+
+
+def button_html(s):
+    """The button's words: a computer's, then a phone's, where the price is on the button. Listings mostly give only
+    the lowest price, so it reads "$25+"."""
+    price = price_label(s)
+    short = ('Details · <b>Free</b>' if s.get("f") else
+             f'Tickets · {_h(price[5:])}+' if price.startswith("From ") else "Tickets")
+    return f'<span class="ch-cta-w">{button_label(s)}</span><span class="ch-cta-n">{short}</span>'
+
+
 def card_html(s, v, styles=_COMEDY_STYLES, n=0):
-    """One show card (n: its place in the payload's shows). Mirrors cardHtml() in COMEDY_JS: the first page is built here, the rest in the browser."""
-    _k, style_label, ph = styles[s.get("s", 0)]
-    url, title = s.get("u") or "", s.get("t") or ""
-    tags = ""
-    if s.get("pk"):
-        tags += '<span class="ch-tag pick">Editor\'s Pick</span>'
+    """One show's row (n: its place in the payload's shows). Mirrors cardHtml() in COMEDY_JS: the first page is built here, the rest in the browser."""
+    _k, kind, _icon = styles[s.get("s", 0)]
+    if s.get("s", 0) == len(styles) - 1:   # the catch-all ("Other live music") tells nobody anything
+        kind = ""
     if s.get("sl"):
-        tags += f'<span class="ch-tag school">{_h(s["sl"])}</span>'
-    if s.get("f"):
-        tags += '<span class="ch-tag free">Free</span>'
-    tags += f'<span class="ch-tag">{_h(style_label)}</span>'
-    cta = ('<span class="ch-cta soldout">Sold Out</span>' if s.get("so")
-           else f'<a class="ch-cta" href="{_h(url or "#")}" target="_blank" rel="noopener">{_h(s.get("c"))}</a>')
+        kind = s["sl"] + (f" · {kind}" if kind else "")
+    url, title = s.get("u") or "", s.get("t") or ""
+    label = price_label(s)
+    cta = (f'<span class="ch-cta soldout">{button_label(s) if s.get("so") else ""}</span>' if s.get("so") or not url
+           else f'<a class="ch-cta{" free" if s.get("f") else ""}" href="{_h(url)}" target="_blank" rel="noopener">{button_html(s)}</a>')
     title_html = f'<a href="{_h(url)}" target="_blank" rel="noopener">{_h(title)}</a>' if url else _h(title)
-    ph_err = ' onerror="this.parentNode.classList.add(\'ch-thumb-ph\');this.remove()"'
-    img = s.get("i")
-    if img:
-        inner = f'<img src="{_h(img)}" alt="" loading="lazy"{ph_err}>'
-        thumb = (f'<a class="ch-thumb" data-ph="{ph}" href="{_h(url)}" target="_blank" rel="noopener">{inner}</a>' if url
-                 else f'<span class="ch-thumb" data-ph="{ph}">{inner}</span>')
-    else:
-        thumb = (f'<a class="ch-thumb ch-thumb-ph" data-ph="{ph}" href="{_h(url)}" target="_blank" rel="noopener" '
-                 'aria-hidden="true" tabindex="-1"></a>' if url
-                 else f'<span class="ch-thumb ch-thumb-ph" data-ph="{ph}" aria-hidden="true"></span>')
+    pick = '<span class="ch-tag pick">Our pick</span>' if s.get("pk") else ""
+    thumb = ""
+    if s.get("i"):   # a picture that fails to load leaves the row as if there had been none
+        img = f'<img src="{_h(s["i"])}" alt="" width="96" height="64" loading="lazy" onerror="this.parentNode.remove()">'
+        thumb = (f'<a class="ch-thumb" href="{_h(url)}" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1">{img}</a>' if url
+                 else f'<span class="ch-thumb">{img}</span>')
     area = s.get("a", v.get("a") or "")
-    meta = (f'<span class="ch-card-time">{_h(s.get("tm"))}</span> · '
-            f'<button type="button" class="ch-venue-btn" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</button>'
-            + (f" · {_h(area)}" if area else "")
-            + (f' · <a class="ch-venue-page" href="{_h(v["p"])}">Venue info</a>' if v.get("p") else ""))
+    # A press on the venue filters the list on a computer. On a phone the name is a plain link to the venue's page.
+    meta = ((f'<a class="ch-venue-btn" href="{_h(v["p"])}" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</a>' if v.get("p") else
+             f'<button type="button" class="ch-venue-btn" data-filter-venue="{_h(v["n"])}">{_h(v["n"])}</button>')
+            + ('<i class="ch-dot"> · </i>' + " · ".join(_h(x) for x in (area, kind) if x) if area or kind else "")
+            + (f'<span class="ch-price"> <i>· </i><b{" class=free" if s.get("f") else ""}>{_h(label)}</b></span>' if label not in ("Tickets", "Sold out") else "")
+            + (f'<span class="ch-venue-page"> · <a href="{_h(v["p"])}">Venue info</a></span>' if v.get("p") else ""))
     desc = f'<p class="ch-desc">{_h(s["x"])}</p>' if s.get("x") else ""
     if s.get("al"):
         desc = f'<p class="ch-also">{_h(s["al"])}</p>' + desc
-    return (f'<article class="ch-card" data-i="{n}"><div class="ch-card-top">'
-            '<div class="ch-card-lead">' + thumb
-            + f'<div class="ch-card-main"><h3 class="ch-card-title">{title_html}</h3><p class="ch-card-meta">{meta}</p>'
-            + '</div></div><div class="ch-card-actions">' + cta + star_html(title, s.get("e"), v["n"], url, s["d"], "ev_" + s.get("id", ""))
-            + f'<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="{_h(url)}" '
-            + f'data-title="{_h(title)}">Share</button></div></div><div class="ch-tags">{tags}</div>{desc}</article>')
+    return (f'<article class="ch-card" data-i="{n}"><div class="ch-card-top"><div class="ch-card-lead">'
+            f'<p class="ch-card-time">{_h(s.get("tm"))}</p>'
+            f'<div class="ch-card-main"><h3 class="ch-card-title">{title_html}{pick}</h3><p class="ch-card-meta">{meta}</p>{desc}</div>'
+            + thumb + '</div><div class="ch-card-actions">' + cta + star_html(title, s.get("e"), v["n"], url, s["d"], "ev_" + s.get("id", ""))
+            + f'<button type="button" class="ch-share" title="Share show" aria-label="Share {_h(title)}" data-url="{_h(url)}" '
+            + f'data-title="{_h(title)}">Share</button></div></div></article>')
 
 
 def first_page_size(shows, step=INITIAL_PAGE_SIZE, cap=FIRST_PAGE_MAX):
@@ -1936,8 +1850,8 @@ COMEDY_JS = near_words.add_to("""<script>
   function popHtml(sp) {
     var n = sp.list.length;
     return '<strong>' + esc(sp.v.n) + '</strong><br>' + esc(sp.v.a) + ' · ' + n + (n === 1 ? ' show' : ' shows') +
-      '<div class="ch-pop-links"><a href="#" data-filter-venue="' + esc(sp.v.n) + '">Shows at this ' + PLACE + ' →</a><br>' +
-      '<a href="#" data-near-venue="' + sp.k + '">Closest to here first →</a></div>';
+      '<div class="ch-pop-links"><a href="#" data-filter-venue="' + esc(sp.v.n) + '">Shows at this ' + PLACE + '</a><br>' +
+      '<a href="#" data-near-venue="' + sp.k + '">Closest to here first</a></div>';
   }
   function spotHtml(sp) {
     var n = sp.list.length;
@@ -2057,7 +1971,7 @@ COMEDY_JS = near_words.add_to("""<script>
 
   document.addEventListener('click', function (ev) {
     var fv = ev.target.closest('[data-filter-venue]');
-    if (fv) {
+    if (fv && !(fv.matches('a.ch-venue-btn') && (phone() || ev.metaKey || ev.ctrlKey || ev.shiftKey))) {   // on a phone a venue's name opens its page
       ev.preventDefault();
       var panel = fv.closest('.ev-panel'), name = fv.getAttribute('data-filter-venue');
       if (panel) {   // closing the details goes back one step first
@@ -2094,43 +2008,38 @@ COMEDY_JS = near_words.add_to("""<script>
   });
 
   // Mirrors card_html() in comedy_hub.py, which builds the first page into the HTML.
+  function priceLabel(s) { return s.so ? 'Sold out' : s.f ? 'Free' : (s.c || 'Tickets').replace('Tickets from ', 'From '); }
+  function buttonLabel(s) { return s.so ? 'Sold out' : s.f ? 'Details' : 'Get Tickets'; }
+  function buttonHtml(s) {
+    var p = priceLabel(s), n = s.f ? 'Details · <b>Free</b>' : p.indexOf('From ') === 0 ? 'Tickets · ' + esc(p.slice(5)) + '+' : 'Tickets';
+    return '<span class="ch-cta-w">' + buttonLabel(s) + '</span><span class="ch-cta-n">' + n + '</span>';
+  }
   function cardHtml(s) {
-    var v = VENUES[s.v] || { n: '' };
-    var st = STYLES[s.s || 0] || ['', '', 'music'];
-    var styleLabel = esc(st[1]);
-    var tags = '';
-    if (s.pk) tags += '<span class="ch-tag pick">Editor\\'s Pick</span>';
-    if (s.sl) tags += '<span class="ch-tag school">' + esc(s.sl) + '</span>';
-    if (s.f) tags += '<span class="ch-tag free">Free</span>';
-    tags += '<span class="ch-tag">' + styleLabel + '</span>';
-    var cta = s.so
-      ? '<span class="ch-cta soldout">Sold Out</span>'
-      : '<a class="ch-cta" href="' + esc(s.u || '#') + '" target="_blank" rel="noopener">' + esc(s.c) + '</a>';
-    var titleHtml = s.u
-      ? '<a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.t) + '</a>'
-      : esc(s.t);
-    var ph = st[2];
-    var phErr = ' onerror="this.parentNode.classList.add(\\'ch-thumb-ph\\');this.remove()"';
-    var thumbHtml = s.i ? (s.u
-      ? '<a class="ch-thumb" data-ph="' + ph + '" href="' + esc(s.u) + '" target="_blank" rel="noopener"><img src="' + esc(s.i) + '" alt="" loading="lazy"' + phErr + '></a>'
-      : '<span class="ch-thumb" data-ph="' + ph + '"><img src="' + esc(s.i) + '" alt="" loading="lazy"' + phErr + '></span>')
-      : (s.u
-        ? '<a class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" href="' + esc(s.u) + '" target="_blank" rel="noopener" aria-hidden="true" tabindex="-1"></a>'
-        : '<span class="ch-thumb ch-thumb-ph" data-ph="' + ph + '" aria-hidden="true"></span>');
+    var v = VENUES[s.v] || { n: '' }, last = STYLES.length - 1;
+    var kind = (s.s || 0) === last ? '' : (STYLES[s.s || 0] || ['', ''])[1];
+    if (s.sl) kind = s.sl + (kind ? ' · ' + kind : '');
+    var label = priceLabel(s), out = '" target="_blank" rel="noopener"';
+    var cta = s.so || !s.u ? '<span class="ch-cta soldout">' + (s.so ? buttonLabel(s) : '') + '</span>'
+      : '<a class="ch-cta' + (s.f ? ' free' : '') + '" href="' + esc(s.u) + out + '>' + buttonHtml(s) + '</a>';
+    var titleHtml = (s.u ? '<a href="' + esc(s.u) + out + '>' + esc(s.t) + '</a>' : esc(s.t)) + (s.pk ? '<span class="ch-tag pick">Our pick</span>' : '');
+    var img = s.i ? '<img src="' + esc(s.i) + '" alt="" width="96" height="64" loading="lazy" onerror="this.parentNode.remove()">' : '';
+    var thumb = !img ? '' : s.u ? '<a class="ch-thumb" href="' + esc(s.u) + out + ' aria-hidden="true" tabindex="-1">' + img + '</a>' : '<span class="ch-thumb">' + img + '</span>';
     var area = s.a != null ? s.a : (v.a || '');
-    var dist = distByVenue && distByVenue[s.v] != null ? ' · <span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
+    var dist = distByVenue && distByVenue[s.v] != null ? '<span class="ch-dist">' + fmtMi(distByVenue[s.v]) + '</span>' : '';
+    var rest = [esc(area), dist, esc(kind)].filter(Boolean);
     return (
-      '<article class="ch-card" data-i="' + s._n + '"><div class="ch-card-top"><div class="ch-card-lead">' + thumbHtml +
+      '<article class="ch-card" data-i="' + s._n + '"><div class="ch-card-top"><div class="ch-card-lead">' +
+      '<p class="ch-card-time">' + esc(s.tm) + '</p>' +
       '<div class="ch-card-main"><h3 class="ch-card-title">' + titleHtml + '</h3><p class="ch-card-meta">' +
-      '<span class="ch-card-time">' + esc(s.tm) + '</span> · ' +
-      '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>' +
-      (area ? ' · ' + esc(area) : '') + dist +
-      (v.p ? ' · <a class="ch-venue-page" href="' + esc(v.p) + '">Venue info</a>' : '') + '</p>' +
-      '</div></div><div class="ch-card-actions">' + cta + starHtml(s, v) +
-      '<button type="button" class="ch-share" title="Share show" aria-label="Share show" data-url="' + esc(s.u) + '" data-title="' + esc(s.t) + '">Share</button>' +
-      '</div></div><div class="ch-tags">' + tags + '</div>' +
-      (s.al ? '<p class="ch-also">' + esc(s.al) + '</p>' : '') +
-      (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</article>'
+      (v.p ? '<a class="ch-venue-btn" href="' + esc(v.p) + '" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</a>'
+        : '<button type="button" class="ch-venue-btn" data-filter-venue="' + esc(v.n) + '">' + esc(v.n) + '</button>') +
+      (rest.length ? '<i class="ch-dot"> · </i>' + rest.join(' · ') : '') +
+      (label !== 'Tickets' && !s.so ? '<span class="ch-price"> <i>· </i><b' + (s.f ? ' class=free' : '') + '>' + esc(label) + '</b></span>' : '') +
+      (v.p ? '<span class="ch-venue-page"> · <a href="' + esc(v.p) + '">Venue info</a></span>' : '') + '</p>' +
+      (s.al ? '<p class="ch-also">' + esc(s.al) + '</p>' : '') + (s.x ? '<p class="ch-desc">' + esc(s.x) + '</p>' : '') + '</div>' + thumb +
+      '</div><div class="ch-card-actions">' + cta + starHtml(s, v) +
+      '<button type="button" class="ch-share" title="Share show" aria-label="Share ' + esc(s.t) + '" data-url="' + esc(s.u) + '" data-title="' + esc(s.t) + '">Share</button>' +
+      '</div></div></article>'
     );
   }
   function starHtml(s, v) {

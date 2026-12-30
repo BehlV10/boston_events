@@ -115,7 +115,7 @@ class EdmHubTests(unittest.TestCase):
                   dict(name="Icon Fridays", venue="Icon Nightclub", date=now.isoformat(), _time=now, category="clubbing", genre="electronic", url="https://example.com/icon")]
         extra = {}
         html = template.render_hub_page("edm", events, extra_files=extra)
-        self.assertIn('class="comedy-hub ch-edm"', html)
+        self.assertIn('class="comedy-hub ch-edm look"', html)
         self.assertIn("<h1>EDM, House &amp; Techno</h1>", html)
         for part in ('class="ch-page"', 'class="ch-sidebar"', 'id="ch-list"'):
             self.assertIn(part, html)

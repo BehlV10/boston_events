@@ -333,7 +333,7 @@ HOME_CSS = r"""
     /* Two lines that never wrap: price, type and venue; then the area, other times and the calendar button. */
     .event .vt1, .event .vt2 { display:flex; align-items:center; gap:5px; min-width:0; white-space:nowrap; }
     .event .vt1 > *, .event .vt2 > * { flex:0 0 auto; font-size:12.5px; }
-    .event .vt1 .cat-pill, .event .vt1 .price { font-size:11px; }
+    .event .vt1 .cat-pill, .event .vt1 .price { font-size:12px; }
     .event .vt1 .venue-link, .event .vt2 .subarea-tag, .event .vt2 .when-alt, .event .vt2 .also-listed { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .event .vt1 { overflow:hidden; }
     .event .vt1 .venue-link { flex-shrink:20; min-width:44px; }
@@ -1383,7 +1383,7 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
           <p class="ev-where">${venue ? venue.outerHTML : ''}${hood ? ` ${hood.outerHTML}` : ''}</p>
           ${JSON.parse(geo.h || '[]').map(h => `<p class="ev-host" data-h="${esc(JSON.stringify(h))}">Hosted by ${esc(h[1])}</p>`).join('')}
           <div class="ev-acts">
-            ${url ? `<a class="ev-go" href="${esc(url)}" target="_blank" rel="noopener">${paid ? 'Get tickets' : 'Go to event page'} →</a>` : ''}
+            ${url ? `<a class="ev-go" href="${esc(url)}" target="_blank" rel="noopener">${paid ? 'Get tickets' : 'Go to event page'}</a>` : ''}
             <button type="button" data-act="save"></button>
             ${li.querySelector('.cal-btn') ? '<button type="button" data-act="cal" aria-expanded="false">Calendar</button>' : ''}
             <button type="button" data-act="share">Share</button>
@@ -1394,7 +1394,7 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
           ${note ? note.outerHTML : ''}
           <p class="ev-about">${desc ? esc(desc.textContent) : ''}</p>
           ${geo.lat ? `<h3>Where</h3><div class="ev-map" role="group" aria-label="Map with a pin at the venue"></div>
-            <p class="ev-dir"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(venue ? venue.textContent.trim() + ' ' : '')}${lat.toFixed(5)}%2C${lng.toFixed(5)}" target="_blank" rel="noopener">Directions →</a></p>` : ''}
+            <p class="ev-dir"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(venue ? venue.textContent.trim() + ' ' : '')}${lat.toFixed(5)}%2C${lng.toFixed(5)}" target="_blank" rel="noopener">Directions</a></p>` : ''}
           ${near.length ? `<h3>Also nearby ${word === 'Tonight' ? 'tonight' : 'around then'}</h3><ul class="ev-near">${near.map((x, i) => `<li><button type="button" data-near="${i}"><b>${esc(uxTitle(x.o))}</b><span>${esc([uxWhen(x.o), (x.o.querySelector('.venue-link') || {}).textContent, x.mi < .05 ? 'same spot' : x.mi.toFixed(1) + ' mi'].filter(Boolean).join(' · '))}</span></button></li>`).join('')}</ul>` : ''}
         </div>`;
       uxPanel._near = near.map(x => x.o);

@@ -452,11 +452,12 @@ _PAGE_CSS = """
   main { max-width:760px; }
   .crumbs { font-size:13px; color:var(--muted); margin:0 0 14px; }
   .crumbs a { color:var(--muted); }
-  h1 { font-size:28px; line-height:1.2; margin:0 0 6px; }
+  main h1 { margin:0 0 8px; }
   .where { color:var(--muted); margin:0 0 18px; }
-  .ev-hero { width:100%; max-height:360px; object-fit:cover; border-radius:12px; margin:0 0 18px; display:block; }
+  .ev-hero { width:auto; max-width:100%; max-height:420px; border-radius:12px; margin:0 0 18px; display:block; }
+  @media (max-width:640px) { .ev-hero { margin-inline:auto; } }   /* a tall poster sits in the middle, with no blank strip on one side */
   .facts { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin:0 0 18px; }
-  .facts dt { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin-top:10px; }
+  .facts dt { font-size:14px; color:var(--muted); margin-top:10px; }
   .facts dt:first-child { margin-top:0; }
   .facts dd { margin:2px 0 0; }
   .dates { list-style:none; margin:0; padding:0; }
@@ -490,7 +491,7 @@ _PAGE_CSS = """
   .ev-map img { position:absolute; max-width:none; } .ev-map > a, .tiles { position:absolute; inset:0; }
   [data-theme="dark"] .tiles, :root:not([data-theme]) .tiles { filter:invert(.92) hue-rotate(180deg) saturate(.6); }
   .ev-map .dot { position:absolute; left:50%; top:50%; width:18px; height:18px; margin:-11px 0 0 -11px; border:3px solid #fff; border-radius:50%; background:#e5383b; box-shadow:0 1px 6px rgba(0,0,0,.6); }
-  .ev-map small { position:absolute; right:0; bottom:0; padding:2px 6px; font-size:11px; background:rgba(255,255,255,.85); color:#222; } .ev-map small a { color:#222; }
+  .ev-map small { position:absolute; right:0; bottom:0; padding:2px 6px; font-size:12px; background:rgba(255,255,255,.85); color:#222; } .ev-map small a { color:#222; }
   .rows { list-style:none; margin:0; padding:0; }
   .rows a { display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--border); color:var(--fg); text-decoration:none; overflow-wrap:anywhere; }
   .rows a > div { min-width:0; }
@@ -504,7 +505,7 @@ _PAGE_CSS = """
   .v-about { margin:0 0 6px; } .v-links { margin:0 0 22px; font-size:14px; color:var(--muted); } .v-links a { color:var(--accent); }
   .rows li:first-child a { border-top:0; } .rows a:hover b { color:var(--accent); }
   .rows div span { display:block; font-size:14px; color:var(--muted); }
-  .rows-t { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:14px 0 0; }
+  .rows-t { font-size:14px; color:var(--muted); margin:14px 0 0; }
   .check { font-size:14px; color:var(--muted); margin:0 0 22px; }
   .about { white-space:pre-line; margin:0 0 22px; }
   .v-about { margin:0 0 22px; } .v-links { margin:-14px 0 22px; font-size:14px; color:var(--muted); } .v-links a { color:var(--accent); }
@@ -678,7 +679,7 @@ def _chips_html(e, prefix):
             import dance_parties
             import edm_hub
             guide = "edm" if edm_hub.is_edm_event(e) else "dance-parties" if cat == "clubbing" or dance_parties.is_dance_party(e) else "music"
-        chips.append((f'{MUSIC_GENRES[genre]["icon"]} {MUSIC_GENRES[genre]["label"]}', guide))
+        chips.append((MUSIC_GENRES[genre]["label"], guide))
     elif cat in _KINDS and cat not in ("other", "community"):
         chips.append((_CAT_LABELS.get(cat) or cat.title(), _GUIDES.get(cat, "")))
     hood = next((s for s in NP.areas_of(e) if NP.area_info(s)), None)
@@ -871,7 +872,7 @@ def render_event_page(page, site_url, around=None):
 <h1>{escape(name)}</h1>
 <p class="when1">{escape(_when(first))}{f" · {escape(venue)}" if venue else ""}{f" · {escape(price)}" if price else ""}</p>
 {_chips_html(first, prefix)}
-<div class="acts"><a class="go" href="{escape(url)}" target="_blank" rel="noopener">Tickets &amp; details on {escape(source)} →</a>
+<div class="acts"><a class="go" href="{escape(url)}" target="_blank" rel="noopener">Tickets &amp; details on {escape(source)}</a>
 {star}
 {_calendar_html(first, name, place, url)}
 <button type="button" class="act" data-share="{escape(share)}" data-title="{escape(name)}">Share</button></div>

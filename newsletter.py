@@ -14,7 +14,6 @@ from html import escape
 
 import hub_theme
 
-import line_icons
 
 HUBSPOT_PORTAL_ID = "21877722"
 HUBSPOT_FORM_ID = "88413e06-d83c-4dbb-b091-992a827d6304"       # light-styled (the original)
@@ -29,20 +28,18 @@ NEWSLETTER_NAME = "Wicked Boston Events Weekly"
 SLUG = "newsletter"
 TITLE = f"Get the {NEWSLETTER_NAME} email · Wicked Boston Events"
 DESCRIPTION = ("A free weekly email with the best things to do in Boston, Cambridge & Somerville: concerts, "
-               "comedy, markets, free events and more. One email a week, unsubscribe anytime.")
+               "comedy, markets, free events and more. Pick weekdays, weekends or both, and unsubscribe anytime.")
 
 # --- Sign-up box (links to the page) ---
 
 _BOX_CSS = """
-.nl-signup { box-sizing:border-box; width:min(600px, calc(100% - 32px)); margin:0 auto 22px; padding:18px 20px; border-radius:18px; text-align:center;
-             background:linear-gradient(135deg, rgba(93,155,255,.16), rgba(245,195,91,.12));
-             border:1px solid rgba(93,155,255,.35); }
+.nl-signup { box-sizing:border-box; width:min(600px, calc(100% - 32px)); margin:0 auto 22px; padding:18px 20px; border-radius:12px; text-align:center;
+             background:var(--card, #151822); border:1px solid var(--border, rgba(255,255,255,.08)); }
 .nl-signup h2 { font-size:18px; margin:0 0 4px; color:var(--fg, #eef1f8); }
-.nl-signup p { margin:0 0 12px; font-size:13px; color:var(--muted, #8e96a8); }
-.nl-signup-btn { display:inline-block; padding:10px 20px; border-radius:999px; background:var(--accent, #5d9bff);
-                 color:#0c0e14 !important; font-weight:700; font-size:14px; text-decoration:none !important;
-                 transition:transform .15s ease; }
-.nl-signup-btn:hover { transform:translateY(-1px) rotate(-1deg); }
+.nl-signup p { margin:0 0 12px; font-size:15px; color:var(--muted, #8e96a8); }
+.nl-signup-btn { display:inline-block; padding:11px 20px; border-radius:10px; background:var(--accent, #5d9bff);
+                 color:#0c0e14 !important; font-weight:700; font-size:15px; text-decoration:none !important; }
+.nl-signup-btn:hover { text-decoration:underline !important; text-underline-offset:3px; }
 .nl-signup-btn[hidden] { display:none; }
 .nl-inline { text-align:left; min-height:180px; }
 .nl-inline[hidden] { display:none; }
@@ -80,28 +77,19 @@ def newsletter_signup_html(prefix=""):
 # --- Sign-up page (/newsletter/) ---
 
 _PAGE_CSS = """
-  main { text-align:center; max-width:720px; }
-  .nl-stamp { font-size:56px; line-height:1; display:inline-block; animation:nl-bob 3s ease-in-out infinite; }
-  @keyframes nl-bob { 0%,100% { transform:translateY(0) rotate(-4deg); } 50% { transform:translateY(-6px) rotate(4deg); } }
-  @media (prefers-reduced-motion: reduce) { .nl-stamp { animation:none; } }
-  main h1 { margin:12px 0 10px; }
-  main h1 .hl { background:linear-gradient(90deg, var(--accent), var(--gold)); -webkit-background-clip:text;
-                background-clip:text; color:transparent; }
-  .nl-lede { color:var(--muted); font-size:17px; max-width:560px; margin:0 auto 26px; }
-  .nl-perks { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:0 0 28px;
-              padding:0; list-style:none; }
-  .nl-perks li { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 12px;
-                 font-size:14px; transition:transform .15s ease, border-color .15s ease; }
-  .nl-perks li:hover { transform:translateY(-2px) rotate(-1deg); border-color:var(--accent); }
-  .nl-perks .ic { display:block; font-size:24px; margin:0 auto 6px; }
-  .nl-card { background:var(--card); color:var(--fg); border-radius:20px; padding:22px 20px 10px; text-align:left;
-             box-shadow:0 18px 50px rgba(0,0,0,.35); border:3px solid var(--accent); }
-  .nl-card h2 { margin:0 0 4px; font-size:20px; text-align:center; }
-  .nl-fallback { text-align:center; font-size:14px; padding:10px 0 14px; }
-  .nl-fallback a { color:var(--accent); font-weight:700; }
-  [data-theme="light"] .nl-card { box-shadow:0 18px 50px rgba(15,23,42,.12); }
-  .nl-fine { color:var(--muted); font-size:12px; margin-top:16px; }
+  /* One job, so one centered column: what arrives, then the box. The small print waits under it. */
   footer { text-align:center; }
+  .nl-page { max-width:640px; margin:0 auto; padding-top:10px; text-align:center; }
+  .nl-stamp { font-size:56px; line-height:1; margin:0 0 8px; }
+  main .nl-page h1 { font-size:clamp(40px,6vw,60px); line-height:1; margin:0 0 12px; text-wrap:balance; }
+  .nl-lede { font-size:18px; line-height:1.45; margin:0 auto 18px; text-wrap:balance; }
+  .nl-card { background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:12px; padding:0 0 6px; margin:0 0 20px; overflow:hidden; }
+  .nl-in { font-size:16px; margin:0 0 10px; }
+  .nl-fallback { font-size:15px; padding:6px 0 14px; margin:0; }
+  .nl-fallback a { color:var(--accent); font-weight:700; }
+  .nl-fine { color:var(--muted); font-size:14px; margin:0 0 10px; }
+  .nl-fine a { color:var(--accent); font-weight:600; }
+  @media (max-width:640px) { .nl-page { padding-top:0; } .nl-lede { font-size:17px; } }
 """
 
 
@@ -137,18 +125,12 @@ def render_newsletter_page(site_url=None):
 {hub_theme.with_toggle(_main_hub_nav(SLUG))}
 </header>
 <main>
+  <div class="nl-page">
   <div class="nl-stamp" aria-hidden="true">🦞</div>
-  <h1>Your week in Boston, <span class="hl">sorted.</span></h1>
-  <p class="nl-lede">One fun email a week with the best things to do in Boston, Cambridge &amp; Somerville:
-  picked from 300+ local calendars so you don't have to dig.</p>
-  <ul class="nl-perks">
-    <li>{line_icons.tag("music", "ic")}Concerts &amp; DJ nights</li>
-    <li>{line_icons.tag("mic", "ic")}Comedy shows</li>
-    <li>{line_icons.tag("bag", "ic")}Markets &amp; festivals</li>
-    <li>{line_icons.tag("ticket", "ic")}Free stuff to do</li>
-  </ul>
-  <div class="nl-card">
-    <h2>Join the list</h2>
+  <h1>Your week in Boston, sorted</h1>
+  <p class="nl-lede">The best things to do in Boston, Cambridge &amp; Somerville every week, picked from 300+ local
+  calendars so you don't have to dig. Choose weekdays, weekends or both.</p>
+  <section class="nl-card" aria-label="Sign up for the weekly email">
     <div class="hs-form-frame" data-region="{HUBSPOT_REGION}" data-form-id="{HUBSPOT_FORM_ID}"
          data-portal-id="{HUBSPOT_PORTAL_ID}"></div>
     <script>
@@ -159,10 +141,12 @@ def render_newsletter_page(site_url=None):
       document.addEventListener('hub-theme-change', function () {{ location.reload(); }});
     </script>
     <p class="nl-fallback" id="nl-fallback" hidden>The form didn't load.
-      <a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here instead →</a></p>
-    <noscript><p class="nl-fallback"><a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here →</a></p></noscript>
-  </div>
+      <a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here instead</a></p>
+    <noscript><p class="nl-fallback"><a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here</a></p></noscript>
+  </section>
+  <p class="nl-in">Concerts and DJ nights, comedy, markets and festivals, and plenty that's free.</p>
   <p class="nl-fine">We only use your email to send {escape(NEWSLETTER_NAME)}. No spam, no selling your info.</p>
+  </div>
 </main>
 <footer><a href="../">Wicked Boston Events</a> · Instagram: @wickedbostonevents</footer>
 <script src="{EMBED_SCRIPT_URL}" defer onerror="document.getElementById('nl-fallback').hidden=false"></script>

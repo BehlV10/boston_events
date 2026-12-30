@@ -138,7 +138,7 @@ FC_CSS = """
 .fc-wrap { --fc-bg:#15121c; --fc-card:#1d1828; --fc-text:#f4f1ff; --fc-muted:#b3abc9; --fc-accent:#c9ff3d; --fc-accent-text:#14101d;
   margin: 18px 0 4px; text-align: left; }
 .fc-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-.fc-eyebrow { font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--fc-accent); }
+.fc-eyebrow { font-size:.78rem; font-weight:800; color:var(--fc-accent); }
 .fc-arrows { display:flex; gap:6px; }
 .fc-arrow { width:32px; height:32px; border-radius:50%; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.06);
   color:var(--fc-text); font-size:1.2rem; line-height:1; cursor:pointer; }

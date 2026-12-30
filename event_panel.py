@@ -282,7 +282,7 @@ JS = SWIPE_JS + PREVIEW_JS + r"""
           <p class="ev-where">${ev.whereHTML}</p>
           ${(ev.hosts || []).map(h => `<p class="ev-host" data-h="${esc(JSON.stringify(h))}">Hosted by ${esc(h[1])}</p>`).join('')}
           <div class="ev-acts">
-            ${ev.url ? `<a class="ev-go" href="${esc(ev.url)}" target="_blank" rel="noopener">${ev.paid ? 'Get tickets' : 'Go to event page'} →</a>` : ''}
+            ${ev.url ? `<a class="ev-go" href="${esc(ev.url)}" target="_blank" rel="noopener">${ev.paid ? 'Get tickets' : 'Go to event page'}</a>` : ''}
             <button type="button" data-act="save"></button>
             ${ev.cal ? '<button type="button" data-act="cal" aria-expanded="false">Calendar</button>' : ''}
             <button type="button" data-act="share">Share</button>
@@ -293,7 +293,7 @@ JS = SWIPE_JS + PREVIEW_JS + r"""
           ${ev.noteHTML || ''}
           <p class="ev-about">${esc(ev.about)}</p>
           ${ev.lat ? `<h3>Where</h3><div class="ev-map" role="group" aria-label="Map with a pin at the venue"></div>
-            <p class="ev-dir"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(ev.venue ? ev.venue + ' ' : '')}${ev.lat.toFixed(5)}%2C${ev.lng.toFixed(5)}" target="_blank" rel="noopener">Directions →</a></p>` : ''}
+            <p class="ev-dir"><a href="https://www.google.com/maps/dir/?api=1&amp;destination=${encodeURIComponent(ev.venue ? ev.venue + ' ' : '')}${ev.lat.toFixed(5)}%2C${ev.lng.toFixed(5)}" target="_blank" rel="noopener">Directions</a></p>` : ''}
           ${near.length ? `<h3>Also nearby ${word === 'Tonight' ? 'tonight' : 'around then'}</h3><ul class="ev-near">${near.map((x, i) => `<li><button type="button" data-near="${i}"><b>${esc(x.info.title)}</b><span>${esc([x.info.when, x.info.venue, x.mi < .05 ? 'same spot' : x.mi.toFixed(1) + ' mi'].filter(Boolean).join(' · '))}</span></button></li>`).join('')}</ul>` : ''}
         </div>`;
         box.querySelectorAll('.venue-map-jump').forEach(x => x.remove());
