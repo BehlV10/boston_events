@@ -12,6 +12,7 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 from urllib.parse import quote
 
+import guide_look
 import studio_classes
 from studio_list import ALIASES, CITIES, PAGE, event_place, hood_of
 
@@ -519,7 +520,7 @@ def render(studios, site_url=None, now=None, days=None):
 </div>
 {guide_hubs.related_html(SLUG)}
 {JS}"""
-    look = (_head(next(iter(days or ()), "")), comedy_hub.COMEDY_CSS + CSS, "comedy-hub ch-fitness sc-page")
+    look = (_head(next(iter(days or ()), "")), comedy_hub.COMEDY_CSS + CSS + guide_look.css("classes"), "comedy-hub ch-fitness sc-page look")
     return V._shell(meta, [ld, V._crumbs(site_url, ("Classes", f"{SLUG}/"))], main_html, "", "../", nav=SLUG, look=look)
 
 

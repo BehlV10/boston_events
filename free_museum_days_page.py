@@ -5,6 +5,7 @@ from datetime import datetime
 from html import escape
 
 import free_museum_days as fmd
+import guide_look
 import hub_theme
 from highlights_page import PAGE_CSS
 from newsletter import newsletter_signup_html
@@ -39,10 +40,10 @@ def render(site_url=None, today=None):
 <link rel="manifest" href="/site.webmanifest">
 {hub_theme.THEME_HEAD_JS}
 <style>
-{PAGE_CSS}{fmd.CSS}{hub_theme.TOGGLE_CSS}
+{PAGE_CSS}{fmd.CSS}{hub_theme.TOGGLE_CSS}{guide_look.css(fmd.SLUG, ".fm-hero", ("accent", "on-accent", "muted"))}
 </style>
 </head>
-<body>
+<body class="look">
 <header>
   <a class="logo" href="../"><span>Wicked</span> Boston Events</a>
 {hub_theme.with_toggle(_main_hub_nav(fmd.SLUG))}

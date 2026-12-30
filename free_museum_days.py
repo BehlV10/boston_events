@@ -356,7 +356,7 @@ def teaser_html(today, days=7, limit=6, data=None, city="boston"):
 
 CSS = """
   .fm-main { max-width: 1080px; margin: 0 auto; padding: 16px 16px 48px; }
-  .fm-hero { margin: 6px 0 4px; padding: 14px 0 16px; border-bottom: 1px solid var(--border); }
+  .fm-hero { margin: 6px 0 12px; padding: 22px 22px 20px; border-radius: 14px; }
   .fm-eyebrow { margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .fm-hero h1 { margin: 0 0 8px; }
   .fm-hero .fm-lede { max-width: 660px; margin: 0; }
@@ -447,7 +447,7 @@ CSS = """
     .fm-legend { display: none; }
   }
   @media (max-width: 560px) {
-    .fm-hero { padding: 18px 16px 16px; border-radius: 18px; }
+    .fm-hero { padding: 18px 16px 16px; }
     .fm-hero .fm-lede { font-size: .95rem; line-height: 1.45; }
     .fm-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 14px; }
     .fm-stat-next { grid-column: 1 / -1; }
