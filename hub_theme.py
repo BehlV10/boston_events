@@ -95,7 +95,7 @@ FOLD_CSS = """
 
 THEME_TOGGLE_HTML = ('<button type="button" class="hub-theme-toggle" id="hub-theme-toggle" '
                      'aria-label="Switch between light and dark mode" title="Light / dark mode">'
-                     '<span class="li li-sun sun" aria-hidden="true"></span><span class="li li-moon moon" aria-hidden="true"></span></button>')
+                     '<span class="sun" aria-hidden="true">☀️</span><span class="moon" aria-hidden="true">🌙</span></button>')
 
 # Runs on every page that shares the header: keeps the highlighted links in the bar in view, adds the skip link, and keeps
 # My Schedule. A star is <button class="ev-star" data-star='[title, epoch, venue, link, day, id]'> (comedy_hub.star_html);
@@ -304,8 +304,7 @@ TOGGLE_CSS = SITE_CSS + "\n" + design_tokens.TYPE_CSS + """
     justify-content:center; padding:0; flex:none; vertical-align:middle; }
   .hub-theme-toggle:hover { border-color:var(--accent); }
   .hub-theme-toggle .sun { display:none; }
-  .hub-theme-toggle .li { width:18px; height:18px; vertical-align:0; }
-  [data-theme="dark"] .hub-theme-toggle .sun { display:inline-block; }
+  [data-theme="dark"] .hub-theme-toggle .sun { display:inline; }
   [data-theme="dark"] .hub-theme-toggle .moon { display:none; }
   /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
   [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }

@@ -77,7 +77,6 @@ from college import (
 )
 from light_theme import LIGHT_THEME_CSS
 from static_art import art_url
-import line_icons
 import hub_theme
 import seo
 from newsletter import newsletter_signup_html
@@ -13882,7 +13881,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     font-family: inherit;
     line-height: 1.35;
   }}
-  .theme-pill-btn svg {{ display: block; }}
   .theme-pill-btn:hover {{
     color: #fff;
   }}
@@ -14794,10 +14792,10 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         <div class="theme-toggle-wrap">
           <div class="theme-toggle-pills" role="radiogroup" aria-label="Visual Theme">
             <button type="button" class="theme-pill-btn theme-pill-holiday{' active' if seasonal_key else ''}" id="theme-pill-holiday" data-theme="{seasonal_key or ''}" role="radio" aria-checked="{'true' if seasonal_key else 'false'}" title="{escape(seasonal_label or '')} theme"{'' if seasonal_key else ' hidden'}><span class="holiday-pill-emoji">{seasonal_icon or ''}</span><span class="holiday-pill-label">{escape(seasonal_label or '')}</span></button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic Dark Theme" aria-label="Classic Dark Theme">{line_icons.svg("moon", 16)}</button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'light' else ''}" data-theme="light" role="radio" aria-checked="{'true' if default_theme == 'light' else 'false'}" title="Light Theme" aria-label="Light Theme">{line_icons.svg("sun", 16)}</button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'indie' else ''}" data-theme="indie" role="radio" aria-checked="{'true' if default_theme == 'indie' else 'false'}" title="Indie Guide Theme" aria-label="Indie Guide Theme">Indie</button>
-            <button type="button" class="theme-pill-btn{' active' if default_theme == 'anime' else ''}" data-theme="anime" role="radio" aria-checked="{'true' if default_theme == 'anime' else 'false'}" title="Anime Theme" aria-label="Anime Theme">Anime</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'classic' else ''}" data-theme="classic" role="radio" aria-checked="{'true' if default_theme == 'classic' else 'false'}" title="Classic Dark Theme" aria-label="Classic Dark Theme">🌙</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'light' else ''}" data-theme="light" role="radio" aria-checked="{'true' if default_theme == 'light' else 'false'}" title="Light Theme" aria-label="Light Theme">☀️</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'indie' else ''}" data-theme="indie" role="radio" aria-checked="{'true' if default_theme == 'indie' else 'false'}" title="Indie Guide Theme" aria-label="Indie Guide Theme">📰</button>
+            <button type="button" class="theme-pill-btn{' active' if default_theme == 'anime' else ''}" data-theme="anime" role="radio" aria-checked="{'true' if default_theme == 'anime' else 'false'}" title="Anime Theme" aria-label="Anime Theme">🌸</button>
           </div>
         </div>
       </div>
