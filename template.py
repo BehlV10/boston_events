@@ -44,6 +44,8 @@ from scrapers import (
     is_santa_visit,
     is_paid_class,
     is_commercial_trip,
+    is_ticket_add_on,
+    not_a_concert,
     is_gallery_run,
     _TRIP_RE,
     NOT_MARKET_FESTIVAL_RE,
@@ -172,6 +174,8 @@ def _effective_category(e):
     if is_kid_family_event(name, e.get("venue")):
         return "family"
     cat = e.get("category") or "other"
+    if cat == "music" and not_a_concert(name):
+        return not_a_concert(name)
     # Stage ballet productions belong in Theater/Stage, not social Dance
     if cat == "dance" and re.search(r"(?i)\b(?:nutcracker|boston ballet|commonwealth ballet|ballet presents|swan lake)\b", name):
         cat = "theater"
@@ -10135,7 +10139,7 @@ def group_by_date(results):
                 continue
             if is_service_ad(name, e.get("venue")) or is_deal_event(name) or e.get("category") == "deals":
                 continue
-            if is_commercial_trip(name, r["venue"]) or _is_wrong_listing(e) or online_only(e):
+            if is_ticket_add_on(name) or is_commercial_trip(name, r["venue"]) or _is_wrong_listing(e) or online_only(e):
                 continue
             entry = {"venue_url": r["url"], **e, "_source_venue": r["venue"]}
             # Some sources send pre-escaped text ("R&amp;B Jam"); the page escapes again on render

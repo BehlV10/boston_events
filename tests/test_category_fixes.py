@@ -58,5 +58,21 @@ class CategoryTests(unittest.TestCase):
         self.assertEqual(infer_category("NYE Party", "ManRay"), "clubbing")
 
 
+class NotAConcertTests(unittest.TestCase):
+    """What music venues and Ticketmaster list as music, sorted again when the page is built (Dec 2026)."""
+
+    def test_moves_by_title(self):
+        import template
+        for name, cat in (("Disney On Ice presents Find Your Hero", "family"), ("Jeopardy Bar League Trivia", "gaming"),
+                          ("Symphony Hall Public Tours", "experiences"), ("The Lilypad Variety Show", "theater"),
+                          ("Ukulele Lessons: An Eight-Week Series with Anne Ku", "services"), ("Collective Impulse: Ensemble Clown", "theater"),
+                          ("Judas Priest: Only The Strong Survive Tour", "music"), ("Viola Masterclass & Recital with Wenting Kang", "music")):
+            self.assertEqual(template._effective_category({"name": name, "category": "music"}), cat, name)
+
+    def test_ticket_add_on(self):
+        self.assertTrue(scrapers.is_ticket_add_on("Grits & Eggs Podcast VIP M&G Add-on"))
+        self.assertFalse(scrapers.is_ticket_add_on("Grits & Eggs Podcast"))
+
+
 if __name__ == "__main__":
     unittest.main()

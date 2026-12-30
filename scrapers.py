@@ -19847,7 +19847,7 @@ _MARKET_OVERRIDABLE = {"community", "other", "food", "art", "arts", "outdoors"}
 # and Frostival ferris wheel turn up every day).
 _DAILY_ATTRACTION_RE = re.compile(
     r"\bobservation\s+deck\b|\bobservatory\s+(?:tickets?|admission)\b|"
-    r"\b(?:stadium|arena|music\s+hall|center)\s+tours\b|\btd\s+garden\s+tours?\b|\bstadium\s+tour\s+(?:experience|ticket)|\bmuseum\s+tour\b(?=\s*$)|"
+    r"\b(?:stadium|arena|music\s+hall|center)\s+tours\b|\bsymphony\s+hall\s+(?:public\s+)?tours?\b|\btd\s+garden\s+tours?\b|\bstadium\s+tour\s+(?:experience|ticket)|\bmuseum\s+tour\b(?=\s*$)|"
     r"\bclassic\s+tour\s+at\b|\bvip\s+tours\b|\btour\s+experience\b|\btour\s+with\s+museum\s+(?:entry|admission)\b|"
     r"^(?:experience\s+the\s+)?ruckus!?\s*$|\b(?:greenway|frog\s+pond|common)\s+carousel\b|\bferris\s+wheel\b|"
     r"\bdistillery\s+at\s+the\s+greenway\b|^face\s+painting\b|"
@@ -19893,6 +19893,27 @@ _PAID_CLASS_RE = re.compile(
     r"^pottery\s+workshop\b|\bwheel\s+throwing\s+experience\b|"
     r"\btasting\s+class\b|\bin-person\s+class:|\brunway\s+walking\s+class\b|\bcomp\s+card\b|\bexam\s+prep\b|"
     r"\bcertification\s+program\b|\binfo(?:rmation)?\s+session\b", re.I)
+
+
+# What the title says plainly, for listings that a music venue's calendar or Ticketmaster files as music
+_NOT_A_CONCERT_KINDS = [
+    ("family",   re.compile(r"(?i)\bdisney on ice\b")),
+    ("sports",   re.compile(r"(?i)\bwrestling\b(?!.*\b(?:trivia|party|watch)\b)")),
+    ("gaming",   re.compile(r"(?i)\btrivia\b(?!.*\b(?:band|live music|concert)\b)")),
+    ("services", re.compile(r"(?i)\b\w+-(?:week|session)\s+(?:[\w'\u2019]+\s+){0,3}(?:class|course|series)\b")),
+    ("theater",  re.compile(r"(?i)\bvariety show\b|\bensemble clown\b|\bstorytelling\b")),
+]
+# Sold beside a show as its own listing, not an event
+_TICKET_ADD_ON_RE = re.compile(r"(?i)\bnot a concert ticket\b|\bm&g add-?on\b")
+
+
+def not_a_concert(name):
+    """The category a "music" listing really has, by its title, or None."""
+    return next((cat for cat, pattern in _NOT_A_CONCERT_KINDS if pattern.search(name or "")), None)
+
+
+def is_ticket_add_on(name):
+    return bool(_TICKET_ADD_ON_RE.search(name or ""))
 
 
 def is_paid_class(name):
