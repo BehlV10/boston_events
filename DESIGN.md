@@ -57,7 +57,7 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 
 - One column of rows for lists. A card is for something that stands alone, like a deal, not for every event.
 - A phone screen should show at least three events once the filters are past.
-- Titles start at the left edge, where the list starts. No centered openings.
+- Titles start at the left edge, where the list starts. The newsletter page is the one exception: it has one job, so it is one centered column, with the sign-up box right under a line on what arrives.
 - Spacing steps: 4, 8, 12, 16, 24, 32px. Corners: 8px on controls, 12 to 16px on boxes, round only on pills.
 - Lines and space separate things. Shadows are only for what floats above the page, like a menu or a sheet.
 
@@ -67,7 +67,9 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 |---|---|---|
 | Event row on the main page | `clean_layout.py` (look), `template.py` (markup) | Star, time, name, venue, tags |
 | Event row on a guide | `card_html()` in `comedy_hub.py` and its twin `cardHtml()` in `COMEDY_JS` | Change both together: the first rows are built ahead, the rest in the browser |
-| Price link | `price_label()` in `comedy_hub.py` | "Free", "From $25", "Tickets" or "Sold out". It is the link itself, so it has no arrow |
+| Price on a guide row | `price_label()` in `comedy_hub.py` | Ends the venue's line: "Free" or "From $25". Left out when it isn't known |
+| Ticket button on a guide row | `button_label()` in `comedy_hub.py`, `.ch-cta` | Solid "Get Tickets". A free event gets an outlined "Details" and never says tickets. "Sold out" is plain words. No arrow |
+| Photo on a guide row | `.ch-thumb` | Small, on the right on a computer and under the time on a phone. No photo, no box, and the names still line up |
 | Our pick | `.ch-tag.pick` | Gold words beside the name, no pill |
 | Star | `star_html()` in `comedy_hub.py` | At the end of a row on a computer. On My Feed it follows the name on a phone |
 | Filters | chips for quick choices, one sheet on a phone | A chosen filter is filled in, not only outlined |
@@ -100,6 +102,8 @@ Don't change these as a tidy-up. Ask first.
 - Following a genre stays hidden from visitors for now.
 - Fitness classes stay off the main page.
 - The blue Following button beside Neighborhoods.
+- Guide rows keep a photo and a clear Get Tickets button.
+- The newsletter page is centered.
 
 ## Check it
 
