@@ -135,6 +135,13 @@ class OnlineOnlyTests(unittest.TestCase):
         self.assertTrue(online_only(ev("Morning Meditation", "Lincoln Square BID", url=url)))
         self.assertEqual(online_only(ev("Morning Meditation", "Lincoln Square BID", url=url.replace("-5", "-6"))), "")
 
+    def test_series_confirmed_by_hand(self):
+        base = "https://www.lgbtbrooklyn.org/event-details/"
+        for n in (8, 9):
+            url = f"{base}gender-affirming-surgery-support-letters-counseling-4-appointments-available-{n}"
+            self.assertTrue(online_only(ev("Support Letters & Counseling", "Brooklyn Community Pride Center", url=url)))
+        self.assertEqual(online_only(ev("TGNC Basketball", "Brooklyn Community Pride Center", url=base + "tgnc-basketball-7")), "")
+
     def test_pages_are_read_once_and_a_refusal_ends_that_site(self):
         asked = []
 
