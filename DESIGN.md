@@ -73,7 +73,7 @@ A guide should feel like its subject before you read a word. Comedy is a club's 
 - **Reading comes first:** `tests/test_guide_look.py` holds the words to 4.5:1 on every shade of a pattern, and the color to 4.5:1 as text and behind a button's words.
 - **Strong colors** go only on an edge along the top, like paper flags or lit bulbs, where no words sit.
 - **A new guide** needs one line in `LOOKS`. Draw something people know from the subject, not a random shape.
-- Kids, camps, college, markets and the holiday page have their own drawn banners. Exhibitions leads with real artwork.
+- Kids, camps, markets and the holiday page have their own drawn banners. Exhibitions leads with real artwork.
 
 ## Parts
 

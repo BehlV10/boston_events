@@ -26,7 +26,7 @@ EVENTS = [
 class HubListLayoutTest(unittest.TestCase):
     def test_multi_city_guide_groups_each_day_by_city(self):
         html = T.render_hub_page("talks", list(EVENTS))
-        self.assertIn('class="comedy-hub ch-talks"', html)
+        self.assertIn('class="comedy-hub ch-talks look"', html)
         days = html.split("document.getElementById('ch-list')")[0].split('<h2 class="ch-day-hdr">')[1:]
         self.assertEqual(len(days), 2)
         order = re.findall(r'<h3 class="ch-boro-hdr">[^<]*?(\w+)</h3>', days[0])
@@ -35,14 +35,14 @@ class HubListLayoutTest(unittest.TestCase):
     def test_single_city_guide_has_no_city_headings(self):
         self.assertTrue(T.HUBS["boston"]["city_filter"])
         html = T.render_hub_page("boston", list(EVENTS))
-        self.assertIn('class="comedy-hub ch-boston"', html)
+        self.assertIn('class="comedy-hub ch-boston look"', html)
         self.assertNotIn('<h3 class="ch-boro-hdr">', html.split("<script>\n(function () {\n  var listEl")[0])
 
     def test_special_hubs_keep_their_own_layout(self):
         for slug in ("college", "free"):
             html = T.render_hub_page(slug, list(EVENTS))
             self.assertNotIn('class="list-hub"', html, slug)
-            self.assertIn(f'class="comedy-hub ch-{slug}"', html, slug)
+            self.assertIn(f'class="comedy-hub ch-{slug} look"', html, slug)
 
 
 if __name__ == "__main__":

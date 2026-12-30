@@ -39,6 +39,7 @@ LOOKS = {
     "art": ("frames", "#ad1a72", "#f795cd"),
     "book": ("spines", "#7c2d3a", "#eda9b3"),
     "talks": ("speech", "#0f5e7a", "#74d1ee"),
+    "college": ("pennants", "#7d1f3c", "#f49bb0"),
     "tech": ("circuit", "#0b62a0", "#5cc3ff"),
     "free-museum-days": ("columns", "#5b3f9e", "#c0acff"),
     # out and about
@@ -88,7 +89,7 @@ def shades(slug, theme):
 
 # --- the patterns: name -> (width, height, how it repeats, drawing). g, s and l are the ground, second and line colors.
 # "all" fills the band. "top" runs along its upper edge, which gets that much more room, so no words sit on it.
-# "low" stands on the lower edge, faint enough to read over. ---
+# "low" stands on the lower edge, faint enough to read over. "tall" does too, and is big enough to show above the photos. ---
 
 def _bricks(g, s, l):
     row = lambda y, xs, tones: "".join(  # noqa: E731
@@ -215,6 +216,13 @@ def _speech(g, s, l):
     return 190, 130, "all", "".join(f'<path d="{b}" transform="translate({x} {y}) scale({k})" fill="{c}"/>' for x, y, k, c in ((20, 12, 1, s), (116, 30, .8, l), (56, 78, .7, l), (134, 84, .85, s)))
 
 
+def _pennants(g, s, l):
+    """Felt pennants, as on a dorm room wall."""
+    one = lambda x, y, t, c, d: (f'<g transform="translate({x} {y}) rotate({t})"><path d="M0 0 66 15 0 30z" fill="{c}"/>'  # noqa: E731
+                                 f'<path d="M0 0h6v30H0z" fill="{d}"/><path d="M14 15h26" stroke="{d}" stroke-width="3"/></g>')
+    return 190, 120, "all", one(14, 14, -8, s, l) + one(108, 24, 7, l, s) + one(50, 74, 5, l, s) + one(128, 80, -9, s, l)
+
+
 def _circuit(g, s, l):
     return 140, 100, "all", (f'<path d="M0 20h40l14 14h34M88 34l14-14h38M20 100V72l16-16h30M66 56l20 20v24M110 100V70l-12-12M0 60h12M126 60h14" fill="none" stroke="{l}" stroke-width="2"/>'
                              + "".join(f'<circle cx="{x}" cy="{y}" r="4.5" fill="{g}" stroke="{l}" stroke-width="2"/>' for x, y in ((88, 34), (66, 56), (98, 58), (12, 60), (126, 60))))
@@ -261,7 +269,7 @@ def _zakim(g, s, l):
         cables = "".join(f'M{x} {18 + i * 5}L{x - 66 + i * 11} 98M{x} {18 + i * 5}L{x + 66 - i * 11} 98' for i in range(6))
         return (f'<path d="{cables}" fill="none" stroke="{s}" stroke-width="1.6"/>'
                 f'<path d="M{x} 2l4 12v32l12 52v22h-7V98l-9-40-9 40v22h-7V98l12-52V14z" fill="{l}"/>')
-    return 288, 120, "low", tower(72) + tower(216) + f'<path d="M0 96h288v7H0z" fill="{l}"/>'
+    return 288, 120, "tall", tower(72) + tower(216) + f'<path d="M0 96h288v7H0z" fill="{l}"/>'
 
 
 def _longfellow(g, s, l):
@@ -269,7 +277,7 @@ def _longfellow(g, s, l):
     shaker = lambda x: (f'<path d="M{x} 118V52h20v66z" fill="{l}"/><path d="M{x - 3} 46h26v6h-26z" fill="{l}"/>'  # noqa: E731
                         f'<path d="M{x + 1} 46q0-16 9-22 9 6 9 22z" fill="{l}"/><path d="M{x + 9} 15h2v10h-2z" fill="{l}"/>'
                         f'<path d="M{x + 7} 60h6v12h-6z" fill="{g}"/>')
-    return 220, 120, "low", (f'<path d="M0 78h220v42h-6q0-28-44-28t-44 28h-32q0-28-44-28T6 120H0z" fill="{s}"/><path d="M0 74h220v5H0z" fill="{l}"/>'
+    return 220, 120, "tall", (f'<path d="M0 78h220v42h-6q0-28-44-28t-44 28h-32q0-28-44-28T6 120H0z" fill="{s}"/><path d="M0 74h220v5H0z" fill="{l}"/>'
                              + shaker(100))
 
 
@@ -279,7 +287,7 @@ def _tripledeckers(g, s, l):
         floors = "".join(f'<path d="M{x + 5} {y}h22v3H{x + 5}zM{x + 6} {y - 15}h2v15h-2zM{x + 24} {y - 15}h2v15h-2z" fill="{d}"/>'
                          f'<path d="M{x + 35} {y - 15}h9v13h-9z" fill="{g}"/>' for y in (48, 74, 100))
         return f'<path d="M{x - 2} 22h54v5h-54z" fill="{d}"/><path d="M{x} 27h50v93H{x}z" fill="{c}"/>' + floors
-    return 124, 120, "low", house(5, s, l) + house(67, s, l)
+    return 124, 120, "tall", house(5, s, l) + house(67, s, l)
 
 
 def _subway(g, s, l):
@@ -309,6 +317,7 @@ def drawing(slug, theme):
 
 
 _PLACE = {"all": "0 0 / {w}px {h}px repeat", "top": "50% 0 / {w}px {h}px repeat-x", "low": "0 100% / {w}px {h}px repeat-x",
+          "tall": "100% 100% / auto 210px repeat-x",
           "wide": "50% 0 / 100% 100% no-repeat", "corner": "100% 0 / {w}px {h}px no-repeat"}
 
 

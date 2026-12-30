@@ -11,8 +11,9 @@ import guide_look
 
 class Looks(unittest.TestCase):
     def test_every_guide_in_the_shared_layout_has_a_look(self):
-        for slug in list(guide_hubs.SPECS) + ["comedy", "music", "theater", "highlights", "edm", "dance-parties", "film", "free",
-                                             "free-museum-days", "classes", "neighborhoods", "venues"]:
+        drawn_banner = {"kids", "markets"}
+        for slug in [*guide_hubs.SPECS, *(set(comedy_hub.PROFILES) - drawn_banner), "dance-parties", "film", "free-museum-days",
+                     "classes", "neighborhoods", "venues"]:
             self.assertIn(slug, guide_look.LOOKS)
 
     def test_words_read_on_every_shade_of_a_pattern(self):
