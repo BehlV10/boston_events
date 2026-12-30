@@ -28,7 +28,7 @@ NEWSLETTER_NAME = "Wicked Boston Events Weekly"
 SLUG = "newsletter"
 TITLE = f"Get the {NEWSLETTER_NAME} email · Wicked Boston Events"
 DESCRIPTION = ("A free weekly email with the best things to do in Boston, Cambridge & Somerville: concerts, "
-               "comedy, markets, free events and more. One or two emails a week, unsubscribe anytime.")
+               "comedy, markets, free events and more. Pick weekdays, weekends or both, and unsubscribe anytime.")
 
 # --- Sign-up box (links to the page) ---
 
@@ -77,19 +77,19 @@ def newsletter_signup_html(prefix=""):
 # --- Sign-up page (/newsletter/) ---
 
 _PAGE_CSS = """
-  main { max-width:980px; }
+  /* One job, so one centered column: what arrives, then the box. The small print waits under it. */
   footer { text-align:center; }
-  .nl-cols { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,400px); gap:28px 56px; align-items:start; padding:18px 0 0; }
-  main .nl-cols h1 { font-size:clamp(42px,6vw,68px); line-height:.98; margin:0 0 14px; }
-  .nl-lede { font-size:18px; line-height:1.5; max-width:46ch; margin:0 0 14px; }
-  .nl-in { color:var(--muted); font-size:16px; max-width:46ch; margin:0 0 14px; }
-  .nl-card { background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:12px; padding:20px 20px 10px; }
-  .nl-card h2 { margin:0 0 8px; font-size:20px; }
+  .nl-page { max-width:640px; margin:0 auto; padding-top:10px; text-align:center; }
+  .nl-stamp { font-size:56px; line-height:1; margin:0 0 8px; }
+  main .nl-page h1 { font-size:clamp(40px,6vw,60px); line-height:1; margin:0 0 12px; text-wrap:balance; }
+  .nl-lede { font-size:18px; line-height:1.45; margin:0 auto 18px; text-wrap:balance; }
+  .nl-card { background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:12px; padding:0 0 6px; margin:0 0 20px; overflow:hidden; }
+  .nl-in { font-size:16px; margin:0 0 10px; }
   .nl-fallback { font-size:15px; padding:6px 0 14px; margin:0; }
   .nl-fallback a { color:var(--accent); font-weight:700; }
-  .nl-fine { color:var(--muted); font-size:14px; max-width:52ch; margin:0 0 10px; }
+  .nl-fine { color:var(--muted); font-size:14px; margin:0 0 10px; }
   .nl-fine a { color:var(--accent); font-weight:600; }
-  @media (max-width:820px) { .nl-cols { grid-template-columns:minmax(0,1fr); padding-top:4px; } }
+  @media (max-width:640px) { .nl-page { padding-top:0; } .nl-lede { font-size:17px; } }
 """
 
 
@@ -125,15 +125,12 @@ def render_newsletter_page(site_url=None):
 {hub_theme.with_toggle(_main_hub_nav(SLUG))}
 </header>
 <main>
-  <div class="nl-cols"><div>
+  <div class="nl-page">
+  <div class="nl-stamp" aria-hidden="true">🦞</div>
   <h1>Your week in Boston, sorted</h1>
-  <p class="nl-lede">The best things to do in Boston, Cambridge &amp; Somerville in one or two emails a week,
-  picked from 300+ local calendars so you don't have to dig.</p>
-  <p class="nl-in">Concerts and DJ nights, comedy, markets and festivals, and plenty that's free.</p>
-  <p class="nl-fine">We only use your email to send {escape(NEWSLETTER_NAME)}. No spam, no selling your info.</p>
-  </div>
-  <div class="nl-card">
-    <h2>Join the list</h2>
+  <p class="nl-lede">The best things to do in Boston, Cambridge &amp; Somerville every week, picked from 300+ local
+  calendars so you don't have to dig. Choose weekdays, weekends or both.</p>
+  <section class="nl-card" aria-label="Sign up for the weekly email">
     <div class="hs-form-frame" data-region="{HUBSPOT_REGION}" data-form-id="{HUBSPOT_FORM_ID}"
          data-portal-id="{HUBSPOT_PORTAL_ID}"></div>
     <script>
@@ -146,7 +143,10 @@ def render_newsletter_page(site_url=None):
     <p class="nl-fallback" id="nl-fallback" hidden>The form didn't load.
       <a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here instead</a></p>
     <noscript><p class="nl-fallback"><a href="{HOSTED_FORM_URL}" rel="noopener">Sign up here</a></p></noscript>
-  </div></div>
+  </section>
+  <p class="nl-in">Concerts and DJ nights, comedy, markets and festivals, and plenty that's free.</p>
+  <p class="nl-fine">We only use your email to send {escape(NEWSLETTER_NAME)}. No spam, no selling your info.</p>
+  </div>
 </main>
 <footer><a href="../">Wicked Boston Events</a> · Instagram: @wickedbostonevents</footer>
 <script src="{EMBED_SCRIPT_URL}" defer onerror="document.getElementById('nl-fallback').hidden=false"></script>
