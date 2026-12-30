@@ -42,6 +42,9 @@ LIGHT_THEME_CSS = """
   [data-theme="light"] .theme-pill-holiday { color: var(--fg); }
   [data-theme="light"] .holiday-greeting { color: var(--fg); }
 
+  /* Category names keep their color, darkened until it reads on white */
+  [data-theme="light"] .bucket-name { color: color-mix(in srgb, var(--accent) 52%, #000); }
+
   /* Surfaces that were white-on-dark tints */
   [data-theme="light"] .event { background: transparent; border-color: rgba(15, 23, 42, 0.07); }
   [data-theme="light"] .event:hover { background: var(--card-hover); }

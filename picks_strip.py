@@ -162,7 +162,7 @@ JS = r"""
         if (cards.length < OP_MIN) { box.remove(); was = ''; return; }
         const iso = day.dataset.date, diff = Math.round((parseISO(iso) - parseISO(todayISO)) / 86400000);
         const when = diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : 'for ' + DAYS_FULL[parseISO(iso).getDay()];
-        const html = `<div class="op-h"><h3 id="op-title">Our picks ${when}</h3>${rows.length > cards.length ? `<a href="highlights/#day=${iso}${oneArea()}">See all highlights →</a>` : ''}</div>
+        const html = `<div class="op-h"><h3 id="op-title">Our picks ${when}</h3>${rows.length > cards.length ? `<a href="highlights/#day=${iso}${oneArea()}">See all highlights</a>` : ''}</div>
           <ul>${cards.map((li, i) => {
             const why = li.querySelector('.curator-note'), label = why && why.querySelector('.note-label'), a = li.querySelector('.what > a');
             const note = why ? why.textContent.slice(label ? label.textContent.length : 0).trim() : text(li, '.desc'), area = text(li, '.subarea-tag');
