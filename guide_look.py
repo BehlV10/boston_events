@@ -249,8 +249,9 @@ def _ducklings(g, s, l):
     """A duck and her ducklings in a row on the pond, as in the Public Garden."""
     duck = lambda x, y, k, c: (f'<g transform="translate({x} {y}) scale({k})" fill="{c}"><path d="M0 14Q4 22 14 20 18 16 18 8H30Q50 8 58-2 60 28 32 28 6 28 0 14z"/>'  # noqa: E731
                                f'<circle cx="17" cy="0" r="10"/><path d="M9-3-3 1 9 5z"/><circle cx="14" cy="-2" r="1.6" fill="{g}"/></g>')
-    ripples = f'<path d="M0 88q15-8 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="{s}" stroke-width="3"/>'
-    return 240, 100, "low", ripples + duck(14, 54, 1.05, l) + "".join(duck(x, 68, .55, s if i % 2 else l) for i, x in enumerate((92, 140, 188)))
+    ripples = lambda y: f'<path d="M0 {y}q15-7 30 0t30 0 30 0 30 0 30 0 30 0 30 0 30 0" fill="none" stroke="{s}" stroke-width="3"/>'  # noqa: E731
+    family = lambda x, y: duck(x, y, .8, l) + "".join(duck(x + 58 + i * 36, y + 10, .45, s if i % 2 else l) for i in range(3))  # noqa: E731
+    return 240, 130, "all", ripples(48) + ripples(113) + family(56, 18) + family(-20, 83) + family(220, 83)
 
 
 def _awning(g, s, l):

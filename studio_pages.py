@@ -102,6 +102,7 @@ CSS = """
 .sc-page .ch-card .fol:hover, .sc-go:hover { border-color:var(--c-accent); color:var(--c-accent); }
 .sc-page .ch-card .fol[aria-pressed="true"] { border-color:var(--c-accent); background:rgba(var(--c-accent-rgb),.2); }
 .sc-lead { margin:0 0 14px; font-size:13.5px; color:var(--c-muted); } .sc-lead a { color:var(--c-accent); }
+@media (max-width:640px) { .sc-page .ch-card-meta .ch-venue-btn { display:block; width:fit-content; } .sc-page .ch-dot { display:none; } }   /* the studio on a line of its own, so no dot is left hanging */
 .sc-page .ch-near.on, .sc-page .ch-card-title a:hover, .sc-page .ch-venue-btn:hover, .sc-page .ch-venue-page a:hover, .sc-page .ch-map-note button, .sc-page .ch-pop-links a, .sc-page .ch-reset:hover { color:var(--c-accent); }
 .sc-page .ch-pin { display:flex; }
 .sc-page .leaflet-popup-content a { color:#1d4ed8; }
@@ -187,7 +188,7 @@ function card(r){   // the price goes in the button, as on the other guides; one
   var p=r._p, u=web(r[6])||web(p.site), own=web(p.page,true), t=esc(r[2]), cost=r[7]||p.price||'', short=/^\$[\d.]+$/.test(cost);
   return '<article class="ch-card"><div class="ch-card-top"><div class="ch-card-lead"><p class="ch-card-time">'+clock(r[0])+'</p><div class="ch-card-main"><h3 class="ch-card-title">'+
     (u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">'+t+'</a>':t)+'</h3><p class="ch-card-meta"><button type="button" class="ch-venue-btn" data-at="'+esc(p.name)+'">'+esc(p.name)+'</button>'+
-    (p.hood?' \u00b7 '+esc(p.hood):'')+(p._mi!=null?' \u00b7 <span class="ch-dist">'+far(p._mi)+'</span>':'')+(own?'<span class="ch-venue-page"> \u00b7 <a href="'+esc(own)+'">Studio info</a></span>':'')+
+    (p.hood||p._mi!=null?'<i class="ch-dot"> \u00b7 </i>'+[esc(p.hood||''),p._mi!=null?'<span class="ch-dist">'+far(p._mi)+'</span>':''].filter(Boolean).join(' \u00b7 '):'')+(own?'<span class="ch-venue-page"> \u00b7 <a href="'+esc(own)+'">Studio info</a></span>':'')+
     '</p><div class="ch-tags">'+[NAMES[r[3]],r[1]?r[1]+' min':'',r[5]?'with '+r[5]:'',short&&u?'':cost].filter(Boolean).map(function(x){return '<span class="ch-tag">'+esc(x)+'</span>';}).join('')+'</div></div></div>'+
     (u?'<div class="ch-card-actions"><a class="ch-cta" href="'+esc(u)+'" target="_blank" rel="noopener">'+(own?'Book':'Details')+(short?' \u00b7 '+cost:'')+'</a></div>':'')+'</div></article>';
 }
