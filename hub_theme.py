@@ -12,6 +12,7 @@ to [data-theme=...].
 """
 
 import follow_pages
+import design_tokens
 import line_icons
 
 THEME_HEAD_JS = """<script>
@@ -94,7 +95,7 @@ FOLD_CSS = """
 
 THEME_TOGGLE_HTML = ('<button type="button" class="hub-theme-toggle" id="hub-theme-toggle" '
                      'aria-label="Switch between light and dark mode" title="Light / dark mode">'
-                     '<span class="sun">☀️</span><span class="moon">🌙</span></button>')
+                     '<span class="li li-sun sun" aria-hidden="true"></span><span class="li li-moon moon" aria-hidden="true"></span></button>')
 
 # Runs on every page that shares the header: keeps the highlighted links in the bar in view, adds the skip link, and keeps
 # My Schedule. A star is <button class="ev-star" data-star='[title, epoch, venue, link, day, id]'> (comedy_hub.star_html);
@@ -297,13 +298,14 @@ SITE_CSS = MORE_CSS + FOLD_CSS + line_icons.CSS + follow_pages.CSS + """
 """
 
 # The toggle button itself (every page).
-TOGGLE_CSS = SITE_CSS + """
+TOGGLE_CSS = SITE_CSS + "\n" + design_tokens.TYPE_CSS + """
   .hub-theme-toggle { margin-left:4px; width:34px; height:34px; border-radius:999px; border:1px solid var(--border);
     background:var(--card); cursor:pointer; font-size:16px; line-height:1; display:inline-flex; align-items:center;
     justify-content:center; padding:0; flex:none; vertical-align:middle; }
   .hub-theme-toggle:hover { border-color:var(--accent); }
   .hub-theme-toggle .sun { display:none; }
-  [data-theme="dark"] .hub-theme-toggle .sun { display:inline; }
+  .hub-theme-toggle .li { width:18px; height:18px; vertical-align:0; }
+  [data-theme="dark"] .hub-theme-toggle .sun { display:inline-block; }
   [data-theme="dark"] .hub-theme-toggle .moon { display:none; }
   /* Newsletter box button: dark text is unreadable on the light palette's deeper blue */
   [data-theme="light"] .nl-signup-btn { color:#ffffff !important; }
@@ -330,9 +332,8 @@ TOGGLE_CSS = SITE_CSS + """
   body > header :is(.hub-nav, .hub-nav-links) > a:hover {
     color:var(--fg) !important; background:color-mix(in srgb, var(--nav-accent, var(--accent)) 12%, transparent) !important; }
   body > header :is(.hub-nav, .hub-nav-links) > a.active {
-    color:var(--nav-on-accent, #fff) !important; background:var(--nav-accent, var(--accent)) !important; }
+    color:var(--nav-on-accent, var(--on-accent, #fff)) !important; background:var(--nav-accent, var(--accent)) !important; }
   body > header .hub-nav .hub-theme-toggle { margin-left:auto !important; }
-  .comedy-hub { --nav-accent:#d9281e; }
   [data-theme="dark"] .markets-hub { --nav-on-accent:#1a0f0b; }
 """ + """
   /* Phones: the logo and toggle share the top row and the nav is one sideways-scrolling row of chips
@@ -365,10 +366,9 @@ TOGGLE_CSS = SITE_CSS + """
 """
 
 # Hub page shell in light mode (the dark palette is the default in the hub page's :root).
-BASE_CSS = TOGGLE_CSS + """
+BASE_CSS = TOGGLE_CSS + design_tokens.PALETTE_CSS + """
   [data-theme="dark"] { color-scheme: dark; }
-  [data-theme="light"] { color-scheme: light; --bg:#f5f6fa; --card:#ffffff; --card-hover:#f0f2f8; --fg:#161a24;
-    --muted:#5b6475; --accent:#2563eb; --border:rgba(15,23,42,0.12); --green:#15803d; }
+  [data-theme="light"] { color-scheme: light; }
   [data-theme="light"] .badge-price { background:rgba(15,23,42,.06); }
   [data-theme="light"] .cta-btn, [data-theme="light"] .hub-city-chip.active { color:#ffffff; }
 """

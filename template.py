@@ -2689,7 +2689,7 @@ _HUB_MARKET_JS = """<script>
                       '<strong style="font-size:14px;"><a href="' + url + '" target="_blank" rel="noopener" style="color:#b23a26;text-decoration:none;">' + title + '</a></strong><br>' +
                       (venue ? '<span style="color:#6b5a4e;">' + venue + '</span><br>' : '') +
                       (timeText ? '<span style="color:#2f6f4f;font-weight:700;">' + timeText + '</span><br>' : '') +
-                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#b23a26;font-size:12px;font-weight:600;">Event Info →</a>' +
+                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#b23a26;font-size:12px;font-weight:600;">Event Info</a>' +
                       '</div>';
       marker.bindPopup(popupHtml);
       markersLayer.addLayer(marker);
@@ -3303,7 +3303,7 @@ _MARKETS_CSS = """
     border-radius: 999px;
     padding: 2px 8px;
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     color: var(--muted);
   }
@@ -3349,18 +3349,18 @@ _MARKETS_CSS = """
   .mk-time-col { display: flex; flex-direction: column; gap: 2px; }
   .mk-when { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
   .mk-hours { font-weight: 800; color: #b23a26; font-variant-numeric: tabular-nums; font-size: 13px; line-height: 1.25; }
-  .mk-span { font-weight: 700; color: #2f6f4f; font-size: 11.5px; line-height: 1.25; }
+  .mk-span { font-weight: 700; color: #2f6f4f; font-size: 12px; line-height: 1.25; }
   .mk-content-col { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
   .mk-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
   .markets-hub .mk-card .hub-title { margin: 0; font-size: 15.5px; font-weight: 700; line-height: 1.3; }
   .markets-hub .mk-card .hub-title a { color: #2a1f1a; text-decoration: none; }
   .markets-hub .mk-card .hub-title a:hover { color: var(--accent); text-decoration: underline; }
   .mk-badges { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
-  .mk-kind { font-size: 11.5px; font-weight: 700; color: #7a3a1c; background: #fdf0e3; border-radius: 999px; padding: 2px 8px; }
+  .mk-kind { font-size: 12px; font-weight: 700; color: #7a3a1c; background: #fdf0e3; border-radius: 999px; padding: 2px 8px; }
   .mk-k-farmers { background: #e8f3e6; color: #2f6f4f; } .mk-k-holiday { background: #fbe6e2; color: #a8321f; }
   .mk-k-flea { background: #efe7f6; color: #5d3f8a; } .mk-k-craft { background: #fdf0d8; color: #8a5a10; }
   .mk-k-festival { background: #e3eef8; color: #2d5d8a; }
-  .mk-dist-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #e8f3e6; color: #2f6f4f; border: 1px solid #c2e2be; }
+  .mk-dist-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #e8f3e6; color: #2f6f4f; border: 1px solid #c2e2be; }
   .markets-hub .mk-card .hub-meta { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
   .markets-hub .hub-desc { font-size: 13px; color: var(--muted); margin: 2px 0 0; line-height: 1.4; }
 
@@ -3388,7 +3388,7 @@ _LIST_HUB_CSS = """
   .list-hub .hub-c-somerville { background: rgba(34, 197, 94, 0.12); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
   .list-hub .hub-c-boston { background: rgba(59, 130, 246, 0.12); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
   .list-hub .hub-c-other { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
-  .list-hub .hub-city-head .count { font-size: 11.5px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.06); padding: 1px 7px; border-radius: 999px; }
+  .list-hub .hub-city-head .count { font-size: 12px; font-weight: 600; color: var(--muted); background: rgba(255, 255, 255, 0.06); padding: 1px 7px; border-radius: 999px; }
   .list-hub .hub-city-list { display: flex; flex-direction: column; gap: 4px; }
   .list-hub .hub-row {
     display: grid;
@@ -3552,9 +3552,7 @@ def _kid_tags(e):
 
 _KID_AGE_PILL = {"baby": "Babies (0–1)", "toddler": "Toddlers (1–3)", "preschool": "Preschool (3–5)", "bigkid": "Kids (5–12)", "family": "All ages"}
 
-_KIDS_FONTS = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
-               '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
-               '<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">')
+_KIDS_FONTS = ""   # these pages use the same type as the rest of the site
 
 _KIDS_HERO_ART = """<svg class="kids-hero-art" viewBox="0 0 900 220" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
   <defs><linearGradient id="kh-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe5fb"/><stop offset="1" stop-color="#e6f5fd"/></linearGradient></defs>
@@ -3577,7 +3575,7 @@ _KIDS_HERO_ART = """<svg class="kids-hero-art" viewBox="0 0 900 220" aria-hidden
   <g transform="translate(560,40) rotate(12)"><polygon points="0,-34 26,0 0,40 -26,0" fill="#ff8fab"/><line x1="0" y1="-34" x2="0" y2="40" stroke="#fff" stroke-width="3"/><line x1="-26" y1="0" x2="26" y2="0" stroke="#fff" stroke-width="3"/>
     <path d="M0,40 q-14,22 6,38 q18,16 -2,34" stroke="#7a6a9a" stroke-width="2.5" fill="none"/>
     <path d="M-4,66 l-10,-4 l4,10 z M2,96 l-10,-2 l6,9 z" fill="#ffd45c"/></g>
-  <g font-family="Baloo 2, Trebuchet MS, sans-serif" font-weight="800" font-size="34" text-anchor="middle">
+  <g font-family="Barlow Condensed, Trebuchet MS, sans-serif" font-weight="800" font-size="34" text-anchor="middle">
     <g transform="translate(150,172) rotate(-6)"><rect x="-27" y="-27" width="54" height="54" rx="9" fill="#ff9aa2"/><text y="12" fill="#fff">A</text></g>
     <g transform="translate(206,178) rotate(5)"><rect x="-27" y="-27" width="54" height="54" rx="9" fill="#7cc6f5"/><text y="12" fill="#fff">B</text></g>
     <g transform="translate(178,124) rotate(-2)"><rect x="-27" y="-27" width="54" height="54" rx="9" fill="#8fd6a8"/><text y="12" fill="#fff">C</text></g>
@@ -3592,14 +3590,12 @@ _KIDS_CSS = """
     --bg: #fbf6ec; --card: #ffffff; --card-hover: #ffffff; --fg: #3a3550; --muted: #7c7590;
     --accent: #2f86c8; --border: #efe4d2; --green: #2f9e5b; --sky: #d6eefc; --sky-deep: #8fcdf0;
     background: #fbf6ec radial-gradient(#efe2cc 1.2px, transparent 1.4px) 0 0 / 22px 22px;
-    font-family: "Nunito", "Avenir Next Rounded", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
   }
   .kids-hub h1, .kids-hub h2, .kids-hub h3, .kids-hub .logo, .kids-hub .kid-chip, .kids-hub .cta-btn {
-    font-family: "Baloo 2", "Avenir Next Rounded", "Trebuchet MS", system-ui, sans-serif;
+    font-family: var(--head);
   }
   .kids-hub header {
-    background: #ffffffd9;
-    backdrop-filter: blur(8px);
+    background: #ffffff;
     border-bottom: 2px dashed #e7d8bf;
     position: sticky;
     top: env(safe-area-inset-top, 0px);
@@ -3688,8 +3684,6 @@ _KIDS_CSS = """
     font-size: 15px;
     font-weight: 800;
     color: #2b5d86;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     margin: 0;
   }
   .kid-reset-btn {
@@ -3720,8 +3714,6 @@ _KIDS_CSS = """
     font-size: 12px;
     font-weight: 800;
     color: #7c7590;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
   .kid-select {
     appearance: none;
@@ -3858,7 +3850,6 @@ _KIDS_CSS = """
     flex-wrap: wrap;
   }
   .kids-hub .hub-title {
-    font-family: "Nunito", system-ui, sans-serif;
     font-weight: 800;
     font-size: 15px;
     line-height: 1.35;
@@ -3887,7 +3878,7 @@ _KIDS_CSS = """
     gap: 4px;
   }
   .kid-age {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
@@ -3898,7 +3889,7 @@ _KIDS_CSS = """
   .kids-hub .badge-free {
     background: #dff5e6;
     color: #23824a;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 6px;
@@ -3906,7 +3897,7 @@ _KIDS_CSS = """
   .kids-hub .badge-price {
     background: #f4efe6;
     color: #6f6884;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
   }
@@ -4018,7 +4009,7 @@ _KIDS_FILTER_JS = """<script>
       var btn = laterBox.querySelector('button');
       if (btn) { btn.disabled = true; btn.textContent = 'Loading more dates…'; }
       laterLoad = fetch(laterBox.dataset.src).then(function (r) { return r.ok ? r.text() : ''; }).then(function (html) {
-        if (!html) { if (btn) { btn.disabled = false; btn.textContent = 'Show more dates →'; } laterLoad = null; return; }
+        if (!html) { if (btn) { btn.disabled = false; btn.textContent = 'Show more dates'; } laterLoad = null; return; }
         laterBox.insertAdjacentHTML('beforebegin', html);
         laterBox.remove();
         laterBox = null;
@@ -4261,8 +4252,6 @@ _EDM_CSS = """
     font-size: 0.44em;
     color: var(--cyan);
     font-weight: 700;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
     margin-top: 6px;
     -webkit-text-fill-color: var(--cyan);
     text-shadow: 0 0 8px rgba(0, 240, 255, 0.4);
@@ -4328,8 +4317,6 @@ _EDM_CSS = """
     font-size: 14px;
     font-weight: 800;
     color: #fff;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     margin: 0;
   }
   .edm-reset-btn {
@@ -4356,11 +4343,9 @@ _EDM_CSS = """
     gap: 4px;
   }
   .edm-filter-label {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
   }
   .edm-select {
     appearance: none;
@@ -4441,7 +4426,7 @@ _EDM_CSS = """
   .edm-c-boston { background: rgba(255, 0, 127, 0.10); color: var(--pink); border: 1px solid rgba(255, 0, 127, 0.35); text-shadow: 0 0 6px rgba(255, 0, 127, 0.3); }
   .edm-c-other { background: rgba(168, 85, 247, 0.10); color: var(--purple); border: 1px solid rgba(168, 85, 247, 0.35); }
   .edm-city-head .count {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--muted);
     background: rgba(255, 255, 255, 0.06);
@@ -4504,10 +4489,8 @@ _EDM_CSS = """
     flex-wrap: wrap;
   }
   .edm-card-subgenre {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
     color: var(--edm-band);
     white-space: nowrap;
   }
@@ -4534,7 +4517,7 @@ _EDM_CSS = """
     flex-wrap: wrap;
   }
   .edm-card-neigh {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--muted);
     background: rgba(255, 255, 255, 0.06);
     padding: 1px 6px;
@@ -4945,8 +4928,6 @@ _COLLEGE_CSS = """
     font-size: 14px;
     font-weight: 500;
     color: var(--accent);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
     margin-top: 6px;
   }
   .col-hero-copy p {
@@ -5012,8 +4993,6 @@ _COLLEGE_CSS = """
     font-size: 14px;
     font-weight: 800;
     color: #fff;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
     margin: 0;
   }
   .col-reset-btn {
@@ -5044,11 +5023,9 @@ _COLLEGE_CSS = """
     gap: 4px;
   }
   .col-filter-label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #94a3b8;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
   }
   .col-city-section {
     margin-top: 14px;
@@ -5078,7 +5055,7 @@ _COLLEGE_CSS = """
   .col-c-boston { background: rgba(74, 222, 128, 0.12); color: #4ade80; border: 1px solid rgba(74, 222, 128, 0.3); }
   .col-c-other { background: rgba(168, 85, 247, 0.12); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); }
   .col-city-head .count {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 600;
     color: #94a3b8;
     background: rgba(255, 255, 255, 0.06);
@@ -5245,7 +5222,7 @@ _COLLEGE_CSS = """
     background: rgba(93, 155, 255, 0.16);
     color: var(--accent);
     font-weight: 700;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
     letter-spacing: 0.02em;
@@ -5254,7 +5231,7 @@ _COLLEGE_CSS = """
   .college-hub .badge-kind {
     background: rgba(255, 255, 255, 0.06);
     color: #e2e8f0;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
   }
@@ -5262,7 +5239,7 @@ _COLLEGE_CSS = """
     background: rgba(234, 179, 8, 0.16);
     color: #facc15;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
     border: 1px solid rgba(250, 204, 21, 0.25);
@@ -5270,7 +5247,7 @@ _COLLEGE_CSS = """
   .college-hub .badge-price {
     background: rgba(255, 255, 255, 0.06);
     color: #94a3b8;
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 7px;
     border-radius: 6px;
   }
@@ -5279,7 +5256,7 @@ _COLLEGE_CSS = """
     font-size: 12px;
   }
   .college-hub .col-transit-tag {
-    font-size: 11px;
+    font-size: 12px;
     color: #94a3b8;
     background: rgba(255, 255, 255, 0.05);
     padding: 2px 7px;
@@ -5584,8 +5561,6 @@ _CAMPS_CSS = """
     font-size: 14px;
     font-weight: 800;
     color: #14532d;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
     margin: 0;
   }
   .camp-reset-btn {
@@ -5604,10 +5579,8 @@ _CAMPS_CSS = """
     gap: 4px;
   }
   .camp-filter-label {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
     color: var(--muted);
   }
   .camps-sidebar .camp-select {
@@ -5643,7 +5616,7 @@ _CAMPS_CSS = """
     border-color: #14532d;
   }
   .camp-near-info {
-    font-size: 11.5px;
+    font-size: 12px;
     color: #15803d;
     font-weight: 600;
     margin-top: 4px;
@@ -5753,7 +5726,7 @@ _CAMPS_CSS = """
     flex-wrap: wrap;
   }
   .camp-badge {
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 7px;
     border-radius: 999px;
@@ -5770,7 +5743,7 @@ _CAMPS_CSS = """
     border: 1px solid #ddd6fe;
   }
   .camp-dist-badge {
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     padding: 1px 8px;
     border-radius: 999px;
@@ -5854,7 +5827,7 @@ _CAMPS_CSS = """
     border-radius: 999px;
     padding: 2px 8px;
     font: inherit;
-    font-size: 11px;
+    font-size: 12px;
     cursor: pointer;
     color: var(--muted);
   }
@@ -6117,7 +6090,7 @@ _CAMPS_FILTER_JS = """<script>
                       '<strong style="font-size:14px;"><a href="' + url + '" target="_blank" rel="noopener" style="color:#2b6e3f;text-decoration:none;">' + title + '</a></strong><br>' +
                       (where ? '<span style="color:#526456;">' + where + '</span><br>' : '') +
                       (price ? '<span style="color:#1e4d2b;font-weight:600;">' + price + '</span><br>' : '') +
-                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#2b6e3f;font-size:12px;font-weight:700;">Camp Website →</a>' +
+                      '<a href="' + url + '" target="_blank" rel="noopener" style="display:inline-block;margin-top:4px;color:#2b6e3f;font-size:12px;font-weight:700;">Camp Website</a>' +
                       '</div>';
       marker.bindPopup(popupHtml);
       markersLayer.addLayer(marker);
@@ -6499,7 +6472,7 @@ def _camp_card(c):
   </div>
   <dl class="camp-facts">{''.join(facts)}</dl>
   {note}
-  <div class="camp-foot">{season}<a class="camp-site" href="{url}" target="_blank" rel="noopener">Camp site →</a>
+  <div class="camp-foot">{season}<a class="camp-site" href="{url}" target="_blank" rel="noopener">Camp site</a>
     <span class="camp-sources">Checked {checked.strftime('%b')} {checked.day}, {checked.year}: {sources}</span></div>
 </article>"""
 
@@ -6659,7 +6632,7 @@ def _camps_sections(camps):
   <section class="camp-panel"><h2>How we check this</h2>
     <p>Everything here comes from the camp's own site or a city document, linked on each card. If a fact isn't published we say so, and we never estimate. Dates and prices can change, so confirm with the camp before you plan around them. Spot a mistake or missing camp? Tell us on Instagram at @wickedbostonevents.</p>
   </section>
-  <p><a href="../kids-family/">See year-round kids and family events →</a></p>
+  <p><a href="../kids-family/">See year-round kids and family events</a></p>
 </div>
 """
     return hero, filters, tail
@@ -6966,7 +6939,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             span = f"{first.strftime('%b %-d')}–{last.strftime('%-d') if first.month == last.month else last.strftime('%b %-d')}"
             cards_html.append(
                 f'<div id="kids-later" class="kids-later" data-src="later.html" data-days="{escape(json.dumps(later_days))}">'
-                f'<button type="button" class="cta-btn">Show {span} →</button></div>')
+                f'<button type="button" class="cta-btn">Show {span}</button></div>')
     elif is_edm:
         def _render_edm_card(e):
             nonlocal edm_free_count
@@ -7027,7 +7000,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     <div class="edm-card-row-meta">
       <span class="edm-card-venue">{venue}</span>
       <span class="edm-card-neigh">{escape(neigh)}</span>
-      <a href="{url}" target="_blank" rel="noopener" class="edm-ticket-link">Tickets / Info →</a>
+      <a href="{url}" target="_blank" rel="noopener" class="edm-ticket-link">Tickets / Info</a>
     </div>
     {desc_html}
   </div>
@@ -7417,14 +7390,14 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
 .film-th-wrap { position:relative; }
 .film-th-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 12px; border-radius:999px; border:1px solid var(--border); background:var(--card); color:var(--fg); font:600 13px/1.2 inherit; cursor:pointer; }
 .film-th-btn:hover, .film-th-btn.filtered { border-color:var(--accent); color:var(--accent); }
-.film-th-badge { font-size:11px; font-weight:700; opacity:.85; }
+.film-th-badge { font-size:12px; font-weight:700; opacity:.85; }
 .film-th-panel { position:absolute; left:0; top:calc(100% + 6px); z-index:40; width:min(320px, 90vw); max-height:380px; display:flex; flex-direction:column; background:var(--card); color:var(--fg); border:1px solid var(--border); border-radius:12px; box-shadow:0 12px 32px rgba(0,0,0,.35); overflow:hidden; }
 .film-th-panel[hidden] { display:none; }
 .film-th-actions { display:flex; align-items:center; gap:8px; padding:8px 10px; border-bottom:1px solid var(--border); }
 .film-th-actions button { padding:4px 8px; border-radius:6px; border:1px solid var(--border); background:transparent; color:var(--fg); font:600 12px/1 inherit; cursor:pointer; }
 .film-th-actions .film-th-done { margin-left:auto; background:var(--accent); border-color:var(--accent); color:#fff; }
 .film-th-list { overflow-y:auto; padding:6px 10px 10px; }
-.film-th-ghead { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); margin:8px 0 4px; }
+.film-th-ghead { font-size:12px; font-weight:700; color:var(--muted); margin:8px 0 4px; }
 .film-th-opt { display:flex; align-items:center; gap:8px; padding:4px 2px; font-size:13px; cursor:pointer; }
 .film-th-opt input { accent-color:var(--accent); }
 </style>"""
@@ -7521,7 +7494,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     hero_html = f"""<div class="hero">
     <h1>{hub['title']}</h1>
     <p>{hub['subtitle']}</p>
-    <a href="../{hub['query']}" class="cta-btn">Open Full Interactive Calendar &amp; Filters →</a>
+    <a href="../{hub['query']}" class="cta-btn">Open Full Interactive Calendar &amp; Filters</a>
   </div>"""
     list_carousel = ""
     if hub_slug in LIST_HUB_CAROUSELS:
@@ -7612,7 +7585,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <p>{hub['subtitle']}</p>
       <div class="kids-hero-bar">
         <div class="kids-stats"><span class="kids-stat">{n_cards} activities in the next {n_days} days</span><span class="kids-stat">{kid_free} free</span><span class="kids-stat">{len(kid_places)} places</span></div>
-        <a href="../{hub['query']}" class="cta-btn">Full calendar →</a>
+        <a href="../{hub['query']}" class="cta-btn">Full calendar</a>
       </div>
     </div>
   </div>"""
@@ -7691,7 +7664,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
       <p>{hub['subtitle']}</p>
       <div class="mk-hero-bar">
         <div class="mk-stats"><span class="mk-stat">{this_week} this week</span>{f'<span class="mk-stat">{open_today} open today</span>' if open_today else ''}<span class="mk-stat">{len(towns)} neighborhoods &amp; towns</span></div>
-        <a href="../{hub['query']}" class="cta-btn">Full calendar →</a>
+        <a href="../{hub['query']}" class="cta-btn">Full calendar</a>
       </div>
     </div>
   </div>"""
@@ -7782,9 +7755,6 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
             hero_html = hero_html + theater_board
             kids_css += theater_deals.CSS
         cards_html = [cards_body]
-        import guide_hubs
-        if kind in guide_hubs.SPECS:
-            kids_css += guide_hubs.css(kind)
     elif hub.get("style") == "film":
         import film_hub as _fh
         import film_posters as _fp
@@ -7853,16 +7823,6 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
 {hub_theme.THEME_HEAD_JS}
 {kids_head}
 <style>
-  :root {{
-    --bg: #0c0e14;
-    --card: #151822;
-    --card-hover: #1c202e;
-    --fg: #eef1f8;
-    --muted: #8e96a8;
-    --accent: #5d9bff;
-    --border: rgba(255, 255, 255, 0.08);
-    --green: #4ade80;
-  }}
   body {{
     margin: 0;
     padding: 0;
@@ -7959,7 +7919,7 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
   }}
   .hub-guide-card-info p {{
     margin: 0;
-    font-size: 11.5px;
+    font-size: 12px;
     color: var(--muted);
     line-height: 1.35;
   }}
@@ -8073,14 +8033,12 @@ def render_hub_page(hub_slug, events, site_url=None, extra_files=None):
     margin-bottom: 8px;
   }}
   .hub-date {{
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     color: var(--accent);
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
   }}
   .badge {{
-    font-size: 11px;
+    font-size: 12px;
     padding: 2px 8px;
     border-radius: 999px;
     font-weight: 600;

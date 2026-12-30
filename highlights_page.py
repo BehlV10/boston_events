@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from html import escape
 
 from newsletter import newsletter_signup_html
+import design_tokens
 import hub_theme
 from template import EASTERN, _main_hub_nav, build_seo_meta_tags, get_site_url
 
@@ -27,14 +28,9 @@ DESCRIPTION = ("A short, hand-picked list of the best concerts, comedy, film, ma
 
 
 # Shared with guide_pages.py (the things-to-do guide and month pages)
-PAGE_CSS = """  :root {
-    --bg: #0c0e14; --card: #151822; --card-2: #1c202e; --fg: #eef1f8; --muted: #8e96a8;
-    --accent: #5d9bff; --border: rgba(255,255,255,0.08); --gold: #f5c35b; --gold-bg: rgba(245,195,91,0.12);
-  }
-  [data-theme="light"] {
-    --bg: #f5f6fa; --card: #ffffff; --card-2: #eef1f7; --fg: #10131c; --muted: #5a6275;
-    --accent: #2563eb; --border: #dfe3ec; --gold: #92400e; --gold-bg: #fdf3d7;
-  }
+PAGE_CSS = design_tokens.PALETTE_CSS + design_tokens.FONT_CSS + design_tokens.TYPE_CSS + """
+  :root { --card-2: #1c202e; --gold-bg: rgba(245,195,91,0.12); }
+  [data-theme="light"] { --card-2: #eef1f7; --gold-bg: #fdf3d7; }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5;
@@ -48,7 +44,7 @@ PAGE_CSS = """  :root {
   .hub-nav a { color: var(--muted); text-decoration: none; }
   .hub-nav a:hover, .hub-nav a.active { color: var(--accent); font-weight: 600; }
   main { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
-  h1 { font-size: clamp(26px, 5vw, 36px); line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; }
+  h1 { margin: 0 0 8px; }
   .lede { color: var(--muted); margin: 0 0 22px; max-width: 640px; }
   .controls { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0 14px;
     border-bottom: 1px solid var(--border); margin-bottom: 8px; }
@@ -60,32 +56,31 @@ PAGE_CSS = """  :root {
   .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
   .chip { background: var(--card); color: var(--fg); border: 1px solid var(--border); border-radius: 999px;
     padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; }
-  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
   .chip-sep { width: 1px; background: var(--border); margin: 2px 4px; }
   .status { font-size: 13px; color: var(--muted); margin-top: 10px; }
   .day { margin-top: 26px; }
-  .day h2 { font-size: 19px; margin: 0 0 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .day h2 { font-family: var(--head); font-size: 24px; margin: 0 0 10px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .day-name { color: var(--accent); }
   .day-count { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: auto; }
-  .city-group h3 { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  .city-group h3 { font-size: 12px; font-weight: 700; 
     color: var(--muted); margin: 14px 0 6px; }
   .city-group:first-of-type h3 { margin-top: 4px; }
   .picks, .run-list { list-style: none; margin: 0; padding: 0; background: var(--card);
     border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
   .pick { display: grid; grid-template-columns: 70px 1fr; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--border); }
   .pick:first-child { border-top: 0; }
-  .pick[data-curated="1"] { background: linear-gradient(90deg, var(--gold-bg), transparent 60%); }
   .pick-time { font-size: 13px; font-weight: 600; color: var(--muted); padding-top: 1px; white-space: nowrap; }
   .pick-title { font-weight: 650; overflow-wrap: anywhere; }
   .pick-title a { color: var(--fg); text-decoration: none; }
   .pick-title a:hover { color: var(--accent); text-decoration: underline; }
-  .pick-badge { display: inline-block; margin-left: 8px; font-size: 11px; font-weight: 600; color: var(--gold);
+  .pick-badge { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 600; color: var(--gold);
     border: 1px solid currentColor; border-radius: 999px; padding: 0 7px; vertical-align: 2px; }
   .pick-meta { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
   .pick-note { margin: 4px 0 0; font-size: 14px; }
   .pick-empty { padding: 12px 14px; color: var(--muted); }
   .runs { margin-top: 34px; }
-  .runs h2 { font-size: 19px; margin: 0 0 10px; }
+  .runs h2 { font-family: var(--head); font-size: 24px; margin: 0 0 10px; }
   .run { padding: 11px 14px; border-top: 1px solid var(--border); }
   .run:first-child { border-top: 0; }
   .empty-range { margin-top: 26px; color: var(--muted); }
@@ -168,7 +163,7 @@ def _pick_html(p):
     title = escape(p["title"])
     head = f'<a href="{escape(p["url"])}" target="_blank" rel="noopener">{title}</a>' if p["url"] else title
     meta = " · ".join(escape(x) for x in (p["venue"], p["price"], p["area"]) if x)
-    badge = '<span class="pick-badge" title="Hand-chosen, with a note on why it\'s worth going">Editor\'s pick</span>' if p["curated"] else ""
+    badge = '<span class="pick-badge" title="Hand-chosen, with a note on why it\'s worth going">Our pick</span>' if p["curated"] else ""
     note = f'<p class="pick-note">{escape(p["note"])}</p>' if p["note"] else ""
     when = escape(p["time"]) if p["time"] else "All day"
     return (f'<li class="pick" data-city="{p["city"]}" data-curated="{int(p["curated"])}">'
@@ -178,10 +173,10 @@ def _pick_html(p):
 
 
 def _editor_picks_note(curated):
-    """' · 2 editor's picks' after a day's pick count (was a bare '· 2 ✨')."""
+    """' · 2 hand-picked' after a day's pick count (was a bare '· 2 ✨')."""
     if not curated:
         return ""
-    return f" · {curated} editor's pick" + ("" if curated == 1 else "s")
+    return f" · {curated} hand-picked"
 
 
 def render_highlights_page(site_url=None, today=None, days=None, runs=None):
@@ -249,7 +244,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
 <main>
   <h1>Boston Event Highlights</h1>
   <p class="lede">The best few things to do each day in Boston, Cambridge &amp; Somerville.
-  <strong>Editor's picks</strong> (highlighted in gold) are hand-chosen, each with a note on why it's worth going.
+  <strong>Our picks</strong> (highlighted in gold) are hand-chosen, each with a note on why it's worth going.
   The rest are the next-strongest listings from 300+ local calendars, chosen automatically: big venues, one-off
   shows over weekly regulars, evenings over daytime. For everything, see the <a href="../">full calendar</a>.</p>
 
@@ -314,7 +309,7 @@ def render_highlights_page(site_url=None, today=None, days=None, runs=None):
         g.hidden = !g.querySelector('.pick:not([hidden])');
       }});
       var dc = sec.querySelector('.day-count');
-      if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's') + (c ? ' · ' + c + " editor's pick" + (c === 1 ? '' : 's') : '');
+      if (dc) dc.textContent = n + ' pick' + (n === 1 ? '' : 's') + (c ? ' · ' + c + ' hand-picked' : '');
       sec.hidden = !inRange || n === 0;
       if (!sec.hidden) {{ shown += n; nd++; }}
     }});
