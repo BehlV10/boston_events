@@ -455,6 +455,7 @@ _PAGE_CSS = """
   main h1 { margin:0 0 8px; }
   .where { color:var(--muted); margin:0 0 18px; }
   .ev-hero { width:auto; max-width:100%; max-height:420px; border-radius:12px; margin:0 0 18px; display:block; }
+  @media (max-width:640px) { .ev-hero { margin-inline:auto; } }   /* a tall poster sits in the middle, with no blank strip on one side */
   .facts { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px 16px; margin:0 0 18px; }
   .facts dt { font-size:14px; color:var(--muted); margin-top:10px; }
   .facts dt:first-child { margin-top:0; }
