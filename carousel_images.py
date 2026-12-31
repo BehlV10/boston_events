@@ -19,22 +19,22 @@ from urllib.parse import urlparse
 
 DIR = "carousel"
 WIDTH, HEIGHT, QUALITY = 520, 320, 74   # a card's picture is 245 x 150, so this is sharp on a phone's screen
-SQUARE = 240                            # the home page picks show an 84-pixel square
+TOP = 0.12                              # the home page's picks are cut closer to the top, so a tall photo of a person keeps the head
 MAX_BYTES = 12_000_000
+LEAD_WIDTH = 400                        # a picture at least this wide may lead the home page's picks (a small logo looks blurred there)
 BUDGET_SECS = 150                       # the rest of the pictures keep their own address until the next build
 KEEP_DAYS = 45
 _STRIP_RE = re.compile(r'( data-img=")(https?://[^"]+)(")')   # the home page's picks (picks_strip.py)
 _IMG_RE = re.compile(r'(<(?:a|div) class="ch-feat-media"[^>]*><img src=")(https?://[^"]+)(")')
 
 
-def _name(url, square=False):
-    return hashlib.sha1(url.encode("utf-8")).hexdigest()[:16] + ("-sq.webp" if square else ".webp")
+def _name(url, top=False):
+    return hashlib.sha1(url.encode("utf-8")).hexdigest()[:16] + ("-top.webp" if top else ".webp")
 
 
-def shrink(data, square=False):
-    """WebP bytes, cropped to the card's shape from the top-middle, or None when it isn't a usable picture.
-    A square is cut closer to the top, so a tall photo of a person keeps the head."""
-    width, height = (SQUARE, SQUARE) if square else (WIDTH, HEIGHT)
+def shrink(data, top=False):
+    """WebP bytes, cropped to the card's shape from the top-middle, or None when it isn't a usable picture."""
+    width, height = WIDTH, HEIGHT
     from PIL import Image, ImageOps
 
     try:
@@ -53,7 +53,7 @@ def shrink(data, square=False):
                 w = round(h * width / height)
             else:
                 h = round(w * height / width)
-            im = ImageOps.fit(im, (w, h), Image.LANCZOS, centering=(0.5, 0.12 if square else 0.35))
+            im = ImageOps.fit(im, (w, h), Image.LANCZOS, centering=(0.5, TOP if top else 0.35))
             out = io.BytesIO()
             im.save(out, "WEBP", quality=QUALITY, method=4)
             return out.getvalue()
@@ -78,7 +78,7 @@ def _fetch(url, path, deadline):
                     return False
     except Exception:  # noqa: BLE001 - the card keeps the original address
         return False
-    small = shrink(data, path.endswith("-sq.webp"))
+    small = shrink(data, path.endswith("-top.webp"))
     if not small:
         return False
     with open(path + ".tmp", "wb") as f:
@@ -112,10 +112,10 @@ def localize(base_dir, budget=BUDGET_SECS):
             pages[page] = html
             urls.update(dict.fromkeys((u, rx is _STRIP_RE) for u in found))
     deadline, gates = time.time() + budget, {}
-    for u, _sq in urls:
+    for u, _top in urls:
         gates.setdefault(urlparse(u).netloc, Semaphore(2))
 
-    def one(key):   # (address, square?)
+    def one(key):   # (address, cut near the top?)
         u, path = key[0], os.path.join(root, _name(*key))
         if os.path.exists(path):
             os.utime(path)
@@ -128,9 +128,19 @@ def localize(base_dir, budget=BUDGET_SECS):
     for page, html in pages.items():
         rx, to = kind[page]
 
+        def wide(key):
+            from PIL import Image
+
+            try:
+                with Image.open(os.path.join(root, _name(*key))) as im:
+                    return im.width >= LEAD_WIDTH
+            except OSError:   # an unreadable copy never stops the build
+                return False
+
         def small(m):
             key = (unescape(m.group(2)), rx is _STRIP_RE)
-            return m.group(1) + (f"{to}/{_name(*key)}" if ok.get(key) else escape(key[0])) + m.group(3)
+            return m.group(1) + (f"{to}/{_name(*key)}" if ok.get(key) else escape(key[0])) + m.group(3) \
+                + (' data-wide="1"' if key[1] and ok.get(key) and wide(key) else "")
 
         new = rx.sub(small, html)
         if new != html:

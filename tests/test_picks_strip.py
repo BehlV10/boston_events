@@ -23,7 +23,7 @@ class PicksStrip(unittest.TestCase):
         for part in ("li.dataset.feature", "!li.dataset.game", "contains('soldout')", "+li.dataset.epoch > now"):
             self.assertIn(part, picks_strip.JS)
 
-    def test_cards_show_a_picture_or_an_icon(self):
+    def test_cards_show_a_picture_or_nothing(self):
         pic = picks_strip.picture
         self.assertEqual(pic({"name": "A", "image": "http://a.com/1.jpg", "page_image": "https://a.com/2.jpg"}), "https://a.com/1.jpg")
         self.assertEqual(pic({"name": "A", "image": None, "page_image": "https://a.com/2.jpg"}), "https://a.com/2.jpg")
@@ -31,7 +31,15 @@ class PicksStrip(unittest.TestCase):
         row = picks_strip.attrs({"name": "A", "_rank": 70, "image": "https://a.com/1.jpg?x=1&y=2"}, True)
         self.assertIn(' data-img="https://a.com/1.jpg?x=1&amp;y=2"', row)
         self.assertEqual(picks_strip.attrs({"name": "A", "image": "https://a.com/1.jpg"}, False), "")   # only rows the strip may use
-        self.assertNotIn("__ICON__", picks_strip.CSS)
+        self.assertIn("onerror=\"this.parentNode.remove()\"", picks_strip.JS)   # no box where a photo should be
+
+    def test_the_list_waits_behind_a_button(self):
+        """Picks first (Dec 31, 2026): the day's rows open from "See all"; a search, filter, area or sort shows them at once."""
+        self.assertIn("`See all ${(+text(day, 'h2 .count')).toLocaleString()} events`", picks_strip.JS)
+        for part in ("!uxByTime", "timeFrom === null", "!uxUnder20", "freeOnlyChk.checked", "uxAreaLabel() === 'All areas'", "active-tags"):
+            self.assertIn(part, picks_strip.JS)
+        self.assertIn(".day.op-fold > :not(h2):not(.op) { display:none !important; }", picks_strip.CSS)
+        self.assertNotIn('class="day op-fold', self.page(""))   # folded by the script, so the page works without it
 
     def test_see_all_opens_the_highlights_page_on_that_day(self):
         import comedy_hub
@@ -45,14 +53,18 @@ class PicksStrip(unittest.TestCase):
         for title, cat in (("How the Grinch Stole Skate Night", "sports"), ("Drag Queens vs. Drag Kings", "comedy")):
             self.assertFalse(picks_strip.is_game({"name": title, "category": cat}), title)
 
-    def test_spare_events_say_what_they_are(self):
-        long = "A real sentence that says what this night is about."
-        day = [{"name": n, "category": "music", "_rank": rank, "description": d, "_time": datetime(2026, 12, 12, 20)} for n, rank, d in
-               (("Good", 70, long), ("Mute", 80, ""), ("Weak", 40, long), ("Ours", 90, long), ("Musical", 75, long),
-                ("Live DJs", 85, "Friday night live DJ sets and arcade games in the back room."))]
-        with mock.patch("picks._eligible", return_value=True):
-            picks_strip.mark([(None, day)], lambda e: e["name"] == "Ours", lambda e: e["name"] == "Musical")
-        self.assertEqual([e["name"] for e in day if e.get("_fill")], ["Good"])
+    def test_a_day_short_of_our_picks_is_topped_up_and_says_so(self):
+        for part in ("take(spare, OP_MAX);", "'Our picks' : 'Best bets'", "ours.includes(li)).length >= OP_OURS"):
+            self.assertIn(part, picks_strip.JS)
+        row = {"name": "A", "venue": "Never Picked Room", "category": "music", "_rank": 60, "_best": 3, "image": "https://a.com/1.jpg"}
+        self.assertIn(' data-best="3" data-kind="0"', picks_strip.attrs(row, False))
+        self.assertIn(' data-newvenue="1"', picks_strip.attrs(row, False))
+        self.assertNotIn("data-img", picks_strip.attrs(row, False))   # only the first few bring a photo
+        self.assertIn("data-img", picks_strip.attrs({**row, "_best_pic": True}, False))
+
+    def test_a_small_day_isnt_folded(self):
+        self.assertIn("all <= cards.length + more.length", picks_strip.JS)
+        self.assertIn("const on = !short &&", picks_strip.JS)
 
     def test_filler_on_a_holiday_says_so_and_is_no_ad(self):
         def ok(about, name="Night Out", source="The Club", day=25):

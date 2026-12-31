@@ -7,6 +7,7 @@ short block at the top of the homepage.
 Choosing is event_rank's score (an editor's or roundup pick first, a venue past roundups keep choosing,
 something that's on once over something that's on every week, a venue's own calendar over a listing
 site), with a spread on top of it so the list doesn't read like one venue's calendar:
+- one spot (one a day for the weekend) goes to a venue no roundup has picked from, when something there is good enough,
 - one listing per venue, one per show (the same title at two places is one pick),
 - at most MAX_PER_CATEGORY per category, so ten comedy shows can't fill tonight's list,
 - nothing sold out, no classes, services, tours or cinema showtimes,
@@ -79,12 +80,26 @@ def _ranked(dated):
         event_rank.tag(dated)
 
 
+def _new_first(pool, per_day):
+    """`pool` with its best event at a venue we've never picked from moved to the front (one a day with per_day), so it
+    gets a spot. It has to say what it is, like a filler on the home page."""
+    from picks_strip import FILL_MIN_RANK, _filler, is_game
+
+    days, first = set(), []
+    for e in pool:
+        day = e["_time"].date() if per_day else None
+        if day not in days and e.get("_rank", 0) >= FILL_MIN_RANK and event_rank.new_venue(e) and _filler(e) and not is_game(e):
+            days.add(day)
+            first.append(e)
+    return first + [e for e in pool if not any(e is f for f in first)]
+
+
 def choose(events, limit, per_day=None, max_per_category=MAX_PER_CATEGORY, min_rank=MIN_RANK):
     """The best `limit` of `events` by rank, one per venue and per show, a few per category (and per day)."""
     pool = sorted((e for e in events if e.get("_rank", 0) >= min_rank and _eligible(e)),
                   key=lambda e: (-e.get("_rank", 0), not e.get("image"), e["_time"]))
     venues, titles, cats, days, out = set(), set(), {}, {}, []
-    for e in pool:
+    for e in _new_first(pool, per_day):
         venue = event_rank.venue_key(e.get("venue") or e.get("_source_venue"))
         title = _norm_title(e)
         cat = (e.get("category") or "other").lower()
