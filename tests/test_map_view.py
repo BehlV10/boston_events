@@ -9,7 +9,6 @@ from the pin, Near Me replaces the pin, recentering, and hiding the map.
 import json
 import os
 import socket
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -21,6 +20,7 @@ sys.path.insert(0, ROOT)
 _saved_path = list(sys.path)
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 from test_venue_coords import VENUES, _chrome, _node, _render_page  # noqa: E402
+from tests.browser_run import run_page  # noqa: E402
 sys.path[:] = _saved_path
 
 LOCATED = len(VENUES) - 1   # one venue has no location
@@ -37,7 +37,7 @@ def _run(html, mode):
         page = os.path.join(d, "index.html")
         with open(page, "w") as f:
             f.write(html)
-        proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "map_view.mjs"), chrome, page,
+        proc = run_page([node, os.path.join(ROOT, "tests", "browser", "map_view.mjs"), chrome, page,
                                str(port), mode], capture_output=True, text=True, timeout=120)
     out = json.loads(proc.stdout.strip().splitlines()[-1]) if proc.stdout.strip() else {}
     if proc.returncode != 0:

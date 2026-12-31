@@ -12,6 +12,7 @@ import neighborhood_pages
 import policy_pages
 import song_preview
 import ux_home
+from tests.browser_run import run_page
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -170,7 +171,7 @@ class SongPreviewTest(unittest.TestCase):
                                (song_preview.PUBLIC_PATH, json.dumps(saved))):
                 with open(os.path.join(d, name), "w", encoding="utf-8") as f:
                     f.write(text)
-            p = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "song_preview.mjs"), chrome, d, str(_free_port()), str(_free_port()),
+            p = run_page([node, os.path.join(ROOT, "tests", "browser", "song_preview.mjs"), chrome, d, str(_free_port()), str(_free_port()),
                                 *filter(None, [os.environ.get("SHOTS")])], capture_output=True, text=True, timeout=70)
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         r = json.loads(p.stdout.strip().splitlines()[-1])
