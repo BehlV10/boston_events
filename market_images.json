@@ -67,6 +67,10 @@
     "checked": "2026-12-22",
     "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
   },
+  "https://bostonpublicmarket.org/bpm-events/face-painting-by-faceart-3/2027-01-02/": {
+    "checked": "2026-12-31",
+    "image": "https://bostonpublicmarket.org/wp-content/uploads/2026/06/FacePainting-2-scaled-e1782330778466.avif"
+  },
   "https://bostonpublicmarket.org/bpm-events/face-painting-by-faceart-4/2026-12-24/": {
     "checked": "2026-12-22",
     "image": "https://bostonpublicmarket.org/wp-content/uploads/2025/05/FacePainting-1-scaled-e1748355792158.avif"
@@ -411,6 +415,10 @@
     "checked": "2026-12-28",
     "image": "https://lcimages.s3.amazonaws.com/data/feat_img/3963/7052/1684169280.jpg"
   },
+  "https://cambridgepl.libcal.com/event/17951079": {
+    "checked": "2026-12-31",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_11_03_13_15_58.jpg"
+  },
   "https://cambridgepl.libcal.com/event/17952985": {
     "checked": "2026-12-24",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_07_07_14_19_30.png"
@@ -498,6 +506,10 @@
   "https://cambridgepl.libcal.com/event/18258232": {
     "checked": "2026-12-30",
     "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/Image__27_.jpeg"
+  },
+  "https://cambridgepl.libcal.com/event/18300565": {
+    "checked": "2026-12-31",
+    "image": "https://d68g328n4ug0e.cloudfront.net/data/feat_img/3963/template/1750100325.png"
   },
   "https://cart.bostonballet.org/41278/41294": {
     "checked": "2026-12-13",
@@ -886,6 +898,10 @@
   "https://partiful.com/e/EvB4EjEECw6C11JcM8YE": {
     "checked": "2026-12-22",
     "image": "https://partiful.imgix.net/external/user/OnSHxl6hB02Sbf4LwzdC/BVM5PQy3L02McrQOX3RHb?w=820&h=802&fit=clip"
+  },
+  "https://partiful.com/e/G8ZemX91RwqYMJeCFOPC": {
+    "checked": "2026-12-31",
+    "image": "https://partiful.imgix.net/external/user/7h2jAd1c5RQf1zTYoCqqkForK3M2/aBkCGwLi8mCkALyEhV7Xa?w=1000&h=1250&fit=clip"
   },
   "https://partiful.com/e/qXCGVxSxBDJL4hAFDkmB": {
     "checked": "2026-12-23",
@@ -1613,6 +1629,10 @@
   },
   "https://www.meetup.com/boston-web-dev-class/events/317671127/": {
     "checked": "2026-12-24",
+    "image": "https://secure.meetupstatic.com/photos/event/d/3/3/0/600_536094064.jpeg"
+  },
+  "https://www.meetup.com/boston-web-dev-class/events/317671133/": {
+    "checked": "2026-12-31",
     "image": "https://secure.meetupstatic.com/photos/event/d/3/3/0/600_536094064.jpeg"
   },
   "https://www.meetup.com/boston-web-dev-class/events/317899354/": {
