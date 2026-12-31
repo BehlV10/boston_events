@@ -82,7 +82,7 @@ A guide should feel like its subject before you read a word. Comedy is a club's 
 | Event row on the main page | `clean_layout.py` (look), `template.py` (markup) | Star, time, name, venue, tags |
 | Event row on a guide | `card_html()` in `comedy_hub.py` and its twin `cardHtml()` in `COMEDY_JS` | Change both together: the first rows are built ahead, the rest in the browser |
 | Price on a guide row | `price_label()` in `comedy_hub.py` | On a computer it ends the venue's line: "Free" or "From $25". On a phone it is on the button. Left out when it isn't known |
-| Ticket button on a guide row | `button_html()` in `comedy_hub.py`, `.ch-cta` | Solid "Get Tickets" on a computer. On a phone it is on the right with the price: "Tickets · $25+", where the plus says it is the lowest price. A free event gets an outlined "Details", with "Free" in green on a phone, and never says tickets. "Sold out" is plain words. No arrow |
+| Ticket button on a guide row | `button_html()` in `comedy_hub.py`, `.ch-cta` | Solid "Get Tickets" on a computer. On a phone it is on the right with the price: "Tickets · $25+", where the plus says it is the lowest price. A free event's button is solid green and says "Free", and never says tickets. "Sold out" is plain words. No arrow |
 | Venue on a guide row | `.ch-venue-btn` | On a computer it filters the list, and Venue info opens the page. On a phone the name opens the venue's page, on one line: a long one is cut with an ellipsis, so rows line up |
 | Photo on a guide row | `.ch-thumb` | Small, on the right on a computer and under the time on a phone. No photo, no box, and the names still line up |
 | Our pick | `.ch-tag.pick` | Gold words beside the name, no pill |
@@ -124,6 +124,7 @@ Don't change these as a tidy-up. Ask first.
 - A neighborhood's name is in a serif.
 - No drawn stand-in for a missing photo.
 - On a phone, a guide's ticket button is on the right with the price in it, the star is right after the name, and the photo stays.
+- Guide rows have no description. It is in the event's details, and the search still reads it.
 
 ## Rules from the list we don't follow, on purpose
 

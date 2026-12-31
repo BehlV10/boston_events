@@ -60,7 +60,13 @@ class PhoneButton(unittest.TestCase):
     def test_the_price_is_on_the_button_and_a_lowest_price_says_so(self):
         self.assertEqual(self.words(c="Tickets from $26.50"), "Tickets · $26.50+")
         self.assertEqual(self.words(c="Tickets"), "Tickets")
-        self.assertEqual(self.words(c="Free", f=1), "Details · Free")
+        self.assertEqual(self.words(c="Free", f=1), "Free")
+
+    def test_a_free_row_says_free_once_and_no_row_has_a_description(self):
+        row = comedy_hub.card_html({"t": "Show", "u": "https://x.test", "d": "2030-01-01", "tm": "8 PM", "c": "Free", "f": 1, "x": "What it is"}, {"n": "X"})
+        self.assertIn('class="ch-cta free"', row)
+        self.assertNotRegex(row, "ch-price|What it is|Details")
+        self.assertNotIn("ch-desc", comedy_hub.COMEDY_JS + comedy_hub.COMEDY_CSS)
 
     def test_the_venues_name_links_to_its_page(self):
         show = {"t": "Show", "u": "https://x.test", "d": "2030-01-01", "tm": "8 PM", "c": "Tickets"}
