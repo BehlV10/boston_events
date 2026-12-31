@@ -1,7 +1,6 @@
 import http.server
 import json
 import os
-import subprocess
 import tempfile
 import threading
 import unittest
@@ -12,6 +11,7 @@ import dance_parties as dp
 import template
 from scrapers import EASTERN
 from tests import test_hub_filters as hub_filters
+from tests.browser_run import run_page
 
 
 def night(name, venue="Somewhere", hour=22, cat="clubbing", hours=None, **more):
@@ -192,7 +192,7 @@ class Page(unittest.TestCase):
             httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Quiet)
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
             try:
-                proc = subprocess.run([node, os.path.join(hub_filters.ROOT, "tests", "browser", "dance_page.mjs"), chrome,
+                proc = run_page([node, os.path.join(hub_filters.ROOT, "tests", "browser", "dance_page.mjs"), chrome,
                                        f"http://127.0.0.1:{httpd.server_address[1]}/dance-parties/", str(hub_filters._free_port())],
                                       capture_output=True, text=True, timeout=90)
             finally:

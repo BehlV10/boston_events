@@ -43,6 +43,7 @@ const done = (out, code = 0) => { console.log(JSON.stringify(out)); chrome.kill(
 setTimeout(() => done({ error: "timeout", out }, 1), 110000);
 let targets;
 for (let i = 0; i < 80 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(250); } }
+if (!targets) done({ error: "chrome did not start" }, 1);
 const ws = new WebSocket(targets.find(t => t.type === "page").webSocketDebuggerUrl);
 await new Promise(r => (ws.onopen = r));
 let id = 0;

@@ -16,6 +16,7 @@ import studio_classes as S  # noqa: E402
 import studio_list as L  # noqa: E402
 import studio_pages as SP  # noqa: E402
 import venue_pages as V  # noqa: E402
+from tests.browser_run import run_page  # noqa: E402
 
 SITE = "https://www.wickedbostonevents.com"
 NOW = datetime(2026, 12, 28, 15, 0, tzinfo=timezone.utc)
@@ -322,7 +323,6 @@ class Pages(unittest.TestCase):
         import functools
         import http.server
         import shutil
-        import subprocess
         import threading
         from scrapers import EASTERN
         from test_hub_filters import _chrome, _free_port
@@ -340,7 +340,7 @@ class Pages(unittest.TestCase):
             httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(handler, directory=d))
             threading.Thread(target=httpd.serve_forever, daemon=True).start()
             try:
-                proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "classes_page.mjs"), chrome, f"http://127.0.0.1:{httpd.server_address[1]}/classes/", str(_free_port()), "42.3710,-71.1160"],
+                proc = run_page([node, os.path.join(ROOT, "tests", "browser", "classes_page.mjs"), chrome, f"http://127.0.0.1:{httpd.server_address[1]}/classes/", str(_free_port()), "42.3710,-71.1160"],
                                       capture_output=True, text=True, timeout=90)
             finally:
                 httpd.shutdown()

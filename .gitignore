@@ -2,6 +2,7 @@
 .venv/
 .claude/*
 !.claude/skills/
+!.claude/settings.json
 old_files/
 __pycache__/
 *.pyc
