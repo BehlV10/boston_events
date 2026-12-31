@@ -6,7 +6,7 @@ from unittest import mock
 import scrapers as S
 
 SOURCES = {"Luthier Collective", "Life Drawing Boston", "Remnant Satellite", "Remnant Brewing", "Portico Brewing", "The Bebop",
-           "Somerville Museum", "Cafe Zing", "Puppet Showplace Theater", "Lou's Harvard Square", "Bow Market",
+           "Somerville Museum", "Cafe Zing", "Lou's Harvard Square", "Bow Market",
            "Idle Hands Craft Ales", "The Substation (Roslindale)", "Coastal Mass Brewing (own calendar)",
            "CouchDog Brewery (own calendar)", "East Regiment Beer Company (own calendar)",
            "Farthest Star Sake (own calendar)", "MIXX 360 Nightlife (own calendar)"}
