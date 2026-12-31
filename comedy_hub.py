@@ -2229,6 +2229,8 @@ COMEDY_JS = near_words.add_to("""<script>
     else { dateSel.add(new Option(dayHdr(dayHash), dayHash)); dateSel.value = dayHash; }
     pending = true;
   }
+  var spanHash = (location.hash.match(/when=(weekend|week)\\b/) || [])[1];   // several days at once
+  if (spanHash && dateSel.querySelector('option[value="' + spanHash + '"]')) { dateSel.value = spanHash; pending = true; }
   place(); measure();
   var inline = document.getElementById('ch-data');
   if (inline) ready(JSON.parse(inline.textContent));
