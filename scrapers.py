@@ -20599,6 +20599,26 @@ def _normalize_and_filter_events(raw_events, v):
     return out
 
 
+# These refuse GitHub's servers but open on a home connection, so the scrape reads a copy the Mac takes every
+# 3 days (scripts/snapshot_home.py). Without a fresh copy they are read live, as before.
+HOME_READ_NAMES = ("Harvard Book Store", "Boston Public Market", "Fenway Community Center")
+HOME_SNAPSHOT_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "home_snapshot.json")
+HOME_SNAPSHOT_MAX_AGE_DAYS = 7
+
+
+def home_copy(name, path=None, now=None):
+    """One source's events from the Mac's copy, or None when there is none under a week old."""
+    if name not in HOME_READ_NAMES:
+        return None
+    try:
+        with open(path or HOME_SNAPSHOT_FILE, encoding="utf-8") as fh:
+            copy = json.load(fh)[name]
+        age = (now or datetime.now(timezone.utc)) - datetime.fromisoformat(copy["fetched_at"])
+        return [dict(e) for e in copy["events"]] if age <= timedelta(days=HOME_SNAPSHOT_MAX_AGE_DAYS) else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def _scrape_one(v, force=False):
     name = v["name"]
     ttl = _get_venue_ttl(name)
@@ -20622,13 +20642,15 @@ def _scrape_one(v, force=False):
     # 2. Live scrape from external website
     try:
         # Read again when this computer slept or lost its connection meanwhile
-        events = dedupe(RUN.steady(name, lambda: v["scraper"](v["url"], v["ua"], **v.get("kwargs", {})), final=(SiteRefused,)))
+        copied = home_copy(name)
+        events = dedupe(copied if copied is not None else
+                        RUN.steady(name, lambda: v["scraper"](v["url"], v["ua"], **v.get("kwargs", {})), final=(SiteRefused,)))
         events = _normalize_and_filter_events(events, v)
         dur = round(time.time() - t0, 2)
 
         # The site refused us partway (403/429): keep what we had rather than saving a short list.
         refused = HOST_GATE.refused.get(_host_of(v["url"]))
-        if refused:
+        if refused and copied is None:
             stale = _load_venue_cache(name, max_age=None)
             old = _normalize_and_filter_events((stale or {}).get("events") or [], v)
             if old:
