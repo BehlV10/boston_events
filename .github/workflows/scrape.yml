@@ -91,6 +91,16 @@ jobs:
           restore-keys: |
             venue-cache-${{ runner.os }}-
 
+      # Each gallery's last good list (exhibitions.py), for the ones whose site can't be read this time. A cache of its own:
+      # adding a path to the one above would drop every venue's saved calendar.
+      - name: Cache the exhibitions last read
+        uses: actions/cache@v4
+        with:
+          path: .cache/exhibitions.json
+          key: exhibitions-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            exhibitions-${{ runner.os }}-
+
       # carousel_images.py makes small copies of up to 150 seconds' worth of new pictures per build and
       # expects the earlier ones to still be there.
       - name: Cache small carousel pictures

@@ -192,6 +192,36 @@ class CollectAndEventsTests(unittest.TestCase):
             self.assertEqual([n for n, _, _ in ex.watch_list(snap, venues, later.date())], ["Quiet Room", "Big Museum"])
             self.assertEqual(ex.watch_list(snap, venues, first.date()), [])
 
+    def test_the_deploy_keeps_the_copy_between_runs(self):
+        """.cache/exhibitions.json wasn't in any cache step, so a gallery that couldn't be read fell back to the committed
+        list of Dec 22, 2026 and its newer shows left the page."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(root, ".github", "workflows", "scrape.yml"), encoding="utf-8") as f:
+            workflow = f.read()
+        kept = os.path.relpath(ex._kept_copy(os.path.join(root, "exhibitions.json")), root)
+        self.assertIn(f"path: {kept}\n", workflow)
+        self.assertLess(workflow.index(f"path: {kept}\n"), workflow.index("server.py export html"))
+
+    def test_an_unreadable_venue_keeps_what_the_last_run_read(self):
+        with tempfile.TemporaryDirectory() as d:
+            snap_path, venues_path = os.path.join(d, "snap.json"), os.path.join(d, "venues.json")
+            with open(venues_path, "w") as f:
+                json.dump({"venues": [{"name": "A", "page": "https://a.example/"}], "shows": []}, f)
+            committed = json.dumps({"fetched_at": "2026-12-01T00:00:00+00:00", "venues": {"A": {"shows": [
+                {"title": "Old Show", "url": "https://a.example/old", "start": None, "end": "2027-01-24"}]}}})
+            with open(snap_path, "w") as f:
+                f.write(committed)
+            page = '<div><a href="/exhibitions/new">New Show</a><span>December 10, 2026 – February 1, 2027</span></div>'
+            ex.refresh(snap_path, venues_path, now=datetime(2026, 12, 20, 15, tzinfo=timezone.utc), fetch=lambda url: page)
+            with open(snap_path, "w") as f:   # the next deploy checks the committed file out again
+                f.write(committed)
+
+            def boom(url):
+                raise OSError("403")
+
+            snap = ex.refresh(snap_path, venues_path, now=datetime(2026, 12, 21, 15, tzinfo=timezone.utc), fetch=boom)
+            self.assertEqual([s["title"] for s in snap["venues"]["A"]["shows"]], ["New Show"])
+
     def test_a_new_venue_is_read_at_once(self):
         with tempfile.TemporaryDirectory() as d:
             snap_path, venues_path = os.path.join(d, "snap.json"), os.path.join(d, "venues.json")
