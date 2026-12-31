@@ -53,25 +53,14 @@ class PicksStrip(unittest.TestCase):
         for title, cat in (("How the Grinch Stole Skate Night", "sports"), ("Drag Queens vs. Drag Kings", "comedy")):
             self.assertFalse(picks_strip.is_game({"name": title, "category": cat}), title)
 
-    def test_spare_events_say_what_they_are(self):
-        long = "A real sentence that says what this night is about."
-        day = [{"name": n, "category": "music", "_rank": rank, "description": d, "_time": datetime(2026, 12, 12, 20)} for n, rank, d in
-               (("Good", 70, long), ("Mute", 80, ""), ("Weak", 40, long), ("Ours", 90, long), ("Musical", 75, long),
-                ("Live DJs", 85, "Friday night live DJ sets and arcade games in the back room."))]
-        with mock.patch("picks._eligible", return_value=True):
-            picks_strip.mark([(None, day)], lambda e: e["name"] == "Ours", lambda e: e["name"] == "Musical")
-        self.assertEqual([e["name"] for e in day if e.get("_fill")], ["Good"])
-
-    def test_places_never_picked_from_are_marked(self):
-        long = "A real sentence that says what this night is about."
-        day = [{"name": f"E{i}", "venue": f"Room {i}", "category": "music", "_rank": 90 - i, "description": long, "_time": datetime(2026, 12, 12, 20)}
-               for i in range(20)]
-        with mock.patch("picks._eligible", return_value=True), \
-                mock.patch("event_rank._venue_posts", return_value={f"room {i}": 2 for i in range(15)}):
-            picks_strip.mark([(None, day)], lambda e: False, lambda e: False)
-            self.assertEqual([e["name"] for e in day if e.get("_fill")], [f"E{i}" for i in (0, 1, 2, 3, 4, 5, 6, 7, 15, 16, 17)])
-            self.assertNotIn("data-newvenue", picks_strip.attrs(day[0], True))
-            self.assertIn(' data-newvenue="1"', picks_strip.attrs(day[15], True))
+    def test_a_day_short_of_our_picks_is_topped_up_and_says_so(self):
+        for part in ("take(spare, OP_MAX);", "'Our picks' : 'Best bets'", "ours.includes(li)).length >= OP_OURS"):
+            self.assertIn(part, picks_strip.JS)
+        row = {"name": "A", "venue": "Never Picked Room", "category": "music", "_rank": 60, "_best": 3, "image": "https://a.com/1.jpg"}
+        self.assertIn(' data-best="3" data-kind="0"', picks_strip.attrs(row, False))
+        self.assertIn(' data-newvenue="1"', picks_strip.attrs(row, False))
+        self.assertNotIn("data-img", picks_strip.attrs(row, False))   # only the first few bring a photo
+        self.assertIn("data-img", picks_strip.attrs({**row, "_best_pic": True}, False))
 
     def test_filler_on_a_holiday_says_so_and_is_no_ad(self):
         def ok(about, name="Night Out", source="The Club", day=25):

@@ -22,6 +22,8 @@ BASE = 50
 _CATEGORY = {"experiences": -8, "cruises": -8, "tech": -8, "dance class": -15}
 _REPEAT = {"one-off": 0, "repeats": -6, "weekly": -15, "run": -20}
 
+_CITY_RE = re.compile(r"(?i)\b(?:first night|fireworks|parade|procession|marathon)\b")
+
 
 def venue_key(name):
     """"The Sinclair, Cambridge" and "Sinclair (Harvard Square)" as one place."""
@@ -70,6 +72,8 @@ def score(e, repeat, highlight):
     s = BASE + _REPEAT[repeat] + _CATEGORY.get((e.get("category") or "").lower(), 0)
     if highlight:
         s += 30 if highlight.get("spotlight") else 25
+        if repeat == "one-off" and _CITY_RE.search(e.get("name") or ""):
+            s += 8   # the whole city is out for it, so it goes before a good night at one bar
     if not is_listing_site(e.get("_source_venue")):
         s += 5   # from the venue's or organizer's own calendar
     posts = _venue_posts().get(venue_key(e.get("venue")), 0)
@@ -92,7 +96,8 @@ def tag(dated):
     highlights = template._load_highlights()
     for e in flat:
         if e.get("_time"):
-            e["_rank"] = score(e, repeats.get(template.run_key(e), "one-off"), template._get_event_highlight(e, highlights))
+            e["_repeat"] = repeats.get(template.run_key(e), "one-off")
+            e["_rank"] = score(e, e["_repeat"], template._get_event_highlight(e, highlights))
 
 
 def rank_lookup(dated):
