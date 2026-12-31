@@ -196,7 +196,7 @@
     "image": ""
   },
   "https://burren.com/music.html": {
-    "checked": "2026-12-16",
+    "checked": "2026-12-31",
     "image": ""
   },
   "https://calendar.mit.edu/e1": {
@@ -311,6 +311,10 @@
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_09_03_14_00_21.png"
   },
+  "https://cambridgepl.libcal.com/event/17257544": {
+    "checked": "2026-12-31",
+    "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_11_05_12_03_06.png"
+  },
   "https://cambridgepl.libcal.com/event/17266969": {
     "checked": "2026-12-22",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_03_12_24_23.png"
@@ -362,6 +366,10 @@
   "https://cambridgepl.libcal.com/event/17499741": {
     "checked": "2026-12-23",
     "image": "https://cityofcambridge.sharepoint.com/:i:/r/sites/cplallstaff/Shared%20Documents/Youth%20Services/Programming/Standardized%20Program%20Descriptions/2026_NewProgramImages/ca7%20OConnell%20Early%20Childhood/ca7%20Story%20Time.png?csf=1&web=1&e=0WVWLd"
+  },
+  "https://cambridgepl.libcal.com/event/17617607": {
+    "checked": "2026-12-31",
+    "image": "https://d68g328n4ug0e.cloudfront.net/gallery/3963/picture-2604983_150.jpg"
   },
   "https://cambridgepl.libcal.com/event/17716193": {
     "checked": "2026-12-22",
@@ -459,6 +467,10 @@
     "checked": "2026-12-30",
     "image": "https://d68g328n4ug0e.cloudfront.net/misc/3963/events/7052/2026_04_07_17_27_54.png"
   },
+  "https://cambridgepl.libcal.com/event/18234497": {
+    "checked": "2026-12-31",
+    "image": "https://libraryaware.com/2N17M8"
+  },
   "https://cambridgepl.libcal.com/event/18258232": {
     "checked": "2026-12-30",
     "image": "https://d2jv02qf7xgjwx.cloudfront.net/accounts/191445/images/Image__27_.jpeg"
@@ -524,15 +536,15 @@
     "image": ""
   },
   "https://example.com/Central-Square-Flea": {
-    "checked": "2026-12-16",
+    "checked": "2026-12-31",
     "image": ""
   },
   "https://example.com/Snowport-Holiday-Market": {
-    "checked": "2026-12-16",
+    "checked": "2026-12-31",
     "image": ""
   },
   "https://example.com/Tomorrow-Farmers-Market": {
-    "checked": "2026-12-16",
+    "checked": "2026-12-31",
     "image": ""
   },
   "https://example.com/alleycvt": {
@@ -884,7 +896,7 @@
     "image": ""
   },
   "https://redbones.com/happenings/": {
-    "checked": "2026-12-16",
+    "checked": "2026-12-31",
     "image": ""
   },
   "https://revolutionaryspaces.org/explore/program-calendar/christmas-eve-balcony-carols-at-the-old-state-house-2026/#new_tab": {
@@ -1129,6 +1141,10 @@
   },
   "https://ticket.americanrepertorytheater.org/7703/7798": {
     "checked": "2026-12-30",
+    "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
+  },
+  "https://ticket.americanrepertorytheater.org/7703/7805": {
+    "checked": "2026-12-31",
     "image": "https://american-rep-assets.s3.amazonaws.com/wp-content/uploads/2026/12/2627-Mexodus-Web-Card-Title3.jpg"
   },
   "https://ticket.americanrepertorytheater.org/7703/7806": {
@@ -1679,6 +1695,10 @@
     "checked": "2026-12-23",
     "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/06/3898.jpg?wsr"
   },
+  "https://www.rosekennedygreenway.org/events/boston-harbor-distillery-at-the-greenway-2-2027-01-02-2/": {
+    "checked": "2026-12-31",
+    "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/06/3898.jpg?wsr"
+  },
   "https://www.rosekennedygreenway.org/events/boston-harbor-distillery-at-the-greenway-2026-12-27/": {
     "checked": "2026-12-26",
     "image": "https://www.rosekennedygreenway.org/wp-content/uploads/2026/06/3898.jpg?wsr"
@@ -1834,6 +1854,10 @@
   "https://www.wearelous.com/lous-live/blue-light-bandits-january": {
     "checked": "2026-12-28",
     "image": "http://static1.squarespace.com/static/6830821e6a54851909cfd7d0/685a118a5a27cf4a3c4a6d60/6b20575a32cfa274afe597f3/1797282211134/Copy+of+DSC07541+Large.jpeg?format=1500w"
+  },
+  "https://www.wearelous.com/lous-live/rockyhorrormovienight": {
+    "checked": "2026-12-31",
+    "image": ""
   },
   "https://www.wearelous.com/lous-live/underground-rooftops-1223": {
     "checked": "2026-12-20",

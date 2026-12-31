@@ -9,6 +9,14 @@
    "url": "https://www.todaytix.com/boston/shows/48340-2021"
   },
   {
+   "name": "Air Traffic Controller with Why Try? - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 14,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48890-air-traffic-controller-with-why-try"
+  },
+  {
    "name": "Alfred Hitchcock's North by Northwest",
    "venue": "The Huntington Theatre",
    "price": 42,
@@ -23,6 +31,14 @@
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/boston/shows/48355-arcadia"
+  },
+  {
+   "name": "Broadway Brunch: The Musical Theater Brunch Party - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 17,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48889-broadway-brunch-the-musical-theater-brunch-party"
   },
   {
    "name": "By Any Other Name",
@@ -57,6 +73,14 @@
    "url": "https://www.todaytix.com/boston/shows/48232-emmet-cohen-trio-with-georgia-heers"
   },
   {
+   "name": "Fancy Hagood & Harper O'Neill - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 17,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48892-fancy-hagood-harper-oneill"
+  },
+  {
    "name": "Isidore String Quartet with Jeremy Denk",
    "venue": "New England Conservatory - Jordan Hall",
    "price": 46,
@@ -73,12 +97,28 @@
    "url": "https://www.todaytix.com/boston/shows/48230-junction-trio"
   },
   {
+   "name": "Knorrwood Presents: Over the Hills & Far Away - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 17,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48897-knorrwood-presents-over-the-hills-and-far-away"
+  },
+  {
    "name": "Kunene and the King",
    "venue": "Emerson Cutler Majestic Theatre",
    "price": 32,
    "lottery": null,
    "category": "Plays",
    "url": "https://www.todaytix.com/boston/shows/48338-kunene-and-the-king"
+  },
+  {
+   "name": "Kyle & Tucker Live! - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 21,
+   "category": "Comedy Shows",
+   "url": "https://www.todaytix.com/boston/shows/48888-kyle-and-tucker-live"
   },
   {
    "name": "LaRoyce Hawkins & Friends - In-app Lottery",
@@ -137,6 +177,14 @@
    "url": "https://www.todaytix.com/boston/shows/48228-michel-camilo-trio"
   },
   {
+   "name": "Michelle Collins - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 21,
+   "category": "Comedy Shows",
+   "url": "https://www.todaytix.com/boston/shows/48895-michelle-collins"
+  },
+  {
    "name": "Mitsuko Uchida",
    "venue": "Symphony Hall",
    "price": 46,
@@ -185,6 +233,14 @@
    "url": "https://www.todaytix.com/boston/shows/48706-the-wiz"
   },
   {
+   "name": "Torrence Nelson - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 17,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48896-torrence-nelson"
+  },
+  {
    "name": "Víkingur Ólafsson",
    "venue": "Symphony Hall",
    "price": 46,
@@ -217,5 +273,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-30T18:06:58+00:00"
+ "fetched_at": "2026-12-31T15:06:17+00:00"
 }
