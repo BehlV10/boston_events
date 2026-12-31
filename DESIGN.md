@@ -58,7 +58,8 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 ## Layout
 
 - One column of rows for lists. A card is for something that stands alone, like a deal, not for every event.
-- A phone screen should show at least three events once the filters are past.
+- The main page opens on our picks: one with a large photo, up to five more with small ones, then "See all 368 events". A filter or search shows the full list at once.
+- In a full list, a phone screen should show at least three events once the filters are past.
 - Titles start at the left edge, where the list starts. The newsletter page is the one exception: it has one job, so it is one centered column, with the sign-up box right under a line on what arrives.
 - Spacing steps: 4, 8, 12, 16, 24, 32px. Corners: 8px on controls, 12 to 16px on boxes, round only on pills.
 - Lines and space separate things. Shadows are only for what floats above the page, like a menu or a sheet.
@@ -112,6 +113,7 @@ Controls are at least 44px tall on a phone. Nothing moves by itself, apart from 
 Don't change these as a tidy-up. Ask first.
 
 - The banner is the owner's own skyline picture.
+- Both main pages show our picks first, with photos, and the full list behind one button.
 - Both main pages open on Today, with last night's late events behind one line.
 - The new My Feed layout: star at the end of the row on a computer, after the event name on a phone.
 - Following a genre stays hidden from visitors for now.
