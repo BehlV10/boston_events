@@ -44,7 +44,7 @@ class Best(unittest.TestCase):
         self.assertEqual(self.names([a, b])[0], "B")
 
     def test_one_per_place_and_one_for_a_librarys_branches(self):
-        events = [ev("One", "The Hall"), ev("Two", "Hall (Cambridge)"), ev("Talk", "Public Library (Main)", "books", rank=80),
+        events = [ev("One", "The Hall"), ev("Two", "Hall (Cambridge)"), ev("Three", "The Hall - NY"), ev("Talk", "Public Library (Main)", "books", rank=80),
                   ev("Reading", "Public Library (West)", "books", rank=80)]
         self.assertEqual(len(self.names(events)), 2)
 
