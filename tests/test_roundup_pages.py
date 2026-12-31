@@ -85,10 +85,10 @@ class RoundupPageTest(unittest.TestCase):
         rp = RobotFileParser()
         with open(os.path.join(ROOT, "robots.txt")) as f:
             rp.parse(f.read().splitlines())
-        for bot in ("Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-User", "SomeBrowser"):
+        for bot in ("Googlebot", "Google-Extended", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Claude-User", "SomeBrowser"):
             self.assertTrue(rp.can_fetch(bot, f"{site}/comedy/"), bot)
             self.assertFalse(rp.can_fetch(bot, f"{site}/roundup/weekend/"), bot)
-        for bot in ("GPTBot", "ClaudeBot", "CCBot", "Google-Extended", "Applebot-Extended", "Bytespider"):
+        for bot in ("GPTBot", "ClaudeBot", "CCBot", "Applebot-Extended", "Bytespider"):
             self.assertFalse(rp.can_fetch(bot, f"{site}/comedy/"), bot)
 
     def test_writes_every_page(self):
