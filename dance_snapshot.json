@@ -2,17 +2,6 @@
  "cds": {
   "events": [
    {
-    "address": "50 Paul Revere Road, Arlington, MA",
-    "category": "dance",
-    "date": "2026-12-31T00:30:00+00:00",
-    "description": "English Dance Basics are available, starting at 7pm; please speak with the person at the door if interested. The second and fourth Wednesdays of each month will be called without gender references. Dances on other nights may also be gender free and g",
-    "end": "2026-12-31T03:30:00+00:00",
-    "name": "Wednesday English Dance",
-    "price": null,
-    "url": "https://www.cds-boston.org/event/wednesday-english-dance-2-2-2-5-2-2-2-2-2-2-2-2-3-3-2-2-2-2-2-3-2-2-2-2-2-3-2-3-2-2-2-2/2026-12-30/",
-    "venue": "Park Avenue Congregational Church"
-   },
-   {
     "address": "74 Walden Street, Concord, MA",
     "category": "dance",
     "date": "2027-01-02T18:30:00+00:00",
@@ -200,7 +189,7 @@
     "venue": "Harvard-Epworth United Methodist Church"
    }
   ],
-  "fetched_at": "2026-12-28T19:10:52+00:00"
+  "fetched_at": "2026-12-31T20:44:02+00:00"
  },
  "neffa": {
   "events": [
@@ -265,7 +254,7 @@
     "venue": "Concord Scout House"
    }
   ],
-  "fetched_at": "2026-12-28T19:10:52+00:00"
+  "fetched_at": "2026-12-31T20:44:02+00:00"
  },
  "swing_central": {
   "events": [
@@ -288,6 +277,6 @@
     "venue": "Epic Ballroom"
    }
   ],
-  "fetched_at": "2026-12-28T19:10:52+00:00"
+  "fetched_at": "2026-12-31T20:44:02+00:00"
  }
 }
