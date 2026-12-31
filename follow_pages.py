@@ -464,7 +464,10 @@ def script_tag(prefix):
 # --- the page -------------------------------------------------------------------------------------------------
 
 PAGE_CSS = """
-  :root { --soft:rgba(255,255,255,.06); --line:rgba(255,255,255,.1); --water:#101c2c; --land:#1d2230; --on:#0c0e14; }
+  /* A neighborhood's own name is in the serif its page has, with its color under it */
+  @font-face { font-family:"Fraunces"; font-weight:700; font-display:swap; src:url("/static/fonts/fraunces-700.woff2") format("woff2"); }
+  .hn { font-family:"Fraunces","Iowan Old Style",Georgia,serif !important; font-weight:700 !important; letter-spacing:-.01em; }
+  :root { --soft:rgba(255,255,255,.06); --line:rgba(255,255,255,.1); --text:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --water:#101c2c; --land:#1d2230; --on:#0c0e14; }
   [data-theme="light"] { --soft:rgba(15,23,42,.055); --line:rgba(15,23,42,.11); --water:#dce8f2; --land:#f8f8f5; --on:#fff; }
   [data-theme="light"] body { background:var(--card); }
   main { max-width:1120px; padding:30px 24px 72px; }
@@ -476,15 +479,18 @@ PAGE_CSS = """
 
   /* The top: a name, what's in it, and the two things to do. No taller than it has to be */
   .fv-top { display:flex; align-items:flex-end; justify-content:space-between; gap:12px 24px; margin:0 0 22px; }
-  .fv-top h1 { margin:0; font-size:34px; font-weight:750; line-height:1.1; letter-spacing:-.028em; overflow-wrap:anywhere; }
-  .fv-top h1.named { font-size:30px; }
+  .fv-top h1 { margin:0; font-size:46px; line-height:1; overflow-wrap:anywhere; }
+  .fv-top h1.named { font-size:38px; }
   .mv-kick { margin:0 0 4px; font-size:14px; color:var(--muted); }
   #mv-sub { margin:5px 0 0; font-size:15px; color:var(--muted); }
+  #mv-lede { max-width:58ch; margin:8px 0 0; font-size:17px; line-height:1.5; } #mv-lede .hn { box-shadow:inset 0 -2px var(--c); }
+  .is-adding #mv-add { margin-top:20px; }
   .is-empty #mv-sub { max-width:46ch; font-size:17px; line-height:1.45; }
   .fv-do { display:flex; flex:none; gap:8px; }
-  .mv-btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 15px; border:0; border-radius:9px; background:var(--soft); font-size:14.5px; font-weight:600;
+  .mv-btn { display:inline-flex; align-items:center; justify-content:center; min-height:40px; padding:0 15px; border:0; border-radius:8px; background:var(--soft); font-size:14.5px; font-weight:600;
     text-decoration:none; cursor:pointer; white-space:nowrap; }
   .mv-btn:hover { background:color-mix(in srgb, var(--fg) 13%, transparent); }
+  #mv .fv-do .mv-btn:not(.main) { background:none; color:var(--accent); text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:4px; }
   #mv .mv-btn.main { background:var(--accent); color:var(--on); } .mv-btn.main:hover { filter:brightness(1.08); }
 
   .fv-cols { display:grid; grid-template-columns:minmax(0,1fr) 312px; gap:0 56px; align-items:start; }
@@ -493,12 +499,12 @@ PAGE_CSS = """
   .fv-when { position:sticky; top:0; z-index:6; display:flex; gap:2px; margin:0 -8px; padding:6px 8px; background:var(--page); overflow-x:auto; scrollbar-width:none; border-bottom:1px solid var(--line); }
   #mv { --page:var(--bg); } [data-theme="light"] #mv { --page:var(--card); }
   .fv-when::-webkit-scrollbar { display:none; }
-  .fv-when button { flex:none; display:grid; place-content:center; justify-items:center; min-width:43px; height:52px; padding:0 4px; border:0; border-radius:9px; background:none; cursor:pointer; }
+  .fv-when button { flex:none; display:grid; place-content:center; justify-items:center; min-width:43px; height:52px; padding:0 4px; border:0; background:none; cursor:pointer; }
   .fv-when button.w { padding:0 12px; font-size:14.5px; font-weight:600; }
-  .fv-when small { font-size:12px; line-height:1.2; color:var(--muted); } .fv-when b { font-size:17px; line-height:1.25; font-weight:650; font-variant-numeric:tabular-nums; }
+  .fv-when small { font-size:12px; line-height:1.2; color:var(--muted); } .fv-when b { font-family:var(--head); font-size:23px; line-height:1.1; font-weight:700; }
   .fv-when .none b, .fv-when .none small { color:var(--muted); opacity:.5; font-weight:450; }
   .fv-when button:hover { background:var(--soft); }
-  #mv .fv-when [aria-pressed="true"] { background:var(--accent); color:var(--on); } .fv-when [aria-pressed="true"] :is(b,small) { color:inherit !important; opacity:1 !important; }
+  #mv .fv-when [aria-pressed="true"] { box-shadow:inset 0 -3px var(--accent); color:var(--accent); } .fv-when [aria-pressed="true"] :is(b,small) { color:inherit !important; opacity:1 !important; }
   .fv-when.more { -webkit-mask-image:linear-gradient(to right, #000 calc(100% - 56px), transparent); mask-image:linear-gradient(to right, #000 calc(100% - 56px), transparent); }
   .fv-when i { flex:none; width:1px; margin:12px 7px; background:var(--line); }
 
@@ -510,7 +516,7 @@ PAGE_CSS = """
 
   /* One place at a time */
   .fv-place { margin:20px 0 0; padding:0 0 16px; border-bottom:1px solid var(--line); }
-  .fv-place h2 { display:flex; align-items:center; gap:10px; margin:0; font-size:24px; font-weight:700; line-height:1.2; letter-spacing:-.02em; }
+  .fv-place h2 { display:flex; align-items:center; gap:10px; margin:0; font-family:var(--head); font-size:32px; font-weight:700; line-height:1.1; }
   .fv-place p { margin:4px 0 0; font-size:14.5px; color:var(--muted); } .fv-place p a { color:var(--accent); }
   .fv-links { display:flex; flex-wrap:wrap; gap:0 16px; margin:6px 0 0; }
   .fv-links :is(a,button), .fv-text { display:inline-flex; align-items:center; min-height:40px; padding:0; border:0; background:none; font-size:14.5px; font-weight:600; color:var(--accent); text-decoration:none; cursor:pointer; }
@@ -518,11 +524,11 @@ PAGE_CSS = """
 
   /* The list. Titles start on one line down the page; a picture, when there is one, goes on the right */
   .day { content-visibility:auto; contain-intrinsic-size:auto 2400px; }
-  .day h2 { position:sticky; top:65px; z-index:4; display:flex; align-items:baseline; gap:9px; margin:0; padding:22px 0 9px; background:var(--page); font-size:21px; font-weight:700; line-height:1.2; letter-spacing:-.02em; }
-  .day h2 span { font-size:15px; font-weight:450; letter-spacing:0; color:var(--muted); }
-  .fv-part { margin:18px 0 2px 92px; font-size:13px; font-weight:600; color:var(--muted); }
+  .day h2 { position:sticky; top:65px; z-index:4; display:flex; align-items:baseline; gap:10px; margin:0; padding:28px 0 6px; background:var(--page); border-bottom:2px solid var(--fg); font-family:var(--head); font-size:29px; font-weight:700; line-height:1.05; }
+  .day h2 span { font-family:var(--text); font-size:15px; font-weight:400; color:var(--muted); }
+  .fv-part { margin:18px 0 0 92px; font-size:14px; color:var(--muted); }
   .evs { list-style:none; margin:0; padding:0; }
-  .ev { position:relative; display:grid; grid-template-columns:76px minmax(0,1fr) auto 36px; grid-template-rows:auto 1fr; column-gap:16px; align-items:start; padding:13px 0; cursor:pointer; }
+  .ev { position:relative; display:grid; grid-template-columns:76px minmax(0,1fr) auto 36px; grid-template-rows:auto 1fr; column-gap:16px; align-items:start; padding:11px 0; cursor:pointer; }
   .ev > .ev-b { grid-column:2; grid-row:1/3; } .ev > .ev-img { grid-column:3; grid-row:1/3; }
   .ev + .ev::before { content:""; position:absolute; top:0; left:92px; right:0; border-top:1px solid var(--line); }
   .ev-t { padding-top:1px; font-size:14.5px; line-height:1.4; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; } .ev-t small { margin-left:3px; font-size:12px; font-weight:500; color:var(--muted); }
@@ -531,18 +537,20 @@ PAGE_CSS = """
   .fv-l { display:flex; flex-wrap:wrap; gap:0 12px; margin:2px 0 0; font-size:14px; line-height:1.45; color:var(--muted); } .ev-v { min-width:0; overflow-wrap:anywhere; }
   .ev-v a { color:inherit; text-decoration:none; } .ev-v a:hover { color:var(--fg); text-decoration:underline; text-underline-offset:3px; }
   .fv-src { display:inline-flex; align-items:baseline; gap:6px; color:var(--fg); } .fv-src .ev-v { color:var(--fg); } .fv-src .dot { position:relative; top:-.5px; } .own { color:var(--fg); }
+  .fv-src.in { font-weight:600; color:color-mix(in srgb, var(--c) 70%, var(--fg)); } :is(.as-list,.as-cards) .fv-src.in .dot { display:none; }
   .dot { flex:none; width:8px; height:8px; border-radius:50%; background:var(--c, var(--fg)); } .dot.g { border-radius:2px; } .fv-chips [aria-pressed="true"] .dot:is(.v,.g) { background:currentColor; } .dot.m { background:none; box-shadow:inset 0 0 0 2.5px var(--c); }
   .ev .also { flex-basis:100%; font-size:13px; color:var(--muted); }
   .ev .tag { grid-column:1; grid-row:2; margin:2px 0 0; padding:0; border:0; border-radius:0; background:none; font-size:14px; line-height:1.35; color:var(--muted); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; } .ev .tag.free { font-weight:650; color:var(--green); background:none; }
   [data-theme="light"] .ev .tag.free { color:#15803d; }
-  .ev-img { display:block; width:92px; height:62px; border-radius:7px; overflow:hidden; background:var(--soft); } .ev-img img { display:block; width:100%; height:100%; object-fit:cover; }
+  .as-list .ev:not(.lead) > .ev-img { display:none; }   /* one photo a day, the lead's. Cards has the rest */
+  .ev-img { display:block; width:92px; height:62px; border-radius:8px; overflow:hidden; background:var(--soft); } .ev-img img { display:block; width:100%; height:100%; object-fit:cover; }
   .ev-star { position:absolute; top:4px; right:0; z-index:1; width:36px; height:40px; border:0; background:none; font-size:20px; color:var(--muted); } .ev-star[aria-pressed="true"] { color:#f5b301 !important; }
 
   /* The best of a full day goes first, and bigger */
-  .ev.lead { grid-template-columns:minmax(0,300px) minmax(0,1fr) 36px; grid-template-rows:auto; column-gap:20px; margin:0 0 10px; padding:4px 0 18px; border-bottom:1px solid var(--line); }
-  .ev.lead > .ev-img { grid-column:1; grid-row:1; width:100%; height:auto; aspect-ratio:16/10; border-radius:10px; }
+  .ev.lead { grid-template-columns:minmax(0,300px) minmax(0,1fr) 36px; grid-template-rows:auto; column-gap:20px; margin:0 0 10px; padding:14px 0 18px; border-bottom:1px solid var(--line); }
+  .ev.lead > .ev-img { grid-column:1; grid-row:1; width:100%; height:auto; aspect-ratio:16/10; border-radius:12px; }
   .ev.lead > .ev-b { grid-row:1; } .ev.lead:not(:has(> .ev-img)) > .ev-b { grid-column:1/3; } .lead h3 { font-size:21px; line-height:1.24; font-weight:700; letter-spacing:-.02em; } .lead .fv-l { margin-top:6px; font-size:14.5px; }
-  .fv-why { margin:0 0 5px; font-size:13.5px; font-weight:600; color:var(--accent); } .lead .ev-t { display:inline; padding:0; font-size:14.5px; color:var(--fg); } .lead .ev-t small { font-size:12.5px; }
+  .fv-why { margin:0 0 5px; font-size:14px; font-weight:600; color:var(--gold); } .lead .ev-t { display:inline; padding:0; font-size:14.5px; color:var(--fg); } .lead .ev-t small { font-size:12.5px; }
   .lead .fv-cost { margin:6px 0 0; font-size:14.5px; } .lead .tag { margin:0; } .lead .ev-star { top:0; }
   .lead + .fv-part { margin-top:12px; }
 
@@ -587,7 +595,7 @@ PAGE_CSS = """
   .mv-zoom button { width:32px; height:32px; padding:0; border:0; background:none; font-size:18px; line-height:1; cursor:pointer; } .mv-zoom button:hover { background:var(--soft); } .mv-zoom button[aria-disabled="true"] { opacity:.35; cursor:default; }
   #mv-recenter { position:absolute; top:8px; right:8px; min-height:32px; padding:0 11px; border:0; border-radius:8px; background:var(--page); box-shadow:0 1px 4px rgba(0,0,0,.22); font-size:13px; font-weight:600; cursor:pointer; }
   .hood-map-cap { margin:7px 0 0; font-size:13px; color:var(--muted); } .hood-map-cap span + span { display:none; }
-  .fv-side h2, .fv-h3 { margin:22px 0 4px; font-size:14px; font-weight:650; } .fv-side ul { list-style:none; margin:0; padding:0; }
+  .fv-side h2, .fv-h3 { margin:24px 0 4px; font-family:var(--head); font-size:21px; font-weight:700; line-height:1.1; } .fv-side ul { list-style:none; margin:0; padding:0; }
   .fv-side li { position:relative; display:flex; align-items:center; border-radius:8px; }
   .fv-f > button:first-child { flex:1; min-width:0; display:flex; align-items:center; gap:10px; min-height:37px; margin-left:-8px; padding:4px 8px; border:0; border-radius:8px; background:none; font-size:15px; text-align:left; cursor:pointer; }
   .fv-f > button:first-child:hover { background:var(--soft); } .fv-f [aria-pressed="true"] { background:var(--soft) !important; font-weight:650 !important; }
@@ -603,29 +611,30 @@ PAGE_CSS = """
 
   /* Adding: takes the list's place, with the map and what you follow still beside it */
   .mv-add { max-width:660px; } .mv-head { display:flex; align-items:center; justify-content:space-between; }
-  .mv-h2 { margin:0; font-size:21px; font-weight:700; letter-spacing:-.02em; } .is-empty .mv-head { display:none; } .is-empty .fv-cols, .is-adding .fv-cols { grid-template-columns:minmax(0,1fr) 380px; }
+  .mv-h2 { margin:0; font-family:var(--head); font-size:30px; font-weight:700; line-height:1.1; } .is-empty .mv-head { display:none; } .is-empty .fv-cols, .is-adding .fv-cols { grid-template-columns:minmax(0,1fr) 380px; }
   .mv-close { width:44px; height:44px; margin-right:-12px; border:0; background:none; color:var(--muted); font-size:22px; cursor:pointer; }
-  .mv-find { width:100%; box-sizing:border-box; height:50px; margin:12px 0 0; padding:0 16px; border:1px solid transparent; border-radius:11px; background:var(--soft); font-size:17px; -webkit-appearance:none; appearance:none; }
+  .mv-find { width:100%; box-sizing:border-box; height:50px; margin:12px 0 0; padding:0 16px; border:1px solid transparent; border-radius:8px; background:var(--soft); font-size:17px; -webkit-appearance:none; appearance:none; }
   .is-empty .mv-find { margin-top:0; } .mv-find::placeholder { color:var(--muted); opacity:1; text-overflow:ellipsis; } #mv .mv-find:focus { outline:none; border-color:var(--accent); background:none; }
-  .fv-h3 { margin:30px 0 8px; font-size:17px; font-weight:700; letter-spacing:-.012em; } .fv-h3 + .mv-muted { margin:-4px 0 10px; }
+  .mv-add .fv-h3 { margin:34px 0 0; padding:0 0 6px; border-bottom:2px solid var(--fg); font-size:27px; } .fv-h3 + .mv-muted { margin:10px 0 6px; }
   .fv-pick { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0 24px; }
   .fv-pick button { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; padding:0; border:0; border-bottom:1px solid var(--line); background:none; font-size:15px; text-align:left; cursor:pointer; }
-  .fv-pick button::after { content:"+"; flex:none; width:22px; text-align:center; font-size:19px; color:var(--muted); } .fv-pick button:hover::after { color:var(--accent); }
-  .fv-pick button[aria-pressed="true"] { font-weight:650; } .fv-pick button[aria-pressed="true"]::after { content:"\\2713"; font-size:16px; color:var(--accent); }
+  .fv-pick.hoods button { font-size:17px; } .fv-pick button:hover { color:var(--accent); }
+  .fv-pick button[aria-pressed="true"] { font-weight:650; } .fv-pick button[aria-pressed="true"] { color:var(--accent); } .fv-pick button[aria-pressed="true"]::after { content:"\\2713"; font-family:var(--text); font-size:16px; }
   #mv .fv-pick .all { color:var(--accent); font-weight:600; } .fv-pick .all::after { content:"\\203a"; }
-  .mv-picks { display:flex; flex-wrap:wrap; gap:7px; }
-  #mv .mv-picks .chip { min-height:36px; padding:0 13px; border:0; border-radius:8px; background:var(--soft); font-size:14.5px; } .mv-picks .chip:hover { background:color-mix(in srgb, var(--fg) 13%, transparent); }
-  #mv .mv-picks .chip[aria-pressed="true"] { background:var(--accent); color:var(--on); font-weight:600; } .chip span { font-size:12.5px; color:var(--muted); } .chip[aria-pressed="true"] span { color:inherit; }
+  /* What you're into: words with a line under them, heavier once picked */
+  .mv-picks { display:flex; flex-wrap:wrap; gap:0 20px; }
+  #mv .mv-picks .chip { min-height:38px; padding:0; border:0; border-radius:0; background:none; font-size:16px; text-decoration:underline; text-decoration-thickness:1px; text-decoration-color:color-mix(in srgb, var(--fg) 35%, transparent); text-underline-offset:5px; } #mv .mv-picks .chip:hover { text-decoration-color:var(--fg); }
+  #mv .mv-picks .chip[aria-pressed="true"] { color:var(--accent); font-weight:700; text-decoration-thickness:3px; text-decoration-color:var(--accent); } .chip span { font-size:12.5px; color:var(--muted); } .chip[aria-pressed="true"] span { color:inherit; }
   .mv-sug, .mv-places li { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1px 20px; align-items:center; padding:13px 0; border-bottom:1px solid var(--line); } .mv-places { list-style:none; margin:4px 0 0; padding:0; }
   .mv-sug > div, .mv-places li > div { min-width:0; } .mv-sug h3, .mv-places b { margin:0; font-size:16px; font-weight:600; line-height:1.35; } .mv-sug h3 a, .mv-places b a { color:inherit; text-decoration:none; } .mv-sug h3 a:hover, .mv-places b a:hover { text-decoration:underline; text-underline-offset:3px; }
   .mv-sug p, .mv-places small { display:block; margin:1px 0 0; font-size:14px; line-height:1.45; color:var(--muted); } .mv-sug .on { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .mv-btns { display:flex; align-items:center; gap:4px 12px; } #mv .fol { min-height:38px; padding:0 14px; border:0; border-radius:9px; background:color-mix(in srgb, var(--accent) 15%, transparent); color:var(--accent); font-size:14.5px; font-weight:600; }
-  #mv .fol:hover { background:color-mix(in srgb, var(--accent) 24%, transparent); } #mv .fol[aria-pressed="true"] { background:var(--soft); color:var(--fg); } #mv .fol-hide { padding:0; color:var(--muted); font-size:14px; }
+  .mv-btns { display:flex; align-items:center; gap:4px 12px; } #mv .fol { min-height:38px; padding:0 14px; border:1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius:8px; background:none; color:var(--accent); font-size:14.5px; font-weight:600; }
+  #mv .fol:hover { background:color-mix(in srgb, var(--accent) 24%, transparent); } #mv .fol[aria-pressed="true"] { border-color:var(--line); color:var(--fg); } #mv .fol-hide { padding:0; color:var(--muted); font-size:14px; }
   .mv-again { margin:16px 0 0; }
   .mv-only { margin:14px 0 0; } .mv-only h2 { margin:0 0 9px; font-size:14.5px; font-weight:600; } .mv-only form { display:flex; gap:8px; max-width:420px; margin:10px 0 0; } .mv-only p { margin:9px 0 0; } .mv-only p:empty { display:none; }
-  .mv-only input { flex:1; min-width:0; height:40px; padding:0 12px; border:0; border-radius:9px; background:var(--soft); font-size:16px; }
+  .mv-only input { flex:1; min-width:0; height:40px; padding:0 12px; border:0; border-radius:8px; background:var(--soft); font-size:16px; }
   .fv-also { margin:44px 0 0; } .fv-also .mv-head { margin:0 0 2px; }
-  .mv-card, .mv-note { margin:0 0 22px; padding:16px 18px; border-radius:12px; background:var(--soft); } .mv-card h2 { margin:0 0 6px; font-size:19px; letter-spacing:-.015em; } .mv-card p, .mv-note p { margin:0; } .mv-note p + p { margin-top:8px; }
+  .mv-card, .mv-note { margin:0 0 22px; padding:16px 18px; border-radius:12px; background:var(--soft); } .mv-card h2 { margin:0 0 6px; font-family:var(--head); font-size:24px; line-height:1.1; } .mv-card p, .mv-note p { margin:0; } .mv-note p + p { margin-top:8px; }
   .mv-acts { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 0; }
 
   /* Saving and sharing, in its own window */
@@ -633,32 +642,32 @@ PAGE_CSS = """
   .fv-dlg::backdrop { background:rgba(5,7,12,.6); } .fv-dlg .mv-h2, .fv-dlg h2 { padding-right:40px; }
   .fv-dlg > .mv-close { position:sticky; top:0; float:right; margin:-8px -12px 0 0; }
   .mv-keep h3 { margin:22px 0 4px; font-size:16px; font-weight:650; } .mv-keep p { margin:0; line-height:1.5; } .mv-keep label { display:block; margin:12px 0 0; font-size:14px; font-weight:600; }
-  .mv-link { width:100%; box-sizing:border-box; height:42px; margin:10px 0 0; padding:0 12px; border:0; border-radius:9px; background:var(--soft); font-size:15px; } .mv-link.mv-name { margin:6px 0; font-size:16px; }
+  .mv-link { width:100%; box-sizing:border-box; height:42px; margin:10px 0 0; padding:0 12px; border:0; border-radius:8px; background:var(--soft); font-size:15px; } .mv-link.mv-name { margin:6px 0; font-size:16px; }
   .mv-end { display:flex; flex-wrap:wrap; gap:0 18px; margin:18px 0 0 !important; border-top:1px solid var(--line); } .mv-end :is(button,a) { padding:12px 0; border:0; background:none; color:var(--muted); font-size:14px; text-decoration:none; cursor:pointer; } .mv-end :is(button,a):hover { color:var(--fg); }
 
   @media (max-width:999px) {
     main { padding:20px 16px 88px; }
     .fv-cols { grid-template-columns:minmax(0,1fr); }
-    .fv-top { align-items:center; margin:0 0 12px; } .fv-top h1 { font-size:28px; } #mv-sub { display:none; margin-top:2px; } .is-empty #mv-sub { display:block; }
+    .fv-top { align-items:flex-start; flex-wrap:wrap; margin:0 0 12px; } .fv-top > div:first-child { display:contents; } .fv-top h1 { flex:1; font-size:38px; } #mv-lede { order:3; flex-basis:100%; margin:0; font-size:16px; } #mv-sub { display:none; margin-top:2px; } .is-empty #mv-sub { display:block; }
     .is-empty .fv-top { margin-bottom:18px; } .is-empty .fv-cols, .is-adding .fv-cols { grid-template-columns:minmax(0,1fr); }
     .is-adding #mv-open { position:fixed; left:16px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); z-index:20; min-height:50px; font-size:16px; box-shadow:0 6px 22px rgba(0,0,0,.3); } .is-empty #mv-sub { font-size:16px; }
     .mv-btn { min-height:42px; padding:0 13px; }
     /* One row of what you follow; the list itself, with the map, opens over the page */
-    .fv-chips { display:flex; gap:6px; margin:0 -16px; padding:0 16px 8px; overflow-x:auto; scrollbar-width:none; } .fv-chips::-webkit-scrollbar { display:none; }
-    .fv-chips button { flex:none; display:inline-flex; align-items:center; gap:7px; min-height:40px; max-width:62vw; padding:0 13px; border:0; border-radius:20px; background:var(--soft); font-size:14.5px; font-weight:550; cursor:pointer; }
-    .fv-chips b { min-width:0; font-weight:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #mv .fv-chips [aria-pressed="true"] { background:var(--fg); color:var(--page); }
+    .fv-chips { display:flex; gap:20px; margin:0 -16px; padding:0 16px; overflow-x:auto; scrollbar-width:none; } .fv-chips::-webkit-scrollbar { display:none; }
+    .fv-chips button { flex:none; display:inline-flex; align-items:center; gap:7px; min-height:44px; max-width:62vw; padding:0; border:0; background:none; font-size:15px; cursor:pointer; }
+    .fv-chips b { min-width:0; font-weight:inherit; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } #mv .fv-chips [aria-pressed="true"] { box-shadow:inset 0 -3px var(--fg); font-weight:700; }
     #mv .fv-chips .edit { color:var(--accent); font-weight:600; }
     .fv-side { display:none; } .fv-open { overflow:hidden; }
     .fv-open .fv-side { display:block; position:fixed; inset:0; z-index:950; max-height:none; padding:12px 16px calc(40px + env(safe-area-inset-bottom, 0px)); background:var(--page); overscroll-behavior:contain; }
-    .fv-close { display:flex; align-items:center; justify-content:space-between; min-height:44px; margin:0 0 10px; } .fv-close h2 { margin:0; font-size:21px; letter-spacing:-.02em; }
+    .fv-close { display:flex; align-items:center; justify-content:space-between; min-height:44px; margin:0 0 10px; } .fv-close h2 { margin:0; font-size:28px; }
     .fv-f > button:first-child { min-height:46px; padding-right:52px; font-size:16px; } .fv-f .x { opacity:1; width:44px; height:44px; background:none; color:var(--muted); font-size:20px; }
     .mv-zoom button { width:40px; height:40px; } .mv-find { height:52px; } .fv-pick { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 18px; } .fv-pick button { min-height:48px; } #mv .mv-picks .chip { min-height:42px; } .fv-line button { min-height:42px; }
     .fv-when { margin:0 -16px; padding:6px 12px; } .fv-when button { min-width:45px; }
-    #fv-slot #mv-map { margin:0 0 6px; }
+    #fv-slot #mv-map { margin:16px 0 6px; }
     body:has(#mv.is-adding) .my-schedule-pill { display:none; }   /* where the button is */
   }
   @media (max-width:640px) {
-    .day h2 { padding:18px 0 7px; font-size:20px; }
+    .day h2 { padding:24px 0 5px; font-size:27px; }
     .ev { grid-template-columns:58px minmax(0,1fr) auto; grid-template-rows:auto 1fr; column-gap:10px; padding:12px 0; } .ev + .ev::before { left:68px; } .fv-part { margin-left:68px; } .mv-more { padding-left:68px; }
     .ev-t { font-size:14px; } .ev-t small { margin-left:2px; font-size:12px; } .ev .tag { font-size:13px; }
     /* The star right after the name, with room around it for a thumb */
@@ -670,7 +679,7 @@ PAGE_CSS = """
     .as-cards .ev-star { width:38px; height:38px; } .as-cards .ev-star::after, .as-compact .ev-star::after { content:""; position:absolute; inset:-8px; } .as-compact .ev-star::after { inset:-4px -8px; }   /* a miss would open the event */
     .as-compact .ev { grid-template-columns:58px minmax(0,1fr) auto 32px; grid-template-rows:auto; column-gap:10px; padding:6px 0; } .as-compact .ev + .ev::before { left:68px; } .as-compact .ev > .ev-b { grid-row:1; display:block; padding:0 !important; } .as-compact .ev .tag { max-width:64px; }
     .mv-sug, .mv-places li { gap:1px 12px; } #mv-hits .mv-btns { flex-direction:column; align-items:flex-end; gap:0; }
-    .fv-dlg { width:100vw; max-width:none; max-height:92dvh; margin:auto 0 0; border-radius:18px 18px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
+    .fv-dlg { width:100vw; max-width:none; max-height:92dvh; margin:auto 0 0; border-radius:16px 16px 0 0; padding:18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); }
   }
   @media (max-width:380px) { .fv-do .mv-btn { padding:0 11px; } }
 """
@@ -678,7 +687,7 @@ PAGE_CSS = """
 PAGE_JS = near_words.add_to(r"""<script>
 (function(){
 var root=document.getElementById('mv'), F=window.wbeFollow; if(!root||!F) return;
-var base='../', list=document.getElementById('mv-list'), DAYS=10, PER_VENUE=3, PER_AREA=5, GROUP_FILES=__GROUP_FILES__;
+var base='../', list=document.getElementById('mv-list'), DAYS=7, PER_VENUE=3, PER_AREA=5, GROUP_FILES=__GROUP_FILES__;
 var shared=null, sharedName='', coming=null, TITLE=document.title;   // the places on somebody else's view-only list, while looking at one, and what they call it. `coming` until it has loaded
 function all(){return shared||F.all();}
 var TOP='boston_follow_top', top=false; try{top=localStorage.getItem(TOP)==='1';}catch(e){}   // "Top picks only": a few events per place and day
@@ -693,6 +702,7 @@ __INFO_JS__
 function $(id){return document.getElementById(id);}
 function el(tag,cls,text){var n=document.createElement(tag); if(cls) n.className=cls; if(text) n.textContent=text; return n;}
 function dot(k){return '<i class="dot '+k.charAt(0)+'" style="--c:'+colorOf(k)+'"></i>';}
+function hn(k){return k.charAt(0)==='a'?' class="hn"':'';}   // a neighborhood's name, in its serif
 function plural(n,w){return n.toLocaleString('en-US')+' '+w+(n===1?'':'s');}
 function isGroup(k){return k.charAt(0)==='g';}
 // A group has no page of its own here: the link goes to its page on Meetup, Posh and so on, when it has one
@@ -815,7 +825,7 @@ function item(r,k,big,tile){   // tile: {on: "Tomorrow", more: how many other da
   var time='<time class="ev-t" datetime="'+r.t+'">'+(r.w?esc(r.w)+'<small>'+esc(r.m)+'</small>':'All<small>day</small>')+'</time>';
   var pic=r.i?'<a class="ev-img" href="'+url+'" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"><img src="'+esc(r.i)+'" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>':'';
   var cost=r.f?'<span class="tag free">Free</span>':r.p?'<span class="tag">'+esc(r.p)+'</span>':'';
-  var line='<p class="fv-l">'+('<span class="ev-v'+(own?' own':'')+'">'+[v,esc(r.s)].filter(Boolean).join(' \u00b7 ')+'</span>'+(many&&!own?'<span class="fv-src">'+dot(k)+esc(P[k].n)+'</span>':''))+(r.a?'<span class="also">'+esc(r.a)+'</span>':'')+'</p>';
+  var line='<p class="fv-l">'+('<span class="ev-v'+(own?' own':'')+'">'+[v,esc(r.s)].filter(Boolean).join(' \u00b7 ')+'</span>'+(many&&!own?'<span class="fv-src'+(kind==='a'?' in" style="--c:'+colorOf(k):'')+'">'+dot(k)+esc(P[k].n)+'</span>':''))+(r.a?'<span class="also">'+esc(r.a)+'</span>':'')+'</p>';
   var star='<button type="button" class="ev-star" data-star="'+esc(JSON.stringify([r.n,r.e||0,r.v||'',r.u||'',r.d,'ev_'+r.id]))+'" aria-pressed="false" aria-label="Save to My Schedule" title="Save to My Schedule">\u2606</button>';
   // The last word keeps room for the star that follows it, so the star is never alone on a line
   var title='<h3><a href="'+url+'" target="_blank" rel="noopener">'+esc(r.n).replace(/\S+\s*$/,'<span class="fv-w">$&</span>')+'</a></h3>'+star;
@@ -832,11 +842,11 @@ function item(r,k,big,tile){   // tile: {on: "Tomorrow", more: how many other da
 function tileOf(k,v){if('am'.indexOf(k.charAt(0))>=0) return colorOf(k); var h=7, x=String(v||k); for(var i=0;i<x.length;i++) h=(h*31+x.charCodeAt(i))%9973; var c=SPARE.filter(function(p){return p[0]!=='#4B5563';}); return c[h%c.length][isLight()?0:1];}   // not the gray one
 // The best listing of a full day, by the same rank as "Top picks", when it has a picture. The same show or room doesn't lead twice
 function leadOf(rows,used){
-  if(rows.length<8) return null; var best=null;
+  if(rows.length<LEAD_OF) return null; var best=null;
   rows.forEach(function(x){var r=x[0]; if(r.i&&r.q>=LEAD_RANK&&!used[r.n]&&!used[r.v]&&(!best||r.q>best[0].q)) best=x;});
   if(best) used[best[0].n]=used[best[0].v]=1; return best;
 }
-var LEAD_RANK=45;
+var LEAD_RANK=45, LEAD_OF=4;
 function partOf(r){var h=r.hr; return h===undefined||!r.w?'Any time':h<5?'After midnight':h<12?'Morning':h<17?'Afternoon':h<21?'Evening':'Late';}
 
 function draw(){
@@ -899,11 +909,24 @@ function draw(){
   $('fv-count').innerHTML=busy&&!got.n?'Loading what\u2019s coming up\u2026':got.n?plural(got.n,free?'free event':'event')+(when==='all'?'<span> '+span+'</span>':' '+span):'';
   $('mv-none').hidden=!!got.n||!keys.length||!!busy; list.setAttribute('aria-busy',busy?'true':'false');
   $('mv-none').textContent=free?'Nothing free is listed '+(when==='all'?'':span+' ')+those+'.':when==='all'?'Nothing is listed '+those+' right now. New dates show up here as soon as they\u2019re announced.':'Nothing '+span+' '+those+'.';
+  if(!only&&!free) lede(every,P,keys,t);
   strip(every.by,t,we); chips(P,keys); subset(P);
   $('mv-free').setAttribute('aria-pressed',free); $('mv-top').setAttribute('aria-pressed',top); $('mv-top').hidden=!top&&!long;
   putMap(open); drawMap(P,keys); suggest();
   var box=$('mv-note'); box.hidden=!notes.length; box.textContent=''; notes.forEach(function(x){box.appendChild(el('p','',x));});
   saving();
+}
+
+// The line under the title: how much is on today, where, and what comes first
+function lede(got,P,keys,t){
+  var box=$('mv-lede'), rows=[], now=Date.now()/1000, clock=function(r){return r.w.replace(':00','')+' '+r.m;}, cut=function(s){return s.length>60?s.slice(0,58).replace(/\s+\S*$/,'')+'\u2026':s;};
+  Object.keys(got.by).forEach(function(d){if(d>=t) Object.keys(got.by[d]).forEach(function(k){rows=rows.concat(got.by[d][k]);});});
+  var today=rows.filter(function(r){return r.d===t;}), next=rows.filter(function(r){return r.w&&r.e>now;}).sort(function(a,b){return a.e-b.e;})[0];
+  box.hidden=!rows.length; $('mv-sub').hidden=!!rows.length; if(!rows.length) return;
+  var names=keys.slice(0,keys.length>3?2:3).map(function(k){return '<span'+(hn(k)?hn(k)+' style="--c:'+colorOf(k)+'"':'')+'>'+esc(P[k].n)+'</span>';}), rest=keys.length-names.length;
+  if(rest) names.push(plural(rest,'other place'));
+  var where=(keys.length===1&&!isGenre(keys[0])&&!isGroup(keys[0])?keys[0].charAt(0)==='a'?' in ':' at ':' across ')+(names.length>1?names.slice(0,-1).join(', ')+' and ':'')+names.slice(-1);
+  box.innerHTML=(today.length?plural(today.length,'thing')+' today':'Nothing today')+where+'. '+(next?'Next up: '+esc(cut(next.n))+(next.d===t?' at ':', '+near1(next.d,t).toLowerCase().replace(/^[a-z]+day$/,function(w){return w==='today'?w:w.charAt(0).toUpperCase()+w.slice(1);})+' at ')+esc(clock(next))+'.':'');
 }
 
 // The next two weeks, and how much is on each day
@@ -943,7 +966,7 @@ function chips(P,keys){
   known={}; keys.forEach(function(k){known[k]=1;});
   function one(k){
     var some=onlyText(k), age=now-(added[k]||0), lit=age<NEW, s=state[k], n=s==='ok'?countOf(k):0;
-    return '<li class="fv-f'+(s==='ok'&&n?'':' quiet')+(lit?' new':'')+'"'+(lit?' style="animation-delay:-'+age+'ms"':'')+'><button type="button" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'">'+dot(k)+'<b>'+esc(P[k].n)+(some?'<em>Only '+esc(some)+'</em>':'')+(s==='failed'?'<em>Couldn\u2019t load. Reload to try again.</em>':'')+'</b><small>'+(s==='ok'&&n?n.toLocaleString('en-US'):s==='loading'||s==='failed'||!s?'':'None now')+'</small></button>'
+    return '<li class="fv-f'+(s==='ok'&&n?'':' quiet')+(lit?' new':'')+'"'+(lit?' style="animation-delay:-'+age+'ms"':'')+'><button type="button" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'">'+dot(k)+'<b'+hn(k)+'>'+esc(P[k].n)+(some?'<em>Only '+esc(some)+'</em>':'')+(s==='failed'?'<em>Couldn\u2019t load. Reload to try again.</em>':'')+'</b><small>'+(s==='ok'&&n?n.toLocaleString('en-US'):s==='loading'||s==='failed'||!s?'':'None now')+'</small></button>'
       +(shared?'':'<button type="button" class="x" data-drop="'+esc(k)+'" aria-label="Stop following '+esc(P[k].n)+'" title="Stop following">\u00d7</button>')+'</li>';
   }
   function kind(x,label){
@@ -952,7 +975,7 @@ function chips(P,keys){
     return '<h2>'+label+'</h2><ul data-kind="'+x+'">'+some.map(one).join('')+'</ul>'+(rest?'<button type="button" class="fv-text" data-unfold="'+x+'">'+rest+' more</button>':'');
   }
   side.innerHTML=kind('a','Neighborhoods')+kind('m','Genres')+kind('v','Venues')+kind('g','Groups');
-  $('fv-chips').innerHTML='<button type="button" class="edit" id="fv-edit">'+(shared?'Map':'Map & list')+'</button>'+(keys.length>1?'<button type="button" data-only="" aria-pressed="'+!only+'">Everything</button>':'')+keys.map(function(k){return '<button type="button" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'">'+dot(k)+'<b>'+esc(P[k].n)+'</b></button>';}).join('');
+  $('fv-chips').innerHTML='<button type="button" class="edit" id="fv-edit">'+(shared?'Map':'Map & list')+'</button>'+(keys.length>1?'<button type="button" data-only="" aria-pressed="'+!only+'">Everything</button>':'')+keys.map(function(k){return '<button type="button" data-only="'+esc(k)+'" aria-pressed="'+(k===only)+'">'+dot(k)+'<b'+hn(k)+'>'+esc(P[k].n)+'</b></button>';}).join('');
   $('fv-chips').scrollLeft=at; var on=$('fv-chips').querySelector('[aria-pressed="true"]'); if(only!==shown&&on) $('fv-chips').scrollLeft=on.offsetLeft-$('fv-chips').offsetLeft-60; shown=only; if(inSide) focusBack(side,had); else if(inRow) focusBack($('fv-chips'),had);
   $('fv-side-title').textContent=shared?'On this list':'What you follow';
   genreNote(P,keys); oneOf(P);
@@ -960,7 +983,7 @@ function chips(P,keys){
 var KIND={a:'Neighborhood',v:'Venue',g:'Group',m:'Genre'};
 function oneOf(P){
   var box=$('fv-place'), k=only; box.hidden=!k; if(!k) return;
-  var to=state[k]==='quiet'&&k.charAt(0)==='v'?'':hrefOf(k), rows=upcoming(k), r=rows[0], html='<h2>'+dot(k)+esc(P[k].n)+'</h2><p>'+(state[k]==='failed'?'This one couldn\u2019t load. Reload the page to try again.':r?countOf(k).toLocaleString('en-US')+(k.charAt(0)==='a'?' this week':' coming up')+'. Next: '+esc(r.n)+', '+esc([dayWord(r.d,r.e),r.w?r.w.replace(':00','')+' '+r.m:''].filter(Boolean).join(' ')):state[k]==='loading'?'Loading\u2026':'Nothing listed right now. It stays on your list, and new dates show up here.')+'</p>';
+  var to=state[k]==='quiet'&&k.charAt(0)==='v'?'':hrefOf(k), rows=upcoming(k), r=rows[0], html='<h2'+hn(k)+'>'+dot(k)+esc(P[k].n)+'</h2><p>'+(state[k]==='failed'?'This one couldn\u2019t load. Reload the page to try again.':r?countOf(k).toLocaleString('en-US')+(k.charAt(0)==='a'?' this week':' coming up')+'. Next: '+esc(r.n)+', '+esc([dayWord(r.d,r.e),r.w?r.w.replace(':00','')+' '+r.m:''].filter(Boolean).join(' ')):state[k]==='loading'?'Loading\u2026':'Nothing listed right now. It stays on your list, and new dates show up here.')+'</p>';
   if(near[k]&&near[k].length) html+='<p>Now at this address: '+near[k].map(function(v){return '<a href="'+esc(base+'venues/'+v[0]+'/')+'">'+esc(v[1])+'</a>';}).join(', ')+'</p>';
   html+='<div class="fv-links"><button type="button" data-only="">\u2190 Everything</button>'+(to?'<a href="'+esc(to)+'"'+(isGroup(k)?' target="_blank" rel="noopener"':'')+'>'+(isGroup(k)?'Group\u2019s page':(k.charAt(0)==='a'?'Area page':KIND[k.charAt(0)]+' page'))+'</a>':'')+(shared?'':'<button type="button" data-drop="'+esc(k)+'">Stop following</button>')+'</div>';
   box.innerHTML=html;
@@ -1412,6 +1435,15 @@ readLink(); start(); settleHidden();
 </script>""")
 
 
+def _map_js(js):
+    """The neighborhood pages' map, with its names in 12px sentence case here instead of small capitals, and the room those take."""
+    for old, new in (("esc(text.toUpperCase())", "esc(text)"), ("half=text.length*2.15+2;", "half=text.length*3.1+3;"), ("Math.abs(p[1]-t[1])<11;", "Math.abs(p[1]-t[1])<13;"), ("(p[1]+2)", "(p[1]+4)")):
+        if old not in js:
+            raise ValueError(f"the map script changed: {old}")
+        js = js.replace(old, new)
+    return js
+
+
 def render_page(hoods, site_url=None):
     import event_panel
     import guide_hubs
@@ -1427,11 +1459,11 @@ def render_page(hoods, site_url=None):
     def pick(attr, pairs):
         return "".join(f'<button type="button" data-{attr}="{s}" data-name="{escape(n)}" aria-pressed="false">{escape(n)}</button>' for s, n in pairs)
 
-    areas = pick("hood", [(s, NP.area_info(s)["name"]) for s in FIRST_HOODS if s in hoods])
+    areas = pick("hood", [(s, NP.area_info(s)["name"]) for s in FIRST_HOODS if s in hoods]).replace("<button ", '<button class="hn" ')
     genres = pick("genre", [(s, guide_hubs.LABELS[s]) for s in GENRES])
     into = "".join(f'<button type="button" class="chip" data-into="{key}" aria-pressed="false">{escape(label)}</button>' for key, label, _c, _w in INTERESTS)
     main = f"""  <div id="mv">
-  <div class="fv-top"><div><p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">My Feed</h1><script>if(/^#see-/.test(location.hash))document.getElementById('mv-title').textContent='\u00a0';</script><p id="mv-sub"></p></div>
+  <div class="fv-top"><div><p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">My Feed</h1><script>if(/^#see-/.test(location.hash))document.getElementById('mv-title').textContent='\u00a0';</script><p id="mv-sub"></p><p id="mv-lede" hidden></p></div>
     <div class="fv-do"><button type="button" class="mv-btn" id="mv-golink" hidden>Share</button><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>Add places</button></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
     <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-import-yes">Follow them</button><button type="button" class="mv-btn" id="mv-import-no">Not now</button></div></section>
@@ -1444,10 +1476,11 @@ def render_page(hoods, site_url=None):
     <div class="mv-head"><h2 class="mv-h2" id="mv-add-title">Add places</h2></div>
     <input type="search" class="mv-find" id="mv-find" placeholder="Venue, area, group or keyword" aria-label="Find a venue, neighborhood or group by name or by what's on" autocomplete="off">
     <ul class="mv-places" id="mv-hits" aria-live="polite"></ul>
-    <h3 class="fv-h3">Neighborhoods</h3><div id="fv-slot"></div>
-    <div class="fv-pick">{areas}<button type="button" class="all" popovertarget="hood-menu">All neighborhoods</button></div>
+    <h3 class="fv-h3">Neighborhoods</h3>
+    <div class="fv-pick hoods">{areas}<button type="button" class="all" popovertarget="hood-menu">All neighborhoods</button></div>
+    <div id="fv-slot"></div>
     <div id="mv-genres" hidden><h3 class="fv-h3">Music genres</h3><p class="mv-muted">Adds the top pick of each day, from all over the city.</p><div class="fv-pick">{genres}</div></div>
-    <h3 class="fv-h3">Venues you might like</h3><p class="mv-muted" id="mv-into-said">Pick what you’re into and these change to match.</p>
+    <h3 class="fv-h3">Venues, by what you’re into</h3><p class="mv-muted" id="mv-into-said">Pick a few and these change to match.</p>
     <div class="mv-picks">{into}<span id="mv-words" style="display:contents"></span></div>
     <div class="mv-sugs" id="mv-sugs" style="margin-top:10px"></div>
     <button type="button" class="mv-btn mv-again" id="mv-again" hidden>Show others</button>
@@ -1493,7 +1526,7 @@ def render_page(hoods, site_url=None):
   </div>
 <script src="../neighborhoods/panel.js?v={NP._version(event_panel.script())}"></script>
 <script src="follow.js?v={NP._version(FOLLOW_JS)}"></script>
-{PAGE_JS.replace("__GENRES__", json.dumps({g: [guide_hubs.LABELS[g], *GENRES[g][1:]] for g in GENRES}, ensure_ascii=False, separators=(",", ":"))).replace("__GROUP_FILES__", str(GROUP_FILES)).replace("__ROW_JS__", NP.ROW_JS).replace("__MAP_JS__", NP.MAP_JS.replace("esc(text.toUpperCase())", "esc(text)")).replace("__INFO_JS__", NP.INFO_JS)}"""
+{PAGE_JS.replace("__GENRES__", json.dumps({g: [guide_hubs.LABELS[g], *GENRES[g][1:]] for g in GENRES}, ensure_ascii=False, separators=(",", ":"))).replace("__GROUP_FILES__", str(GROUP_FILES)).replace("__ROW_JS__", NP.ROW_JS).replace("__MAP_JS__", _map_js(NP.MAP_JS)).replace("__INFO_JS__", NP.INFO_JS)}"""
     page = venue_pages._shell(meta, [], main, "", "../", nav=SLUG)
     page = page.replace(venue_pages._VENUE_CSS, "", 1)   # the frame of a venue's page, without the page's own styles
     return page.replace("</style>", event_panel.CSS + PAGE_CSS + "</style>", 1)

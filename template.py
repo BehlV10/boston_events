@@ -10402,7 +10402,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         event_rank.tag(dated)   # which picks go in the strip on top (picks_strip.py)
         _picks = _load_highlights()
         if clean and _picks:
-            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks), lambda e: run_key(e) in show_runs)
+            picks_strip.mark(dated, lambda e: _get_event_highlight(e, _picks))
     except Exception as ex:  # noqa: BLE001 - only the order of the strip; never stop the page
         print(f"Warning: ranking the picks failed: {ex}")
     total = sum(len(v) for _, v in dated) + len(tba)
@@ -12253,7 +12253,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
   .week-nav button.chip-copy-plan {{ background: rgba(52, 211, 153, 0.12); border-color: rgba(52, 211, 153, 0.35); color: #34d399; font-weight: 500; }}
   .week-nav button.chip-copy-plan:hover {{ background: rgba(52, 211, 153, 0.22); border-color: #34d399; color: #6ee7b7; }}
   #week-label, #week-label-b {{ font-size: 13px; font-weight: 600; color: var(--fg); flex: 1; text-align: center; min-width: 160px; }}
-  .week-nav.bottom #week-label-b {{ flex: 0; padding: 0 12px; }}
+  .week-nav.bottom #week-label-b {{ flex: 0 1 auto; min-width: 0; padding: 0 12px; }}
   .mini-cal {{ background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 10px 12px; contain: content; }}
   .mini-cal-head {{ display:flex; align-items:center; gap:8px; margin-bottom: 6px; }}
   .mini-cal-head button {{ background: transparent; color: var(--fg); border: 1px solid var(--border); border-radius: 6px; padding: 2px 10px; font-size: 14px; cursor: pointer; font-family: inherit; line-height: 1; }}

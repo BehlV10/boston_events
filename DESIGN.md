@@ -47,6 +47,7 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 |---|---|---|
 | Page title | Barlow Condensed 700 | 34 to 48px, by screen width |
 | Neighborhood's name, on its page | Fraunces 700, a serif | 34 to 50px, by screen width |
+| Neighborhood's name, in My Feed's opening line and lists | Fraunces 700 | 15 to 17px, or 32px as a heading. In an event's row it's the plain font in the neighborhood's color |
 | Day heading | Barlow Condensed 700 | 28 to 30px |
 | Event name | system, 600 to 700 | 16 to 17px |
 | Venue, note, price | system, 400 to 600 | 14 to 15px |
@@ -58,7 +59,8 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 ## Layout
 
 - One column of rows for lists. A card is for something that stands alone, like a deal, not for every event.
-- A phone screen should show at least three events once the filters are past.
+- The main page opens on our picks: one with a large photo, up to five more with small ones, the rest of the day's best in short rows by kind (36 in all), then "See all 368 events". The heading says "Best bets" when fewer than three are our own picks. A filter or search shows the full list at once.
+- In a full list, a phone screen should show at least three events once the filters are past.
 - Titles start at the left edge, where the list starts. The newsletter page is the one exception: it has one job, so it is one centered column, with the sign-up box right under a line on what arrives.
 - Spacing steps: 4, 8, 12, 16, 24, 32px. Corners: 8px on controls, 12 to 16px on boxes, round only on pills.
 - Lines and space separate things. Shadows are only for what floats above the page, like a menu or a sheet.
@@ -112,8 +114,10 @@ Controls are at least 44px tall on a phone. Nothing moves by itself, apart from 
 Don't change these as a tidy-up. Ask first.
 
 - The banner is the owner's own skyline picture.
+- Both main pages show our picks first, with photos, and the full list behind one button.
 - Both main pages open on Today, with last night's late events behind one line.
 - The new My Feed layout: star at the end of the row on a computer, after the event name on a phone.
+- My Feed opens with a sentence about today, has one photo a day (the top pick's) and plain lines for the rest. Interests are underlined words, not pills, and Add places is the one solid button.
 - Following a genre stays hidden from visitors for now.
 - Fitness classes stay off the main page.
 - The blue Following button beside Neighborhoods.

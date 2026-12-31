@@ -92,8 +92,8 @@ class CarouselPictures(unittest.TestCase):
         tall.paste((255, 255, 255), (0, 100, 600, 300))   # a face near the top
         buf = io.BytesIO()
         tall.save(buf, "PNG")
-        with Image.open(io.BytesIO(carousel_images.shrink(buf.getvalue(), square=True))) as im:
-            self.assertEqual(im.size, (240, 240))
+        with Image.open(io.BytesIO(carousel_images.shrink(buf.getvalue(), top=True))) as im:
+            self.assertEqual(im.size, (520, 320))
             self.assertGreater(im.convert("RGB").getpixel((120, 30))[0], 200)
         self.assertIsNone(carousel_images.shrink(b"<html>not a picture</html>"))
         with tempfile.TemporaryDirectory() as d:
@@ -113,6 +113,29 @@ class CarouselPictures(unittest.TestCase):
             self.assertRegex(html, r'src="\.\./carousel/[0-9a-f]{16}\.webp"')
             self.assertIn('src="https://a.com/bad.jpg?x=1&amp;y=2"', html)
 
+    def test_only_a_large_picture_may_lead_the_picks(self):
+        """A 150-pixel logo stretched across the page led Boston's picks when they first got large photos (Dec 31, 2026)."""
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "index.html"), "w") as f:
+                f.write('<li data-img="https://a.com/logo.jpg"></li><li data-img="https://a.com/photo.jpg"></li><li data-img="https://a.com/broken.jpg"></li>')
+
+            def fetch(url, path, deadline):
+                if "broken" in url:
+                    return bool(open(path, "wb").write(b"x"))
+                Image.new("RGB", (150, 90) if "logo" in url else (520, 320)).save(path, "WEBP")
+                return True
+
+            real = carousel_images._fetch
+            carousel_images._fetch = fetch
+            try:
+                carousel_images.localize(d)
+            finally:
+                carousel_images._fetch = real
+            html = open(os.path.join(d, "index.html")).read()
+            self.assertEqual([' data-wide="1"' in li for li in html.split("<li")[1:]], [False, True, False])
+
     def test_the_home_page_picks_get_small_copies_too(self):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "days"))   # a day's file is put into the home page
@@ -127,7 +150,7 @@ class CarouselPictures(unittest.TestCase):
                 carousel_images._fetch = real
             for name in ("index.html", "deferred_days.html", "days/2026-12-29.html"):
                 html = open(os.path.join(d, name)).read()
-                self.assertRegex(html, r'data-img="carousel/[0-9a-f]{16}-sq\.webp"')
+                self.assertRegex(html, r'data-img="carousel/[0-9a-f]{16}-top\.webp"')
                 self.assertIn('data-img="https://a.com/bad.jpg"', html)
 
 
