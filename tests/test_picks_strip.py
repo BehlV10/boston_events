@@ -23,7 +23,7 @@ class PicksStrip(unittest.TestCase):
         for part in ("li.dataset.feature", "!li.dataset.game", "contains('soldout')", "+li.dataset.epoch > now"):
             self.assertIn(part, picks_strip.JS)
 
-    def test_cards_show_a_picture_or_an_icon(self):
+    def test_cards_show_a_picture_or_nothing(self):
         pic = picks_strip.picture
         self.assertEqual(pic({"name": "A", "image": "http://a.com/1.jpg", "page_image": "https://a.com/2.jpg"}), "https://a.com/1.jpg")
         self.assertEqual(pic({"name": "A", "image": None, "page_image": "https://a.com/2.jpg"}), "https://a.com/2.jpg")
@@ -31,7 +31,15 @@ class PicksStrip(unittest.TestCase):
         row = picks_strip.attrs({"name": "A", "_rank": 70, "image": "https://a.com/1.jpg?x=1&y=2"}, True)
         self.assertIn(' data-img="https://a.com/1.jpg?x=1&amp;y=2"', row)
         self.assertEqual(picks_strip.attrs({"name": "A", "image": "https://a.com/1.jpg"}, False), "")   # only rows the strip may use
-        self.assertNotIn("__ICON__", picks_strip.CSS)
+        self.assertIn("onerror=\"this.parentNode.remove()\"", picks_strip.JS)   # no box where a photo should be
+
+    def test_the_list_waits_behind_a_button(self):
+        """Picks first (Dec 31, 2026): the day's rows open from "See all"; a search, filter, area or sort shows them at once."""
+        self.assertIn("`See all ${(+text(day, 'h2 .count')).toLocaleString()} events`", picks_strip.JS)
+        for part in ("!uxByTime", "timeFrom === null", "!uxUnder20", "freeOnlyChk.checked", "uxAreaLabel() === 'All areas'", "active-tags"):
+            self.assertIn(part, picks_strip.JS)
+        self.assertIn(".day.op-fold > :not(h2):not(.op) { display:none !important; }", picks_strip.CSS)
+        self.assertNotIn('class="day op-fold', self.page(""))   # folded by the script, so the page works without it
 
     def test_see_all_opens_the_highlights_page_on_that_day(self):
         import comedy_hub

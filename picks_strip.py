@@ -1,17 +1,21 @@
-"""Our picks for the day: up to three cards under the date on the home page, with the line on why to go.
+"""Our picks for the day: what the home page opens on. One lead pick with a large photo, up to five more, and the full
+list behind "See all 368 events" (the owner asked for picks first, Dec 31, 2026: 368 rows at once was too much).
 
-The page builds them from the rows it is showing, so they follow the chosen date, area and filters, and a
-show that has started drops out. Which three: the strongest by event_rank, one per venue and different kinds
-of event first. Games and wrestling stay out (fans know about them; a skate night may come in), and
-so do shows that run for weeks (template.is_featured_pick). When that leaves two picks, the day's strongest other
-event that says what it is takes the third card (mark()). A venue this visitor's strip had the day before is used only when nothing else is
-left; the browser remembers that (localStorage). A card shows the event's picture (carousel_images.py makes a small
-copy), or an icon when there is none. "See all" opens /highlights/ on the same day. The same file is used in nyc_events and boston_events.
+The page builds them from the rows it is showing, so they follow the chosen date, and a show that has started drops
+out. Which ones: the strongest by event_rank, one per venue and different kinds of event first. The lead is the
+strongest whose photo is large enough (carousel_images.py marks those); the rest are in time order. Games and wrestling stay out (fans know about them; a skate night
+may come in), and so do shows that run for weeks (template.is_featured_pick). When that leaves two picks, the day's
+strongest other event that says what it is takes the third place (mark()). A venue this visitor's strip had the day before is
+used only when nothing else is left; the browser remembers that (localStorage). carousel_images.py makes a small copy of each
+photo. An event without one has no box in its place.
+
+The list is only folded on a single day with nothing chosen: a search, a filter, an area, a sort or a saved list shows its
+rows at once, and so does a day with fewer than two picks. Opened days stay open for the visit (sessionStorage). Without
+JavaScript the list is simply there. The same file is used in nyc_events and boston_events.
 """
 import re
 from html import escape
 
-import line_icons
 from pro_games import is_pro_game
 
 FILL_PER_DAY = 8
@@ -86,42 +90,54 @@ def attrs(e, featured):
 
 CSS = r"""
   /* ---- picks_strip.py ---- */
-  .op { padding:12px 0 16px; border-bottom:1px solid var(--border); }
-  .op-h { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 9px; }
+  .op { padding:12px 0 16px; }
+  .op-h { display:flex; align-items:baseline; justify-content:space-between; gap:12px; margin:0 0 12px; }
   .op-h h3 { margin:0; font-family:var(--head); font-size:23px; line-height:1.1; color:var(--fg); }
   .op-h a, [data-theme] .op-h a { padding:6px 0; color:var(--accent); font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
   .op-h a:hover { text-decoration:underline; }
-  .op ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow:column; grid-auto-columns:minmax(0, 1fr); gap:10px; }
-  .op li { min-width:0; display:flex; }
-  .op li a, [data-theme] .op li a { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; padding:12px; border:1px solid rgba(255, 196, 0, .38); border-radius:10px; background:rgba(255, 196, 0, .08); color:var(--fg); text-decoration:none; }
-  .op li a:hover { background:rgba(255, 196, 0, .14); }
-  .op-top { display:flex; gap:12px; min-width:0; }
-  .op-top > span:last-child { flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
-  .op-pic { flex:none; display:flex; align-items:center; justify-content:center; width:84px; height:84px; overflow:hidden; border-radius:8px; background:linear-gradient(160deg, rgba(217, 119, 6, .5), rgba(217, 119, 6, .16)), #17141a; }
-  .op-pic img { width:100%; height:100%; object-fit:cover; object-position:50% 12%; display:block; }
-  .op-pic:not(:has(img))::after { content:""; width:34px; height:34px; background:#fff; opacity:.8; -webkit-mask:__ICON__ center/contain no-repeat; mask:__ICON__ center/contain no-repeat; }
-  .op-t { display:flex; justify-content:space-between; gap:8px; font-size:13px; font-weight:700; color:#f5c542; }
-  [data-theme="light"] .op-t { color:#92400e; }
-  .op-n { font-size:15.5px; font-weight:600; line-height:1.3; }
-  .op-v { font-size:13.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .op-w { font-size:13.5px; line-height:1.4; }
+  .op ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr); column-gap:24px; align-items:start; }
+  .op li { grid-column:2; min-width:0; border-top:1px solid var(--border); }
+  .op li:nth-child(2) { border-top:0; }
+  .op li.lead { grid-column:1; grid-row:1 / span var(--rows); border-top:0; }
+  .op li a, [data-theme] .op li a { display:flex; gap:12px; padding:12px 0; color:var(--fg); text-decoration:none; }
+  .op li:nth-child(2) a { padding-top:0; }
+  .op li.lead a { flex-direction:column; padding:0; }
+  .op li a:hover .op-n { text-decoration:underline; text-underline-offset:3px; }
+  .op li a:focus-visible, .op-all:focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:8px; }
+  .op-b { order:1; flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .op-pic { order:2; flex:none; width:104px; height:78px; overflow:hidden; border-radius:8px; background:var(--card-hover); }
+  .op-pic img { width:100%; height:100%; object-fit:cover; object-position:50% 25%; display:block; }
+  .lead .op-pic { order:0; width:100%; height:auto; aspect-ratio:13 / 8; border-radius:12px; }
+  .op-t { display:flex; gap:10px; font-size:14px; font-weight:700; color:var(--gold); }
+  .op-t .free { color:var(--green); }
+  .op-t .cost { color:var(--muted); font-weight:600; }
+  .op-n { font-size:16px; font-weight:600; line-height:1.3; }
+  .lead .op-n { font-size:20px; font-weight:700; line-height:1.25; }
+  .op-v { font-size:14px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .op-w { font-size:15px; line-height:1.45; }
   .op-n, .op-w { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
   .op-w { -webkit-line-clamp:3; }
+  .op-all { display:block; width:100%; min-height:48px; margin-top:16px; padding:10px 16px; border:1px solid var(--border); border-radius:8px; background:var(--card-hover); color:var(--fg); font:inherit; font-size:16px; font-weight:600; cursor:pointer; }
+  .op-all:hover { border-color:var(--accent); }
+  .op-all[hidden] { display:none; }
+  .day.op-fold > :not(h2):not(.op) { display:none !important; }
+  .day:not(.op-fold) > .op { border-bottom:1px solid var(--border); }
   @media (max-width: 900px) {
     .op { padding:8px 0 12px; }
-    .op ul { display:flex; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:none; }
-    .op ul::-webkit-scrollbar { display:none; }
-    .op li { flex:0 0 80%; scroll-snap-align:start; }
-    .op-h a { min-height:40px; box-sizing:border-box; display:flex; align-items:center; }
+    .op ul { display:block; }
+    .op li.lead a { padding-bottom:12px; }
+    .op li:nth-child(2) { border-top:1px solid var(--border); }
+    .op li:nth-child(2) a { padding-top:12px; }
+    .op-h a { min-height:44px; box-sizing:border-box; display:flex; align-items:center; }
     .op-w { -webkit-line-clamp:2; }
   }
-""".replace("__ICON__", line_icons._url("ticket"))
+"""
 
 # Goes after clean_layout.JS_POST, in the same script.
 JS = r"""
     // ---- picks_strip.py ----
     {
-      const OP_MAX = 3, OP_MIN = 2, box = document.createElement('section');
+      const OP_MAX = 6, OP_MIN = 2, OP_FILL = 3, box = document.createElement('section');
       const picksOnly = () => typeof picksOnlyChk !== 'undefined' ? !!(picksOnlyChk && picksOnlyChk.checked) : featuredOnly;
       const oneArea = () => {   // one area chosen here: the highlights open on it too
         const on = typeof cityBoxes !== 'undefined' ? Array.from(cityBoxes).filter(b => b.checked) : [];
@@ -143,14 +159,29 @@ JS = r"""
       const choose = (rows, spare, before) => {
         const out = [], venues = new Set(), kinds = new Set();
         const byRank = list => list.slice().sort((a, b) => (+b.dataset.rank || 0) - (+a.dataset.rank || 0) || a.dataset.epoch - b.dataset.epoch);
-        const take = list => [[true, true], [false, true], [false, false]].forEach(([newKind, newVenue]) => byRank(list).forEach(li => {
+        const take = (list, max) => [[true, true], [false, true], [false, false]].forEach(([newKind, newVenue]) => byRank(list).forEach(li => {
           const v = venueOf(li), k = li.dataset.bucket;
-          if (out.length >= OP_MAX || venues.has(v) || (newKind && kinds.has(k)) || (newVenue && before.includes(v))) return;
+          if (out.length >= max || venues.has(v) || (newKind && kinds.has(k)) || (newVenue && before.includes(v))) return;
           venues.add(v); kinds.add(k); out.push(li);
         }));
-        take(rows);
-        if (out.length >= OP_MIN) take(spare);   // most of the strip is always our own picks
-        return out.sort((a, b) => a.dataset.epoch - b.dataset.epoch);
+        take(rows, OP_MAX);
+        if (out.length >= OP_MIN) take(spare, OP_FILL);   // most of the strip is always our own picks
+        const lead = byRank(out).find(li => li.dataset.wide) || byRank(out).find(li => li.dataset.img);
+        return out.sort((a, b) => (b === lead) - (a === lead) || a.dataset.epoch - b.dataset.epoch);
+      };
+      // The full list, folded under the picks until it's asked for
+      let opened = [];
+      try { opened = JSON.parse(sessionStorage.getItem('picks_strip_open')) || []; } catch (_) {}
+      const plain = () => !uxByTime && timeFrom === null && timeTo === null && !uxUnder20 && !(freeOnlyChk && freeOnlyChk.checked)
+        && uxAreaLabel() === 'All areas' && !uxEl('active-tags').children.length;
+      const fold = day => {
+        document.querySelectorAll('.day.op-fold').forEach(d => { if (d !== day) d.classList.remove('op-fold'); });
+        if (!day) return;
+        const shown = Array.from(document.querySelectorAll('main > .day[data-date]:not(.empty)')).filter(d => d.offsetParent);
+        const on = shown.length === 1 && plain() && !opened.includes(day.dataset.date), b = box.querySelector('.op-all');
+        day.classList.toggle('op-fold', on);
+        b.hidden = !on;
+        b.textContent = `See all ${(+text(day, 'h2 .count')).toLocaleString()} events`;
       };
       const draw = () => {
         const day = picksOnly() || starredOnly || nearMeActive || document.body.classList.contains('searching') ? null
@@ -159,23 +190,32 @@ JS = r"""
         const open = li => !li.dataset.game && !li.classList.contains('soldout') && +li.dataset.epoch > now;
         const spare = day ? Array.from(day.querySelectorAll('.cities .event[data-fill]:not(.hidden)')).filter(open) : [];
         cards = choose(rows.filter(li => li.dataset.feature && open(li)), spare, day ? seen[dayBefore(day.dataset.date)] || [] : []);
-        if (cards.length < OP_MIN) { box.remove(); was = ''; return; }
+        if (cards.length < OP_MIN) { box.remove(); was = ''; fold(null); return; }
         const iso = day.dataset.date, diff = Math.round((parseISO(iso) - parseISO(todayISO)) / 86400000);
         const when = diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : 'for ' + DAYS_FULL[parseISO(iso).getDay()];
         const html = `<div class="op-h"><h3 id="op-title">Our picks ${when}</h3>${rows.length > cards.length ? `<a href="highlights/#day=${iso}${oneArea()}">See all highlights</a>` : ''}</div>
-          <ul>${cards.map((li, i) => {
+          <ul style="--rows:${Math.max(cards.length - 1, 1)}">${cards.map((li, i) => {
             const why = li.querySelector('.curator-note'), label = why && why.querySelector('.note-label'), a = li.querySelector('.what > a');
-            const note = why ? why.textContent.slice(label ? label.textContent.length : 0).trim() : text(li, '.desc'), area = text(li, '.subarea-tag');
-            return `<li><a href="${escapeHTML(a ? a.href : '#')}" data-i="${i}"><span class="op-top"><span class="op-pic">${li.dataset.img ? `<img src="${escapeHTML(li.dataset.img)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span><span><span class="op-t"><span>${escapeHTML(uxWhen(li).split(' · ')[0])}</span><span>${escapeHTML(text(li, '.cost'))}</span></span>
-              <span class="op-n">${escapeHTML(uxTitle(li))}</span><span class="op-v">${escapeHTML([text(li, '.venue-link'), area].filter(Boolean).join(', '))}</span></span></span>${note ? `<span class="op-w">${escapeHTML(note)}</span>` : ''}</a></li>`;
-          }).join('')}</ul>`;
+            const note = i ? '' : why ? why.textContent.slice(label ? label.textContent.length : 0).trim() : text(li, '.desc'), area = text(li, '.subarea-tag'), cost = text(li, '.cost');
+            return `<li${i ? '' : ' class="lead"'}><a href="${escapeHTML(a ? a.href : '#')}" data-i="${i}"><span class="op-b"><span class="op-t"><span>${escapeHTML(uxWhen(li).split(' · ')[0])}</span>${cost ? `<span class="${/^free/i.test(cost) ? 'free' : 'cost'}">${escapeHTML(cost)}</span>` : ''}</span>
+              <span class="op-n">${escapeHTML(uxTitle(li))}</span><span class="op-v">${escapeHTML([text(li, '.venue-link'), area].filter(Boolean).join(', '))}</span>${note ? `<span class="op-w">${escapeHTML(note)}</span>` : ''}</span>${li.dataset.img ? `<span class="op-pic"><img src="${escapeHTML(li.dataset.img)}" alt="" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></span>` : ''}</a></li>`;
+          }).join('')}</ul><button type="button" class="op-all"></button>`;
         const h2 = day.querySelector('h2');
         if (html !== was) { box.innerHTML = html; was = html; }   // redrawn only when it changes, so a swipe or focus isn't lost
         if (h2.nextElementSibling !== box) h2.after(box);
+        fold(day);
         remember(iso);
       };
       box.setAttribute('aria-labelledby', 'op-title');
       box.addEventListener('click', e => {
+        if (e.target.closest('.op-all')) {
+          const day = box.closest('.day'), first = day.querySelector('.cities .city-section:not(.hidden) .city-pill');
+          opened.push(day.dataset.date);
+          try { sessionStorage.setItem('picks_strip_open', JSON.stringify(opened)); } catch (_) {}
+          fold(day);
+          if (first) first.focus({ preventScroll: true });   // the button is gone: go on from the list it opened
+          return;
+        }
         const a = e.target.closest('a[data-i]');
         if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) {   // a card opens the same details panel as its row
           e.preventDefault(); e.stopPropagation();
