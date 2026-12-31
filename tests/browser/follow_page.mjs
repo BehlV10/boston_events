@@ -62,7 +62,7 @@ await shot("desktop-panel");
 out.saved = await run(list);
 if (extra) { await go(`feed/#add=${extra}`); await run("document.getElementById('mv-import-yes').click()"); await sleep(900); }
 await go("feed/");
-out.mine = await run(`({ sub: document.getElementById('fv-count').textContent + ' from ' + document.getElementById('mv-sub').textContent, rows: document.querySelectorAll('#mv-list .ev').length,
+out.mine = await run(`({ lede: document.getElementById('mv-lede').textContent, serif: [...document.querySelectorAll('#mv-lede .hn')].map(e => e.textContent), photos: Math.max(...[...document.querySelectorAll('#mv-list .day')].map(d => [...d.querySelectorAll('.ev-img')].filter(e => e.offsetParent).length)), sub: document.getElementById('fv-count').textContent + ' from ' + document.getElementById('mv-sub').textContent, rows: document.querySelectorAll('#mv-list .ev').length,
   places: [...document.querySelectorAll('#fv-list [data-only] b')].map(e => e.firstChild.textContent), link: document.getElementById('mv-link').value.split('#')[1], overflow: ${overflow} })`);
 await shot("desktop", 1500);
 out.mypanel = await run(`(async () => { document.querySelector('#mv-list .ev h3 a').click(); await new Promise(r => setTimeout(r, 500));
@@ -104,10 +104,10 @@ await go("feed/");
 out.empty = await run(`({ shown: document.getElementById('mv').classList.contains('is-empty'), offers: document.querySelectorAll('#mv-sugs .fol').length, hoods: document.querySelectorAll('[data-hood]').length, areas: document.querySelectorAll('#mv-map [data-map-add]').length, overflow: ${overflow} })`);
 const finger = (type, x, y) => send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
 await send("Emulation.setTouchEmulationEnabled", { enabled: true });
-const swipe = async (dx, dy) => { const [x, y] = await run(`(() => { const r = document.querySelector('#mv-map svg').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`);
-  await finger("touchStart", x, y); for (let i = 1; i <= 10; i++) { await finger("touchMove", x + dx * i / 10, y + dy * i / 10); await sleep(16); } await finger("touchEnd"); await sleep(400); return run(`({ at: ${at}, y: scrollY })`); };
+const swipe = async (dx, dy) => { const [x, y, y0] = await run(`(() => { const m = document.querySelector('#mv-map svg'); m.scrollIntoView({ block: 'center' }); const r = m.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, scrollY]; })()`);
+  await finger("touchStart", x, y); for (let i = 1; i <= 10; i++) { await finger("touchMove", x + dx * i / 10, y + dy * i / 10); await sleep(16); } await finger("touchEnd"); await sleep(400); return run(`({ at: ${at}, y: scrollY - ${y0} })`); };
 out.touch = { side: await swipe(100, 10), up: await swipe(0, -100), saved: await run(list) };
-await run("document.getElementById('mv-recenter').click(); scrollTo(0, 0)");
+await run("document.getElementById('mv-recenter').click(); document.querySelector('#mv-map svg').scrollIntoView({ block: 'center' })");
 await shot("phone-empty");
 // With nothing followed it opens on downtown to Davis Square, with names and nothing colored in; a tap follows, and the map slides there at the same zoom
 const tap = async (x, y) => { await finger("touchStart", x, y); await finger("touchEnd"); await sleep(500); };
