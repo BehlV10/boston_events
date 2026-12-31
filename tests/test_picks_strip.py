@@ -62,6 +62,10 @@ class PicksStrip(unittest.TestCase):
         self.assertNotIn("data-img", picks_strip.attrs(row, False))   # only the first few bring a photo
         self.assertIn("data-img", picks_strip.attrs({**row, "_best_pic": True}, False))
 
+    def test_a_small_day_isnt_folded(self):
+        self.assertIn("all <= cards.length + more.length", picks_strip.JS)
+        self.assertIn("const on = !short &&", picks_strip.JS)
+
     def test_filler_on_a_holiday_says_so_and_is_no_ad(self):
         def ok(about, name="Night Out", source="The Club", day=25):
             return picks_strip._filler({"name": name, "description": about, "_source_venue": source, "_time": datetime(2026, 12, day, 20)})

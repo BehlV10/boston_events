@@ -14,7 +14,7 @@ Under the cards come the rest of the day's best, up to 36 in all, in short rows 
 than three of our own picks the heading is "Best bets", since nobody chose those by hand.
 
 The list is only folded on a single day with nothing chosen: a search, a filter, an area, a sort or a saved list shows its
-rows at once, and so does a day with fewer than two picks. Opened days stay open for the visit (sessionStorage). Without
+rows at once, and so does a day with fewer than two picks or with no more events than the cards and rows would show. Opened days stay open for the visit (sessionStorage). Without
 JavaScript the list is simply there. The same file is used in nyc_events and boston_events.
 """
 import json
@@ -199,11 +199,11 @@ JS = r"""
       try { opened = JSON.parse(sessionStorage.getItem('picks_strip_open')) || []; } catch (_) {}
       const plain = () => !uxByTime && timeFrom === null && timeTo === null && !uxUnder20 && !(freeOnlyChk && freeOnlyChk.checked)
         && uxAreaLabel() === 'All areas' && !uxEl('active-tags').children.length;
-      const fold = day => {
+      const fold = (day, short) => {
         document.querySelectorAll('.day.op-fold').forEach(d => { if (d !== day) d.classList.remove('op-fold'); });
         if (!day) return;
         const shown = Array.from(document.querySelectorAll('main > .day[data-date]:not(.empty)')).filter(d => d.offsetParent);
-        const on = shown.length === 1 && plain() && !opened.includes(day.dataset.date), b = box.querySelector('.op-all');
+        const on = !short && shown.length === 1 && plain() && !opened.includes(day.dataset.date), b = box.querySelector('.op-all');
         day.classList.toggle('op-fold', on);
         b.hidden = !on;
         b.textContent = `See all ${(+text(day, 'h2 .count')).toLocaleString()} events`;
@@ -219,6 +219,8 @@ JS = r"""
         const picked = cards.filter(li => ours.includes(li)).length >= OP_OURS;   // fewer: no roundup has covered this day yet
         const same = li => uxTitle(li).toLowerCase(), have = new Set(cards.map(same)), rooms = new Set(cards.map(venueOf));
         more = best.filter(li => !have.has(same(li)) && !rooms.has(venueOf(li)) && have.add(same(li))).slice(0, OP_DAY - cards.length);
+        const all = day ? day.querySelectorAll('.cities .event:not(.hidden)').length : 0, short = all <= cards.length + more.length;
+        if (short) more = [];   // a day this small is its own short list: nothing to fold away
         if (cards.length < OP_MIN) { box.remove(); was = ''; fold(null); return; }
         const iso = day.dataset.date, diff = Math.round((parseISO(iso) - parseISO(todayISO)) / 86400000);
         const when = diff === 0 ? 'today' : diff === 1 ? 'tomorrow' : 'for ' + DAYS_FULL[parseISO(iso).getDay()];
@@ -243,7 +245,7 @@ JS = r"""
         const h2 = day.querySelector('h2');
         if (html !== was) { box.innerHTML = html; was = html; }   // redrawn only when it changes, so a swipe or focus isn't lost
         if (h2.nextElementSibling !== box) h2.after(box);
-        fold(day);
+        fold(day, short);
         remember(iso);
       };
       box.setAttribute('aria-labelledby', 'op-title');

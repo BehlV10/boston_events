@@ -93,10 +93,13 @@ def score(e, picked=False):
     return s
 
 
+_CITY_END_RE = re.compile(r" (?:ny|nyc|new york|brooklyn|boston)$")   # "Carnegie Hall - NY" is Carnegie Hall
+
+
 def _place(e):
     if is_library(e):
         return "library"
-    return event_rank.venue_key(e.get("venue") or e.get("_source_venue"))
+    return _CITY_END_RE.sub("", event_rank.venue_key(e.get("venue") or e.get("_source_venue")))
 
 
 def choose(events, is_pick, limit=MARK, before=()):

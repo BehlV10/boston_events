@@ -59,7 +59,7 @@ The values live in `design_tokens.py`. Use the names, never a new hex value.
 ## Layout
 
 - One column of rows for lists. A card is for something that stands alone, like a deal, not for every event.
-- The main page opens on our picks: one with a large photo, up to five more with small ones, then "See all 368 events". A filter or search shows the full list at once.
+- The main page opens on our picks: one with a large photo, up to five more with small ones, the rest of the day's best in short rows by kind (36 in all), then "See all 368 events". The heading says "Best bets" when fewer than three are our own picks. A filter or search shows the full list at once.
 - In a full list, a phone screen should show at least three events once the filters are past.
 - Titles start at the left edge, where the list starts. The newsletter page is the one exception: it has one job, so it is one centered column, with the sign-up box right under a line on what arrives.
 - Spacing steps: 4, 8, 12, 16, 24, 32px. Corners: 8px on controls, 12 to 16px on boxes, round only on pills.
