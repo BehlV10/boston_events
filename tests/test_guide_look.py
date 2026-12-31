@@ -53,7 +53,7 @@ class PhoneButton(unittest.TestCase):
     def test_star_follows_the_name(self):
         """In the first page's rows and in the ones the browser adds: name, star, then Our pick."""
         row = comedy_hub.card_html({"t": "Late Show", "u": "https://x.org/1", "d": "2030-01-01", "e": 0, "tm": "8 PM", "v": 0, "s": 0, "pk": 1, "id": "a"}, {"n": "The Room"})
-        self.assertRegex(row, r'Late Show</a></h3><button type="button" class="ev-star"[^>]*>☆</button><span class="ch-tag pick">')
+        self.assertRegex(row, r'Late Show</a></h3><button type="button" class="ev-star"[^>]*>☆</button> <span class="ch-tag pick">')
         self.assertEqual(row.count("ev-star"), 1)
         self.assertIn("titleHtml + '</h3>' + starHtml(s, v) + pick +", comedy_hub.COMEDY_JS)
 

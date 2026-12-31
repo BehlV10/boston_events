@@ -718,7 +718,7 @@ a.ch-venue-btn { text-decoration: none; }
 .ch-share:hover { color: var(--c-accent); text-decoration: underline; text-underline-offset: 3px; }
 .ch-tags { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 2px; }
 .ch-tag { font-size: 14px; color: var(--c-muted); }
-.ch-tag.pick { margin-left: 8px; font-size: 13.5px; font-weight: 700; color: var(--c-gold); white-space: nowrap; }
+.ch-tag.pick { font-size: 13.5px; font-weight: 700; color: var(--c-gold); white-space: nowrap; }
 .ch-tag.school { color: var(--c-fg); font-weight: 600; }
 .ch-more-wrap { text-align: center; margin-top: 20px; }
 .ch-empty { padding: 28px 0; color: var(--c-muted); }
@@ -1580,7 +1580,7 @@ def card_html(s, v, styles=_COMEDY_STYLES, n=0):
     cta = (f'<span class="ch-cta soldout">{button_label(s) if s.get("so") else ""}</span>' if s.get("so") or not url
            else f'<a class="ch-cta{" free" if s.get("f") else ""}" href="{_h(url)}" target="_blank" rel="noopener">{button_html(s)}</a>')
     title_html = f'<a href="{_h(url)}" target="_blank" rel="noopener">{_h(title)}</a>' if url else _h(title)
-    pick = '<span class="ch-tag pick">Our pick</span>' if s.get("pk") else ""
+    pick = ' <span class="ch-tag pick">Our pick</span>' if s.get("pk") else ""
     thumb = ""
     if s.get("i"):   # a picture that fails to load leaves the row as if there had been none
         img = f'<img src="{_h(s["i"])}" alt="" width="96" height="64" loading="lazy" onerror="this.parentNode.remove()">'
@@ -2013,7 +2013,7 @@ COMEDY_JS = near_words.add_to("""<script>
     var label = priceLabel(s), out = '" target="_blank" rel="noopener"';
     var cta = s.so || !s.u ? '<span class="ch-cta soldout">' + (s.so ? buttonLabel(s) : '') + '</span>'
       : '<a class="ch-cta' + (s.f ? ' free' : '') + '" href="' + esc(s.u) + out + '>' + buttonHtml(s) + '</a>';
-    var titleHtml = (s.u ? '<a href="' + esc(s.u) + out + '>' + esc(s.t) + '</a>' : esc(s.t)), pick = s.pk ? '<span class="ch-tag pick">Our pick</span>' : '';
+    var titleHtml = (s.u ? '<a href="' + esc(s.u) + out + '>' + esc(s.t) + '</a>' : esc(s.t)), pick = s.pk ? ' <span class="ch-tag pick">Our pick</span>' : '';
     var img = s.i ? '<img src="' + esc(s.i) + '" alt="" width="96" height="64" loading="lazy" onerror="this.parentNode.remove()">' : '';
     var thumb = !img ? '' : s.u ? '<a class="ch-thumb" href="' + esc(s.u) + out + ' aria-hidden="true" tabindex="-1">' + img + '</a>' : '<span class="ch-thumb">' + img + '</span>';
     var area = s.a != null ? s.a : (v.a || '');
