@@ -67,6 +67,7 @@ PRIVATE_FILES = [
     "after_3days.json",
     "before_3days.json",
     "canary_events.json",
+    "DESIGN.md",
 ]
 
 
