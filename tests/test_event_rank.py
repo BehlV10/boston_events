@@ -49,6 +49,18 @@ class Rank(unittest.TestCase):
             self.assertTrue(event_rank.is_listing_site(s), s)
         self.assertFalse(event_rank.is_listing_site("The Sinclair"))
 
+    def test_a_favorite_venue_helps_a_little(self):
+        """At most 10 points (20 until Dec 31, 2026, when the same rooms kept winning)."""
+        r = self.ranks([ev("New", venue="New Room"), ev("One", venue="One Room"), ev("Many", venue="Many Room")],
+                       venues={"one room": 1, "many room": 40})
+        self.assertEqual((r["One"] - r["New"], r["Many"] - r["New"]), (4, 10))
+
+    def test_new_venue(self):
+        with mock.patch.object(event_rank, "_venue_posts", lambda: {"corner bar": 1}):
+            self.assertFalse(event_rank.new_venue({"venue": "The Corner Bar, Downtown"}))
+            self.assertTrue(event_rank.new_venue({"venue": "New Room"}))
+            self.assertFalse(event_rank.new_venue({"venue": ""}), "a place without a name isn't a find")
+
     def test_venue_key(self):
         self.assertEqual(event_rank.venue_key("The Sinclair, Cambridge"), event_rank.venue_key("Sinclair (Harvard Square)"))
         self.assertEqual(event_rank.venue_key("Café Nero"), "café nero")

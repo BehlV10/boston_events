@@ -6,7 +6,6 @@ import json
 import os
 import shutil
 import socket
-import subprocess
 import sys
 import tempfile
 import unittest
@@ -19,6 +18,7 @@ sys.path.insert(0, ROOT)
 import template  # noqa: E402
 from scrapers import EASTERN  # noqa: E402
 from tests.test_map_view import _chrome  # noqa: E402
+from tests.browser_run import run_page  # noqa: E402
 
 LATE = [  # Saturday night
     ("Early 8PM Show", "2027-01-23T20:00:00-05:00", None),
@@ -55,7 +55,7 @@ def _open(built, clock, events=LATE + SUNDAY):
         page = os.path.join(d, "index.html")
         with open(page, "w") as f:
             f.write(html)
-        proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "after_midnight.mjs"), chrome, page,
+        proc = run_page([node, os.path.join(ROOT, "tests", "browser", "after_midnight.mjs"), chrome, page,
                                str(port), str(int(clock.timestamp() * 1000))], capture_output=True, text=True, timeout=90)
     if proc.returncode != 0:
         raise AssertionError(proc.stdout + proc.stderr)

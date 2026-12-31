@@ -60,6 +60,12 @@ def _repeats(dated, weekly, runs):
     return {k: "run" if k in runs else "weekly" if k in weekly else "repeats" for k, ds in dates.items() if len(ds) > 1}
 
 
+def new_venue(e):
+    """True for a named place that no roundup has picked from yet. A list of picks keeps one spot for these."""
+    key = venue_key(e.get("venue"))
+    return bool(key) and key not in _venue_posts()
+
+
 def score(e, repeat, highlight):
     s = BASE + _REPEAT[repeat] + _CATEGORY.get((e.get("category") or "").lower(), 0)
     if highlight:
@@ -67,7 +73,7 @@ def score(e, repeat, highlight):
     if not is_listing_site(e.get("_source_venue")):
         s += 5   # from the venue's or organizer's own calendar
     posts = _venue_posts().get(venue_key(e.get("venue")), 0)
-    s += min(20, round(8 * math.log2(1 + posts)))   # 1 post: 8, 3: 16, 5 or more: 20
+    s += min(10, round(4 * math.log2(1 + posts)))   # 1 post: 4, 3: 8, 5 or more: 10. It was twice that: old favorites kept winning
     t = e["_time"]
     if e.get("_time_unknown") or not 11 <= t.hour <= 22:
         s -= 6

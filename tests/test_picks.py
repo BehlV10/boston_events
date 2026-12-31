@@ -51,6 +51,18 @@ class Tonight(unittest.TestCase):
         ]
         self.assertEqual([e["name"] for e in picks.tonight(dated_of(events), NOW)], ["Good One"])
 
+    def test_one_spot_is_for_a_venue_never_picked_from(self):
+        from unittest import mock
+        about = "A real sentence that says what this night is about."
+        known = [ev(f"Known {i}", f"Known Room {i}", 20, rank=99 - i, cat=f"kind {i}", description=about) for i in range(9)]
+        new = ev("New Find", "New Room", 21, rank=55, cat="music", description=about)
+        with mock.patch.object(picks.event_rank, "_venue_posts", lambda: {f"known room {i}": 3 for i in range(9)}):
+            got = [e["name"] for e in picks.tonight(dated_of([*known, new]), NOW)]
+            self.assertIn("New Find", got)
+            self.assertEqual(len(got), picks.TONIGHT_LIMIT)
+            for weak in ({"_rank": 49}, {"description": ""}):   # not good enough, or it doesn't say what it is
+                self.assertNotIn("New Find", [e["name"] for e in picks.tonight(dated_of([*known, {**new, **weak}]), NOW)])
+
     def test_a_category_cant_fill_the_list(self):
         events = [ev(f"Comedy {i}", f"Club {i}", 20, rank=99 - i, cat="comedy") for i in range(6)]
         events.append(ev("Jazz Trio", "Wally's Cafe", 21, rank=60))

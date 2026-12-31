@@ -34,6 +34,7 @@ OSM_TOLERANCE_METERS = 250
 
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import check_venue_coords as C  # noqa: E402  (OSM_WRONG: addresses OSM gets wrong; osm_usable: street-only/far matches)
+from tests.browser_run import run_page  # noqa: E402
 
 
 def _entries():
@@ -190,7 +191,7 @@ class DistanceInPageTest(unittest.TestCase):
             page = os.path.join(d, "index.html")
             with open(page, "w") as f:
                 f.write(self.html)
-            proc = subprocess.run([node, os.path.join(ROOT, "tests", "browser", "near_me.mjs"), chrome, page,
+            proc = run_page([node, os.path.join(ROOT, "tests", "browser", "near_me.mjs"), chrome, page,
                                    str(port), f"{PIN[0]},{PIN[1]}"], capture_output=True, text=True, timeout=90)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         r = json.loads(proc.stdout.strip().splitlines()[-1])

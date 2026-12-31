@@ -33,6 +33,7 @@ const out = {}, pageErrors = [], pending = new Map();
 setTimeout(() => done({ error: "timeout", out, pageErrors }, 1), 80000);
 let targets;
 for (let i = 0; i < 80 && !targets; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); } catch { await sleep(250); } }
+if (!targets) done({ error: "chrome did not start" }, 1);
 const ws = new WebSocket(targets.find(t => t.type === "page").webSocketDebuggerUrl);
 await new Promise(r => (ws.onopen = r));
 let id = 0;
@@ -45,6 +46,7 @@ ws.onmessage = m => {
 const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
 const run = async expression => {
   const r = (await send("Runtime.evaluate", { awaitPromise: true, returnByValue: true, userGesture: true, expression })).result;
+  if (!r) return undefined;   // the page is on its way to another address, so it can't be asked: until() tries again
   if (r.exceptionDetails) done({ error: r.exceptionDetails.exception?.description || "eval error", expression: expression.slice(0, 200), out, pageErrors }, 1);
   return r.result.value;
 };

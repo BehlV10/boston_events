@@ -62,6 +62,17 @@ class PicksStrip(unittest.TestCase):
             picks_strip.mark([(None, day)], lambda e: e["name"] == "Ours", lambda e: e["name"] == "Musical")
         self.assertEqual([e["name"] for e in day if e.get("_fill")], ["Good"])
 
+    def test_places_never_picked_from_are_marked(self):
+        long = "A real sentence that says what this night is about."
+        day = [{"name": f"E{i}", "venue": f"Room {i}", "category": "music", "_rank": 90 - i, "description": long, "_time": datetime(2026, 12, 12, 20)}
+               for i in range(20)]
+        with mock.patch("picks._eligible", return_value=True), \
+                mock.patch("event_rank._venue_posts", return_value={f"room {i}": 2 for i in range(15)}):
+            picks_strip.mark([(None, day)], lambda e: False, lambda e: False)
+            self.assertEqual([e["name"] for e in day if e.get("_fill")], [f"E{i}" for i in (0, 1, 2, 3, 4, 5, 6, 7, 15, 16, 17)])
+            self.assertNotIn("data-newvenue", picks_strip.attrs(day[0], True))
+            self.assertIn(' data-newvenue="1"', picks_strip.attrs(day[15], True))
+
     def test_filler_on_a_holiday_says_so_and_is_no_ad(self):
         def ok(about, name="Night Out", source="The Club", day=25):
             return picks_strip._filler({"name": name, "description": about, "_source_venue": source, "_time": datetime(2026, 12, day, 20)})

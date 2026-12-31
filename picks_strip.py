@@ -6,7 +6,8 @@ out. Which ones: the strongest by event_rank, one per venue and different kinds 
 strongest whose photo is large enough (carousel_images.py marks those); the rest are in time order. Games and wrestling stay out (fans know about them; a skate night
 may come in), and so do shows that run for weeks (template.is_featured_pick). When that leaves two picks, the day's
 strongest other event that says what it is takes the third place (mark()). A venue this visitor's strip had the day before is
-used only when nothing else is left; the browser remembers that (localStorage). carousel_images.py makes a small copy of each
+used only when nothing else is left; the browser remembers that (localStorage). One card is kept for a venue no roundup
+has picked from (event_rank.new_venue), when something there is good enough. carousel_images.py makes a small copy of each
 photo. An event without one has no box in its place.
 
 The list is only folded on a single day with nothing chosen: a search, a filter, an area, a sort or a saved list shows its
@@ -16,9 +17,11 @@ JavaScript the list is simply there. The same file is used in nyc_events and bos
 import re
 from html import escape
 
+import event_rank
 from pro_games import is_pro_game
 
 FILL_PER_DAY = 8
+NEW_PER_DAY = 3         # of those, at venues we've never picked from
 FILL_MIN_RANK = 50      # event_rank: a one-off, or better
 FILL_MIN_WORDS = 8      # a card has to say why
 _BIG_RE = re.compile(r"(?i)\b(?:wwe|aew|ufc)\b")
@@ -59,14 +62,17 @@ def mark(dated, is_pick, is_run):
     import picks
 
     for _day, events in dated:
-        left = FILL_PER_DAY
-        for e in sorted(events, key=lambda e: -e.get("_rank", 0)):
-            if not left or e.get("_rank", 0) < FILL_MIN_RANK:
+        left, new = FILL_PER_DAY, NEW_PER_DAY
+        for e in sorted(events, key=lambda e: (-e.get("_rank", 0), not picture(e))):
+            if not (left or new) or e.get("_rank", 0) < FILL_MIN_RANK:
                 break
+            first_time = event_rank.new_venue(e)
+            if not (left or (new and first_time)):
+                continue
             if _filler(e) and not (is_pick(e) or is_run(e) or is_game(e)) \
                     and picks._eligible(e):
                 e["_fill"] = True
-                left -= 1
+                left, new = max(left - 1, 0), max(new - first_time, 0)
 
 
 def picture(e):
@@ -85,7 +91,7 @@ def attrs(e, featured):
     if not featured and not e.get("_fill"):
         return ""
     pic = picture(e)
-    return f' data-rank="{e.get("_rank", 0)}"' + (f' data-img="{escape(pic)}"' if pic else "") + ('' if featured else ' data-fill="1"') + (' data-game="1"' if is_game(e) else "")
+    return f' data-rank="{e.get("_rank", 0)}"' + (f' data-img="{escape(pic)}"' if pic else "") + ('' if featured else ' data-fill="1"') + (' data-game="1"' if is_game(e) else "") + (' data-newvenue="1"' if event_rank.new_venue(e) else "")
 
 
 CSS = r"""
@@ -167,6 +173,13 @@ JS = r"""
         take(rows, OP_MAX);
         if (out.length >= OP_MIN) take(spare, OP_FILL);   // most of the strip is always our own picks
         const lead = byRank(out).find(li => li.dataset.wide) || byRank(out).find(li => li.dataset.img);
+        // One card is for a venue we've never picked from: added when there's room, or in place of the weakest one
+        if (out.length >= OP_MIN && !out.some(li => li.dataset.newvenue)) {
+          const fits = li => li.dataset.newvenue && !venues.has(venueOf(li)) && !before.includes(venueOf(li));
+          const li = byRank(rows).find(fits) || byRank(spare).find(fits);
+          if (li && out.length >= OP_MAX) out.splice(out.indexOf(byRank(out).filter(x => x !== lead).pop()), 1);
+          if (li) out.push(li);
+        }
         return out.sort((a, b) => (b === lead) - (a === lead) || a.dataset.epoch - b.dataset.epoch);
       };
       // The full list, folded under the picks until it's asked for
