@@ -43,7 +43,8 @@ class PicksStrip(unittest.TestCase):
 
     def test_see_all_opens_the_highlights_page_on_that_day(self):
         import comedy_hub
-        self.assertIn('href="highlights/#day=${iso}', picks_strip.JS)
+        self.assertIn("!many ? 'day=' + iso", picks_strip.JS)
+        self.assertIn('href="highlights/#${hash}', picks_strip.JS)
         self.assertIn(r"location.hash.match(/day=(\d{4}", comedy_hub.COMEDY_JS)
 
     def test_games_are_not_skate_nights(self):
@@ -54,7 +55,7 @@ class PicksStrip(unittest.TestCase):
             self.assertFalse(picks_strip.is_game({"name": title, "category": cat}), title)
 
     def test_a_day_short_of_our_picks_is_topped_up_and_says_so(self):
-        for part in ("take(spare, OP_MAX);", "'Our picks' : 'Best bets'", "ours.includes(li)).length >= OP_OURS"):
+        for part in ("(many ? takeBest : take)(spare);", "'Our picks' : 'Best bets'", "ours.includes(li)).length >= OP_OURS"):
             self.assertIn(part, picks_strip.JS)
         row = {"name": "A", "venue": "Never Picked Room", "category": "music", "_rank": 60, "_best": 3, "image": "https://a.com/1.jpg"}
         self.assertIn(' data-best="3" data-kind="0"', picks_strip.attrs(row, False))
@@ -65,6 +66,21 @@ class PicksStrip(unittest.TestCase):
     def test_a_small_day_isnt_folded(self):
         self.assertIn("all <= cards.length + more.length", picks_strip.JS)
         self.assertIn("const on = !short &&", picks_strip.JS)
+
+    def test_several_days_share_one_set_of_picks(self):
+        """This weekend, the next 7 days or a range (Dec 31, 2026): the strongest of them all, then one line for each day."""
+        js, css = picks_strip.JS, picks_strip.CSS
+        self.assertIn("shown.length <= OP_SPAN && ['weekend', 'week', 'range'].includes(timeFilter)", js)
+        for part in ("'this weekend' : 'for the next 7 days'", "`See all ${(+text(d, 'h2 .count')).toLocaleString()}`", "'aria-expanded', open",
+                     "'when=' + timeFilter", "many ? +li.dataset.rank || 0", "worth(li) - 4 * n(kind, li) - n(date, li) / 2",
+                     "days.includes(d) && plain()"):   # a filter, search or area shows the rows at once here too
+            self.assertIn(part, js)
+        self.assertIn(".day.op-line > :not(h2) { display:none !important; }", css)
+        self.assertNotIn('class="day op-line', self.page(""))   # folded by the script, so the page works without it
+
+    def test_see_all_highlights_opens_on_the_same_days(self):
+        import comedy_hub
+        self.assertIn("location.hash.match(/when=(weekend|week)", comedy_hub.COMEDY_JS)
 
     def test_filler_on_a_holiday_says_so_and_is_no_ad(self):
         def ok(about, name="Night Out", source="The Club", day=25):

@@ -49,6 +49,7 @@ PRIVATE_FILES = [
     "local_sources.json",
     "partiful_sources.json",
     "posh_snapshot.json",
+    "home_snapshot.json",
     "studio_classes.json",
     "serpapi_showtimes.json",
     "suggested_venues.json",
@@ -67,6 +68,7 @@ PRIVATE_FILES = [
     "after_3days.json",
     "before_3days.json",
     "canary_events.json",
+    "DESIGN.md",
 ]
 
 
