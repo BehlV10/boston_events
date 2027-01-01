@@ -72,14 +72,15 @@ class ResilientPassAndIfpaTest(unittest.TestCase):
         self.assertTrue(any("test_pass: RuntimeError: boom" in m for m in S.RUN_FAILURES))
 
     def test_scrape_ifpa_nearby_parses_boston_tournament(self):
-        list_html = """
+        day = f"{datetime.now(S.EASTERN) + timedelta(days=30):%b %d, %Y}"
+        list_html = f"""
         <div id="search_result_1">
           <h5><a href="/tournaments/view.php?t=99999">Tilt Through: Roxy's V6</a></h5>
-          <p class="mb-1"><small>Cambridge, MA, United States | Womens Division | Dec 8, 2027</small></p>
+          <p class="mb-1"><small>Cambridge, MA, United States | Womens Division | {day}</small></p>
         </div>
         <div id="search_result_2">
           <h5><a href="/tournaments/view.php?t=99998">Far Away Pinball</a></h5>
-          <p class="mb-1"><small>Portland, ME, United States | Open | Dec 9, 2027</small></p>
+          <p class="mb-1"><small>Portland, ME, United States | Open | {day}</small></p>
         </div>
         """
         detail_html = """
