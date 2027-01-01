@@ -148,6 +148,8 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "the dance complex": (42.36422, -71.10231, "Central Square", "536 Massachusetts Ave, Cambridge", "The Dance Complex"),
     "dance complex": (42.36422, -71.10231, "Central Square", "536 Massachusetts Ave, Cambridge", "The Dance Complex"),
     "dante alighieri society": (42.36685, -71.09201, "Kendall / Inman", "41 Hampshire St, Cambridge", "Dante Alighieri Society"),
+    "chelsea theatre works": (42.39009, -71.03832, "Chelsea", "189 Winnisimmet St, Chelsea", "Chelsea Theatre Works"),
+    "mosesian center for the arts": (42.36275, -71.16469, "Watertown", "321 Arsenal St, Watertown", "Mosesian Center for the Arts"),
     "multicultural arts center": (42.36974, -71.07913, "East Cambridge", "41 Second St, Cambridge", "Multicultural Arts Center"),
 
     # Inman Square
