@@ -79,6 +79,14 @@ class TucksArcadiumTest(unittest.TestCase):
             self.assertEqual(e["category"], "gaming")
             self.assertEqual(e["url"], "https://tucksarcadium.com")
 
+    def test_tucks_night_that_ends_a_month(self):
+        """Friday, April 30 closes at midnight on May 1."""
+        with mock.patch.object(S, "datetime", wraps=datetime) as clock:
+            clock.now.side_effect = lambda tz=None: datetime(2027, 4, 28, 12, tzinfo=S.EASTERN).astimezone(tz)
+            clock.min = datetime.min
+            events = S.scrape_tucks_arcadium("https://tucksarcadium.com", S.UA_CHROME)
+        self.assertIn("2027-05-01T04:00:00+00:00", [e["end"] for e in events])
+
 
 class DowntownBostonBidTest(unittest.TestCase):
     def test_downtown_boston_geo(self):

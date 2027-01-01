@@ -11557,7 +11557,7 @@ def scrape_tucks_arcadium(url, ua):
         # Friday: Neon Nights & Arcade Dreams (3pm - 12am)
         fri = today + timedelta(days=((4 - today.weekday()) % 7) + week * 7)
         dt_fri_start = datetime(fri.year, fri.month, fri.day, 15, 0, tzinfo=EASTERN).astimezone(timezone.utc)
-        dt_fri_end = datetime(fri.year, fri.month, fri.day + 1, 0, 0, tzinfo=EASTERN).astimezone(timezone.utc)
+        dt_fri_end = datetime.combine(fri + timedelta(days=1), datetime.min.time(), tzinfo=EASTERN).astimezone(timezone.utc)
         if dt_fri_end > now:
             events.append({
                 "name": "Neon Nights & Arcade Dreams at Tuck's Arcadium",
@@ -11574,7 +11574,7 @@ def scrape_tucks_arcadium(url, ua):
         # Saturday: Neon Nights & Arcade Dreams (3pm - 12am)
         sat = today + timedelta(days=((5 - today.weekday()) % 7) + week * 7)
         dt_sat_start = datetime(sat.year, sat.month, sat.day, 15, 0, tzinfo=EASTERN).astimezone(timezone.utc)
-        dt_sat_end = datetime(sat.year, sat.month, sat.day + 1, 0, 0, tzinfo=EASTERN).astimezone(timezone.utc)
+        dt_sat_end = datetime.combine(sat + timedelta(days=1), datetime.min.time(), tzinfo=EASTERN).astimezone(timezone.utc)
         if dt_sat_end > now:
             events.append({
                 "name": "Neon Nights & Arcade Dreams at Tuck's Arcadium",
