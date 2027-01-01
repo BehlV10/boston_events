@@ -43,6 +43,10 @@
     "checked": "2026-12-22",
     "image": "https://bceagles.com/images/logos/site/site.png"
   },
+  "https://bceagles.com/calendar.aspx?game_id=26935&sport_id=24": {
+    "checked": "2027-01-01",
+    "image": "https://bceagles.com/images/logos/site/site.png"
+  },
   "https://bceagles.com/calendar.aspx?game_id=26936&sport_id=24": {
     "checked": "2026-12-22",
     "image": "https://bceagles.com/images/logos/site/site.png"
@@ -871,6 +875,10 @@
     "checked": "2026-12-04",
     "image": "https://lyricstage.my.salesforce-sites.com/ticket/servlet/servlet.ImageServer?id=015Qp00000MLXfRIAX&oid=00D2E000000ppj5UAA&lastMod=1787175871000"
   },
+  "https://mitathletics.com/calendar.aspx?game_id=13400&sport_id=26": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://november-project.com/boston/": {
     "checked": "2026-12-22",
     "image": ""
@@ -914,6 +922,10 @@
   "https://partiful.com/e/8GJI97dAjgKGlj9KQRVj": {
     "checked": "2026-12-20",
     "image": "https://partiful.imgix.net/external/user/w2B4lJ7O6k8YWSJ4vWsN/Bs6nBavUYa_KtHhb9pusA?w=1000&h=1250&fit=clip"
+  },
+  "https://partiful.com/e/8TV1QSCRrTHNDX8LpqFM": {
+    "checked": "2027-01-01",
+    "image": "https://partiful.imgix.net/external/user/d6X3eQjbPadeQ4pso26e/g8rMmogKpDC_ShxxyyBe4?w=1000&h=1000&fit=clip"
   },
   "https://partiful.com/e/EvB4EjEECw6C11JcM8YE": {
     "checked": "2026-12-22",
@@ -1411,6 +1423,10 @@
     "checked": "2026-12-26",
     "image": ""
   },
+  "https://www.axs.com/events/1705114/the-jack-wharff-band-tickets?skin=sinclair": {
+    "checked": "2027-01-01",
+    "image": ""
+  },
   "https://www.bidadance.org/": {
     "checked": "2026-12-22",
     "image": ""
@@ -1582,6 +1598,10 @@
   "https://www.icaboston.org/events/90-years-exhibition-tour/": {
     "checked": "2026-12-22",
     "image": "https://www.icaboston.org/wp-content/uploads/2026/06/Art-Resource_MoMA_Orozco_The-Subway.jpg"
+  },
+  "https://www.icaboston.org/events/andrew-schneider-nowiswhenweare-the-stars/": {
+    "checked": "2027-01-01",
+    "image": "https://www.icaboston.org/wp-content/uploads/2026/07/AndrewSchneider-1024x676.png"
   },
   "https://www.icaboston.org/events/art-making-after-dark/": {
     "checked": "2026-12-25",
