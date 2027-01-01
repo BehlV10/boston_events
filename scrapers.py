@@ -744,7 +744,7 @@ def _mark_coolidge_regular_runs(events):
 
 
 def _alamo_effectively_sold_out(cinema_id, session_id, ua):
-    """True when an Alamo session has no regular (non-ADA/companion) seats left.
+    """True when an Alamo session has no regular (non-ADA, companion or house) seats left.
     Fails open (False) on network or schema errors so we never hide a live screening by mistake."""
     if not cinema_id or not session_id:
         return False
@@ -769,7 +769,7 @@ def _alamo_effectively_sold_out(cinema_id, session_id, ua):
         regular_open = sum(
             1 for seat in seats
             if (seat.get("seatStatus") or "").upper() == "EMPTY"
-            and (seat.get("seatStyle") or "").upper() not in ("HANDICAP", "COMPANION", "WHEELCHAIR", "ADA")
+            and (seat.get("seatStyle") or "").upper() not in ("HANDICAP", "COMPANION", "WHEELCHAIR", "ADA", "HOUSE")
         )
         return regular_open == 0
     except Exception:

@@ -40,10 +40,17 @@ _JSONLD_RE = re.compile(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(
 _STRIP_NOISE_RE = re.compile(r"<(?:script|style|noscript|svg|nav|header|footer)\b[^>]*>.*?</(?:script|style|noscript|svg|nav|header|footer)>", re.I | re.S)
 _TAG_RE = re.compile(r"<[^>]+>")
 
+# "Sold out/unavailable" is the key to a seat map or showtime list (Coolidge Corner prints it on every film)
 _SOLD_OUT_PHRASE_RE = re.compile(
-    r"\b(?:this (?:event|show|performance|screening|concert) is )?sold\s*out\b"
+    r"\bsold[\s-]*out\b(?!\s*/)(?!\s+(?:shows?|crowds?|runs?|tours?|houses?|performances?|audiences?|seasons?|every|in (?:minutes|hours|days)))"
     r"|\bno tickets (?:left|available|remaining)\b"
     r"|\ball tickets (?:have been |are )?(?:sold|claimed)\b",
+    re.I,
+)
+# "VIP tables are sold out", "Early bird: sold out", "last year's sold out show": not the whole event
+_PARTIAL_RE = re.compile(
+    r"\b(?:early[\s-]?birds?|vip|tables?|tiers?|balcony|front row|first release|phase \d|presale|pre-sale|packages?|general admission|ga"
+    r"|last (?:year|month|week)(?:'s|\u2019s)?|previous(?:ly)?|past|may (?:be|sell)|might|will|often|usually|once|until|if|when|before)\b[^.!?|]{0,30}$",
     re.I,
 )
 _WAITLIST_RE = re.compile(r"\b(?:join (?:the )?waitlist|waitlist(?: only)?|waiting list)\b", re.I)
@@ -52,7 +59,15 @@ _BUY_CTA_RE = re.compile(
     re.I,
 )
 _JSON_SOLDOUT_RE = re.compile(r'"(?:soldOut|isSoldOut|sold_out)"\s*:\s*true\b|"status"\s*:\s*"(?:SOLD_OUT|SOLDOUT)"')
-_JSON_AVAILABLE_RE = re.compile(r'"(?:soldOut|isSoldOut|sold_out)"\s*:\s*false\b|"has_available_tickets"\s*:\s*true\b|"availability"\s*:\s*"https?://schema\.org/InStock"')
+# A link or button that sells, whatever short label it has ("Tickets", "Book now", "RSVP"). It becomes a BUY mark in the text.
+_LINK_RE = re.compile(r"<(a|button)\b[^>]*>(.*?)</\1>", re.I | re.S)
+_BUY_LABEL_RE = re.compile(
+    r"(?:(?:buy|get|purchase|reserve|order|select|find|book)\b.{0,30}|(?:tickets?|rsvp|register|sign up|checkout|add to cart)\b.{0,20})", re.I | re.S)
+_BUY_MARK = " \u27e6buy\u27e7 "
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+_ANY_DATE_RE = re.compile(
+    r"\b(?P<m>jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)"
+    r"\.?\s+(?P<d>\d{1,2})(?:st|nd|rd|th)?\b(?!:)|\b(?P<m2>1[0-2]|0?[1-9])/(?P<d2>3[01]|[12]\d|0?[1-9])(?:/\d{2,4})?\b(?!/)", re.I)
 
 
 def _iter_jsonld(raw_html):
@@ -105,43 +120,70 @@ def _check_jsonld(raw_html, event_date=None):
     return None
 
 
-def _date_patterns(event_date):
-    if not event_date:
-        return []
-    month_full = event_date.strftime("%B")
-    month_abbr = event_date.strftime("%b")
-    day_num = event_date.day
-    return [
-        re.compile(rf"\b{month_full}\s+0?{day_num}\b", re.I),
-        re.compile(rf"\b{month_abbr}\.?\s+0?{day_num}\b", re.I),
-        re.compile(rf"\b0?{event_date.month}/0?{day_num}(?:/{event_date.year})?\b"),
-    ]
+def _sold_out_in(text):
+    """Whether `text` says the event itself is sold out, not one ticket type or some other show."""
+    return any(not _PARTIAL_RE.search(text[max(0, m.start() - 60):m.start()]) for m in _SOLD_OUT_PHRASE_RE.finditer(text))
 
 
-def _check_date_scoped(text, event_date):
-    """On multi-date pages (e.g. Dec 31 Buy Tickets, Jan 1 SOLD OUT), check right after the event's date."""
-    if not event_date:
+def _can_buy(text):
+    return _BUY_MARK.strip() in text or bool(_BUY_CTA_RE.search(text))
+
+
+def _visible_text(raw_html):
+    """The page's main text, with each link or button that sells tickets turned into a BUY mark."""
+    def link(m):
+        label = " ".join(_TAG_RE.sub(" ", m.group(2)).split())
+        sells = _BUY_LABEL_RE.fullmatch(label) and not _SOLD_OUT_PHRASE_RE.search(label) and not _WAITLIST_RE.search(label)
+        return _BUY_MARK if sells else m.group(0)
+    return " ".join(_TAG_RE.sub(" ", _LINK_RE.sub(link, _STRIP_NOISE_RE.sub(" ", raw_html))).split())
+
+
+def _own_text(text, event_date):
+    """The part of `text` about event_date: from each mention of it to the next other date. All of it when the page
+    names no other date, None when it names only other dates (a calendar or a different night's page)."""
+    marks = []
+    for m in _ANY_DATE_RE.finditer(text):
+        month = _MONTHS.index(m["m"][:3].lower()) + 1 if m["m"] else int(m["m2"])
+        marks.append((m.start(), (month, int(m["d"] or m["d2"]))))
+    if not marks or not event_date:
+        return text
+    own = (event_date.month, event_date.day)
+    days = {day for _at, day in marks}
+    if own not in days:
         return None
-    sold_hits = 0
-    buy_hits = 0
-    for pat in _date_patterns(event_date):
-        for m in pat.finditer(text):
-            # Look at the short window right after this date mention (stopping before the next date header)
-            window = text[m.end():m.end() + 120]
-            if _SOLD_OUT_PHRASE_RE.search(window):
-                sold_hits += 1
-            if _BUY_CTA_RE.search(window):
-                buy_hits += 1
-    if sold_hits and not buy_hits:
-        return (True, bool(_WAITLIST_RE.search(text)))
-    if buy_hits:
-        return (False, False)
-    return None
+    if len(days) == 1:
+        return text
+    ends = [at for at, _day in marks[1:]] + [len(text)]
+    return " | ".join(text[at:end] for (at, day), end in zip(marks, ends) if day == own)
 
 
-def detect_availability(raw_html, url="", event_date=None):
+def _json_says_sold_out(raw_html, name):
+    """A sold-out flag in the page's data counts only on the record with this event's name: the same flag also sits
+    on single ticket types and on other events the page suggests."""
+    want = re.sub(r"\W+", "", name or "").lower()
+    if not want:
+        return False
+    for m in _JSON_SOLDOUT_RE.finditer(raw_html):
+        depth, at = 0, m.start()
+        for at in range(m.start() - 1, max(-1, m.start() - 5000), -1):
+            depth += {"}": 1, "{": -1}.get(raw_html[at], 0)
+            if depth < 0:
+                break
+        else:
+            continue
+        try:
+            record = json.JSONDecoder().raw_decode(raw_html, at)[0]
+        except ValueError:
+            continue
+        if any(re.sub(r"\W+", "", str(record.get(k) or "")).lower() == want for k in ("name", "title", "eventName")):
+            return True
+    return False
+
+
+def detect_availability(raw_html, url="", event_date=None, name=None, several=False):
     """Inspect a ticket/event page's HTML and return (sold_out, waitlist).
-    Fails open -> (False, False) whenever availability is unclear."""
+    Fails open -> (False, False) whenever availability is unclear. several: the page sells more than one showtime
+    that day, so only offers that cover them all can say the day is sold out."""
     if not raw_html or len(raw_html) < 80:
         return (False, False)
 
@@ -149,26 +191,16 @@ def detect_availability(raw_html, url="", event_date=None):
     jl = _check_jsonld(raw_html, event_date=event_date)
     if jl is not None:
         return jl
-
-    # 2. Embedded ticketing JSON flags (when no available/false flag is also present)
-    if _JSON_SOLDOUT_RE.search(raw_html) and not _JSON_AVAILABLE_RE.search(raw_html):
-        return (True, bool(_WAITLIST_RE.search(raw_html)))
-
-    # 3. Visible main-body text (strip scripts, styles, nav, header, footer)
-    cleaned = _STRIP_NOISE_RE.sub(" ", raw_html)
-    text = " ".join(_TAG_RE.sub(" ", cleaned).split())
-    if not text:
+    if several:
         return (False, False)
 
-    # 3a. Date-scoped check first (handles multi-date pages cleanly)
-    scoped = _check_date_scoped(text, event_date)
-    if scoped is not None:
-        return scoped
-
-    # 3b. Single-date fallback: explicit sold-out wording and no active Buy CTA in the main content
-    if _SOLD_OUT_PHRASE_RE.search(text) and not _BUY_CTA_RE.search(text):
+    text = _visible_text(raw_html)
+    own = _own_text(text, event_date)
+    if own is None or _can_buy(own):
+        return (False, False)
+    # 2. The event's own record in the page's data, or 3. the words next to its date
+    if _json_says_sold_out(raw_html, name) or _sold_out_in(own):
         return (True, bool(_WAITLIST_RE.search(text)))
-
     return (False, False)
 
 
@@ -211,6 +243,16 @@ def _save_cache(path, data):
         pass
 
 
+def _start(e):
+    """An event's start in the city's time, or None."""
+    import scrapers as S
+    try:
+        when = datetime.fromisoformat((e.get("date") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return when.astimezone(S.EASTERN) if when.tzinfo else when
+
+
 def check(results, days=DAYS, top=TOP, cache_path=None, fetcher=None, budget=BUDGET_SECS):
     """Find the top `top` featured candidates for the next `days` days across `results`,
     check their ticket pages, and mark any sold-out events with `sold_out = True` (and `waitlist = True`
@@ -223,8 +265,15 @@ def check(results, days=DAYS, top=TOP, cache_path=None, fetcher=None, budget=BUD
     cache_path = cache_path or os.path.join(S.CACHE_DIR, "_featured_check.json")
     fetcher = fetcher or (lambda u: _fetch_html(u, S.UA_CHROME))
 
-    # Build a temporary dated view using the same grouping & ranking as the homepage
-    dated_all, _tba, _ongoing = template.group_by_date(results)
+    # A temporary dated view with the homepage's grouping and ranking. Only the days being checked go in: merging
+    # copies over New York's whole calendar takes minutes.
+    today = datetime.now(S.EASTERN).date()
+    soon = []
+    for r in results:
+        near = [e for e in r.get("events") or [] if (when := _start(e)) and -1 <= (when.date() - today).days <= days]
+        if near:
+            soon.append({**r, "events": near})
+    dated_all, _tba, _ongoing = template.group_by_date(soon)
     dated = [(d, [e for e in evs if not e.get("film_only")]) for d, evs in dated_all]
     dated = [(d, evs) for d, evs in dated if evs][:days]
     if not dated:
@@ -235,7 +284,7 @@ def check(results, days=DAYS, top=TOP, cache_path=None, fetcher=None, budget=BUD
     is_pick = lambda e: bool(template._get_event_highlight(e, highlights))
     chosen_days = best.choose_days(dated, is_pick)
 
-    # Map candidate (url, day) -> list of matching raw event dicts in `results`
+    # Map candidate (url, day) -> its ranked copies
     by_url_day = {}
     for day, evs in chosen_days:
         for e in evs[:top]:
@@ -246,6 +295,13 @@ def check(results, days=DAYS, top=TOP, cache_path=None, fetcher=None, budget=BUD
 
     if not by_url_day:
         return {"checked": 0, "sold_out": 0}
+
+    starts = {}   # {(url, day): the different start times sold on that page}
+    for r in results:
+        for e in r.get("events") or []:
+            when = _start(e)
+            if when and e.get("url"):
+                starts.setdefault((e["url"].strip(), when.date()), set()).add((when.hour, when.minute))
 
     now = time.time()
     cache = _load_cache(cache_path)
@@ -264,22 +320,25 @@ def check(results, days=DAYS, top=TOP, cache_path=None, fetcher=None, budget=BUD
         # Fetch each unique URL once even if it appears on multiple days
         unique_urls = list(dict.fromkeys(u for u, _d, _c in to_fetch))
         pages = {}
+
+        def read(u):   # None: out of time, so leave it for the next run
+            return None if time.monotonic() >= deadline else fetcher(u)
+
         with ThreadPoolExecutor(max_workers=WORKERS) as ex:
-            futs = {}
-            for u in unique_urls:
-                if time.monotonic() >= deadline:
-                    break
-                futs[ex.submit(fetcher, u)] = u
+            futs = {ex.submit(read, u): u for u in unique_urls}
             for f in as_completed(futs):
                 u = futs[f]
                 try:
-                    pages[u] = f.result() or ""
+                    page = f.result()
                 except Exception:
-                    pages[u] = ""
+                    page = ""
+                if page is not None:
+                    pages[u] = page
         for url, day, ckey in to_fetch:
             if url not in pages:
                 continue
-            so, wl = detect_availability(pages[url], url=url, event_date=day)
+            so, wl = detect_availability(pages[url], url=url, event_date=day, name=by_url_day[(url, day)][0].get("name"),
+                                         several=len(starts.get((url, day), ())) > 1)
             cache[ckey] = {"sold_out": so, "waitlist": wl, "ts": now}
         _save_cache(cache_path, cache)
 
@@ -295,15 +354,10 @@ def check(results, days=DAYS, top=TOP, cache_path=None, fetcher=None, budget=BUD
         sold_map = {(u, d): wl for u, d, wl in sold_keys}
         for r in results:
             for e in r.get("events") or []:
-                url = (e.get("url") or "").strip()
-                raw_date = e.get("date") or ""
-                if not url or not raw_date:
+                url, when = (e.get("url") or "").strip(), _start(e)
+                if not url or not when:
                     continue
-                try:
-                    when = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
-                except ValueError:
-                    continue
-                day = (when.astimezone(S.EASTERN) if when.tzinfo else when).date()
+                day = when.date()
                 if (url, day) in sold_map and not e.get("sold_out"):
                     e["sold_out"] = True
                     if sold_map[(url, day)]:
