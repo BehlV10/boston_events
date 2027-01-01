@@ -189,7 +189,7 @@
     "venue": "Harvard-Epworth United Methodist Church"
    }
   ],
-  "fetched_at": "2026-12-31T20:44:02+00:00"
+  "fetched_at": "2027-01-01T20:36:40+00:00"
  },
  "neffa": {
   "events": [
@@ -254,19 +254,10 @@
     "venue": "Concord Scout House"
    }
   ],
-  "fetched_at": "2026-12-31T20:44:02+00:00"
+  "fetched_at": "2027-01-01T20:36:40+00:00"
  },
  "swing_central": {
   "events": [
-   {
-    "address": "26 New St, Cambridge, MA 02138",
-    "category": "dance",
-    "date": "2027-01-01T00:30:00+00:00",
-    "name": "New Year’s Eve Dance at Epic Ballroom (Swing Dance)",
-    "price": null,
-    "url": "https://bostonswingcentral.wufoo.com/forms/new-years-eve-dance/",
-    "venue": "Epic Ballroom"
-   },
    {
     "address": "26 New St, Cambridge, MA 02138",
     "category": "dance",
@@ -275,8 +266,35 @@
     "price": "$11–$13",
     "url": "https://bostonswingcentral.wufoo.com/forms/new-year-day-dj-jam-jan-1/",
     "venue": "Epic Ballroom"
+   },
+   {
+    "address": "26 New St, Cambridge, MA 02138",
+    "category": "dance",
+    "date": "2027-01-09T01:00:00+00:00",
+    "name": "Mystic Swing All-Stars",
+    "price": "$18–$20",
+    "url": "https://bostonswingcentral.wufoo.com/forms/mystic-swing-all-stars-jan-8th/",
+    "venue": "Epic Ballroom"
+   },
+   {
+    "address": "26 New St, Cambridge, MA 02138",
+    "category": "dance",
+    "date": "2027-01-16T01:00:00+00:00",
+    "name": "The Whozit/Whatzit All-Star Band at Epic Ballroom (Swing Dance)",
+    "price": "$18–$20",
+    "url": "https://bostonswingcentral.wufoo.com/forms/the-whozitwhatzit-allstar-band-jan-15th/",
+    "venue": "Epic Ballroom"
+   },
+   {
+    "address": "26 New St, Cambridge, MA 02138",
+    "category": "dance",
+    "date": "2027-01-23T01:00:00+00:00",
+    "name": "Annie & The Fur Trappers at Epic Ballroom (Swing Dance)",
+    "price": "$18–$20",
+    "url": "https://bostonswingcentral.wufoo.com/forms/annie-the-fur-trappers-jan-22/",
+    "venue": "Epic Ballroom"
    }
   ],
-  "fetched_at": "2026-12-31T20:44:02+00:00"
+  "fetched_at": "2027-01-01T20:36:40+00:00"
  }
 }
