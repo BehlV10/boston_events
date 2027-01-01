@@ -18790,7 +18790,57 @@ from social_dances import scrape_saved_dances  # noqa: E402
 from dance_sources import LEADS_SOURCE, scrape_19hz, scrape_scorpion  # noqa: E402  (they import this module when called)
 
 # Readers that work but are switched off. To turn one on, move its row into _ALL_VENUES.
+
+def scrape_common_steps(url, ua):
+    """Common Steps (Cambridge/Somerville/Boston): static JS event array at commonsteps.us/content/events.js."""
+    r = requests.get(url, headers={"User-Agent": ua}, timeout=15)
+    r.raise_for_status()
+    text = r.text
+    zone = ZoneInfo("America/New_York")
+    today = datetime.now(zone).date()
+    out = []
+    for blk in re.findall(r"\{[^{}]*title\s*:[^{}]*\}", text, re.S):
+        def _field(k):
+            m = re.search(rf'{k}\s*:\s*"([^"]*)"', blk)
+            return m.group(1).strip() if m else ""
+        title, ds = _field("title"), _field("date")
+        if not (title and re.fullmatch(r"\d{4}-\d{2}-\d{2}", ds)):
+            continue
+        d = date.fromisoformat(ds)
+        if d < today:
+            continue
+        st = _field("start")
+        tm = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", st, re.I)
+        hr, mn = (19, 0)
+        if tm:
+            hr = int(tm.group(1))
+            mn = int(tm.group(2) or 0)
+            ap = (tm.group(3) or "").lower()
+            if ap == "pm" and hr < 12: hr += 12
+            elif ap == "am" and hr == 12: hr = 0
+        venue = _field("venue") or _field("area") or "Cambridge / Somerville"
+        addr = ", ".join(x for x in (_field("venue"), _field("area")) if x) or "Cambridge, MA"
+        note = _field("note")
+        price_m = re.search(r"\$\d+(?:\s*[-–]\s*\$\d+)?", note)
+        price = "Free" if "free" in (title + " " + note).lower() else (price_m.group(0) if price_m else None)
+        begin = datetime(d.year, d.month, d.day, hr, mn, tzinfo=zone)
+        ev = {
+            "name": title,
+            "url": _field("link") or "https://commonsteps.us/#dates",
+            "venue": venue,
+            "address": addr,
+            "category": "community",
+            "price": price,
+            "description": note,
+            "date": begin.astimezone(timezone.utc).isoformat(),
+        }
+        if not st:
+            ev["_time_unknown"] = True
+        out.append(ev)
+    return out
+
 _ALL_VENUES = [
+    {"name": "Common Steps (Argentine Tango)", "url": "https://commonsteps.us/content/events.js", "ua": UA_CHROME, "scraper": scrape_common_steps, "default_category": "community"},
     # Another site's club list, read only to fill gaps: fold_leads() (template.py) drops each night one of the sources
     # below has. When a room keeps showing up from here, look for its own calendar first.
     {"name": LEADS_SOURCE, "url": "https://19hz.info/eventlisting_Massachusetts.php", "ua": UA_CHROME, "scraper": scrape_19hz, "default_category": "clubbing"},
