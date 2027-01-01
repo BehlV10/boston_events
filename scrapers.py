@@ -1292,8 +1292,8 @@ def scrape_brookline_library(url, ua):
 
 
 def scrape_boston_childrens_museum(url, ua):
-    """Boston Children's Museum: event posts (EventON) from the WordPress API; start time from
-    each page's JSON-LD (offsets written "-5:00", which fromisoformat rejects)."""
+    """Boston Children's Museum: event posts (EventON) from the WordPress API; the times come from each
+    page's data-time="start-end" (Unix seconds). Notices about closed rooms are left out."""
     from concurrent.futures import ThreadPoolExecutor
     posts = _SESSION.get(url, params={"per_page": 60}, headers={"User-Agent": ua}, timeout=20).json()
     now = datetime.now(timezone.utc)
@@ -1305,18 +1305,19 @@ def scrape_boston_childrens_museum(url, ua):
         except Exception:
             return []
         out = []
-        for m in re.finditer(r'"startDate"\s*:\s*"(\d{4}-\d{2}-\d{2})T(\d{1,2}):(\d{2})([+-])(\d{1,2}):?(\d{2})"', html):
-            d, hh, mm, sign, oh, om = m.groups()
-            iso = f"{d}T{int(hh):02d}:{mm}:00{sign}{int(oh):02d}:{om}"
-            try:
-                dt = datetime.fromisoformat(iso)
-            except ValueError:
-                continue
+        name = _html_unescape(_html_unescape((post.get("title") or {}).get("rendered") or "")).strip()
+        if re.search(r"(?i)\bclosed\b|\bopens at\b", name):
+            return []
+        for start, stop in re.findall(r'data-time="(\d{9,11})-(\d{9,11})"', html):
+            dt, end = (datetime.fromtimestamp(int(t), timezone.utc) for t in (start, stop))
             if dt < now - timedelta(hours=2):
                 continue
+            local = dt.astimezone(EASTERN)
+            all_day = (local.hour, local.minute) == (0, 0)  # midnight to midnight: the day, with no time
             out.append({
-                "name": _html_unescape(_html_unescape((post.get("title") or {}).get("rendered") or "")).strip(),
-                "date": dt.astimezone(timezone.utc).isoformat(),
+                "name": name,
+                "date": local.date().isoformat() if all_day else dt.isoformat(),
+                "end": end.isoformat() if end > dt and not all_day else None,
                 "url": link,
                 "venue": "Boston Children's Museum",
                 "price": None,
@@ -1336,23 +1337,47 @@ def scrape_boston_childrens_museum(url, ua):
 
 
 def scrape_puppet_showplace(url, ua):
-    """Puppet Showplace Theater (Brookline Village): Squarespace calendar of family shows."""
-    out = []
-    for e in scrape_squarespace(url, ua):
-        e["venue"] = "Puppet Showplace Theater"
-        # adult "Puppet Slams" and workshops aren't kids' shows
-        try:
-            evening = datetime.fromisoformat(e["date"]).astimezone(EASTERN).hour >= 19
-        except (KeyError, TypeError, ValueError):
-            evening = False
-        name = e.get("name") or ""
-        if re.search(r"(?i)\binfo session\b|\bvolunteer\b", name):
-            e["category"] = "community"
-        elif evening or re.search(r"(?i)\bslam\b|\b(?:18|21)\+|adults?\b|workshop", name):
-            e["category"] = "theater"  # evening shows and slams are for grown-ups
-        else:
-            e["category"] = "family"
-        out.append(e)
+    """Puppet Showplace Theater (Brookline Village). Its calendar page shows only the current month, and robots.txt
+    closes the other months, so this reads the home page's list of coming shows. Each card links to a dated address
+    and gives that day's showtimes, "Jan 2 (Sat) 2027: 10:30 am | 1:00 pm". Week-long camps are left out."""
+    now, out, seen = datetime.now(EASTERN), [], set()
+    cards = fetch_soup(url, ua).select(".summary-item-record-type-event")
+    if not cards:
+        raise RuntimeError("Puppet Showplace: no shows on the home page (layout changed?)")
+    for card in cards:
+        link, title = card.select_one('a[href^="/calendar/20"]'), card.select_one(".summary-title")
+        excerpt = card.select_one(".summary-excerpt")
+        day = re.match(r"/calendar/(\d{4})/(\d{2})/(\d{2})/", link["href"]) if link else None
+        if not day or not title or not excerpt:
+            continue
+        name, text = " ".join(title.get_text(" ", strip=True).split()), excerpt.get_text(" ", strip=True)
+        # the times end where the description starts
+        line = re.match(r"[A-Z][a-z]{2} \d{1,2} \([A-Z][a-z]{2}\)[\s|]*\d{4}\s*:\s*((?:\s*\|?\s*\d{1,2}(?::\d{2})?\s*[ap]m(?:\s*[-–]\s*\d{1,2}(?::\d{2})?\s*[ap]m)?"
+                        r"(?:\s*\([^)]*\))?)+)", text, re.I)
+        if not line or re.match(r"(?i)field trips? available", name):
+            continue
+        for slot in line.group(1).split("|"):
+            clock = _first_time_in(slot)
+            if not clock:
+                continue
+            start = datetime(*(int(x) for x in day.groups()), *clock, tzinfo=EASTERN)
+            key = (link["href"], start)
+            if start < now - timedelta(hours=2) or key in seen:
+                continue
+            seen.add(key)
+            # adult "Puppet Slams" and workshops aren't kids' shows
+            if re.search(r"(?i)\binfo session\b|\bvolunteer\b", name):
+                category = "community"
+            elif start.hour >= 19 or re.search(r"(?i)\bslam\b|\b(?:18|21)\+|adults?\b|workshop", name):
+                category = "theater"  # evening shows and slams are for grown-ups
+            else:
+                category = "family"
+            event = {"name": name, "date": start.astimezone(timezone.utc).isoformat(), "url": urljoin(url, link["href"]),
+                     "venue": "Puppet Showplace Theater", "price": "Pay what you can" if "PWYC" in slot else None, "category": category}
+            at = re.search(r"First Night Boston|Belmont World Film", name)
+            if at:  # played elsewhere, not at the theater
+                event["venue"] = at.group(0)
+            out.append(event)
     return out
 
 
@@ -9653,8 +9678,6 @@ def scrape_museum_of_science(url, ua):
     programs) from the site's event-listing API; each result is an HTML card with a date/time
     line, title and summary. Family programs go to Kids & Family."""
     out, now = [], datetime.now(timezone.utc)
-    months = {m: i for i, m in enumerate(("January", "February", "March", "April", "May", "June", "July",
-                                          "August", "September", "October", "November", "December"), 1)}
     for page in range(4):
         resp = _SESSION.get(url, params={"items_per_page": 18, "sort_by": "date_asc", "page": page},
                             headers={"User-Agent": ua, "Accept": "application/json"}, timeout=20)
@@ -9671,15 +9694,15 @@ def scrape_museum_of_science(url, ua):
             info_txt = re.sub(r"\s+", " ", info_txt).strip()
             summ = re.search(r'listing-item__summary">(.*?)</div>', card, re.S)
             summary = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", summ.group(1)))).strip() if summ else ""
-            dm = re.search(_MONTHS_RE + r"\s+(\d{1,2})(?:\s*[–-]\s*\d{1,2})?,\s*(\d{4})", info_txt)
+            dm = re.search(_MONTHS_RE + r"\s+(\d{1,2})(?:\s*[–-]\s*\d{1,2})?(?:,\s*(\d{4}))?", info_txt)
             if not title or not dm:
+                continue
+            day = _run_dates(f"{dm.group(1)} {dm.group(2)}" + (f", {dm.group(3)}" if dm.group(3) else ""))
+            if not day:
                 continue
             hm = None if re.search(r"(?i)\ball day\b", info_txt) else _first_time_in(info_txt[dm.end():])
             hour, minute = hm or (10, 0)
-            try:
-                dt = datetime(int(dm.group(3)), months[dm.group(1)], int(dm.group(2)), hour, minute, tzinfo=EASTERN)
-            except ValueError:
-                continue
+            dt = datetime(day[0].year, day[0].month, day[0].day, hour, minute, tzinfo=EASTERN)
             if dt.astimezone(timezone.utc) < now - timedelta(hours=6):
                 continue
             blob = f"{title} {info_txt} {summary}"
@@ -18637,6 +18660,88 @@ def scrape_boston_playwrights(url, ua, venue="Boston Playwrights' Theatre", addr
     return events
 
 
+def scrape_patronticket(url, ua, category="music", halls=None):
+    """A presenter's PatronTicket box office (Salesforce), from the public list its own ticket page loads
+    (…/ticket/PatronTicket__PublicApiEventList). Subscriptions and donations have no hall and are skipped.
+    halls: {hall as listed: (name we use, address)}."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    data = resp.json()
+    now, out = datetime.now(timezone.utc), []
+    for show in data["events"]:
+        name = re.sub(r"\s+-\s+[A-Z][a-z]+\.? \d.*$", "", html.unescape(show.get("name") or "")).strip()  # "… - May 14, 2027"
+        for at in show.get("instances") or []:
+            hall = (data["venues"].get(at.get("venueId")) or {}).get("name")
+            when = (at.get("formattedDates") or {}).get("ISO8601")
+            if not name or not hall or not when:
+                continue
+            start = datetime.fromisoformat(when.replace("Z", "+00:00"))
+            if start < now:
+                continue
+            venue, address = (halls or {}).get(hall, (hall, None))
+            event = {"name": name, "date": start.isoformat(), "url": at.get("purchaseUrl") or show.get("purchaseUrl"),
+                     "venue": venue, "price": None, "category": category}
+            if address:
+                event["address"] = address
+            if at.get("soldOut"):
+                event["description"] = "Sold out."
+            out.append(event)
+    return out
+
+
+def scrape_company_one(url, ua):
+    """Company One Theatre's season page: a run per production, each in a hall it names. The heading carries the
+    credits too ("Titans: A City Symphony a new play by …"), so the name stops before them."""
+    events = scrape_run_cards(url, ua, venue="Company One Theatre", address=None, link_re=r"^/tickets/company-one-theatre/",
+                              elsewhere={"The Modern Theatre": "525 Washington St, Boston, MA 02111",
+                                         "Boston Playwrights\u2019 Theatre": "949 Commonwealth Ave, Boston, MA 02215"})
+    for e in events:
+        e["name"] = re.split(r"\s+(?=an? (?:new|world)\b|directed by\b|by [A-Z])", e["name"])[0]
+    return events
+
+
+_ASP_SHOW_RE = re.compile(r"title:`([^`]+)`(?:(?!title:`).)*?dates:`([^`]+)`,venue:`([^`]+)`((?:(?!title:`).)*)", re.S)
+_ASP_HALLS = {
+    "Multicultural Arts Center": "41 Second St, Cambridge, MA 02141",
+    "Mosesian Center for the Arts": "321 Arsenal St, Watertown, MA 02472",
+    "Hibernian Hall": "184 Dudley St, Roxbury, MA 02119",
+}
+
+
+def scrape_actors_shakespeare(url, ua):
+    """Actors' Shakespeare Project. The site is one script with the season written into it: each production's
+    title, run ("January 28 - February 21, 2027"), hall and ticket link. It gives no showtimes, so these are runs."""
+    page = _SESSION.get(url, headers={"User-Agent": ua}, timeout=20)
+    page.raise_for_status()
+    script = re.search(r'src="(/assets/index-[^"]+\.js)"', page.text)
+    if not script:
+        raise RuntimeError("Actors' Shakespeare Project: no season script (layout changed?)")
+    resp = _SESSION.get(urljoin(url, script.group(1)), headers={"User-Agent": ua}, timeout=20)
+    resp.raise_for_status()
+    resp.encoding = "utf-8"
+    shows = _ASP_SHOW_RE.findall(resp.text)
+    if not shows:
+        raise RuntimeError("Actors' Shakespeare Project: no productions in the season script (layout changed?)")
+    today, out, seen = datetime.now(EASTERN).date(), [], set()
+    for title, dates, venue, rest in shows:
+        text = _plain_run_text(dates)
+        ticket = re.search(r"ticketLink:`(https://[^`]+)`", rest)
+        ongoing = re.search(r"(?i)now through (.+)", text)
+        run = _run_dates(ongoing.group(1) if ongoing else text, today)
+        if ongoing and run:
+            run = (min(today, run[1]), run[1])
+        # past seasons are in the same script; those have no ticket link
+        if not run or not ticket or run[1] < today or title in seen:
+            continue
+        seen.add(title)
+        event = _run_event(html.unescape(title), ticket.group(1), run, today, venue, _ASP_HALLS.get(venue))
+        if ongoing:
+            event.update({"name": f"{title} (through {run[1]:%b} {run[1].day})", "date": None, "_exhibition": True,
+                          "_closes": run[1].isoformat(), "description": f"On stage now, through {run[1]:%B} {run[1].day}."})
+        out.append(event)
+    return out
+
+
 from social_dances import scrape_saved_dances  # noqa: E402
 from dance_sources import LEADS_SOURCE, scrape_19hz, scrape_scorpion  # noqa: E402  (they import this module when called)
 
@@ -18849,7 +18954,7 @@ _ALL_VENUES = [
     {"name": "Discovery Museum", "url": "https://www.discoveryacton.org/visit/events-programs", "ua": UA_CHROME, "scraper": scrape_discovery_museum, "default_category": "family"},
     {"name": "Emerald Necklace Conservancy", "url": "https://www.emeraldnecklace.org/calendar", "ua": UA_CHROME, "scraper": scrape_emerald_necklace, "default_category": "outdoors"},
     {"name": "City of Boston", "url": "https://www.boston.gov/events", "ua": UA_CHROME, "scraper": scrape_boston_gov, "default_category": "community"},
-    {"name": "Puppet Showplace Theater", "url": "https://www.puppetshowplace.org/calendar", "ua": UA_CHROME, "scraper": scrape_puppet_showplace, "default_category": "family"},
+    {"name": "Puppet Showplace Theater", "url": "https://www.puppetshowplace.org/", "ua": UA_CHROME, "scraper": scrape_puppet_showplace, "default_category": "family"},
     {"name": "Crystal Ballroom", "url": "https://www.crystalballroomboston.com/events/", "ua": UA_CHROME, "scraper": scrape_crystal_ballroom, "default_category": "music"},
     {"name": "Fever (Candlelight, The Jazz Room)", "url": "https://feverup.com/en/boston/candlelight", "ua": UA_CHROME, "scraper": scrape_fever, "default_category": "music"},
     {"name": "Museum Exhibitions", "url": "https://www.mfa.org/exhibitions", "ua": UA_CHROME, "scraper": scrape_museum_exhibitions, "default_category": "art"},
@@ -19022,9 +19127,18 @@ _ALL_VENUES += [
     {"name": "Merrimack Repertory Theatre", "url": "https://mrt.org/see-a-show/2026-27-season/", "ua": UA_CHROME,
      "scraper": _engine(scrape_run_cards, venue="Merrimack Repertory Theatre", address="50 E Merrimack St, Lowell, MA 01852",
                         link_re=r"^/show/[^/]+/?$"), "default_category": "theater"},
-    {"name": "Apollinaire Theatre Company", "url": "https://www.apollinairetheatre.com/productions/season.php", "ua": UA_CHROME,
-     "scraper": _engine(scrape_run_cards, venue="Apollinaire Theatre Company", address="189 Winnisimmet St, Chelsea, MA 02150",
-                        link_re=r"^/34707/production/\d+$"), "default_category": "theater"},
+    {"name": "Apollinaire Theatre Company", "url": "https://ci.ovationtix.com/34707", "ua": UA_CHROME,  # at Chelsea Theatre Works
+     "scraper": _engine(scrape_ovationtix_calendar, client_id=34707, venue="Chelsea Theatre Works",
+                        address="189 Winnisimmet St, Chelsea, MA 02150", category="theater"), "default_category": "theater"},
+    {"name": "Actors' Shakespeare Project", "url": "https://actorsshakespeareproject.org/", "ua": UA_CHROME,
+     "scraper": scrape_actors_shakespeare, "default_category": "theater"},
+    {"name": "Boston Baroque", "url": "https://bostonbaroque.my.salesforce-sites.com/ticket/PatronTicket__PublicApiEventList",
+     "ua": UA_CHROME, "scraper": _engine(scrape_patronticket, halls={
+         "NEC Jordan Hall (Boston)": ("Jordan Hall", "30 Gainsborough St, Boston, MA 02115"),
+         "Sanders Theatre at Harvard University (Cambridge)": ("Sanders Theatre", "45 Quincy St, Cambridge, MA 02138")}),
+     "default_category": "music"},
+    {"name": "Company One Theatre", "url": "https://companyone.org/season28/", "ua": UA_CHROME,
+     "scraper": scrape_company_one, "default_category": "theater"},
     {"name": "Greater Boston Stage Company", "url": "https://www.greaterbostonstage.org/", "ua": UA_CHROME,
      "scraper": _engine(scrape_run_cards, venue="Greater Boston Stage Company", address="395 Main St, Stoneham, MA 02180",
                         link_re=r"^/shows-tickets/(?:mainstage|special-events)/[^/]+/?$"), "default_category": "theater"},
