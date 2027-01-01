@@ -1,13 +1,14 @@
 """Machine-readable event data for apps and AI connectors: /api/v1/index.json plus one
 /api/v1/days/YYYY-MM-DD.json per day for the next three weeks.
 
-Each event is the short public listing only (title, time, venue, area, price, category, link
-back to the source), never full scraped descriptions or images. The MCP connector
+Each event is the short public listing only (title, time, venue, area, price, category, a blurb of
+at most 240 characters, link back to the source), never full scraped descriptions or images. The MCP connector
 (connector/) and the Notion Worker read these files, so the website, the connector and Notion
 always show the same listings. The same module lives in nyc_events and boston_events; each
 passes its own area/geo helpers.
 """
 import hashlib
+import html
 import json
 import os
 import re
@@ -48,6 +49,17 @@ def _clean(text, limit):
     return re.sub(r"\s+", " ", str(text or "")).strip()[:limit] or None
 
 
+def _summary(text, limit=240):
+    """A listing's blurb as one plain line: no HTML, Markdown marks or links, cut at a word."""
+    text = html.unescape(re.sub(r"<[^>]+>", " ", str(text or "")))
+    text = re.sub(r"\(?https?://\S+", " ", text)
+    text = re.sub(r"\\+(?=\W|$)|\*{1,3}|#{2,}", "", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) > limit:
+        text = text[:limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:-") + "…"
+    return text or None
+
+
 def event_record(e, city, area_fn=None, geo_fn=None):
     """The public listing for one event, or None when it has no title/start/link."""
     start = _start(e)
@@ -83,6 +95,7 @@ def event_record(e, city, area_fn=None, geo_fn=None):
         "price": _clean(e.get("price"), 40),
         "free": _is_free(e),
         "category": _clean(e.get("category"), 40),
+        "description": _summary(e.get("description")),
         "url": url,
         "source": _clean(e.get("_source_venue") or e.get("source"), 80),
     }
