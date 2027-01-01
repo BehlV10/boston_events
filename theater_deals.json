@@ -148,7 +148,7 @@
    "name": "LaRoyce Hawkins & Friends - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 21,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48795-laroyce-hawkins-and-friends"
   },
@@ -188,7 +188,7 @@
    "name": "Mexodus - In-app Lottery",
    "venue": "Loeb Drama Center",
    "price": null,
-   "lottery": 65,
+   "lottery": null,
    "category": "Musicals",
    "url": "https://www.todaytix.com/boston/shows/48808-mexodus"
   },
@@ -228,7 +228,7 @@
    "name": "Starman: The Bowie Tribute - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 14,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48797-starman-the-bowie-tribute"
   },
@@ -305,5 +305,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2027-01-01T06:31:46+00:00"
+ "fetched_at": "2027-01-01T18:11:04+00:00"
 }
