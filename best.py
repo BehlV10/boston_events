@@ -59,7 +59,7 @@ _LIBRARY_RE = re.compile(r"(?i)\blibrar(?:y|ies)\b|\bbpl\b|\bnypl\b")
 _EVENT_OF_RE = re.compile(r"(?i)\bfirst night\b|\bwinter ?jazz ?fest\b|\bpublic theater'?s? under the radar\b|\bunder the radar\b|\b[\w']+ (?:film |music |jazz |comedy |arts? )?festival\b")
 # How often past roundups took one-time events of each kind, as points: 30% of plays and special screenings, 15% of concerts,
 # 13% of comedy, 3% of club nights, 2% of classes and food
-_KIND_BONUS = {"Theater & dance": 6, "Film": 6, "Music": 4, "Comedy": 4, "DJs & parties": -7, "Games & sports": -2, "Out & about": -3, "Kids & family": -7}
+_KIND_BONUS = {"Theater & dance": 6, "Film": 2, "Music": 4, "Comedy": 4, "DJs & parties": -7, "Games & sports": -2, "Out & about": -3, "Kids & family": -7}
 _CLUB_AD_RE = re.compile(r"(?i)\bposh\b")
 _REPEAT = {"one-off": 0, "repeats": -5, "weekly": -14, "run": -10}
 
