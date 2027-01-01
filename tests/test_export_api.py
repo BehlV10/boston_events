@@ -19,6 +19,20 @@ def ev(name, date, venue="Caveat", price=None, **kw):
 
 
 class ExportApiTest(unittest.TestCase):
+    def test_description_is_one_short_plain_line(self):
+        at = "2026-11-28T23:00:00+00:00"
+        long = "Jazz &amp; <b>blues</b>\n with " + "friends " * 60
+        events = [ev("A", at, description=long), ev("B", at), ev("C", at, description="\\*GET TICKETS AT - (https://x.org/e/1?a=b) Chess night"),
+                  ev("D", at, description="<p> </p>")]
+        _index, days = A.build_api(events, "boston", "https://x", now=NOW)
+        a, b, c, d = days["2026-11-28"]["events"]
+        self.assertTrue(a["description"].startswith("Jazz & blues with friends"))
+        self.assertTrue(a["description"].endswith("friends…"))   # cut at a word
+        self.assertLessEqual(len(a["description"]), 240)
+        self.assertNotIn("description", b)
+        self.assertEqual(c["description"], "GET TICKETS AT - Chess night")
+        self.assertNotIn("description", d)
+
     def test_days_window_dedupe_and_fields(self):
         events = [
             ev("Show A", "2026-11-28T23:00:00+00:00", price="Free"),
