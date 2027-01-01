@@ -7,398 +7,8 @@ X-WR-CALNAME:Boston Live Events & Shows
 X-WR-TIMEZONE:America/New_York
 X-WR-CALDESC:Curated live shows, concerts, and comedy across Boston, Cambridge, and Somerville.
 BEGIN:VEVENT
-UID:20261231_1419164879@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20261231
-SUMMARY:Mourning Night - Y2k27 - New Year's Eve! @ Middle East
-LOCATION:Middle East, Boston MA
-DESCRIPTION:Mourning Night - Y2k27 - New Year's Eve! live at Middle East. Zero ticket broker fees. Details: https://www.ticketweb.com/event/mourning-night-nye-middle-east-downstairs-tickets/14447554
-URL:https://www.ticketweb.com/event/mourning-night-nye-middle-east-downstairs-tickets/14447554
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_8354795393@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Boston New Years Eve 2027 Annual Bar Crawl | Faneuil Hall & Td Garden @ West End Johnnie's
-LOCATION:West End Johnnie's, Boston MA
-DESCRIPTION:Boston New Years Eve 2027 Annual Bar Crawl | Faneuil Hall & Td Garden live at West End Johnnie's. Zero ticket broker fees. Details: https://www.eventbrite.com/e/boston-new-years-eve-2027-annual-bar-crawl-faneuil-hall-td-garden-tickets-2005088420441
-URL:https://www.eventbrite.com/e/boston-new-years-eve-2027-annual-bar-crawl-faneuil-hall-td-garden-tickets-2005088420441
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_6499790594@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Spy Bar Nye 2027 Midnight Rendezvous @ Spy Bar
-LOCATION:Spy Bar, Boston MA
-DESCRIPTION:Spy Bar Nye 2027 Midnight Rendezvous live at Spy Bar. Zero ticket broker fees. Details: https://ra.co/events/2599818
-URL:https://ra.co/events/2599818
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_7045750272@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Syr / Xen Chron / Midnight Climax / DJ Steeltoe @ The Middle East
-LOCATION:The Middle East, Boston MA
-DESCRIPTION:Syr / Xen Chron / Midnight Climax / DJ Steeltoe live at The Middle East. Zero ticket broker fees. Details: https://ra.co/events/2613426
-URL:https://ra.co/events/2613426
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_6962416226@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Westin Copley Back Bay Ball New Years Eve 2027 @ Westin Copley
-LOCATION:Westin Copley, Boston MA
-DESCRIPTION:Westin Copley Back Bay Ball New Years Eve 2027 live at Westin Copley. Zero ticket broker fees. Details: https://ra.co/events/2499957
-URL:https://ra.co/events/2499957
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_3938284877@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Night In Vegas @ The w/ Hotel | Boston New Years Eve 2027 | Theater District @ W Boston
-LOCATION:W Boston, Boston MA
-DESCRIPTION:Night In Vegas @ The w/ Hotel | Boston New Years Eve 2027 | Theater District live at W Boston. Zero ticket broker fees. Details: https://www.eventbrite.com/e/night-in-vegas-the-w-hotel-boston-new-years-eve-2027-theater-district-tickets-2004961746556
-URL:https://www.eventbrite.com/e/night-in-vegas-the-w-hotel-boston-new-years-eve-2027-theater-district-tickets-2004961746556
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_9031658886@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Azure Presents: Nye at Sowa Power Station Boston w/ Sistek @ Sowa Power Station
-LOCATION:Sowa Power Station, Boston MA
-DESCRIPTION:Azure Presents: Nye at Sowa Power Station Boston w/ Sistek live at Sowa Power Station. Zero ticket broker fees. Details: https://posh.vip/e/azure-presents-nye-at-sowa-power-station-boston-w-sistek-2
-URL:https://posh.vip/e/azure-presents-nye-at-sowa-power-station-boston-w-sistek-2
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_2175360592@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Manray: New Year's Eve @ ManRay
-LOCATION:ManRay, Boston MA
-DESCRIPTION:Manray: New Year's Eve live at ManRay. Zero ticket broker fees. Details: https://ra.co/events/2609056
-URL:https://ra.co/events/2609056
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_1882632182@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Boots & Bubbly @ Off The Rails | Boston Nye Years Eve 2027 | Downtown @ Off The Rails
-LOCATION:Off The Rails, Boston MA
-DESCRIPTION:Boots & Bubbly @ Off The Rails | Boston Nye Years Eve 2027 | Downtown live at Off The Rails. Zero ticket broker fees. Details: https://www.eventbrite.com/e/boots-bubbly-off-the-rails-boston-nye-years-eve-2027-downtown-tickets-2004765804488
-URL:https://www.eventbrite.com/e/boots-bubbly-off-the-rails-boston-nye-years-eve-2027-downtown-tickets-2004765804488
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_1004628439@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Costa's New Years Eve at Big Night Live @ Big Night Live
-LOCATION:Big Night Live, Boston MA
-DESCRIPTION:Costa's New Years Eve at Big Night Live live at Big Night Live. Zero ticket broker fees. Details: https://www.ticketmaster.com/event/010065662DC7DA1C
-URL:https://www.ticketmaster.com/event/010065662DC7DA1C
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_4094416368@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:New Year's Eve 2027 at Memoire w/ Don Daft @ Mémoire Boston
-LOCATION:Mémoire Boston, Boston MA
-DESCRIPTION:New Year's Eve 2027 at Memoire w/ Don Daft live at Mémoire Boston. Zero ticket broker fees. Details: https://www.facebook.com/events/1197229346544913/
-URL:https://www.facebook.com/events/1197229346544913/
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_8764374047@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:The Glitter Boys Nye @ The Sinclair
-LOCATION:The Sinclair, Boston MA
-DESCRIPTION:The Glitter Boys Nye live at The Sinclair. Zero ticket broker fees. Details: https://www.axs.com/events/1696411/the-glitter-boys-nye-tickets
-URL:https://www.axs.com/events/1696411/the-glitter-boys-nye-tickets
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_7506583668@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:The Powder Room @ Publico | Boston New Years Eve 2027 | Southie @ Publico Street Bistro
-LOCATION:Publico Street Bistro, Boston MA
-DESCRIPTION:The Powder Room @ Publico | Boston New Years Eve 2027 | Southie live at Publico Street Bistro. Zero ticket broker fees. Details: https://www.eventbrite.com/e/the-powder-room-publico-boston-new-years-eve-2027-southie-tickets-2006082096553
-URL:https://www.eventbrite.com/e/the-powder-room-publico-boston-new-years-eve-2027-southie-tickets-2006082096553
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_9044969896@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Boston New Year's Eve 2027 @ The Envoy Rooftop @ Rooftop At The Envoy
-LOCATION:Rooftop At The Envoy, Boston MA
-DESCRIPTION:Boston New Year's Eve 2027 @ The Envoy Rooftop live at Rooftop At The Envoy. Zero ticket broker fees. Details: https://www.eventbrite.com/e/boston-new-years-eve-2027-the-envoy-rooftop-tickets-2004867704273
-URL:https://www.eventbrite.com/e/boston-new-years-eve-2027-the-envoy-rooftop-tickets-2004867704273
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_4177653747@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:City Tap Fort Point Nye27 Boston @ City Tap Fort Point
-LOCATION:City Tap Fort Point, Boston MA
-DESCRIPTION:City Tap Fort Point Nye27 Boston live at City Tap Fort Point. Zero ticket broker fees. Details: https://ra.co/events/2499343
-URL:https://ra.co/events/2499343
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_2230396930@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Live Code Boston: Bass64 @ ZuZu
-LOCATION:ZuZu, Boston MA
-DESCRIPTION:Live Code Boston: Bass64 live at ZuZu. Zero ticket broker fees. Details: https://ra.co/events/2613082
-URL:https://ra.co/events/2613082
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_9428763034@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Nye Disco at First Crush @ First Crush
-LOCATION:First Crush, Boston MA
-DESCRIPTION:Nye Disco at First Crush live at First Crush. Zero ticket broker fees. Details: https://ra.co/events/2609069
-URL:https://ra.co/events/2609069
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_3013322626@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Camila Fabb\, Alyson Watson\, Sc4r @ Empire
-LOCATION:Empire, Boston MA
-DESCRIPTION:Camila Fabb\, Alyson Watson\, Sc4r live at Empire. Zero ticket broker fees. Details: https://www.eventbrite.com/e/boston-new-years-eve-2027-empire-tickets-2005973895922
-URL:https://www.eventbrite.com/e/boston-new-years-eve-2027-empire-tickets-2005973895922
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_4326930247@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Dubstep Party @ The Cantab Underground
-LOCATION:The Cantab Underground, Boston MA
-DESCRIPTION:Dubstep Party live at The Cantab Underground. Zero ticket broker fees. Details: https://tunehatch.com/shows/dolan-3
-URL:https://tunehatch.com/shows/dolan-3
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_8637508999@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Fenway 3 Way Crawl | Boston New Years Eve 2027 | Fenway @ Mighty Squirrel Taproom & Kitchen
-LOCATION:Mighty Squirrel Taproom & Kitchen, Boston MA
-DESCRIPTION:Fenway 3 Way Crawl | Boston New Years Eve 2027 | Fenway live at Mighty Squirrel Taproom & Kitchen. Zero ticket broker fees. Details: https://www.eventbrite.com/e/fenway-3-way-crawl-boston-new-years-eve-2027-fenway-tickets-2006346620752
-URL:https://www.eventbrite.com/e/fenway-3-way-crawl-boston-new-years-eve-2027-fenway-tickets-2006346620752
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_3624480012@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Habibi @ Bijou Nightclub
-LOCATION:Bijou Nightclub, Boston MA
-DESCRIPTION:Habibi live at Bijou Nightclub. Zero ticket broker fees. Details: https://posh.vip/e/habibi-come-to-boston-new-years-eve-2027-
-URL:https://posh.vip/e/habibi-come-to-boston-new-years-eve-2027-
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_3895342230@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Mileshigh b2b Mob @ bsmnt
-LOCATION:bsmnt, Boston MA
-DESCRIPTION:Mileshigh b2b Mob live at bsmnt. Zero ticket broker fees. Details: https://ra.co/events/2587485
-URL:https://ra.co/events/2587485
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_5097552585@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:New Queer's Eve: DJ Frenchy\, DJ Airlo @ Dani's Queer Bar
-LOCATION:Dani's Queer Bar, Boston MA
-DESCRIPTION:New Queer's Eve: DJ Frenchy\, DJ Airlo live at Dani's Queer Bar. Zero ticket broker fees. Details: https://ra.co/events/2609057
-URL:https://ra.co/events/2609057
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_7811646024@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Province44 New Year's Eve @ Province 44
-LOCATION:Province 44, Boston MA
-DESCRIPTION:Province44 New Year's Eve live at Province 44. Zero ticket broker fees. Details: https://ra.co/events/2605470
-URL:https://ra.co/events/2605470
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_7014355623@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Royale @ Royale
-LOCATION:Royale, Boston MA
-DESCRIPTION:Royale live at Royale. Zero ticket broker fees. Details: https://dice.fm/event/mxnq3l-royale-31st-dec-royale-boston-boston-tickets
-URL:https://dice.fm/event/mxnq3l-royale-31st-dec-royale-boston-boston-tickets
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_5696055181@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:The Countdown @ Big Night Live
-LOCATION:Big Night Live, Boston MA
-DESCRIPTION:The Countdown live at Big Night Live. Zero ticket broker fees. Details: https://ra.co/events/2612887
-URL:https://ra.co/events/2612887
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_9080984463@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:The Invitational: New Year's Eve at Swinger's Back Bay @ Swingers Back Bay
-LOCATION:Swingers Back Bay, Boston MA
-DESCRIPTION:The Invitational: New Year's Eve at Swinger's Back Bay live at Swingers Back Bay. Zero ticket broker fees. Details: https://ra.co/events/2612053
-URL:https://ra.co/events/2612053
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_7370234324@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Unknown Unknown: A Surreal Masquerade @ The Loov
-LOCATION:The Loov, Boston MA
-DESCRIPTION:Unknown Unknown: A Surreal Masquerade live at The Loov. Zero ticket broker fees. Details: https://www.tickettailor.com/events/theloov/2552461
-URL:https://www.tickettailor.com/events/theloov/2552461
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_4896771652@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:West End Johnnie's Nye 2027 @ West End Johnnie's
-LOCATION:West End Johnnie's, Boston MA
-DESCRIPTION:West End Johnnie's Nye 2027 live at West End Johnnie's. Zero ticket broker fees. Details: https://ra.co/events/2612022
-URL:https://ra.co/events/2612022
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_7537984835@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Nye Experience: Into 2027 @ Location TBA
-LOCATION:Location TBA, Boston MA
-DESCRIPTION:Nye Experience: Into 2027 live at Location TBA. Zero ticket broker fees. Details: https://ra.co/events/2575355
-URL:https://ra.co/events/2575355
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_7046811195@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Nye Middlesex 2027 @ Middlesex Lounge
-LOCATION:Middlesex Lounge, Boston MA
-DESCRIPTION:Nye Middlesex 2027 live at Middlesex Lounge. Zero ticket broker fees. Details: https://www.eventbrite.com/e/nye-middlesex-2027-tickets-2004376407792
-URL:https://www.eventbrite.com/e/nye-middlesex-2027-tickets-2004376407792
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_8228964397@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Fruitstand Nye: 2027 Minutes In Heaven @ 52 Church
-LOCATION:52 Church, Boston MA
-DESCRIPTION:Fruitstand Nye: 2027 Minutes In Heaven live at 52 Church. Zero ticket broker fees. Details: https://ra.co/events/2610405
-URL:https://ra.co/events/2610405
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_1486847851@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Don Daft @ Mémoire Boston
-LOCATION:Mémoire Boston, Boston MA
-DESCRIPTION:Don Daft live at Mémoire Boston. Zero ticket broker fees. Details: https://www.eventbrite.com/e/boston-new-years-eve-2027-memoire-encore-casino-tickets-2005429799515
-URL:https://www.eventbrite.com/e/boston-new-years-eve-2027-memoire-encore-casino-tickets-2005429799515
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_6430771147@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Ham Choi Life: Midnight Mistakes @ Han
-LOCATION:Han, Boston MA
-DESCRIPTION:Ham Choi Life: Midnight Mistakes live at Han. Zero ticket broker fees. Details: https://www.tickettailor.com/events/hamchoilife/2543048
-URL:https://www.tickettailor.com/events/hamchoilife/2543048
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_6955804737@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Infra Presents: Volts Nye w/ Galaxian\, Lolaxva\, Profiler & More @ Location TBA
-LOCATION:Location TBA, Boston MA
-DESCRIPTION:Infra Presents: Volts Nye w/ Galaxian\, Lolaxva\, Profiler & More live at Location TBA. Zero ticket broker fees. Details: https://ra.co/events/2580471
-URL:https://ra.co/events/2580471
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_7801249367@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Midnight In Glamour + New Year's Eve @ Reunion BBQ
-LOCATION:Reunion BBQ, Boston MA
-DESCRIPTION:Midnight In Glamour + New Year's Eve live at Reunion BBQ. Zero ticket broker fees. Details: https://www.eventbrite.com/e/midnight-in-glamour-new-years-eve-at-reunion-after-dark-tickets-2004507651345
-URL:https://www.eventbrite.com/e/midnight-in-glamour-new-years-eve-at-reunion-after-dark-tickets-2004507651345
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_8731615606@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Night Shift: DJ Live @ 555 Talbot Ave
-LOCATION:555 Talbot Ave, Boston MA
-DESCRIPTION:Night Shift: DJ Live live at 555 Talbot Ave. Zero ticket broker fees. Details: https://ra.co/events/2609063
-URL:https://ra.co/events/2609063
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_4867842066@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:Redeye New Year @ Paradise Rock Club
-LOCATION:Paradise Rock Club, Boston MA
-DESCRIPTION:Redeye New Year live at Paradise Rock Club. Zero ticket broker fees. Details: https://ra.co/events/2610859
-URL:https://ra.co/events/2610859
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_6808172351@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
-DTSTART;VALUE=DATE:20270101
-SUMMARY:The Final Lap - Monaco F1 Themed New Year's Eve @ Mémoire Boston
-LOCATION:Mémoire Boston, Boston MA
-DESCRIPTION:The Final Lap - Monaco F1 Themed New Year's Eve live at Mémoire Boston. Zero ticket broker fees. Details: https://ra.co/events/2612025
-URL:https://ra.co/events/2612025
-STATUS:CONFIRMED
-END:VEVENT
-BEGIN:VEVENT
-UID:20270101_2168228811@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270101_3036306639@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270101
 SUMMARY:New Years Day Brunch - Pulse @ 65 Causeway St
 LOCATION:65 Causeway St, Boston MA
@@ -407,8 +17,18 @@ URL:https://posh.vip/e/pulse-new-years-day-brunch
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270102_1734046393@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270102_5420223859@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270102
+SUMMARY:Loco After Dark @ Loco Taqueria & Oyster Bar
+LOCATION:Loco Taqueria & Oyster Bar, Boston MA
+DESCRIPTION:Loco After Dark live at Loco Taqueria & Oyster Bar. Zero ticket broker fees. Details: https://posh.vip/e/loco-after-dark-117
+URL:https://posh.vip/e/loco-after-dark-117
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270102_2449980759@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270102
 SUMMARY:Day One @ Cloud & Spirits
 LOCATION:Cloud & Spirits, Boston MA
@@ -417,8 +37,18 @@ URL:https://ra.co/events/2607764
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270102_9140321801@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270102_2664121750@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270102
+SUMMARY:Breakbones @ The Grand
+LOCATION:The Grand, Boston MA
+DESCRIPTION:Breakbones live at The Grand. Zero ticket broker fees. Details: https://www.ticketmaster.com/event/0100659CA962961D
+URL:https://www.ticketmaster.com/event/0100659CA962961D
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270102_7176756835@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270102
 SUMMARY:Sweetlk @ Mémoire Boston
 LOCATION:Mémoire Boston, Boston MA
@@ -427,8 +57,18 @@ URL:https://www.facebook.com/events/1644430186899267/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270102_4324551491@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270102_1431452809@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270102
+SUMMARY:Daryus Costa @ Scorpion Bar Boston - Get In Free @ Scorpion Bar
+LOCATION:Scorpion Bar, Boston MA
+DESCRIPTION:Daryus Costa @ Scorpion Bar Boston - Get In Free live at Scorpion Bar. Zero ticket broker fees. Details: https://www.eventbrite.com/e/daryus-costa-scorpion-bar-boston-get-in-free-tickets-2008167689618
+URL:https://www.eventbrite.com/e/daryus-costa-scorpion-bar-boston-get-in-free-tickets-2008167689618
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270102_5784501101@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270102
 SUMMARY:Isa b2b Sc4r @ bsmnt
 LOCATION:bsmnt, Boston MA
@@ -437,8 +77,18 @@ URL:https://posh.vip/e/isa-b2b-sc4r
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270103_7347713094@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270102_6487617227@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270102
+SUMMARY:Taha Gazipour @ Middle East
+LOCATION:Middle East, Boston MA
+DESCRIPTION:Taha Gazipour live at Middle East. Zero ticket broker fees. Details: https://www.facebook.com/events/1608803351288897/
+URL:https://www.facebook.com/events/1608803351288897/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270103_5343368065@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270103
 SUMMARY:New Year\, Same Groove @ Spy Bar
 LOCATION:Spy Bar, Boston MA
@@ -447,8 +97,48 @@ URL:https://ra.co/events/2614566
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270103_6370174799@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270103_5167037035@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270103
+SUMMARY:Black Helicopter @ Middle East
+LOCATION:Middle East, Boston MA
+DESCRIPTION:Black Helicopter live at Middle East. Zero ticket broker fees. Details: https://www.facebook.com/events/2510965359309082/
+URL:https://www.facebook.com/events/2510965359309082/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270103_1877182090@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270103
+SUMMARY:Global Entry @ Middle East
+LOCATION:Middle East, Boston MA
+DESCRIPTION:Global Entry live at Middle East. Zero ticket broker fees. Details: https://www.facebook.com/events/1986007472783412/
+URL:https://www.facebook.com/events/1986007472783412/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270103_5420223859@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270103
+SUMMARY:Loco After Dark @ Loco Taqueria & Oyster Bar
+LOCATION:Loco Taqueria & Oyster Bar, Boston MA
+DESCRIPTION:Loco After Dark live at Loco Taqueria & Oyster Bar. Zero ticket broker fees. Details: https://posh.vip/e/loco-after-dark-118
+URL:https://posh.vip/e/loco-after-dark-118
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270103_1772555123@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270103
+SUMMARY:Macdizzy\, Mayday @ bsmnt
+LOCATION:bsmnt, Boston MA
+DESCRIPTION:Macdizzy\, Mayday live at bsmnt. Zero ticket broker fees. Details: https://ra.co/events/2619588
+URL:https://ra.co/events/2619588
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270103_8937417282@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270103
 SUMMARY:Laflamme @ Mémoire Boston
 LOCATION:Mémoire Boston, Boston MA
@@ -457,8 +147,28 @@ URL:https://www.facebook.com/events/2262947734644243/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270103_7051218396@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270103_6502438043@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270103
+SUMMARY:Sidefx @ The Grand
+LOCATION:The Grand, Boston MA
+DESCRIPTION:Sidefx live at The Grand. Zero ticket broker fees. Details: https://spkeasy.com/event/EVE-1TP6OW
+URL:https://spkeasy.com/event/EVE-1TP6OW
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270103_6358227176@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270103
+SUMMARY:Init b2b Egg In The Morning @ Bijou Nightclub
+LOCATION:Bijou Nightclub, Boston MA
+DESCRIPTION:Init b2b Egg In The Morning live at Bijou Nightclub. Zero ticket broker fees. Details: https://posh.vip/e/init-b2b-egg-in-the-morning
+URL:https://posh.vip/e/init-b2b-egg-in-the-morning
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270103_7032814947@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270103
 SUMMARY:Macdizzy @ bsmnt
 LOCATION:bsmnt, Boston MA
@@ -467,8 +177,8 @@ URL:https://posh.vip/e/macdizzy
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270103_5116452856@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270103_7380129935@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270103
 SUMMARY:Sway @ Estella
 LOCATION:Estella, Boston MA
@@ -477,8 +187,8 @@ URL:https://posh.vip/e/sway-estella
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270104_1250836087@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270104_8459752114@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270104
 SUMMARY:Gouyad Fest @ Big Night Live
 LOCATION:Big Night Live, Boston MA
@@ -487,8 +197,18 @@ URL:https://www.facebook.com/events/1791820998781442/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270106_7610363073@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270106_5549067751@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270106
+SUMMARY:Inplainsight\, Paper Crane\, The Guide @ Middle East
+LOCATION:Middle East, Boston MA
+DESCRIPTION:Inplainsight\, Paper Crane\, The Guide live at Middle East. Zero ticket broker fees. Details: https://www.facebook.com/events/1962997324690867/
+URL:https://www.facebook.com/events/1962997324690867/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270106_1061055070@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270106
 SUMMARY:Kiss 108 Lisa's Book Club w/ Jennifer E Smith & Jenna Bush Hager @ Big Night Live
 LOCATION:Big Night Live, Boston MA
@@ -497,8 +217,8 @@ URL:https://www.facebook.com/events/1343889334529190/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270108_3644647273@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270108_2127971429@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270108
 SUMMARY:Love On Vinyl w/ Kciv @ Spy Bar
 LOCATION:Spy Bar, Boston MA
@@ -507,8 +227,8 @@ URL:https://ra.co/events/2614567
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270108_4366280583@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270108_8709785049@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270108
 SUMMARY:L'duke @ Legacy Nightclub
 LOCATION:Legacy Nightclub, Boston MA
@@ -517,8 +237,18 @@ URL:https://dice.fm/event/qn2nwx-alignment-7th-jan-legacy-nightclub-boston-bosto
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270109_7069414939@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270108_3605562724@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270108
+SUMMARY:Elements w/ Jay3m (Stamina | Code Recordings - SF) & Miss Haze (Dnb Girls) @ Phoenix Landing
+LOCATION:Phoenix Landing, Boston MA
+DESCRIPTION:Elements w/ Jay3m (Stamina | Code Recordings - SF) & Miss Haze (Dnb Girls) live at Phoenix Landing. Zero ticket broker fees. Details: https://www.facebook.com/events/1878785286699667/
+URL:https://www.facebook.com/events/1878785286699667/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270109_7915513317@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Velvet Grooves w/ Manny Underground + Frantic @ Spy Bar
 LOCATION:Spy Bar, Boston MA
@@ -527,8 +257,8 @@ URL:https://ra.co/events/2614568
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270109_6521343953@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270109_2657760663@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Heated Dance Party: The Ultimate Rivalry Night @ Big Night Live
 LOCATION:Big Night Live, Boston MA
@@ -537,8 +267,8 @@ URL:https://www.facebook.com/events/1832639411092530/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270109_1782926411@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270109_1666513452@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Xmortis Future Past @ Middle East Downstairs
 LOCATION:Middle East Downstairs, Boston MA
@@ -547,8 +277,18 @@ URL:https://www.facebook.com/events/1584871967019399/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270109_6422933017@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270109_1688212563@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270109
+SUMMARY:Eliana @ Caveau
+LOCATION:Caveau, Boston MA
+DESCRIPTION:Eliana live at Caveau. Zero ticket broker fees. Details: https://buy.tablelist.com/e/8d2cf0ec67c63163
+URL:https://buy.tablelist.com/e/8d2cf0ec67c63163
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270109_2737147438@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Izzy Vadim @ Royale
 LOCATION:Royale, Boston MA
@@ -557,8 +297,8 @@ URL:https://dice.fm/event/6b234a80f2592c00016ff87c
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270109_5497208311@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270109_7231494189@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Lufer @ bsmnt
 LOCATION:bsmnt, Boston MA
@@ -567,8 +307,8 @@ URL:https://posh.vip/e/lufer-2
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270109_5900859318@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270109_2774788016@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270109
 SUMMARY:Unbound Presents // Lineup Tba @ Location TBA
 LOCATION:Location TBA, Boston MA
@@ -577,8 +317,8 @@ URL:https://ra.co/events/2606618
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_4855221167@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270110_2495428034@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:Funkytown @ Spy Bar
 LOCATION:Spy Bar, Boston MA
@@ -587,8 +327,8 @@ URL:https://ra.co/events/2614569
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_7674099748@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270110_2514638437@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:Lovestrukk Indoors 2027 Kick-Off Party @ American Legion Marsh Post #442
 LOCATION:American Legion Marsh Post #442, Boston MA
@@ -597,8 +337,8 @@ URL:https://ra.co/events/2598413
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_5067230229@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270110_4553883643@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:Heat 7 Year Anniversary @ Bijou Nightclub
 LOCATION:Bijou Nightclub, Boston MA
@@ -607,8 +347,18 @@ URL:https://posh.vip/e/heat-7-year-anniversary
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_2605289805@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270110_8362278170@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270110
+SUMMARY:Ladies Love Dancehall Vs Soca @ Big Night Live
+LOCATION:Big Night Live, Boston MA
+DESCRIPTION:Ladies Love Dancehall Vs Soca live at Big Night Live. Zero ticket broker fees. Details: https://www.facebook.com/events/29278751815108553/
+URL:https://www.facebook.com/events/29278751815108553/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270110_7023016786@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:Em Donovan @ bsmnt
 LOCATION:bsmnt, Boston MA
@@ -617,8 +367,18 @@ URL:https://posh.vip/e/em-donovan-3
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_4816548610@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270110_2129275657@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270110
+SUMMARY:Garage Sale Feat. Jonathan Santarelli and DJ A [Res. Phibonacci] @ The Corner Bar @ Middle East
+LOCATION:Middle East, Boston MA
+DESCRIPTION:Garage Sale Feat. Jonathan Santarelli and DJ A [Res. Phibonacci] @ The Corner Bar live at Middle East. Zero ticket broker fees. Details: https://ra.co/events/2618296
+URL:https://ra.co/events/2618296
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270110_5831274484@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:Infra Presents: Kate Seo\, Oansen & Reborn @ Location TBA
 LOCATION:Location TBA, Boston MA
@@ -627,8 +387,8 @@ URL:https://ra.co/events/2613034
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270110_2156219518@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270110_6780614456@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270110
 SUMMARY:Sojourn @ Location TBA
 LOCATION:Location TBA, Boston MA
@@ -637,8 +397,18 @@ URL:https://ra.co/events/2603549
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270111_6948402368@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270111_6392791240@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270111
+SUMMARY:Hellbound 2 Year Anniversary @ Sonia
+LOCATION:Sonia, Boston MA
+DESCRIPTION:Hellbound 2 Year Anniversary live at Sonia. Zero ticket broker fees. Details: https://www.facebook.com/events/1491964096443137/
+URL:https://www.facebook.com/events/1491964096443137/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270111_7946884463@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270111
 SUMMARY:Housewerk @ Middle East - Zuzu
 LOCATION:Middle East - Zuzu, Boston MA
@@ -647,8 +417,8 @@ URL:https://www.ticketweb.com/event/id/14407244
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270115_2623615756@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270115_2606091461@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270115
 SUMMARY:Colette: The Sunshine Tour @ Spy Bar
 LOCATION:Spy Bar, Boston MA
@@ -657,8 +427,8 @@ URL:https://ra.co/events/2614565
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270115_3781398587@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270115_6583683086@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270115
 SUMMARY:Temudo & Profiler @ Location TBA
 LOCATION:Location TBA, Boston MA
@@ -667,8 +437,8 @@ URL:https://ra.co/events/2580475
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270116_4756421016@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270116_8739675959@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270116
 SUMMARY:Let Them Eat Cake w/ Cakewalk + Friends @ Spy Bar
 LOCATION:Spy Bar, Boston MA
@@ -677,8 +447,8 @@ URL:https://ra.co/events/2614570
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270116_2926227190@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270116_5613454067@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270116
 SUMMARY:Club 90s Presents: The Body Ball @ Paradise Rock Club
 LOCATION:Paradise Rock Club, Boston MA
@@ -687,8 +457,8 @@ URL:https://www.facebook.com/events/1169185942752588/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270116_3046794718@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270116_7534537018@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270116
 SUMMARY:Ror Interface Presents: Maw @ 288 Green St
 LOCATION:288 Green St, Boston MA
@@ -697,8 +467,18 @@ URL:https://ra.co/events/2582076
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270116_3680194635@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270116_5979680747@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270116
+SUMMARY:Siren: A Dance Party In Jp @ The Jeanie Johnston Pub
+LOCATION:The Jeanie Johnston Pub, Boston MA
+DESCRIPTION:Siren: A Dance Party In Jp live at The Jeanie Johnston Pub. Zero ticket broker fees. Details: https://ra.co/events/2618139
+URL:https://ra.co/events/2618139
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270116_1173461893@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270116
 SUMMARY:Maleek Berry @ Mémoire Boston
 LOCATION:Mémoire Boston, Boston MA
@@ -707,8 +487,8 @@ URL:https://www.facebook.com/events/2107443073244688/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270116_2288689789@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270116_1118060410@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270116
 SUMMARY:Snakehips @ The Grand
 LOCATION:The Grand, Boston MA
@@ -717,8 +497,8 @@ URL:https://www.ticketmaster.com/event/01006563A276705D
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_9045043640@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_1494332002@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Embrace Honors Mlk: One Night. One Boston. Fifth Annual Celebration @ Roadrunner
 LOCATION:Roadrunner, Boston MA
@@ -727,8 +507,8 @@ URL:https://www.axs.com/events/1692992/embrace-honors-mlk-one-night-one-boston-f
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_3955669174@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_9073711122@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Some Like It Hot w/ DJ E-Cology @ Spy Bar
 LOCATION:Spy Bar, Boston MA
@@ -737,8 +517,8 @@ URL:https://ra.co/events/2614571
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_8966111513@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_8861274513@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Steep Presents: Zella\, Patchwork @ Location TBA
 LOCATION:Location TBA, Boston MA
@@ -747,8 +527,8 @@ URL:https://ra.co/events/2610994
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_4587674040@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_3257570175@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Nightshift: Dungeon Sessions Ft. Rhythmatic\, Symbiosa\, Rvnskvll\, Source @ Middle East - Corner/Bakery
 LOCATION:Middle East - Corner/Bakery, Boston MA
@@ -757,8 +537,8 @@ URL:https://www.ticketweb.com/event/id/15083583
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_8981813445@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_5573284384@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:DJ Pauly D @ Mémoire Boston
 LOCATION:Mémoire Boston, Boston MA
@@ -767,8 +547,8 @@ URL:https://www.facebook.com/events/1155989413713900/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_3458001099@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_8707247195@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Dew Galvin @ bsmnt
 LOCATION:bsmnt, Boston MA
@@ -777,8 +557,8 @@ URL:https://posh.vip/e/dew-galvin-8
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_4793618540@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_6539613580@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:James Hype @ Royale
 LOCATION:Royale, Boston MA
@@ -787,8 +567,8 @@ URL:https://dice.fm/event/2owg6a-james-hype-16th-jan-royale-boston-boston-ticket
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_1841319887@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_2454943640@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Promiscuous @ Play Boston
 LOCATION:Play Boston, Boston MA
@@ -797,8 +577,8 @@ URL:https://ra.co/events/2606493
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_7678462068@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_7155675451@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Tommy Four Seven\, Lufer\, Meschwitz @ Location TBA
 LOCATION:Location TBA, Boston MA
@@ -807,8 +587,8 @@ URL:https://ra.co/events/2613041
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_3153183315@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_7233444155@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:Arcane Presents: Redux @ Location TBA
 LOCATION:Location TBA, Boston MA
@@ -817,8 +597,8 @@ URL:https://ra.co/events/2574977
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270117_2203046508@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270117_4255713622@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270117
 SUMMARY:After Brunch at Lyrik Back Bay @ 400 Newbury St
 LOCATION:400 Newbury St, Boston MA
@@ -827,8 +607,8 @@ URL:https://posh.vip/e/after-brunch-at-lyrik-building
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270118_5718957328@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270118_2416393848@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270118
 SUMMARY:Midwinter (Basement Project) @ Middlesex Lounge
 LOCATION:Middlesex Lounge, Boston MA
@@ -837,8 +617,8 @@ URL:https://ra.co/events/2607903
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270118_3997200120@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270118_1105208959@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270118
 SUMMARY:Boston Ravers: 5 Years w/ Charles D @ bsmnt
 LOCATION:bsmnt, Boston MA
@@ -847,8 +627,8 @@ URL:https://ra.co/events/2611056
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270118_1036754792@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270118_1630378666@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270118
 SUMMARY:Strictly Vybz - No Chaser! @ Descent
 LOCATION:Descent, Boston MA
@@ -857,8 +637,8 @@ URL:https://posh.vip/e/strictly-vybz-no-chaser-5
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270122_1907936426@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270122_2582485798@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270122
 SUMMARY:Dead Pioneers\, Neighborhood Shit\, Dizeaze\, Cartridge @ Sonia
 LOCATION:Sonia, Boston MA
@@ -867,8 +647,8 @@ URL:https://www.facebook.com/events/2861184047572719/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270122_5790210149@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270122_5114652540@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270122
 SUMMARY:Puzzle @ Paradise Rock Club
 LOCATION:Paradise Rock Club, Boston MA
@@ -877,8 +657,8 @@ URL:https://www.facebook.com/events/1745351643220031/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270122_8488858586@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270122_4767787352@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270122
 SUMMARY:This Is 40-Ish w/ Brian Halligan + Begbick @ Spy Bar
 LOCATION:Spy Bar, Boston MA
@@ -887,8 +667,8 @@ URL:https://ra.co/events/2614572
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270122_3732637310@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270122_6855983948@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270122
 SUMMARY:The Jack Wharff Band @ The Sinclair
 LOCATION:The Sinclair, Boston MA
@@ -897,8 +677,8 @@ URL:https://www.axs.com/events/1705114/the-jack-wharff-band-tickets
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270122_3470349914@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270122_1177252161@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270122
 SUMMARY:Earlybirds Club @ The Sinclair
 LOCATION:The Sinclair, Boston MA
@@ -907,8 +687,8 @@ URL:https://www.axs.com/events/1700582/earlybirds-club-tickets
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270122_8145271429@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270122_6079392949@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270122
 SUMMARY:Mollie Elizabeth: People Pleaser Live @ Brighton Music Hall
 LOCATION:Brighton Music Hall, Boston MA
@@ -917,8 +697,8 @@ URL:https://www.facebook.com/events/1108927298763712/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_8373071156@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270123_7865697913@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Know Good Presents: Against All Odds Tour @ Royale
 LOCATION:Royale, Boston MA
@@ -927,8 +707,8 @@ URL:https://www.axs.com/events/1570042/know-good-presents-against-all-odds-tour-
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_7472228173@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270123_5801125166@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:House Always Wins w/ DJ Sprino @ Spy Bar
 LOCATION:Spy Bar, Boston MA
@@ -937,8 +717,8 @@ URL:https://ra.co/events/2614573
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_8605448048@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270123_5899777205@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Shrek Rave @ Big Night Live
 LOCATION:Big Night Live, Boston MA
@@ -947,8 +727,8 @@ URL:https://www.ticketmaster.com/event/0100649DCF9D1890
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_3513326199@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270123_3051169642@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Toonz From The Crypt III Album Release Party @ Sonia
 LOCATION:Sonia, Boston MA
@@ -957,8 +737,8 @@ URL:https://www.facebook.com/events/1179207944701828/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_1245764979@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270123_2739443295@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:DJ Spinking @ Mémoire Boston
 LOCATION:Mémoire Boston, Boston MA
@@ -967,8 +747,8 @@ URL:https://www.facebook.com/events/2133263097553810/
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_5083888872@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270123_3643266643@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Sabai X Hoang Presents Second Chance Tour @ Royale
 LOCATION:Royale, Boston MA
@@ -977,8 +757,8 @@ URL:https://dice.fm/partner/tickets/event/mxn2el-sabai-x-hoang-presents-second-c
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_8484192557@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270123_7316788110@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Jake Jordan @ bsmnt
 LOCATION:bsmnt, Boston MA
@@ -987,8 +767,8 @@ URL:https://posh.vip/e/jake-jordan-15
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_6543301484@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270123_2759879707@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Sabai @ Royale
 LOCATION:Royale, Boston MA
@@ -997,13 +777,233 @@ URL:https://dice.fm/event/mxn2el-sabai-x-hoang-presents-second-chance-tour-22nd-
 STATUS:CONFIRMED
 END:VEVENT
 BEGIN:VEVENT
-UID:20270123_5792567882@wickedbostonevents.com
-DTSTAMP:20270101T064413Z
+UID:20270123_7311047780@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
 DTSTART;VALUE=DATE:20270123
 SUMMARY:Sabai X Hoang - Second Chance Tour @ Royale
 LOCATION:Royale, Boston MA
 DESCRIPTION:Sabai X Hoang - Second Chance Tour live at Royale. Zero ticket broker fees. Details: https://ra.co/events/2496264
 URL:https://ra.co/events/2496264
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270123_5816492307@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270123
+SUMMARY:Sirocco Sessions: After Dark Boston @ Caveau
+LOCATION:Caveau, Boston MA
+DESCRIPTION:Sirocco Sessions: After Dark Boston live at Caveau. Zero ticket broker fees. Details: https://posh.vip/e/sirocco-sessions-after-dark-boston-1
+URL:https://posh.vip/e/sirocco-sessions-after-dark-boston-1
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270123_6780614456@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270123
+SUMMARY:Sojourn @ Location TBA
+LOCATION:Location TBA, Boston MA
+DESCRIPTION:Sojourn live at Location TBA. Zero ticket broker fees. Details: https://ra.co/events/2603533
+URL:https://ra.co/events/2603533
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_3690570412@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Pro Vs Kon w/ DJ Kon @ Spy Bar
+LOCATION:Spy Bar, Boston MA
+DESCRIPTION:Pro Vs Kon w/ DJ Kon live at Spy Bar. Zero ticket broker fees. Details: https://ra.co/events/2614574
+URL:https://ra.co/events/2614574
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_2787715846@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Darq Ft DJ Digit\, Vudu:DJ and Set By Ground To Dust! @ Koto Asian Fusion
+LOCATION:Koto Asian Fusion, Boston MA
+DESCRIPTION:Darq Ft DJ Digit\, Vudu:DJ and Set By Ground To Dust! live at Koto Asian Fusion. Zero ticket broker fees. Details: https://www.facebook.com/events/1522010023179260/
+URL:https://www.facebook.com/events/1522010023179260/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_2608560945@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Ayybo @ Royale
+LOCATION:Royale, Boston MA
+DESCRIPTION:Ayybo live at Royale. Zero ticket broker fees. Details: https://dice.fm/event/6ac904ad21d6680001738d0b
+URL:https://dice.fm/event/6ac904ad21d6680001738d0b
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_2659024232@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Kream @ Big Night Live
+LOCATION:Big Night Live, Boston MA
+DESCRIPTION:Kream live at Big Night Live. Zero ticket broker fees. Details: https://www.ticketmaster.com/event/01006553290C77D7
+URL:https://www.ticketmaster.com/event/01006553290C77D7
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_7890436616@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Mutual: Lineup Tba @ Location TBA
+LOCATION:Location TBA, Boston MA
+DESCRIPTION:Mutual: Lineup Tba live at Location TBA. Zero ticket broker fees. Details: https://ra.co/events/2597125
+URL:https://ra.co/events/2597125
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_2819414484@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:2ar - Venu Unfiltered - Cir3\, Mixmstrstel & Luxpop @ Venu Nightclub
+LOCATION:Venu Nightclub, Boston MA
+DESCRIPTION:2ar - Venu Unfiltered - Cir3\, Mixmstrstel & Luxpop live at Venu Nightclub. Zero ticket broker fees. Details: https://www.eventbrite.com/e/2ar-venu-unfiltered-cir3-mixmstrstel-luxpop-tickets-2006132239532
+URL:https://www.eventbrite.com/e/2ar-venu-unfiltered-cir3-mixmstrstel-luxpop-tickets-2006132239532
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_5368141333@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Kream 2027 Winter Tour @ Big Night Live
+LOCATION:Big Night Live, Boston MA
+DESCRIPTION:Kream 2027 Winter Tour live at Big Night Live. Zero ticket broker fees. Details: https://ra.co/events/2591141
+URL:https://ra.co/events/2591141
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_8049077971@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Ryan Nichols @ bsmnt
+LOCATION:bsmnt, Boston MA
+DESCRIPTION:Ryan Nichols live at bsmnt. Zero ticket broker fees. Details: https://posh.vip/e/ryan-nichols-9
+URL:https://posh.vip/e/ryan-nichols-9
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270124_4961945507@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270124
+SUMMARY:Wolves In The Throne Room @ Brighton Music Hall
+LOCATION:Brighton Music Hall, Boston MA
+DESCRIPTION:Wolves In The Throne Room live at Brighton Music Hall. Zero ticket broker fees. Details: https://www.facebook.com/events/1403920444655158/
+URL:https://www.facebook.com/events/1403920444655158/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270127_7730616278@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270127
+SUMMARY:Seb Lowe Us 2027 - As Part Of The Fenway Recordings Sessions @ Brighton Music Hall
+LOCATION:Brighton Music Hall, Boston MA
+DESCRIPTION:Seb Lowe Us 2027 - As Part Of The Fenway Recordings Sessions live at Brighton Music Hall. Zero ticket broker fees. Details: https://www.facebook.com/events/1085399647527652/
+URL:https://www.facebook.com/events/1085399647527652/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270128_3352162969@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270128
+SUMMARY:Tmotv: The Music Of Tom Verlaine @ Brighton Music Hall
+LOCATION:Brighton Music Hall, Boston MA
+DESCRIPTION:Tmotv: The Music Of Tom Verlaine live at Brighton Music Hall. Zero ticket broker fees. Details: https://www.facebook.com/events/1436982091710080/
+URL:https://www.facebook.com/events/1436982091710080/
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270129_1775639585@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270129
+SUMMARY:That '70S Night @ Spy Bar
+LOCATION:Spy Bar, Boston MA
+DESCRIPTION:That '70S Night live at Spy Bar. Zero ticket broker fees. Details: https://ra.co/events/2614575
+URL:https://ra.co/events/2614575
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130_1619959096@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:Feel Good Groove w/ DJ Paul Foley @ Spy Bar
+LOCATION:Spy Bar, Boston MA
+DESCRIPTION:Feel Good Groove w/ DJ Paul Foley live at Spy Bar. Zero ticket broker fees. Details: https://ra.co/events/2614576
+URL:https://ra.co/events/2614576
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130_4900870989@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:Boston Underground Presents: Buku (Beautiful People Tour: Part 1 - Freeze Cycle) @ Underground
+LOCATION:Underground, Boston MA
+DESCRIPTION:Boston Underground Presents: Buku (Beautiful People Tour: Part 1 - Freeze Cycle) live at Underground. Zero ticket broker fees. Details: https://ra.co/events/2591142
+URL:https://ra.co/events/2591142
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130_9757690803@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:Experience 9 Years w/ Cleric @ Location TBA
+LOCATION:Location TBA, Boston MA
+DESCRIPTION:Experience 9 Years w/ Cleric live at Location TBA. Zero ticket broker fees. Details: https://ra.co/events/2612929
+URL:https://ra.co/events/2612929
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130_7402178941@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:Bradeazy @ The Grand
+LOCATION:The Grand, Boston MA
+DESCRIPTION:Bradeazy live at The Grand. Zero ticket broker fees. Details: https://ra.co/events/2589535
+URL:https://ra.co/events/2589535
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130_6680310920@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:Infra Presents: Perc\, Eoin\, & Profiler @ Location TBA
+LOCATION:Location TBA, Boston MA
+DESCRIPTION:Infra Presents: Perc\, Eoin\, & Profiler live at Location TBA. Zero ticket broker fees. Details: https://ra.co/events/2613044
+URL:https://ra.co/events/2613044
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130_3606350994@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:Yamagucci @ Bijou Nightclub
+LOCATION:Bijou Nightclub, Boston MA
+DESCRIPTION:Yamagucci live at Bijou Nightclub. Zero ticket broker fees. Details: https://posh.vip/e/yamagucci-5
+URL:https://posh.vip/e/yamagucci-5
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130_1043034974@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:Mednas at Caveau @ Caveau
+LOCATION:Caveau, Boston MA
+DESCRIPTION:Mednas at Caveau live at Caveau. Zero ticket broker fees. Details: https://ra.co/events/2616484
+URL:https://ra.co/events/2616484
+STATUS:CONFIRMED
+END:VEVENT
+BEGIN:VEVENT
+UID:20270130_3032247146@wickedbostonevents.com
+DTSTAMP:20270101T112956Z
+DTSTART;VALUE=DATE:20270130
+SUMMARY:90s Day Party @ Royale
+LOCATION:Royale, Boston MA
+DESCRIPTION:90s Day Party live at Royale. Zero ticket broker fees. Details: https://dice.fm/event/6ae2814df3fab60001aef7a5
+URL:https://dice.fm/event/6ae2814df3fab60001aef7a5
 STATUS:CONFIRMED
 END:VEVENT
 END:VCALENDAR

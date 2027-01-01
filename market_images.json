@@ -67,8 +67,48 @@
     "checked": "2026-12-08",
     "image": "https://boston.broadway.com/wp-content/uploads/sites/2/2018/10/3301_Website_Redesign_FB_OG.jpg"
   },
+  "https://bostonchildrensmuseum.org/events/balancing-sculptures/": {
+    "checked": "2027-01-01",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
+  "https://bostonchildrensmuseum.org/events/build-it-8/": {
+    "checked": "2027-01-01",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
+  "https://bostonchildrensmuseum.org/events/building-empathy-16/": {
+    "checked": "2027-01-01",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
+  "https://bostonchildrensmuseum.org/events/building-empathy-meet-the-ceo/": {
+    "checked": "2027-01-01",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
+  "https://bostonchildrensmuseum.org/events/flurries-of-fun-make-a-paper-snowflake/": {
+    "checked": "2027-01-01",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
   "https://bostonchildrensmuseum.org/events/happy-noon-year-5/": {
     "checked": "2026-12-22",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
+  "https://bostonchildrensmuseum.org/events/mystery-painting-2/": {
+    "checked": "2027-01-01",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
+  "https://bostonchildrensmuseum.org/events/steam-family-workshop-lego-robotics-snowplow-sign-up-at-the-steam-lab-4/": {
+    "checked": "2027-01-01",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
+  "https://bostonchildrensmuseum.org/events/steam-sprouts-yarn-party-meet-the-ceo/": {
+    "checked": "2027-01-01",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
+  "https://bostonchildrensmuseum.org/events/this-generation-kind-care-cards-for-lawmakers/": {
+    "checked": "2027-01-01",
+    "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
+  },
+  "https://bostonchildrensmuseum.org/events/wonder-and-learn-wind/": {
+    "checked": "2027-01-01",
     "image": "https://bostonchildrensmuseum.org/wp-content/uploads/2021/07/logoblue.png"
   },
   "https://bostonpublicmarket.org/bpm-events/face-painting-by-faceart-3/2027-01-02/": {
@@ -1954,5 +1994,17 @@
   "https://www.wgbh.org/events/gbh-amplifies-with-jimmy-hills-january-2027": {
     "checked": "2026-12-22",
     "image": "https://cdn.grove.wgbh.org/dims4/default/7fc9414/2147483647/strip/true/crop/1920x1008+0+36/resize/1200x630!/quality/70/?url=https%3A%2F%2Fk1-prod-gbh.s3.us-east-2.amazonaws.com%2Fbrightspot%2Ffe%2Fff%2F002d376d45c78acb1b7fb1689739%2F5-january-fy27-tv-screen-marco-bpl-amplifies-jimmy-1920x1080-v1.jpg"
+  },
+  "https://www.zoonewengland.org/engage/free-admission-on-martin-luther-king-jr-day/": {
+    "checked": "2027-01-01",
+    "image": "http://www.zoonewengland.org/media/1259935/zoo-new-england.jpg"
+  },
+  "https://www.zoonewengland.org/engage/gnome-adventures/": {
+    "checked": "2027-01-01",
+    "image": "http://www.zoonewengland.org/media/1259935/zoo-new-england.jpg"
+  },
+  "https://www.zoonewengland.org/engage/intergalactic-night-at-zoolights/": {
+    "checked": "2027-01-01",
+    "image": "http://www.zoonewengland.org/media/1259935/zoo-new-england.jpg"
   }
 }
