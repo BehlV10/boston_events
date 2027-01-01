@@ -19,7 +19,7 @@ import re
 from collections import defaultdict
 
 BASE = 50
-_CATEGORY = {"experiences": -8, "cruises": -8, "tech": -8, "dance class": -15}
+_CATEGORY = {"film": -7, "experiences": -8, "cruises": -8, "tech": -8, "dance class": -15}
 _REPEAT = {"one-off": 0, "repeats": -6, "weekly": -15, "run": -20}
 
 _CITY_RE = re.compile(r"(?i)\b(?:first night|fireworks|parade|procession|marathon)\b")

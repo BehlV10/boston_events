@@ -743,6 +743,39 @@ def _mark_coolidge_regular_runs(events):
             ev["film_only"] = True
 
 
+def _alamo_effectively_sold_out(cinema_id, session_id, ua):
+    """True when an Alamo session has no regular (non-ADA/companion) seats left.
+    Fails open (False) on network or schema errors so we never hide a live screening by mistake."""
+    if not cinema_id or not session_id:
+        return False
+    try:
+        r = requests.get(
+            f"https://drafthouse.com/s/mother/v1/app/seats/{cinema_id}/{session_id}",
+            headers={"User-Agent": ua},
+            timeout=8,
+        )
+        if r.status_code != 200:
+            return False
+        areas = (((r.json() or {}).get("data") or {}).get("seatingData") or {}).get("areas") or []
+        seats = [
+            seat
+            for area in areas
+            for row in (area.get("rows") or [])
+            for seat in (row.get("seats") or [])
+            if seat.get("seatNumber")
+        ]
+        if not seats:
+            return False
+        regular_open = sum(
+            1 for seat in seats
+            if (seat.get("seatStatus") or "").upper() == "EMPTY"
+            and (seat.get("seatStyle") or "").upper() not in ("HANDICAP", "COMPANION", "WHEELCHAIR", "ADA")
+        )
+        return regular_open == 0
+    except Exception:
+        return False
+
+
 def scrape_alamo_drafthouse(url, ua):
     """Alamo Drafthouse Cinema Boston Seaport via its public Mother schedule JSON API.
     Normal first-run movies are grouped per day and marked film_only=True (so they show
@@ -755,6 +788,7 @@ def scrape_alamo_drafthouse(url, ua):
 
     today = datetime.now(EASTERN).date()
     horizon = today + timedelta(days=21)
+    seat_check_horizon = today + timedelta(days=7)
     # Group sessions by (presentation_slug, local_date)
     grouped = {}
     for s in data.get("sessions") or []:
@@ -762,7 +796,8 @@ def scrape_alamo_drafthouse(url, ua):
         st_str = s.get("showTimeClt")
         if not slug or not st_str or slug not in pres_by_slug:
             continue
-        if (s.get("status") or "").upper() in ("PAST", "CANCELLED"):
+        status = (s.get("status") or "").upper()
+        if status in ("PAST", "CANCELLED"):
             continue
         try:
             dt = datetime.fromisoformat(st_str).replace(tzinfo=EASTERN)
@@ -771,10 +806,10 @@ def scrape_alamo_drafthouse(url, ua):
         day = dt.date()
         if day < today or day > horizon:
             continue
-        grouped.setdefault((slug, day), []).append(dt)
+        grouped.setdefault((slug, day), []).append((dt, status, s.get("cinemaId"), s.get("sessionId")))
 
     events = []
-    for (slug, day), dts in sorted(grouped.items(), key=lambda kv: (kv[0][1], kv[0][0])):
+    for (slug, day), sess in sorted(grouped.items(), key=lambda kv: (kv[0][1], kv[0][0])):
         p = pres_by_slug[slug]
         title = ((p.get("show") or {}).get("title") or slug).strip()
         ev_type = p.get("eventType") or {}
@@ -793,11 +828,18 @@ def scrape_alamo_drafthouse(url, ua):
             else:
                 display_name = f"{title} ({ev_type_title})"
 
-        dts = sorted(dts)
+        dts = sorted(dt for dt, _st, _cid, _sid in sess)
         minutes = sorted({d.hour * 60 + d.minute for d in dts})
         start_m = next((m for m in minutes if m >= 17 * 60), minutes[-1])
         start_dt = datetime(day.year, day.month, day.day, start_m // 60, start_m % 60, tzinfo=EASTERN)
         labels = [f"{(m // 60 - 1) % 12 + 1}:{m % 60:02d}{'am' if m < 12 * 60 else 'pm'}" for m in minutes]
+
+        sold_out = False
+        if is_special and day <= seat_check_horizon:
+            sold_out = all(
+                st in ("SOLDOUT", "SOLD_OUT") or _alamo_effectively_sold_out(cid, sid, ua)
+                for _dt, st, cid, sid in sess
+            )
 
         ev = {
             "name": display_name,
@@ -808,6 +850,8 @@ def scrape_alamo_drafthouse(url, ua):
             "description": f"Showtimes on {day.strftime('%b %-d')}: {', '.join(labels)}",
             "category": "film",
         }
+        if sold_out:
+            ev["sold_out"] = True
         show = p.get("show") or {}
         image = ((show.get("landscapeHeroImage") or {}).get("uri")
                  or (show.get("portraitHeroImage") or {}).get("uri") or "")
@@ -20982,6 +21026,8 @@ def _do_scrape_all(force=False):
     _run_pass("foreign_prices", drop_foreign_prices, results)
     _run_pass("free_claims", free_claims.clean, results)
     _run_pass("free_claim_pages", free_claims.check_pages, results)
+    import featured_check
+    _run_pass("featured_availability", featured_check.check, results)
     # After every source and page has given the places it knows
     import venue_places
     _run_pass("venue_places", venue_places.apply, results, _SESSION, CACHE_DIR)
