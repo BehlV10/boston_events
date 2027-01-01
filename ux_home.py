@@ -59,10 +59,42 @@ def _postings(ids):
     return ",".join(out)
 
 
+def _one(w):
+    """games -> game, so "board games" and "board game" are one phrase. HOME_JS uxOne matches this."""
+    return w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w
+
+
+MIN_PHRASE_TITLES = 3   # a pair of words in fewer titles than this isn't a phrase people search for
+
+
+def _pairs(text):
+    ws = words(text)
+    return {f"={_one(a)} {_one(b)}" for a, b in zip(ws, ws[1:]) if len(a) > 1 and len(b) > 1 and not {a, b} & STOP_WORDS}
+
+
+def phrase_rows(cards):
+    """{"=board game": ([events with it in the title], [events with it only in the description])} for the two-word
+    phrases that several titles use. "Not a book club" doesn't count as one."""
+    titles, uses = [], {}
+    for c in cards:
+        name = (c.get("names") or [""])[0] or ""
+        titles.append(_pairs(name))
+        for p in titles[-1]:
+            uses.setdefault(p, set()).add(name)
+    known = {p for p, names in uses.items() if len(names) >= MIN_PHRASE_TITLES}
+    main, more = {}, {}
+    for n, c in enumerate(cards):
+        for p in titles[n] & known:
+            main.setdefault(p, []).append(n)
+        for p in (_pairs(re.sub(r"(?i)\bnot an? \w+", " a ", c.get("more") or "")) & known) - titles[n]:
+            more.setdefault(p, []).append(n)
+    return {p: (main.get(p, []), more.get(p, [])) for p in known}   # with none in a description too: the page must know it's a phrase
+
+
 def build_search_index(days):
     """days: [(iso date, [{"main": str, "more": str, "flags": [..], "names": [..]}, ...])], cards in page order.
     Line 1 lists the days as "date:count"; then one line per word: word, tab, events with it in the
-    title, venue, area or category, tab, events with it only in the description. Last come the names people
+    title, venue, area or category, tab, events with it only in the description. Two-word phrases ("=board game") have lines of the same kind. Last come the names people
     type as one word ("~sidequest 4": near_words.rows)."""
     main, more, n = {}, {}, 0
     for _iso, cards in days:
@@ -75,6 +107,8 @@ def build_search_index(days):
                 more.setdefault(w, []).append(n)
             n += 1
     lines = [" ".join(f"{iso}:{len(cards)}" for iso, cards in days)]
+    for p, (in_title, in_desc) in phrase_rows([c for _iso, cards in days for c in cards]).items():
+        main[p], more[p] = in_title, in_desc
     for w in sorted(set(main) | set(more)):
         lines.append(f"{w}\t{_postings(main.get(w, []))}\t{_postings(more.get(w, []))}")
     lines += [f"{key}\t{_postings(ids)}\t" for key, ids in near_words.rows([c for _iso, cards in days for c in cards], words, set(main))]
@@ -580,7 +614,7 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
       if (!max) return null;
       let best = null, score = Infinity;
       uxIndex.words.forEach((w, i) => {
-        if (w[0] === ':' || w[0] === '~' || w.length < 3) return;
+        if (w[0] === ':' || w[0] === '~' || w[0] === '=' || w.length < 3) return;
         const d = uxDistance(word, w, max);
         if (d > max) return;
         const s = d * 1e6 + (w[0] === word[0] ? 0 : 5e5) - Math.min(uxIndex.rows[i][1].length, 4e5);
@@ -621,6 +655,21 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
         },
       };
     }
+    const uxOne = w => (w.length > 3 && /[^s]s$/.test(w) ? w.slice(0, -1) : w);
+    // Events with the two words side by side, or null when it isn't a phrase the index knows (ux_home.py phrase_rows)
+    function uxPhrase(a, b) {
+      const { words, rows, total } = uxIndex, key = '=' + uxOne(a) + ' ' + uxOne(b);
+      let lo = 0, hi = words.length;
+      while (lo < hi) { const mid = (lo + hi) >> 1; if (words[mid] < key) lo = mid + 1; else hi = mid; }
+      if (words[lo] !== key) return null;
+      const hit = new Uint8Array(total);
+      uxMark(rows[lo][1], 2, hit);
+      uxMark(rows[lo][2], 1, hit);
+      return hit;
+    }
+    // strong: every word is in the title, venue, area or category, or the description has it as typed: the whole word
+    // ("drag", not "dragon"), and a known phrase side by side ("book club", not "book your club table"). weak: the rest.
+    // "free" in a description is often a free drink or free before 11, and the Free filter knows better.
     function uxLookup(query, narrow) {
       const used = [], fixed = [];
       const found = query.map((w, i) => uxBoth(uxFind(w, i === query.length - 1) || uxFind(w, true), uxSplit(w, 4)));
@@ -633,6 +682,10 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
       };
       query.slice(1).forEach((w, i) => joint([query[i], w], i, i + 1, i + 2 === query.length));
       joint(uxWords(searchInput.value).filter((w, i) => i || !UX_STOP.has(w)), 0, query.length - 1, true);
+      query.slice(1).forEach((w, i) => {   // "board games" finds "Board Game Night"
+        const set = uxPhrase(query[i], w);
+        if (set) { found[i] = uxBoth(found[i], set); found[i + 1] = uxBoth(found[i + 1], set); }
+      });
       const sets = query.map((w, i) => {
         let set = found[i] || uxSplit(w, 2) || (w.length > 6 && w.startsWith('the') && (uxSplit(w.slice(3), 4) || uxFind(w.slice(3), false)));
         if (!set) {
@@ -653,12 +706,21 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
       if (uxUnder20) flags.push(':under20');
       flags.forEach(f => sets.push(uxFind(f, false)));
       sets.push(...narrow.sets());
-      const strong = [], weak = [];
+      const strong = [], weak = [], whole = used.map(w => uxFind(w, false)), pairs = used.slice(1).map((w, i) => uxPhrase(used[i], w));
+      const asTyped = id => {
+        let alone = 0;
+        return used.every((w, i) => {
+          if (sets[i][id] === 2) return true;
+          const beside = [pairs[i - 1], pairs[i]].filter(Boolean);
+          if (beside.length) return beside.some(p => p[id]);
+          return w !== 'free' && !!whole[i] && !!whole[i][id] && ++alone < 2;
+        });
+      };
       if (sets.every(Boolean)) {
         for (let id = 0; id < uxIndex.total; id++) {
           let min = 2;
           for (const s of sets) if (s[id] < min) { min = s[id]; if (!min) break; }
-          if (min === 2) strong.push(id); else if (min === 1) weak.push(id);
+          if (min === 2 || (min === 1 && asTyped(id))) strong.push(id); else if (min === 1) weak.push(id);
         }
       }
       return { used, fixed, strong, weak };
@@ -750,7 +812,7 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
         + (narrow.key ? `Every date${narrow.where ? ` in ${escapeHTML(narrow.where)}` : ''}${narrow.kinds ? `, only ${escapeHTML(narrow.kinds)}` : ''}${total ? `, on ${plural(byDay.length, 'date')}` : ''}. <button type="button" class="tag-btn clear" id="search-everywhere">Search all areas and categories</button> `
           : total ? `Every date, area and category, on ${plural(byDay.length, 'date')}. ` : 'Try fewer words, or a venue or neighborhood name. ')
         + (timeFrom !== null || timeTo !== null || [venueBoxes, recurBoxes].some(l => Array.from(l).some(b => !b.checked)) ? 'Venue, hours and repeat filters only work with “Only this view”. ' : '')
-        + (extra ? `<button type="button" class="tag-btn clear" id="search-loose">Include ${res.weak.length.toLocaleString()} that only mention it in the description</button>` : '');
+        + (extra ? `<button type="button" class="tag-btn clear" id="search-loose">Show ${plural(res.weak.length, 'looser match').replace(/hs$/, 'hes')}</button>` : '');
       head.appendChild(note);
       frag.appendChild(head);
       shown.forEach((d, i) => {

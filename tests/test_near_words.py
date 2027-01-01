@@ -52,6 +52,25 @@ class NearWordsTest(unittest.TestCase):
         mics = list(range(5, len(cards)))
         self.assertEqual(got, [[0, 1, 2], [0, 1, 2], [4], mics, [0]])   # as if typed with the space
 
+    def test_words_in_the_description(self):
+        """The whole word, or a phrase side by side, counts like a title; anything looser waits behind the button."""
+        cards = [("Book Club One", ""), ("Book Club Two", ""), ("Book Clubs Three", ""),
+                 ("Queer Reads", "A monthly book club for all"), ("Reading Party", "Not a book club. Read with friends"),
+                 ("Comedy", "Book your ticket at the club"), ("Nightgowns", "A drag show"), ("Game Night", "We play Red Dragon Inn"),
+                 ("Disco", "Free before 11"), ("Drag Bingo", ""), ("Free Yoga", "")]
+        index = ux_home.build_search_index([("2099-01-05", [{"main": t, "more": d, "flags": [], "names": [t, "", None]} for t, d in cards])])
+        js = ux_home.HOME_JS
+        js = js[js.index("const UX_STOP"):js.index("// The day's cards in the order")]
+        got = _node("const searchInput={value:'',addEventListener(){}}, deferredTmpl=null, CITY_LABELS_MAP={}, freeOnlyChk=null, lgbtqOnlyChk=null, picksOnlyChk=null, "
+                    "featuredOnly=false, uxUnder20=false;" + ("" if "const uxIndexUrl" in js else "const uxIndexUrl='';") + js + f"const text={json.dumps(index)};" + """
+          const rows=text.split('\\n').slice(1).map(l=>l.split('\\t')); uxIndex={days:[],total:%d,words:rows.map(r=>r[0]),rows};
+          const look=q=>{searchInput.value=q; const r=uxLookup(uxQueryWords(q),{key:'',sets:()=>[]}); return [r.strong,r.weak];};
+          console.log(JSON.stringify(['book club','book clubs','drag','free'].map(look)));""" % len(cards))
+        self.assertEqual(got[0], [[0, 1, 2, 3], [4, 5]])
+        self.assertEqual(got[1][0], [0, 1, 2, 3])   # singular and plural find each other in a phrase
+        self.assertEqual(got[2], [[6, 9], [7]])     # "Dragon" isn't drag
+        self.assertEqual(got[3], [[10], [8]])       # free before 11 isn't a free event
+
     def test_only_common_title_pairs_are_kept(self):
         cards = [{"names": ["Fat Cat", "The Bell House"]}] + [{"names": ["Pop Up", "Popup"]}] * 5
         keys = dict(near_words.rows(cards, ux_home.words, {"popup"}))
