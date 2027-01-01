@@ -1,6 +1,8 @@
 import json
 import re
 import unittest
+from datetime import datetime, timedelta
+from unittest import mock
 
 import camps
 import template
@@ -69,10 +71,17 @@ class CampPageTests(unittest.TestCase):
             self.assertTrue(found, (group, val))
 
     def test_sign_up_dates_are_upcoming_and_calendar_ready(self):
-        days = re.findall(r'<li data-date="([\d-]+)">', self.html)
+        # As of the day before the last known sign-up date, so the test holds once a season's dates have passed
+        last = max(e["date"] for c in camps.load_camps()["camps"] for e in c.get("events") or [] if e.get("date"))
+        before = datetime.fromisoformat(last).replace(hour=12, tzinfo=template.EASTERN) - timedelta(days=1)
+        with mock.patch.object(template, "datetime", wraps=datetime) as clock:
+            clock.now.return_value = before
+            html = template.render_hub_page("summer-camps", [])
+        days = re.findall(r'<li data-date="([\d-]+)">', html)
+        self.assertTrue(days)
         self.assertEqual(days, sorted(days))
-        self.assertIn("calendar.google.com/calendar/render", self.html)
-        self.assertIn('class="camp-linkish camp-ics"', self.html)
+        self.assertIn("calendar.google.com/calendar/render", html)
+        self.assertIn('class="camp-linkish camp-ics"', html)
 
     def test_structured_data_is_valid_json(self):
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', self.html, re.S)
