@@ -13784,5 +13784,128 @@
     "start_date": "2026-12-28",
     "expires": "2026-12-31",
     "from_post": true
+  },
+  {
+    "id": "2027-01-04-the-wages-of-fear",
+    "match": {
+      "name_contains": "the wages of fear"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch Henri-Georges Clouzot's classic white-knuckle thriller on the big screen at the Coolidge.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-coolidge-breakthrough-artist-award-honor",
+    "match": {
+      "name_contains": "coolidge breakthrough artist award honoring markus schleinzer"
+    },
+    "badge": "Editor's Pick",
+    "note": "Join the Coolidge as it honors Austrian writer-director Markus Schleinzer with a preview screening of his film *Rose* followed by a Q&A.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-open-mic",
+    "match": {
+      "name_contains": "open mic",
+      "venue_contains": "Club Passim"
+    },
+    "badge": "Editor's Pick",
+    "note": "Spend a Tuesday night at Harvard Square's historic folk club as local and touring songwriters take the stage for Club Passim's signature open mic.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-honky-tonk-tuesday-with-the-talking-hear",
+    "match": {
+      "name_contains": "honky tonk tuesday with the talking hearts"
+    },
+    "badge": "Editor's Pick",
+    "note": "Head to The Burren's Back Room for a lively Tuesday night of classic honky-tonk tunes with The Talking Hearts.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-east-boston-winter-farmers-market",
+    "match": {
+      "name_contains": "east boston winter"
+    },
+    "badge": "Editor's Pick",
+    "note": "Stock up on winter produce and local goods at this free community farmers market in East Boston.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-learn-to-curl-with-the-north-end-curling",
+    "match": {
+      "name_contains": "learn to curl with the north end curling club!"
+    },
+    "badge": "Editor's Pick",
+    "note": "Try your hand at sliding stones and sweeping ice in a beginner-friendly public curling session right on the North End waterfront.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-bert-seager-s-heart-of-hearing",
+    "match": {
+      "name_contains": "bert seager's heart of hearing"
+    },
+    "badge": "Editor's Pick",
+    "note": "Pianist Bert Seager brings his improvised jazz ensemble Heart of Hearing to The Lilypad for an intimate early-evening set.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-liz-bounds-wilf-kiara-nothhaft",
+    "match": {
+      "name_contains": "liz bounds, wilf, kiara nothhaft"
+    },
+    "badge": "Editor's Pick",
+    "note": "Catch a three-artist live music bill featuring Liz Bounds, Wilf, and Kiara Nothhaft in The Burren's seated Back Room.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-jose-masso-con-salsa-three-kings-celebra",
+    "match": {
+      "name_contains": "jose masso: con salsa at jazz urbane - three kings celebration with house music"
+    },
+    "badge": "Editor's Pick",
+    "note": "WBUR's *Con Salsa!* host Jose Masso celebrates Three Kings Day with an evening blending Latin rhythms and house music in Nubian Square.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-ensemble-cherubim-carols-of-birds-bells",
+    "match": {
+      "name_contains": "ensemble cherubim: carols of birds, bells, and peace from ukraine"
+    },
+    "badge": "Editor's Pick",
+    "note": "Professional chamber chorus Ensemble Cherubim performs traditional Ukrainian winter carols and lullabies in a benefit concert supporting pediatric care in Lviv.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-live-jazz-kenny-werner-trio-2",
+    "match": {
+      "name_contains": "live jazz: kenny werner trio (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "Acclaimed jazz pianist Kenny Werner leads his trio with Francisco Mela and John Lockwood, plus guest vocalist Mikayla Shirley, in the Jazz Baroness Room.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
   }
 ]
