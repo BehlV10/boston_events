@@ -35,6 +35,14 @@
   "miss": true,
   "ts": "2026-12-31"
  },
+ "2hollis": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/dd/1f/b4/dd1fb404-93e5-4259-8230-27dec2c70675/26UM1IM13151.rgb.jpg/100x100bb.jpg",
+  "artist": "2hollis",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/a4/f9/65/a4f9658f-5037-21e2-e667-8bf565b3f178/mzaf_17006940663559501178.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/daisy/6812861964?i=6812862404&uo=4",
+  "track": "Daisy",
+  "ts": "2027-01-01"
+ },
  "90s unplugged": {
   "miss": true,
   "ts": "2026-12-31"
@@ -385,6 +393,14 @@
  },
  "artemisia lefay": {
   "miss": true,
+  "ts": "2027-01-01"
+ },
+ "asaf avidan": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/8e/0b/e8/8e0be86f-b035-9322-bd5a-36ce11ac9310/199538368000.jpg/100x100bb.jpg",
+  "artist": "Asaf Avidan",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/5e/08/8e/5e088e3c-cb34-91b6-da48-4c25cbe14101/mzaf_12201373829573430204.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/the-labyrinth-song/1829740148?i=1829740616&uo=4",
+  "track": "The Labyrinth Song",
   "ts": "2027-01-01"
  },
  "astral bitch": {
@@ -799,6 +815,10 @@
   "miss": true,
   "ts": "2027-01-01"
  },
+ "brandenburg concertos": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
  "brandon santini": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/20/6e/27/206e278e-a4fd-e82c-7a27-26fee2ab6df5/199066618202.jpg/100x100bb.jpg",
   "artist": "Brandon Santini",
@@ -931,6 +951,10 @@
   "miss": true,
   "ts": "2026-12-31"
  },
+ "bso stravinsky and cultural diplomacy": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
  "bt allstars 1st thursdays spring residency": {
   "miss": true,
   "ts": "2026-12-30"
@@ -1055,6 +1079,18 @@
   "miss": true,
   "ts": "2026-12-30"
  },
+ "causeway card show": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
+ "cellogayageum": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/bc/49/df/bc49df05-702c-19d8-7ee7-c470bc73a658/8809770222344.jpg/100x100bb.jpg",
+  "artist": "CelloGayageum",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview125/v4/cb/64/b7/cb64b744-3aa4-4470-4dfd-84d234379490/mzaf_17568546015306986756.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/dream-like-fantasy/1566843960?i=1566843965&uo=4",
+  "track": "Dream like Fantasy",
+  "ts": "2027-01-01"
+ },
  "celtic clan": {
   "miss": true,
   "ts": "2026-12-29"
@@ -1085,6 +1121,14 @@
   "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/Music/v4/7b/0f/de/7b0fdedc-d7f6-6c25-7a8f-1a6bbc92330b/mzaf_6424692591011493946.plus.aac.p.m4a",
   "link": "https://music.apple.com/us/album/chandler-travis-king-of-the-world/339486661?i=339486682&uo=4",
   "track": "Chandler Travis, King of the World",
+  "ts": "2027-01-01"
+ },
+ "charles yang": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/95/c7/b5/95c7b541-3ba8-9cd7-833b-5e6103262481/824296505458_cover.jpg/100x100bb.jpg",
+  "artist": "Charles Yang",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4b/79/d1/4b79d116-0c9c-99dd-4ebd-e3edd7901511/mzaf_9891849178245865144.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/a-change-is-gonna-come-live-at-the-meyerson-symphony-center/1896138047?i=6765952750&uo=4",
+  "track": "A Change Is Gonna Come (Live at the Meyerson Symphony Center)",
   "ts": "2027-01-01"
  },
  "chelsea cutler": {
@@ -1174,6 +1218,10 @@
   "link": "https://music.apple.com/us/album/mendelssohn-op-49-molto-allegro-agitato/212569879?i=212569883&uo=4",
   "track": "Mendelssohn Op. 49 - Molto Allegro Agitato",
   "ts": "2026-12-31"
+ },
+ "claud and the live music": {
+  "miss": true,
+  "ts": "2027-01-01"
  },
  "clear audience": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/25/fb/c5/mzi.quzgoazv.jpg/100x100bb.jpg",
@@ -1343,12 +1391,28 @@
   "track": "Ruin",
   "ts": "2026-12-29"
  },
+ "damir imamovic": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/9b/68/63/9b6863b3-9018-ca23-1f58-dcfb19a2d8b7/93074060155.jpg/100x100bb.jpg",
+  "artist": "Damir Imamovic",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/dd/c4/50/ddc45006-fa1b-44f3-748b-a67995c8f1b2/mzaf_11840674344621512342.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/sino%C4%87/1671019272?i=1671019348&uo=4",
+  "track": "Sinoć",
+  "ts": "2027-01-01"
+ },
  "dan campbell": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/c0/c0/d0/c0c0d0ef-db49-98d8-c52c-e06f856065e4/artwork.jpg/100x100bb.jpg",
   "artist": "Dan Campbell",
   "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/e0/59/85/e0598563-af00-65e9-9db5-46e95707822e/mzaf_2237883988810796416.plus.aac.p.m4a",
   "link": "https://music.apple.com/us/album/all-too-well/1495752860?i=1495752862&uo=4",
   "track": "All Too Well",
+  "ts": "2027-01-01"
+ },
+ "dan white": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/a1/e9/a3/a1e9a331-80e5-cc2a-33cc-86e17516123a/192914535102.jpg/100x100bb.jpg",
+  "artist": "Dan White",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview115/v4/65/69/84/656984db-91ec-a4b6-908a-d642ac0503c0/mzaf_13737038099424797795.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/can-i-be-saved/1405310148?i=1405310602&uo=4",
+  "track": "Can I Be Saved",
   "ts": "2027-01-01"
  },
  "danielle miraglia": {
@@ -1382,6 +1446,14 @@
  "dave fox trio": {
   "miss": true,
   "ts": "2026-12-31"
+ },
+ "dave herlihy": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/7e/51/9b/7e519be7-36c8-a9e2-cd14-4fdd829c806f/860009068636.jpg/100x100bb.jpg",
+  "artist": "Dave Herlihy",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/13/e2/87/13e2876b-20d0-1291-e773-0c9b22c0d642/mzaf_6950175325868515743.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/good-trouble/1830740170?i=1830740171&uo=4",
+  "track": "Good Trouble",
+  "ts": "2027-01-01"
  },
  "dave hull": {
   "miss": true,
@@ -1493,6 +1565,18 @@
   "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/f1/f6/6d/f1f66d8b-3cbb-2c9b-e753-913f9b9d7c87/mzaf_647439695630187261.plus.aac.p.m4a",
   "link": "https://music.apple.com/us/album/harley-needs-a-ladder/1831595776?i=1831595777&uo=4",
   "track": "harley needs a ladder",
+  "ts": "2027-01-01"
+ },
+ "dj thony": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/61/c7/f2/61c7f234-3dfe-dca3-0227-cf8d1a4b5d6f/ffde5815-21ef-4839-9d9b-1c6be702310e.jpg/100x100bb.jpg",
+  "artist": "Dj Thony",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview126/v4/d7/51/fc/d751fcfa-ce1a-69bf-ffb0-88e5ea35b5df/mzaf_3010345468727591302.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/sad-melody-instrumental-version/1669255364?i=1669255678&uo=4",
+  "track": "Sad Melody (Instrumental Version)",
+  "ts": "2027-01-01"
+ },
+ "dj thony and friends": {
+  "miss": true,
   "ts": "2027-01-01"
  },
  "dj yunomi": {
@@ -1719,6 +1803,18 @@
   "track": "In the Middle",
   "ts": "2026-12-30"
  },
+ "dying fetus": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/92/dd/98/92dd983d-0e75-8b83-76ad-9e354721379d/reignsupreme_1400.jpg/100x100bb.jpg",
+  "artist": "Dying Fetus",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/57/fc/56/57fc56c6-92a1-e046-287f-1bc2fcadac27/mzaf_11977191118126832114.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/from-womb-to-waste/524515889?i=524515895&uo=4",
+  "track": "From Womb to Waste",
+  "ts": "2027-01-01"
+ },
+ "dying fetus cryptopsy gorgasm": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
  "dylan block": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/47/0f/19/470f1994-1aa2-c5d8-3e3d-c757d8bc84ae/artwork.jpg/100x100bb.jpg",
   "artist": "Dylan Block",
@@ -1750,6 +1846,10 @@
  "earlybirds club": {
   "miss": true,
   "ts": "2026-12-31"
+ },
+ "eastern parkway": {
+  "miss": true,
+  "ts": "2027-01-01"
  },
  "eddie japan": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music7/v4/92/31/17/92311794-c9b8-516a-30ab-ef12e7de40b8/889211598021.jpg/100x100bb.jpg",
@@ -1875,6 +1975,18 @@
   "track": "Dying To",
   "ts": "2026-12-30"
  },
+ "emmaline": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music113/v4/f2/2f/eb/f22feb30-990a-8d1a-8025-59560eb2bc09/artwork.jpg/100x100bb.jpg",
+  "artist": "Emmaline",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/1b/fd/1a/1bfd1aec-9c54-770b-6d10-b0683681b2dc/mzaf_15185442766005131110.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/sunny/1663720409?i=1663720413&uo=4",
+  "track": "Sunny",
+  "ts": "2027-01-01"
+ },
+ "emmaline be my valentine": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
  "emmanuel music cantata": {
   "miss": true,
   "ts": "2026-12-29"
@@ -1930,6 +2042,14 @@
  "eva out of town": {
   "miss": true,
   "ts": "2026-12-31"
+ },
+ "evrencan gunduz": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music112/v4/d6/9d/fd/d69dfd97-23cd-a337-57f9-8cbc43ed23e3/0.jpg/100x100bb.jpg",
+  "artist": "Evrencan Gündüz",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/d4/d4/aa/d4d4aabd-232e-bea7-6c4b-4faaefa8229b/mzaf_16093502115527473610.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/mevsim-%C3%A7i%C3%A7ekleri/1630831530?i=1630831531&uo=4",
+  "track": "Mevsim Çiçekleri",
+  "ts": "2027-01-01"
  },
  "faculty recital": {
   "miss": true,
@@ -2095,6 +2215,14 @@
   "track": "I Know (The Woman's Goin' to Break My Heart)",
   "ts": "2026-12-29"
  },
+ "frank viele": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/0a/6b/14/0a6b1466-8c79-57be-6562-91d5fbda6cdd/0.jpg/100x100bb.jpg",
+  "artist": "Frank Viele",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/55/a1/24/55a1246a-271f-42c1-0790-cb89b615b501/mzaf_10353569538366308521.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/against-the-wind/1860685096?i=1860685097&uo=4",
+  "track": "Against the Wind",
+  "ts": "2027-01-01"
+ },
  "frankie campofelice": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/a8/e9/c7/a8e9c777-09d1-0c5f-9c8e-3fa28c9423f8/755491337516_cover.jpg/100x100bb.jpg",
   "artist": "Frankie Campofelice",
@@ -2139,6 +2267,10 @@
   "track": "The Fringe",
   "ts": "2026-12-29"
  },
+ "from boston to leningrad": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
  "fully supported brothers mccann": {
   "miss": true,
   "ts": "2026-12-30"
@@ -2162,6 +2294,10 @@
  "gabriel maia quintet": {
   "miss": true,
   "ts": "2026-12-29"
+ },
+ "gabriella lester": {
+  "miss": true,
+  "ts": "2027-01-01"
  },
  "galentines edition": {
   "miss": true,
@@ -2295,6 +2431,14 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "goldenoak": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/d3/df/f8/d3dff88d-6751-f12c-a52c-85bb02c3a49c/859773181702_cover.jpg/100x100bb.jpg",
+  "artist": "GoldenOak",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview116/v4/96/b2/b1/96b2b1fb-c9a6-ff85-cf7b-96459cf2b2fa/mzaf_4054139597769896179.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/geese/1685826234?i=1685826463&uo=4",
+  "track": "Geese",
+  "ts": "2027-01-01"
+ },
  "goldings bernstein stewart organ": {
   "miss": true,
   "ts": "2027-01-01"
@@ -2370,6 +2514,14 @@
  "green line affair": {
   "miss": true,
   "ts": "2026-12-31"
+ },
+ "greensky bluegrass": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/d6/09/20/d609204d-0e23-9ab4-b0f5-a8acf5703353/artwork.jpg/100x100bb.jpg",
+  "artist": "Greensky Bluegrass",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/10/9c/76/109c76df-2514-d772-6810-740f386c3abc/mzaf_14197417869557641952.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/time-breathe-reprise-live/1581547991?i=1581547997&uo=4",
+  "track": "Time/Breathe Reprise (Live)",
+  "ts": "2027-01-01"
  },
  "greg klyma": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music128/v4/d1/29/05/d12905bc-1c61-4c48-ae8d-c8fc5c9e9e64/711574818525.jpg/100x100bb.jpg",
@@ -2819,6 +2971,10 @@
   "track": "California Rain",
   "ts": "2027-01-01"
  },
+ "james mcauliffe": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
  "jared sims": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/ab/70/bc/ab70bc40-6b80-9336-a08c-6f02dc90144d/824833014757_cover.jpg/100x100bb.jpg",
   "artist": "Jared Sims",
@@ -2826,6 +2982,14 @@
   "link": "https://music.apple.com/us/album/offer-for-wilson/1650008968?i=1650008969&uo=4",
   "track": "Offer for Wilson",
   "ts": "2026-12-31"
+ },
+ "jason palmer": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/9d/b9/50/9db9501d-7164-7a42-7c51-197704c3e369/31930.jpg/100x100bb.jpg",
+  "artist": "Jason Palmer",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview122/v4/b3/ce/63/b3ce6382-e1fe-3ff9-69bc-c33b6f02aeb9/mzaf_9209622204478281060.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/its-a-brand-new-day/1625659772?i=1625659964&uo=4",
+  "track": "It's a Brand New Day",
+  "ts": "2027-01-01"
  },
  "jasper derrick": {
   "miss": true,
@@ -3755,6 +3919,14 @@
   "miss": true,
   "ts": "2026-12-30"
  },
+ "man woman chainsaw": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/16/29/e3/1629e320-5887-acc8-9dc2-67910d05db3a/823375106265_Cover.jpg/100x100bb.jpg",
+  "artist": "Man/Woman/Chainsaw",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/98/e2/ce/98e2ce0c-53be-b444-d871-ba2afffaf95a/mzaf_796568255939916345.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/nosedive/1891859089?i=6761867427&uo=4",
+  "track": "Nosedive",
+  "ts": "2027-01-01"
+ },
  "maple tuesday": {
   "miss": true,
   "ts": "2026-12-31"
@@ -3842,6 +4014,14 @@
  "matt heatons burren boogie": {
   "miss": true,
   "ts": "2026-12-29"
+ },
+ "matthew lipman": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/23/f9/86/23f986fb-ed92-4a24-eb1a-0ead05002f59/735131918428.jpg/100x100bb.jpg",
+  "artist": "Matthew Lipman",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview124/v4/a4/90/2e/a4902eb6-2bf2-f80b-7a1d-8ee1a04d5c22/mzaf_4814804517049774464.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/fuga-libre/1449280855?i=1449280857&uo=4",
+  "track": "Fuga libre",
+  "ts": "2027-01-01"
  },
  "max wareham": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/f8/ca/1f/f8ca1f8b-4de7-9898-65a6-203ab765a64f/797885433022_cover.jpg/100x100bb.jpg",
@@ -4263,6 +4443,10 @@
   "miss": true,
   "ts": "2026-12-30"
  },
+ "orkest": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
  "oso oso": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/5f/e2/c2/5fe2c254-1821-97f1-7d06-60cb16cd3550/192562648322.jpg/100x100bb.jpg",
   "artist": "Oso Oso",
@@ -4282,6 +4466,10 @@
  "otto cook sharp quintet": {
   "miss": true,
   "ts": "2026-12-29"
+ },
+ "our fates lie in tandem": {
+  "miss": true,
+  "ts": "2027-01-01"
  },
  "over the hills": {
   "miss": true,
@@ -4515,6 +4703,14 @@
   "miss": true,
   "ts": "2026-12-31"
  },
+ "pulsifier": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/45/5c/44/455c44ed-3078-1ad8-ab7d-bafc21d56aee/artwork.jpg/100x100bb.jpg",
+  "artist": "Pulsifier",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/e5/cd/90/e5cd9008-f387-95e5-636b-abc9a425ae12/mzaf_11212809352682068372.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/barriers-within/1868865866?i=1868865867&uo=4",
+  "track": "Barriers Within",
+  "ts": "2027-01-01"
+ },
  "puuluup at club passim": {
   "miss": true,
   "ts": "2026-12-31"
@@ -4671,6 +4867,10 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "rite of spring": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
  "ritual grief": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/ba/a1/86/baa18622-393a-a58a-a8f9-5f78d21cc07b/artwork.jpg/100x100bb.jpg",
   "artist": "Ritual Grief",
@@ -4710,6 +4910,10 @@
  "rockaway bound": {
   "miss": true,
   "ts": "2026-12-30"
+ },
+ "rodeo hyber": {
+  "miss": true,
+  "ts": "2027-01-01"
  },
  "rodney lister": {
   "miss": true,
@@ -5127,6 +5331,26 @@
   "track": "Metro Station",
   "ts": "2026-12-31"
  },
+ "snail mail": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e3/f0/b8/e3f0b8b0-88c4-58df-a148-d4714d4fe7dc/744861117957.png/100x100bb.jpg",
+  "artist": "Snail Mail",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/4f/46/0b/4f460b01-247e-fb6c-2042-0b52709ea318/mzaf_12615821481238798311.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/pristine/1586493976?i=1586493981&uo=4",
+  "track": "Pristine",
+  "ts": "2027-01-01"
+ },
+ "snail mail with greg mendez": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
+ "so percussion": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music3/v4/62/2f/30/622f3049-602d-edd4-fb30-1365f1421225/632662559567.jpg/100x100bb.jpg",
+  "artist": "Sō Percussion",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/Music3/v4/c0/2c/e6/c02ce6ab-0a67-77ae-0c08-171b3735772a/mzaf_8657293177510053922.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/music-for-wood-and-strings-section-9/981957166?i=981957176&uo=4",
+  "track": "Music for Wood and Strings: Section 9",
+  "ts": "2027-01-01"
+ },
  "sofar sounds": {
   "miss": true,
   "ts": "2026-12-30"
@@ -5150,6 +5374,14 @@
  "songwriters in the round": {
   "miss": true,
   "ts": "2026-12-30"
+ },
+ "sorcha richardson": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/d1/4f/79/d14f7910-1d55-01ba-33d6-5f071a82ae36/cover.jpg/100x100bb.jpg",
+  "artist": "Sorcha Richardson",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ab/74/8c/ab748c59-bd74-0cc4-2190-0c9e616a47ed/mzaf_14473278328947654245.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/dogs-best-man/6772278565?i=6772278713&uo=4",
+  "track": "Dog's Best Man",
+  "ts": "2027-01-01"
  },
  "sounding resilience": {
   "miss": true,
@@ -5338,6 +5570,10 @@
   "link": "https://music.apple.com/us/album/boomerang/1857727021?i=1857727022&uo=4",
   "track": "Boomerang",
   "ts": "2026-12-31"
+ },
+ "stravinsky ballets": {
+  "miss": true,
+  "ts": "2027-01-01"
  },
  "stravinsky shaw tower": {
   "miss": true,
@@ -5735,6 +5971,14 @@
   "miss": true,
   "ts": "2026-12-30"
  },
+ "twinsick": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/0f/79/da/0f79dabb-ca80-33af-0fb9-75ea028d268a/196873774060.jpg/100x100bb.jpg",
+  "artist": "TWINSICK",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/46/17/48/46174877-9427-3179-7218-a3054b37220d/mzaf_16997018966741182728.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/glory-days-feat-hayley-may/1850560668?i=1850560671&uo=4",
+  "track": "Glory Days (feat. Hayley May)",
+  "ts": "2027-01-01"
+ },
  "tye henney": {
   "art": "https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/4e/14/6a/4e146a97-d164-54a1-a9ca-b095bc9b921f/808391423169.jpg/100x100bb.jpg",
   "artist": "Tye Henney",
@@ -5791,6 +6035,14 @@
   "miss": true,
   "ts": "2026-12-29"
  },
+ "vapors of morphine": {
+  "art": "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/74/70/f3/7470f38d-79ce-4436-8acc-95571f315dde/888295437929.jpg/100x100bb.jpg",
+  "artist": "Vapors of Morphine",
+  "audio": "https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bd/67/da/bd67da50-ef59-7351-8e85-5dc2524bbefc/mzaf_9402754181369904865.plus.aac.p.m4a",
+  "link": "https://music.apple.com/us/album/if/1112341401?i=1112341597&uo=4",
+  "track": "If",
+  "ts": "2027-01-01"
+ },
  "velvet dirtmunchers": {
   "miss": true,
   "ts": "2026-12-31"
@@ -5810,6 +6062,14 @@
   "link": "https://music.apple.com/us/album/seconds-till-midnight/1614834463?i=1614834471&uo=4",
   "track": "Seconds Till Midnight",
   "ts": "2026-12-29"
+ },
+ "viola masterclass": {
+  "miss": true,
+  "ts": "2027-01-01"
+ },
+ "viola masterclass and recital": {
+  "miss": true,
+  "ts": "2027-01-01"
  },
  "violin masterclass": {
   "miss": true,
