@@ -49,6 +49,14 @@
    "url": "https://www.todaytix.com/boston/shows/47579-by-any-other-name"
   },
   {
+   "name": "Corduroy Cadets - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 14,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48894-corduroy-cadets"
+  },
+  {
    "name": "Edgar Meyer, Mike Marshall & George Meyer",
    "venue": "Sanders Theatre",
    "price": 55,
@@ -81,12 +89,28 @@
    "url": "https://www.todaytix.com/boston/shows/48892-fancy-hagood-harper-oneill"
   },
   {
+   "name": "Hayley Jane Band - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 14,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48898-hayley-jane-band"
+  },
+  {
    "name": "Isidore String Quartet with Jeremy Denk",
    "venue": "New England Conservatory - Jordan Hall",
    "price": 46,
    "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48227-isidore-string-quartet-with-jeremy-denk"
+  },
+  {
+   "name": "Jenny Tian: Ripe - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 21,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48893-jenny-tian-ripe"
   },
   {
    "name": "Junction Trio",
@@ -241,6 +265,14 @@
    "url": "https://www.todaytix.com/boston/shows/48896-torrence-nelson"
   },
   {
+   "name": "Tyler Hilton - In-app Lottery",
+   "venue": "City Winery Boston",
+   "price": null,
+   "lottery": 17,
+   "category": "Concerts",
+   "url": "https://www.todaytix.com/boston/shows/48891-tyler-hilton"
+  },
+  {
    "name": "Víkingur Ólafsson",
    "venue": "Symphony Hall",
    "price": 46,
@@ -273,5 +305,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2026-12-31T15:06:17+00:00"
+ "fetched_at": "2027-01-01T06:19:36+00:00"
 }
