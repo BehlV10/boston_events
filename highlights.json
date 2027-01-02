@@ -13907,5 +13907,39 @@
     "start_date": "2027-01-07",
     "expires": "2027-01-07",
     "from_post": true
+  },
+  {
+    "id": "2027-01-05-lisa-brooke-violin",
+    "match": {
+      "name_contains": "lisa brooke, violin"
+    },
+    "badge": "Editor's Pick",
+    "note": "Lunch-hour recital in a 1754 stone church.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-catherine-bent-megabreve",
+    "match": {
+      "name_contains": "catherine bent & megabreve"
+    },
+    "badge": "Editor's Pick",
+    "note": "Cellist leads the brewery's Thursday jazz night.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-live-jazz-kenny-werner-trio-3",
+    "match": {
+      "name_contains": "live jazz: kenny werner trio (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "A pianist who played with Joe Lovano, plus singer Mikayla Shirley.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
   }
 ]
