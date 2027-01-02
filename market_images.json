@@ -1087,6 +1087,10 @@
     "checked": "2026-12-07",
     "image": ""
   },
+  "https://seatgeek.com/ian-fidance-tickets/comedy/2027-01-22-9-30-pm/18447598": {
+    "checked": "2027-01-02",
+    "image": ""
+  },
   "https://seatgeek.com/jeff-dye-tickets/comedy/2026-12-12-6-30-pm/18666683": {
     "checked": "2026-12-04",
     "image": ""
@@ -1762,6 +1766,10 @@
   "https://www.meetup.com/sober-curious-circle-boston-south-shore/events/317381884/": {
     "checked": "2026-12-04",
     "image": "https://secure.meetupstatic.com/photos/event/7/6/3/2/600_537090258.jpeg"
+  },
+  "https://www.meetup.com/somerville-movie-club/events/318038501/": {
+    "checked": "2027-01-02",
+    "image": "https://secure.meetupstatic.com/photos/event/2/c/1/6/600_537791286.jpeg"
   },
   "https://www.meetup.com/tag-the-art-gallery-460-harrison/events/317552099/": {
     "checked": "2026-12-11",
