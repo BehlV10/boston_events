@@ -478,8 +478,10 @@ def export_html(path="index.html", force=False, source_json="events.json"):
             print(f"Warning: failed to write venue pages: {e}")
         try:
             import neighborhood_pages
-            hoods = neighborhood_pages.neighborhood_index(sorted(_by_day(place_events).items()))
-            _written, hood_rows = neighborhood_pages.write_neighborhood_pages(base_dir, hoods, site_url, event_index)
+            dated_places = sorted(_by_day(place_events).items())
+            hoods = neighborhood_pages.neighborhood_index(dated_places)
+            _written, hood_rows = neighborhood_pages.write_neighborhood_pages(
+                base_dir, hoods, site_url, event_index, region=neighborhood_pages.region_events(dated_places))
             place_paths += [row[0] for row in hood_rows]
             import follow_pages  # /feed/ and the follow buttons' files, from the two sets of pages above
             follow_pages.write_follow_pages(base_dir, {**venue_index, **studios}, hoods, site_url, groups, follow_pages.genre_index(place_events))

@@ -129,6 +129,14 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertIn("/neighborhoods/davis-square+porter/", mix["body"])
         self.assertEqual(mix["body"].count("Webster Show 0"), 1)
 
+    def test_greater_boston_reddit_page(self):
+        reg = self.res["redditRegion"]
+        self.assertIn("Things to do in Greater Boston:", reg["title"])
+        self.assertIn(f"[all Greater Boston events]({SITE}/)", reg["body"])
+        for area in ("Davis Square", "Porter Square", "Jamaica Plain"):
+            self.assertIn(area, reg["body"])
+        self.assertEqual(reg["body"].count("Webster Show 0"), 1)
+
     def test_directory_search(self):
         self.assertEqual(set(self.res["directory"]) & {"jamaica-plain/", "porter-square/"}, {"jamaica-plain/"})
 
@@ -180,19 +188,42 @@ class NeighborhoodViews(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
+    def test_greater_boston_names_places_outside_the_neighborhoods(self):
+        dated = _sample()
+        when = dated[0][1][0]["_time"]
+        for name, venue, address in (("Salem Show", "Some Hall", "12 Main St, Salem, MA 01970"), ("Alewife Show", "Some Room", "500 Concord Ave, Cambridge, MA 02138"),
+                                     ("Nowhere Show", "Unknown Place", "")):
+            dated[0][1].append({"name": name, "_time": when, "date": when.isoformat(), "venue": venue, "address": address, "category": "music",
+                                "url": "https://x.example/" + name.lower().replace(" ", "-")})
+        with tempfile.TemporaryDirectory() as d:
+            N.write_neighborhood_pages(d, N.neighborhood_index(dated), SITE, region=N.region_events(dated))
+            with open(os.path.join(d, "neighborhoods", "greater-boston", "week.json"), encoding="utf-8") as f:
+                place = {r["n"]: r.get("ar") for r in json.load(f)}
+        self.assertEqual((place["Salem Show"], place["Alewife Show"], place["Nowhere Show"]), ("Salem", "Cambridge", None))
+
+    def test_a_broken_greater_boston_page_leaves_the_others(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("neighborhood_v2.render_region_page", side_effect=ValueError("x")):
+            N.write_neighborhood_pages(d, N.neighborhood_index(_sample()), SITE)
+            self.assertTrue(os.path.getsize(os.path.join(d, "neighborhoods", "areas.json")))
+            self.assertFalse(os.path.exists(os.path.join(d, "neighborhoods", "greater-boston")))
+
     def test_everything_the_first_design_had(self):
         with tempfile.TemporaryDirectory() as d:
-            N.write_neighborhood_pages(d, N.neighborhood_index(_sample()), SITE)
+            _written, sitemap = N.write_neighborhood_pages(d, N.neighborhood_index(_sample()), SITE)
             page = {}
-            for name in ("mix", "davis-square"):
+            for name in ("mix", "davis-square", "greater-boston"):
                 with open(os.path.join(d, "neighborhoods", name, "index.html"), encoding="utf-8") as f:
                     page[name] = re.sub(r"<style>.*?</style>", "", f.read(), flags=re.S)
-            files = {f for f in ("areas.json", "shapes.json", "standouts.json", "panel.js", "reddit.js", "davis-square/week.json",
-                                 "davis-square/feed.xml", "davis-square/events.ics") if os.path.exists(os.path.join(d, "neighborhoods", f))}
-        self.assertEqual(len(files), 8, files)
+            files = {f for f in ("areas.json", "shapes.json", "standouts.json", "panel.js", "reddit.js",
+                                 "davis-square/week.json", "davis-square/feed.xml", "davis-square/events.ics",
+                                 "greater-boston/week.json") if os.path.exists(os.path.join(d, "neighborhoods", f))}
+        self.assertEqual(len(files), 9, files)
+        self.assertNotIn("neighborhoods/greater-boston/", [p for p, *_ in sitemap])
+        self.assertIn('name="robots" content="noindex, follow"', page["greater-boston"])
         both = {"hood", "hood-find", "hood-hours", "hood-map-btn", "hood-map", "hood-map-note", "hood-count", "hood-empty", "hood-list", "hood-rd-btn", "hood-reddit"}
         for name, more in (("mix", {"mix-picks", "mix-q", "mix-dl", "mix-copy", "mix-note", "mix-start", "mix-areas"}),
-                           ("davis-square", {"hood-q", "hood-dl", "hood-more"})):
+                           ("davis-square", {"hood-q", "hood-dl", "hood-more"}),
+                           ("greater-boston", {"hood-q", "hood-dl"})):
             self.assertEqual((both | more) - set(re.findall(r'\bid="([^"]+)"', page[name])), set(), name)
         hood = page["davis-square"]
         self.assertLessEqual({"ItemList", "Event", "BreadcrumbList"}, set(re.findall(r'"@type": "(\w+)"', hood)))
