@@ -10653,7 +10653,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
         meetup_badge = ' <span class="badge-meetup" title="Meetup group event">Meetup</span>' if "meetup.com" in (ev_url or "").lower() else ""
         note_html = f'<div class="curator-note"><span class="note-label">Why we recommend:</span> {clean_layout.note_text(note)}</div>' if note else ""
 
-        extra_attrs = ux_home.price_attr(e.get("price"), is_free)
+        extra_attrs = ""
         if clean and run_key(e) in show_runs:   # goes last at its start time in the by-hour view (clean_layout.py)
             extra_attrs += ' data-run="1"'
         if clean and is_featured_pick(e, hl, show_runs):
@@ -10668,13 +10668,12 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
             extra_attrs += f' data-h="{escape(json.dumps(e["_groups"], ensure_ascii=False, separators=(",", ":")))}"'
         # The organizer's link isn't about this one event, so Share sends our page instead
         extra_attrs += ' data-sp="1"' if slug and not event_pages.own_link(e.get("url"), page_links) else ""
-        low = ux_home.lowest_price(e.get("price"), is_free)
         rendered_cards.append({
             "main": f'{raw_title} {venue} {source if via_html else from_calendar} {sub_name or ""} {CITY_LABELS.get(city, "") if city != "other" else ""} '
                     f'{cat} {bucket} {MUSIC_GENRES[genre]["label"] if genre in MUSIC_GENRES else ""} {school_label(school) if college_tag else ""} {ux_home.meetup_group_name(e)}',
             "more": desc,
             "names": [raw_title, venue, sub_name],
-            "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", lgbtq_attr), ("under20", low is not None and low < 20),
+            "flags": [f for f, on in (("free", is_free), ("pick", hl), ("lgbtq", lgbtq_attr),
                                       # what the area, T line and category filters look for (HOME_JS uxNarrow)
                                       (f"c-{city}", city), (f"s-{sub_slug}", sub_slug), ("b-" + "-".join(ux_home.words(bucket)), bucket),
                                       (f"g-{genre}", genre), (f"k-{cat}", bucket == "Arts & culture"))
@@ -14901,7 +14900,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
           <button type="button" class="quick-btn only-phone" id="area-toggle" aria-expanded="false" aria-controls="location-chips"><span id="area-label">Area</span> ▾</button>
           <button type="button" class="quick-btn only-phone" id="mobile-filter-toggle">Filters <span id="mobile-filter-badge" class="count"></span></button>
           <button type="button" class="quick-btn" id="quick-free" aria-pressed="false">Free</button>
-          <button type="button" class="quick-btn" id="quick-under20" aria-pressed="false" title="Free, or from under $20. Events with no listed price are left out.">Under $20</button>
           <button type="button" class="quick-btn" id="quick-picks" aria-pressed="false">Highlights</button>
           <button type="button" class="quick-btn" id="quick-lgbtq" aria-pressed="false">LGBTQ+</button>
         </div>
@@ -15298,7 +15296,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
     const MUSIC_BUCKET = 'Music & nightlife';
     const artKey = cat => (cat === 'arts' ? 'art' : cat);
     let uxViewOnly = false;   // search inside the current view instead of every date
-    let uxUnder20 = false;
     let uxLastNightOpen = false;   // after midnight: last night's list unfolded (ux_home.py uxFoldLastNight)
     let uxByTime = false;     // one list in start-time order instead of city and category
     const UX_TZ = 'America/New_York';
@@ -16628,7 +16625,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       const isLgbtq = lgbtqOnlyChk && lgbtqOnlyChk.checked;
       const isTimeFiltered = (timeFrom !== null || timeTo !== null);
       const chkArts = Array.from(artsBoxes).filter(b => b.checked).length;
-      const isFiltered = uxUnder20 || isCatFiltered || (chkArts < artsBoxes.length) || (chkGenres < allGenres) || (activeGenre !== 'all') || (chkVenues < allVenues) || (chkCities < allCities) || (chkRecurs < allRecurs) || isFree || isLgbtq || popularOnly || starredOnly || (activeTransit !== 'all') || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
+      const isFiltered = isCatFiltered || (chkArts < artsBoxes.length) || (chkGenres < allGenres) || (activeGenre !== 'all') || (chkVenues < allVenues) || (chkCities < allCities) || (chkRecurs < allRecurs) || isFree || isLgbtq || popularOnly || starredOnly || (activeTransit !== 'all') || isTimeFiltered || (activeSubarea !== 'all') || (searchInput && !!searchInput.value.trim());
 
 
       const resetBar = document.getElementById('reset-filters-bar');
@@ -16706,7 +16703,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) params.set('lgbtq', '1');
       if (popularOnly) params.set('pop', '1');
       if (featuredOnly) params.set('picks', '1');
-      if (uxUnder20) params.set('price', '20');
       if (uxByTime) params.set('order', 'time');
       if (q && uxViewOnly) params.set('scope', 'view');
       if (starredOnly) params.set('saved', '1');
@@ -16752,7 +16748,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
       if (hParams || sParams) {{
         if (hasParam('q')) searchInput.value = getParam('q');
-        uxUnder20 = getParam('price') === '20';
         uxByTime = getParam('order') === 'time';
         uxViewOnly = getParam('scope') === 'view';
         if (getParam('free') === '1' && freeOnlyChk) freeOnlyChk.checked = true;
@@ -17060,7 +17055,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
                   epoch: ep ? parseInt(ep, 10) : 0,
                   endEpoch: parseInt(li.getAttribute('data-end-epoch') || '0', 10),
                   featured: li.classList.contains('highlighted'),
-                  price: li.dataset.price === undefined ? null : parseFloat(li.dataset.price),
                   show: li.dataset.show || '',
                   text: null,
                   hidden: false,
@@ -17097,7 +17091,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
               const popularOk = !popularOnly || m.votes >= 3;
               const starredOk = !starredOnly || starredEvents.has(m.id);
               const searchOk = !searchWords.length || uxCardMatches(li, m, searchWords);
-              const priceOk = !uxUnder20 || (m.price !== null && m.price < 20);
 
               const isMusicEv = bCat === 'Music & nightlife' || !!m.genre;
               let genreOk = true;
@@ -17131,7 +17124,7 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
 
               const featuredOk = !featuredOnly || m.featured;
               const artsOk = bCat !== ARTS_BUCKET || !artsBoxes.length || checkedArts.has(m.cat);
-              let isVisible = artsOk && genreOk && venueOk && recurOk && subareaOk && transitOk && todOk && searchOk && freeOk && priceOk && lgbtqOk && timePastOk && popularOk && starredOk && featuredOk;
+              let isVisible = artsOk && genreOk && venueOk && recurOk && subareaOk && transitOk && todOk && searchOk && freeOk && lgbtqOk && timePastOk && popularOk && starredOk && featuredOk;
               if (isVisible && m.show && !starredOnly) {{
                 const first = shows.get(m.show);
                 if (first && uxStarted(first.li) && !uxStarted(li)) {{
@@ -17807,7 +17800,6 @@ def render_page(results, weather=None, luckyseat_shows=None, out_dir=None):
       if (lgbtqOnlyChk) lgbtqOnlyChk.checked = false;
       popularOnly = false;
       featuredOnly = false;
-      uxUnder20 = false;
       uxViewOnly = false;
       starredOnly = false;
       if (savedOnlyChk) savedOnlyChk.checked = false;
