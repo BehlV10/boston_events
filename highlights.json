@@ -13941,5 +13941,140 @@
     "start_date": "2027-01-07",
     "expires": "2027-01-07",
     "from_post": true
+  },
+  {
+    "id": "2027-01-07-live-jazz-kenny-werner-trio-4",
+    "match": {
+      "name_contains": "live jazz: kenny werner trio (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "A pianist who played with Joe Lovano, plus singer Mikayla Shirley.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-live-jazz-kenny-werner-trio-5",
+    "match": {
+      "name_contains": "live jazz: kenny werner trio (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "A pianist who played with Joe Lovano, plus singer Mikayla Shirley.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-04-silent-book-club-write-night",
+    "match": {
+      "name_contains": "silent book club & write night"
+    },
+    "badge": "Editor's Pick",
+    "note": "Quiet reading or writing hour followed by optional mingling over food and drinks.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-04-big-ducking-bananagrams-tournament",
+    "match": {
+      "name_contains": "big ducking bananagrams tournament"
+    },
+    "badge": "Editor's Pick",
+    "note": "Word-tile races with beer; sign up when you get there.",
+    "start_date": "2027-01-04",
+    "expires": "2027-01-04",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-mahjong-beginner-lesson-open-play",
+    "match": {
+      "name_contains": "mahjong: beginner lesson & open play - publico"
+    },
+    "badge": "Editor's Pick",
+    "note": "Guided beginner American Mahjong lesson and social open play.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-05-blues-dance-lesson-and-social-bluesy-tue",
+    "match": {
+      "name_contains": "blues dance lesson and social - bluesy tuesy"
+    },
+    "badge": "Editor's Pick",
+    "note": "Beginner-friendly blues dance lesson followed by social dancing.",
+    "start_date": "2027-01-05",
+    "expires": "2027-01-05",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-skip-the-small-talk",
+    "match": {
+      "name_contains": "skip the small talk"
+    },
+    "badge": "Editor's Pick",
+    "note": "Guided prompt-based conversations designed for meeting new people.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-beginner-d-d-fire-in-the-greatwood",
+    "match": {
+      "name_contains": "beginner d&d: fire in the greatwood"
+    },
+    "badge": "Editor's Pick",
+    "note": "One-shot beginner Dungeons & Dragons session; no experience needed.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-06-boston-social-conversations",
+    "match": {
+      "name_contains": "boston social conversations"
+    },
+    "badge": "Editor's Pick",
+    "note": "Casual group conversation night over beers for meeting neighbors.",
+    "start_date": "2027-01-06",
+    "expires": "2027-01-06",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-noche-electrica-social-salsa-dance",
+    "match": {
+      "name_contains": "noche"
+    },
+    "badge": "Editor's Pick",
+    "note": "$5 social salsa night in the converted power substation.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-live-jazz-kenny-werner-trio-6",
+    "match": {
+      "name_contains": "live jazz: kenny werner trio (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "A pianist who played with Joe Lovano, plus singer Mikayla Shirley.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
+  },
+  {
+    "id": "2027-01-07-dungeons-and-dragons-at-aeronaut",
+    "match": {
+      "name_contains": "dungeons and dragons at aeronaught"
+    },
+    "badge": "Editor's Pick",
+    "note": "Casual brewery D&D night (check Meetup for waitlist/openings).",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
   }
 ]
