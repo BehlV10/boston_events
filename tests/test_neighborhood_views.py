@@ -114,6 +114,21 @@ class NeighborhoodViews(unittest.TestCase):
         self.assertTrue(set(res["standouts"]) <= set(res["titles"]))
         self.assertLess(len(res["standouts"]), len(self.res["standouts"]["standouts"]))
 
+    def test_reddit_post_is_the_same_side_by_side(self):
+        post = self.res["redditSplit"]
+        self.assertEqual(post, self.res["redditUnified"])
+        days = re.findall(r"(?m)^## (.+)$", post)
+        self.assertEqual((len(days), len(set(days))), (3, 3))
+        self.assertEqual(post.count("Webster Show 0"), 1)
+        self.assertIn("/neighborhoods/davis-square/", post)
+        self.assertEqual(self.res["shared"], [False, False], "unticking a shared event unticks both copies")
+
+    def test_reddit_post_on_combined_mix_url(self):
+        mix = self.res["redditMix"]
+        self.assertIn("Davis Square and Porter Square", mix["title"])
+        self.assertIn("/neighborhoods/davis-square+porter/", mix["body"])
+        self.assertEqual(mix["body"].count("Webster Show 0"), 1)
+
     def test_directory_search(self):
         self.assertEqual(set(self.res["directory"]) & {"jamaica-plain/", "porter-square/"}, {"jamaica-plain/"})
 
@@ -172,10 +187,10 @@ class Page(unittest.TestCase):
             for name in ("mix", "davis-square"):
                 with open(os.path.join(d, "neighborhoods", name, "index.html"), encoding="utf-8") as f:
                     page[name] = re.sub(r"<style>.*?</style>", "", f.read(), flags=re.S)
-            files = {f for f in ("areas.json", "shapes.json", "standouts.json", "panel.js", "davis-square/week.json",
+            files = {f for f in ("areas.json", "shapes.json", "standouts.json", "panel.js", "reddit.js", "davis-square/week.json",
                                  "davis-square/feed.xml", "davis-square/events.ics") if os.path.exists(os.path.join(d, "neighborhoods", f))}
-        self.assertEqual(len(files), 7, files)
-        both = {"hood", "hood-find", "hood-hours", "hood-map-btn", "hood-map", "hood-map-note", "hood-count", "hood-empty", "hood-list"}
+        self.assertEqual(len(files), 8, files)
+        both = {"hood", "hood-find", "hood-hours", "hood-map-btn", "hood-map", "hood-map-note", "hood-count", "hood-empty", "hood-list", "hood-rd-btn", "hood-reddit"}
         for name, more in (("mix", {"mix-picks", "mix-q", "mix-dl", "mix-copy", "mix-note", "mix-start", "mix-areas"}),
                            ("davis-square", {"hood-q", "hood-dl", "hood-more"})):
             self.assertEqual((both | more) - set(re.findall(r'\bid="([^"]+)"', page[name])), set(), name)
