@@ -112,7 +112,7 @@ out.hidden = await run(`({ saved: ${SAVED}, there: [...document.querySelectorAll
 await run("document.querySelector('#mv-hidden .fol-hide').click()"); await sleep(1600);
 // Saving and sharing: the links, a name, and what a friend sees on this page
 await click("#mv-golink"); await run("(() => { const i = document.getElementById('mv-name'); i.value = 'Weekend plans'; i.dispatchEvent(new Event('input')); i.dispatchEvent(new Event('change')); })()"); await sleep(1800); await shot("phone-share");
-out.share = await run(`({ open: document.getElementById('fv-dlg').open, link: document.getElementById('mv-link').value === location.origin + '/l/#my-' + ${KEY}, see: /\\/l\\/#see-\\w{12}$/.test(document.getElementById('mv-share').value), rss: (document.getElementById('mv-rss') || {}).value || '', named: (${S.api}.list.name()) })`);
+out.share = await run(`({ open: document.getElementById('fv-dlg').open, link: document.getElementById('mv-link').value === location.origin + '/l/#my-' + ${KEY}, see: /\\/feed\\/#see-\\w{12}$/.test(document.getElementById('mv-share').value), rss: (document.getElementById('mv-rss') || {}).value || '', named: (${S.api}.list.name()) })`);
 const see = await run("document.getElementById('mv-share').value.split('#')[1]"), mine = await run(SAVED);
 await click("#fv-dlg-x"); out.share.shut = !(await run("document.getElementById('fv-dlg').open"));
 await wipe(); await go(`feed/#${see}`); await until(rows); await shot("phone-friend");

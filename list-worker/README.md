@@ -6,7 +6,7 @@ described on /privacy/, so change `policy_pages.py` if this changes.
 
 - **`worker.js`** (Cloudflare Worker `boston-saved-lists`, `POST /api/list`) reads and writes the D1 database `boston-saved-lists` (`schema.sql`).
   The database holds a hash of each link's key, so the links can't be read out of it.
-- `/l/#my-...` can change a list; `/l/#see-...` only shows the followed places. The staging site uses the same service and database.
+- `/l/#my-...` can change a list; `/feed/#see-...` (or `/l/#see-...`, as it was shared until January 2027) only shows the followed places. The staging site uses the same service and database.
 - A list can have a name (`n` in its data), which the view-only link shows in place of "A shared list". It's one visitor's words read by
   strangers, so `listName()` keeps one line of 60 characters with no web address in it, and the page shows it as plain text under
   the words "A shared list". A `worker.js` from before names drops the name of each list it saves.
