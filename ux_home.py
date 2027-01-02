@@ -115,20 +115,6 @@ def build_search_index(days):
     return "\n".join(lines)
 
 
-_MONEY_RE = re.compile(r"\$\s?(\d[\d,]*(?:\.\d+)?)")
-
-
-def lowest_price(price, free_kind=None):
-    """The cheapest way in, in dollars (0 = free), or None when the listing gives no price."""
-    if free_kind:
-        return 0
-    text = str(price or "")
-    nums = [float(m.replace(",", "")) for m in _MONEY_RE.findall(text)]
-    if not nums and re.fullmatch(r"\s*\d+(?:\.\d+)?\s*", text):
-        nums = [float(text)]
-    return min(nums) if nums else None
-
-
 def mark_repeat_shows(events, prefix):
     """Give the same show at the same place twice in a day one shared `_show_id`; the page then lists
     its next start once, with the other times beside it."""
@@ -340,7 +326,7 @@ HOME_CSS = r"""
     .sheet-view .view-btn { padding:0 4px; min-height:44px; justify-content:center; }
     .sheet-view .view-actions, .sheet-view .sheet-row { display:flex; flex-wrap:wrap; gap:8px; margin:0; }
     .sheet-view .view-actions button, .sheet-view .sheet-row button { display:inline-flex; align-items:center; justify-content:center; flex:1 1 auto; white-space:nowrap; min-height:44px; font:inherit; font-size:14px; font-weight:600; color:var(--fg); background:var(--card); border:1px solid var(--border); border-radius:999px; padding:0 14px; }
-    .sheet-view .sheet-row { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; margin-bottom:10px; }
+    .sheet-view .sheet-row { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:6px; margin-bottom:10px; }
     .sheet-view .sheet-row button { padding:0 4px; font-size:13px; }
     .sheet-view .sheet-row .chip-icon { display:none; }
     .sheet-view .time-quick { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; }
@@ -703,7 +689,6 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
       if (freeOnlyChk && freeOnlyChk.checked) flags.push(':free');
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) flags.push(':lgbtq');
       if (featuredOnly) flags.push(':pick');
-      if (uxUnder20) flags.push(':under20');
       flags.forEach(f => sets.push(uxFind(f, false)));
       sets.push(...narrow.sets());
       const strong = [], weak = [], whole = used.map(w => uxFind(w, false)), pairs = used.slice(1).map((w, i) => uxPhrase(used[i], w));
@@ -1041,7 +1026,6 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
       const q = searchInput.value.trim();
       if (q) add(`“${q}”`, () => { searchInput.value = ''; });
       if (!wide && freeOnlyChk && freeOnlyChk.checked) add('Free', () => { freeOnlyChk.checked = false; });
-      if (!wide && uxUnder20) add('Under $20', () => { uxUnder20 = false; });
       if (featuredOnly) add('Highlights', () => { featuredOnly = false; });
       if (popularOnly) add('Popular', () => { popularOnly = false; });
       if (lgbtqOnlyChk && lgbtqOnlyChk.checked) add('LGBTQ+', () => { lgbtqOnlyChk.checked = false; });
@@ -1117,7 +1101,7 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
       const today = document.querySelector('[data-when="today"]');
       if (today) today.textContent = uxHour(Date.now()) >= 17 ? 'Tonight' : 'Today';
       [['quick-free', freeOnlyChk && freeOnlyChk.checked], ['quick-picks', featuredOnly],
-       ['quick-lgbtq', lgbtqOnlyChk && lgbtqOnlyChk.checked], ['quick-under20', uxUnder20]].forEach(([id, on]) => uxEl(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
+       ['quick-lgbtq', lgbtqOnlyChk && lgbtqOnlyChk.checked]].forEach(([id, on]) => uxEl(id).setAttribute('aria-pressed', on ? 'true' : 'false'));
       uxEl('area-label').textContent = uxAreaLabel();
       transitChips.forEach(chip => uxLight(chip, chip.dataset.transit === activeTransit));
       subareaBar.classList.toggle('has-chips', !!subareaBar.innerHTML && !!renderedSubareaCity);
@@ -1142,7 +1126,6 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
     uxFlip('quick-free', freeOnlyChk);
     uxEl('quick-picks').addEventListener('click', () => { featuredOnly = !featuredOnly; apply(); });
     uxFlip('quick-lgbtq', lgbtqOnlyChk);
-    uxEl('quick-under20').addEventListener('click', () => { uxUnder20 = !uxUnder20; apply(); });
     uxEl('btn-by-time').addEventListener('click', () => uxSetOrder(true));
     uxEl('btn-view-list').addEventListener('click', () => { if (uxByTime) uxSetOrder(false); });
     uxEl('area-toggle').addEventListener('click', e => {
@@ -1203,7 +1186,6 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
         const row = uxSheet.querySelector('.sheet-row');
         move(document.querySelector('.home-bar [data-when="week"]'), row);
         move(uxEl('timeframe-toggle-btn'), row);
-        move(uxEl('quick-under20'), row);
         move(customTimeRangeDiv, uxSheet);
         uxSheet.querySelector('h3').after(uxSheetSort);
         move(document.querySelector('main > .view-switch-bar'), uxSheetSort);
@@ -1572,11 +1554,6 @@ HOME_JS = event_panel.SWIPE_JS + event_panel.PREVIEW_JS + r"""
       uxHotPin(key);
     });
 """
-
-
-def price_attr(price, free_kind):
-    low = lowest_price(price, free_kind)
-    return "" if low is None else f' data-price="{low:g}"'
 
 
 def weekend_dates(day):

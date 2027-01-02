@@ -45,7 +45,7 @@ class NearWordsTest(unittest.TestCase):
         js = ux_home.HOME_JS
         js = js[js.index("const UX_STOP"):js.index("// The day's cards in the order")]
         got = _node("const searchInput={value:'',addEventListener(){}}, deferredTmpl=null, CITY_LABELS_MAP={}, freeOnlyChk=null, lgbtqOnlyChk=null, picksOnlyChk=null, "
-                    "featuredOnly=false, uxUnder20=false;" + ("" if "const uxIndexUrl" in js else "const uxIndexUrl='';") + js + f"const text={json.dumps(index)};" + """
+                    "featuredOnly=false;" + ("" if "const uxIndexUrl" in js else "const uxIndexUrl='';") + js + f"const text={json.dumps(index)};" + """
           const rows=text.split('\\n').slice(1).map(l=>l.split('\\t')); uxIndex={days:[],total:%d,words:rows.map(r=>r[0]),rows};
           const look=q=>{searchInput.value=q; const r=uxLookup(uxQueryWords(q),{key:'',sets:()=>[]}); return r.strong;};
           console.log(JSON.stringify(['sidequest','side-quest','parks','openmic','bowmarket'].map(look)));""" % len(cards))
@@ -62,7 +62,7 @@ class NearWordsTest(unittest.TestCase):
         js = ux_home.HOME_JS
         js = js[js.index("const UX_STOP"):js.index("// The day's cards in the order")]
         got = _node("const searchInput={value:'',addEventListener(){}}, deferredTmpl=null, CITY_LABELS_MAP={}, freeOnlyChk=null, lgbtqOnlyChk=null, picksOnlyChk=null, "
-                    "featuredOnly=false, uxUnder20=false;" + ("" if "const uxIndexUrl" in js else "const uxIndexUrl='';") + js + f"const text={json.dumps(index)};" + """
+                    "featuredOnly=false;" + ("" if "const uxIndexUrl" in js else "const uxIndexUrl='';") + js + f"const text={json.dumps(index)};" + """
           const rows=text.split('\\n').slice(1).map(l=>l.split('\\t')); uxIndex={days:[],total:%d,words:rows.map(r=>r[0]),rows};
           const look=q=>{searchInput.value=q; const r=uxLookup(uxQueryWords(q),{key:'',sets:()=>[]}); return [r.strong,r.weak];};
           console.log(JSON.stringify(['book club','book clubs','drag','free'].map(look)));""" % len(cards))

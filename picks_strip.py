@@ -214,7 +214,7 @@ JS = r"""
       // Several days: each is one line until its list is asked for
       let opened = [];
       try { opened = JSON.parse(sessionStorage.getItem('picks_strip_open')) || []; } catch (_) {}
-      const plain = () => !uxByTime && timeFrom === null && timeTo === null && !uxUnder20 && !(freeOnlyChk && freeOnlyChk.checked)
+      const plain = () => !uxByTime && timeFrom === null && timeTo === null && !(freeOnlyChk && freeOnlyChk.checked)
         && uxAreaLabel() === 'All areas' && !uxEl('active-tags').children.length;
       const lines = days => document.querySelectorAll('main > .day[data-date]').forEach(d => {
         const on = days.includes(d) && plain(), h2 = d.querySelector('h2');

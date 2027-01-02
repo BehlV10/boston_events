@@ -40,7 +40,7 @@ class PicksStrip(unittest.TestCase):
             self.assertNotIn(gone, picks_strip.JS + picks_strip.CSS)
 
     def test_a_filter_opens_the_days_of_a_weekend(self):
-        for part in ("!uxByTime", "timeFrom === null", "!uxUnder20", "freeOnlyChk.checked", "uxAreaLabel() === 'All areas'", "active-tags"):
+        for part in ("!uxByTime", "timeFrom === null", "freeOnlyChk.checked", "uxAreaLabel() === 'All areas'", "active-tags"):
             self.assertIn(part, picks_strip.JS)
 
     def test_see_all_opens_the_highlights_page_on_that_day(self):

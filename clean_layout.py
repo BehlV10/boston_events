@@ -514,7 +514,7 @@ JS_POST = r"""
       venueList.before(find);
       find.addEventListener('input', () => { const q = uxWords(find.value).join(' '); venueList.querySelectorAll('.chk:not([data-empty])').forEach(l => { l.hidden = !!q && !(' ' + uxWords(l.textContent).join(' ')).includes(' ' + q); l.style.display = l.hidden ? 'none' : ''; }); });
 
-      const placePrice = () => (uxPhone.matches ? one('.cl-price') : one('.cl-quick')).append(uxEl('quick-free'), uxEl('quick-under20'));
+      const placePrice = () => (uxPhone.matches ? one('.cl-price') : one('.cl-quick')).append(uxEl('quick-free'));
       // Near Me and Drop Pin: beside Map on a computer, a row of their own under the search box on a phone
       const placeNear = () => (uxPhone.matches ? one('.cl-find').append(near) : one('.cl-map').before(near));
       placePrice(); placeNear();
@@ -586,7 +586,7 @@ JS_POST = r"""
         const venues = Array.from(venueBoxes).some(b => !b.checked), recur = Array.from(recurBoxes).some(b => !b.checked);
         const more = [featuredOnly, lgbtqOnlyChk.checked, recur, venues].filter(Boolean).length;
         say('more', 'More', more, more);
-        const all = more + (cats || styles ? 1 : 0) + (freeOnlyChk.checked ? 1 : 0) + (uxUnder20 ? 1 : 0);
+        const all = more + (cats || styles ? 1 : 0) + (freeOnlyChk.checked ? 1 : 0);
         say('all', 'Filters', all, all);
         nearest.classList.toggle('active', nearMeActive && !pinCoords);
         say('view', `Sort: ${nearMeActive ? 'nearest' : uxByTime ? 'by hour' : 'category'}`, nearMeActive);
