@@ -172,7 +172,7 @@
    "name": "LoVeSeXy tribute 2 the Music of Prince - In-app Lottery",
    "venue": "City Winery Boston",
    "price": null,
-   "lottery": 17,
+   "lottery": null,
    "category": "Concerts",
    "url": "https://www.todaytix.com/boston/shows/48796-lovesexy-tribute-2-the-music-of-prince"
   },
@@ -305,5 +305,5 @@
    "url": "https://www.todaytix.com/boston/shows/48231-zlata-chochieva"
   }
  ],
- "fetched_at": "2027-01-01T18:11:04+00:00"
+ "fetched_at": "2027-01-02T04:47:10+00:00"
 }
