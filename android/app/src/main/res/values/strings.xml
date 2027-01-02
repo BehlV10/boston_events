@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Wicked Boston Events</string>
+    <string name="widget_label">Wicked Boston Events</string>
+    <string name="widget_description">Upcoming Boston events from Wicked Boston Events</string>
+    <string name="widget_settings_title">Widget Settings</string>
+    <string name="widget_settings_content_description">Open widget settings</string>
+    <string name="offline_title">You\'re offline</string>
+    <string name="offline_message">Check your internet connection and tap Retry to reload Wicked Boston Events.</string>
+    <string name="retry">Retry</string>
+</resources>

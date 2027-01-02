@@ -100,7 +100,7 @@ jobs:
           test "$(wc -c < index.html)" -gt 100000
           out="$RUNNER_TEMP/cf-site"; mkdir -p "$out"
           rsync -a --exclude='.*' --exclude='*.py' --exclude='*.pyc' --exclude='__pycache__' \
-            --exclude='tests/' --exclude='scripts/' --exclude='connector/' --exclude='monitoring/' --exclude='notion-worker/' \
+            --exclude='tests/' --exclude='scripts/' --exclude='/android/' --exclude='connector/' --exclude='monitoring/' --exclude='notion-worker/' \
             --exclude='cloudflare-worker/' --exclude='node_modules/' --exclude='reddit/' --exclude='CNAME' --exclude='Dockerfile' \
             --exclude='fly.toml' --exclude='requirements.txt' --exclude='geocode_cache.json' ./ "$out/"
           python scripts/prepare_deploy.py "$out"

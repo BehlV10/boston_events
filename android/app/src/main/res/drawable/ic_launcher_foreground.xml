@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized calendar + spark mark -->
+    <path
+        android:fillColor="#FFFF5A5F"
+        android:pathData="M34,32 L74,32 C77.3,32 80,34.7 80,38 L80,72 C80,75.3 77.3,78 74,78 L34,78 C30.7,78 28,75.3 28,72 L28,38 C28,34.7 30.7,32 34,32 Z" />
+    <path
+        android:fillColor="#FF0C0E14"
+        android:pathData="M34,44 L74,44 L74,72 L34,72 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M42,26 L46,26 L46,36 L42,36 Z M62,26 L66,26 L66,36 L62,36 Z" />
+    <path
+        android:fillColor="#FFFF5A5F"
+        android:pathData="M42,52 L50,52 L50,60 L42,60 Z M54,52 L66,52 L66,56 L54,56 Z M54,60 L62,60 L62,64 L54,64 Z" />
+</vector>
