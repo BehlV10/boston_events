@@ -51,6 +51,7 @@ from scrapers import (
     NOT_MARKET_FESTIVAL_RE,
     _MARKET_OVERRIDABLE,
 )
+import place_guard
 import venue_places
 import venues_geo
 from venues_geo import resolve_event_geo, nearest_curated_venue, flag_shared_source_points
@@ -161,6 +162,8 @@ def _effective_category(e):
     name = e.get("name") or ""
     if is_mario_game(name):
         return "gaming"
+    if is_mario_film(name):
+        return "film"
     if is_pro_game(name):
         return "sports"
     if is_daily_attraction(name):
@@ -704,7 +707,7 @@ def _map_address(geo):
     return f"{address}, MA"
 
 
-from scrapers import admission_price, is_mario_game, mentions_free  # noqa: E402
+from scrapers import admission_price, is_mario_film, is_mario_game, mentions_free  # noqa: E402
 
 # Activities that are usually free ("open mic", "board games", "run club"). Only a hint: the venue
 # may still charge (Queer Board Game Night at Club Café is $5), so a listed price, a ticket link or
@@ -10207,7 +10210,11 @@ def group_by_date(results):
     listed_pages = {_one_night_page(e) for evs in buckets.values() for e in evs if e.get("_source_venue") != LEADS_SOURCE} - {None}
     for date_key, events in list(buckets.items()):
         events.sort(key=event_sort_key)
-        buckets[date_key] = fold_leads(_merge_duplicates(events, word_freq), listed_pages)
+        before = place_guard.places_before(events, resolve_event_geo)
+        merged = _merge_duplicates(events, word_freq)
+        for name, venue in place_guard.keep_own_places(merged, before, resolve_event_geo):
+            print(f"  place kept: {name} stays at {venue}")
+        buckets[date_key] = fold_leads(merged, listed_pages)
     ongoing.sort(key=lambda e: e.get("_time") or datetime.min.replace(tzinfo=EASTERN), reverse=True)
     return sorted(buckets.items()), tba, ongoing
 
