@@ -13941,5 +13941,17 @@
     "start_date": "2027-01-07",
     "expires": "2027-01-07",
     "from_post": true
+  },
+  {
+    "id": "2027-01-07-live-jazz-kenny-werner-trio-4",
+    "match": {
+      "name_contains": "live jazz: kenny werner trio (mad monkfish concert series)",
+      "venue_contains": "The Mad Monkfish"
+    },
+    "badge": "Editor's Pick",
+    "note": "A pianist who played with Joe Lovano, plus singer Mikayla Shirley.",
+    "start_date": "2027-01-07",
+    "expires": "2027-01-07",
+    "from_post": true
   }
 ]
