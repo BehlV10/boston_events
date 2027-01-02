@@ -169,5 +169,25 @@ class Seasons(unittest.TestCase):
             self.assertEqual("new-years-eve/" in more, on)
 
 
+class OutOfSeason(unittest.TestCase):
+    def test_sends_visitors_home_and_stays_out_of_search(self):
+        html = N.away_html("https://site.test/")
+        self.assertIn('content="0; url=../"', html)
+        self.assertIn('content="noindex, follow"', html)
+        self.assertIn('<link rel="canonical" href="https://site.test/">', html)
+
+    def test_written_only_in_season(self):
+        import tempfile
+        import new_years_page
+        for day, up in ((date(2026, 12, 26), True), (date(2027, 1, 1), True), (date(2027, 1, 2), False), (date(2027, 12, 9), False), (date(2027, 12, 10), True)):
+            with tempfile.TemporaryDirectory() as d:
+                in_sitemap = new_years_page.write(d, "https://site.test", (), day)
+                with open(os.path.join(d, "new-years-eve", "index.html"), encoding="utf-8") as f:
+                    html = f.read()
+            self.assertEqual("ny-main" in html, up, day)
+            self.assertEqual('http-equiv="refresh"' in html, not up, day)
+            self.assertFalse(in_sitemap and not up, day)
+
+
 if __name__ == "__main__":
     unittest.main()

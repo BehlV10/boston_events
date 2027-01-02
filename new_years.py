@@ -15,11 +15,11 @@ from datetime import date, datetime, timedelta
 from html import escape
 
 SLUG = "new-years-eve"
-MIN_LISTINGS = 12          # fewer: the page stays up but is kept out of search (most of the year)
+MIN_LISTINGS = 12          # fewer: the page stays up but is kept out of search
 SHOWN = 24                 # listings showing at first, and how many "Show more" adds
 JAN1_SHOWN = 12
 PICKS_MAX = 14
-SEASON_STARTS = (12, 10)   # linked from the home page from here to January 1
+SEASON_STARTS = (12, 10)   # up, and linked from the home page, from here to January 1; then away_html
 
 CITIES = {
     "nyc": {
@@ -124,6 +124,23 @@ def eve_for(today):
 def in_season(today):
     """When the menus and the home page link here."""
     return (today.month, today.day) >= SEASON_STARTS or (today.month, today.day) == (1, 1)
+
+
+def away_html(site_url):
+    """What the address holds out of season: a page that sends visitors on to the home page, kept out of search."""
+    home = escape(site_url.rstrip("/") + "/")
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>New Year's Eve</title>
+<meta name="robots" content="noindex, follow">
+<meta http-equiv="refresh" content="0; url=../">
+<link rel="canonical" href="{home}">
+</head>
+<body><p>Our New Year's Eve page is back in December. <a href="../">See what's on now</a>.</p></body>
+</html>
+"""
 
 
 def names_the_night(e):

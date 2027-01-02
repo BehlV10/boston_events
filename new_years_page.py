@@ -67,12 +67,17 @@ def render(data, site_url=None):
 
 
 def write(base_dir, site_url=None, dated=(), today=None, links=lambda page: page):
-    """Writes the page; True when it has enough on it for the sitemap."""
+    """Writes the page, or out of season one that sends visitors home; True when it belongs in the sitemap."""
+    today = today or datetime.now(EASTERN).date()
+    out = os.path.join(base_dir, ny.SLUG)
+    os.makedirs(out, exist_ok=True)
+    if not ny.in_season(today):
+        with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
+            f.write(ny.away_html(site_url or get_site_url()))
+        return False
     data = data_for(dated, today)
     if comedy_hub.FETCH_FEATURED_IMAGES:   # real builds only (tests never fetch)
         ny.fill_pictures(data)
-    out = os.path.join(base_dir, ny.SLUG)
-    os.makedirs(out, exist_ok=True)
     html = links(render(data, site_url))
     with open(os.path.join(out, "index.html"), "w", encoding="utf-8") as f:
         f.write(html)
