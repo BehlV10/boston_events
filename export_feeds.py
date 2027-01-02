@@ -5,11 +5,15 @@ Enables passive syndication to:
 - Apple Calendar and Google Calendar direct subscriptions (events.ics)
 """
 
+import hashlib
 import html
 import os
 import re
 from datetime import datetime, timezone
-from scrapers import EASTERN
+from email.utils import format_datetime
+from zoneinfo import ZoneInfo
+
+EASTERN = ZoneInfo("America/New_York")
 
 
 def _clean_ics_text(s):
@@ -18,6 +22,30 @@ def _clean_ics_text(s):
     # Remove control characters, backslash escape special ics chars
     s = re.sub(r"[\r\n]+", " ", str(s)).strip()
     return s.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,")
+
+
+def _ics_uid(clean_date, venue, title):
+    """Deterministic UID derived from the event itself (not Python's per-process hash())."""
+    raw = f"{venue.strip().lower()}|{title.strip().lower()}|{clean_date}"
+    return f"{clean_date}_{hashlib.sha1(raw.encode('utf-8')).hexdigest()[:16]}@wickedbostonevents.com"
+
+
+def _rss_pub_date(e):
+    """Stable RFC 2822 pubDate derived from the event's own date/time (never the build clock)."""
+    t = e.get("_time")
+    if not isinstance(t, datetime):
+        raw = str(e.get("date") or "").strip()
+        if not raw or raw.lower() == "tba":
+            return None
+        if raw.endswith("Z"):
+            raw = raw[:-1] + "+00:00"
+        try:
+            t = datetime.fromisoformat(raw)
+        except ValueError:
+            return None
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=EASTERN)
+    return format_datetime(t.astimezone(timezone.utc))
 
 
 def export_rss_feed(events, output_path="feed.xml", site_url="https://behlv10.github.io/boston_events"):
@@ -39,12 +67,13 @@ def export_rss_feed(events, output_path="feed.xml", site_url="https://behlv10.gi
 
         url = e.get("url") or e.get("link") or site_url
         desc = html.escape(e.get("description") or f"{title} live at {venue}. Direct box office listing on Wicked Boston Events.")
+        pub_date = _rss_pub_date(e)
+        pub_line = f"\n      <pubDate>{pub_date}</pubDate>" if pub_date else ""
 
         items.append(f"""    <item>
       <title>{html.escape(title)} at {html.escape(venue)} ({date_str})</title>
       <link>{html.escape(url)}</link>
-      <guid isPermaLink="false">{html.escape(uid)}</guid>
-      <pubDate>{now_rfc822}</pubDate>
+      <guid isPermaLink="false">{html.escape(uid)}</guid>{pub_line}
       <description>{desc}</description>
     </item>""")
         if len(items) >= 60:
@@ -98,7 +127,7 @@ def export_ics_calendar(events, output_path="events.ics", site_url="https://behl
         if len(clean_date) != 8:
             continue
 
-        uid = f"{clean_date}_{str(abs(hash(venue + title)))[:10]}@wickedbostonevents.com"
+        uid = _ics_uid(clean_date, venue, title)
         if uid in seen:
             continue
         seen.add(uid)
