@@ -91,6 +91,11 @@ class PolicyTextTest(unittest.TestCase):
         with open(os.path.join(ROOT, ".github/workflows/scrape.yml"), encoding="utf-8") as f:
             self.assertIn("scripts/prepare_deploy.py", f.read())
 
+    def test_android_source_is_not_deployed(self):
+        for name in ("scrape.yml", "staging.yml"):
+            with open(os.path.join(ROOT, ".github/workflows", name), encoding="utf-8") as f:
+                self.assertIn("--exclude='/android/'", f.read(), name)
+
     def test_terms_forbid_scraping(self):
         import policy_pages
         terms = policy_pages._terms_main()

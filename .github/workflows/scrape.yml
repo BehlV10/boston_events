@@ -228,7 +228,7 @@ jobs:
           out="$RUNNER_TEMP/cf-site"; rm -rf "$out"; mkdir -p "$out"
           rsync -a --exclude='.*' --exclude='*.py' --exclude='*.pyc' --exclude='__pycache__' \
             --exclude='tests/' --exclude='scripts/' --exclude='connector/' --exclude='notion-worker/' --exclude='monitoring/' \
-            --exclude='cloudflare-worker/' --exclude='node_modules/' --exclude='reddit/' --exclude='CNAME' --exclude='Dockerfile' \
+            --exclude='cloudflare-worker/' --exclude='node_modules/' --exclude='/android/' --exclude='reddit/' --exclude='CNAME' --exclude='Dockerfile' \
             --exclude='fly.toml' --exclude='requirements.txt' --exclude='geocode_cache.json' ./ "$out/"
           # The full dataset and the source lists stay private (the connector serves the day files).
           python scripts/prepare_deploy.py "$out"

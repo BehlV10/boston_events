@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mirror AppConfig.Colors light palette -->
+    <color name="app_background">#FFF8F9FC</color>
+    <color name="app_surface">#FFFFFFFF</color>
+    <color name="app_on_background">#FF0C0E14</color>
+    <color name="app_on_surface">#FF141824</color>
+    <color name="app_muted_text">#FF5A6275</color>
+    <color name="app_accent">#FFD9383A</color>
+    <color name="app_on_accent">#FFFFFFFF</color>
+    <color name="app_fab_bg">#E6FFFFFF</color>
+    <color name="app_fab_stroke">#220C0E14</color>
+</resources>
