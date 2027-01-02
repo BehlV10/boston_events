@@ -20005,18 +20005,27 @@ _CINEMA_VENUES = (
 _ARTS_PRESENTER_RE = re.compile(r"^(?:global arts live|(?:vivo )?performing arts) presents?\s*:?\s+(?=\S)", re.I)
 
 
-# Nintendo's Mario, whatever the listing is filed as: a library's "Mario Kart World Teen Prix" and a "Mario Kart Paint & Munch"
+# Mario Kart and the other games, whatever the listing is filed as: a library's "Mario Kart World Teen Prix" and a "Mario Kart Paint & Munch"
 # go with the games. Not a person called Mario ("Mario Lanza Tribute").
-_MARIO_RE = re.compile(r"\b(?:super mario|mario (?:kart|party|bros|brothers|tennis|golf|strikers|maker|odyssey|galaxy|world|day)|mar10 day)\b", re.I)
+_MARIO_RE = re.compile(r"\b(?:mario (?:kart|party|tennis|golf|strikers|maker)|(?:super mario|mario bros|mario brothers)\b.*\b(?:tournament|game night|speedrun\w*))\b", re.I)
+_MARIO_FILM_RE = re.compile(r"\bsuper mario (?:bros|brothers|galaxy)\b", re.I)
 
 
 def is_mario_game(name):
     return bool(_MARIO_RE.search(name or ""))
 
 
+def is_mario_film(name):
+    """"Super Mario Bros (1993)", "The Super Mario Bros. Movie": a screening, not a game night."""
+    return bool(_MARIO_FILM_RE.search(name or "")) and not is_mario_game(name) \
+        and bool(re.search(r"\((?:19|20)\d\d\)|\bmovie\b|\bfilm\b|\bscreening\b", name or "", re.I))
+
+
 def infer_category(name, venue, default=None):
     if is_mario_game(name):
         return "gaming"
+    if is_mario_film(name):
+        return "film"
     name = _ARTS_PRESENTER_RE.sub("", (name or "").strip())
     if is_pro_game(name):
         return "sports"
