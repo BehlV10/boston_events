@@ -93,6 +93,9 @@ out.directory = await run("[...document.querySelectorAll('.dp-card')].filter(e =
 await visit("neighborhoods/davis-square+porter/#reddit", ".split-toggle");
 await until("document.querySelector('.ev-pick')");
 out.redditMix = { title: await run("document.getElementById('rd-title').value"), body: await post() };
+await visit("neighborhoods/greater-boston/#reddit");
+await until("document.querySelector('.ev-pick')");
+out.redditRegion = { title: await run("document.getElementById('rd-title').value"), body: await post() };
 // What's around on the map: a click adds it, with a chip of its own if the page has none
 const around = `(() => { const m = document.getElementById('hood-hero-map'); return { adds: [...m.querySelectorAll('[data-map-add]')].map(e => e.getAttribute('data-map-add')), names: [...m.querySelectorAll('.ctx-name')].map(e => e.textContent),
   on: [...document.querySelectorAll('.chip.near[aria-pressed="true"]')].map(e => e.getAttribute('data-slug')), at: location.pathname }; })()`;

@@ -706,7 +706,7 @@ function reddit(){
   s.onload=function(){rdBtn.disabled=false; rd=window.hoodReddit({root:root,list:list,esc:esc,today:today,apply:apply,
     names:placeNames,
     records:function(){var want=slugs(); return Promise.all(want.map(load)).then(function(all){var seen={},out=[];
-      all.forEach(function(rs,i){rs.forEach(function(r){if(!seen[r.id]){seen[r.id]=1; out.push(Object.assign({},r,{_area:label(want[i])}));}});}); return out;});}});
+      all.forEach(function(rs,i){rs.forEach(function(r){if(!seen[r.id]){seen[r.id]=1; out.push(Object.assign({},r,{_area:label(want[i])||r.ar||''}));}});}); return out;});}});
     rd.toggle();};
   document.head.appendChild(s);
 }
@@ -853,7 +853,7 @@ def _day_sections(rows):
         if r["d"] != cur:
             flush()
             cur, items = r["d"], []
-        items.append(_row(r))
+        items.append(_row(r, area=r.get("ar")))
     flush()
     return "\n".join(out)
 
@@ -1043,3 +1043,43 @@ def render_mix_page(hoods, site_url=None):
 {_V2_JS}"""
     crumbs = venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"), ("Combined", "neighborhoods/mix/"))
     return _shell(meta, [crumbs], main_html, "", "../../")
+
+
+def render_region_page(n, hoods, site_url=None):
+    """Unlisted Greater Boston (Boston, Cambridge, Somerville, Brookline and beyond) 7-day page for #reddit."""
+    site_url = site_url or seo.get_site_url()
+    path = "neighborhoods/greater-boston/"
+    rows = N.page_rows(n, per_day=None, include_place=True)
+    total = len(rows)
+    meta = seo.build_seo_meta_tags(
+        title=f"Things to Do in Greater Boston This Week · {seo.SITE_NAME}",
+        description="This week's events across Boston, Cambridge, Somerville, Brookline and the Greater Boston area.",
+        path=path, site_url=site_url, noindex=True)
+    crumbs = venue_pages._crumbs(site_url, ("Neighborhoods", "neighborhoods/"), ("Greater Boston", path))
+    count = (f"{total:,} event{'s' if total != 1 else ''} across Boston, Cambridge, Somerville and nearby in the next {N.NEIGHBORHOOD_DAYS} days."
+             if rows else "Nothing listed in the next week yet. The calendar updates several times a day.")
+    pv = N._version(event_panel.script())
+    main_html = f"""  {N._SPRITE}
+  <div id="hood" data-slug="greater-boston" data-name="Greater Boston" data-short="Greater Boston" data-place="Greater Boston" data-base="../../"
+    data-site="{escape(seo.SITE_NAME)}" data-url="{escape(seo.page_url('', site_url))}">
+  <div class="hood-hero">
+    <div class="hood-top"><p class="hood-crumb"><a href="../">Neighborhoods</a> / Greater Boston</p>
+      <label class="hood-search js-only"><input id="hood-q" list="hood-dl" placeholder="Find a neighborhood" aria-label="Go to another neighborhood"><datalist id="hood-dl"></datalist></label></div>
+    <div class="hood-hero-grid no-map">
+      <div class="hood-hero-copy">
+        <h1><span class="pre">Things to do in</span><span class="name">Greater Boston</span><span class="post">this week</span></h1>
+        <p class="hood-deck">Boston, Cambridge, Somerville, Brookline and nearby towns in one list.</p>
+        <p class="hood-meta">{count} <a href="../../">Full calendar</a></p>
+      </div>
+    </div>
+  </div>
+  <div class="combo-rule" id="hood-combo-rule"></div>
+{N._bar_html(rows)}  {_standouts_html(rows, eligible=_eligible_ids(n))}
+  <div class="rd-open js-only" hidden>{N._reddit_button() if rows else ""}</div>
+  <section id="hood-reddit" aria-label="Make a Reddit post" hidden></section>
+  <div id="hood-list">{_day_sections(rows)}</div>
+  </div>
+<script src="../panel.js?v={pv}"></script>
+{_V2_JS}"""
+    return _shell(meta, [crumbs], main_html, "", "../../")
+
