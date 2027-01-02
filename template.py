@@ -159,6 +159,8 @@ def _books_or_talks(e, cat):
 
 def _effective_category(e):
     name = e.get("name") or ""
+    if is_mario_game(name):
+        return "gaming"
     if is_pro_game(name):
         return "sports"
     if is_daily_attraction(name):
@@ -702,7 +704,7 @@ def _map_address(geo):
     return f"{address}, MA"
 
 
-from scrapers import admission_price, mentions_free  # noqa: E402
+from scrapers import admission_price, is_mario_game, mentions_free  # noqa: E402
 
 # Activities that are usually free ("open mic", "board games", "run club"). Only a hint: the venue
 # may still charge (Queer Board Game Night at Club Café is $5), so a listed price, a ticket link or
