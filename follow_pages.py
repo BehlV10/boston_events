@@ -34,7 +34,7 @@ the venues they follow are like, with places in or near what they follow first. 
 The saved copy (list-worker/, SYNC in FOLLOW_JS): the first time someone follows, hides or stars something, the browser gets a list of its
 own at /api/list, with two links. Places and starred events (My Schedule) are on the same list.
     /l/#my-<16 letters>      private: whoever has it can change the list. It's in the address bar on /feed/ and in the links to My Feed.
-    /l/#see-<12 letters>     view only: the followed places, not the hidden ones or the starred events. Its title is the list's name, if it has one
+    /feed/#see-<12 letters>  view only (shared as /l/#see-... until Jan 2027, which still works): the followed places, not the hidden ones or the starred events. Its title is the list's name, if it has one
 Both are after the #, which browsers don't send, so they aren't in request logs. localStorage 'boston_list' holds {"k": key, "v": view id,
 "b": the list as we last got it, "at": when, "n": its name, "u": 1 while that name isn't saved online yet}. What changed since "b" is sent, never the whole list, so two devices can't undo each other.
 A cookie our server sets brings the list back when a browser clears localStorage (Safari does after a week without a visit). When the
@@ -378,7 +378,7 @@ __NEAR_JS__  var KEY = 'boston_following', me = document.currentScript, HOME = m
     behind: function () { return trouble; },
     key: function () { return state().k || ''; },
     link: function () { var st = state(); return st.k ? new URL('../l/#my-' + st.k, HOME).href : ''; },
-    share: function () { var st = state(); return st.v ? new URL('../l/#see-' + st.v, HOME).href : ''; },
+    share: function () { var st = state(); return st.v ? new URL('../feed/#see-' + st.v, HOME).href : ''; },
     stars: function () { return Object.keys(mine().s).length; },
     name: function () { return state().n || ''; },
     named: function () { return !state().u; },   // saved online
@@ -580,6 +580,9 @@ PAGE_CSS = """
   .hood-empty { margin:0; padding:26px 0; font-size:16px; color:var(--muted); }
   .mv-muted, .mv-left { font-size:14px; color:var(--muted); } .mv-muted a, .mv-left a { color:var(--accent) !important; } .mv-left { margin:22px 0 0; }
   .mv-genre-note { margin:10px 0 0; } .mv-genre-note button { padding:6px 0; border:0; background:none; color:var(--accent); font-weight:600; cursor:pointer; }
+  /* Loading is mostly over in a blink, so it's shown only after .3s: until then the space is there and empty. A shared list waits whole */
+  @keyframes fv-hold { from { visibility:hidden; } to { visibility:hidden; } }
+  #mv.is-wait { min-height:100vh; } #mv.is-wait, .is-load #mv-list, .is-load #fv-count { animation:fv-hold .3s; animation-duration:.3s !important; }   /* with reduced motion too: nothing moves */
   .fv-wait span { height:14px; border-radius:5px; background:var(--soft); } .fv-wait .ev-b span { display:block; width:62%; margin:3px 0 9px; } .fv-wait .ev-b span + span { width:38%; margin:0; } .fv-wait { cursor:default; }
 
   /* What you follow */
@@ -684,6 +687,27 @@ PAGE_CSS = """
   @media (max-width:380px) { .fv-do .mv-btn { padding:0 11px; } }
 """
 
+# First thing in the head: a shared list, the places' names and then each place's events are asked for while the rest of the page is still
+# coming. The page's script picks the answers up from window.wbeEarly, and asks itself for whatever isn't there.
+EARLY_JS = r"""<script>
+(function(){
+var m=/^#see-([0-9A-Za-z]{12,16})$/.exec(location.hash); if(!m||!window.fetch) return;
+var E=window.wbeEarly={id:m[1],files:{}}, live=location.hostname==='staging.wicked-boston-events.pages.dev'?'https://www.wickedbostonevents.com/api/list':'../api/list';
+function get(u){if(!E.files[u]){E.files[u]=fetch(u); E.files[u].catch(function(){});}}
+get('places.json');
+E.list=fetch(live,{method:'POST',body:JSON.stringify({do:'view',id:E.id}),credentials:'same-origin'}).then(function(r){return r.json().then(function(j){return {status:r.status,body:j};});}).catch(function(){return {status:1,body:{}};});
+E.list.then(function(r){
+  if(r.status!==200||!Array.isArray(r.body.places)) return;
+  r.body.places.forEach(function(k){
+    if(!/^[vag]:[a-z0-9-]{1,90}$/.test(k)) return; var s=k.slice(2), c=k.charAt(0);
+    if(c==='g'){for(var i=0,h=7;i<s.length;i++) h=(h*31+s.charCodeAt(i))%1000003; get('groups/'+h%__GROUP_FILES__+'.json');}
+    else get(c==='a'?'../neighborhoods/'+s+'/week.json':'../venues/'+s+'/next.json');
+  });
+});
+})();
+</script>
+"""
+
 PAGE_JS = near_words.add_to(r"""<script>
 (function(){
 var root=document.getElementById('mv'), F=window.wbeFollow; if(!root||!F) return;
@@ -708,21 +732,24 @@ function isGroup(k){return k.charAt(0)==='g';}
 // A group has no page of its own here: the link goes to its page on Meetup, Posh and so on, when it has one
 function isGenre(k){return k.charAt(0)==='m';}   // a music genre, all over the city
 function hrefOf(k){return isGenre(k)?base+k.slice(2)+'/':isGroup(k)?(data[k]&&data[k].url)||'':base+(k.charAt(0)==='a'?'neighborhoods/':'venues/')+k.slice(2)+'/';}
+// A file EARLY_JS has asked for already, once: an answer can be read only once, and a second try should be a new one
+var early=window.wbeEarly||{files:{}};
+function get(u){var f=early.files[u]; delete early.files[u]; return f||fetch(u);}
 function loadPlaces(){
-  if(!places) places=fetch('places.json').then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(){places=null; return null;});
+  if(!places) places=get('places.json').then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(){places=null; return null;});
   return places;
 }
 // A group's events are in one of GROUP_FILES files, by its slug (group_file() in follow_pages.py)
 var groupFiles={};
 function groupFile(slug){
   for(var i=0,h=7;i<slug.length;i++) h=(h*31+slug.charCodeAt(i))%1000003;
-  var f=h%GROUP_FILES; if(!groupFiles[f]) groupFiles[f]=fetch('groups/'+f+'.json').then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(e){delete groupFiles[f]; throw e;});
+  var f=h%GROUP_FILES; if(!groupFiles[f]) groupFiles[f]=get('groups/'+f+'.json').then(function(r){if(!r.ok) throw 0; return r.json();}).catch(function(e){delete groupFiles[f]; throw e;});
   return groupFiles[f];
 }
 // One place's events. state[k]: 'ok', 'quiet' (nothing listed) or 'failed' (couldn't be fetched)
 function load(k){
   var area=k.charAt(0)==='a';
-  return (isGroup(k)?groupFile(k.slice(2)).then(function(all){return all[k.slice(2)];}):fetch(isGenre(k)?'genres/'+k.slice(2)+'.json':hrefOf(k)+(area?'week.json':'next.json')).then(function(r){
+  return (isGroup(k)?groupFile(k.slice(2)).then(function(all){return all[k.slice(2)];}):get(isGenre(k)?'genres/'+k.slice(2)+'.json':hrefOf(k)+(area?'week.json':'next.json')).then(function(r){
     if(r.status===404) return null; if(!r.ok) throw 0; return r.json();
   })).then(function(d){
     if(!d){state[k]='quiet'; data[k]={rows:[],n:0}; return k.charAt(0)==='v'?k:null;}
@@ -860,6 +887,7 @@ function draw(){
   // Someone starting a list picks a few places in a row, so the panel stays until they ask for the feed. A whole list arriving at once isn't that
   if(empty) adding=true; else if(shared||importing||(known&&!Object.keys(known).length&&keys.length>1)) adding=false;
   var open=!shared&&!importing&&(adding||!keys.length);
+  root.classList.toggle('is-wait',!!shared&&!!busy); root.classList.toggle('is-load',!!busy&&!got.n);
   root.classList.toggle('is-empty',empty); root.classList.toggle('is-adding',open&&!empty);
   $('mv-main').hidden=!keys.length||open; panel(keys); $('mv-foot').hidden=!!importing||!!shared; $('mv-shared').hidden=!shared||!!coming; $('fv-set').hidden=!!shared||(!keys.length&&!Object.keys(F.hidden()).length&&!L.stars()&&L.saving()!=='on');
   $('fv-side').hidden=!keys.length&&!empty; $('fv-chips').hidden=!keys.length||open;
@@ -1380,7 +1408,8 @@ function openMine(key){
 }
 function openShared(id){
   shared={}; sharedName=''; var turn=coming=[id]; busy++; draw();
-  Promise.all([L.view(id),loadPlaces()]).then(function(got){
+  var asked=early.id===id&&early.list; early.list=null;
+  Promise.all([asked||L.view(id),loadPlaces()]).then(function(got){
     busy--; if(coming!==turn) return; coming=null; var r=got[0], N=names(got[1]);   // another link was opened meanwhile
     if(r.status!==200||!Array.isArray(r.body.places)){shared=null; finish(); draw(); start(); F.toast(failed(r.status)); return;}
     r.body.places.forEach(function(k){if(!/^[vagm]:[a-z0-9-]{1,90}$/.test(k)||(isGenre(k)&&!GENRES_ON)) return; shared[k]={n:N.of(k),ll:N.ll[k]}; var o=(r.body.only||{})[k]; if(Array.isArray(o)) shared[k].o=o;});
@@ -1463,7 +1492,7 @@ def render_page(hoods, site_url=None):
     genres = pick("genre", [(s, guide_hubs.LABELS[s]) for s in GENRES])
     into = "".join(f'<button type="button" class="chip" data-into="{key}" aria-pressed="false">{escape(label)}</button>' for key, label, _c, _w in INTERESTS)
     main = f"""  <div id="mv">
-  <div class="fv-top"><div><p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">My Feed</h1><script>if(/^#see-/.test(location.hash))document.getElementById('mv-title').textContent='\u00a0';</script><p id="mv-sub"></p><p id="mv-lede" hidden></p></div>
+  <div class="fv-top"><div><p class="mv-kick" id="mv-kick" hidden>A shared list</p><h1 id="mv-title" dir="auto">My Feed</h1><script>if(/^#see-/.test(location.hash)){{document.getElementById('mv-title').textContent='\u00a0'; document.getElementById('mv').classList.add('is-wait');}}</script><p id="mv-sub"></p><p id="mv-lede" hidden></p></div>
     <div class="fv-do"><button type="button" class="mv-btn" id="mv-golink" hidden>Share</button><button type="button" class="mv-btn main" id="mv-open" aria-expanded="false" aria-controls="mv-add" hidden>Add places</button></div></div>
   <section class="mv-card" id="mv-import" hidden><h2 id="mv-import-title"></h2><p id="mv-import-list"></p>
     <div class="mv-acts"><button type="button" class="mv-btn main" id="mv-import-yes">Follow them</button><button type="button" class="mv-btn" id="mv-import-no">Not now</button></div></section>
@@ -1529,6 +1558,7 @@ def render_page(hoods, site_url=None):
 {PAGE_JS.replace("__GENRES__", json.dumps({g: [guide_hubs.LABELS[g], *GENRES[g][1:]] for g in GENRES}, ensure_ascii=False, separators=(",", ":"))).replace("__GROUP_FILES__", str(GROUP_FILES)).replace("__ROW_JS__", NP.ROW_JS).replace("__MAP_JS__", _map_js(NP.MAP_JS)).replace("__INFO_JS__", NP.INFO_JS)}"""
     page = venue_pages._shell(meta, [], main, "", "../", nav=SLUG)
     page = page.replace(venue_pages._VENUE_CSS, "", 1)   # the frame of a venue's page, without the page's own styles
+    page = page.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + EARLY_JS.replace("__GROUP_FILES__", str(GROUP_FILES)), 1)
     return page.replace("</style>", event_panel.CSS + PAGE_CSS + "</style>", 1)
 
 

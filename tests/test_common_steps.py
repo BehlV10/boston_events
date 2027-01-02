@@ -14,9 +14,10 @@ DAY = (datetime.now(S.EASTERN) + timedelta(days=5)).strftime("%Y-%m-%d")
 
 class MarioGames(unittest.TestCase):
     def test_games_not_people(self):
-        for name in ("Mario Kart Tournament", "Super Mario Bros (1993)", "Mario Party Night"):
+        for name in ("Mario Kart Tournament", "Mario Party Night"):
             self.assertEqual(S.infer_category(name, "Library", "family"), "gaming", name)
             self.assertEqual(template._effective_category({"name": name, "category": "family"}), "gaming", name)
+        self.assertEqual(S.infer_category("Super Mario Bros (1993)", "Brattle Theatre", "community"), "film")
         for name in ("Mario Lanza Tribute Concert", "Marionette Theater"):
             self.assertFalse(S.is_mario_game(name), name)
 

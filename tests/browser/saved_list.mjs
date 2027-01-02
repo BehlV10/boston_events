@@ -175,9 +175,13 @@ await go(`l/#${see}`); await until("document.querySelectorAll('#fv-list li').len
 await run("document.getElementById('mv-shared-mine').click()"); n.home = await run(title);
 // The same link on a slow connection: every title the page has had, from the first one
 slow = 900; const watch = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.titles = []; new MutationObserver(() => { const h = document.getElementById('mv-title'); if (!h || document.readyState === 'loading' && !h.nextElementSibling?.nextElementSibling) return;
-  if (titles[titles.length - 1] !== h.textContent) titles.push(h.textContent); }).observe(document, { childList: true, subtree: true, characterData: true });` })).result.identifier;
+  if (titles[titles.length - 1] !== h.textContent) titles.push(h.textContent); }).observe(document, { childList: true, subtree: true, characterData: true });
+  window.seen = []; (function look() { const mv = document.getElementById('mv'); if (mv) { const v = getComputedStyle(mv).visibility; if (seen[seen.length - 1] !== v) seen.push(v); } requestAnimationFrame(look); })();` })).result.identifier;
 await go(`l/#${see}`); n.slow = await run(`({ said: document.getElementById('mv-sub').textContent, start: document.getElementById('mv').classList.contains('is-empty'), card: !document.getElementById('mv-shared').hidden })`);
-await until("document.querySelectorAll('#fv-list li').length"); await sleep(300); n.slow.titles = await run("titles"); slow = 0;
+await until("document.querySelectorAll('#fv-list li').length"); await sleep(300); n.slow.titles = await run("titles"); n.slow.seen = await run("seen"); slow = 0;
+// Asked for from the head, and only once each
+await until("!document.getElementById('mv').classList.contains('is-wait')"); n.asked = await run(`(() => { const all = performance.getEntriesByType('resource').map(e => [e.name.slice(location.origin.length), e.startTime]), names = all.map(x => x[0]).filter(x => /api\\/list|\\.json$/.test(x));
+  const at = x => all.find(y => y[0].startsWith(x))?.[1]; return { twice: names.filter((x, i) => names.indexOf(x) !== i), rows: names.filter(x => /(next|week)\\.json$/.test(x)).length, left: Object.keys(wbeEarly.files), early: at('/api/list') <= at('/feed/follow.js') + 50 }; })()`);
 await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: watch });
 await api({ do: "save", key, name: "" }); await wipe(true); await go(`l/#${see}`); await until("document.querySelectorAll('#fv-list li').length"); await sleep(600); n.unnamed = await run(title);
 await shot("list-shared");

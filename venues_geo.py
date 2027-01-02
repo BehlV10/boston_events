@@ -143,6 +143,7 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "central square theatre": (42.3633, -71.1011, "Central Square", "450 Massachusetts Ave, Cambridge", "Central Square Theater"),
     "central square farmers market": (42.3649, -71.1009, "Central Square", "76 Bishop Allen Dr, Cambridge", "Central Square Farmers Market"),
     "ywca cambridge": (42.3668, -71.1043, "Central Square", "7 Temple St, Cambridge", "YWCA Cambridge"),
+    "lamplighter brewing co. - cx": (42.37221, -71.07531, "East Cambridge", "110 N First St, Cambridge", "Lamplighter Brewing Co. - CX"),
     "lamplighter brewing": (42.36780, -71.09796, "Cambridgeport", "284 Broadway, Cambridge", "Lamplighter Brewing Co."),
     "the foundry": (42.3666, -71.0828, "East Cambridge", "101 Rogers St, Cambridge", "The Foundry"),
     "the dance complex": (42.36422, -71.10231, "Central Square", "536 Massachusetts Ave, Cambridge", "The Dance Complex"),
