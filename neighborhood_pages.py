@@ -325,14 +325,15 @@ def region_events(dated, days=NEIGHBORHOOD_DAYS):
 
 
 def _event_place(e):
-    """Neighborhood or city name for an event on the Greater Boston page (e.g. 'Davis Square', 'Cambridge')."""
+    """Neighborhood or city name or town for an event on the Greater Boston page ('Davis Square', 'Cambridge', 'Salem')."""
     slugs = areas_of(e)
     if slugs and area_info(slugs[0]):
         return area_info(slugs[0])["name"]
-    city = comedy_hub.city_of(e)
+    import template
+    city = template._event_city(e.get("venue"), e.get("_source_venue"), e)
     if city and city != "other":
-        return comedy_hub.BOROUGH_LABELS.get(city, city.title())
-    return (e.get("neighborhood") or e.get("city") or "").strip()
+        return template.CITY_LABELS.get(city, city.title())
+    return template.infer_suburb_town(e)
 
 
 def event_count(n):
@@ -870,16 +871,18 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None, region=
     with open(path, "w", encoding="utf-8") as f:
         f.write(neighborhood_v2.render_mix_page(hoods, site_url))
     written.append(path)
-    reg_dir = os.path.join(root, "greater-boston")
-    os.makedirs(reg_dir, exist_ok=True)
-    path = os.path.join(reg_dir, "index.html")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(neighborhood_v2.render_region_page(region, hoods, site_url))
-    written.append(path)
-    path = os.path.join(reg_dir, "week.json")
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(page_rows(region, per_day=None, include_place=True), f, ensure_ascii=False, separators=(",", ":"))
-    written.append(path)
+    try:
+        files = {"index.html": neighborhood_v2.render_region_page(region, hoods, site_url),
+                 "week.json": json.dumps(page_rows(region, per_day=None, include_place=True), ensure_ascii=False, separators=(",", ":"))}
+        reg_dir = os.path.join(root, "greater-boston")
+        os.makedirs(reg_dir, exist_ok=True)
+        for name, text in files.items():
+            path = os.path.join(reg_dir, name)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            written.append(path)
+    except Exception as e:  # noqa: BLE001 - an unlisted extra; never block the neighborhoods' own pages
+        print(f"Warning: failed to write the Greater Boston page: {e}")
     path = os.path.join(root, "areas.json")  # {name: slug} for the "another neighborhood" box
     with open(path, "w", encoding="utf-8") as f:
         json.dump({area_info(s)["name"]: s for s in hoods if area_info(s) and _listed(s, hoods)}, f,

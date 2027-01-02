@@ -188,6 +188,25 @@ class NeighborhoodViews(unittest.TestCase):
 
 
 class Page(unittest.TestCase):
+    def test_greater_boston_names_places_outside_the_neighborhoods(self):
+        dated = _sample()
+        when = dated[0][1][0]["_time"]
+        for name, venue, address in (("Salem Show", "Some Hall", "12 Main St, Salem, MA 01970"), ("Alewife Show", "Some Room", "500 Concord Ave, Cambridge, MA 02138"),
+                                     ("Nowhere Show", "Unknown Place", "")):
+            dated[0][1].append({"name": name, "_time": when, "date": when.isoformat(), "venue": venue, "address": address, "category": "music",
+                                "url": "https://x.example/" + name.lower().replace(" ", "-")})
+        with tempfile.TemporaryDirectory() as d:
+            N.write_neighborhood_pages(d, N.neighborhood_index(dated), SITE, region=N.region_events(dated))
+            with open(os.path.join(d, "neighborhoods", "greater-boston", "week.json"), encoding="utf-8") as f:
+                place = {r["n"]: r.get("ar") for r in json.load(f)}
+        self.assertEqual((place["Salem Show"], place["Alewife Show"], place["Nowhere Show"]), ("Salem", "Cambridge", None))
+
+    def test_a_broken_greater_boston_page_leaves_the_others(self):
+        with tempfile.TemporaryDirectory() as d, mock.patch("neighborhood_v2.render_region_page", side_effect=ValueError("x")):
+            N.write_neighborhood_pages(d, N.neighborhood_index(_sample()), SITE)
+            self.assertTrue(os.path.getsize(os.path.join(d, "neighborhoods", "areas.json")))
+            self.assertFalse(os.path.exists(os.path.join(d, "neighborhoods", "greater-boston")))
+
     def test_everything_the_first_design_had(self):
         with tempfile.TemporaryDirectory() as d:
             _written, sitemap = N.write_neighborhood_pages(d, N.neighborhood_index(_sample()), SITE)
