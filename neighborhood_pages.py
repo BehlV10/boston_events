@@ -598,7 +598,10 @@ window.hoodReddit=function(api){
     return out;
   }
   function write(){
-    var all=shown().map(function(li){return recs[li.getAttribute('data-id')];}).filter(Boolean), top={};
+    var got={}, top={}, all=shown().map(function(li){return recs[li.getAttribute('data-id')];})
+      .filter(function(r){if(!r||got[r.id]) return false; got[r.id]=1; return true;});
+    // Side by side (neighborhood_v2.py) lists one area's week and then the other's: back to the order of one list
+    if(list.querySelector('.split-col')) all.sort(function(a,b){return a.t<b.t?-1:a.t>b.t?1:a.n<b.n?-1:1;});
     var most=rank(all);   // also works out `best`
     best.slice(0,most).forEach(function(p){top[p.id]=1;});
     var on={}, rows=all.filter(function(r){return on[r.id]=r.id in byHand?byHand[r.id]:!!top[r.id];});
@@ -606,9 +609,9 @@ window.hoodReddit=function(api){
     slide.max=all.length; slide.value=rows.length; $('rd-n').textContent=rows.length+' of '+all.length;
     slide.setAttribute('aria-valuetext',rows.length+' of '+all.length+' events');
     msg.textContent=''; $('rd-copy').disabled=$('rd-copy-title').disabled=!rows.length;
-    var names=api.names(), place=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:root.getAttribute('data-place');
+    var names=api.names(), place=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:(root.getAttribute('data-place')||names[0]||'');
     var post=rows.length?redditPost({place:place,from:from.value,to:to.value,picks:collapseRepeats(rows.map(pick)),
-      site:$('rd-site').checked?{name:root.getAttribute('data-site'),url:root.getAttribute('data-url'),area:root.getAttribute('data-name')}:null}):{title:'',body:''};
+      site:$('rd-site').checked?{name:root.getAttribute('data-site'),url:root.getAttribute('data-url')||location.href.split('#')[0],area:root.getAttribute('data-name')||place}:null}):{title:'',body:''};
     title.value=post.title; body.value=post.body;
     var n=postLength(post.body), over=n>REDDIT_MAX_CHARS;
     chars.textContent=n.toLocaleString('en-US')+' of '+REDDIT_MAX_CHARS.toLocaleString('en-US')+' characters allowed in a Reddit post'+(over?'. Too long: choose fewer events.':'');

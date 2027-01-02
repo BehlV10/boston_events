@@ -79,9 +79,20 @@ await visit("neighborhoods/davis-square+theater-district/"); out.sameLine = awai
 
 await visit("neighborhoods/davis-square/"); out.standouts = await state();
 await click('.chip.f[data-k="cat"]'); out.standoutsFiltered = await state();
+await visit("neighborhoods/davis-square/?with=porter-square#reddit", ".split-toggle");
+await until("document.querySelector('.ev-pick')");
+const post = async () => { await run("(() => { const s = document.getElementById('rd-count'); s.value = s.max; s.dispatchEvent(new Event('input')); })()"); return run("document.getElementById('rd-body').value"); };
+out.redditUnified = await post();
+await click('[data-split="1"]'); await until("document.querySelector('.split-col .ev-pick')");
+out.redditSplit = await post();
+out.shared = await run(`(() => { const x = [...document.querySelectorAll('.ev')].filter(e => e.querySelector('h3').textContent === "Webster Show 0").map(e => e.querySelector('.ev-pick'));
+  x[0].click(); return x.map(e => e.checked); })()`);
 await visit("neighborhoods/", ".dp-card");
 await run("(() => { const f = document.getElementById('v-find'); f.value = 'jamaica'; f.dispatchEvent(new Event('input')); })()"); await sleep(300);
 out.directory = await run("[...document.querySelectorAll('.dp-card')].filter(e => e.offsetParent).map(e => e.getAttribute('href'))");
+await visit("neighborhoods/davis-square+porter/#reddit", ".split-toggle");
+await until("document.querySelector('.ev-pick')");
+out.redditMix = { title: await run("document.getElementById('rd-title').value"), body: await post() };
 // What's around on the map: a click adds it, with a chip of its own if the page has none
 const around = `(() => { const m = document.getElementById('hood-hero-map'); return { adds: [...m.querySelectorAll('[data-map-add]')].map(e => e.getAttribute('data-map-add')), names: [...m.querySelectorAll('.ctx-name')].map(e => e.textContent),
   on: [...document.querySelectorAll('.chip.near[aria-pressed="true"]')].map(e => e.getAttribute('data-slug')), at: location.pathname }; })()`;

@@ -1034,6 +1034,8 @@ def render_mix_page(hoods, site_url=None):
   <div class="pulse-wrap" id="hood-pulse" hidden></div>
   <p class="hood-empty" id="mix-start" hidden>Add a few neighborhoods to see their week in one list. The page's address keeps your choice, so you can bookmark or share it.</p>
 {N._bar_html(rows)}  {_standouts_html(())}
+  <div class="rd-open js-only" hidden>{N._reddit_button()}</div>
+  <section id="hood-reddit" aria-label="Make a Reddit post" hidden></section>
   <div id="hood-list"></div>
   </div>
 <script type="application/json" id="mix-areas">{data}</script>
