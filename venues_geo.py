@@ -311,7 +311,9 @@ VENUE_COORDINATES: Dict[str, Tuple[float, float, str, str, str]] = {
     "biltmore tavern": (42.30919, -71.22127, "Newton", "1205 Chestnut St, Newton", "The Biltmore"),
     "the biltmore tavern": (42.30919, -71.22127, "Newton", "1205 Chestnut St, Newton", "The Biltmore"),
     "the biltmore bar & grille": (42.30919, -71.22127, "Newton", "1205 Chestnut St, Newton", "The Biltmore"),
-    "somart at the hive": (42.38127, -71.09813, "Union Square", "1 Bow Market Way, Somerville", "SomArt at the Hive"),
+    # Address and point from SomArt's own calendar feed; the Diamond Factory from the census geocoder
+    "somart at the hive": (42.37563, -71.09324, "Union Square", "561 Windsor Pl, Somerville", "SomArt at the Hive"),
+    "diamond factory": (42.39560, -71.12211, "Davis Square", "260 Elm St, Somerville", "Diamond Factory"),
     "boston figure art center": (42.3797, -71.0982, "Union Square", "285 Washington St, Somerville", "Boston Figure Art Center"),
     "boston figurative art center": (42.3797, -71.0982, "Union Square", "285 Washington St, Somerville", "Boston Figure Art Center"),
     "bfac": (42.3797, -71.0982, "Union Square", "285 Washington St, Somerville", "Boston Figure Art Center"),

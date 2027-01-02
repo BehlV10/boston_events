@@ -85,7 +85,7 @@ def event_record(e, city, area_fn=None, geo_fn=None):
         "id": hashlib.sha1(f"{city}|{_key(title)}|{local.isoformat()}|{_key(venue)}".encode()).hexdigest()[:12],
         "title": title,
         "start": local.isoformat(),
-        "time_known": not e.get("_time_unknown") and (local.hour, local.minute) != (0, 0),
+        "time_known": not e.get("_time_unknown") and (bool(e.get("midnight_start")) or (local.hour, local.minute) != (0, 0)),
         "venue": venue,
         "address": _clean(e.get("address") or (geo or {}).get("address"), 160),
         "area": area if area and area not in ("other", "citywide") else None,

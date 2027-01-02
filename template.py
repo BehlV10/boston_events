@@ -207,7 +207,7 @@ CITY_RULES = [
         "all she wrote books", "portico brewing", "portico", "dance union",
         "warehouse xi", "warehouse 11", "warehouse-xi",
         "winter hill brewing", "the independent", "olde magoun", "magoun's saloon",
-        "somart", "wyllo", "jean appolon", "diversity consignment",
+        "somart", "diamond factory", "wyllo", "jean appolon", "diversity consignment",
         "boston figurative art center", "perry park", "nathan tufts park", "ward 4",
         "the painted burro", "orlean's restaurant", "orleans restaurant", "thotbot",
     )),
@@ -9467,7 +9467,8 @@ def _merge_duplicates(events, word_freq=None):
         else:
             t2 = t2.astimezone(EASTERN)
         # If either time is EDT midnight (00:00), it is likely an untimed/all-day placeholder
-        if (t1.hour == 0 and t1.minute == 0) or (t2.hour == 0 and t2.minute == 0):
+        # (unless the reader says the show really starts then: the Mad Monkfish's "Midnight Hour")
+        if any(t.hour == 0 and t.minute == 0 and not e.get("midnight_start") for t, e in ((t1, e1), (t2, e2))):
             return False
         # If one time is noon (12:00) while the other is an evening/night show (>= 16:00),
         # it is an untimed/placeholder broker listing (e.g. SeatGeek 12 PM default for evening concert)

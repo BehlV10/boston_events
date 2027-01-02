@@ -4,6 +4,7 @@ import datetime as _dt
 import os
 import sys
 import unittest
+from datetime import datetime, timedelta
 from unittest import mock
 
 from bs4 import BeautifulSoup
@@ -165,6 +166,7 @@ class VenuePageTests(FrozenClock):
 class _Resp:
     def __init__(self, text="", data=None):
         self.text, self._data, self.status_code = text, data, 200
+        self.content = (text or "").encode()
 
     def raise_for_status(self):
         pass
@@ -211,6 +213,72 @@ class ExistingVenueFixTests(FrozenClock):
         self.assertEqual([(e["name"], _local(e).strftime("%m-%d %H:%M")) for e in evs],
                          [("Live Jazz: Trio", "11-05 19:00"), ("Live Jazz: Yoko Miwa Trio", "11-13 21:00")])
 
+
+    def test_mad_monkfish_late_sets_keep_their_own_times(self):
+        listing = ('<a href="/event/115-trio/">11/5 Trio</a><a href="/event/115-jam/">11/5 Late Night Jam</a>'
+                   '<a href="/event/115-midnight/">11/5 The Midnight Hour 12-1am</a>')
+        year = datetime.now(scrapers.EASTERN).year + 1
+        when = lambda t: _Resp(f"<h1>Show</h1><div>November 05, {year} {t} until November 05, {year} 11:59 PM</div>")
+        pages = {"jazz-schedule": _Resp(listing), "115-trio": when("7:30 PM"), "115-jam": when("10:00 PM")}
+        with mock.patch.object(scrapers._SESSION, "get",
+                               side_effect=lambda u, **k: next(r for p, r in pages.items() if p in u)):
+            evs = scrapers.scrape_mad_monkfish("https://www.themadmonkfish.com/jazz-schedule/", scrapers.UA_CHROME)
+        self.assertEqual([_local(e).strftime("%m-%d %H:%M") for e in evs], ["11-05 19:30", "11-05 22:00", "11-06 00:00"])
+        self.assertEqual([bool(e.get("midnight_start")) for e in evs], [False, False, True])
+        self.assertFalse(any("_time_guessed" in e for e in evs))
+
+    def test_mad_monkfish_midnight_set_is_not_merged_into_the_main_set(self):
+        import template
+        day = (datetime.now(scrapers.EASTERN) + timedelta(days=5)).replace(hour=0, minute=0, second=0, microsecond=0)
+        show = lambda n, h, **k: {"name": f"Live Jazz: {n}", "date": day.replace(hour=h).isoformat(), "category": "music",
+                                  "url": f"https://www.themadmonkfish.com/event/{n.split()[0]}/", "venue": "The Mad Monkfish", **k}
+        result = [{"venue": "The Mad Monkfish", "url": "https://www.themadmonkfish.com/",
+                   "events": [show("Midnight Hour", 0, midnight_start=True), show("Gilson Trio", 19)]}]
+        days, _, _ = template.group_by_date(result)
+        self.assertEqual([len(evs) for _, evs in days], [2])
+
+    def test_middle_east_survives_one_slow_page(self):
+        def page(n):
+            return scrapers.BeautifulSoup(
+                f'<div class="tw-section"><div class="tw-name">Band {n}</div><span class="tw-event-date">11.{n + 1}</span>'
+                '<span class="tw-event-time">Show: 8:00PM</span></div>' if n < 5 else "", "html.parser")
+        asked = []
+
+        def fetch(url, ua, down=(2,)):
+            n = int(url.split("/page/")[1].strip("/")) if "/page/" in url else 1
+            asked.append(n)
+            if n in down:
+                raise scrapers.requests.exceptions.ReadTimeout("slow")
+            return page(n)
+        with mock.patch.object(scrapers, "MIDDLE_EAST_RETRY_PAUSE", 0):
+            with mock.patch.object(scrapers, "fetch_soup", side_effect=fetch):
+                evs = scrapers.scrape_middle_east("https://mideastoffers.com", "UA")
+            self.assertEqual([e["name"] for e in evs], ["Band 1", "Band 3", "Band 4"])
+            self.assertEqual(asked, [1, 2, 2, 3, 4, 5])
+            # Nothing read at all is an error, so the source keeps its last good list
+            with mock.patch.object(scrapers, "fetch_soup", side_effect=lambda u, a: fetch(u, a, down=(1,))):
+                with self.assertRaises(scrapers.requests.RequestException):
+                    scrapers.scrape_middle_east("https://mideastoffers.com", "UA")
+
+    def test_somart_keeps_shows_and_leaves_out_classes_and_gallery_hours(self):
+        day = (datetime.now(scrapers.EASTERN) + timedelta(days=5)).strftime("%Y%m%d")
+
+        def ev(name, cats, room="Diamond Factory\\, 260 Elm Street\\, Somerville"):
+            return (f"BEGIN:VEVENT\nDTSTART;TZID=America/New_York:{day}T190000\nDTEND;TZID=America/New_York:{day}T210000\n"
+                    f"URL:https://somartspace.org/events/x/\nSUMMARY:{name}\nCATEGORIES:{cats}\nLOCATION:{room}\nEND:VEVENT\n")
+        feed = "BEGIN:VCALENDAR\n" + "".join((
+            ev("Butoh", "Class,Dance"), ev("SomArt @ the Hive Walkthrough", "Walkthrough"),
+            ev("Tree Talk @ the Diamond Factory", "Diamond Factory,Gallery Exhibit"),
+            ev("Jazz Sunday Featuring Unity Village at Diamond Factory", "Diamond Factory,Music"),
+            ev("SomerWrites", "Diamond Factory,Writers"),
+            ev("The Frameworks Series", "Dance,Performance", "SomArt @ the Hive\\, 561 Windsor Pl\\, Somerville"))) + "END:VCALENDAR\n"
+        with mock.patch.object(scrapers._SESSION, "get", return_value=_Resp(feed)):
+            evs = scrapers.scrape_somart("https://somartspace.org/events.ics?scope=future", "UA")
+        self.assertEqual([(e["name"], e["venue"], e["category"]) for e in evs], [
+            ("Jazz Sunday Featuring Unity Village", "Diamond Factory", "music"),
+            ("SomerWrites", "Diamond Factory", "books"),
+            ("The Frameworks Series", "SomArt at the Hive", "dance")])
+        self.assertEqual(_local(evs[0]).strftime("%H:%M"), "19:00")
 
     def test_meetup_shell_page_raises_but_past_only_group_is_empty(self):
         import json as _json

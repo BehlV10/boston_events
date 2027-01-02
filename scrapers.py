@@ -4268,6 +4268,49 @@ def scrape_esplanade(url, ua):
     return events
 
 
+_SOMART_SKIP = {"class", "walkthrough", "gallery exhibit"}
+
+
+def scrape_somart(url, ua):
+    """SomArt Space, the Somerville Arts Council's rooms at the Hive (561 Windsor Pl) and the Diamond Factory
+    (260 Elm St). Only its performances, music, talks and readings: the feed also lists weekly dance classes,
+    walkthroughs for people booking the room, and a gallery show's daily opening hours, by category."""
+    resp = _SESSION.get(url, headers={"User-Agent": ua, "Accept": "text/calendar,*/*"}, timeout=20)
+    resp.raise_for_status()
+    now = datetime.now(timezone.utc)
+    events = []
+    for ev in _ical_events(resp.text):
+        kinds = {k.strip().lower() for k in _ical_text(ev, "CATEGORIES").split(",")}
+        name = html.unescape(_ical_text(ev, "SUMMARY"))
+        if not name or kinds & _SOMART_SKIP or "DTSTART" not in ev or _ical_text(ev, "STATUS").upper() == "CANCELLED":
+            continue
+        try:
+            start = _ical_parse_dt(*ev["DTSTART"][0])
+            end = _ical_parse_dt(*ev["DTEND"][0]) if "DTEND" in ev else None
+        except ValueError:
+            continue
+        if start < now:
+            continue
+        room = _ical_text(ev, "LOCATION").split(",")[0].strip()
+        event = {
+            "name": re.sub(r"\s+(?:at|@)\s+(?:the\s+)?Diamond Factory$", "", name, flags=re.IGNORECASE),
+            "date": start.astimezone(timezone.utc).isoformat(),
+            "end": end.astimezone(timezone.utc).isoformat() if end and end > start else None,
+            "url": _ical_text(ev, "URL") or "https://somartspace.org/",
+            "venue": "SomArt at the Hive" if "hive" in room.lower() else room or "SomArt Space",
+            "price": None,
+            "description": _clean_ical_description(_ical_text(ev, "DESCRIPTION")),
+        }
+        if "music" in kinds:
+            event["category"] = "music"
+        elif "dance" in kinds:
+            event["category"] = "dance"
+        elif "writers" in kinds:
+            event["category"] = "books"
+        events.append(event)
+    return events
+
+
 def scrape_manray(url, ua):
     """ManRay Cambridge — Simple Calendar plugin with itemprop startDate timestamps."""
     soup = fetch_soup(url, ua)
@@ -5373,15 +5416,32 @@ def scrape_do617(url, ua):
     return _do617_fill_prices(events, ua)
 
 
+MIDDLE_EAST_RETRY_PAUSE = 10  # seconds
+
+
+def _middle_east_page(url, ua):
+    """One listing page, asked for again after a pause when the site is slow to answer."""
+    try:
+        return fetch_soup(url, ua)
+    except SiteRefused:
+        raise
+    except requests.RequestException:
+        time.sleep(MIDDLE_EAST_RETRY_PAUSE)
+        return fetch_soup(url, ua)
+
+
 def scrape_middle_east(url, ua):
     """Middle East Cambridge — TicketWeb plugin embeds event list as static HTML.
     
     Scrapes upcoming shows across all Middle East rooms (Downstairs, Upstairs,
     Corner/Bakery, ZuZu, Sonia) with precise showtimes and pricing. Reads pages until one is
     empty (up to 15). Five pages only reached about three weeks out; in Nov 2026 there were 9.
+    A page that times out is asked for once more after a pause, then skipped: on 2027-01-01 page 2 timed
+    out and everything after the first 20 shows (nine days) went missing. Two skipped pages end the read.
     """
     events = []
     seen_keys = set()
+    skipped = 0
     now = datetime.now(EASTERN)
     year = now.year
     base_url = url.rstrip("/")
@@ -5389,9 +5449,15 @@ def scrape_middle_east(url, ua):
     for page in range(1, 16):
         purl = f"{base_url}/page/{page}/" if page > 1 else url
         try:
-            soup = fetch_soup(purl, ua)
-        except Exception:
-            break
+            soup = _middle_east_page(purl, ua)
+        except Exception as e:
+            if page == 1:
+                raise  # nothing read: the source keeps its last good list
+            print(f"Middle East: skipped page {page} ({type(e).__name__})")
+            skipped += 1
+            if skipped == 2:
+                break
+            continue
         sections = soup.select(".tw-section")
         if not sections:
             break
@@ -13508,7 +13574,25 @@ def scrape_mad_monkfish(url, ua):
         if len(out) == before or not nxt or not out or max(e["date"] for e in out) > (now + timedelta(days=16)).isoformat():
             break
         page_url = urljoin(endpoint, nxt["data-paginator-next-url"])
+    for e in out:
+        if e.pop("_time_guessed", False):
+            _mad_monkfish_time(e, ua)
     return out
+
+
+_MONKFISH_WHEN_RE = re.compile(r"([A-Z][a-z]+ \d{1,2}, \d{4})\s+(\d{1,2}:\d{2} [AP]M)")
+
+
+def _mad_monkfish_time(event, ua):
+    """Set the start from the show's own page ("January 02, 2027 10:00 PM until ..."). The list gives most shows no
+    time, and the 7 PM guess put the 10 PM jam on top of the main set, where it was merged away as a copy."""
+    try:
+        soup = fetch_soup(event["url"], ua)
+    except requests.RequestException:
+        return
+    m = _MONKFISH_WHEN_RE.search(soup.get_text(" ", strip=True))
+    if m:
+        event["date"] = datetime.strptime(" ".join(m.groups()), "%B %d, %Y %I:%M %p").replace(tzinfo=EASTERN).isoformat()
 
 
 def _mad_monkfish_page(soup, now, out, seen):
@@ -13557,6 +13641,8 @@ def _mad_monkfish_page(soup, now, out, seen):
             "venue": "The Mad Monkfish",
             "price": None,
             "category": "music",
+            "_time_guessed": not tm,
+            **({"midnight_start": True} if tm and (hour, minute) == (0, 0) else {}),  # not a missing time
         })
 
 
@@ -18908,6 +18994,7 @@ _ALL_VENUES = [
     {"name": "Tufts Music (Granoff Music Center)", "url": "https://www.trumba.com/calendars/tts-wms-managed-music.json", "ua": UA_CHROME, "scraper": scrape_trumba, "default_category": "classical"},
     {"name": "Tasting Notes", "url": "https://tastingnotes.events/api/events", "ua": UA_CHROME, "scraper": scrape_tasting_notes, "default_category": "books"},
     {"name": "Volo Sports", "url": "https://www.volosports.com/discover/boston?category=daily-sports", "ua": UA_CHROME, "scraper": scrape_volo_daily, "default_category": "sports"},
+    {"name": "SomArt Space", "url": "https://somartspace.org/events.ics?scope=future", "ua": UA_CHROME, "scraper": scrape_somart, "default_category": "art"},
     {"name": "Remnant Satellite", "url": "https://www.remnantsomerville.com/live", "ua": UA_CHROME, "scraper": scrape_squarespace, "default_category": "music"},
     {"name": "Portico Brewing", "url": "https://porticobrewing.com/upcoming-events", "ua": UA_CHROME, "scraper": scrape_squarespace, "default_category": "music"},
     {"name": "Symphony Hall", "url": "https://www.bso.org/events", "ua": UA_CHROME, "scraper": scrape_symphony_hall, "default_category": "classical"},
