@@ -310,6 +310,32 @@ def neighborhood_index(dated, days=NEIGHBORHOOD_DAYS):
     return out
 
 
+def region_events(dated, days=NEIGHBORHOOD_DAYS):
+    """Every upcoming Boston-area event (Boston, Cambridge, Somerville, Brookline and beyond) for the next `days` days."""
+    event_rank.tag(dated)
+    last_day = (datetime.now(EASTERN) + timedelta(days=days)).date()
+    events = []
+    for e in seo._upcoming(dated, days=days + 1, live=True):
+        if e["_time"].date() > last_day:
+            continue
+        if e.get("film_only") or (e.get("category") or "") in _SKIP_CATEGORIES or e.get("sold_out"):
+            continue
+        events.append(e)
+    return {"slug": "greater-boston", "events": events, "near": {}}
+
+
+def _event_place(e):
+    """Neighborhood or city name or town for an event on the Greater Boston page ('Davis Square', 'Cambridge', 'Salem')."""
+    slugs = areas_of(e)
+    if slugs and area_info(slugs[0]):
+        return area_info(slugs[0])["name"]
+    import template
+    city = template._event_city(e.get("venue"), e.get("_source_venue"), e)
+    if city and city != "other":
+        return template.CITY_LABELS.get(city, city.title())
+    return template.infer_suburb_town(e)
+
+
 def event_count(n):
     """Distinct events this week: a listing repeated every day counts once."""
     return len(seo._collapse_series(n["events"], split_weekends=True))
@@ -319,17 +345,17 @@ def is_thin_neighborhood(n):
     return seo.is_thin(n["events"])
 
 
-def page_events(n):
-    """What the page shows: repeating listings once, at most PER_DAY a day. A day over the cap keeps listings
-    spread over the whole day (not just the earliest), in start order."""
+def page_events(n, per_day=PER_DAY):
+    """What the page shows: repeating listings once, at most `per_day` a day (or uncapped when None). A day over
+    the cap keeps listings spread over the whole day (not just the earliest), in start order."""
     by_day = {}
     for e in seo._collapse_series(n["events"], split_weekends=True):
         by_day.setdefault(e["_time"].date(), []).append(e)
     out = []
     for evs in by_day.values():
-        if len(evs) > PER_DAY:
-            step = len(evs) / PER_DAY
-            evs = [evs[int(i * step)] for i in range(PER_DAY)]
+        if per_day is not None and len(evs) > per_day:
+            step = len(evs) / per_day
+            evs = [evs[int(i * step)] for i in range(per_day)]
         out.extend(evs)
     return out
 
@@ -435,10 +461,18 @@ def neighbors_of(slug, hoods, limit=6):
     return _without_covered(slug, picks)[:limit]
 
 
-def page_rows(n):
+def page_rows(n, per_day=PER_DAY, include_place=False):
     """page_events as week.json records (worked out once: the page and its week.json both use them)."""
     if "_rows" not in n:
-        n["_rows"] = [_event_json(e) for e in page_events(n)]
+        rows = []
+        for e in page_events(n, per_day=per_day):
+            rec = _event_json(e)
+            if include_place:
+                place = _event_place(e)
+                if place:
+                    rec["ar"] = place
+            rows.append(rec)
+        n["_rows"] = rows
     return n["_rows"]
 
 
@@ -796,16 +830,27 @@ def render_neighborhood_directory(hoods, site_url=None):
                               directory="neighborhoods")
 
 
-def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
+def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None, region=None):
     """Write /neighborhoods/ and every neighbourhood's page + feeds. Returns (files written, sitemap rows).
-    pages: event_pages.event_page_index, so each listing knows the event page its details come from."""
+    pages: event_pages.event_page_index, so each listing knows the event page its details come from.
+    region: optional region_events() dict for /neighborhoods/greater-boston/ (falls back to all events in hoods)."""
     import neighborhood_themes
     import neighborhood_v2
     from page_feeds import write_page_feeds
 
+    if region is None:
+        seen, evs = set(), []
+        for n in hoods.values():
+            for e in n["events"]:
+                if id(e) not in seen:
+                    seen.add(id(e))
+                    evs.append(e)
+        evs.sort(key=lambda e: (e["_time"], e.get("name") or ""))
+        region = {"slug": "greater-boston", "events": evs, "near": {}}
+
     by_series = {event_pages.series_key(p["events"][0]): (slug, bool(p["events"][0].get("image"))) for slug, p in (pages or {}).items()}
     links = event_pages.link_counts(pages or {})
-    for n in hoods.values():
+    for n in (*hoods.values(), region):
         for e in n["events"]:
             e["_event_page"] = by_series.get(event_pages.series_key(e))
             e["_share_page"] = not event_pages.own_link(e.get("url"), links)
@@ -826,6 +871,18 @@ def write_neighborhood_pages(base_dir, hoods, site_url=None, pages=None):
     with open(path, "w", encoding="utf-8") as f:
         f.write(neighborhood_v2.render_mix_page(hoods, site_url))
     written.append(path)
+    try:
+        files = {"index.html": neighborhood_v2.render_region_page(region, hoods, site_url),
+                 "week.json": json.dumps(page_rows(region, per_day=None, include_place=True), ensure_ascii=False, separators=(",", ":"))}
+        reg_dir = os.path.join(root, "greater-boston")
+        os.makedirs(reg_dir, exist_ok=True)
+        for name, text in files.items():
+            path = os.path.join(reg_dir, name)
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            written.append(path)
+    except Exception as e:  # noqa: BLE001 - an unlisted extra; never block the neighborhoods' own pages
+        print(f"Warning: failed to write the Greater Boston page: {e}")
     path = os.path.join(root, "areas.json")  # {name: slug} for the "another neighborhood" box
     with open(path, "w", encoding="utf-8") as f:
         json.dump({area_info(s)["name"]: s for s in hoods if area_info(s) and _listed(s, hoods)}, f,
