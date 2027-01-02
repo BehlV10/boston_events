@@ -10213,7 +10213,7 @@ def group_by_date(results):
         before = place_guard.places_before(events, resolve_event_geo)
         merged = _merge_duplicates(events, word_freq)
         for name, venue in place_guard.keep_own_places(merged, before, resolve_event_geo):
-            print(f"  place kept: {name} stays at {venue}")
+            print(f"  place kept: {name} stays at {venue}", file=sys.stderr)
         buckets[date_key] = fold_leads(merged, listed_pages)
     ongoing.sort(key=lambda e: e.get("_time") or datetime.min.replace(tzinfo=EASTERN), reverse=True)
     return sorted(buckets.items()), tba, ongoing
