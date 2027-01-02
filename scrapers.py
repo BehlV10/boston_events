@@ -18789,11 +18789,10 @@ def scrape_actors_shakespeare(url, ua):
 from social_dances import scrape_saved_dances  # noqa: E402
 from dance_sources import LEADS_SOURCE, scrape_19hz, scrape_scorpion  # noqa: E402  (they import this module when called)
 
-# Readers that work but are switched off. To turn one on, move its row into _ALL_VENUES.
 
 def scrape_common_steps(url, ua):
     """Common Steps (Cambridge/Somerville/Boston): static JS event array at commonsteps.us/content/events.js."""
-    r = requests.get(url, headers={"User-Agent": ua}, timeout=15)
+    r = _SESSION.get(url, headers={"User-Agent": ua}, timeout=15)
     r.raise_for_status()
     text = r.text
     zone = ZoneInfo("America/New_York")
@@ -18811,36 +18810,46 @@ def scrape_common_steps(url, ua):
             continue
         st = _field("start")
         tm = re.search(r"(\d{1,2})(?::(\d{2}))?\s*(am|pm)?", st, re.I)
-        hr, mn = (19, 0)
+        hr, mn = 0, 0   # no start time given: say so, don't guess one
         if tm:
             hr = int(tm.group(1))
             mn = int(tm.group(2) or 0)
             ap = (tm.group(3) or "").lower()
             if ap == "pm" and hr < 12: hr += 12
             elif ap == "am" and hr == 12: hr = 0
-        venue = _field("venue") or _field("area") or "Cambridge / Somerville"
+        # "Lou's, 13 Brattle St" is a name and a street address
+        place = re.match(r"(.+?),\s*\d+\s.+", _field("venue"))
+        venue = (place.group(1) if place else _field("venue")) or _field("area") or "Cambridge / Somerville"
         addr = ", ".join(x for x in (_field("venue"), _field("area")) if x) or "Cambridge, MA"
         note = _field("note")
         price_m = re.search(r"\$\d+(?:\s*[-–]\s*\$\d+)?", note)
         price = "Free" if "free" in (title + " " + note).lower() else (price_m.group(0) if price_m else None)
+        if re.search(r"sold\s*out", title, re.I):   # said in the title only; a sold-out lesson in the note isn't the whole night
+            title = re.sub(r"\s*[\[(]?\s*sold\s*out\s*[\])]?\s*", " ", title, flags=re.I).strip()
+            price = f"{price} (sold out)" if price else "Sold out"
+        link = _field("link")
+        if re.match(r"https?://(?:maps\.|(?:www\.)?google\.[a-z.]+/maps|goo\.gl/maps)", link):
+            link = ""   # a map, not a page about the event
         begin = datetime(d.year, d.month, d.day, hr, mn, tzinfo=zone)
         ev = {
             "name": title,
-            "url": _field("link") or "https://commonsteps.us/#dates",
+            "url": link or "https://commonsteps.us/#dates",
             "venue": venue,
             "address": addr,
-            "category": "community",
+            "category": "dance",
             "price": price,
             "description": note,
             "date": begin.astimezone(timezone.utc).isoformat(),
         }
-        if not st:
+        if not tm:
             ev["_time_unknown"] = True
         out.append(ev)
     return out
 
+
+# Readers that work but are switched off. To turn one on, move its row into _ALL_VENUES.
 _ALL_VENUES = [
-    {"name": "Common Steps (Argentine Tango)", "url": "https://commonsteps.us/content/events.js", "ua": UA_CHROME, "scraper": scrape_common_steps, "default_category": "community"},
+    {"name": "Common Steps (Argentine Tango)", "url": "https://commonsteps.us/content/events.js", "ua": UA_CHROME, "scraper": scrape_common_steps, "default_category": "dance"},
     # Another site's club list, read only to fill gaps: fold_leads() (template.py) drops each night one of the sources
     # below has. When a room keeps showing up from here, look for its own calendar first.
     {"name": LEADS_SOURCE, "url": "https://19hz.info/eventlisting_Massachusetts.php", "ua": UA_CHROME, "scraper": scrape_19hz, "default_category": "clubbing"},
@@ -19909,7 +19918,18 @@ _CINEMA_VENUES = (
 _ARTS_PRESENTER_RE = re.compile(r"^(?:global arts live|(?:vivo )?performing arts) presents?\s*:?\s+(?=\S)", re.I)
 
 
+# Nintendo's Mario, whatever the listing is filed as: a library's "Mario Kart World Teen Prix" and a "Mario Kart Paint & Munch"
+# go with the games. Not a person called Mario ("Mario Lanza Tribute").
+_MARIO_RE = re.compile(r"\b(?:super mario|mario (?:kart|party|bros|brothers|tennis|golf|strikers|maker|odyssey|galaxy|world|day)|mar10 day)\b", re.I)
+
+
+def is_mario_game(name):
+    return bool(_MARIO_RE.search(name or ""))
+
+
 def infer_category(name, venue, default=None):
+    if is_mario_game(name):
+        return "gaming"
     name = _ARTS_PRESENTER_RE.sub("", (name or "").strip())
     if is_pro_game(name):
         return "sports"
