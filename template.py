@@ -51,6 +51,7 @@ from scrapers import (
     NOT_MARKET_FESTIVAL_RE,
     _MARKET_OVERRIDABLE,
 )
+import sys
 import place_guard
 import venue_places
 import venues_geo
